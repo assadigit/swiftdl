@@ -5,7 +5,7 @@
 // In a normal browser there is no Tauri; mock.ts installs a stand-in
 // backend on window.__TAURI__ before anything here runs.
 import "./mock";
-import type { Category } from "./util";
+import type { Category, FileTypeGroup } from "./util";
 
 export type Status = "queued" | "downloading" | "paused" | "completed" | "error";
 export type Header = [string, string];
@@ -48,6 +48,11 @@ export interface Settings {
   sortIntoCategories: boolean;
   /** Each category's folder and extensions (Settings, #30). */
   categories: Category[];
+  /** Which file types SwiftDL takes over from the browser (File types tab).
+   *  Five groups; an older backend would omit them — treat as all-on. */
+  fileTypeGroups?: FileTypeGroup[];
+  /** Bumped on every save that changes the groups; the extension compares it. */
+  fileTypesRev?: number;
   askBeforeDownload: boolean;
   notifyOnComplete: boolean;
   offerExtension: boolean;

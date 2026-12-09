@@ -72,6 +72,23 @@ const BUILT_IN: [string, string][] = [
 export const defaultCategories = (): Category[] => BUILT_IN.map(([name, e]) => ({ name, folder: name, extensions: e.split(" ") }));
 const DEFAULTS = defaultCategories();
 
+// The file-type gate (docs/spec-filetype-gate.md §5). Independent of the
+// sorting categories above: editing a gate list never changes sorting, and
+// vice versa. Same defaults as the extension's filetypes.js.
+export interface FileTypeGroup { name: string; on: boolean; extensions: string[] }
+const GATE_GROUPS: [string, string][] = [
+  ["Videos", "mp4 mkv avi mov webm flv wmv m4v mpg mpeg 3gp ts mp3 wav flac aac ogg m4a opus wma"],
+  ["Documents", "pdf doc docx xls xlsx ppt pptx odt txt rtf epub csv md"],
+  ["Compressed", "zip rar 7z tar gz tgz xz bz2 zst iso img"],
+  ["Pictures", "jpg jpeg png gif webp svg bmp heic avif"],
+  ["Others", "exe msi dmg pkg deb rpm apk appimage msix bat jar"],
+];
+/** The gate groups SwiftDL starts with: all five on (spec §8.1 shape minus
+ *  rev/pendingSync, which live in the extension's store only). */
+export const defaultFileTypeGroups = (): FileTypeGroup[] => GATE_GROUPS.map(([name, e]) => ({ name, on: true, extensions: e.split(" ") }));
+/** The order groups are searched in (first wins on an untidied duplicate). */
+export const GROUP_ORDER = ["Videos", "Documents", "Compressed", "Pictures", "Others"];
+
 /** The category a file name falls in, by extension. */
 export function catOf(name: string | null | undefined, cats: Category[] = DEFAULTS): string {
   const e = (/\.([a-z0-9]{1,10})$/i.exec(name || "") || [])[1]?.toLowerCase() || "";
