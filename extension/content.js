@@ -54,6 +54,8 @@
         box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), 0 2px 8px rgba(0,0,0,.3); touch-action: none; }
       .btn.dragging { cursor: grabbing; }
       .btn:hover { background: #1f2025; }
+      .btn.dimmed { opacity: .55; }
+      .btn.dimmed:hover { background: #17181c; }
       .btn .chev { opacity: .5; transition: transform .15s; }
       .btn .tick { display: none; }
       .btn.done .chev { display: none; }
@@ -204,6 +206,8 @@
     if (!host) build();
     mount();
     if (video !== v) { video = v; setOpen(false); }
+    // The off-state rides on the button: dimmed while Videos is off.
+    btn.classList.toggle("dimmed", !!videosOff);
     prepareSoon();
     clearTimeout(hideTimer);
     wrap.classList.add("on");
@@ -229,6 +233,12 @@
     if (open) { setOpen(false); return; }
     panel.classList.remove("q", "note");
     setOpen(true);
+    // Videos off: video grabs are kept by the browser. Explain, don't send
+    // (spec §7) — never a silent no-op, never a dead button.
+    if (videosOff) {
+      note("Videos are kept by the browser — manage in File types");
+      return;
+    }
     if (/(^|\.)youtube\.com$/i.test(location.hostname) && (await youtubeMenu())) return;
     let res;
     try { res = await chrome.runtime.sendMessage({ type: "media" }); } catch { res = { items: [] }; }
@@ -361,8 +371,8 @@
   }
 
   // Find the video under the pointer, even when the site layers controls
-  // on top of it.
-  let last = 0, disabled = null;
+  // on top of it. `videosOff` is the Videos toggle's state for the off-state.
+  let last = 0, disabled = null, videosOff = null;
   document.addEventListener("mousemove", async (e) => {
     const now = performance.now();
     if (now - last < 120) return;
@@ -372,12 +382,16 @@
     if (v) {
       const r = v.getBoundingClientRect();
       if (r.width < MIN_W || r.height < MIN_H) return;
-      if (disabled === null) {
-        try { disabled = (await chrome.runtime.sendMessage({ type: "media" }))?.disabled ?? false; } catch { disabled = false; }
+      if (disabled === null || videosOff === null) {
+        try {
+          const res = await chrome.runtime.sendMessage({ type: "media" });
+          disabled = res?.disabled ?? false;
+          videosOff = res?.videosOff ?? false;
+        } catch { disabled = false; videosOff = false; }
       }
       if (!disabled) show(v);
     } else if (video) { leftAt = now; scheduleHide(); }
   }, { passive: true });
   document.addEventListener("click", (e) => { if (open && host && !e.composedPath().includes(host)) setOpen(false); }, true);
-  chrome.storage.onChanged.addListener((c) => { if (c.disabledSites) disabled = null; });
+  chrome.storage.onChanged.addListener((c) => { if (c.disabledSites) disabled = null; if (c.fileTypes) videosOff = null; });
 })();

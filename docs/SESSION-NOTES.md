@@ -59,3 +59,26 @@ Appended at every checkpoint (format per docs/plan-filetype-gate.md).
 - Next: Session 1, checkpoint 1.3 — video grabs follow the Videos toggle
   (content.js player button + popup video rows off-state, spec §7; "magnet"
   message unchanged).
+
+## 2026-12-09 — Session 1, checkpoint 1.3 — feat(extension): video grabs honor the Videos toggle
+- Done: `background.js` "media" reply gains `videosOff` (Videos group off)
+  — one source for both surfaces. `content.js`: the player button goes
+  dimmed (`.btn.dimmed`); clicking it opens the panel with the §10.4 hint
+  "Videos are kept by the browser — manage in File types" instead of
+  sending — visible, explained, never a silent no-op (spec §7). The state
+  is cached like `disabled` and invalidated by `storage.onChanged` on
+  `fileTypes`. `popup.js`: media rows stay listed (sniffing unaffected)
+  but dimmed (`.m.off`) with disabled buttons titled with the same hint;
+  the hint line also renders under the list, plus an all-off line
+  "Every file type is off. SwiftDL will take over nothing." when every
+  group is off. `popup.css` gains the off styles. "magnet" unchanged
+  (explicit intent); alt-click bypass unchanged.
+- Tests: `node --check` on the three files; `tools/test_extension.cjs`
+  green; `npm run check` green.
+- Decisions: the popup's all-off line is new copy (not in §10.4); plain
+  voice, matches the spec's table style — flagged here; if the maintainer
+  wants it in §10.4, add it to the spec in Session 4's docs pass.
+- Next: Session 1, checkpoint 1.4 — popup File types section (five small
+  switches, §10.2), kept-by-browser row from `lastKept` with "Download
+  with SwiftDL anyway" (explicit intent → `sendToApp`) and "Manage in
+  SwiftDL" link.

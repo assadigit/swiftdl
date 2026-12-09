@@ -479,7 +479,16 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
     switch (msg?.type) {
       case "ping": return ping();
       case "bypass": bypassUntil = Date.now() + 4000; return { ok: true };
-      case "media": return { items: await mediaFor(tabId), disabled: await siteDisabled(pageUrl) };
+      case "media": {
+        const settings = await getSettings();
+        return {
+          items: await mediaFor(tabId),
+          disabled: await siteDisabled(pageUrl),
+          // Video grabs follow the Videos toggle (spec §7): the player
+          // button and the popup's media rows show an off-state instead.
+          videosOff: settings.fileTypes?.groups?.Videos?.on === false,
+        };
+      }
       case "prepare":
         try {
           await chrome.runtime.sendNativeMessage(HOST, { type: "prepare", url: msg.url, referrer: pageUrl, cookies: await cookieHeader(msg.url), userAgent: navigator.userAgent });

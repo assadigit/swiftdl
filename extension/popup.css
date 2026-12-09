@@ -53,6 +53,12 @@ section { padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid var(
 .dl:hover { background: var(--btn-bg); color: var(--text); }
 .dl.done { color: var(--green); background: none; }
 
+/* Videos off (spec §7): rows dimmed, buttons visibly disabled. */
+.m.off .mt b, .m.off .tag { opacity: .55; }
+.m.off .dl { opacity: .45; cursor: default; }
+.m.off .dl:hover { background: none; color: var(--muted); }
+.hint.off { margin: 2px 8px 6px; color: var(--muted); }
+
 .row { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 8px; border-radius: 7px; }
 .row:hover { background: var(--hover); }
 .txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
