@@ -132,3 +132,37 @@ Appended at every checkpoint (format per docs/plan-filetype-gate.md).
 - Next: Session 2, checkpoint 2.1 — `settings.rs`: `FileTypeGroup`,
   `file_type_groups`, `file_types_rev` (`#[serde(default)]`),
   `tidy_file_types()` with unit tests.
+
+## 2026-12-09 — Session 1 WRAP-UP — gate core complete on the extension side
+- Done: all five S1 checkpoints pushed and verified. Branch
+  `feature/filetype-gate-s1` = `main` = `origin/main` = `1c5c46b`; tree
+  clean, nothing unpushed. Commits: `4b890ed` (module + fixture), `bc1c1f6`
+  (gate in shouldTake/fileResponse + lastKept), `903b482` (video grabs +
+  popup media off-state), `ad58b43` (popup toggles + kept row + anyway
+  handler), `1c5c46b` (fixture-driven harness cases + CHANGELOG).
+- Exit criteria met (plan S1): with any group off, downloads of that type
+  stay in the browser on both engine paths (Chromium `onCreated`/determining
+  filename + Firefox `fileResponse`), the kept row shows in the popup, all
+  tests green, pushes succeeded.
+- Tests at wrap-up: `tools/test_extension.cjs` green (18 fixture rows +
+  gate sims + Firefox-path sims); `npm run check` green; no Rust touched,
+  so `cargo test --workspace` not required.
+- Known limitations carried forward:
+  - Popup toggles write the extension store only; app write-through and
+    rev/pendingSync are Session 3 (3.2). `settings.fileTypes` rev is
+    always 0 in S1 (no app-side editor yet).
+  - "Manage in SwiftDL" forwards a `filetypes` flag on the `show` message,
+    but the app doesn't understand it yet — that's Session 3 (3.3).
+  - GitHub Actions shows zero runs ever on the fork (including pre-session
+    pushes); pushes succeed and refs verify, but CI is not executing.
+    Maintainer should check Actions tab (likely needs enabling, or is
+    disabled by policy for the account). Flagged in the S1 report.
+  - Copy decisions to fold into spec §10.4 in S4's docs pass: "Every file
+    type is off. SwiftDL will take over nothing." (popup all-off line),
+    "Sent to SwiftDL" (anyway button success state). Kept-row freshness
+    window picked at 10 minutes.
+  - Popup visual verification in a real browser (light + dark) deferred to
+    S4 QA per plan; harness runs headless.
+- Next: Session 2 — app side: settings model (2.1), `get_state` exposure
+  (2.2), File types tab (2.3), gate clipboard-watch + grabber paths (2.4),
+  UI tests + theme screenshots (2.5). Branch: `feature/filetype-gate-s2`.
