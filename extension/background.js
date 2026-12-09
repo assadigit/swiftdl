@@ -8,7 +8,13 @@
 //    page button and the popup can offer them for download.
 
 const HOST = "com.swiftdl.host";
-const DEFAULTS = { enabled: true, minSizeKB: 0, disabledSites: [] };
+
+// The file-type gate's tables and classify() (docs/spec-filetype-gate.md).
+// Shared with the popup and content scripts; the service worker is a
+// classic script, so it pulls the module in here.
+importScripts("filetypes.js");
+
+const DEFAULTS = { enabled: true, minSizeKB: 0, disabledSites: [], fileTypes: SwiftDLFileTypes.defaultFileTypes() };
 
 const getSettings = () => chrome.storage.sync.get(DEFAULTS);
 const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } };
@@ -135,6 +141,17 @@ const markBrowser = (u) => { if (typeof u === "string" && u.includes("#swiftdl-b
 chrome.tabs.onCreated.addListener((t) => markBrowser(t.pendingUrl || t.url));
 chrome.tabs.onUpdated.addListener((_id, info) => markBrowser(info.url));
 
+// Records a download the type gate left to the browser (spec §8.4), capped
+// at the latest one. The popup reads it directly — no app involvement.
+async function recordKept(item, group) {
+  await chrome.storage.local.set({
+    lastKept: {
+      name: (item.filename || "").split(/[\\/]/).pop() || decodeURIComponent((item.finalUrl || item.url || "").split(/[\\/]/).pop()?.split(/[?#]/)[0] || ""),
+      group, url: item.finalUrl || item.url || "", at: Date.now(),
+    },
+  }).catch(() => {});
+}
+
 // Whether SwiftDL should take this browser download.
 async function shouldTake(item) {
   const settings = await getSettings();
@@ -147,6 +164,15 @@ async function shouldTake(item) {
   if ([item.url, item.finalUrl, url].some((u) => u && (browserOnce.get(String(u).split("#")[0]) || 0) > Date.now())) { await log(`#${item.id} kept by the browser, as asked in SwiftDL`); return false; }
   if (await siteDisabled(item.referrer || url)) return false;
   if (settings.minSizeKB > 0 && item.totalBytes > 0 && item.totalBytes < settings.minSizeKB * 1024) return false;
+  // File-type gate (spec §6): after the existing checks, before any handoff
+  // side effect. A group off means the browser keeps that download.
+  const { groups } = settings.fileTypes || {};
+  const group = SwiftDLFileTypes.classify(item.filename || url, item.mime, groups);
+  if (groups?.[group] && !groups[group].on) {
+    await log(`#${item.id} type gate: kept by the browser (${group})`);
+    await recordKept(item, group);
+    return false;
+  }
   return true;
 }
 
@@ -194,6 +220,7 @@ async function fileResponse(r) {
     id: `r${r.requestId}`, url: r.url, state: "in_progress",
     referrer: r.documentUrl || r.originUrl || "",
     filename: dispositionName(disposition),
+    mime: type,
     totalBytes: Number(header("content-length")) || 0,
   };
   if (!(await shouldTake(item))) return {};

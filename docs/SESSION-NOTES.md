@@ -39,3 +39,23 @@ Appended at every checkpoint (format per docs/plan-filetype-gate.md).
 - Next: Session 1, checkpoint 1.2 — wire the type gate into
   `background.js` `shouldTake` (after the existing checks) and the Firefox
   `fileResponse` path, with the `lastKept` record and log line.
+
+## 2026-12-09 — Session 1, checkpoint 1.2 — feat(extension): take over downloads only for enabled file types
+- Done: `shouldTake` ends with the type gate (spec §6) — classify
+  `item.filename` (fallback `finalUrl` path) + `item.mime` against
+  `settings.fileTypes.groups`; group off → return false with log
+  `#<id> type gate: kept by the browser (<Group>)` (spec §10.4) and
+  `lastKept` {name, group, url, at} in `storage.local` via new
+  `recordKept()` (spec §8.4). Firefox `fileResponse` passes `mime` on the
+  item so the gate sees the real Content-Type; the classify happens in
+  `shouldTake` before `cancel: true` as before. Service worker loads the
+  module via `importScripts("filetypes.js")`; `DEFAULTS` gains
+  `fileTypes: SwiftDLFileTypes.defaultFileTypes()`.
+- Tests: `node tools/test_extension.cjs` green — harness gained an
+  `importScripts` stub that loads real files (full fixture-driven cases
+  are 1.5); `npm run check` unaffected; no Rust touched.
+- Decisions: gate reads the full settings once (existing pattern) — one
+  storage read per decision, ~ms, matches the risk register.
+- Next: Session 1, checkpoint 1.3 — video grabs follow the Videos toggle
+  (content.js player button + popup video rows off-state, spec §7; "magnet"
+  message unchanged).

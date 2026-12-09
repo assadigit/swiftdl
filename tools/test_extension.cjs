@@ -24,6 +24,8 @@ const context = vm.createContext({
   setTimeout: (fn, ms) => ms === 800 ? setTimeout(fn, 0) : 0,
   clearTimeout() {},
   fetch: (...args) => fetchHandler(...args),
+  // The service worker pulls in the file-type gate this way; so does this.
+  importScripts: (...files) => { for (const f of files) vm.runInContext(fs.readFileSync(`extension/${f}`, "utf8"), context); },
 });
 vm.runInContext(fs.readFileSync("extension/background.js", "utf8"), context);
 (async () => {
