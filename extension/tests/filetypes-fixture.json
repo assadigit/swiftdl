@@ -1,0 +1,23 @@
+{
+  "comment": "Truth table for the file-type gate (docs/spec-filetype-gate.md §8.3 and §12). Single source of truth: the extension harness (tools/test_extension.cjs) and the UI test (tools/test_filetypes.cjs) assert every classify row against both copies (extension/filetypes.js and app/ui/src/util.ts), and the harness uses the gate rows for shouldTake sims. The fixture is the spec. Rows with a groups object override that group's list and/or on flag; a group left out keeps its defaults.",
+  "classify": [
+    { "id": "T1",  "input": { "filename": "movie.MP4" }, "expect": "Videos", "note": "case-insensitive extension" },
+    { "id": "T2",  "input": { "filename": "movie.mp4?sig=x#frag" }, "expect": "Videos", "note": "query and fragment stripped" },
+    { "id": "T3",  "input": { "filename": "report.pdf", "groups": { "Documents": { "on": false } } }, "expect": "Documents", "gate": { "keeps": true, "group": "Documents", "log": "type gate: kept by the browser (Documents)" }, "note": "group off: classify is unchanged, the gate decision is separate" },
+    { "id": "T4",  "input": { "filename": "setup", "mime": "video/webm" }, "expect": "Videos", "note": "MIME fallback, no extension" },
+    { "id": "T5",  "input": { "filename": "setup", "mime": "application/pdf" }, "expect": "Documents", "note": "MIME fallback, no extension" },
+    { "id": "T6",  "input": { "filename": "archive.tar.gz" }, "expect": "Compressed", "note": "final extension wins" },
+    { "id": "T7",  "input": { "filename": "photo.HEIC" }, "expect": "Pictures", "note": "case-insensitive extension" },
+    { "id": "T8",  "input": { "filename": "weird.zzz" }, "expect": "Others", "note": "unknown extension falls through to the catch-all" },
+    { "id": "T9",  "input": { "filename": "", "mime": "application/octet-stream" }, "expect": "Others", "note": "no name to sniff" },
+    { "id": "T10", "input": { "filename": "x.zip", "groups": { "Compressed": { "on": true, "extensions": ["rar", "7z", "tar", "gz", "tgz", "xz", "bz2", "zst", "iso", "img"] } } }, "expect": "Others", "note": "zip removed from the Compressed list falls through to Others" },
+    { "id": "T11", "input": { "filename": "custom.rar", "groups": { "Videos": { "on": true, "extensions": ["mp4", "mkv", "rar"] }, "Compressed": { "on": true, "extensions": ["zip", "rar", "7z"] } } }, "expect": "Compressed", "note": "duplicate in an untidied state: the group listing it by default wins; a custom listing takes over only once the other group removes it" },
+    { "id": "T12", "input": { "filename": "file.torrent" }, "expect": "Others", "note": "a .torrent file itself is Others" },
+    { "id": "T16", "input": { "filename": "song.mp3" }, "expect": "Videos", "note": "audio rides with the AV group" },
+    { "id": "T17", "input": { "filename": "https://example.test/Setup_Installer.exe?token=1" }, "expect": "Others", "note": "an address as name: path and query handled" },
+    { "id": "T18", "input": { "filename": "clip.mp4", "mime": "application/octet-stream" }, "expect": "Videos", "note": "a recognized extension wins over an unhelpful MIME type" },
+    { "id": "T19", "input": { "filename": ".gitignore" }, "expect": "Others", "note": "dot-file: no usable extension" },
+    { "id": "T20", "input": { "filename": "archive.tar.gz." }, "expect": "Compressed", "note": "trailing dot dropped" },
+    { "id": "T21", "input": { "filename": "blob", "mime": "image/webp" }, "expect": "Pictures", "note": "MIME fallback for pictures" }
+  ]
+}

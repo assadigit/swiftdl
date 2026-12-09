@@ -17,3 +17,25 @@ Appended at every checkpoint (format per docs/plan-filetype-gate.md).
   replaced by classify().
 - Next: Session 1, checkpoint 1.1 — `extension/filetypes.js` module +
   `extension/tests/filetypes-fixture.json` with classification rows T1–T12.
+
+## 2026-12-09 — Session 1, checkpoint 1.1 — feat(extension): add file-type gate module with shared fixture
+- Done: `extension/filetypes.js` (`SwiftDLFileTypes`: `GROUPS` per spec §5,
+  `ORDER`, `defaultGroups`/`defaultFileTypes` in the §8.1 storage shape,
+  `normalizeExt`, `extOf`, `classify` with the §8.3 MIME fallback) and
+  `extension/tests/filetypes-fixture.json` with the classification rows
+  T1–T12 plus strengthening rows T16–T21 (dot-file, trailing dot,
+  URL-as-name, recognized extension over octet-stream, pictures MIME
+  fallback, audio in the AV group).
+- Tests: `node tools/test_extension.cjs` green (module not wired yet, so no
+  new cases there — that is 1.5); all 18 fixture rows verified row-for-row
+  against the module in a scratch harness outside the repo; `npm run check`
+  green; no Rust touched.
+- Decisions: (1) duplicate resolution for untidied states (T11): the group
+  that lists the extension **by default** wins; a custom listing takes over
+  only once the other group removes it — recorded in the fixture note.
+  (2) `extOf` drops a trailing dot and treats dot-files (`.gitignore`) as
+  extension-less. (3) T13 (master off) is `shouldTake`'s existing `enabled`
+  check; T14/T15 need the sync layer (Session 3).
+- Next: Session 1, checkpoint 1.2 — wire the type gate into
+  `background.js` `shouldTake` (after the existing checks) and the Firefox
+  `fileResponse` path, with the `lastKept` record and log line.
