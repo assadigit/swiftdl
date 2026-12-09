@@ -6,6 +6,14 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Choose which file types SwiftDL takes over from the browser: five groups
+  (Videos, Documents, Compressed, Pictures, Others), each with its own
+  switch in the extension popup. A group off means the browser keeps those
+  downloads itself; the popup shows a "kept by browser" row with a one-click
+  "Download with SwiftDL anyway", and video download buttons on players
+  follow the Videos toggle with a clear off-state.
+
 ## [0.6.5] - 2026-12-05
 
 ### Added

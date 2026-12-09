@@ -109,3 +109,26 @@ Appended at every checkpoint (format per docs/plan-filetype-gate.md).
   `tools/test_extension.cjs` (classify rows, shouldTake sims: group
   on/off, master off, min-size interplay), SESSION-NOTES, CHANGELOG
   "Unreleased" entry.
+
+## 2026-12-09 — Session 1, checkpoint 1.5 — test(extension): fixture-driven gate cases in the extension harness
+- Done: `tools/test_extension.cjs` extended. (1) The truth table: every
+  fixture row asserted against the loaded module (same object the gate
+  uses). (2) `shouldTake` sims: all-on default takes; group off keeps +
+  `lastKept` {name, group, at} + exact §10.4 log line; master off (T13)
+  short-circuits; all-off keeps and still names the group; min-size
+  rejection leaves `lastKept` untouched (size gate ≠ type gate); group
+  on takes with no new record. (3) Firefox `fileResponse` sims:
+  attachment+Videos-on → `cancel: true`; Videos off → response untouched
+  + `lastKept` from the disposition name and the real Content-Type; on
+  again → cancelled. Each Firefox case uses its own address so a failed
+  handoff's browser-fallback can't bleed into the next case via
+  `browserOnce`. The harness's `storage.sync.get` now merges a test
+  overlay (`sync`), so sims can set real store states. CHANGELOG
+  "Unreleased" gained the user-facing feature blurb.
+- Tests: `node tools/test_extension.cjs` — "Extension connection, fallback
+  and file-type gate checks passed", 18 fixture rows green; `npm run
+  check` green.
+- Decisions: none beyond the harness overlay above (in-repo, tested).
+- Next: Session 2, checkpoint 2.1 — `settings.rs`: `FileTypeGroup`,
+  `file_type_groups`, `file_types_rev` (`#[serde(default)]`),
+  `tidy_file_types()` with unit tests.
