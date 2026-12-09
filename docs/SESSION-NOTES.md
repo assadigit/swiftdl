@@ -82,3 +82,30 @@ Appended at every checkpoint (format per docs/plan-filetype-gate.md).
   switches, §10.2), kept-by-browser row from `lastKept` with "Download
   with SwiftDL anyway" (explicit intent → `sendToApp`) and "Manage in
   SwiftDL" link.
+
+## 2026-12-09 — Session 1, checkpoint 1.4 — feat(extension): popup file-type toggles and kept-by-browser row
+- Done: popup gains the File types section (five switch rows with group
+  icons in §10.2 style, "Manage in SwiftDL" link) and the kept-by-browser
+  row (§8.4/§10.2): group icon + file name + "kept by browser" tag,
+  "Download with SwiftDL anyway" and a "File types" link; shown while the
+  latest record is under 10 minutes old. `popup.html` loads
+  `filetypes.js` before `popup.js`; `popup.js` DEFAULTS gains
+  `fileTypes`. Toggle writes go to the extension store (the gate reads
+  it, effect instant); Session 3 adds app write-through + rev/pendingSync.
+  `background.js`: `recordKept` also stores `referrer`; new "anyway"
+  message handler = explicit intent, skips every gate (§3/§6); "show"
+  forwards a `filetypes` flag for the jump (app learns it in Session 3).
+  `popup.css` gains the section, kept-row and off-state styles — theme
+  colors all come from the existing `prefers-color-scheme` tokens, so
+  light and dark are covered.
+- Tests: `node --check` on background.js/popup.js; harness green;
+  `npm run check` green. Visual verification of the popup in a real
+  browser is part of Session 4 QA (4.2/4.4); the harness runs headless.
+- Decisions: kept-row freshness window = 10 minutes (spec says "recent",
+  no number; recorded here). "Sent to SwiftDL" on the anyway button after
+  success is new copy in the popup's existing plain voice — noted for the
+  Session 4 docs pass.
+- Next: Session 1, checkpoint 1.5 — fixture-driven cases in
+  `tools/test_extension.cjs` (classify rows, shouldTake sims: group
+  on/off, master off, min-size interplay), SESSION-NOTES, CHANGELOG
+  "Unreleased" entry.

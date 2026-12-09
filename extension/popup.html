@@ -39,6 +39,19 @@
       </select></span>
     </label>
 
+    <section id="types">
+      <div class="label">File types</div>
+      <div id="type-list"></div>
+      <a href="#" id="manage" class="manage">Manage in SwiftDL</a>
+    </section>
+
+    <section id="kept" hidden>
+      <div class="keptrow">
+        <div class="ktop"><span class="gi" id="kept-icon" aria-hidden="true"></span><b id="kept-name"></b><span class="ktag">kept by browser</span></div>
+        <div class="kact"><button id="kept-dl" class="btn" type="button">Download with SwiftDL anyway</button><a href="#" id="kept-link">File types</a></div>
+      </div>
+    </section>
+
     <p class="hint">Hold <kbd>Alt</kbd> while clicking to download in the browser</p>
   </main>
 
@@ -58,6 +71,7 @@
     </details>
   </div>
 
+  <script src="filetypes.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

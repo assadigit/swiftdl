@@ -144,11 +144,9 @@ chrome.tabs.onUpdated.addListener((_id, info) => markBrowser(info.url));
 // Records a download the type gate left to the browser (spec §8.4), capped
 // at the latest one. The popup reads it directly — no app involvement.
 async function recordKept(item, group) {
+  const name = (item.filename || "").split(/[\\/]/).pop() || decodeURIComponent((item.finalUrl || item.url || "").split(/[\\/]/).pop()?.split(/[?#]/)[0] || "");
   await chrome.storage.local.set({
-    lastKept: {
-      name: (item.filename || "").split(/[\\/]/).pop() || decodeURIComponent((item.finalUrl || item.url || "").split(/[\\/]/).pop()?.split(/[?#]/)[0] || ""),
-      group, url: item.finalUrl || item.url || "", at: Date.now(),
-    },
+    lastKept: { name, group, url: item.finalUrl || item.url || "", referrer: item.referrer || "", at: Date.now() },
   }).catch(() => {});
 }
 
@@ -515,7 +513,25 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
         }
       }
       case "show":
-        return chrome.runtime.sendNativeMessage(HOST, { type: "show" }).catch((e) => ({ ok: false, error: String(e) }));
+        // filetypes: ask the app to open Settings on the File types tab
+        // (the app learns the arg in Session 3; extra fields are ignored).
+        return chrome.runtime.sendNativeMessage(HOST, { type: "show", ...(msg.filetypes ? { filetypes: true } : {}) }).catch((e) => ({ ok: false, error: String(e) }));
+      case "anyway": {
+        // "Download with SwiftDL anyway" on the kept row: explicit intent,
+        // so it skips every gate (spec §3, §6).
+        const { lastKept = {} } = await chrome.storage.local.get("lastKept");
+        const url = msg.url || lastKept.url || "";
+        if (!/^https?:/i.test(url)) return { ok: false, error: "not an http(s) address" };
+        try {
+          await sendToApp({ url, referrer: msg.referrer || lastKept.referrer || "", filename: msg.filename || lastKept.name || "" });
+          flashBadge("✓", "#2f9e6a", tabId);
+          return { ok: true };
+        } catch (e) {
+          await log(`anyway: could not reach the app: ${e?.message || e}`);
+          flashBadge("!", "#dc4b4b", tabId);
+          return { ok: false, error: String(e?.message || e) };
+        }
+      }
       case "toggle-site": {
         const { disabledSites } = await getSettings();
         const host = hostOf(pageUrl);

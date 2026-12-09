@@ -81,6 +81,24 @@ select option { background: var(--bg); color: var(--text); }
 .hint { margin: 6px 8px 2px; font-size: 11.5px; color: var(--faint); }
 kbd { display: inline-flex; align-items: center; height: 16px; padding: 0 4px; border-radius: 4px; font: 500 10.5px/1 var(--font); color: var(--muted); background: var(--kbd-bg); }
 
+/* File types section (spec §10.2): group icon + name + switch per row. */
+#types { border-bottom: 1px solid var(--border); }
+.trow .gi { flex: none; width: 18px; height: 18px; display: grid; place-items: center; color: var(--muted); }
+.manage { display: block; margin: 2px 8px 4px; font-size: 12px; color: var(--accent); text-decoration: none; }
+.manage:hover { text-decoration: underline; }
+
+/* Kept-by-browser row (spec §10.2). */
+#kept { border-bottom: 1px solid var(--border); }
+.keptrow { display: flex; flex-direction: column; gap: 6px; margin: 4px 8px 8px; padding: 8px; border-radius: 8px; background: var(--btn-bg); }
+.ktop { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ktop b { flex: 1; min-width: 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ktop .gi { flex: none; width: 18px; height: 18px; display: grid; place-items: center; color: var(--muted); }
+.ktag { flex: none; font-size: 10.5px; font-weight: 650; letter-spacing: .04em; color: var(--muted); }
+.kact { display: flex; align-items: center; gap: 10px; }
+.kact .btn { border: 0; cursor: pointer; }
+.kact #kept-link { font-size: 12px; color: var(--accent); text-decoration: none; }
+.kact #kept-link:hover { text-decoration: underline; }
+
 .missing { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 0 16px 16px; }
 .missing b { font-weight: 600; }
 .missing span { color: var(--muted); font-size: 12.5px; margin-bottom: 10px; }

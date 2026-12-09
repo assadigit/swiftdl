@@ -10,7 +10,7 @@ function pickStream(items) {
   return streams.filter((m) => streams[0].at - m.at < 60000).at(-1);
 }
 
-const DEFAULTS = { enabled: true, minSizeKB: 0, disabledSites: [] };
+const DEFAULTS = { enabled: true, minSizeKB: 0, disabledSites: [], fileTypes: SwiftDLFileTypes.defaultFileTypes() };
 const $ = (id) => document.getElementById(id);
 const DL_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>`;
 const CHECK = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5.5 12.5 4 4 9-9"/></svg>`;
@@ -136,6 +136,68 @@ async function main() {
     const r = await chrome.runtime.sendMessage({ type: "grab", url: m.url, filename: name, tabId: tab.id, pageUrl: tab.url });
     b.innerHTML = r?.ok ? CHECK : DL_ICON;
     b.classList.toggle("done", !!r?.ok);
+  };
+
+  // ---------- File types (spec §10.2) ----------
+  // Five quick toggles. The write is local for now (the gate reads this
+  // store, so the effect is instant); the write-through to the app and its
+  // rev/pendingSync bookkeeping are Session 3.
+  const GROUP_ICON = {
+    Videos: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9.5 5 3-5 3z" fill="currentColor" stroke="none"/></svg>',
+    Documents: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
+    Compressed: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="5" rx="1.5"/><path d="M5 9v10a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V9"/><path d="M12 9v11" stroke-dasharray="2 2.5"/></svg>',
+    Pictures: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m5.5 18 4.2-4.2 3 3 3.3-3.3 3 3.2"/></svg>',
+    Others: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6V4M12 20v-2M6 12H4m16 0h-2M6.8 6.8 5.4 5.4m13.2 13.2-1.4-1.4M6.8 17.2 5.4 18.6M18.6 5.4l-1.4 1.4"/><circle cx="12" cy="12" r="3.2"/></svg>',
+  };
+  const typeList = $("type-list");
+  const renderTypes = (groups) => {
+    typeList.innerHTML = SwiftDLFileTypes.ORDER.map((name) => {
+      const on = groups[name]?.on !== false;
+      return `<label class="row trow"><span class="gi" aria-hidden="true">${GROUP_ICON[name]}</span><span class="txt">${name}</span><span class="switch"><input type="checkbox" data-group="${name}" ${on ? "checked" : ""}><i></i></span></label>`;
+    }).join("");
+  };
+  renderTypes(settings.fileTypes?.groups || SwiftDLFileTypes.defaultGroups());
+  typeList.onchange = async (e) => {
+    const input = e.target.closest("input[data-group]");
+    if (!input) return;
+    const { fileTypes } = await chrome.storage.sync.get("fileTypes");
+    const store = fileTypes || SwiftDLFileTypes.defaultFileTypes();
+    const groups = store.groups || SwiftDLFileTypes.defaultGroups();
+    if (groups[input.dataset.group]) groups[input.dataset.group].on = input.checked;
+    await chrome.storage.sync.set({ fileTypes: { ...store, groups } });
+    // Session 3 adds the write-through to the app here.
+  };
+  $("manage").onclick = async (e) => {
+    e.preventDefault();
+    await chrome.runtime.sendMessage({ type: "show", filetypes: true }).catch(() => {});
+    window.close();
+  };
+
+  // ---------- Kept by the browser (spec §8.4, §10.2) ----------
+  const KEPT_TTL = 10 * 60 * 1000; // "recent": the latest one, within 10 minutes
+  const renderKept = async () => {
+    const { lastKept } = await chrome.storage.local.get("lastKept");
+    const fresh = lastKept && Date.now() - lastKept.at < KEPT_TTL ? lastKept : null;
+    $("kept").hidden = !fresh;
+    if (!fresh) return;
+    $("kept-icon").innerHTML = GROUP_ICON[fresh.group] || GROUP_ICON.Others;
+    $("kept-name").textContent = fresh.name || "a download";
+    $("kept-name").title = fresh.url || "";
+    $("kept-dl").disabled = false;
+  };
+  renderKept();
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && changes.lastKept) renderKept();
+  });
+  $("kept").onclick = async (e) => {
+    if (e.target.id === "kept-link") { e.preventDefault(); $("manage").click(); return; }
+    if (e.target.id !== "kept-dl") return;
+    const { lastKept } = await chrome.storage.local.get("lastKept");
+    if (!lastKept?.url) return;
+    $("kept-dl").disabled = true;
+    const r = await chrome.runtime.sendMessage({ type: "anyway", url: lastKept.url, referrer: lastKept.referrer || "" }).catch(() => null);
+    $("kept-dl").disabled = false;
+    $("kept-dl").textContent = r?.ok ? "Sent to SwiftDL" : "Download with SwiftDL anyway";
   };
 }
 main();
