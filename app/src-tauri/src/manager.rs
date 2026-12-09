@@ -199,6 +199,7 @@ impl DownloadManager {
         std::fs::create_dir_all(&data_dir)?;
         let mut settings: Settings = load_json(&data_dir.join("settings.json")).unwrap_or_default();
         settings.tidy_categories();
+        settings.tidy_file_types();
         if settings.download_dir.as_os_str().is_empty() {
             settings.download_dir = default_download_dir;
         }
@@ -388,6 +389,14 @@ impl DownloadManager {
 
     pub fn set_settings(self: &Arc<Self>, mut settings: Settings) {
         settings.tidy_categories();
+        settings.tidy_file_types();
+        // A save that changed the resolved groups bumps the revision the
+        // extension compares against (spec §8.2/§9). Unchanged groups keep
+        // it, so an unrelated save never pushes a stale copy over the
+        // extension's.
+        if self.settings().file_type_groups != settings.file_type_groups {
+            settings.file_types_rev = settings.file_types_rev.saturating_add(1);
+        }
         crate::media::set_proxy(&settings.proxy);
         crate::media::set_bind(&settings.bind_address);
         self.apply_limit(settings.speed_limit_kib);

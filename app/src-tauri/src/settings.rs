@@ -37,6 +37,48 @@ pub fn default_categories() -> Vec<Category> {
         .collect()
 }
 
+/// One of the five file-type groups the gate sorts downloads into (spec §5).
+/// Independent of the sorting categories: editing a gate list never changes
+/// sorting, and vice versa.
+#[derive(Clone, Serialize, Deserialize, PartialEq, Debug)]
+#[serde(rename_all = "camelCase", default)]
+pub struct FileTypeGroup {
+    /// "Videos", "Documents", "Compressed", "Pictures" or "Others".
+    pub name: String,
+    /// Off: the browser keeps downloads of this group.
+    pub on: bool,
+    /// Lowercase, without the dot.
+    pub extensions: Vec<String>,
+}
+
+impl Default for FileTypeGroup {
+    fn default() -> Self {
+        Self { name: String::new(), on: true, extensions: vec![] }
+    }
+}
+
+/// Spec §5. Same defaults as the sorting categories (Programs folds into
+/// Others), but separate lists.
+const BUILT_IN_GROUPS: [(&str, &str); 5] = [
+    ("Videos", "mp4 mkv avi mov webm flv wmv m4v mpg mpeg 3gp ts mp3 wav flac aac ogg m4a opus wma"),
+    ("Documents", "pdf doc docx xls xlsx ppt pptx odt txt rtf epub csv md"),
+    ("Compressed", "zip rar 7z tar gz tgz xz bz2 zst iso img"),
+    ("Pictures", "jpg jpeg png gif webp svg bmp heic avif"),
+    ("Others", "exe msi dmg pkg deb rpm apk appimage msix bat jar"),
+];
+
+/// The order groups are searched in; tidy keeps the lists disjoint, so this
+/// only matters for untidied states (first group wins on a duplicate).
+pub const GROUP_ORDER: [&str; 5] = ["Videos", "Documents", "Compressed", "Pictures", "Others"];
+
+pub fn default_file_type_groups() -> Vec<FileTypeGroup> {
+    GROUP_ORDER
+        .iter()
+        .zip(BUILT_IN_GROUPS.iter())
+        .map(|(name, (_, exts))| FileTypeGroup { name: name.to_string(), on: true, extensions: exts.split(' ').map(String::from).collect() })
+        .collect()
+}
+
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Settings {
@@ -54,6 +96,13 @@ pub struct Settings {
     pub sort_into_categories: bool,
     /// The categories' folders and extensions, editable in Settings.
     pub categories: Vec<Category>,
+    /// Which file types SwiftDL takes over from the browser (spec §5). An
+    /// older settings file omits the field; the container-level serde default
+    /// then fills in the all-on default groups, like the categories.
+    pub file_type_groups: Vec<FileTypeGroup>,
+    /// Bumped on every save that touches the groups, so the extension can
+    /// tell its copy is stale (spec §9). Older files load as 0.
+    pub file_types_rev: u64,
     /// Show the Add dialog for downloads caught from the browser.
     pub ask_before_download: bool,
     pub notify_on_complete: bool,
@@ -125,6 +174,8 @@ impl Default for Settings {
             speed_limit_kib: 0,
             sort_into_categories: true,
             categories: default_categories(),
+            file_type_groups: default_file_type_groups(),
+            file_types_rev: 0,
             ask_before_download: true,
             notify_on_complete: true,
             offer_extension: true,
@@ -210,6 +261,31 @@ impl Settings {
             })
             .collect();
     }
+
+    /// Cleans up the file-type groups as saved (spec §8.2): all five exist
+    /// once, in order, extensions are lowercase without dots, lists stay
+    /// disjoint (the first group wins on a duplicate) and capped at 100
+    /// entries per group (spec §11 risk register). An `on` flag of a saved
+    /// group carries over to the tidied one.
+    pub fn tidy_file_types(&mut self) {
+        let mut seen = std::collections::HashSet::new();
+        let saved = std::mem::take(&mut self.file_type_groups);
+        self.file_type_groups = default_file_type_groups()
+            .into_iter()
+            .map(|d| {
+                let mut g = saved.iter().find(|g| g.name == d.name).cloned().unwrap_or(d);
+                g.extensions = g
+                    .extensions
+                    .iter()
+                    .flat_map(|e| e.split([',', ' ', ';']))
+                    .map(|e| e.trim().trim_start_matches("*.").trim_start_matches('.').to_lowercase())
+                    .filter(|e| !e.is_empty() && seen.insert(e.clone()))
+                    .take(100)
+                    .collect();
+                g
+            })
+            .collect();
+    }
 }
 
 #[cfg(test)]
@@ -259,5 +335,69 @@ mod tests {
         assert!(s.queues.is_empty());
         assert_eq!(s.daily_start, "");
         assert_eq!(s.daily_end, "");
+    }
+
+    #[test]
+    fn older_settings_get_the_default_file_type_groups() {
+        let s: Settings = serde_json::from_str(r#"{"sortIntoCategories":true}"#).unwrap();
+        assert_eq!(s.file_type_groups, default_file_type_groups());
+        assert_eq!(s.file_types_rev, 0);
+    }
+
+    fn with_groups(groups: Vec<FileTypeGroup>) -> Settings {
+        let mut s = Settings { download_dir: PathBuf::from("/home/me/Downloads"), file_type_groups: groups, ..Default::default() };
+        s.tidy_file_types();
+        s
+    }
+
+    #[test]
+    fn tidy_keeps_all_five_groups_once_in_order() {
+        let mut groups = default_file_type_groups();
+        groups.retain(|g| g.name != "Pictures"); // one missing
+        groups[0].on = false; // Videos off carries over
+        let s = with_groups(groups);
+        assert_eq!(s.file_type_groups.len(), 5);
+        assert_eq!(s.file_type_groups.iter().map(|g| g.name.as_str()).collect::<Vec<_>>(), GROUP_ORDER.to_vec());
+        assert!(!s.file_type_groups[0].on, "an off group stays off through tidy");
+        assert!(s.file_type_groups[2].on);
+        assert_eq!(s.file_type_groups[3].extensions, default_file_type_groups()[3].extensions);
+    }
+
+    #[test]
+    fn tidy_normalizes_and_keeps_lists_disjoint() {
+        let mut groups = default_file_type_groups();
+        // Untidied state: two groups claim rar, one with junk case/dots.
+        groups[0].extensions = vec!["MP4".into(), ".mkv".into(), " rar ".into()];
+        groups[2].extensions = vec!["zip".into(), "RAR".into(), "".into(), "7z".into()];
+        let s = with_groups(groups);
+        let videos = &s.file_type_groups[0];
+        let compressed = &s.file_type_groups[2];
+        assert_eq!(videos.extensions, vec!["mp4", "mkv", "rar"]);
+        // First group in order wins the duplicate (spec §8.2); Compressed
+        // keeps only what Videos did not take. classify's default-wins rule
+        // (fixture T11) covers the untidied state at decision time instead.
+        assert_eq!(compressed.extensions, vec!["zip", "7z"]);
+    }
+
+    #[test]
+    fn tidy_caps_lists_at_100_entries() {
+        let mut groups = default_file_type_groups();
+        let many: Vec<String> = (0..150).map(|i| format!("z{i}")).collect();
+        groups[0].extensions = many;
+        let s = with_groups(groups);
+        assert_eq!(s.file_type_groups[0].extensions.len(), 100);
+        assert_eq!(s.file_type_groups[0].extensions.first().map(String::as_str), Some("z0"));
+    }
+
+    #[test]
+    fn edited_group_lists_survive_tidy() {
+        // T10: zip removed from Compressed really removes it.
+        let mut groups = default_file_type_groups();
+        groups[2].extensions.retain(|e| e != "zip");
+        groups[2].on = false;
+        let s = with_groups(groups);
+        assert!(!s.file_type_groups[2].extensions.contains(&"zip".to_string()));
+        assert!(!s.file_type_groups[2].on);
+        assert!(s.file_type_groups[1].on);
     }
 }
