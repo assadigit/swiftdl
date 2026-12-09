@@ -4,8 +4,8 @@
 import "./styles.css";
 import { invoke, listen, currentWindow, $ } from "./api";
 import type { Item, Settings, IntegrationStatus, BrowserStatus, Incoming, ProbeInfo, Header, Status, Commands, UpdateInfo, PhoneLink } from "./api";
-import { icon, CATS, catOf, parts, bytes, speed, dur, when, esc, host, segBar, defaultCategories, isAbsolute } from "./util";
-import type { Category } from "./util";
+import { icon, CATS, catOf, parts, bytes, speed, dur, when, esc, host, segBar, defaultCategories, defaultFileTypeGroups, isAbsolute } from "./util";
+import type { Category, FileTypeGroup } from "./util";
 
 const appWindow = currentWindow();
 const target = (e: Event) => e.target as HTMLElement;
@@ -1059,6 +1059,9 @@ function openSettings(tab = "general") {
   setCats = structuredClone(s.categories?.length ? s.categories : defaultCategories());
   $("set-cats-panel").hidden = true;
   renderCats();
+  setTypes = structuredClone(s.fileTypeGroups?.length ? s.fileTypeGroups : defaultFileTypeGroups());
+  typeExpanded.clear();
+  renderTypes();
   $("set-ask").checked = s.askBeforeDownload;
   $("set-notify").checked = s.notifyOnComplete;
   $("set-clip").checked = s.watchClipboard;
@@ -1164,6 +1167,112 @@ $("set-cats").addEventListener("click", async (e) => {
   const d = await call("pick_folder", { start: isAbsolute(c.folder) ? c.folder : setDir || null });
   if (d) { c.folder = d; renderCats(); }
 });
+// ---------- Settings → File types ----------
+// The gate's editor of record (spec §10.1): five group rows, each with a
+// switch and an expandable list editor. Staged like every other tab: Save
+// writes and bumps the revision; Cancel restores.
+const GROUP_COVERS: Record<string, string> = {
+  Videos: "mp4, mkv, webm … and audio like mp3, flac",
+  Documents: "pdf, docx, xlsx, pptx …",
+  Compressed: "zip, rar, 7z, tar …",
+  Pictures: "jpg, png, webp, svg …",
+  Others: "programs, installers and unknown types",
+};
+const GROUP_ICONS: Record<string, string> = { Videos: "video", Documents: "doc", Compressed: "archive", Pictures: "image", Others: "file" };
+let setTypes: FileTypeGroup[] = [];
+const typeExpanded = new Set<string>();
+function typesSummary() {
+  const off = setTypes.filter((g) => !g.on).map((g) => g.name).join(", ");
+  $("types-hint").textContent = off ? `${off} off — the browser keeps those` : "SwiftDL takes over every file type";
+}
+function renderTypes() {
+  $("types-groups").innerHTML = setTypes.map((g) => {
+    const i = setTypes.indexOf(g);
+    const open = typeExpanded.has(g.name);
+    const dim = !g.on && !open ? " dim" : "";
+    return `<div class="ft-group${dim}" data-g="${esc(g.name)}">
+      <label class="set-row ft-head">
+        <span class="ft-ic" aria-hidden="true">${icon(GROUP_ICONS[g.name] || "file")}</span>
+        <span class="sr-text"><b>${esc(g.name)}</b><span>${esc(GROUP_COVERS[g.name] || "")}</span></span>
+        <button type="button" class="link-btn ft-edit" data-t="${i}">${open ? "Done" : "Edit…"}</button>
+        <span class="switch"><input type="checkbox" data-t="${i}" ${g.on ? "checked" : ""} aria-label="Take over ${esc(g.name)}"><i></i></span>
+      </label>
+      <div class="ft-editor" ${open ? "" : "hidden"}>
+        <div class="ft-chips">${g.extensions.map((e) => `<span class="chip">${icon("hash")}<span>${esc(e)}</span><button type="button" class="ft-x" data-t="${i}" data-x="${esc(e)}" aria-label="Remove ${esc(e)}">${icon("x")}</button></span>`).join("")}</div>
+        <input class="txt ft-add" data-t="${i}" placeholder="Add, like txt or .iso" spellcheck="false" autocomplete="off" aria-label="Add an extension to ${esc(g.name)}">
+      </div>
+    </div>`;
+  }).join("");
+  typesSummary();
+}
+// "Edit…" toggles the list editor for that group only.
+$("types-groups").addEventListener("click", (e) => {
+  const b = target(e).closest<HTMLElement>("[data-t]");
+  if (!b) return;
+  const g = setTypes[Number(b.dataset.t)];
+  if (!g) return;
+  if (b.classList.contains("ft-edit")) typeExpanded.has(g.name) ? typeExpanded.delete(g.name) : typeExpanded.add(g.name);
+  else if (b.classList.contains("ft-x")) g.extensions = g.extensions.filter((x) => x !== b.dataset.x);
+  else return;
+  renderTypes();
+});
+// The switch rows are labels, so a change arrives here; keep focus on the
+// same control after the re-render.
+$("types-groups").addEventListener("change", (e) => {
+  const t = target(e) as HTMLInputElement;
+  if (t.tagName !== "INPUT" || !t.dataset.t) return;
+  const g = setTypes[Number(t.dataset.t)];
+  if (!g) return;
+  g.on = t.checked;
+  renderTypes();
+  const again = $(`[data-t="${t.dataset.t}"]`) as HTMLInputElement | null;
+  if (again && again.tagName === "INPUT") { again.focus(); again.checked = t.checked; }
+});
+// Typing an extension adds a chip; Enter commits, blur commits.
+$("types-groups").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  const t = target(e) as HTMLInputElement;
+  if (!t.classList.contains("ft-add")) return;
+  e.preventDefault();
+  commitAdd(t);
+});
+$("types-groups").addEventListener("blur", (e) => {
+  const t = target(e) as HTMLInputElement;
+  if (t.classList.contains("ft-add")) commitAdd(t);
+}, true);
+function commitAdd(input: HTMLInputElement) {
+  const g = setTypes[Number(input.dataset.t)];
+  const v = input.value.trim().toLowerCase().replace(/^\*?\./, "");
+  input.value = "";
+  if (!g || !v) return;
+  // An extension belongs to one group: adding it here takes it out of the
+  // others, like the categories editor.
+  const moved: string[] = [];
+  for (const o of setTypes) {
+    if (o === g || !o.extensions.includes(v)) continue;
+    o.extensions = o.extensions.filter((x) => x !== v);
+    moved.push(`.${v} from ${o.name}`);
+  }
+  if (!g.extensions.includes(v)) g.extensions.push(v);
+  renderTypes();
+  if (moved.length) toast(`Moved ${moved.join(", ")} to ${g.name}`, "ok");
+}
+// Reset asks first (spec §10.1); the shared confirm dialog does the asking.
+$("types-reset").onclick = () => {
+  const dlg = $("dlg-delete");
+  $("del-title").textContent = "Reset file types?";
+  $("del-text").textContent = "All groups go back on with their original lists. Your own lists are replaced.";
+  $("del-files-row").hidden = true;
+  $("del-ok").textContent = "Reset";
+  dlg.returnValue = "";
+  dlg.onclose = () => {
+    if (dlg.returnValue !== "ok") return;
+    setTypes = defaultFileTypeGroups();
+    renderTypes();
+  };
+  dlg.showModal();
+};
+
 // ---------- Connect your phone ----------
 // A QR code for the web remote, on this PC's network address, with the
 // secret in the link so the phone is signed in at once.
@@ -1268,6 +1377,8 @@ $("form-settings").addEventListener("submit", async (e) => {
     downloadDir: setDir || settings().downloadDir,
     sortIntoCategories: $("set-sort").checked,
     categories: setCats,
+    fileTypeGroups: setTypes,
+    fileTypesRev: settings().fileTypesRev || 0,
     connections: clamp($("set-conns").value, 1, 32, 8),
     maxConcurrent: clamp($("set-concurrent").value, 1, 10, 3),
     queues,

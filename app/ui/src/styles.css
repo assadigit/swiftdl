@@ -587,6 +587,25 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 .cats-foot .link-btn { flex: none; height: 26px; padding: 0 8px; border-radius: 6px; color: var(--accent); font-weight: 550; }
 .cats-foot .link-btn:hover { background: var(--accent-soft); }
 
+/* Settings → File types */
+.ft-group { display: flex; flex-direction: column; gap: 2px; padding: 4px 2px; border-radius: 10px; }
+.ft-group.dim .ft-head { opacity: .55; }
+.ft-head { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.ft-head .sr-text { flex: 1; min-width: 0; }
+.ft-ic { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 8px; background: var(--btn-bg); color: var(--text-2); }
+.ft-ic .ic { width: 16px; height: 16px; }
+.ft-edit { flex: none; height: 26px; padding: 0 8px; border-radius: 6px; color: var(--accent); font-weight: 550; }
+.ft-edit:hover { background: var(--accent-soft); }
+.ft-head .switch { flex: none; }
+.ft-editor { display: flex; flex-direction: column; gap: 8px; padding: 6px 8px 10px 40px; }
+.ft-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ft-chips .chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 4px 0 10px; border-radius: 13px; background: var(--btn-bg); font-size: 12px; font-weight: 500; }
+.ft-chips .chip .ic { width: 13px; height: 13px; color: var(--faint); }
+.ft-x { display: grid; place-items: center; width: 20px; height: 20px; margin: 2px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.ft-x:hover { background: var(--active); color: var(--text); }
+.ft-x .ic { width: 11px; height: 11px; }
+.ft-add { width: 220px; }
+
 /* Connect your phone */
 .phone { width: 440px; }
 .phone-qr { display: grid; place-items: center; margin: 14px 0 12px; }
