@@ -53,6 +53,8 @@ export interface Settings {
   fileTypeGroups?: FileTypeGroup[];
   /** Bumped on every save that changes the groups; the extension compares it. */
   fileTypesRev?: number;
+  /** The master switch behind the file-type gate; an older backend omits it. */
+  takeOverDownloads?: boolean;
   askBeforeDownload: boolean;
   notifyOnComplete: boolean;
   offerExtension: boolean;
@@ -176,6 +178,7 @@ export interface Commands {
   confirm_info: [{ token: number }, Incoming | null];
   forget_confirm: [{ token: number }, void];
   show_main: [void, void];
+  filetypes_requested: [void, boolean];
   check_update: [void, UpdateInfo | null];
   install_update: [{ url: string }, void];
 }
@@ -183,6 +186,7 @@ export interface Events {
   downloads: Item[];
   settings: Settings;
   incoming: unknown;
+  filetypes: unknown;
 }
 
 // ---------- the Tauri globals (withGlobalTauri) ----------

@@ -57,6 +57,8 @@ async function apiCall(method, params = []) {
   if (res.ok === false || !body) return { ok: false, error: "SwiftDL did not accept the request" };
   if (body.error) return { ok: false, error: body.error.message === "Unauthorized" ? "The secret doesn't match the one in SwiftDL" : body.error.message };
   if (body.result === undefined) return { ok: false, error: "SwiftDL sent an unexpected response" };
+  // A reply carrying file types doubles as a sync push (spec §9).
+  if (body.result?.fileTypes) mergeFileTypes(body.result.fileTypes);
   return { ok: true, version: body.result?.version };
 }
 
@@ -67,6 +69,66 @@ async function cookieHeader(url) {
   } catch {
     return "";
   }
+}
+
+// ---------- file-type sync (spec §9) ----------
+// The app is the editor of record; this store is a cache plus the popup's
+// quick-write surface. Every reply that reaches the app can carry the groups
+// it should have; merge them when the pushed rev is newer and nothing local
+// is waiting to go the other way.
+
+// A popup toggle that couldn't reach the app, retried on the next reply.
+let pendingSync = false;
+
+async function mergeFileTypes(push) {
+  const { fileTypes } = await chrome.storage.sync.get("fileTypes");
+  const store = fileTypes || SwiftDLFileTypes.defaultFileTypes();
+  // A local edit that hasn't reached the app goes first: the app applies it
+  // and answers with the same groups at a bumped rev, which then merges. The
+  // master switch rides along — it lives outside the fileTypes store, so it
+  // must be read separately and sent with the retry.
+  if (store.pendingSync) {
+    const { enabled } = await getSettings();
+    const sent = await pushFileTypes(store, enabled);
+    if (!sent) return; // still unreachable; keep waiting for the next reply
+  }
+  if (!push?.groups || typeof push.rev !== "number" || push.rev <= store.rev) return;
+  const groups = {};
+  for (const name of SwiftDLFileTypes.ORDER) {
+    const g = push.groups?.[name];
+    if (g) groups[name] = { on: g.on !== false, extensions: Array.isArray(g.extensions) ? g.extensions : [] };
+  }
+  await chrome.storage.sync.set({ fileTypes: { rev: push.rev, pendingSync: false, groups } });
+  await log(`file types: applied the app's copy (rev ${push.rev})`);
+  // The master switch travels with the groups (spec §10.1): the app is the
+  // editor of record for it too, and the popup's row follows at once.
+  if (typeof push.enabled === "boolean" && push.enabled !== (await getSettings()).enabled) {
+    await chrome.storage.sync.set({ enabled: push.enabled });
+    await log(push.enabled ? "take-over switch: on, from the app" : "take-over switch: off, from the app");
+  }
+}
+
+// The write-through side of the sync: hand the app this store's groups. Port
+// first (it also reaches an app running as administrator), native helper
+// second. `enabled` (the master switch) rides along when asked to.
+async function pushFileTypes(store, enabled) {
+  if (await apiConfig()) {
+    try {
+      const r = await apiCall("swiftdl.filetypes", [{ groups: store.groups, ...(enabled !== undefined ? { enabled } : {}) }]);
+      if (r.ok) return true;
+      await log(`file-type push through the port failed: ${r.error}`);
+    } catch (e) {
+      await log(`file-type push through the port failed: ${e?.message || e}`);
+    }
+  }
+  try {
+    const reply = await chrome.runtime.sendNativeMessage(HOST, { type: "filetypes", groups: store.groups, ...(enabled !== undefined ? { enabled } : {}) });
+    if (reply?.ok) return true;
+    await log(`file-type push through the helper failed: ${reply?.error || "no reason given"}`);
+  } catch (e) {
+    await log(`file-type push through the helper failed: ${e?.message || e}`);
+  }
+  return false;
 }
 
 async function sendToApp({ url, referrer, filename, qualities, pick }) {
@@ -99,6 +161,7 @@ async function sendToApp({ url, referrer, filename, qualities, pick }) {
     reply = await chrome.runtime.sendNativeMessage(HOST, message);
   }
   if (!reply?.ok) throw new Error(reply?.error || "SwiftDL did not accept the download");
+  if (reply.fileTypes) await mergeFileTypes(reply.fileTypes);
   return "helper";
 }
 
@@ -107,7 +170,10 @@ async function ping() {
   let nativeError = "";
   try {
     const reply = await chrome.runtime.sendNativeMessage(HOST, { type: "ping" });
-    if (reply?.ok) return { ok: true, version: reply.version, via: "helper" };
+    if (reply?.ok) {
+      if (reply.fileTypes) await mergeFileTypes(reply.fileTypes);
+      return { ok: true, version: reply.version, via: "helper" };
+    }
     nativeError = reply?.error || "The helper did not accept the connection.";
   } catch (e) {
     nativeError = String(e?.message || e);
@@ -538,6 +604,36 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
         const next = disabledSites.includes(host) ? disabledSites.filter((h) => h !== host) : [...disabledSites, host];
         await chrome.storage.sync.set({ disabledSites: next });
         return { disabled: next.includes(host) };
+      }
+      // The popup wrote its file-type groups locally (the gate follows at
+      // once); now hand them to the app. `pendingSync` marks a store that
+      // still owes the app a write (spec §9): the next reply that reaches
+      // the app retries it, and pushes are deferred until it lands. The
+      // answer's rev updates the store so the app's next push doesn't
+      // overwrite what we just said.
+      case "filetypes-set": {
+        const { fileTypes } = await chrome.storage.sync.get("fileTypes");
+        const store = fileTypes || SwiftDLFileTypes.defaultFileTypes();
+        const sent = await pushFileTypes(store, msg.enabled);
+        if (!sent) {
+          await chrome.storage.sync.set({ fileTypes: { ...store, pendingSync: true } });
+          await log("file types: saved here; SwiftDL wasn't reachable, will sync when it is");
+        }
+        return { ok: !!sent, pending: !sent };
+      }
+      // The master "Catch downloads" switch, same write-through: the local
+      // write already happened (the gate follows at once); this makes the
+      // app's copy match. The app answers with the groups at the rev it
+      // saved, which the store takes so the two stay in step.
+      case "enabled-set": {
+        const { fileTypes } = await chrome.storage.sync.get("fileTypes");
+        const store = fileTypes || SwiftDLFileTypes.defaultFileTypes();
+        const sent = await pushFileTypes(store, msg.on);
+        if (!sent && !store.pendingSync) {
+          await chrome.storage.sync.set({ fileTypes: { ...store, pendingSync: true } });
+          await log("take-over switch: saved here; SwiftDL wasn't reachable, will sync when it is");
+        }
+        return { ok: !!sent, pending: !sent };
       }
     }
   })().then(respond);

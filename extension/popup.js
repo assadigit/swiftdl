@@ -37,7 +37,11 @@ async function main() {
   $("site-row").hidden = !host;
   $("site-on").checked = !settings.disabledSites.includes(host);
 
-  $("enabled").onchange = (e) => chrome.storage.sync.set({ enabled: e.target.checked });
+  $("enabled").onchange = (e) => {
+    chrome.storage.sync.set({ enabled: e.target.checked });
+    // Write-through (spec §9): the app keeps the editor-of-record copy.
+    chrome.runtime.sendMessage({ type: "enabled-set", on: e.target.checked }).catch(() => {});
+  };
   $("min-size").onchange = (e) => chrome.storage.sync.set({ minSizeKB: Number(e.target.value) });
   $("site-on").onchange = () => chrome.runtime.sendMessage({ type: "toggle-site", tabId: tab.id, pageUrl: tab.url });
   $("open").onclick = () => chrome.runtime.sendMessage({ type: "show" }).then(() => window.close());
@@ -157,6 +161,14 @@ async function main() {
     }).join("");
   };
   renderTypes(settings.fileTypes?.groups || SwiftDLFileTypes.defaultGroups());
+  // A ping's merge (spec §9) re-renders the toggles: the listener fires
+  // after this section is up, so the race checkConnection would have had
+  // can't happen.
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== "sync") return;
+    if (changes.fileTypes) renderTypes(changes.fileTypes.newValue?.groups || SwiftDLFileTypes.defaultGroups());
+    if (changes.enabled) $("enabled").checked = changes.enabled.newValue !== false;
+  });
   typeList.onchange = async (e) => {
     const input = e.target.closest("input[data-group]");
     if (!input) return;
@@ -164,8 +176,12 @@ async function main() {
     const store = fileTypes || SwiftDLFileTypes.defaultFileTypes();
     const groups = store.groups || SwiftDLFileTypes.defaultGroups();
     if (groups[input.dataset.group]) groups[input.dataset.group].on = input.checked;
+    // Local write first: the gate reads this store, so the effect is instant.
     await chrome.storage.sync.set({ fileTypes: { ...store, groups } });
-    // Session 3 adds the write-through to the app here.
+    // Then write-through to the app (spec §9). Unreachable app: the
+    // background marks the store pendingSync and retries on the next
+    // reply that gets through.
+    chrome.runtime.sendMessage({ type: "filetypes-set" }).catch(() => {});
   };
   $("manage").onclick = async (e) => {
     e.preventDefault();

@@ -1074,6 +1074,7 @@ function openSettings(tab = "general") {
   setTypes = structuredClone(s.fileTypeGroups?.length ? s.fileTypeGroups : defaultFileTypeGroups());
   typeExpanded.clear();
   renderTypes();
+  $("set-takeover").checked = s.takeOverDownloads ?? true;
   $("set-ask").checked = s.askBeforeDownload;
   $("set-notify").checked = s.notifyOnComplete;
   $("set-clip").checked = s.watchClipboard;
@@ -1391,6 +1392,7 @@ $("form-settings").addEventListener("submit", async (e) => {
     categories: setCats,
     fileTypeGroups: setTypes,
     fileTypesRev: settings().fileTypesRev || 0,
+    takeOverDownloads: $("set-takeover").checked,
     connections: clamp($("set-conns").value, 1, 32, 8),
     maxConcurrent: clamp($("set-concurrent").value, 1, 10, 3),
     queues,
@@ -1499,6 +1501,10 @@ async function boot() {
   // A one-time setting finished (when-done fired, or the queue's start time came).
   await listen("settings", (e) => { state.settings = e.payload; if ($("dlg-settings").open) openSettings(); });
   await listen("incoming", () => invoke("get_state").then((s) => { state.pending.push(...s.pending); nextPending(); }));
+  // "Manage in SwiftDL" from the extension popup: a second launch passed
+  // --filetypes to this window. Cold starts read the same wish at boot below.
+  await listen("filetypes", () => openSettings("types"));
+  if (await invoke("filetypes_requested").catch(() => false)) openSettings("types");
   setInterval(() => {
     if (!state.items.some((i) => i.status === "downloading")) {
       state.totalHist.push(0);
