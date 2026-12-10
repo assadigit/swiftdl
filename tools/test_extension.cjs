@@ -3,6 +3,10 @@
 const fs = require("fs"), vm = require("vm"), assert = require("assert");
 const event = () => ({ addListener() {} });
 const store = {};
+// The onMessage listener background.js registers, captured so message
+// handlers can be driven directly (the grab off-state sims).
+let messageListener = null;
+const messageEvent = { addListener: (fn) => { messageListener = fn; } };
 // What storage.sync.get returns; tests overlay values here. `set` writes
 // back into the overlay, like the real store would.
 const sync = {};
@@ -17,7 +21,7 @@ const chrome = {
     local: { get: async (key) => ({ [key]: store[key] }), set: async (value) => Object.assign(store, value) },
     session: { get: async () => ({}), set: async () => {}, remove: async () => {} },
   },
-  runtime: { sendNativeMessage: (...args) => native(...args), onInstalled: event(), onStartup: event(), onMessage: event() },
+  runtime: { sendNativeMessage: (...args) => native(...args), onInstalled: event(), onStartup: event(), onMessage: messageEvent },
   tabs: { onCreated: event(), onUpdated: event(), onRemoved: event() },
   downloads: { onDeterminingFilename: event(), onCreated: event(), download: (...args) => download(...args) },
   webRequest: { onResponseStarted: event() },
@@ -113,6 +117,25 @@ vm.runInContext(fs.readFileSync("extension/background.js", "utf8"), context);
   assert.equal(JSON.stringify(store.lastKept), keptBefore, "no new lastKept when taken");
   sync.fileTypes = undefined;
 
+  // T10 through the live gate: zip removed from Compressed's list falls to
+  // Others — an all-on store except the edit. Others on → taken (no gate
+  // change); the classification is the fixture's row, here through shouldTake.
+  sync.fileTypes = { rev: 0, groups: {
+    Compressed: { on: true, extensions: ["rar", "7z", "tar", "gz", "tgz", "xz", "bz2", "zst", "iso", "img"] },
+    Others: { on: true },
+  } };
+  assert.equal(await vm.runInContext(`shouldTake(${JSON.stringify(item({ url: "https://example.test/x.zip", filename: "x.zip" }))})`, context), true, "T10: zip falls to Others, Others on → taken");
+  sync.fileTypes.groups.Others.on = false;
+  assert.equal(await vm.runInContext(`shouldTake(${JSON.stringify(item({ url: "https://example.test/x.zip", filename: "x.zip" }))})`, context), false, "T10: Others off too → kept, named Others");
+  assert.equal(store.lastKept.group, "Others", "T10: lastKept names the catch-all");
+  sync.fileTypes = undefined;
+
+  // T12 through the live gate: a .torrent file is Others (magnets stay exempt
+  // as explicit intent; the file itself follows the gate).
+  sync.fileTypes = { rev: 0, groups: { Others: { on: false } } };
+  assert.equal(await vm.runInContext(`shouldTake(${JSON.stringify(item({ url: "https://example.test/f.torrent", filename: "f.torrent" }))})`, context), false, "T12: .torrent kept when Others off");
+  sync.fileTypes = undefined;
+
   // Firefox path (fileResponse): a taken response is cancelled for SwiftDL;
   // a group-off one is left untouched. Each case uses its own address: a
   // taken handoff that fails falls back to the browser and marks the address
@@ -139,6 +162,30 @@ vm.runInContext(fs.readFileSync("extension/background.js", "utf8"), context);
   sync.fileTypes = { rev: 0, groups: { Videos: { on: true } } };
   res = await fileResponse(fileHeaders('attachment; filename="clip.webm"'), "https://example.test/three.mp4");
   assert.equal(res.cancel, true, "Firefox path: group on, cancelled again");
+  // No filename + octet-stream (T9 through the gate): classify says Others
+  // from the MIME alone; Others off keeps it, lastKept falls back to the
+  // URL's basename, not an empty name.
+  sync.fileTypes = { rev: 0, groups: { Others: { on: false } } };
+  res = await fileResponse(fileHeaders("attachment", "application/octet-stream"), "https://example.test/downloads/setup-suite");
+  assert.equal(res.cancel, undefined, "Firefox path: no-name octet-stream, Others off → untouched");
+  assert.equal(store.lastKept.group, "Others", "T9: octet-stream classifies as Others");
+  assert.equal(store.lastKept.name, "setup-suite", "T9: lastKept name falls back to the URL's basename");
+  // .torrent file (T12 through the gate): Others; kept when Others is off.
+  res = await fileResponse(fileHeaders('attachment; filename="linux.torrent"', "application/x-bittorrent"), "https://example.test/four.torrent");
+  assert.equal(res.cancel, undefined, "Firefox path: .torrent with Others off → untouched");
+  assert.equal(store.lastKept.name, "linux.torrent", "T12: lastKept from the disposition name");
+  // Master off through the Firefox path too (T13): everything untouched,
+  // and no lastKept — the gate short-circuits before classifying.
+  const keptAtT13 = JSON.stringify(store.lastKept);
+  sync.enabled = false;
+  res = await fileResponse(fileHeaders('attachment; filename="clip.mp4"'), "https://example.test/five.mp4");
+  assert.equal(res.cancel, undefined, "Firefox path: master off → untouched (T13)");
+  assert.equal(JSON.stringify(store.lastKept), keptAtT13, "T13: master off records no new lastKept");
+  sync.enabled = true;
+  // A SHOWN type (rendered, not saved — Firefox shows its own viewer) never
+  // reaches the gate: the saved-vs-rendered heuristic runs first (§6).
+  res = await fileResponse(fileHeaders("", "application/pdf"), "https://example.test/view.pdf");
+  assert.equal(res.cancel, undefined, "Firefox path: rendered PDF never reaches the gate");
   sync.fileTypes = undefined;
 
   // ---------- sync: the push merges on a newer rev (T15) ----------
@@ -192,6 +239,35 @@ vm.runInContext(fs.readFileSync("extension/background.js", "utf8"), context);
   const okPush = await vm.runInContext(`pushFileTypes(${JSON.stringify(sync.fileTypes)})`, context);
   assert.equal(okPush, true, "port answers: pushFileTypes succeeds");
   fetchHandler = async () => ({ ok: true, json: async () => ({ result: { version: "2" } }) });
+
+  // ---------- video grabs: the master switch and the Videos toggle rule ----------
+  // The popup's and the player's grab buttons go through the "grab" handler.
+  // Master off (spec §5: interception fully disabled, video grabs included):
+  // refused with the reason, never a silent no-op.
+  const ask = (msg) => new Promise((resolve) => {
+    messageListener(msg, {}, resolve);
+  });
+  sync.enabled = false;
+  let grabAnswer = await ask({ type: "grab", url: "https://example.test/v/clip.mp4", filename: "clip.mp4" });
+  assert.equal(grabAnswer.ok, false, "master off: grab refused (spec §5)");
+  assert.ok(/not taking over/.test(grabAnswer.error), `master off grab says why: ${grabAnswer.error}`);
+  sync.enabled = true;
+  // Videos off (spec §7): refused with the hint.
+  sync.fileTypes = { rev: 0, groups: { Videos: { on: false } } };
+  grabAnswer = await ask({ type: "grab", url: "https://example.test/v/clip.mp4", filename: "clip.mp4" });
+  assert.equal(grabAnswer.ok, false, "Videos off: grab refused");
+  assert.ok(/Videos are kept/.test(grabAnswer.error), `Videos-off grab says why: ${grabAnswer.error}`);
+  // Videos on: goes through to the app.
+  sync.fileTypes = { rev: 0, groups: { Videos: { on: true } } };
+  native = async () => ({ ok: true });
+  delete store.api;
+  grabAnswer = await ask({ type: "grab", url: "https://example.test/v/clip.mp4", filename: "clip.mp4" });
+  assert.equal(grabAnswer.ok, true, "Videos on: grab hands over");
+  // The "media" reply carries both flags for the surfaces' off-states.
+  const mediaReply = await ask({ type: "media", tabId: 1, pageUrl: "https://example.test/x" });
+  assert.equal(mediaReply.videosOff, false, "media reply carries videosOff");
+  assert.equal(mediaReply.masterOff, false, "media reply carries masterOff");
+  sync.fileTypes = undefined;
 
   // ---------- sync: the master switch travels with the groups ----------
   // The app turning the master switch off reaches the store's `enabled`.

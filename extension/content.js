@@ -206,8 +206,9 @@
     if (!host) build();
     mount();
     if (video !== v) { video = v; setOpen(false); }
-    // The off-state rides on the button: dimmed while Videos is off.
-    btn.classList.toggle("dimmed", !!videosOff);
+    // The off-state rides on the button: dimmed while Videos is off or the
+    // master switch is off.
+    btn.classList.toggle("dimmed", !!videosOff || !!masterOff);
     prepareSoon();
     clearTimeout(hideTimer);
     wrap.classList.add("on");
@@ -233,6 +234,12 @@
     if (open) { setOpen(false); return; }
     panel.classList.remove("q", "note");
     setOpen(true);
+    // Master off: SwiftDL takes over nothing (spec §5). Explain, don't
+    // send — never a silent no-op, never a dead button.
+    if (masterOff) {
+      note("SwiftDL is not taking over downloads. Turn on Catch downloads in the popup.");
+      return;
+    }
     // Videos off: video grabs are kept by the browser. Explain, don't send
     // (spec §7) — never a silent no-op, never a dead button.
     if (videosOff) {
@@ -371,8 +378,10 @@
   }
 
   // Find the video under the pointer, even when the site layers controls
-  // on top of it. `videosOff` is the Videos toggle's state for the off-state.
-  let last = 0, disabled = null, videosOff = null;
+  // on top of it. `videosOff` is the Videos toggle's state for the off-state;
+  // `masterOff` is the master switch — "All off" disables interception,
+  // video grabs included (spec §5).
+  let last = 0, disabled = null, videosOff = null, masterOff = null;
   document.addEventListener("mousemove", async (e) => {
     const now = performance.now();
     if (now - last < 120) return;
@@ -382,16 +391,17 @@
     if (v) {
       const r = v.getBoundingClientRect();
       if (r.width < MIN_W || r.height < MIN_H) return;
-      if (disabled === null || videosOff === null) {
+      if (disabled === null || videosOff === null || masterOff === null) {
         try {
           const res = await chrome.runtime.sendMessage({ type: "media" });
           disabled = res?.disabled ?? false;
           videosOff = res?.videosOff ?? false;
-        } catch { disabled = false; videosOff = false; }
+          masterOff = res?.masterOff ?? false;
+        } catch { disabled = false; videosOff = false; masterOff = false; }
       }
       if (!disabled) show(v);
     } else if (video) { leftAt = now; scheduleHide(); }
   }, { passive: true });
   document.addEventListener("click", (e) => { if (open && host && !e.composedPath().includes(host)) setOpen(false); }, true);
-  chrome.storage.onChanged.addListener((c) => { if (c.disabledSites) disabled = null; if (c.fileTypes) videosOff = null; });
+  chrome.storage.onChanged.addListener((c) => { if (c.disabledSites) disabled = null; if (c.fileTypes) videosOff = null; if (c.enabled) masterOff = null; });
 })();

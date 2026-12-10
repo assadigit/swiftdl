@@ -101,30 +101,35 @@ async function main() {
     if (r?.ok) setTimeout(() => location.reload(), 600);
   };
 
-  const { items = [], videosOff = false } = await chrome.runtime.sendMessage({ type: "media", tabId: tab.id, pageUrl: tab.url });
+  const { items = [], videosOff = false, masterOff = false } = await chrome.runtime.sendMessage({ type: "media", tabId: tab.id, pageUrl: tab.url });
   const files = items.filter((m) => m.kind === "file");
   // The oldest stream is the player's main playlist, with every quality.
   const stream = pickStream(items);
   const title = (tab.title || "download").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
   const ext = (m) => (/\.([a-z0-9]{2,4})(?:$|[?#])/i.exec(new URL(m.url).pathname) || [])[1]?.toLowerCase() || (m.mime.split("/")[1] || "mp4").replace(/^x-/, "").slice(0, 4);
 
-  // Videos off: the rows stay (media sniffing is unaffected, spec §7) but go
-  // dimmed with a disabled button, and one hint line gives the reason.
-  const dl = videosOff
-    ? (attrs) => `<button class="dl" ${attrs} disabled aria-disabled="true" aria-label="Videos are kept by the browser — manage in File types" title="Videos are kept by the browser — manage in File types">${DL_ICON}</button>`
+  // Videos off (or the master switch off): the rows stay (media sniffing is
+  // unaffected, spec §7) but go dimmed with a disabled button, and one hint
+  // line gives the reason.
+  const off = videosOff || masterOff;
+  const offHint = masterOff
+    ? "SwiftDL is not taking over downloads. Turn on Catch downloads above."
+    : "Videos are kept by the browser — manage in File types";
+  const dl = off
+    ? (attrs) => `<button class="dl" ${attrs} disabled aria-disabled="true" aria-label="${esc(offHint)}" title="${esc(offHint)}">${DL_ICON}</button>`
     : (attrs) => `<button class="dl" ${attrs} aria-label="Download with SwiftDL" title="Download with SwiftDL">${DL_ICON}</button>`;
 
   let html = files.map((m, i) => {
     const e = ext(m);
     const audio = /^audio/.test(m.mime) || /mp3|m4a|aac|ogg|opus|flac|wav/.test(e);
-    return `<div class="m${videosOff ? " off" : ""}"><span class="tag">${e.toUpperCase()}</span><span class="mt"><b>${audio ? "Audio" : "Video"}</b><span title="${esc(m.url)}">${m.size ? bytes(m.size) : esc(new URL(m.url).hostname)}</span></span>${dl(`data-i="${i}"`)}</div>`;
+    return `<div class="m${off ? " off" : ""}"><span class="tag">${e.toUpperCase()}</span><span class="mt"><b>${audio ? "Audio" : "Video"}</b><span title="${esc(m.url)}">${m.size ? bytes(m.size) : esc(new URL(m.url).hostname)}</span></span>${dl(`data-i="${i}"`)}</div>`;
   }).join("");
-  if (stream) html += `<div class="m${videosOff ? " off" : ""}"><span class="tag stream">${stream.kind.toUpperCase()}</span><span class="mt"><b>Stream</b><span>Choose the quality in SwiftDL</span></span>${dl("data-stream")}</div>`;
+  if (stream) html += `<div class="m${off ? " off" : ""}"><span class="tag stream">${stream.kind.toUpperCase()}</span><span class="mt"><b>Stream</b><span>Choose the quality in SwiftDL</span></span>${dl("data-stream")}</div>`;
   // Video sites go through SwiftDL's quality picker, whatever the page loaded.
   if (host && VIDEO_SITE.test(host)) {
-    html = `<div class="m${videosOff ? " off" : ""}"><span class="tag">PAGE</span><span class="mt"><b>This video</b><span>Choose the quality in SwiftDL</span></span>${dl("data-page")}</div>`;
+    html = `<div class="m${off ? " off" : ""}"><span class="tag">PAGE</span><span class="mt"><b>This video</b><span>Choose the quality in SwiftDL</span></span>${dl("data-page")}</div>`;
   }
-  if (videosOff) html += `<p class="hint off">Videos are kept by the browser — manage in File types</p>`;
+  if (off) html += `<p class="hint off">${esc(offHint)}</p>`;
   // All off: no group will take anything — say so once, plainly (spec §5).
   const groups = settings.fileTypes?.groups || {};
   if (groups.Videos !== undefined && Object.values(groups).every((g) => !g.on)) {

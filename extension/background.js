@@ -551,6 +551,9 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
           // Video grabs follow the Videos toggle (spec §7): the player
           // button and the popup's media rows show an off-state instead.
           videosOff: settings.fileTypes?.groups?.Videos?.on === false,
+          // ... and the master switch (spec §5: "All off" disables
+          // interception, video grabs included). One flag, two surfaces.
+          masterOff: settings.enabled === false,
         };
       }
       case "prepare":
@@ -562,6 +565,15 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
         try { return { qualities: await streamQualities(msg.url) }; } catch (e) { return { qualities: null, error: String(e?.message || e) }; }
       case "grab":
         try {
+          // The gate behind the popup's and the player's grab buttons:
+          // explicit intent within the extension, but the master switch
+          // and the Videos toggle still rule (spec §5/§7). Off: refuse
+          // with the reason, so the surface can say so, not fail silently.
+          {
+            const settings = await getSettings();
+            if (settings.enabled === false) return { ok: false, error: "SwiftDL is not taking over downloads. Turn on Catch downloads in the popup." };
+            if (settings.fileTypes?.groups?.Videos?.on === false && !msg.force) return { ok: false, error: "Videos are kept by the browser — manage in File types" };
+          }
           await sendToApp({ url: msg.url, referrer: pageUrl, filename: msg.filename, qualities: msg.qualities, pick: msg.pick });
           return { ok: true };
         } catch (e) {

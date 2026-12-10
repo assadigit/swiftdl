@@ -133,6 +133,11 @@ toggle**:
 - **Videos off:** the player button and popup video rows switch to a clear
   off-state — visible, disabled-looking, with "Videos are kept by the browser —
   manage in File types". Never a silent no-op.
+- **Master switch off (§5's "All off" spirit):** video grabs are interception
+  too — the same off-state, with the master-off hint (§10.4). The grab
+  handler refuses with the reason rather than failing silently. (Added in
+  Session 4's hardening pass; before it, a master-off extension still sent
+  player grabs.)
 - Media sniffing itself (badge counts, the popup's "On this page" list) is
   unaffected; SwiftDL still sees streams, it just won't take them over.
 
@@ -290,9 +295,17 @@ extension-initiated only, and the app cannot write `chrome.storage`. Therefore:
 | Learn more | Browsers handle documents and images well; SwiftDL's segmented engine shines on big media and archives. |
 | Popup kept row | kept by browser + Download with SwiftDL anyway |
 | Videos-off hint | Videos are kept by the browser — manage in File types |
+| Master-off hint (player panel) | SwiftDL is not taking over downloads. Turn on Catch downloads in the popup. |
+| Master-off hint (popup media list) | SwiftDL is not taking over downloads. Turn on Catch downloads above. |
+| Popup all-off hint | Every file type is off. SwiftDL will take over nothing. |
+| Kept-row success | Sent to SwiftDL |
 | Log line | `#<id> type gate: kept by the browser (<Group>)` |
 
 All strings English, plain voice, no marketing. No placeholder text ships.
+The master-off hints (added in Session 4's hardening pass: the master
+switch must disable video grabs too, §5, and every off-state explains
+itself) and the popup all-off hint and kept-row success state were
+ratified after their first use; they follow the same table's voice.
 
 ## 11. Out of scope / later
 
