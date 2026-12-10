@@ -425,3 +425,49 @@ Appended at every checkpoint (format per docs/plan-filetype-gate.md).
   was accounted for).
 - Next: the release commit (version bump + CHANGELOG date) and the
   v0.7.0 tag, then the session wrap-up entry.
+
+## 2026-12-10 — Session 4, release + WRAP-UP — 56540cd, tag v0.7.0
+- Done: `chore(release): 0.7.0` — versions bumped (workspace Cargo.toml +
+  Cargo.lock, tauri.conf.json, extension/manifest.json), CHANGELOG's
+  Unreleased block became `## [0.7.0] - 2026-12-10`, the stale
+  light/dark panel screenshots regenerated at the current state (the
+  committed ones predated Session 3's master row), and the unused
+  `msg.force` escape hatch came out of the grab gate. Tag `v0.7.0`
+  pushed and verified by `git ls-remote` (`56540cd` on remote main and
+  the tag).
+- Exit criteria (plan S4 / spec §13), all verified at the tag:
+  1. Group off → browser keeps on both engine paths + kept row —
+     harness sims (Chromium shouldTake, Firefox fileResponse incl.
+     T9/T12/T13), popup render check; real-browser engine paths and
+     the Alt bypass verified by code reading (noted, not faked).
+  2. All-on default = today's behavior — default-all-on sim + the gate
+     is additive after the existing checks.
+  3. App/extension convergence per §9 — T14/T15 sync sims + cargo
+     wire/persist/push tests.
+  4. Video grabs honor Videos off with a visible off-state — grab
+     refusal sims + popup render check + content.js off-state (walked
+     the code); master off now disables them too (4.2's fix).
+  5. All tests green, fixture rows green on both runners — 18 rows in
+     `tools/test_extension.cjs` and `tools/test_filetypes.cjs`, full
+     suites green at the tag.
+  6. Light/dark screenshots on the new panel — regenerated at the
+     Session-3+4 panel, committed in the release.
+  A11y: panel keyboard-walked end to end (18 headless checks), popup
+  markup render-checked (11); focus survives every re-render path.
+  Docs: README bullets, CHANGELOG 0.7.0, spec → Implemented, these
+  notes. Release: v0.7.0 tagged and pushed.
+- Tests: `npm run check` (type-check + 18 fixture rows + a11y markup
+  contract), `tools/test_extension.cjs` (connection/fallback/gate/sync
+  + Session 4 edge sims), `cargo test --workspace` at 0.7.0 (77
+  passed + 11 ignored, 14 passed engine) — all green at `56540cd`.
+- Decisions: (1) tagged — no red suite, no broken acceptance criterion,
+  no leftover; the plan's default. (2) GitHub Actions still shows zero
+  runs on the fork, as in every session before; verified by ref
+  comparison instead (`git rev-parse` main/HEAD, `git ls-remote` for
+  the tag all agree). CI is not executing; the maintainer should check
+  the Actions tab (workflows exist in `ci.yml` — likely disabled or
+  needs enabling for this account). (3) Known, harmless: mock mode
+  still doesn't bump `fileTypesRev` on save (the real backend does);
+  kept as is per the kickoff.
+- Next: the file-type gate feature is complete and shipped at v0.7.0.
+  Nothing is queued for a Session 5; the plan's four sessions are done.
