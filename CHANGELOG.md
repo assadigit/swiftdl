@@ -12,19 +12,23 @@ uses [Semantic Versioning](https://semver.org/).
   switch in the extension popup. A group off means the browser keeps those
   downloads itself; the popup shows a "kept by browser" row with a one-click
   "Download with SwiftDL anyway", and video download buttons on players
-  follow the Videos toggle with a clear off-state.
+  follow the Videos toggle with a clear off-state. The master switch and
+  Alt-click still override everything.
 - Edit each group's list of file types in the app's new Settings → File
   types tab: turn groups on or off, add or remove extensions (an extension
   belongs to one group), reset to the defaults, and see what is off. The
   clipboard offer and the "Find files on a page" list follow the same
-  groups: a link whose group is off shows "browser keeps" instead.
+  groups: a link whose group is off shows "browser keeps" instead. The
+  panel is fully keyboard-navigable: focus stays on the switch you just
+  toggled or the chip you just removed, and every control is labelled for
+  screen readers.
 - The two stores now sync: changes made in the app reach the popup the next
   time it checks the connection or a download is handed over, and the popup's
   toggles write straight through to the app (through its local API or the
   helper), with an edit made while SwiftDL is closed syncing at the next
-  check. A master "Take over downloads" switch joins both surfaces, and
-  "Manage in SwiftDL" in the popup opens the app's Settings on the File
-  types tab.
+  check. A master "Take over downloads" switch joins both surfaces — off,
+  it stops browser downloads *and* video grabs — and "Manage in SwiftDL"
+  in the popup opens the app's Settings on the File types tab.
 
 ## [0.6.5] - 2026-12-05
 

@@ -1,6 +1,6 @@
 # Spec: File-type control — choose what SwiftDL takes over from the browser
 
-- **Status:** Approved for implementation (2026-12-09)
+- **Status:** Implemented (2026-12-10)
 - **Owner:** assadigit/swiftdl (fork of harshsinghsv/swiftdl @ v0.6.5, `cf2d67d`)
 - **Type:** UI/UX rework + functional feature (extension, native host, RPC, app UI)
 - **Companion docs:** `docs/plan-filetype-gate.md` (session plan), `docs/session-prompt.md` (kickoff prompt)

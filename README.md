@@ -137,6 +137,7 @@ SwiftDL checks the file before downloading: its real name, size, type and whethe
 **Downloads**
 
 - **Resume anything.** Pause, quit, lose your connection or crash: SwiftDL continues where it stopped.
+- **File types you choose:** pick which of Videos, Documents, Compressed, Pictures and Others SwiftDL takes over from the browser; the rest stay in the browser.
 - **Torrents and magnet links,** with the files you pick. FTP links and Metalink files too.
 - **Paste many links at once,** including patterns like `file[01-50].zip`.
 - **Find files on a page** and download the ones you want.
@@ -201,6 +202,7 @@ Eight connections finishing in exactly an eighth of the time shows the rebalanci
 The SwiftDL extension works in **Chrome, Edge, Brave, Vivaldi and Firefox**, and in their forks such as Opera, Helium, Thorium, ungoogled-chromium, Zen, LibreWolf and Waterfox:
 
 - Sends browser downloads to SwiftDL, with your cookies and referrer.
+- **Choose which file types SwiftDL takes over** — Videos, Documents, Compressed, Pictures or Others — in its popup or in SwiftDL's Settings → File types; a group switched off stays in the browser.
 - Adds **Download with SwiftDL** to the right-click menu on links and media.
 - Shows a **Download video** button over video players.
 - Hold <kbd>Alt</kbd> while clicking a link to let the browser handle that download.

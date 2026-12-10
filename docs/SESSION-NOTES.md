@@ -347,3 +347,52 @@ Appended at every checkpoint (format per docs/plan-filetype-gate.md).
   `git rev-parse HEAD origin/main` both `dedad38…`.
 - Next: Session 4 — a11y pass, edge hardening (T10/T11, Firefox interplay,
   master-off), docs/CHANGELOG polish, final QA, `v0.7.0` tag.
+
+## 2026-12-10 — Session 4, checkpoints 4.1 and 4.2 — f8d81d3, 5212ee5
+- Done: **4.1 a11y** (`fix(ui)`). Panel audit: switches/icons/inputs were
+  already labelled; the real gap was focus — `renderTypes()` re-renders on
+  every interaction and the old restore selector `[data-t]` matched the
+  Edit… button before the switch, so keyboard users lost their place on
+  every toggle/chip-remove. Every control now carries `data-f`, each path
+  restores focus precisely (switch keeps it, × moves to the surviving
+  chip's slot, add input keeps it after Enter, blur commits don't steal it
+  back), and the change handler ignores non-checkbox inputs (a change on
+  the add input used to read `.checked` = false and silently turn the
+  group off). Popup: aria-labels on the five switches, disabled media
+  buttons carry the hint as their label, the kept-row button names file +
+  group, section labels became real h2s. Scope: `ui` per the plan, but the
+  popup markup changed too, so popup files ride the same commit (one
+  commit per plan; scope noted `ui` with extension content listed in the
+  message). **4.2 hardening** (`fix(extension)`): one real bug — master
+  off did not stop video grabs (spec §5 "All off ... including video-page
+  grabs"); the player button and popup media rows still sent. `grab` now
+  refuses with the reason ("SwiftDL is not taking over downloads. Turn on
+  Catch downloads…"), `media` replies carry `masterOff`, both surfaces
+  dim/explain, and a stale content script's grab fails with the §10.4
+  hint instead of downloading. Spec §10.4 gained the master-off/all-off/
+  success strings (ratified post-use, same voice) and §7 documents the
+  master-off grab rule.
+- Tests: `npm run check` green (18 fixture rows + a11y markup contract);
+  `tools/test_extension.cjs` green — new sims: master-off grab refusal,
+  Videos-off grab refusal, grab success, media flags, T10 through the
+  live gate (zip→Others, kept, lastKept names the catch-all), T12
+  (.torrent kept), Firefox no-name octet-stream (T9, lastKept falls back
+  to the URL basename), .torrent via disposition, master off leaves the
+  response untouched with no new lastKept (T13), rendered PDF never
+  reaches the gate; `cargo test --workspace` green (77+11i/14 — no Rust
+  touched in S4 so far). Real keyboard walk (headless Chromium, mock
+  mode): 18 panel checks green; rendered popup with stubbed chrome APIs:
+  11 checks green.
+- Decisions: (1) harness `onMessage` listener is now captured (like the
+  native stub) so message handlers can be driven directly. (2) Verified
+  by code reading, not the harness, and noted as such: Alt bypass sits
+  before the type gate in `shouldTake` (unchanged); the real Firefox
+  `webRequestBlocking` registration is conditional with the `onCreated`
+  fallback; context menus stay exempt (explicit intent, §3). (3) Mock
+  mode still doesn't bump `fileTypesRev` on save (the real backend does);
+  left as is — mock is a UI stand-in. (4) Toolchain was rebuilt after a
+  sandbox recycle (rustup reinstall + ~660-deb sysroot extraction);
+  nothing from it is in the repo.
+- Next: 4.3 — CHANGELOG accuracy pass, README File types bullet, spec
+  status → Implemented, SESSION-NOTES; 4.4 — final QA and the v0.7.0
+  go/no-go.
