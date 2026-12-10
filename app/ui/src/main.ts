@@ -4,7 +4,7 @@
 import "./styles.css";
 import { invoke, listen, currentWindow, $ } from "./api";
 import type { Item, Settings, IntegrationStatus, BrowserStatus, Incoming, ProbeInfo, Header, Status, Commands, UpdateInfo, PhoneLink } from "./api";
-import { icon, CATS, catOf, parts, bytes, speed, dur, when, esc, host, segBar, defaultCategories, defaultFileTypeGroups, isAbsolute } from "./util";
+import { icon, CATS, catOf, parts, bytes, speed, dur, when, esc, host, segBar, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf } from "./util";
 import type { Category, FileTypeGroup } from "./util";
 
 const appWindow = currentWindow();
@@ -773,8 +773,14 @@ window.addEventListener("focus", async () => {
   if (!state.settings?.watchClipboard || $("dlg-add").open || $("dlg-settings").open) return;
   const u = await readClip();
   if (!u || u === lastClip) return;
-  const file = /\.(zip|rar|7z|iso|exe|msi|dmg|pkg|deb|rpm|apk|mp4|mkv|mp3|flac|pdf|torrent)(\?|#|$)/i.test(u) || /^magnet:/i.test(u);
-  if (!file && !(await invoke("is_media_url", { url: u }).catch(() => false))) return;
+  // The old hardcoded extension list is replaced by the gate (spec §10.3):
+  // a file link is offered only when its group is on. Links with no
+  // extension (plain pages) never offered, exactly as today; magnet links
+  // and media pages are explicit-intent flows and stay outside the gate.
+  const gate = takesOver(u, state.settings?.fileTypeGroups);
+  const fileLink = gateExtOf(u) !== "";
+  const media = /^magnet:/i.test(u) || (await invoke("is_media_url", { url: u }).catch(() => false));
+  if (!media && !(fileLink && gate.takes)) return;
   lastClip = u;
   openComposer();
 });
@@ -892,9 +898,15 @@ function grabVisible(): Found[] {
 }
 function renderGrab() {
   const list = grabVisible();
-  const cats = ["File", ...Object.keys(CATS).filter((c) => c !== "Other" && grab.all.some((f) => looksLikeFile(f.name) && catOf(f.name, state.settings?.categories) === c)), "All"];
+  const cats = ["File", ...Object.keys(CATS).filter((c) => c !== "Other" && grab.all.some((f) => looksLikeFile(f.name) && catOf(f.name, state.settings?.categories) === grab.cat)), "All"];
   $("grab-chips").innerHTML = cats.map((c) => `<button type="button" class="chip${c === grab.cat ? " on" : ""}" data-c="${c}" aria-pressed="${c === grab.cat}"><span>${c === "File" ? "All files" : c === "All" ? "Every link" : c}</span></button>`).join("");
-  $("grab-list").innerHTML = list.map((f) => `<label class="grab-row"><input type="checkbox" data-u="${esc(f.url)}"${grab.picked.has(f.url) ? " checked" : ""}><span class="gn" title="${esc(f.url)}">${esc(f.name || f.url)}</span><span class="gh">${esc(host(f.url))}</span></label>`).join("") || `<p class="muted" style="padding:10px 12px">Nothing here.</p>`;
+  // A row whose group is off gets a quiet "browser keeps" tag (spec §10.3);
+  // clicking still adds — that's explicit intent.
+  const keeps = (name: string) => {
+    const g = takesOver(name, state.settings?.fileTypeGroups);
+    return g.takes ? "" : `<span class="gk">${icon("info")}<span>browser keeps</span></span>`;
+  };
+  $("grab-list").innerHTML = list.map((f) => `<label class="grab-row"><input type="checkbox" data-u="${esc(f.url)}"${grab.picked.has(f.url) ? " checked" : ""}><span class="gn" title="${esc(f.url)}">${esc(f.name || f.url)}</span>${keeps(f.name || f.url)}<span class="gh">${esc(host(f.url))}</span></label>`).join("") || `<p class="muted" style="padding:10px 12px">Nothing here.</p>`;
   const n = grab.picked.size;
   if (grab.all.length) $("grab-state").textContent = `${list.length} shown · ${n} selected`;
   $("grab-go").disabled = !n;

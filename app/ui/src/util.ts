@@ -89,6 +89,64 @@ export const defaultFileTypeGroups = (): FileTypeGroup[] => GATE_GROUPS.map(([na
 /** The order groups are searched in (first wins on an untidied duplicate). */
 export const GROUP_ORDER = ["Videos", "Documents", "Compressed", "Pictures", "Others"];
 
+// The gate's classify (spec §8.3), aligned with extension/filetypes.js: the
+// truth table extension/tests/filetypes-fixture.json is asserted against both
+// copies (tools/test_filetypes.cjs). The fixture is the spec.
+const GATE_DEFAULTS = new Map(GATE_GROUPS.map(([name, e]) => [name, e.split(" ")] as const));
+const normExt = (raw: unknown): string => String(raw ?? "").toLowerCase().trim().replace(/^\.+/, "");
+
+/** The extension of a file name or address, or "" when there is none.
+ *  Everything from the first "?" or "#" is parameters; a trailing dot is not
+ *  an extension either ("archive.tar.gz."); dot-files like ".gitignore"
+ *  have no extension. */
+export function gateExtOf(name: string | null | undefined): string {
+  const stem = String(name ?? "").split(/[?#]/)[0].split(/[\\/]/).pop() || "";
+  const base = stem.replace(/\.+$/, "");
+  const dot = base.lastIndexOf(".");
+  if (dot < 1) return "";
+  return normExt(base.slice(dot + 1));
+}
+
+/** Which of the five groups a file falls in (spec §8.3): the name's
+ *  extension decides when a group lists it; a name with no extension (or
+ *  one no group lists) falls back to the MIME type; anything still
+ *  unrecognised is the catch-all. `groups` is the resolved store (spec §8.1
+ *  shape); leave it out for the defaults. */
+export function classify(filename: string | null | undefined, mime?: string | null, groups?: FileTypeGroup[] | Record<string, { on: boolean; extensions: string[] }>): string {
+  const ext = gateExtOf(filename);
+  if (ext) {
+    // Tidy keeps the lists disjoint; where an untidied state lists the
+    // extension in several groups, the group listing it by default wins —
+    // a custom listing takes over only once the other group removes it
+    // (fixture T11).
+    let custom: string | null = null;
+    for (const name of GROUP_ORDER) {
+      const list = (groups as Record<string, { extensions: string[] }> | undefined)?.[name]?.extensions ?? GATE_DEFAULTS.get(name) ?? [];
+      if (!list.map(normExt).includes(ext)) continue;
+      if (GATE_DEFAULTS.get(name)?.includes(ext)) return name;
+      custom ??= name;
+    }
+    if (custom) return custom;
+  }
+  const type = String(mime ?? "").toLowerCase().split(";")[0].trim();
+  if (/^video\//.test(type) || /^audio\//.test(type)) return "Videos";
+  if (type === "application/pdf" || type.startsWith("application/vnd.") || type.startsWith("text/")) return "Documents";
+  if (/(zip|rar|7z|tar|gzip|bzip|xz|zstd|iso)/.test(type)) return "Compressed";
+  if (/^image\//.test(type)) return "Pictures";
+  // Everything else — x-msdownload, x-executable, an octet-stream with no
+  // name to sniff, unknown types — is the catch-all group.
+  return "Others";
+}
+
+/** The gate's decision for one group list: which group the file is in, and
+ *  whether SwiftDL takes it over (spec §6). `groups` in the Settings shape
+ *  (FileTypeGroup[]); a missing list means all-on defaults. */
+export function takesOver(filename: string | null | undefined, groups?: FileTypeGroup[]): { group: string; takes: boolean } {
+  const group = classify(filename, undefined, groups as Record<string, { on: boolean; extensions: string[] }> | undefined);
+  const g = (groups || []).find((x) => x.name === group);
+  return { group, takes: !groups || !groups.length ? true : g ? g.on : true };
+}
+
 /** The category a file name falls in, by extension. */
 export function catOf(name: string | null | undefined, cats: Category[] = DEFAULTS): string {
   const e = (/\.([a-z0-9]{1,10})$/i.exec(name || "") || [])[1]?.toLowerCase() || "";
