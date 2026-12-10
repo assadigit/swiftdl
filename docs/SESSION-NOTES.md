@@ -327,3 +327,23 @@ Appended at every checkpoint (format per docs/plan-filetype-gate.md).
 - Tests: all three suites green at commit time.
 - Decisions: none beyond the harness stub above.
 - Next: Session 4 — a11y pass, edge hardening, docs, final QA, v0.7.0.
+
+## 2026-12-10 — Session 3, wrap-up — 8f7a4db..dedad38 pushed
+- Done: Session 3's slice of spec §13 is complete. The commits:
+  `feat(app): push file-type groups on ping and handoff replies` (3.1+3.2
+  Rust), `feat(extension): popup write-through for file-type settings`
+  (3.2 extension + 3.3 UI), `test(app): file-type sync round-trip` (3.4),
+  `docs: session 3 checkpoint notes`, and `test(app): fix a double-lock in
+  the sync test fake` (the deadlock the 3.4 run caught). main fast-forwarded
+  and pushed; `origin/main..HEAD` empty at `dedad38`.
+- Tests: `npm run check` green (18 fixture rows + takesOver/gateExtOf);
+  `node tools/test_extension.cjs` green (gate + T14/T15 sync block);
+  `cargo test --workspace` green (77 passed, 11 ignored + 14 passed; up
+  from the Session 2 baseline of 71+14 — the six new tests: wire
+  round-trip, ping/handoff push shape, swiftdl.filetypes round-trip +
+  junk refusal, helper persist/tidy/rev-bump, --filetypes arg).
+- Decisions: none new. CI: GitHub Actions still shows zero runs on the
+  fork (as in Sessions 1-2); verified by ref comparison instead —
+  `git rev-parse HEAD origin/main` both `dedad38…`.
+- Next: Session 4 — a11y pass, edge hardening (T10/T11, Firefox interplay,
+  master-off), docs/CHANGELOG polish, final QA, `v0.7.0` tag.
