@@ -7,160 +7,250 @@ The repo is at `/home/z/my-project/swiftdl` (cloned, remote set, token below).
 ## 0. First five minutes of every session
 
 1. `cd /home/z/my-project/swiftdl && git status && git log --oneline -8` — see
-   where things stand.
+   where things stand. **The sandbox recycles between sessions and the clone
+   does NOT survive** (lost before Session 2 and again before this prompt was
+   written): if `/home/z/my-project/swiftdl` is missing,
+   `git clone https://github.com/assadigit/swiftdl.git` and continue.
 2. Read, in this order:
    - `docs/SESSION-NOTES.md` (history of what every checkpoint did)
    - `docs/spec-filetype-gate.md` (THE binding spec)
    - `docs/plan-filetype-gate.md` (this session's checkpoints)
 3. Run the quick health check: `cd app && npm install && npm run check`
-   (Node/tsc), `node ../tools/test_extension.cjs`, and
-   `cargo test --workspace` if any Rust is touched.
+   (now also runs `tools/test_filetypes.cjs`), `node ../tools/test_extension.cjs`,
+   and cargo if Rust is touched this session — see §5b (3.1–3.3 touch Rust:
+   `cargo test --workspace` runs at each of those checkpoints and at wrap-up).
 4. Check `git log origin/main..HEAD` — anything unpushed? Push it if it's a
    finished checkpoint; if it's WIP (`chore(wip)`), finish it first.
 
 ## 1. Mission
 
-Users must be able to choose **which file types SwiftDL takes over from the
-browser** — five groups (Videos, Documents, Compressed, Pictures, Others),
-each on/off, set from a new **File types** tab in the app's Settings and from
-quick-toggles in the extension popup. Groups off → the browser keeps those
-downloads. Verified during investigation: **no format check exists anywhere
-today** — the gate was added in Session 1 to `extension/background.js`
-`shouldTake()` (and the Firefox `fileResponse` path). Remaining work: the
-app side (settings model + File types tab), the sync layer (app = editor of
-record; extension store = cache; push piggybacks on ping/handoff replies;
-popup writes through), then polish.
+Users choose which file types SwiftDL takes over from the browser — five
+groups (Videos, Documents, Compressed, Pictures, Others), each on/off, set
+from the app's Settings → File types tab and quick-toggled in the extension
+popup. Groups off → the browser keeps those downloads. The gate is live on
+the extension side (Session 1) and the app side (Session 2): the panel
+edits and persists the groups, and the clipboard-watch and grabber paths
+respect the gate. The two stores do not talk yet. **This session builds the
+sync layer**: the app pushes its resolved groups on ping/handoff replies,
+the popup writes through to the app store, and "Manage in SwiftDL" jumps
+straight to the File types tab.
 
-**Authoritative docs (read them; do not guess):**
-- Spec: `docs/spec-filetype-gate.md` — problem, groups, decision flow, data
-  model, classification algorithm, sync design, UI, strings, test matrix T1–T15.
-- Plan: `docs/plan-filetype-gate.md` — 4 sessions × checkpoints, commit
-  messages, acceptance map, risk register.
-- History: `docs/SESSION-NOTES.md` — appended at every checkpoint.
+Authoritative docs (read them; do not guess): `docs/spec-filetype-gate.md`
+(§9 sync protocol, §8.1 storage shapes, §6/§7 gate, §10 UI, §12 test
+matrix), `docs/plan-filetype-gate.md` (4 sessions × checkpoints),
+`docs/SESSION-NOTES.md` (appended every checkpoint).
 
-## 2. Where things stand (Session 1 done)
+## 2. Where things stand (Sessions 1–2 done, all pushed)
 
-The gate is live on the extension side: a group off keeps those downloads
-in the browser on both engine paths (Chromium `onCreated`/determining
-filename + Firefox `fileResponse`), `lastKept` powers a "kept by browser"
-row with "Download with SwiftDL anyway" (explicit intent, new `anyway`
-handler), video grabs honor the Videos toggle, and the popup has five live
-toggles. Commits `4b890ed..1c5c46b` on `main`. Known limitations: popup
-toggles write the extension store only (write-through is Session 3); the
-`show` message carries a `filetypes` flag the app doesn't understand yet
-(Session 3); GitHub Actions shows zero runs on the fork (pushes succeed and
-refs verify; CI not executing — check the Actions tab, likely needs
-enabling).
+Session 1 (commits `4b890ed..1c5c46b`): the gate is live on the extension
+side — `shouldTake` ends with the type gate, Firefox `fileResponse` passes
+the real Content-Type in, `lastKept` powers a "kept by browser" row with
+"Download with SwiftDL anyway", video grabs honor the Videos toggle, the
+popup has five live toggles.
+
+Session 2 (commits `aa980bb..a20399b`): the app side. `settings.rs` has
+`FileTypeGroup`/`file_type_groups`/`file_types_rev` with `tidy_file_types()`
+(called at load and save; rev bumped only when the resolved groups changed).
+The File types tab (between Browser and About) is fully usable: five group
+rows, chip editor with cross-group moves, confirm-dialog reset, dimming,
+summary line. `util.ts` has the fixture-aligned gate copy (`classify`,
+`gateExtOf`, `takesOver`); the clipboard-watch regex and the grabber follow
+the gate. `tools/test_filetypes.cjs` holds the UI copy to the fixture and
+runs inside `npm run check`. Light/dark screenshots: `docs/assets/types-{light,dark}.png`.
+
+Known limitations (all expected; this session or S4 resolves them):
+- Popup toggles write `chrome.storage.sync` only — the app never sees them.
+- The app's group changes never reach the extension store.
+- The popup's "Manage in SwiftDL" sends `{type:"show", filetypes:true}`;
+  `background.js` forwards the flag but the app ignores it.
+- The master "Take over downloads" row is deferred to 3.2 (it surfaces the
+  extension `enabled` state, which becomes writable once write-through
+  exists).
+- Mock mode does not bump `fileTypesRev` on save; the real backend does.
+- GitHub Actions shows zero runs on the fork (pushes succeed and refs
+  verify; verify by ref comparison and flag in the report).
 
 ## 3. What each session covers
 
-- **Session 1 — Gate core (extension): DONE 2026-12-09.**
-- **Session 2 — App settings + panel UI (THIS SESSION):** `settings.rs`
-  model (`fileTypeGroups`, rev, tidy), `get_state` exposure, File types tab
-  (master row, five group rows with chip editors, reset), gate the
-  clipboard-watch + grabber paths, UI tests.
-- **Session 3 — Sync:** ping/handoff reply push, `swiftdl.filetypes` RPC +
-  native fallback, popup write-through + pendingSync, jump-to-panel, sync tests.
-- **Session 4 — Polish:** a11y pass, edge hardening (T10/T11, Firefox interplay,
-  master-off), docs/CHANGELOG, final QA, light/dark screenshots.
+- Session 1 — Gate core (extension): DONE 2026-12-09.
+- Session 2 — App settings + panel UI: DONE 2026-12-10.
+- Session 3 — Sync (THIS SESSION): ping/handoff push, `swiftdl.filetypes` RPC
+  + native fallback, popup write-through + `pendingSync`, the master row,
+  jump-to-panel, sync tests.
+- Session 4 — Polish: a11y pass, edge hardening (T10/T11, Firefox interplay,
+  master-off), docs/CHANGELOG, final QA, `v0.7.0` tag.
+- Find the exact checkpoint in SESSION-NOTES.md (last "Next:" line).
 
-Find the exact checkpoint you're on in `SESSION-NOTES.md` (last "Next:" line).
+## 4. Session 3 checkpoints (from the plan, binding)
 
-## 4. Working rules
+3.1 Ping push — `rpc.rs`: `aria2.getVersion` and `swiftdl.download` success
+    replies carry `fileTypes: {groups, rev}`; `native_host.rs` ping + show +
+    download replies carry it (read `settings.json`, embed resolved groups +
+    rev — the helper process reads the file; it has no manager). Extension
+    merges when the pushed rev is newer than its stored rev AND it has no
+    `pendingSync`. → `feat(app): push file-type groups on ping and handoff
+    replies`
+3.2 Write-through — `rpc.rs` new `swiftdl.filetypes` method (validate,
+    tidy, persist, bump rev, return rev — go through the running manager's
+    settings path or a settings-file write that matches it); `native_host.rs`
+    new `{type:"filetypes"}` handler (persist to `settings.json`; if the app
+    is running, forward via the local API to avoid write races — same
+    pattern as `via_local_api`); popup toggle handler: local write (instant
+    gate effect) → port call → native fallback → `pendingSync: true` when
+    both fail, retried on the next successful ping/handoff, deferring
+    incoming pushes while pending. Land the master "Take over downloads"
+    row here too (it writes `enabled` through the same path). →
+    `feat(extension): popup write-through for file-type settings`
+3.3 Jump to panel — app `--filetypes` single-instance arg (like
+    `--add`/`--prepare` in `main.rs:94-142`): opens the main window's
+    Settings on the File types tab. The extension already sends
+    `{type:"show", filetypes:true}` (`background.js:515`); `native_host.rs`
+    maps it to `--filetypes`. `openSettings("types")` in `main.ts` already
+    accepts a tab name; check `main.rs`'s single-instance hook and how args
+    reach the UI window. → `feat(app): open Settings on the File types tab
+    from the popup`
+3.4 Sync tests — `test_extension.cjs` simulates the push merge (fixture
+    rows T14/T15): newer-rev merge, `pendingSync` defers push,
+    last-writer-wins warn; `cargo test` for `swiftdl.filetypes` persist +
+    rev bump + the native-host filetypes path. Push with the 3.4 commit. →
+    `test(app): file-type sync round-trip`
 
-- **Per-session branch** off `main`: `feature/filetype-gate-s<n>` (this
-  session: `feature/filetype-gate-s2`).
-- **A checkpoint = commit + push.** Finish each row in the plan's session
-  table, then `git add -A && git commit` with the plan's Conventional Commit
-  message and `git push`. Don't leave a checkpoint half-pushed. Sessions may
-  span breaks (sandbox recycling) — that's fine as long as each checkpoint is
-  pushed before you stop work.
-- **Conventional Commits**, scopes: `extension`, `app`, `ui`, `release`
-  (CONTRIBUTING.md).
-- **Strings are final** (spec §10.4). If a session must change a string, edit
+Exit: change in app → popup open shows it; popup toggle → app store
+updates; offline popup edit → converges on next ping; tests green; push
+succeeded.
+
+## 5. Key code map (verified this session; S1+S2 landmarks included)
+
+Extension side:
+- Shared classify module (S1) — `extension/filetypes.js`
+  (`SwiftDLFileTypes`: GROUPS, ORDER, `defaultFileTypes()` §8.1 shape,
+  classify §8.3). Truth table: `extension/tests/filetypes-fixture.json`.
+- The gate — `extension/background.js` `shouldTake` (type gate at the
+  end), `fileResponse` (Firefox), `recordKept` → `storage.local.lastKept`
+  (:146), `anyway` handler (:519).
+- Connection paths — `background.js` `ping()` (:109 native first, then the
+  `apiConfig()`/`apiCall("swiftdl.download")` port path, :85-115), `show`
+  case (:515, already forwards a `filetypes` flag).
+- Popup surfaces — `extension/popup.html`, `popup.js`: five toggles in
+  `renderTypes`/`typeList.onchange` (:141-168 — the write-through hook
+  point), `checkConnection` (:45, pings on every popup open), `$("manage")`
+  → `{type:"show", filetypes:true}` (:170).
+- Extension settings store — `chrome.storage.sync`, `DEFAULTS` in
+  `background.js:13` (`enabled`, `minSizeKB`, `disabledSites`,
+  `fileTypes: {rev, pendingSync, groups}`).
+
+App side:
+- Settings model (S2.1) — `app/src-tauri/src/settings.rs`: `FileTypeGroup`,
+  `file_type_groups`, `file_types_rev`, `tidy_file_types()`,
+  `default_file_type_groups()`; rev bump in `manager.rs set_settings`
+  (:390, only when the resolved groups changed).
+- RPC surface — `app/src-tauri/src/rpc.rs`: METHODS list (:91-94),
+  `aria2.getVersion` (:175), `swiftdl.download` (:231, `hand_over`).
+- Native host — `app/src-tauri/src/native_host.rs`: `handle()` match on
+  `type` (:57: ping/download/show/prepare), `via_local_api` (:98),
+  `parse_prepare_arg`/`parse_add_arg` (:322/:329), `launch_app` (:156).
+- Single-instance args — `app/src-tauri/src/main.rs:94-142`
+  (single-instance plugin + setup: prepare → incoming → show_main_window;
+  the `--filetypes` hook lands here).
+- UI panel (S2.3) — `app/ui/index.html` (`data-tab="types"` nav + panel),
+  `app/ui/src/main.ts` `openSettings(tab)` (:1056; the File types section
+  starts :1182), `util.ts` gate copy (`classify`, `gateExtOf`,
+  `takesOver`), `mock.ts` (mock store).
+- `get_state` — `app/src-tauri/src/commands.rs:33` (serializes Settings
+  wholesale; fileTypeGroups/fileTypesRev flow through).
+
+Tests: `tools/test_extension.cjs` (fixture rows + gate sims + sync overlay
+stubs), `tools/test_filetypes.cjs` (UI copy vs fixture; inside
+`npm run check`), `ci.yml` runs both + `cargo test --workspace`.
+
+## 5b. Toolchain (Rust) — read before any cargo work
+
+The sandbox has no root and no system Rust/webkit dev packages. A
+user-space toolchain lives at `/home/z/my-project/toolchain` (survives
+recycles; 654M): `debs/` + `sysroot/` (webkit2gtk-4.1, gtk3, soup3,
+javascriptcore, epoxy, dbus, atk, X11 dev trees) and `env.sh`.
+
+`~/.cargo` does NOT survive a recycle — if `cargo` is missing, reinstall
+it (fast; no crates.io download needed):
+
+    cd /home/z/my-project/toolchain/src && curl -sSf https://sh.rustup.rs -o rustup-init.sh && sh rustup-init.sh -y --default-toolchain stable --profile minimal
+
+Always run cargo through the wrapper (adds sysroot pkg-config, link and
+runtime paths):
+
+    bash /home/z/my-project/toolchain/env.sh cargo test --workspace
+
+If `toolchain/` itself is gone (fresh sandbox), rebuild it: the exact
+recipe is in the Session 2 wrap-up entry of `SESSION-NOTES.md`; the short
+version is `mkdir -p toolchain/debs` → `apt-get download <pkgs>` for
+webkit2gtk-4.1-dev, gtk-3-dev and their `Requires` trees (epoxy,
+cloudproviders, wayland, xi, xrandr, xcursor, xfixes, xcomposite, xdamage,
+xinerama, xkbcommon, dbus, systemd-dev, atk-bridge, xtst, x11, egl-dev…;
+correct names via `apt-cache search --names-only '^lib<pkg>'`, some are
+not the `t64` variants the CI uses) → `dpkg-deb -x` each into
+`toolchain/sysroot/`. It was built by iterating `cargo test` → reading the
+missing-package errors → downloading → repeating (about three passes);
+expect the same. Nothing under `toolchain/` is ever committed; it lives
+outside the repo.
+
+## 6. Working rules
+
+- Per-session branch off main: `feature/filetype-gate-s3` (this session).
+- A checkpoint = commit + push, in the plan's order, with the plan's
+  Conventional Commit message (scope `extension`, `app`, `ui` or `release`).
+- Tests before push: `npm run check` (in `app/`),
+  `node tools/test_extension.cjs`, `cargo test --workspace` whenever Rust
+  is touched (3.1–3.3 all touch Rust). Don't leave a checkpoint half-pushed.
+  Sessions may span breaks (sandbox recycling) — fine as long as each
+  checkpoint is pushed before you stop.
+- Strings are final (spec §10.4). If a session must change a string, edit
   the spec in the same commit with rationale.
-- **Tests before push:** `npm run check` (in `app/`), `node
-  tools/test_extension.cjs`, `cargo test --workspace` when Rust touched (S2
-  touches Rust in 2.1/2.2 — run it). The fixture
-  `extension/tests/filetypes-fixture.json` is the single truth for classify
-  on all sides; the UI copy of classify must pass it too (2.4/2.5).
-- **Mock-first development:** `cd app && npm run dev` → http://localhost:5179
-  runs the full UI with `mock.ts` simulating downloads — no Rust build needed
-  for UI work (CONTRIBUTING.md "UI only"). The panel must be fully usable in
-  mock mode before 2.2 wires the real store.
-- **Both themes** on every UI change; screenshot light+dark for the changelog
-  (2.5 saves them under `docs/assets/`).
-- **No new dependencies** (the project is deliberately dependency-light).
-- **CI:** every push runs `ci.yml` (fmt + clippy + test). Keep it green.
-  Note: Actions currently shows zero runs on the fork — if it is still not
-  executing after this session's pushes, flag it again in the report; don't
-  block on it (verify pushes by ref comparison instead).
+- The fixture `extension/tests/filetypes-fixture.json` is the single truth
+  for classify on all sides; any copy (extension, UI, tests) must pass it.
+- Mock-first development: `cd app && npm run dev` → http://localhost:5179
+  runs the full UI with mock.ts (no Rust build). The sync layer is mostly
+  Rust + extension JS, so mock mode only helps for the jump-to-panel UI
+  (3.3); test 3.1/3.2 through the harnesses and unit tests.
+- No new dependencies. CI (`ci.yml`) runs on every push; keep it green —
+  if Actions still shows zero runs, verify by ref comparison and flag it.
 
-## 5. Key code map (verified; S1 landmarks added)
+## 7. Push credentials
 
-| What | Where |
-|---|---|
-| Shared classify module (S1) | `extension/filetypes.js` (`SwiftDLFileTypes`: GROUPS, ORDER, defaultGroups, classify, extOf) |
-| The gate, live since S1 | `extension/background.js` `shouldTake()` (type gate at the end), `fileResponse()` (Firefox, passes `mime`), `recordKept()` → `storage.local.lastKept`, `anyway` message handler |
-| Popup surfaces (S1) | `extension/popup.html` (File types section + kept row), `popup.js` (renderTypes, renderKept, GROUP_ICON), `popup.css` |
-| Extension settings store | `chrome.storage.sync`, `DEFAULTS` in `background.js` (now includes `fileTypes` in spec §8.1 shape) |
-| **S2.1 settings model** | `app/src-tauri/src/settings.rs` (Settings struct, BUILT_IN categories, `tidy_categories` — mirror this pattern for `FileTypeGroup`, `file_type_groups`, `file_types_rev`, `tidy_file_types`) |
-| **S2.2 API surface** | `app/src-tauri/src/commands.rs` `get_state` → `app/ui/src/api.ts` (typed `Settings`) → `app/ui/src/mock.ts` (default state) |
-| **S2.3 File types tab** | `app/ui/index.html` (settings nav `data-tab`, panels) + `app/ui/src/main.ts` (~1040–1300); existing switch primitive + confirm popover patterns live there |
-| **S2.4 app-side gate** | `app/ui/src/util.ts` gains `classify` (fixture-aligned); `app/ui/src/main.ts:776` hardcoded clipboard regex → `classify`; grabber result rows get a "browser keeps" tag when group off |
-| RPC port (Session 3) | `app/src-tauri/src/rpc.rs` (dispatch, `aria2.getVersion`, `swiftdl.download`) |
-| Native host (Session 3) | `app/src-tauri/src/native_host.rs` (message handling, `via_local_api`) |
-| Single-instance arg jumps (Session 3) | `app/src-tauri/src/main.rs:94-142` (`--add`, `--prepare`, `--open`) |
-| Video player button | `extension/content.js` (S1: `.btn.dimmed` off-state + hint) |
-| Extension test harness | `tools/test_extension.cjs` (S1: fixture rows + gate sims; `sync` overlay sets store states) |
-| Mock backend for UI dev | `app/ui/src/mock.ts` |
-| **S2.5 UI test** | new `tools/test_filetypes.cjs` (fixture vs `util.ts` classify), wire into `npm run check` |
+Pushes go to https://github.com/assadigit/swiftdl.git. Never put the token
+in a committed file or let it enter git history (GitHub push protection
+blocks credential strings). Push by URL with the token from the chat:
 
-## 5b. Push credentials
+    git push https://<TOKEN>@github.com/assadigit/swiftdl.git HEAD:main
 
-Pushes go to `https://github.com/assadigit/swiftdl.git`. Do **not** put any
-token inside a file that is committed — GitHub's push protection blocks pushes
-containing credential strings, and the token must never enter git history.
+If pushes fail authentication, stop and ask for a fresh token. After each
+push, verify with `git fetch origin && git log origin/main..HEAD` (must be
+empty).
 
-Push by URL with the token from the chat (never store it in the repo, and
-never let it appear in command output — pipe through
-`sed 's/ghp_[A-Za-z0-9]*/<redacted>/g'`):
+## 8. When you're done with a session
 
-```
-git push https://<TOKEN>@github.com/assadigit/swiftdl.git HEAD:main
-```
-
-Use the token the **user** provides in the chat. If pushes fail
-authentication, stop and ask the user for a fresh token. After each push,
-verify with `git fetch origin && git log origin/main..HEAD` (must be empty).
-
-## 6. When you're done with a session
-
-1. Run the full test suite once more (for S2 that includes
-   `cargo test --workspace` — Rust is touched).
-2. Append to `docs/SESSION-NOTES.md`:
-   ```
-   ## <date> — Session <n>, checkpoint <n.k> — <commit>
-   - Done: …
-   - Tests: …
-   - Decisions: …
-   - Next: …
-   ```
-3. Commit `docs: session notes` (or amend into the checkpoint commit) and push.
-4. Verify the push landed: `git log origin/main..HEAD` is empty, and the CI
-   workflow on GitHub shows green (or, if Actions still shows zero runs,
-   verify by ref comparison and say so in the report).
+1. Run the full suite once more (`npm run check`, `test_extension.cjs`,
+   `cargo test --workspace`).
+2. Append to `docs/SESSION-NOTES.md` per checkpoint:
+   `## <date> — Session <n>, checkpoint <n.k> — <commit>` with
+   Done/Tests/Decisions/Next.
+3. Commit the docs and push.
+4. Verify the push landed (`git log origin/main..HEAD` empty; CI green or
+   verified by ref comparison — say which).
 5. Report to the user: checkpoint(s) done, commits pushed, what remains.
 
-## 7. Spec acceptance (what "done" means, spec §13)
+## 9. Spec acceptance (what "done" means, spec §13)
 
-1. Group off → browser keeps that type on Chromium + Firefox paths, kept row
-   shows in popup. 2. All-on default = today's behavior. 3. App/extension
-   stores converge per §9. 4. Video grabs honor Videos toggle with visible
-   off-state. 5. All tests green, fixture T1–T15 on both runners. 6. Light +
-   dark screenshots on the new panel.
+1. Group off → browser keeps that type on Chromium + Firefox, kept row
+   shows. 2. All-on default = today's behavior. 3. App/extension stores
+   converge per §9 (THIS SESSION's criterion). 4. Video grabs honor the
+   Videos toggle with visible off-state. 5. All tests green, fixture T1–T15
+   on both runners. 6. Light + dark screenshots on the new panel.
 
-Session 2's slice of that: the File types tab exists and works in mock mode,
-the app store persists group settings with tidy + rev, the clipboard-watch
-and grabber paths respect the gate, and `tools/test_filetypes.cjs` holds the
-UI classify copy to the fixture.
+Session 3's slice: an app-side change is visible in the popup after its
+next ping; a popup toggle updates the app store (port or native fallback,
+`pendingSync` when offline, converging on the next ping); "Manage in
+SwiftDL" opens Settings on the File types tab; the master row works; the
+sync round-trip is covered by tests (T14/T15 + cargo).
+
+Token for the next session: the one in the kickoff message (a fresh one if
+it has expired); it is only ever used in push URLs, never committed.
