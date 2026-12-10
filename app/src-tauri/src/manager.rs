@@ -191,6 +191,10 @@ pub struct DownloadManager {
     /// The tray's "Ignore speed limit" is on.
     limit_off: std::sync::atomic::AtomicBool,
     data_dir: PathBuf,
+    /// One-shot: this launch came with --filetypes ("Manage in SwiftDL" in
+    /// the extension popup), so the UI opens Settings on the File types tab
+    /// at boot and clears the flag.
+    filetypes_tab: std::sync::atomic::AtomicBool,
     inner: Mutex<Inner>,
 }
 
@@ -221,6 +225,7 @@ impl DownloadManager {
             limit_off: std::sync::atomic::AtomicBool::new(false),
             limiter: Arc::new(SpeedLimiter::new(settings.speed_limit_kib * 1024)),
             data_dir,
+            filetypes_tab: std::sync::atomic::AtomicBool::new(false),
             inner: Mutex::new(Inner {
                 items,
                 settings,
@@ -390,11 +395,11 @@ impl DownloadManager {
     pub fn set_settings(self: &Arc<Self>, mut settings: Settings) {
         settings.tidy_categories();
         settings.tidy_file_types();
-        // A save that changed the resolved groups bumps the revision the
-        // extension compares against (spec §8.2/§9). Unchanged groups keep
-        // it, so an unrelated save never pushes a stale copy over the
-        // extension's.
-        if self.settings().file_type_groups != settings.file_type_groups {
+        // A save that changed the resolved groups or the master switch bumps
+        // the revision the extension compares against (spec §8.2/§9).
+        // Unchanged groups keep it, so an unrelated save never pushes a
+        // stale copy over the extension's.
+        if self.settings().file_type_groups != settings.file_type_groups || self.settings().take_over_downloads != settings.take_over_downloads {
             settings.file_types_rev = settings.file_types_rev.saturating_add(1);
         }
         crate::media::set_proxy(&settings.proxy);
@@ -414,6 +419,17 @@ impl DownloadManager {
         self.apply_autostart();
         self.save();
         self.schedule();
+    }
+
+    /// This launch asked for the File types tab (--filetypes, from the
+    /// extension popup's "Manage in SwiftDL"); the UI reads it once at boot.
+    pub fn note_filetypes_tab(&self, want: bool) {
+        self.filetypes_tab.store(want, Ordering::Relaxed);
+    }
+
+    /// Takes the one-shot --filetypes request, if there was one.
+    pub fn take_filetypes_tab(&self) -> bool {
+        self.filetypes_tab.swap(false, Ordering::Relaxed)
     }
 
     fn apply_limit(&self, kib: u64) {

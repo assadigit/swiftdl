@@ -30,6 +30,25 @@ pub trait Backend: Send + Sync {
     fn hand_over(&self, _download: Value) -> Result<(), String> {
         Err("not supported".into())
     }
+    /// The file-type groups the extension should have (spec §9): pushed on
+    /// ping and handoff replies. `None` = the backend has none to push.
+    fn file_types(&self) -> Option<(Value, u64)> {
+        None
+    }
+    /// The master "Take over downloads" switch alongside them (spec §10.1);
+    /// `None` = the backend has no opinion to push.
+    fn take_over_downloads(&self) -> Option<bool> {
+        None
+    }
+    /// The extension's write-through (spec §9): persist these groups, tidy
+    /// them, bump the rev. Returns the new rev.
+    fn set_file_types(&self, _groups: Value) -> Result<u64, String> {
+        Err("not supported".into())
+    }
+    /// The master switch's write-through; `None` = the backend doesn't take it.
+    fn set_take_over(&self, _on: bool) -> Result<(), String> {
+        Err("not supported".into())
+    }
 }
 
 impl Backend for Arc<DownloadManager> {
@@ -85,13 +104,39 @@ impl Backend for Arc<DownloadManager> {
     fn remove(&self, id: u64) {
         DownloadManager::remove(self, &[id], false);
     }
+
+    fn file_types(&self) -> Option<(Value, u64)> {
+        let s = self.settings();
+        Some((crate::settings::file_types_wire(&s.file_type_groups), s.file_types_rev))
+    }
+
+    fn take_over_downloads(&self) -> Option<bool> {
+        Some(self.settings().take_over_downloads)
+    }
+
+    fn set_file_types(&self, groups: Value) -> Result<u64, String> {
+        let mut settings = self.settings();
+        settings.file_type_groups = crate::settings::file_types_from_wire(&groups)?;
+        // set_settings tidies, bumps the rev when the resolved groups changed,
+        // and saves — the same path the panel's Save button takes, so the
+        // two writers can't race on different code paths.
+        DownloadManager::set_settings(self, settings);
+        Ok(self.settings().file_types_rev)
+    }
+
+    fn set_take_over(&self, on: bool) -> Result<(), String> {
+        let mut settings = self.settings();
+        settings.take_over_downloads = on;
+        DownloadManager::set_settings(self, settings);
+        Ok(())
+    }
 }
 
-const METHODS: [&str; 22] = [
+const METHODS: [&str; 23] = [
     "aria2.addUri", "aria2.remove", "aria2.forceRemove", "aria2.pause", "aria2.pauseAll", "aria2.forcePause", "aria2.forcePauseAll",
     "aria2.unpause", "aria2.unpauseAll", "aria2.tellStatus", "aria2.tellActive", "aria2.tellWaiting", "aria2.tellStopped",
     "aria2.getGlobalStat", "aria2.getVersion", "aria2.getGlobalOption", "aria2.getOption", "aria2.changeGlobalOption",
-    "aria2.removeDownloadResult", "swiftdl.download", "swiftdl.add", "system.multicall",
+    "aria2.removeDownloadResult", "swiftdl.download", "swiftdl.add", "swiftdl.filetypes", "system.multicall",
 ];
 
 fn gid(id: u64) -> String {
@@ -172,7 +217,19 @@ fn call(method: &str, params: &[Value], be: &dyn Backend, secret: &str) -> Resul
     let of = |wanted: &[Status]| items.iter().filter(|i| wanted.contains(&i.status)).collect::<Vec<_>>();
     let keys = |n: usize| params.get(n).cloned();
     Ok(match method {
-        "aria2.getVersion" => json!({ "version": env!("CARGO_PKG_VERSION"), "enabledFeatures": ["HTTP/HTTPS", "FTP", "BitTorrent", "Metalink"] }),
+        "aria2.getVersion" => {
+        // The extension's ping lands here: every reply carries the file-type
+        // groups it should have, so a popup open always sees the app's copy
+        // (spec §9). The extension merges only on a newer revision.
+        let mut v = json!({ "version": env!("CARGO_PKG_VERSION"), "enabledFeatures": ["HTTP/HTTPS", "FTP", "BitTorrent", "Metalink"] });
+        if let Some((groups, rev)) = be.file_types() {
+            v["fileTypes"] = json!({ "groups": groups, "rev": rev });
+            if let Some(on) = be.take_over_downloads() {
+                v["fileTypes"]["enabled"] = on.into();
+            }
+        }
+        v
+    }
         "aria2.getGlobalStat" => {
             let speed: f64 = items.iter().map(|i| i.speed.max(0.0)).sum();
             let stopped = of(&[Status::Completed, Status::Error]).len();
@@ -230,7 +287,29 @@ fn call(method: &str, params: &[Value], be: &dyn Backend, secret: &str) -> Resul
         }
         "swiftdl.download" => {
             be.hand_over(params.first().cloned().unwrap_or(Value::Null)).map_err(|e| (1, e))?;
-            json!("OK")
+            // A handoff reply doubles as a sync push (spec §9): same shape
+            // as the ping reply's, so one merge path covers both. Backends
+            // with nothing to push (tests' fakes) keep the plain "OK".
+            match be.file_types() {
+                Some((groups, rev)) => {
+                    let mut ft = json!({ "groups": groups, "rev": rev });
+                    if let Some(on) = be.take_over_downloads() {
+                        ft["enabled"] = on.into();
+                    }
+                    json!({ "ok": "OK", "fileTypes": ft })
+                }
+                None => json!("OK"),
+            }
+        }
+        // The popup's write-through (spec §9): tidy, persist, bump the rev,
+        // and answer with it so the caller knows its copy is now current.
+        "swiftdl.filetypes" => {
+            let groups = params.first().and_then(|p| p.get("groups").cloned()).ok_or((1, "No file-type groups given".to_string()))?;
+            if let Some(on) = params.first().and_then(|p| p.get("enabled")).and_then(Value::as_bool) {
+                be.set_take_over(on).map_err(|e| (1, e))?;
+            }
+            let rev = be.set_file_types(groups).map_err(|e| (1, e))?;
+            json!({ "rev": rev })
         }
         "aria2.getGlobalOption" | "aria2.getOption" => json!({}),
         "aria2.changeGlobalOption" => json!("OK"),
@@ -420,7 +499,7 @@ mod tests {
         f
     }
 
-    fn rpc(f: &Fake, method: &str, params: Value) -> Value {
+    fn rpc<B: Backend>(f: &B, method: &str, params: Value) -> Value {
         dispatch(&json!({ "jsonrpc": "2.0", "id": "q", "method": method, "params": params }), f, "s3cret")
     }
 
@@ -456,6 +535,102 @@ mod tests {
         assert!(rpc(&f, "aria2.getVersion", json!(["token:s3cret"]))["result"]["version"].is_string());
         // No secret set on the server side: nothing is allowed.
         assert!(dispatch(&json!({ "id": 1, "method": "aria2.getVersion", "params": ["token:"] }), &f, "")["error"].is_object());
+    }
+
+    /// A backend with file-type groups to push and a write-through that
+    /// records what it was asked to persist (spec §9).
+    struct Types {
+        groups: Mutex<Value>,
+        rev: Mutex<u64>,
+        take_over: Mutex<Option<bool>>,
+    }
+    impl Backend for Types {
+        fn items(&self) -> Vec<Item> { vec![] }
+        fn add(&self, _: &str, _: Option<&str>, _: Option<&str>) -> Result<u64, String> { Ok(1) }
+        fn pause(&self, _: u64) {}
+        fn resume(&self, _: u64) {}
+        fn remove(&self, _: u64) {}
+        fn file_types(&self) -> Option<(Value, u64)> {
+            Some((self.groups.lock().unwrap().clone(), *self.rev.lock().unwrap()))
+        }
+        fn take_over_downloads(&self) -> Option<bool> {
+            self.take_over.lock().unwrap().is_some().then(|| self.take_over.lock().unwrap().unwrap())
+        }
+        fn set_file_types(&self, groups: Value) -> Result<u64, String> {
+            if !groups.is_object() {
+                return Err("bad file-type groups".into());
+            }
+            *self.groups.lock().unwrap() = groups;
+            let mut rev = self.rev.lock().unwrap();
+            *rev += 1;
+            Ok(*rev)
+        }
+        fn set_take_over(&self, on: bool) -> Result<(), String> {
+            *self.take_over.lock().unwrap() = Some(on);
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn ping_and_handoff_replies_carry_the_file_types() {
+        let t = Arc::new(Types { groups: Mutex::new(json!([{ "name": "Videos", "on": false, "extensions": ["mp4"] }])), rev: Mutex::new(7), take_over: Mutex::new(None) });
+        let ping = rpc(&*t, "aria2.getVersion", json!(["token:s3cret"]));
+        assert_eq!(ping["result"]["fileTypes"]["rev"], 7, "the push carries the rev");
+        assert_eq!(ping["result"]["fileTypes"]["groups"][0]["name"], "Videos");
+        assert!(ping["result"]["fileTypes"].get("enabled").is_none(), "no master opinion: no enabled field");
+        // The master switch rides along when the backend has one.
+        t.take_over.lock().unwrap().replace(false);
+        let ping = rpc(&*t, "aria2.getVersion", json!(["token:s3cret"]));
+        assert_eq!(ping["result"]["fileTypes"]["enabled"], false);
+    }
+
+    #[test]
+    fn filetypes_round_trip_persists_and_answers_the_rev() {
+        let t = Arc::new(Types { groups: Mutex::new(json!([])), rev: Mutex::new(3), take_over: Mutex::new(None) });
+        let groups = json!({ "Videos": { "on": false, "extensions": ["mp4", "mkv"] } });
+        let reply = rpc(&*t, "swiftdl.filetypes", json!(["token:s3cret", { "groups": groups, "enabled": true }]));
+        assert_eq!(reply["result"]["rev"], 4, "the write bumps the rev and answers with it");
+        assert_eq!(t.groups.lock().unwrap()["Videos"]["on"], false, "the groups were persisted");
+        assert_eq!(*t.take_over.lock().unwrap(), Some(true), "the master switch was persisted");
+        // The push after the write carries what was just persisted.
+        let ping = rpc(&*t, "aria2.getVersion", json!(["token:s3cret"]));
+        assert_eq!(ping["result"]["fileTypes"]["rev"], 4);
+        assert_eq!(ping["result"]["fileTypes"]["enabled"], true);
+        // Junk is rejected, not silently taken.
+        assert!(rpc(&*t, "swiftdl.filetypes", json!(["token:s3cret", { "groups": 42 }]))["error"].is_object());
+        assert!(rpc(&*t, "swiftdl.filetypes", json!(["token:s3cret"]))["error"].is_object(), "no groups given");
+        // The plain fake (no set_file_types) refuses rather than pretending.
+        let f = fake();
+        assert!(rpc(&f, "swiftdl.filetypes", json!(["token:s3cret", { "groups": {} }]))["error"].is_object());
+    }
+
+    #[test]
+    fn a_handoff_reply_pushes_the_file_types_too() {
+        struct Taker(Mutex<Vec<Value>>, Option<(Value, u64)>);
+        impl Backend for Taker {
+            fn items(&self) -> Vec<Item> { vec![] }
+            fn add(&self, _: &str, _: Option<&str>, _: Option<&str>) -> Result<u64, String> { Ok(1) }
+            fn pause(&self, _: u64) {}
+            fn resume(&self, _: u64) {}
+            fn remove(&self, _: u64) {}
+            fn hand_over(&self, d: Value) -> Result<(), String> {
+                self.0.lock().unwrap().push(d);
+                Ok(())
+            }
+            fn file_types(&self) -> Option<(Value, u64)> {
+                self.1.clone()
+            }
+        }
+        let push = (json!([{ "name": "Videos", "on": true, "extensions": ["mp4"] }]), 2u64);
+        let t = Taker(Mutex::new(vec![]), Some(push));
+        let call = |params: Value| dispatch(&json!({ "jsonrpc": "2.0", "id": 1, "method": "swiftdl.download", "params": params }), &t, "s3cret");
+        let ok = call(json!(["token:s3cret", { "url": "https://a.example/x.zip", "referrer": "https://a.example/" }]));
+        assert_eq!(ok["result"]["fileTypes"]["rev"], 2, "the handoff reply carries the push");
+        assert_eq!(ok["result"]["fileTypes"]["groups"][0]["name"], "Videos");
+        // A backend with nothing to push answers the old way.
+        let none = Taker(Mutex::new(vec![]), None);
+        let plain = dispatch(&json!({ "jsonrpc": "2.0", "id": 1, "method": "swiftdl.download", "params": ["token:s3cret", { "url": "https://a.example/x.zip" }] }), &none, "s3cret");
+        assert_eq!(plain["result"], "OK");
     }
 
     #[test]

@@ -55,7 +55,12 @@ fn handle(msg: &[u8]) -> Value {
         Err(e) => json!({ "ok": false, "error": e.to_string() }),
     };
     match v["type"].as_str() {
-        Some("ping") => json!({ "ok": true, "version": env!("CARGO_PKG_VERSION") }),
+        // Every reply that reaches the extension can carry the file-type groups
+        // it should have (spec §9), so the store converges without a push
+        // channel: the helper reads settings.json the same way the app writes
+        // it, and the extension merges only on a newer revision. Missing file
+        // or field: `fileTypes` stays absent, which reads as "no news".
+        Some("ping") => with_file_types(json!({ "ok": true, "version": env!("CARGO_PKG_VERSION") })),
         Some("download") if v["url"].is_string() => match refused(&v) {
             // The site won't give SwiftDL this file: say so, and the extension
             // lets the browser keep (and finish) its own download.
@@ -63,14 +68,119 @@ fn handle(msg: &[u8]) -> Value {
             // The app's local API first, when it is switched on: it also
             // reaches an app running as administrator, which handing the
             // download to a new process can't (#16).
-            None if via_local_api(&v) => json!({ "ok": true }),
-            None => reply(launch_app(&["--add", &URL_SAFE_NO_PAD.encode(msg)])),
+            None if via_local_api(&v) => with_file_types(json!({ "ok": true })),
+            // Started the app for this download: a successful launch is a
+            // successful handoff, so its reply pushes too.
+            None => {
+                let r = reply(launch_app(&["--add", &URL_SAFE_NO_PAD.encode(msg)]));
+                if r["ok"] == true { with_file_types(r) } else { r }
+            }
         },
-        Some("show") => reply(launch_app(&[])),
+        // "Manage in SwiftDL" from the popup: open the app's Settings on the
+        // File types tab (the `filetypes` flag maps to the app's --filetypes).
+        Some("show") => with_file_types(reply(launch_app(if v["filetypes"].as_bool().unwrap_or(false) { &["--filetypes"] } else { &[] }))),
         // The quality menu opened on a video: start looking it up now.
-        Some("prepare") if v["url"].is_string() => reply(launch_app(&["--prepare", &URL_SAFE_NO_PAD.encode(msg)])),
+        Some("prepare") if v["url"].is_string() => with_file_types(reply(launch_app(&["--prepare", &URL_SAFE_NO_PAD.encode(msg)]))),
+        // The popup's write-through, when the port isn't set up (spec §9):
+        // a running app owns settings.json, so hand the write to it through
+        // the local API — the same race-free route a download takes. With no
+        // app up, this helper is the only writer, so it persists directly
+        // (tidy included, matching what the app would have done).
+        Some("filetypes") if v["groups"].is_object() => match via_local_api_filetypes(&v) {
+            Ok(()) => json!({ "ok": true }),
+            Err(Some(why)) => json!({ "ok": false, "error": why }),
+            Err(None) => match save_file_types(&crate::browser::data_dir().join("settings.json"), &v["groups"], v["enabled"].as_bool()) {
+                Ok(()) => json!({ "ok": true }),
+                Err(e) => json!({ "ok": false, "error": e }),
+            },
+        },
         _ => json!({ "ok": false, "error": "unknown message" }),
     }
+}
+
+/// The `fileTypes: { groups, rev }` the extension merges against its store
+/// (spec §9). Read from settings.json — the helper runs on its own, with no
+/// manager to ask. Missing file or field: nothing to push (`fileTypes` stays
+/// absent, which the extension treats as "no news").
+fn file_types_reply() -> Value {
+    let Ok(raw) = std::fs::read(crate::browser::data_dir().join("settings.json")) else { return json!({}) };
+    let Ok(s) = serde_json::from_slice::<crate::settings::Settings>(&raw) else { return json!({}) };
+    json!({ "groups": crate::settings::file_types_wire(&s.file_type_groups), "rev": s.file_types_rev, "enabled": s.take_over_downloads })
+}
+
+/// Stamps a reply with the groups to push, when there are any.
+fn with_file_types(mut reply: Value) -> Value {
+    let ft = file_types_reply();
+    if ft != json!({}) {
+        reply["fileTypes"] = ft;
+    }
+    reply
+}
+
+/// The popup's file-type write, handed to the running app through its local
+/// API (spec §9) — the same race-free route a download takes. `Err(Some)`
+/// = the API is on but rejected the call; `Err(None)` = it is off or
+/// unreachable, so the caller owns the write itself.
+fn via_local_api_filetypes(v: &Value) -> Result<(), Option<String>> {
+    let Ok(raw) = std::fs::read(crate::browser::data_dir().join("settings.json")) else { return Err(None) };
+    let Ok(s) = serde_json::from_slice::<crate::settings::Settings>(&raw) else { return Err(None) };
+    if !(s.api_enabled && !s.api_secret.is_empty()) {
+        return Err(None);
+    }
+    // The master switch rides along when the popup sent one.
+    let mut params = json!({ "groups": v["groups"] });
+    if let Some(on) = v["enabled"].as_bool() {
+        params["enabled"] = on.into();
+    }
+    let body = json!({ "jsonrpc": "2.0", "id": 1, "method": "swiftdl.filetypes", "params": [format!("token:{}", s.api_secret), params] }).to_string();
+    match post(s.api_port, &body) {
+        Some(reply) if reply["result"]["rev"].is_u64() => Ok(()),
+        Some(reply) => Err(Some(reply["error"]["message"].as_str().unwrap_or("SwiftDL did not accept the file types").to_string())),
+        None => Err(Some("SwiftDL did not answer".into())),
+    }
+}
+
+/// POSTs `body` to the local API and returns the parsed JSON reply, or None
+/// when nothing came back. Shaped like `post_download`, which keeps its own
+/// copy for downloads.
+fn post(port: u16, body: &str) -> Option<Value> {
+    use std::io::{Read, Write};
+    use std::net::{SocketAddr, TcpStream};
+    use std::time::Duration;
+    let Ok(mut conn) = TcpStream::connect_timeout(&SocketAddr::from(([127, 0, 0, 1], port)), Duration::from_secs(2)) else { return None };
+    let _ = conn.set_read_timeout(Some(Duration::from_secs(5)));
+    let request = format!(
+        "POST /jsonrpc HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        body.len()
+    );
+    if conn.write_all(request.as_bytes()).is_err() {
+        return None;
+    }
+    let mut answer = String::new();
+    let _ = conn.read_to_string(&mut answer);
+    answer.split("\r\n\r\n").nth(1).and_then(|b| serde_json::from_str::<Value>(b).ok())
+}
+
+/// Persists the pushed groups to settings.json with no app running (spec
+/// §9): read, tidy (all five once, disjoint, capped — what the app's own
+/// save path would have done), bump the rev, write back. `enabled` is the
+/// master switch, when the popup sent one along. Fails only on disk trouble,
+/// so the extension can retry on its next reply.
+fn save_file_types(path: &std::path::Path, groups: &Value, enabled: Option<bool>) -> Result<(), String> {
+    let mut s = match std::fs::read(path) {
+        Ok(raw) => serde_json::from_slice::<crate::settings::Settings>(&raw).map_err(|e| format!("settings were not valid: {e}"))?,
+        Err(_) => crate::settings::Settings::default(),
+    };
+    s.file_type_groups = crate::settings::file_types_from_wire(groups)?;
+    if let Some(on) = enabled {
+        s.take_over_downloads = on;
+    }
+    s.tidy_file_types();
+    // Bump every time: the extension compares revs, not contents, so even a
+    // write that lands on the defaults must read as "the app has newer news".
+    s.file_types_rev = s.file_types_rev.saturating_add(1);
+    let raw = serde_json::to_vec_pretty(&s).map_err(|e| format!("could not encode settings: {e}"))?;
+    std::fs::write(path, raw).map_err(|e| format!("could not write settings: {e}"))
 }
 
 /// Asks the site for the file the way SwiftDL would. Returns why not, when the
@@ -148,6 +258,61 @@ mod api_tests {
         assert!(post_download(port, "s3cret", &download));
         assert_eq!(taker.0.lock().unwrap()[0]["url"], "https://a.example/x.zip");
         assert!(!post_download(1, "s3cret", &download), "nothing listening");
+    }
+
+    /// The helper's file-type persist path (spec §9): a write from the popup
+    /// tidies the groups, bumps the rev and round-trips through settings.json
+    /// exactly the way the app's own save would.
+    #[test]
+    fn file_type_writes_persist_tidied_with_a_bumped_rev() {
+        let dir = std::env::temp_dir().join(format!("swiftdl-test-{}-filetypes", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("settings.json");
+
+        // No settings yet: the write starts from the defaults.
+        let groups = json!({
+            "Videos": { "on": false, "extensions": ["MP4", ".mkv", "mkv"] },
+            "Documents": { "on": true, "extensions": ["pdf"] },
+            "Compressed": { "on": true, "extensions": ["zip"] },
+            "Pictures": { "on": true, "extensions": ["png"] },
+            "Others": { "on": true, "extensions": ["exe"] },
+        });
+        super::save_file_types(&path, &groups, Some(false)).unwrap();
+        let saved: crate::settings::Settings = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        assert_eq!(saved.file_types_rev, 1, "the write bumps the rev");
+        assert!(!saved.file_type_groups[0].on, "Videos off carried over");
+        assert_eq!(saved.file_type_groups[0].extensions, vec!["mp4".to_string(), "mkv".to_string()], "extensions tidied: lowercase, deduped, dotless");
+        assert!(!saved.take_over_downloads, "the master switch was persisted");
+        assert_eq!(saved.file_type_groups.len(), 5, "all five groups present after tidy");
+
+        // A second write over the saved file: the rev climbs from where it
+        // was, and a group's `on` flag carries through the read-tidy-write.
+        super::save_file_types(&path, &json!({
+            "Videos": { "on": true, "extensions": ["mp4", "mkv"] },
+            "Documents": { "on": true, "extensions": ["pdf"] },
+            "Compressed": { "on": true, "extensions": ["zip"] },
+            "Pictures": { "on": true, "extensions": ["png"] },
+            "Others": { "on": true, "extensions": ["exe"] },
+        }), None).unwrap();
+        let saved: crate::settings::Settings = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        assert_eq!(saved.file_types_rev, 2, "revs climb, they don't reset");
+        assert!(saved.file_type_groups[0].on);
+        assert!(!saved.take_over_downloads, "no enabled in the message: the switch keeps its value");
+
+        // Junk groups are refused, and the file is left alone.
+        let before = std::fs::read(&path).unwrap();
+        assert!(super::save_file_types(&path, &json!("not groups"), None).is_err());
+        assert!(super::save_file_types(&path, &json!({ "Videos": 42 }), None).is_err());
+        assert_eq!(std::fs::read(&path).unwrap(), before, "a refused write changes nothing");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn reads_the_filetypes_flag_off_launch_args() {
+        assert!(super::wants_filetypes_tab(&["app".into(), "--filetypes".into()]));
+        assert!(!super::wants_filetypes_tab(&["app".into(), "--background".into()]));
+        assert!(!super::wants_filetypes_tab(&["app".into()]));
     }
 }
 
@@ -330,6 +495,12 @@ pub fn parse_add_arg(args: &[String]) -> Option<crate::manager::Incoming> {
     let i = args.iter().position(|a| a == "--add")?;
     let raw = URL_SAFE_NO_PAD.decode(args.get(i + 1)?).ok()?;
     serde_json::from_slice(&raw).ok()
+}
+
+/// Whether the host asked the app to open its Settings on the File types
+/// tab — "Manage in SwiftDL" from the extension popup.
+pub fn wants_filetypes_tab(args: &[String]) -> bool {
+    args.iter().any(|a| a == "--filetypes")
 }
 
 #[cfg(test)]

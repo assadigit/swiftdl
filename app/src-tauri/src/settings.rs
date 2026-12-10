@@ -79,6 +79,41 @@ pub fn default_file_type_groups() -> Vec<FileTypeGroup> {
         .collect()
 }
 
+/// The wire shape the extension speaks (spec §8.1/§9): an object keyed by
+/// group name, each `{ on, extensions }`. settings.json stores a list; this
+/// is the translation for ping/handoff pushes and the popup's writes.
+pub fn file_types_wire(groups: &[FileTypeGroup]) -> serde_json::Value {
+    let map: serde_json::Map<String, serde_json::Value> = GROUP_ORDER
+        .iter()
+        .filter_map(|name| groups.iter().find(|g| &g.name == name).map(|g| {
+            (name.to_string(), serde_json::json!({ "on": g.on, "extensions": g.extensions }))
+        }))
+        .collect();
+    serde_json::Value::Object(map)
+}
+
+/// Reads the wire shape back into the storage shape. Only the five known
+/// names load (tidy fills any gap); anything else is an error, so a bad
+/// write is refused instead of quietly becoming the defaults.
+pub fn file_types_from_wire(v: &serde_json::Value) -> Result<Vec<FileTypeGroup>, String> {
+    let Some(map) = v.as_object() else { return Err("file-type groups: an object keyed by group name".into()) };
+    let mut out = Vec::new();
+    for name in GROUP_ORDER {
+        let Some(g) = map.get(name) else { continue };
+        let Some(obj) = g.as_object() else { return Err(format!("file-type groups: {name} must be an object with on and extensions")) };
+        out.push(FileTypeGroup {
+            name: name.to_string(),
+            on: obj.get("on").and_then(serde_json::Value::as_bool).unwrap_or(true),
+            extensions: obj
+                .get("extensions")
+                .and_then(serde_json::Value::as_array)
+                .map(|a| a.iter().filter_map(|e| e.as_str().map(String::from)).collect())
+                .unwrap_or_default(),
+        });
+    }
+    Ok(out)
+}
+
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Settings {
@@ -103,6 +138,10 @@ pub struct Settings {
     /// Bumped on every save that touches the groups, so the extension can
     /// tell its copy is stale (spec §9). Older files load as 0.
     pub file_types_rev: u64,
+    /// The master switch behind the file-type gate: off stops SwiftDL taking
+    /// any browser download (spec §10.1). The extension store keeps the
+    /// working copy; this is the editor-of-record value it converges to.
+    pub take_over_downloads: bool,
     /// Show the Add dialog for downloads caught from the browser.
     pub ask_before_download: bool,
     pub notify_on_complete: bool,
@@ -176,6 +215,7 @@ impl Default for Settings {
             categories: default_categories(),
             file_type_groups: default_file_type_groups(),
             file_types_rev: 0,
+            take_over_downloads: true,
             ask_before_download: true,
             notify_on_complete: true,
             offer_extension: true,
@@ -267,8 +307,7 @@ impl Settings {
     /// disjoint (the first group wins on a duplicate) and capped at 100
     /// entries per group (spec §11 risk register). An `on` flag of a saved
     /// group carries over to the tidied one.
-    pub fn tidy_file_types(&mut self) {
-        let mut seen = std::collections::HashSet::new();
+    pub fn tidy_file_types(&mut self) {        let mut seen = std::collections::HashSet::new();
         let saved = std::mem::take(&mut self.file_type_groups);
         self.file_type_groups = default_file_type_groups()
             .into_iter()
@@ -387,6 +426,25 @@ mod tests {
         let s = with_groups(groups);
         assert_eq!(s.file_type_groups[0].extensions.len(), 100);
         assert_eq!(s.file_type_groups[0].extensions.first().map(String::as_str), Some("z0"));
+    }
+
+    #[test]
+    fn the_wire_shape_round_trips() {
+        // The extension speaks {Videos: {on, extensions}} (spec §8.1);
+        // settings.json stores a list. Both directions must agree.
+        let mut groups = default_file_type_groups();
+        groups[0].on = false;
+        groups[2].extensions.retain(|e| e != "zip");
+        let wire = file_types_wire(&groups);
+        assert_eq!(wire["Videos"]["on"], false, "keyed by name, like the extension's store");
+        assert!(!wire["Compressed"]["extensions"].as_array().unwrap().iter().any(|e| e.as_str() == Some("zip")));
+        let back = file_types_from_wire(&wire).unwrap();
+        assert_eq!(back, groups, "wire -> storage is lossless for known names");
+        // Junk is refused, never defaulted: a non-object is an error, and so
+        // is a group that isn't an object.
+        assert!(file_types_from_wire(&serde_json::json!("nope")).is_err());
+        assert!(file_types_from_wire(&serde_json::json!({ "Videos": 42 })).is_err());
+        assert!(file_types_from_wire(&serde_json::json!({})).unwrap().is_empty());
     }
 
     #[test]

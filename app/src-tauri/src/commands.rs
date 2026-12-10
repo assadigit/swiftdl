@@ -34,6 +34,13 @@ pub fn get_state(m: Mgr) -> AppState {
     AppState { items: m.snapshot(), settings: m.settings(), pending: m.take_pending(), version: env!("CARGO_PKG_VERSION") }
 }
 
+/// Whether this launch came with --filetypes: the UI opens Settings on the
+/// File types tab and this clears the one-shot flag.
+#[tauri::command]
+pub fn filetypes_requested(m: Mgr) -> bool {
+    m.take_filetypes_tab()
+}
+
 #[tauri::command]
 pub async fn probe_url(m: Mgr<'_>, url: String, headers: Vec<(String, String)>) -> Result<ProbeInfo, String> {
     if crate::media::is_spotify(url.trim()) {

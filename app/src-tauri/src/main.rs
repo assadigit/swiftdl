@@ -26,7 +26,7 @@ use manager::DownloadManager;
 use std::sync::Arc;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 
 pub fn show_main_window(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
@@ -96,6 +96,10 @@ fn main() {
                 app.state::<Arc<DownloadManager>>().prepare(&inc);
             } else if let Some(inc) = native_host::parse_add_arg(&args).or_else(|| torrent::parse_open_arg(&args)) {
                 app.state::<Arc<DownloadManager>>().incoming(inc);
+            } else if native_host::wants_filetypes_tab(&args) {
+                // "Manage in SwiftDL" from the popup: straight to the tab.
+                show_main_window(app);
+                let _ = app.emit("filetypes", ());
             } else if !args.iter().any(|a| a == "--background") {
                 show_main_window(app);
             }
@@ -137,6 +141,11 @@ fn main() {
                 mgr.prepare(&inc);
                 return Ok(());
             }
+            // "Manage in SwiftDL" (popup) on a cold start: open straight to
+            // the File types tab. The UI polls this at boot because the
+            // event a second instance would emit can't beat the listener.
+            let want_types = native_host::wants_filetypes_tab(&args);
+            mgr.note_filetypes_tab(want_types);
             match native_host::parse_add_arg(&args).or_else(|| torrent::parse_open_arg(&args)) {
                 Some(inc) => mgr.incoming(inc),
                 None if args.iter().any(|a| a == "--background") => {}
@@ -146,6 +155,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::get_state,
+            commands::filetypes_requested,
             commands::set_zoom,
             commands::phone_link,
             commands::connect_phone,
