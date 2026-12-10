@@ -30,6 +30,8 @@ jobs:
         run: node tools/test_extension.cjs
       - name: Test the UI file-type copy
         run: node tools/test_filetypes.cjs
+      - name: Test the New download dialog visibility contract
+        run: node tools/test_download_dialog.cjs
       - run: cargo test --workspace
       - run: cargo build -p swiftdl-app
 

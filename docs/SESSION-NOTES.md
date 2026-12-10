@@ -471,3 +471,64 @@ Appended at every checkpoint (format per docs/plan-filetype-gate.md).
   kept as is per the kickoff.
 - Next: the file-type gate feature is complete and shipped at v0.7.0.
   Nothing is queued for a Session 5; the plan's four sessions are done.
+
+---
+
+# SwiftDL UI refresh — session log
+
+Feature: docs/ui-refresh/swiftdl-ui-refresh-pack/ (spec + icon references),
+owner corrections A (Advanced options = Mirrors + SHA-256 only) and B (neutral
+graphite dark, no green tint). Same checkpoint format as above.
+
+## 2026-12-10 — UI Session 1–5 (tokens → main UI → dialog → icons → QA) — one pass
+- Done: extracted the refresh pack into docs/ui-refresh/ (spec, icon PNGs,
+  previews) and recreated its five category icons as two-tone SVGs in util.ts
+  (charcoal strokes + sage `.acc` detail following `--icon-acc`; fold flap
+  drawn at classic dog-ear size so the sage still reads at 16 px — pixel-
+  checked at 16/20/24/32 on light and dark). styles.css: warm mineral light
+  palette and neutral graphite dark ladder (#242424 → #282828 sidebar →
+  #303030 surfaces → #383838 raised; spec §1 values), green primary buttons
+  app-wide (#26834F, hover #217A49), `--accent-text` for small accent text
+  and focus rings (dark #4CAF7D ≈ 4.9:1 on #303030; plain --accent as text
+  was 2.79:1), sidebar gets its own `--sidebar` surface, ghead rgba tokens
+  replaced with color-mix. download.ts confirmView rebuilt per spec §3/§4:
+  identity tile (46 px) + name + host, Address, Size row with resumability
+  and connection count, editable Category select, Save to + Change, ONE
+  collapsed-by-default disclosure holding only Mirrors and SHA-256 (inputs
+  stay in the DOM, so toggling preserves values; Enter on the disclosure or
+  dropdown no longer triggers Start); media/torrent views moved onto the
+  same .d-fields layout; window widened to 560 px (windows.rs WINDOW_WIDTH
+  and download.ts fit()). tauri.conf.json window background #101114 →
+  #242424. Fixed a pre-existing composer overflow (footer's Download button
+  clipped ~18 px at 640 px — reproduced on origin/main before fixing:
+  composer now 680 px).
+- Tests: `npm run check` green (tsc, 18 fixture rows, a11y contract, new
+  dialog contract), `tools/test_extension.cjs` green, `npm run build` green.
+  New tools/test_download_dialog.cjs asserts the §3/§4 contract (only
+  Mirrors/SHA-256 in the disclosure; always-visible fields above it; green
+  primary; graphite palette; Music/Programs keep their icons) — wired into
+  `npm run check` and .github/workflows/ci.yml. Interactive QA in a real
+  browser (vite + mock backend, screenshots in docs/ui-refresh/qa/): main
+  window both themes, dialog collapsed+expanded both themes, icon family,
+  inspector, settings, composer — DOM-verified the visibility contract, the
+  toggle's value preservation and the green CTA, and vision-model reviewed
+  every screenshot (no color cast, no clipping, both themes). NOT run: cargo
+  test/build — no Rust toolchain in this sandbox; the only Rust change is
+  two numeric window constants in windows.rs (520→528 width, 470→500 height).
+- Decisions: (1) the five family icons render untinted (charcoal + sage)
+  everywhere; Music/Programs keep their colored legacy icons and the
+  category colour dots stay in lists (spec §5 note). (2) `--accent` stays
+  #26834F for fills (buttons, progress, switches) in both themes; only small
+  accent TEXT and focus rings move to `--accent-text`. (3) The fold flap is
+  drawn larger than the reference PNG's so the sage detail survives 16 px —
+  the reference's own proportions don't. (4) Composer widened rather than
+  shrinking its ghost buttons (the overflow predates this refresh).
+  (5) The video/torrent media views got the new field layout but no
+  disclosure — they have no Mirrors/SHA-256 fields.
+- Next: QA screenshots live in docs/ui-refresh/qa/. Remaining polish
+  candidates for a follow-up session: simplified 16 px variants of the page
+  icons (flap/pull drop out at that size), the truncated theme description
+  in Settings → General (pre-existing ellipsis), and a Music/Programs family
+  icon pair once approved. Rust `cargo test --workspace` + `cargo build
+  -p swiftdl-app` should run in CI (not executing in this sandbox; the
+  fork's Actions tab has never run a workflow).

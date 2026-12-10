@@ -11,7 +11,9 @@ import { icon, CATS, catOf, catDir, bytes, speed, dur, when, esc, host, catInfo,
 
 const win = currentWindow();
 
-const glyph = (cat: string, _name = "") => `<span class="glyph">${icon(catInfo(cat).icon)}</span>`;
+// The category glyph in the window header: the generated family renders
+// untinted (charcoal + sage); legacy categories keep the quiet grey.
+const glyph = (name: string, _n = "") => `<span class="glyph${catInfo(name).tone ? " fam" : ""}">${icon(catInfo(name).icon)}</span>`;
 // Download windows show the full date for anything older than an hour.
 const whenFull = (ms: number | null) => {
   if (!ms) return "";
@@ -24,10 +26,11 @@ const view = $("view");
 const fit = () => {
   if (!win || !LogicalSize) return;
   // The card plus the 16px transparent margin on each side (for its shadow).
+  // 528 + 32 = 560 px wide: the spec's target for the New download dialog.
   const root = $("root");
   const h = Math.ceil(Math.max(root.getBoundingClientRect().height, root.scrollHeight)) + 32;
   // A resize that fails (or lands before the layout settles) must not leave the buttons cut off.
-  Promise.resolve(win.setSize(new LogicalSize(552, Math.min(780, h)))).catch(() => setTimeout(fit, 400));
+  Promise.resolve(win.setSize(new LogicalSize(560, Math.min(780, h)))).catch(() => setTimeout(fit, 400));
 };
 new ResizeObserver(fit).observe($("root"));
 // Again once the page and fonts have settled; some screens report their size late.
@@ -69,15 +72,26 @@ async function confirmView(token: number) {
   if (await invoke("is_torrent_url", { url: inc.url, filename: inc.filename || null })) return torrentView(token, inc, settings, headers);
 
   const dirFor = (cat: string) => catDir(settings, cat);
+  // Field layout per the UI refresh spec (§3): file identity, Address, file
+  // details (size + resumability + connections), editable Category, Save to,
+  // then ONE collapsed disclosure holding only Mirrors and SHA-256 (§4).
+  // Every other field stays visible while it is collapsed.
   view.innerHTML = `
-    <div class="d-head"><span id="c-tile">${glyph("Other")}</span><div class="d-name"><input id="c-name" spellcheck="false" placeholder="Getting file details…"><div class="d-sub"><span class="st">${esc(host(inc.url))}</span></div></div></div>
-    <div class="kv">
-      <span class="k">Address</span><span class="v"><span title="${esc(inc.url)}">${esc(inc.url)}</span></span>
-      <span class="k">Size</span><span class="v" id="c-size"><span class="spinner"></span><span class="muted">Checking…</span></span>
-      <span class="k">Category</span><span class="v"><select id="c-cat">${Object.keys(CATS).map((c) => `<option>${c}</option>`).join("")}</select></span>
-      <span class="k">Save to</span><span class="v"><span class="path" id="c-dir" title=""></span><button class="btn sm" id="c-browse">Change</button></span>
-      <span class="k">Mirrors</span><span class="v"><input id="c-mirrors" spellcheck="false" title="Other addresses of the same file. The parts are shared between all of them, and a failing one is skipped." placeholder="Optional: other links to the same file"></span>
-      <span class="k">SHA-256</span><span class="v"><input id="c-sum" spellcheck="false" placeholder="Optional: paste it to check the file"></span>
+    <div class="d-head"><span id="c-tile" class="tile">${glyph("Other")}</span><div class="d-name"><input id="c-name" spellcheck="false" placeholder="Getting file details…"><div class="d-sub"><span class="st">${esc(host(inc.url))}</span></div></div></div>
+    <div class="d-fields">
+      <div class="f-row"><span class="f-k">Address</span><span class="f-v"><span class="url" title="${esc(inc.url)}">${esc(inc.url)}</span></span></div>
+      <div class="f-row"><span class="f-k">Size</span><span class="f-v" id="c-size"><span class="spinner"></span><span class="muted">Checking…</span></span></div>
+      <div class="f-row"><span class="f-k">Category</span><span class="f-v"><select id="c-cat">${Object.keys(CATS).map((c) => `<option>${c}</option>`).join("")}</select></span></div>
+      <div class="f-row"><span class="f-k">Save to</span><span class="f-v"><span class="path" id="c-dir" title=""></span><button class="btn sm" id="c-browse">Change</button></span></div>
+      <div class="adv">
+        <button type="button" class="adv-toggle" id="c-adv" aria-expanded="false" aria-controls="c-adv-body">
+          ${icon("chevDown")}<span>Advanced options</span><span class="adv-hint">Mirrors and checksum</span>
+        </button>
+        <div class="adv-body" id="c-adv-body" hidden>
+          <div class="f-row"><span class="f-k">Mirrors</span><span class="f-v"><input id="c-mirrors" spellcheck="false" title="Other addresses of the same file. The parts are shared between all of them, and a failing one is skipped." placeholder="Optional: other links to the same file"></span></div>
+          <div class="f-row"><span class="f-k">SHA-256</span><span class="f-v"><input id="c-sum" spellcheck="false" placeholder="Optional: paste it to check the file"></span></div>
+        </div>
+      </div>
     </div>
     <div class="d-foot">
       <button class="btn" id="c-later">Download later</button>
@@ -88,6 +102,13 @@ async function confirmView(token: number) {
   const setDir = (d: string) => { dir = d; $("c-dir").textContent = d; $("c-dir").title = d; };
   setDir(dir);
   $("c-start").focus();
+  // Collapsed on every open; expanding and collapsing keeps whatever was
+  // typed (the inputs stay in the DOM, only hidden) and never submits.
+  $("c-adv").onclick = () => {
+    const open = $("c-adv").getAttribute("aria-expanded") === "true";
+    $("c-adv").setAttribute("aria-expanded", String(!open));
+    $("c-adv-body").hidden = open;
+  };
 
   try {
     info = await invoke("probe_url", { url: inc.url, headers });
@@ -96,7 +117,7 @@ async function confirmView(token: number) {
     $("c-cat").value = info.category;
     $("c-tile").innerHTML = glyph(info.category, $("c-name").value);
     setDir(info.dir);
-    $("c-size").innerHTML = `<span>${info.size != null ? bytes(info.size) : "Unknown size"}</span><span class="muted">${info.resumable ? `Resumable · up to ${settings.connections} connections` : "Can't resume · 1 connection"}</span>`;
+    $("c-size").innerHTML = `<b>${info.size != null ? bytes(info.size) : "Unknown size"}</b><span class="muted">${info.resumable ? `Resumable · up to ${settings.connections} connections` : "Can't resume · 1 connection"}</span>`;
     $("c-start").disabled = false;
   } catch (e) {
     $("c-name").value = inc.filename || "download";
@@ -124,7 +145,9 @@ async function confirmView(token: number) {
   };
   $("c-later").onclick = () => add(false);
   $("c-start").onclick = () => add(true);
-  document.addEventListener("keydown", (e) => { if (e.key === "Enter" && !$("c-start").disabled && !(e.target as HTMLElement & HTMLInputElement).matches("select")) { e.preventDefault(); $("c-start").click(); } });
+  // Enter in a text field starts the download; Enter on the category
+  // dropdown, the disclosure or any other button is that control's own action.
+  document.addEventListener("keydown", (e) => { if (e.key === "Enter" && !$("c-start").disabled && !(e.target as HTMLElement & HTMLInputElement).matches("button, select")) { e.preventDefault(); $("c-start").click(); } });
 }
 
 // ---------- New download from a video site (YouTube and others) ----------
@@ -135,11 +158,11 @@ async function mediaView(token: number, inc: Incoming, settings: Settings, heade
   let dir = settings.downloadDir, dirTouched = false, info: MediaInfo | null = null;
   const dirFor = (cat: string) => catDir(settings, cat);
   view.innerHTML = `
-    <div class="d-head"><span id="c-tile">${glyph("Video")}</span><div class="d-name"><input id="c-name" spellcheck="false" placeholder="Getting video details…"><div class="d-sub"><span class="st">${esc(host(inc.url))}</span></div></div></div>
-    <div class="kv">
-      <span class="k">Address</span><span class="v"><span title="${esc(inc.url)}">${esc(inc.url)}</span></span>
-      <span class="k">Quality</span><span class="v" id="c-q"><span class="spinner"></span><span class="muted" id="c-status">Getting video details…</span></span>
-      <span class="k">Save to</span><span class="v"><span class="path" id="c-dir" title=""></span><button class="btn sm" id="c-browse">Change</button></span>
+    <div class="d-head"><span id="c-tile" class="tile">${glyph("Video")}</span><div class="d-name"><input id="c-name" spellcheck="false" placeholder="Getting video details…"><div class="d-sub"><span class="st">${esc(host(inc.url))}</span></div></div></div>
+    <div class="d-fields">
+      <div class="f-row"><span class="f-k">Address</span><span class="f-v"><span class="url" title="${esc(inc.url)}">${esc(inc.url)}</span></span></div>
+      <div class="f-row"><span class="f-k">Quality</span><span class="f-v" id="c-q"><span class="spinner"></span><span class="muted" id="c-status">Getting video details…</span></span></div>
+      <div class="f-row"><span class="f-k">Save to</span><span class="f-v"><span class="path" id="c-dir" title=""></span><button class="btn sm" id="c-browse">Change</button></span></div>
     </div>
     <div class="d-foot">
       <button class="btn" id="c-later" disabled>Download later</button>
@@ -211,7 +234,9 @@ async function mediaView(token: number, inc: Incoming, settings: Settings, heade
   };
   $("c-later").onclick = () => add(false);
   $("c-start").onclick = () => add(true);
-  document.addEventListener("keydown", (e) => { if (e.key === "Enter" && !$("c-start").disabled && !(e.target as HTMLElement & HTMLInputElement).matches("select")) { e.preventDefault(); $("c-start").click(); } });
+  // Enter in a text field starts the download; Enter on the category
+  // dropdown, the disclosure or any other button is that control's own action.
+  document.addEventListener("keydown", (e) => { if (e.key === "Enter" && !$("c-start").disabled && !(e.target as HTMLElement & HTMLInputElement).matches("button, select")) { e.preventDefault(); $("c-start").click(); } });
 }
 
 // ---------- New download from a torrent or magnet link ----------
@@ -220,11 +245,11 @@ async function torrentView(token: number, inc: Incoming, settings: Settings, hea
   let dir = settings.downloadDir, info: TorrentInfo | null = null;
   const magnet = inc.url.startsWith("magnet:");
   view.innerHTML = `
-    <div class="d-head">${glyph("Compressed")}<div class="d-name"><input id="c-name" spellcheck="false" placeholder="${magnet ? "Asking peers for the details…" : "Reading the torrent…"}" readonly><div class="d-sub"><span class="st">${magnet ? "Magnet link" : "Torrent"}</span></div></div></div>
+    <div class="d-head"><span class="tile">${glyph("Compressed")}</span><div class="d-name"><input id="c-name" spellcheck="false" placeholder="${magnet ? "Asking peers for the details…" : "Reading the torrent…"}" readonly><div class="d-sub"><span class="st">${magnet ? "Magnet link" : "Torrent"}</span></div></div></div>
     <div class="t-files" id="t-files"><div class="t-wait"><span class="spinner"></span><span class="muted">${magnet ? "Finding peers who share it. This can take a few seconds." : "Reading the file list…"}</span></div></div>
-    <div class="kv">
-      <span class="k">Selected</span><span class="v" id="t-sel">—</span>
-      <span class="k">Save to</span><span class="v"><span class="path" id="c-dir" title=""></span><button class="btn sm" id="c-browse">Change</button></span>
+    <div class="d-fields">
+      <div class="f-row"><span class="f-k">Selected</span><span class="f-v" id="t-sel">—</span></div>
+      <div class="f-row"><span class="f-k">Save to</span><span class="f-v"><span class="path" id="c-dir" title=""></span><button class="btn sm" id="c-browse">Change</button></span></div>
     </div>
     <div class="d-foot">
       <button class="btn" id="c-later" disabled>Download later</button>
@@ -314,7 +339,7 @@ function render() {
       error: `<button class="btn" data-a="close">Close</button><button class="btn primary" data-a="resume">Retry</button>`,
     }[state];
     view.innerHTML = `
-      <div class="d-head">${glyph(cat, it.filename)}<div class="d-name"><b title="${esc(it.filename)}">${esc(it.filename)}</b><div class="d-sub" id="p-sub"></div></div></div>
+      <div class="d-head"><span class="tile">${glyph(cat, it.filename)}</span><div class="d-name"><b title="${esc(it.filename)}">${esc(it.filename)}</b><div class="d-sub" id="p-sub"></div></div></div>
       <div class="p-top"><span id="p-left"></span><span class="p-pct" id="p-pct"></span></div>
       <div class="segbar" id="p-bar"></div>
       <div class="p-meta" id="p-right"></div>

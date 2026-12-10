@@ -30,7 +30,8 @@ pub fn polish(window: &WebviewWindow) {
 }
 
 /// Card width plus the transparent margin the page uses for its shadow.
-const WINDOW_WIDTH: f64 = 520.0 + 2.0 * 16.0;
+/// 528 + 32 = 560 px: the UI refresh spec's target width for the dialog.
+const WINDOW_WIDTH: f64 = 528.0 + 2.0 * 16.0;
 
 /// Puts a window in front of whatever the user is doing, like IDM's dialogs.
 /// Windows only lets a background app flash its taskbar button, but a
@@ -76,9 +77,9 @@ pub fn open(app: &AppHandle, label: &str, query: &str, title: &str) -> tauri::Re
         // card and shadow), so no native frame, border or unpainted edge shows.
         let built = WebviewWindowBuilder::new(&app, &label, WebviewUrl::App(format!("download.html?{query}").into()))
             .title(&title)
-            // Tall enough for the New download window with every row (it has
-            // grown since 0.4.0); the page then shrinks it to what it shows.
-            .inner_size(WINDOW_WIDTH, 470.0)
+            // Tall enough for the New download window with every row and the
+            // collapsed Advanced options; the page then shrinks it to fit.
+            .inner_size(WINDOW_WIDTH, 500.0)
             .resizable(false)
             .maximizable(false)
             .decorations(false)

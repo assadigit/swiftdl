@@ -4,6 +4,44 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- New visual identity across the app (docs/ui-refresh): a warm mineral light
+  theme (stone surfaces `#F2F1EB`–`#FAF9F4`, graphite text) replaces the
+  cool white-on-grey, and the dark theme switches from near-black navy to
+  comfortable neutral graphite (`#242424` background, `#282828` sidebar,
+  `#303030` cards and dialogs, `#383838` raised surfaces) with no green or
+  blue cast. Theme switching and the system-follows behaviour are unchanged.
+- Every primary action, including `Start download`, is now the same green
+  (`#26834F`, white label) in both themes, with a distinct hover step; small
+  accent text and focus rings use a legible green tuned per theme
+  (`--accent-text`) so links and outlines stay readable on graphite.
+- The New download window was rebuilt around clear groups with generous
+  spacing (560 px wide, 42 px rows, 40 px controls): file identity (category
+  tile, name, source), Address, size with resumability and connection
+  information, an editable Category selector, and Save to with Change.
+  `Mirrors` and `SHA-256` moved behind a collapsed-by-default `Advanced
+  options` disclosure (chevron, `Mirrors and checksum` hint, aria-expanded
+  wiring) — expanding and collapsing keeps typed values, and Enter on the
+  disclosure or category dropdown no longer starts the download.
+- The five supplied category icons (Videos, Documents, Compressed, Pictures,
+  Other) were recreated as clean two-tone SVGs (charcoal strokes with a
+  sage-green detail, theme-aware through `--icon-acc`) used in the sidebar,
+  command palette, header, inspector, New download windows, the composer and
+  Settings → File types; Music and Programs keep their existing icons and
+  colours, and category colour dots in lists are unchanged.
+- The main window's composer (New download from the toolbar) is 680 px wide:
+  its footer's `Download` button was clipped by ~18 px at 640 px (a
+  pre-existing overflow, verified against the previous release).
+
+### Added
+- `tools/test_download_dialog.cjs`: a source contract that fails the build if
+  anything but Mirrors and SHA-256 is hidden behind Advanced options, or if
+  the always-visible fields, the green primary action, the graphite dark
+  palette or the Music/Programs icon mapping regress. Runs in `npm run check`
+  and CI.
+
 ## [0.7.0] - 2026-12-10
 
 ### Added

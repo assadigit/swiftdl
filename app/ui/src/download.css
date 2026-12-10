@@ -20,18 +20,22 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 .w-btn:hover { background: var(--btn-hover); color: var(--text); }
 .w-btn svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; }
 
-#view { padding: 2px 22px 20px; }
+#view { padding: 2px 24px 22px; }
 
-/* header */
-.d-head { display: flex; align-items: center; gap: 12px; }
+/* header: the category tile, the file name, and where it comes from */
+.d-head { display: flex; align-items: center; gap: 14px; }
+.tile { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--group); box-shadow: inset 0 0 0 1px var(--border); }
 .glyph { width: 32px; height: 32px; display: grid; place-items: center; flex: none; color: var(--muted); }
+.glyph.fam { color: var(--text-2); }
 .glyph svg.ic { width: 28px; height: 28px; stroke-width: 1.3; }
+.tile .glyph { width: 100%; height: 100%; }
+.tile .glyph svg.ic { width: 31px; height: 31px; stroke-width: 1.4; }
 .d-name { flex: 1; min-width: 0; }
-.d-name b, .d-name input { display: block; width: 100%; font: 600 14.5px/1.35 var(--font-display); letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
-.d-name input { border: 0; outline: none; background: none; padding: 1px 6px; margin-left: -6px; border-radius: 5px; user-select: text; }
+.d-name b, .d-name input { display: block; width: 100%; font: 600 15.5px/1.35 var(--font-display); letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+.d-name input { border: 0; outline: none; background: none; padding: 2px 8px; margin-left: -8px; border-radius: 6px; user-select: text; }
 .d-name input:hover { background: var(--btn-bg); }
-.d-name input:focus { background: var(--btn-bg); box-shadow: inset 0 0 0 1px var(--accent); }
-.d-sub { display: flex; align-items: center; gap: 6px; margin-top: 1px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.d-name input:focus { background: var(--btn-bg); box-shadow: inset 0 0 0 1px var(--accent-text); }
+.d-sub { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; }
 .d-sub .st { overflow: hidden; text-overflow: ellipsis; }
 .d-sub .st.err { color: var(--red); }
 .d-sub .from { overflow: hidden; text-overflow: ellipsis; color: var(--faint); }
@@ -41,7 +45,7 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 .p-pct { font-size: 13px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
 .p-meta { margin-top: 8px; min-height: 16px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: pre; }
 
-/* label / value rows */
+/* read-only label/value rows (the progress and complete views) */
 .kv { display: grid; grid-template-columns: 92px minmax(0, 1fr); row-gap: 2px; margin-top: 16px; font-size: 12.5px; }
 .kv > * { min-height: 26px; display: flex; align-items: center; min-width: 0; }
 .kv .k { color: var(--muted); }
@@ -51,11 +55,41 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 .kv .v .ok { color: var(--green); }
 .kv .v .warn { color: var(--amber); }
 .kv .v .err { color: var(--red); }
-.kv select { height: 26px; padding: 0 26px 0 8px; border: 0; border-radius: 6px; background: var(--btn-bg); color: var(--text); font: inherit; appearance: none;
+
+/* form fields (New download): one label column, comfortable 42px rows and
+   40px controls, per the UI refresh spec §3 */
+.d-fields { display: flex; flex-direction: column; margin-top: 14px; }
+.f-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; min-height: 42px; }
+.f-k { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.f-v { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--text); font-size: 13px; }
+.f-v > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; user-select: text; }
+.f-v .url { flex: 1; }
+.f-v .path { flex: 1; direction: rtl; text-align: left; }
+.f-v .muted { color: var(--muted); }
+.f-v b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.f-v .err { color: var(--red); overflow-wrap: anywhere; white-space: normal; }
+.f-v select {
+  height: 40px; padding: 0 26px 0 12px; border: 0; border-radius: 8px; background: var(--btn-bg); color: var(--text); font: inherit; appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5l3 3 3-3' stroke='%238a8e98' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 8px center; }
-.kv select:hover { background-color: var(--btn-hover); }
-.kv select:focus { outline: none; box-shadow: inset 0 0 0 1px var(--accent); }
+  background-repeat: no-repeat; background-position: right 10px center;
+}
+.f-v select:hover { background-color: var(--btn-hover); }
+.f-v select:focus { outline: none; box-shadow: inset 0 0 0 1px var(--accent-text); }
+.f-v input { width: 100%; height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--btn-bg); color: var(--text); font: inherit; user-select: text; }
+.f-v input:focus { outline: none; box-shadow: inset 0 0 0 1px var(--accent-text); }
+.f-v input::placeholder { color: var(--faint); }
+.f-v input.bad { box-shadow: inset 0 0 0 1px var(--red); }
+.f-v .btn.sm { height: 32px; padding: 0 14px; flex: none; }
+
+/* Advanced options — the only disclosure, collapsed by default, holding only
+   Mirrors and SHA-256 (spec §4). Everything above stays visible without it. */
+.adv { margin-top: 8px; border-top: 1px solid var(--border); }
+.adv-toggle { display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; border-radius: 8px; color: var(--text-2); font: 550 13px/1 var(--font); text-align: left; transition: background .1s, color .1s; }
+.adv-toggle:hover { background: var(--hover); color: var(--text); }
+.adv-toggle svg.ic { width: 14px; height: 14px; color: var(--muted); transition: transform .15s ease; }
+.adv-toggle[aria-expanded="true"] svg.ic { transform: rotate(180deg); }
+.adv-hint { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--faint); }
+.adv-body { padding: 2px 0 6px; }
 
 /* parts (details) */
 .conn { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--border); }
@@ -66,7 +100,11 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 .ctable tr.done td { color: var(--faint); }
 .cscroll { max-height: 150px; overflow-y: auto; }
 
-.d-foot { display: flex; align-items: center; gap: 8px; margin-top: 20px; }
+/* Footer: separated by a hairline; the green Start download is the only
+   primary action (spec §2). */
+.d-foot { display: flex; align-items: center; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+.d-foot .btn { height: 40px; padding: 0 18px; border-radius: 9px; }
+.d-foot .btn.primary { padding: 0 22px; font-weight: 600; }
 .d-foot .btn.armed { background: var(--red); color: #fff; }
 .note { margin: 14px 0 0; font-size: 12px; }
 
@@ -82,16 +120,11 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 .add-err { margin: 16px 0 -6px; font-size: 13px; }
 
 /* App-styled dropdown (see styledSelect) */
-.dd { display: inline-flex; align-items: center; gap: 8px; height: 26px; max-width: 100%; padding: 0 8px; border-radius: 6px; background: var(--btn-bg); color: var(--text); font: inherit; }
+.dd { display: inline-flex; align-items: center; gap: 8px; height: 40px; max-width: 100%; padding: 0 12px; border-radius: 8px; background: var(--btn-bg); color: var(--text); font: inherit; }
 .dd:hover { background: var(--btn-hover); }
-.dd:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--accent); }
+.dd:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--accent-text); }
 .dd span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dd svg.ic { width: 12px; height: 12px; flex: none; color: var(--muted); transform: rotate(90deg); }
 /* Solid: the small window has text right under it. */
-.dd-menu { min-width: 160px; overflow-y: auto; background: var(--panel); border: 1px solid var(--border); backdrop-filter: none; }
+.dd-menu { min-width: 160px; overflow-y: auto; background: var(--elev); border: 1px solid var(--border); backdrop-filter: none; }
 .dd-menu button.on { color: var(--text); background: var(--active); }
-
-.kv .v input { width: 100%; height: 26px; padding: 0 8px; border: 0; border-radius: 6px; background: var(--btn-bg); color: var(--text); font: inherit; user-select: text; }
-.kv .v input:focus { outline: none; box-shadow: inset 0 0 0 1px var(--accent); }
-.kv .v input::placeholder { color: var(--faint); }
-.kv .v input.bad { box-shadow: inset 0 0 0 1px var(--red); }
