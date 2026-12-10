@@ -272,3 +272,58 @@ Appended at every checkpoint (format per docs/plan-filetype-gate.md).
   with `swiftdl.filetypes` RPC + native fallback (3.2, plus the master
   row), jump-to-panel `--filetypes` (3.3), sync tests (3.4). Branch:
   `feature/filetype-gate-s3`.
+
+## 2026-12-10 — Session 3, checkpoints 3.1–3.3 — sync layer live
+- Done: the two stores talk (spec §9). App→extension: `aria2.getVersion`
+  and `swiftdl.download` replies carry `fileTypes: {groups, rev, enabled}`
+  (`rpc.rs` `Backend::file_types`/`take_over_downloads`); native-host
+  ping/download/show/prepare replies carry it too, read from settings.json
+  (`file_types_reply`). Extension: `mergeFileTypes` merges on a newer rev,
+  defers while `pendingSync`, retries the pending write first (the master
+  `enabled` rides along), and applies a pushed `enabled` to the store.
+  `apiCall` merges port replies; `ping()` and `sendToApp` merge helper
+  replies. Popup: toggle writes local store (instant gate) then
+  `filetypes-set`; master "Catch downloads" writes `enabled-set`; both
+  mark `pendingSync` when neither channel reaches the app; a
+  `storage.onChanged` listener re-renders toggles after a merge (avoids the
+  checkConnection/renderTypes race). Write-through app side: new
+  `swiftdl.filetypes` RPC (validate via `file_types_from_wire`, tidy, bump,
+  answer with rev — same `set_settings` path as the panel); native
+  `{type:"filetypes"}` forwards via the local API when the app runs
+  (`via_local_api_filetypes`, the `via_local_api` pattern) and persists
+  directly otherwise (`save_file_types`, tidy + rev bump). The panel gains
+  the master "Take over downloads" row (spec §10.1; `take_over_downloads`
+  in Settings, rides the same push). "Manage in SwiftDL" maps to
+  `--filetypes`: the single-instance hook shows the window and emits
+  `filetypes`; a cold start notes a one-shot flag the UI reads at boot
+  (`filetypes_requested`); `openSettings("types")` opens the tab.
+- Tests: `npm run check` green; `tools/test_extension.cjs` green (T15
+  newer-rev merge, older-rev ignored, T14 pendingSync defers + retries,
+  pushFileTypes port success/failure, master switch round-trip);
+  `cargo test --workspace` green including the new wire round-trip,
+  persist/tidy/bump, ping/handoff push, and `--filetypes` arg tests.
+- Decisions: (1) **Wire shape** — the extension speaks a name-keyed object
+  (`groups.Videos.on`, spec §8.1) while settings.json stores a list; new
+  `file_types_wire`/`file_types_from_wire` converters in `settings.rs` own
+  the translation, and `file_types_from_wire` refuses junk rather than
+  defaulting. First attempt serialized the list straight out and the
+  persist test caught it. (2) The master switch lives in Settings as
+  `take_over_downloads` (camelCase `takeOverDownloads`), converges through
+  the same rev push, and bumps the rev on change. (3) Commit structure:
+  the wire-shape fix touched the same Rust files across 3.1–3.3, so the
+  commits are grouped app-side / extension-side / tests rather than one per
+  checkpoint; messages and content noted below.
+- Next: 3.4 remaining polish + wrap-up: full suite once more, push, exit
+  criteria check (app change → popup after ping; popup toggle → app store;
+  offline edit → converges; master row; jump-to-tab).
+
+## 2026-12-10 — Session 3, checkpoint 3.4 — test(app): file-type sync round-trip
+- Done: `tools/test_extension.cjs` sync block (T14/T15 above) + cargo tests:
+  `the_wire_shape_round_trips` (settings.rs), ping/handoff push shape and
+  `swiftdl.filetypes` round-trip incl. junk refusal (rpc.rs), helper
+  persist/tidy/rev-bump and `wants_filetypes_tab` (native_host.rs).
+  Harness `storage.sync.set` now writes back to the overlay. CHANGELOG
+  Unreleased gained the sync blurb.
+- Tests: all three suites green at commit time.
+- Decisions: none beyond the harness stub above.
+- Next: Session 4 — a11y pass, edge hardening, docs, final QA, v0.7.0.
