@@ -13,6 +13,11 @@ uses [Semantic Versioning](https://semver.org/).
   downloads itself; the popup shows a "kept by browser" row with a one-click
   "Download with SwiftDL anyway", and video download buttons on players
   follow the Videos toggle with a clear off-state.
+- Edit each group's list of file types in the app's new Settings → File
+  types tab: turn groups on or off, add or remove extensions (an extension
+  belongs to one group), reset to the defaults, and see what is off. The
+  clipboard offer and the "Find files on a page" list follow the same
+  groups: a link whose group is off shows "browser keeps" instead.
 
 ## [0.6.5] - 2026-12-05
 

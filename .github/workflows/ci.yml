@@ -28,6 +28,8 @@ jobs:
         run: npm ci && npm run build
       - name: Test browser handoff fallback
         run: node tools/test_extension.cjs
+      - name: Test the UI file-type copy
+        run: node tools/test_filetypes.cjs
       - run: cargo test --workspace
       - run: cargo build -p swiftdl-app
 

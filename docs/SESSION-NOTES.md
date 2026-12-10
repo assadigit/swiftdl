@@ -166,3 +166,109 @@ Appended at every checkpoint (format per docs/plan-filetype-gate.md).
 - Next: Session 2 — app side: settings model (2.1), `get_state` exposure
   (2.2), File types tab (2.3), gate clipboard-watch + grabber paths (2.4),
   UI tests + theme screenshots (2.5). Branch: `feature/filetype-gate-s2`.
+
+## 2026-12-10 — Session 2, checkpoint 2.1 — feat(app): file-type settings with tidy and rev counter
+- Done: `settings.rs` gains `FileTypeGroup`, `file_type_groups`,
+  `file_types_rev` and `default_file_type_groups()`/`GROUP_ORDER` (spec §5
+  lists, mirror of the categories pattern). `tidy_file_types()`: all five
+  once in order, lowercase/dot-strip/dedupe, disjoint first-group-wins, cap
+  100 entries (risk register). Called at load (`DownloadManager::new`) and
+  at save (`set_settings`) beside `tidy_categories`. `set_settings` bumps
+  `file_types_rev` only when the resolved groups changed — an unrelated
+  save never pushes a stale copy over the extension's (spec §8.2/§9).
+- Tests: 5 new unit tests; `cargo test --workspace` green (71 + 14). One
+  iteration: field-level `#[serde(default)]` broke older-file loading (Vec
+  default = empty); container-level default (like the categories) loads
+  all-on instead — fixed and covered by the test.
+- Decisions: tidy resolves duplicate extensions first-in-order (spec §8.2);
+  the classify default-wins rule (T11) covers the untidied state at decision
+  time. Recorded in the test's comment.
+- Next: 2.2 — expose through `get_state` to `api.ts`/`mock.ts`.
+
+## 2026-12-10 — Session 2, checkpoint 2.2 — feat(ui): expose file-type groups to the UI
+- Done: `get_state` already serializes `Settings` wholesale, so no
+  `commands.rs` change was needed: `fileTypeGroups`/`fileTypesRev` flow
+  through. `api.ts` Settings gains both fields (optional: older backend =
+  all-on); `util.ts` gains `FileTypeGroup`, `defaultFileTypeGroups()`
+  (same defaults as `extension/filetypes.js`), `GROUP_ORDER`; `mock.ts`
+  ships the five all-on groups.
+- Tests: `npm run check` (type-check) green; extension harness green.
+- Decisions: none.
+- Next: 2.3 — the File types tab itself.
+
+## 2026-12-10 — Session 2, checkpoint 2.3 — feat(ui): File types settings tab
+- Done: new tab between Browser and About (`data-tab="types"`). Five group
+  rows: icon, covers line (spec §10.4), switch, expandable chip editor;
+  adding an extension takes it out of the other groups (categories-editor
+  rule); Reset to defaults through the shared confirm dialog; summary line
+  ("X off — the browser keeps those" / "SwiftDL takes over every file
+  type"); learn-more paragraph (§10.4). Off rows dim, except while their
+  editor is expanded. Staged like every tab: Save writes, Cancel restores.
+- Tests: type-check green; harness green. Verified in a headless browser in
+  mock mode: toggles, dimming, expand/collapse, chip add/remove,
+  cross-group moves, reset flow, save persistence, summary line. Light +
+  dark screenshots in `docs/assets/types-{light,dark}.png`.
+- Decisions: **the master "Take over downloads" row is deferred to 3.2.**
+  It surfaces the extension's `enabled` state (spec §10.1), which has no
+  app-readable home until the sync layer exists; a placeholder switch that
+  does nothing would ship a lie. This is the only §10.1 element not in S2.
+- Next: 2.4 — gate the app-side paths.
+
+## 2026-12-10 — Session 2, checkpoint 2.4 — feat(ui): clipboard watch and grabber follow the file-type gate
+- Done: `util.ts` gains the fixture-aligned gate copy — `classify`
+  (spec §8.3 port of `filetypes.js`), `gateExtOf`, `takesOver`. The
+  clipboard watch's hardcoded regex (`main.ts:776`) is replaced: a file
+  link offers only when its group is on; no-extension links still never
+  offer; magnet and media links stay outside the gate. Grabber rows whose
+  group is off get a quiet "browser keeps" tag; clicking still adds.
+- Tests: type-check green; harness green. Mock-mode matrix (Compressed off,
+  watch on): zip suppressed, mp4 offered, plain page ignored, youtube and
+  magnet offered (they transition into their specialized composers, which
+  is why a naive `dlg-add.open` assertion reads false — the offer happens,
+  `openComposer` then hands over to the media/torrent dialog).
+- Decisions: links with no extension are never offered (today's behavior
+  kept); unknown extensions classify as Others and follow that group.
+- Next: 2.5 — the UI-side fixture test.
+
+## 2026-12-10 — Session 2, checkpoint 2.5 — test(ui): fixture checks for the UI classify copy
+- Done: `tools/test_filetypes.cjs` — transpiles `util.ts` with the repo's
+  TypeScript, asserts every fixture row against the UI copy, plus
+  `takesOver` and `gateExtOf` edge checks (T2/T19/T20). Wired into
+  `npm run check` and CI (`ci.yml` gains a step). CHANGELOG Unreleased
+  gained the app-side blurb; screenshots from 2.3 are committed.
+- Tests: `npm run check` = type-check + 18 fixture rows + takesOver/extOf,
+  all green; harness green; `cargo test --workspace` green (no Rust change
+  in 2.2–2.5).
+- Decisions: the test runs from any cwd (paths resolve from `__dirname`);
+  it reuses `app/node_modules/typescript` (no new dependency).
+- Next: Session 2 wrap-up.
+
+## 2026-12-10 — Session 2 WRAP-UP — app side complete
+- Done: all five checkpoints pushed. Exit criteria met (plan S2): the
+  panel is fully usable in mock mode, the app store persists group
+  settings with tidy + rev, clipboard-watch and grabber respect the gate,
+  `tools/test_filetypes.cjs` holds the UI classify copy to the fixture.
+- Tests at wrap-up: `npm run check` (type-check + UI fixture test),
+  `tools/test_extension.cjs`, `cargo test --workspace` — all green.
+- Known limitations carried forward:
+  - The master "Take over downloads" row is deferred to 3.2 (see 2.3) —
+    the extension `enabled` state has no app-side read/write until the
+    sync layer (Session 3) exists.
+  - The panel writes the app store only; the extension store converges in
+    Session 3 (ping/handoff push, popup write-through). Until then the
+    popup's toggles and the app's groups are separate stores — expected
+    per the session plan.
+  - Mock mode does not bump `fileTypesRev` on save (the real backend's
+    `set_settings` does); mock is a UI stand-in, not a backend simulator.
+  - GitHub Actions still needs checking: if runs stay at zero after these
+    pushes, verify by ref comparison (done) and flag in the report.
+- Environment note: this sandbox had no Rust toolchain or webkit2gtk dev
+  packages; built a user-space toolchain at `/home/z/my-project/toolchain`
+  (rustup 1.100.1 + extracted .deb sysroot for webkit2gtk-4.1/gtk3/soup3 +
+  epoxy/dbus/atk/x11 trees, `env.sh` wrapper). Nothing from it is in the
+  repo. `cargo test --workspace` runs through
+  `bash /home/z/my-project/toolchain/env.sh cargo test --workspace`.
+- Next: Session 3 — sync: ping/handoff push (3.1), popup write-through
+  with `swiftdl.filetypes` RPC + native fallback (3.2, plus the master
+  row), jump-to-panel `--filetypes` (3.3), sync tests (3.4). Branch:
+  `feature/filetype-gate-s3`.
