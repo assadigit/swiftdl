@@ -396,3 +396,32 @@ Appended at every checkpoint (format per docs/plan-filetype-gate.md).
 - Next: 4.3 — CHANGELOG accuracy pass, README File types bullet, spec
   status → Implemented, SESSION-NOTES; 4.4 — final QA and the v0.7.0
   go/no-go.
+
+## 2026-12-10 — Session 4, checkpoints 4.3 and 4.4 (QA half) — d6ffb02
+- Done: **4.3 docs** (`docs`). CHANGELOG Unreleased re-read for accuracy:
+  the panel blurb gains the keyboard-navigability sentence, the sync
+  blurb states the master switch's video-grab rule and the jump-to-tab,
+  the popup blurb notes master/Alt overrides. README gains a "File types
+  you choose" bullet in the Downloads features list and one in the
+  Browser extension list. Spec status → **Implemented (2026-12-10)**.
+  **4.4 QA**: full suite re-run green (all three runners); both browser
+  verifications re-run green (panel keyboard walk 18 checks, popup
+  render 11); Session 1–4 diffs re-read — no leftovers (the `msg.force`
+  escape hatch in the new grab gate was removed: no caller used it and
+  §3 exempts only listed explicit-intent flows); acceptance map walked
+  row by row — all six criteria hold (details in the wrap-up entry).
+- Tests: `npm run check` green (18 rows + a11y contract);
+  `tools/test_extension.cjs` green; `cargo test --workspace` green
+  (77+11i/14) before the version bump, and re-run at 0.7.0 after it.
+- Decisions: (1) **the committed light/dark screenshots were stale** —
+  they predated Session 3's master "Take over downloads" row. The QA
+  pixel-diff caught it (the new capture had a whole text band the old
+  lacked); both regenerated at the current panel state (1280×577,
+  Videos editor expanded, both themes, non-blank verified) and are
+  committed with the release. (2) The sandbox's Chromium differs from
+  Session 2's build, so the new shots are not byte-identical even where
+  the panel is; content, not rasters, was compared (row-profile
+  correlation 0.63 at lag 0, band structure matched once the master row
+  was accounted for).
+- Next: the release commit (version bump + CHANGELOG date) and the
+  v0.7.0 tag, then the session wrap-up entry.

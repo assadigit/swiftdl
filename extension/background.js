@@ -572,7 +572,7 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
           {
             const settings = await getSettings();
             if (settings.enabled === false) return { ok: false, error: "SwiftDL is not taking over downloads. Turn on Catch downloads in the popup." };
-            if (settings.fileTypes?.groups?.Videos?.on === false && !msg.force) return { ok: false, error: "Videos are kept by the browser — manage in File types" };
+            if (settings.fileTypes?.groups?.Videos?.on === false) return { ok: false, error: "Videos are kept by the browser — manage in File types" };
           }
           await sendToApp({ url: msg.url, referrer: pageUrl, filename: msg.filename, qualities: msg.qualities, pick: msg.pick });
           return { ok: true };
