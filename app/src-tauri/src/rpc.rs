@@ -554,7 +554,7 @@ mod tests {
             Some((self.groups.lock().unwrap().clone(), *self.rev.lock().unwrap()))
         }
         fn take_over_downloads(&self) -> Option<bool> {
-            self.take_over.lock().unwrap().is_some().then(|| self.take_over.lock().unwrap().unwrap())
+            *self.take_over.lock().unwrap() // one lock: a second here would deadlock
         }
         fn set_file_types(&self, groups: Value) -> Result<u64, String> {
             if !groups.is_object() {
