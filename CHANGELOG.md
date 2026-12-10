@@ -18,6 +18,13 @@ uses [Semantic Versioning](https://semver.org/).
   belongs to one group), reset to the defaults, and see what is off. The
   clipboard offer and the "Find files on a page" list follow the same
   groups: a link whose group is off shows "browser keeps" instead.
+- The two stores now sync: changes made in the app reach the popup the next
+  time it checks the connection or a download is handed over, and the popup's
+  toggles write straight through to the app (through its local API or the
+  helper), with an edit made while SwiftDL is closed syncing at the next
+  check. A master "Take over downloads" switch joins both surfaces, and
+  "Manage in SwiftDL" in the popup opens the app's Settings on the File
+  types tab.
 
 ## [0.6.5] - 2026-12-05
 

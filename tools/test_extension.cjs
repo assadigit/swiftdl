@@ -3,13 +3,17 @@
 const fs = require("fs"), vm = require("vm"), assert = require("assert");
 const event = () => ({ addListener() {} });
 const store = {};
-// What storage.sync.get returns; tests overlay values here.
+// What storage.sync.get returns; tests overlay values here. `set` writes
+// back into the overlay, like the real store would.
 const sync = {};
 let native = async () => ({ ok: true, version: "1" });
 let download = async () => 1;
 const chrome = {
   storage: {
-    sync: { get: async (defaults) => ({ ...defaults, ...sync }) },
+    sync: {
+      get: async (defaults) => ({ ...defaults, ...sync }),
+      set: async (values) => { Object.assign(sync, values); },
+    },
     local: { get: async (key) => ({ [key]: store[key] }), set: async (value) => Object.assign(store, value) },
     session: { get: async () => ({}), set: async () => {}, remove: async () => {} },
   },
@@ -137,5 +141,65 @@ vm.runInContext(fs.readFileSync("extension/background.js", "utf8"), context);
   assert.equal(res.cancel, true, "Firefox path: group on, cancelled again");
   sync.fileTypes = undefined;
 
-  console.log("Extension connection, fallback and file-type gate checks passed");
+  // ---------- sync: the push merges on a newer rev (T15) ----------
+  const groupsAt = (videos) => ({
+    Videos: { on: videos, extensions: ["mp4"] }, Documents: { on: true, extensions: ["pdf"] },
+    Compressed: { on: true, extensions: ["zip"] }, Pictures: { on: true, extensions: ["png"] }, Others: { on: true, extensions: ["exe"] },
+  });
+  // A fresh store, then a newer push from the app: groups replace, rev moves.
+  sync.fileTypes = { rev: 3, pendingSync: false, groups: groupsAt(true) };
+  const push15 = { rev: 4, enabled: true, groups: groupsAt(false) };
+  await vm.runInContext(`mergeFileTypes(${JSON.stringify(push15)})`, context);
+  assert.equal(sync.fileTypes.rev, 4, "T15: newer push merges, rev updated");
+  assert.equal(sync.fileTypes.groups.Videos.on, false, "T15: the app's groups won");
+  assert.equal(sync.fileTypes.pendingSync, false, "T15: merge clears pendingSync");
+  // A stale push (older rev) must not overwrite a newer local state.
+  await vm.runInContext(`mergeFileTypes(${JSON.stringify({ rev: 2, groups: groupsAt(true) })})`, context);
+  assert.equal(sync.fileTypes.groups.Videos.on, false, "older rev ignored");
+  assert.equal(sync.fileTypes.rev, 4, "rev stays at the newer one");
+
+  // ---------- sync: pendingSync defers pushes, retries on the next reply (T14) ----------
+  // The popup wrote while the app was unreachable: the store is pending. The
+  // next reply first retries the push, and only then takes the app's news —
+  // here the retry succeeds and the app's answer (same groups, newer rev)
+  // merges over it.
+  sync.enabled = true;
+  sync.fileTypes = { rev: 4, pendingSync: true, groups: groupsAt(true) };
+  let nativeCalls = [];
+  native = async (_host, msg) => {
+    nativeCalls.push(msg?.type);
+    return { ok: true };
+  };
+  delete store.api; // no port: the helper path is the one to take
+  await vm.runInContext(`mergeFileTypes(${JSON.stringify({ rev: 5, enabled: true, groups: groupsAt(false) })})`, context);
+  assert.ok(nativeCalls.includes("filetypes"), `the pending write retries through the helper (calls: ${nativeCalls.join(",")})`);
+  assert.equal(sync.fileTypes.rev, 5, "T14: after the retry lands, the push merges");
+  assert.equal(sync.fileTypes.pendingSync, false, "T14: pendingSync cleared once the app took the write");
+  // Still unreachable: the store stays pending and the push is deferred.
+  sync.fileTypes = { rev: 4, pendingSync: true, groups: groupsAt(true) };
+  native = async () => { throw Error("host unavailable"); };
+  await vm.runInContext(`mergeFileTypes(${JSON.stringify({ rev: 9, groups: groupsAt(false) })})`, context);
+  assert.equal(sync.fileTypes.pendingSync, true, "T14: unreachable app keeps the store pending");
+  assert.equal(sync.fileTypes.groups.Videos.on, true, "T14: push deferred while pending");
+
+  // ---------- sync: the write-through reports failure so the popup marks pending ----------
+  // pushFileTypes returns false when neither the port nor the helper answers.
+  const failAll = await vm.runInContext(`pushFileTypes(${JSON.stringify(sync.fileTypes)})`, context);
+  assert.equal(failAll, false, "both channels down: pushFileTypes reports failure");
+  // With the port up and the app answering, the same push succeeds.
+  store.api = { port: 6800, secret: "test" };
+  fetchHandler = async () => ({ ok: true, json: async () => ({ result: { rev: 6 } }) });
+  const okPush = await vm.runInContext(`pushFileTypes(${JSON.stringify(sync.fileTypes)})`, context);
+  assert.equal(okPush, true, "port answers: pushFileTypes succeeds");
+  fetchHandler = async () => ({ ok: true, json: async () => ({ result: { version: "2" } }) });
+
+  // ---------- sync: the master switch travels with the groups ----------
+  // The app turning the master switch off reaches the store's `enabled`.
+  sync.fileTypes = { rev: 5, pendingSync: false, groups: groupsAt(true) };
+  await vm.runInContext(`mergeFileTypes(${JSON.stringify({ rev: 6, enabled: false, groups: groupsAt(true) })})`, context);
+  assert.equal(sync.enabled, false, "the push's master switch lands in the store");
+  await vm.runInContext(`mergeFileTypes(${JSON.stringify({ rev: 7, enabled: true, groups: groupsAt(true) })})`, context);
+  assert.equal(sync.enabled, true, "and back on again");
+
+  console.log("Extension connection, fallback, file-type gate and sync checks passed");
 })().catch((e) => { console.error(e); process.exitCode = 1; });
