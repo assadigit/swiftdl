@@ -1198,6 +1198,14 @@ function typesSummary() {
   const off = setTypes.filter((g) => !g.on).map((g) => g.name).join(", ");
   $("types-hint").textContent = off ? `${off} off — the browser keeps those` : "SwiftDL takes over every file type";
 }
+// Re-rendering replaces every control, so keyboard users would lose their
+// place after each toggle. `focus` puts it back: "g<i>-switch" (the group's
+// toggle), "g<i>-add" (the add input), "g<i>-x<ext>" (a chip's ×, after a
+// remove), or "g<i>-edit" (the Edit…/Done button).
+function focusTypes(which: string) {
+  const el = $("types-groups").querySelector<HTMLElement>(`[data-f="${which}"]`);
+  if (el) { el.focus(); if (el instanceof HTMLInputElement && el.type === "checkbox") el.checked = el.defaultChecked; }
+}
 function renderTypes() {
   $("types-groups").innerHTML = setTypes.map((g) => {
     const i = setTypes.indexOf(g);
@@ -1207,53 +1215,65 @@ function renderTypes() {
       <label class="set-row ft-head">
         <span class="ft-ic" aria-hidden="true">${icon(GROUP_ICONS[g.name] || "file")}</span>
         <span class="sr-text"><b>${esc(g.name)}</b><span>${esc(GROUP_COVERS[g.name] || "")}</span></span>
-        <button type="button" class="link-btn ft-edit" data-t="${i}">${open ? "Done" : "Edit…"}</button>
-        <span class="switch"><input type="checkbox" data-t="${i}" ${g.on ? "checked" : ""} aria-label="Take over ${esc(g.name)}"><i></i></span>
+        <button type="button" class="link-btn ft-edit" data-t="${i}" data-f="g${i}-edit">${open ? "Done" : "Edit…"}</button>
+        <span class="switch"><input type="checkbox" data-t="${i}" data-f="g${i}-switch" ${g.on ? "checked" : ""} aria-label="Take over ${esc(g.name)}"><i></i></span>
       </label>
       <div class="ft-editor" ${open ? "" : "hidden"}>
-        <div class="ft-chips">${g.extensions.map((e) => `<span class="chip">${icon("hash")}<span>${esc(e)}</span><button type="button" class="ft-x" data-t="${i}" data-x="${esc(e)}" aria-label="Remove ${esc(e)}">${icon("x")}</button></span>`).join("")}</div>
-        <input class="txt ft-add" data-t="${i}" placeholder="Add, like txt or .iso" spellcheck="false" autocomplete="off" aria-label="Add an extension to ${esc(g.name)}">
+        <div class="ft-chips">${g.extensions.map((e, j) => `<span class="chip">${icon("hash")}<span>${esc(e)}</span><button type="button" class="ft-x" data-t="${i}" data-x="${esc(e)}" data-f="g${i}-x${j}" aria-label="Remove ${esc(e)}">${icon("x")}</button></span>`).join("")}</div>
+        <input class="txt ft-add" data-t="${i}" data-f="g${i}-add" placeholder="Add, like txt or .iso" spellcheck="false" autocomplete="off" aria-label="Add an extension to ${esc(g.name)}">
       </div>
     </div>`;
   }).join("");
   typesSummary();
 }
-// "Edit…" toggles the list editor for that group only.
+// "Edit…" toggles the list editor for that group only. The button that was
+// clicked keeps focus through the re-render.
 $("types-groups").addEventListener("click", (e) => {
   const b = target(e).closest<HTMLElement>("[data-t]");
   if (!b) return;
   const g = setTypes[Number(b.dataset.t)];
   if (!g) return;
-  if (b.classList.contains("ft-edit")) typeExpanded.has(g.name) ? typeExpanded.delete(g.name) : typeExpanded.add(g.name);
-  else if (b.classList.contains("ft-x")) g.extensions = g.extensions.filter((x) => x !== b.dataset.x);
-  else return;
-  renderTypes();
+  if (b.classList.contains("ft-edit")) {
+    typeExpanded.has(g.name) ? typeExpanded.delete(g.name) : typeExpanded.add(g.name);
+    renderTypes();
+    focusTypes(`g${b.dataset.t}-edit`);
+  } else if (b.classList.contains("ft-x")) {
+    const gone = b.dataset.x || "";
+    const at = g.extensions.indexOf(gone); // where it sat among the chips
+    g.extensions = g.extensions.filter((x) => x !== gone);
+    renderTypes();
+    // Focus the × that now sits where the removed one was (Tab continues
+    // from there), or the add input when the last chip went.
+    focusTypes(g.extensions.length ? `g${b.dataset.t}-x${Math.min(at, g.extensions.length - 1)}` : `g${b.dataset.t}-add`);
+  }
 });
 // The switch rows are labels, so a change arrives here; keep focus on the
-// same control after the re-render.
+// same control after the re-render. Only checkbox rows toggle: the add
+// input also carries data-t but is not a switch.
 $("types-groups").addEventListener("change", (e) => {
   const t = target(e) as HTMLInputElement;
-  if (t.tagName !== "INPUT" || !t.dataset.t) return;
+  if (t.tagName !== "INPUT" || t.type !== "checkbox" || !t.dataset.t) return;
   const g = setTypes[Number(t.dataset.t)];
   if (!g) return;
   g.on = t.checked;
   renderTypes();
-  const again = $(`[data-t="${t.dataset.t}"]`) as HTMLInputElement | null;
-  if (again && again.tagName === "INPUT") { again.focus(); again.checked = t.checked; }
+  focusTypes(`g${t.dataset.t}-switch`);
 });
-// Typing an extension adds a chip; Enter commits, blur commits.
+// Typing an extension adds a chip; Enter commits, blur commits. A blur
+// commit must not steal focus from wherever the user tabbed to, so only
+// the Enter path refocuses the (re-rendered) add input.
 $("types-groups").addEventListener("keydown", (e) => {
   if (e.key !== "Enter") return;
   const t = target(e) as HTMLInputElement;
   if (!t.classList.contains("ft-add")) return;
   e.preventDefault();
-  commitAdd(t);
+  commitAdd(t, true);
 });
 $("types-groups").addEventListener("blur", (e) => {
   const t = target(e) as HTMLInputElement;
   if (t.classList.contains("ft-add")) commitAdd(t);
 }, true);
-function commitAdd(input: HTMLInputElement) {
+function commitAdd(input: HTMLInputElement, refocus = false) {
   const g = setTypes[Number(input.dataset.t)];
   const v = input.value.trim().toLowerCase().replace(/^\*?\./, "");
   input.value = "";
@@ -1268,6 +1288,7 @@ function commitAdd(input: HTMLInputElement) {
   }
   if (!g.extensions.includes(v)) g.extensions.push(v);
   renderTypes();
+  if (refocus) focusTypes(`g${input.dataset.t}-add`); // Enter commit: stay put for the next entry
   if (moved.length) toast(`Moved ${moved.join(", ")} to ${g.name}`, "ok");
 }
 // Reset asks first (spec §10.1); the shared confirm dialog does the asking.

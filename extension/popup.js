@@ -111,8 +111,8 @@ async function main() {
   // Videos off: the rows stay (media sniffing is unaffected, spec §7) but go
   // dimmed with a disabled button, and one hint line gives the reason.
   const dl = videosOff
-    ? (attrs) => `<button class="dl" ${attrs} disabled aria-disabled="true" title="Videos are kept by the browser — manage in File types">${DL_ICON}</button>`
-    : (attrs) => `<button class="dl" ${attrs} title="Download with SwiftDL">${DL_ICON}</button>`;
+    ? (attrs) => `<button class="dl" ${attrs} disabled aria-disabled="true" aria-label="Videos are kept by the browser — manage in File types" title="Videos are kept by the browser — manage in File types">${DL_ICON}</button>`
+    : (attrs) => `<button class="dl" ${attrs} aria-label="Download with SwiftDL" title="Download with SwiftDL">${DL_ICON}</button>`;
 
   let html = files.map((m, i) => {
     const e = ext(m);
@@ -157,7 +157,7 @@ async function main() {
   const renderTypes = (groups) => {
     typeList.innerHTML = SwiftDLFileTypes.ORDER.map((name) => {
       const on = groups[name]?.on !== false;
-      return `<label class="row trow"><span class="gi" aria-hidden="true">${GROUP_ICON[name]}</span><span class="txt">${name}</span><span class="switch"><input type="checkbox" data-group="${name}" ${on ? "checked" : ""}><i></i></span></label>`;
+      return `<label class="row trow"><span class="gi" aria-hidden="true">${GROUP_ICON[name]}</span><span class="txt">${name}</span><span class="switch"><input type="checkbox" data-group="${name}" ${on ? "checked" : ""} aria-label="Take over ${name}"><i></i></span></label>`;
     }).join("");
   };
   renderTypes(settings.fileTypes?.groups || SwiftDLFileTypes.defaultGroups());
@@ -200,6 +200,8 @@ async function main() {
     $("kept-name").textContent = fresh.name || "a download";
     $("kept-name").title = fresh.url || "";
     $("kept-dl").disabled = false;
+    // The row's meaning in one name: which file, and what happens.
+    $("kept-dl").setAttribute("aria-label", `Download ${fresh.name || "this file"} with SwiftDL anyway — it was kept by the browser as ${fresh.group}`);
   };
   renderKept();
   chrome.storage.onChanged.addListener((changes, area) => {

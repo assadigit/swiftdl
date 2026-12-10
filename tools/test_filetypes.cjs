@@ -39,4 +39,23 @@ assert.equal(util.gateExtOf(".gitignore"), "");
 assert.equal(util.gateExtOf("archive.tar.gz."), "gz");
 assert.equal(util.gateExtOf("https://e.test/Setup.exe?token=1"), "exe");
 
+// A11y contract of the File types panel's rendered markup (Session 4, 4.1):
+// the render template must keep labelling every control and hiding the
+// decorative icons. String checks against the source — the real keyboard
+// walk runs headless in the QA pass.
+const mainSrc = fs.readFileSync(path.join(root, "app", "ui", "src", "main.ts"), "utf8");
+const panel = mainSrc.slice(mainSrc.indexOf("function renderTypes"), mainSrc.indexOf('// "Edit…" toggles'));
+for (const label of ["Take over ${", "Remove ${", "Add an extension to ${"]) {
+  assert.ok(panel.includes(`aria-label="${label}`), `renderTypes must aria-label with "${label}`);
+}
+assert.ok(panel.includes('aria-hidden="true"'), "renderTypes must hide the group icons from assistive tech");
+assert.ok(panel.includes('data-f="g${i}-'), "renderTypes must tag controls for focus restore");
+assert.ok(mainSrc.includes('t.type !== "checkbox"'), "the change handler must ignore the add input (only switches toggle)");
+assert.ok(mainSrc.includes("function focusTypes"), "the focus-restore helper must exist");
+const popupSrc = fs.readFileSync(path.join(root, "extension", "popup.js"), "utf8");
+assert.ok(popupSrc.includes('aria-label="Take over ${name}"'), "popup group switches must carry aria-labels");
+assert.ok(popupSrc.includes('aria-disabled="true"'), "popup videos-off buttons must say they are disabled");
+assert.ok(popupSrc.includes("aria-label", popupSrc.indexOf("renderKept")), "the kept row's button must be labelled");
+console.log("Panel/popup a11y markup contract holds");
+
 console.log(`UI gate copy: ${n} fixture rows + takesOver/gateExtOf checks pass`);
