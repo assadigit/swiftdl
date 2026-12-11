@@ -586,3 +586,28 @@ graphite dark, no green tint). Same checkpoint format as above.
 - Next: polish queue — Settings theme-row ellipsis (3a), optional 16 px
   icon variants (3b), Music/Programs family icons still gated on owner
   approval; then vite+mock visual verification of anything changed.
+
+## 2026-12-11 — follow-up session 2 — polish: theme row wrap + 16 px icon variants
+- Done: (1) `fix(ui)` `9e62add` — the Settings → General theme row's
+  description no longer ellipsizes mid-sentence: the row's `.sr-text` gains
+  a `wrap` class (`.sr-text.wrap span { white-space: normal }`), so the
+  copy wraps to two full lines; other rows keep the single-line ellipsis
+  for long dynamic values (paths). Verified in both themes (screenshots
+  settings-general-{light,dark}-wrap.png). (2) `feat(ui)` `815b709` — 16 px
+  family icon variants: `icon(name, small)` picks `catXxx16` entries —
+  catDoc/catArchive/catOther with a bigger wedge fold flap (the dog-ear
+  triangle reads as a fleck at 16 px) and the archive's zipper dashes
+  dropped; catVideo/catPicture keep their geometry. The 16 px render sites
+  switched: `.ni-type` (sidebar/palette/header — typeIcon) and `.ft-ic`
+  (Settings → File types); 19–32 px sites keep the detailed originals.
+  Verified live: wedge path present in all five `.ft-ic` icons, both
+  themes (ftypes-16px-icons{,-dark}.png), dialog contract re-checked
+  (Advanced collapsed aria-expanded=false, only Mirrors+SHA-256 hidden,
+  Start green rgb(38,131,79); dialog-{light,dark}-16px-icons.png).
+- Tests: `npm run check` green, `tools/test_extension.cjs` green,
+  `npm run build` green after each commit.
+- Decisions: wrap-over-shorten for the theme row (no meaning lost);
+  wedge geometry `M11.5 2.7h2.9v5.2h5.7z` shared by the three page icons'
+  small variants.
+- Next: Music/Programs family icons remain owner-gated (not touched).
+  No release: [Unreleased] stays until the owner approves a 0.7.1.
