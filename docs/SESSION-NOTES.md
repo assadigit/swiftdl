@@ -532,3 +532,21 @@ graphite dark, no green tint). Same checkpoint format as above.
   icon pair once approved. Rust `cargo test --workspace` + `cargo build
   -p swiftdl-app` should run in CI (not executing in this sandbox; the
   fork's Actions tab has never run a workflow).
+
+## 2026-12-10 — follow-up session — Rust verification (from session results)
+- Done: the Rust suite was verified after the UI refresh: `cargo test
+  --workspace` GREEN on record — swiftdl-app 77 passed / 0 failed / 11
+  ignored, swiftdl-engine 14 passed / 0 — the first full Rust run outside
+  CI for this refresh. `cargo build -p swiftdl-app` (the GTK/webkit link)
+  was carried to the final bin link, where the sysroot's libdbus-1.a needs
+  libsystemd (sd_is_socket/sd_listen_fds undefined); the staged fix
+  (extracting libsystemd0 into the user-space sysroot) was left untested.
+  The user-space toolchain (rustup 1.100.1) and the extracted .deb sysroot
+  under /tmp were rebuilt for this session.
+- Tests: `npm run check` green (tsc + 18 fixture rows + a11y contract +
+  dialog contract), `node tools/test_extension.cjs` green, `npm run build`
+  green — re-verified at this session's start on a fresh clone.
+- Decisions: none; verification only, no repo changes beyond this log.
+- Next: finish `cargo build -p swiftdl-app` (libsystemd in the sysroot),
+  then the polish queue: Settings theme-row ellipsis, optional 16 px icon
+  variants, Music/Programs family icons pending owner approval.
