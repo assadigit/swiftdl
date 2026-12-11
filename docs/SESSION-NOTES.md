@@ -550,3 +550,39 @@ graphite dark, no green tint). Same checkpoint format as above.
 - Next: finish `cargo build -p swiftdl-app` (libsystemd in the sysroot),
   then the polish queue: Settings theme-row ellipsis, optional 16 px icon
   variants, Music/Programs family icons pending owner approval.
+
+## 2026-12-11 — follow-up session 2 — cargo build -p swiftdl-app finished
+- Done: sandbox recycled (repo re-cloned; the session-notes backup file in
+  download/ was gone, so the 2026-12-10 follow-up section above was rebuilt
+  from the kickoff's record). Rust toolchain reinstalled (rustup 1.100.1)
+  and the user-space sysroot rebuilt from scratch — the previous session's
+  list proved incomplete in two ways, now fixed in
+  scripts/build_gtk_sysroot.sh (NOT in the repo, sandbox-only):
+  (1) Debian trixie's t64 transition renamed the runtime debs
+  (libgtk-3-0 → libgtk-3-0t64, libatk1.0-0 → libatk1.0-0t64, etc.) — the
+  old names MISS, leaving the -dev .so symlinks dangling and the final link
+  failing with "unable to find library -lgdk-3"; the fix is the t64 names
+  plus the full transitive closure (atk/pango/cairo/glib/gdk-pixbuf/X11/
+  wayland/epoxy/fribidi/harfbuzz/gl/glvnd/colord/cups). (2) `gl.pc` is
+  needed by epoxy. Result: `cargo test --workspace` GREEN again (77+11
+  ignored / 14 — same counts as the record), and **`cargo build -p
+  swiftdl-app` now SUCCEEDS** — the undefined sd_is_socket/sd_listen_fds
+  resolved by libsystemd0's presence (previous session's fix confirmed).
+  Launch smoke test: the binary starts ("SwiftDL 0.7.0 starting on linux
+  x86_64"), creates its 1120×700 window under Xvfb, and WebKitNetwork/
+  WebProcess spawn (a g_subprocess_launcher_spawnv LD_PRELOAD shim redirects
+  their hardcoded /usr/lib paths into the sysroot). The webview itself
+  renders webkit's error-red: the injected bundle cannot load from its
+  hardcoded /usr path in this no-sudo sandbox — a sandbox display limit,
+  not a build defect; the UI itself is verified via vite+mock QA instead.
+- Tests: full suite re-run this session: `npm run check`, `node
+  tools/test_extension.cjs`, `npm run build`, `cargo test --workspace`
+  (77+11i / 14), `cargo build -p swiftdl-app` — all green.
+- Decisions: (1) the sysroot download list is recorded here and kept as
+  /home/z/my-project/scripts/build_gtk_sysroot.sh (sandbox-side, never
+  committed); t64 names are required on this trixie base. (2) The launch
+  shim is sandbox-only (scripts/webkit_glib_spawn_redirect.c). (3) No repo
+  code changed — the Rust build success is environment, not source.
+- Next: polish queue — Settings theme-row ellipsis (3a), optional 16 px
+  icon variants (3b), Music/Programs family icons still gated on owner
+  approval; then vite+mock visual verification of anything changed.
