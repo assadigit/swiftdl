@@ -611,3 +611,63 @@ graphite dark, no green tint). Same checkpoint format as above.
   small variants.
 - Next: Music/Programs family icons remain owner-gated (not touched).
   No release: [Unreleased] stays until the owner approves a 0.7.1.
+
+## 2026-12-11 — follow-up session 3 — Music/Programs icons, changelog, release 0.8.0
+- Done: (1) `feat(ui)` `a9e465b` — Music and Programs joined the two-tone
+  family (owner approval 2026-12-11): catMusic (beamed note, sage heads+
+  beam on charcoal stems/box) and catPrograms (window, title dots, two sage
+  rounded tiles) in the Videos/Pictures box construction, plus catMusic16/
+  catPrograms16 entries that keep the geometry (the sage accents already
+  read at 16 px — only the page icons need the wedge-flap swap). The tint
+  exception came out of typeIcon()/ftile()/inspector glyph (main.ts,
+  download.ts) so all seven categories render two-tone at every site;
+  category colour dots in lists unchanged. test_download_dialog.cjs §8
+  updated from the pre-approval legacy-icon exception to the approved
+  all-seven family mapping (the dialog visibility contract §1–7 untouched
+  and green). Design was iterated through five probe rounds (SVG rasterized
+  via headless Chrome + VLM review + pixel geometry verification; the probe
+  scripts live sandbox-side in scripts/swiftdl_icon_probe*.cjs); the
+  chosen v5 geometry verified pixel-precise at 192 px and 16 px (stems,
+  beam, heads, tiles all present; clearances ≥0.7u inside the box).
+  (2) `docs(changelog)` `cb4bb43` — [Unreleased] entries for the theme-row
+  wrap (9e62add), the 16 px page-icon variants (815b709) and the Music/
+  Programs family (a9e465b), before the cut.
+- Tests: `npm run check` green (tsc + 18 fixture rows + a11y + dialog
+  contract with the new §8), `tools/test_extension.cjs` green,
+  `npm run build` green after each commit. QA per §4 in vite+mock:
+  sidebar icons two-tone in both themes (sage pixel counts per icon cell),
+  dialog Advanced collapsed (aria-expanded=false, only Mirrors+SHA-256
+  inside), typed values preserved across collapse/expand, green Start
+  (rgb(38,131,79)) in both themes, graphite dark surfaces unchanged
+  (48,48,48)/(40,40,40)/(43,43,43), File types tab icons two-tone, VLM
+  reviewed every screenshot. Evidence: docs/ui-refresh/qa/
+  {main,dialog,ftypes}-musicprograms-{light,dark}.png,
+  dialog-musicprograms-light-{collapsed,expanded}.png,
+  inspector-music-light.png.
+- Release: `chore(release): 0.8.0` — versions bumped (workspace Cargo.toml
+  + the three swiftdl-* blocks in Cargo.lock, tauri.conf.json,
+  extension/manifest.json; hand-edited strings, no Rust toolchain),
+  CHANGELOG [Unreleased] → [0.8.0] - 2026-12-11 with a fresh empty
+  [Unreleased], compare links fixed (Unreleased v0.8.0...HEAD,
+  0.8.0 v0.7.0...v0.8.0; the footer previously stopped at v0.4.2).
+  docs/assets/types-{light,dark}.png regenerated at the current state
+  (master row + 4 group cards at 1280×577; the committed v0.7.0 shots
+  showed less — Videos plus a sliver — same cut-off is a window-height
+  artifact, all five cards are in the DOM and were verified there).
+  Cheap full suite green at the tag: npm run check, tools/
+  test_extension.cjs (repo root), tools/test_filetypes.cjs, npm run
+  build. Tag v0.8.0 pushed with main and verified via git ls-remote.
+  Rust NOT re-run, per owner decision 2026-12-11 — green on record from
+  session 2 (swiftdl-app 77 passed / 11 ignored, swiftdl-engine 14
+  passed, cargo build + launch smoke) at 0.7.0-era source; this release
+  changes no Rust code beyond the version string.
+- Decisions: (1) Music/Programs keep the box construction (like Video/
+  Picture) rather than page+wedge — the sage accent already reads at
+  16 px, so their 16 entries are geometry-identical to regular (the
+  catXxx16 names exist so icon(name, true) resolves uniformly). (2) The
+  contract test's §8 was updated to the approved mapping — the §3/§4
+  visibility contract itself is unchanged and still enforced.
+  (3) types screenshots regenerated at the same 1280×577 extent as
+  committed. Method: tag + push only, matching v0.7.0 — no gh release.
+- Next: none queued. The refresh is complete: tokens, dialog, icons
+  (all seven categories two-tone), polish, release 0.8.0.

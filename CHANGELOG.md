@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-11
+
 ### Changed
 - New visual identity across the app (docs/ui-refresh): a warm mineral light
   theme (stone surfaces `#F2F1EB`–`#FAF9F4`, graphite text) replaces the
@@ -517,7 +519,8 @@ uses [Semantic Versioning](https://semver.org/).
 - GitHub Actions for CI and tagged releases (Windows, macOS, Linux and the
   extension zip).
 
-[Unreleased]: https://github.com/harshsinghsv/swiftdl/compare/v0.4.2...HEAD
+[Unreleased]: https://github.com/harshsinghsv/swiftdl/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/harshsinghsv/swiftdl/compare/v0.7.0...v0.8.0
 [0.4.2]: https://github.com/harshsinghsv/swiftdl/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/harshsinghsv/swiftdl/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/harshsinghsv/swiftdl/compare/v0.3.5...v0.4.0
