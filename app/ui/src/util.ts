@@ -45,6 +45,14 @@ const P: Record<string, string> = {
   catArchive: '<path d="M6.1 2.7h8.3l5.4 4.4v12.4a1.7 1.7 0 0 1-1.7 1.7H6.1a1.7 1.7 0 0 1-1.7-1.7V4.4a1.7 1.7 0 0 1 1.7-1.7z"/><path class="acc" d="M14.4 2.7v4.4h5.4z"/><path d="M12 5.4v1.5M12 8.1v1.5M12 10.8v1.5"/><path d="M11.65 13.2v1.2c-1.1.45-1.9 1.5-1.9 2.85a2.2 2.2 0 0 0 4.4 0c0-1.35-.8-2.4-1.9-2.85v-1.2z"/>',
   catPicture: '<rect x="2.75" y="5" width="18.5" height="14" rx="3.2"/><path class="acc" d="M4.9 17.2 9.3 11.6l3.4 3.4 3.5-1.4.9 3.6z"/><circle class="acc" cx="17.2" cy="8.8" r=".85"/>',
   catOther: '<path d="M6.1 2.7h8.3l5.4 4.4v12.4a1.7 1.7 0 0 1-1.7 1.7H6.1a1.7 1.7 0 0 1-1.7-1.7V4.4a1.7 1.7 0 0 1 1.7-1.7z"/><path class="acc" d="M14.4 2.7v4.4h5.4z"/><circle cx="9" cy="13.4" r="1" fill="currentColor" stroke="none"/><circle cx="12.7" cy="13.4" r="1" fill="currentColor" stroke="none"/><circle cx="16.4" cy="13.4" r="1" fill="currentColor" stroke="none"/>',
+  // 16 px variants for the page-based family icons: a bigger wedge flap (the
+  // classic dog-ear triangle reads as a fleck at that size) and no zipper
+  // dashes on the archive page (three dots become noise). Used by icon(name,
+  // true) at the 16 px render sites (.ni-type, .ft-ic); the 19–32 px sites
+  // keep the full detail above.
+  catDoc16: '<path d="M6.1 2.7h8.3l5.4 4.4v12.4a1.7 1.7 0 0 1-1.7 1.7H6.1a1.7 1.7 0 0 1-1.7-1.7V4.4a1.7 1.7 0 0 1 1.7-1.7z"/><path class="acc" d="M11.5 2.7h2.9v5.2h5.7z"/><path d="M7.2 11.3h9.4M7.2 13.9h9.8M7.9 16.6h7.4"/>',
+  catArchive16: '<path d="M6.1 2.7h8.3l5.4 4.4v12.4a1.7 1.7 0 0 1-1.7 1.7H6.1a1.7 1.7 0 0 1-1.7-1.7V4.4a1.7 1.7 0 0 1 1.7-1.7z"/><path class="acc" d="M11.5 2.7h2.9v5.2h5.7z"/><path d="M11.65 13.2v1.2c-1.1.45-1.9 1.5-1.9 2.85a2.2 2.2 0 0 0 4.4 0c0-1.35-.8-2.4-1.9-2.85v-1.2z"/>',
+  catOther16: '<path d="M6.1 2.7h8.3l5.4 4.4v12.4a1.7 1.7 0 0 1-1.7 1.7H6.1a1.7 1.7 0 0 1-1.7-1.7V4.4a1.7 1.7 0 0 1 1.7-1.7z"/><path class="acc" d="M11.5 2.7h2.9v5.2h5.7z"/><circle cx="9" cy="13.4" r="1" fill="currentColor" stroke="none"/><circle cx="12.7" cy="13.4" r="1" fill="currentColor" stroke="none"/><circle cx="16.4" cy="13.4" r="1" fill="currentColor" stroke="none"/>',
   music: '<path d="M9 17.5V6.3l10-1.8v11"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/>',
   app: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9h17"/><path d="M6.6 6.8h.01M9 6.8h.01" stroke-width="2.2"/>',
   archive: '<path d="M12 3.3 20 7.4v9.2l-8 4.1-8-4.1V7.4z"/><path d="m4 7.4 8 4.1 8-4.1M12 11.5v9.2M8 5.3l8 4.1"/>',
@@ -53,8 +61,12 @@ const P: Record<string, string> = {
   file: '<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/>',
 };
 export type IconName = keyof typeof P | string;
-export const icon = (n: IconName): string =>
-  `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${P[n] || P.file}</svg>`;
+/** `small` picks the 16 px variant when one exists (bigger fold wedge, no
+ *  zipper dashes) — see the catXxx16 entries above. */
+export const icon = (n: IconName, small = false): string => {
+  const key = small ? `${n}16` : n;
+  return `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${P[key] || P[n] || P.file}</svg>`;
+};
 
 export interface Cat { color: string; icon: string; /** The generated two-tone family (sage accent on charcoal strokes);
   *  renders untinted — the category colour stays on dots and tiles. */

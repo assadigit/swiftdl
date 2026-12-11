@@ -21,7 +21,7 @@ const hydrate = () => document.querySelectorAll<HTMLElement>("i[data-icon]").for
 const cat = (it: { category: string }) => CATS[it.category] || CATS.Other;
 // The generated family renders untinted; legacy icons (Music, Programs) keep
 // their category colour until a matching family icon is approved (spec §5).
-const typeIcon = (name: string) => { const c = CATS[name] || CATS.Other; return `<span class="ni-type${c.tone ? " fam" : ""}"${c.tone ? "" : ` style="--c:${c.color}"`}>${icon(c.icon)}</span>`; };
+const typeIcon = (name: string) => { const c = CATS[name] || CATS.Other; return `<span class="ni-type${c.tone ? " fam" : ""}"${c.tone ? "" : ` style="--c:${c.color}"`}>${icon(c.icon, true)}</span>`; };
 const ftile = (it: { category: string }, lg = false) => { const c = cat(it); return `<div class="ftile ${lg ? "lg " : ""}${c.tone ? "fam" : ""}"${c.tone ? "" : ` style="--c:${c.color}"`}>${icon(c.icon)}</div>`; };
 
 // Status glyph: a progress ring that fills clockwise while downloading
@@ -1215,7 +1215,7 @@ function renderTypes() {
     const dim = !g.on && !open ? " dim" : "";
     return `<div class="ft-group${dim}" data-g="${esc(g.name)}">
       <label class="set-row ft-head">
-        <span class="ft-ic" aria-hidden="true">${icon(GROUP_ICONS[g.name] || "file")}</span>
+        <span class="ft-ic" aria-hidden="true">${icon(GROUP_ICONS[g.name] || "file", true)}</span>
         <span class="sr-text"><b>${esc(g.name)}</b><span>${esc(GROUP_COVERS[g.name] || "")}</span></span>
         <button type="button" class="link-btn ft-edit" data-t="${i}" data-f="g${i}-edit">${open ? "Done" : "Edit…"}</button>
         <span class="switch"><input type="checkbox" data-t="${i}" data-f="g${i}-switch" ${g.on ? "checked" : ""} aria-label="Take over ${esc(g.name)}"><i></i></span>
