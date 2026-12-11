@@ -31,6 +31,20 @@ uses [Semantic Versioning](https://semver.org/).
   command palette, header, inspector, New download windows, the composer and
   Settings → File types; Music and Programs keep their existing icons and
   colours, and category colour dots in lists are unchanged.
+- Music and Programs join the two-tone category icon family: a beamed note
+  (sage noteheads and beam on charcoal stems) and an app window with two
+  sage tiles, in the same rounded box as Videos/Pictures, at both the
+  regular and 16 px sizes — so all seven categories now render two-tone
+  everywhere, while the category colour dots in lists are unchanged.
+- The page-based category icons (Documents, Compressed, Other) get
+  simplified 16 px variants at the small render sites (sidebar, palette,
+  header, Settings → File types): a bigger fold flap so the sage wedge
+  still reads at 16 px, and no zipper dashes on the archive page (the
+  three dashes become noise at that size). The 19–32 px sites keep the full
+  detail.
+- The Settings → General theme row's description now wraps to two full
+  lines instead of being cut off mid-sentence by an ellipsis; other rows
+  keep the single-line ellipsis for long dynamic values such as paths.
 - The main window's composer (New download from the toolbar) is 680 px wide:
   its footer's `Download` button was clipped by ~18 px at 640 px (a
   pre-existing overflow, verified against the previous release).
@@ -39,7 +53,7 @@ uses [Semantic Versioning](https://semver.org/).
 - `tools/test_download_dialog.cjs`: a source contract that fails the build if
   anything but Mirrors and SHA-256 is hidden behind Advanced options, or if
   the always-visible fields, the green primary action, the graphite dark
-  palette or the Music/Programs icon mapping regress. Runs in `npm run check`
+  palette or the category icon mapping regress. Runs in `npm run check`
   and CI.
 
 ## [0.7.0] - 2026-12-10
