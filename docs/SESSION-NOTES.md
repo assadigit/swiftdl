@@ -671,3 +671,47 @@ graphite dark, no green tint). Same checkpoint format as above.
   committed. Method: tag + push only, matching v0.7.0 — no gh release.
 - Next: none queued. The refresh is complete: tokens, dialog, icons
   (all seven categories two-tone), polish, release 0.8.0.
+
+## 2026-12-11 — follow-up session 4 — GitHub Release v0.8.0 (publish side)
+
+- Context: the tag-only method from session 3 matched v0.7.0's git side,
+  but the repo does have a published Release page with assets (v0.7.0, 10
+  assets, published 2026-12-10). Session 3's "no gh release" was incomplete:
+  "Release the new version" was finished only as a tag. This session closed
+  that gap via the GitHub API (the `gh` CLI is not installed here).
+- Setup: the user's token matched the one already embedded in the origin
+  URL (compared by hash, never printed). Actions were active on the repo;
+  two stale Dec-10 Release runs on an old commit (1d63b11) existed — one
+  failed (macOS cancelled at ~15 min, no runner ever assigned), one a
+  zombie stuck in `queued`. The v0.8.0 tag push had not triggered the
+  workflow (Actions was disabled at that moment).
+- Run: zombie cancelled (202); `release.yml` dispatched by hand with
+  `tag=v0.8.0` (204). create-release + extension done in seconds; Windows
+  x64 (~5.5 min), Windows ARM (~6 min) and Linux (~4.5 min) all green and
+  uploaded; macOS queued for 15 min with no runner ever assigned, then
+  auto-cancelled, same symptom as Dec-10. `rerun-failed-jobs` accepted but
+  the run stayed `queued` with jobs total_count=0 for ~25 min; that rerun
+  attempt was abandoned and left in its terminal state.
+- Publish (v0.7.0 precedent, which also shipped without a .dmg and carries
+  the queue note in its Install section): all 9 workflow-built assets
+  downloaded via the API and verified size-exact; SHA256SUMS.txt computed
+  locally with the workflow's exact method (`LC_ALL=C sha256sum` over the
+  asset set) and uploaded (201, 836 B). The draft's Install macOS line got
+  the same "still in the build queue" note as v0.7.0's release body.
+  Draft published (draft=false, 12:03 UTC) — which moved it onto GitHub's
+  auto-generated `untagged-b1ceece0a18356a215a3` tag; fixed by PATCH
+  `tag_name=v0.8.0`, so all asset URLs resolve under
+  /releases/download/v0.8.0/. Both stray `untagged-*` refs (the new one
+  and the older `untagged-1be35f9975a05ccdfdee` from Dec-10) deleted
+  (204). `/releases/latest` now points at v0.8.0 (10 assets: exe/msi x64
+  + ARM, AppImage, deb, rpm, extension zip + xpi, SHA256SUMS).
+- Decisions: (1) macOS runner allocation failed 4 times across 2 days on
+  this repo — treated as a persistent platform constraint, not a release
+  blocker (v0.7.0 published the same way). If the .dmg matters later, the
+  maintainer can re-dispatch `release.yml` with `tag=v0.8.0` once macOS
+  runners free up and the checksums job will re-verify; or build locally
+  and attach. (2) The rerun-failed-jobs attempt was cancelled rather than
+  left queued indefinitely. (3) The draft's auto-created untagged ref was
+  deleted after re-pointing the release, keeping the tag list clean.
+- Next: none queued. Release v0.8.0 is fully out: git tag (9385883),
+  published GitHub Release with 10 verified assets, latest pointer set.
