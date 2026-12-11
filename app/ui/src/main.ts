@@ -19,10 +19,9 @@ const hydrate = () => document.querySelectorAll<HTMLElement>("i[data-icon]").for
 });
 
 const cat = (it: { category: string }) => CATS[it.category] || CATS.Other;
-// The generated family renders untinted; legacy icons (Music, Programs) keep
-// their category colour until a matching family icon is approved (spec §5).
-const typeIcon = (name: string) => { const c = CATS[name] || CATS.Other; return `<span class="ni-type${c.tone ? " fam" : ""}"${c.tone ? "" : ` style="--c:${c.color}"`}>${icon(c.icon, true)}</span>`; };
-const ftile = (it: { category: string }, lg = false) => { const c = cat(it); return `<div class="ftile ${lg ? "lg " : ""}${c.tone ? "fam" : ""}"${c.tone ? "" : ` style="--c:${c.color}"`}>${icon(c.icon)}</div>`; };
+// The category family renders untinted at every site (charcoal + sage).
+const typeIcon = (name: string) => { const c = CATS[name] || CATS.Other; return `<span class="ni-type fam">${icon(c.icon, true)}</span>`; };
+const ftile = (it: { category: string }, lg = false) => { const c = cat(it); return `<div class="ftile${lg ? " lg" : ""} fam">${icon(c.icon)}</div>`; };
 
 // Status glyph: a progress ring that fills clockwise while downloading
 // (pause bars inside when paused), a dotted ring when queued, and filled
@@ -254,7 +253,7 @@ function renderInspector() {
   if (insKey !== key) {
     insKey = key;
     panel.innerHTML = `<div class="ins-scroll">
-        <div class="ins-top"><span class="ins-glyph${cat(it).tone ? " fam" : ""}">${icon(cat(it).icon)}</span><div class="ins-head"><div class="ins-title">${esc(it.filename)}</div><div class="ins-meta" id="ins-chips"></div></div><button class="sq-btn" data-ins="close" title="Close (Esc)">${icon("x")}</button></div>
+        <div class="ins-top"><span class="ins-glyph fam">${icon(cat(it).icon)}</span><div class="ins-head"><div class="ins-title">${esc(it.filename)}</div><div class="ins-meta" id="ins-chips"></div></div><button class="sq-btn" data-ins="close" title="Close (Esc)">${icon("x")}</button></div>
         <div class="ins-sec"><div class="ins-sec-head">Progress<span id="ins-pct"></span></div><div class="segbar" id="ins-bar"></div><dl class="props" id="ins-stats"></dl></div>
         <div class="ins-sec" id="ins-graph-sec"><div class="ins-sec-head">Speed<span id="ins-peak"></span></div><canvas id="ins-graph"></canvas></div>
         <div class="ins-sec"><div class="ins-sec-head">Details</div><dl class="props" id="ins-props"></dl></div>

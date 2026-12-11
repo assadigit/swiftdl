@@ -60,13 +60,11 @@ const light = css.slice(0, css.indexOf('[data-theme="dark"]'));
 assert.ok(/--primary-bg: #26834F/.test(light), "the light primary button background must be green, not black");
 assert.ok(/--bg: #F2F1EB/.test(light) && /--panel: #FAF9F4/.test(light), "the light surfaces must be the spec's warm stone palette");
 
-// 8. Music and Programs keep their own icons (spec §5 note) — not forced
-//    into the five supplied categories.
+// 8. Category icons: all seven categories use the generated two-tone family
+//    (Music/Programs extended with owner approval on 2026-12-11, spec §5).
 const util = fs.readFileSync(path.join(root, "app", "ui", "src", "util.ts"), "utf8");
-assert.ok(/Music: \{ color: "#ec4899", icon: "music" \}/.test(util), "Music keeps its own icon");
-assert.ok(/Programs: \{ color: "#3b82f6", icon: "app" \}/.test(util), "Programs keeps its own icon");
-for (const [cat, ic] of [["Video", "catVideo"], ["Compressed", "catArchive"], ["Documents", "catDoc"], ["Images", "catPicture"], ["Other", "catOther"]]) {
-  assert.ok(new RegExp(`${cat}: \\{ color: "[^"]+", icon: "${ic}"`).test(util), `${cat} must use the generated family icon ${ic}`);
+for (const [cat, ic] of [["Video", "catVideo"], ["Music", "catMusic"], ["Programs", "catPrograms"], ["Compressed", "catArchive"], ["Documents", "catDoc"], ["Images", "catPicture"], ["Other", "catOther"]]) {
+  assert.ok(new RegExp(`${cat}: \\{ color: "[^"]+", icon: "${ic}", tone: "family" \\}`).test(util), `${cat} must use the generated family icon ${ic}`);
 }
 
 console.log("New download dialog visibility contract holds (spec §3/§4)");

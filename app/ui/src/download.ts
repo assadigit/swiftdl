@@ -11,9 +11,9 @@ import { icon, CATS, catOf, catDir, bytes, speed, dur, when, esc, host, catInfo,
 
 const win = currentWindow();
 
-// The category glyph in the window header: the generated family renders
-// untinted (charcoal + sage); legacy categories keep the quiet grey.
-const glyph = (name: string, _n = "") => `<span class="glyph${catInfo(name).tone ? " fam" : ""}">${icon(catInfo(name).icon)}</span>`;
+// The category glyph in the window header: the family renders untinted
+// (charcoal + sage).
+const glyph = (name: string, _n = "") => `<span class="glyph fam">${icon(catInfo(name).icon)}</span>`;
 // Download windows show the full date for anything older than an hour.
 const whenFull = (ms: number | null) => {
   if (!ms) return "";
