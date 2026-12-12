@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**PASS with one new defect**\n\n**Major — Detail panel, expanded address state (screenshot 3, light theme)**\nWhen \"Hide address\" is expanded, the **Queue / Resumable / Added rows disappear entirely** — the URL block is followed directly by the action buttons. The fix requirement was that the URL block sit on its own full-width line *without overlapping the Queue row*; instead of coexisting, the three rows below Address are pushed out/clipped when expanded.\nCorrection: keep the URL as an inserted block between Address and Queue (allowing the details section to grow/scroll), so Queue, Resumable, and Added remain visible in both collapsed and expanded states.\n\n**Checks that pass:**\n1. No other overlap/collision in the detail panel; collapsed state (screens 1–2) renders all rows correctly.\n2. Metrics lines on active rows are correct and column-aligned: e.g. 2.20 GB / 6.10 GB · 12.5 MB/s · 5m 21s matches the panel (35%, 2.20 GB, 12.5 MB/s, 5m 21s); Big_Buck_Bunny 27% ↔ 219/812 MB ✓; blender 21% ↔ 88.4/412 MB ✓; percentages consistent with size ratios within rounding.\n3. Failed row shows \"961 MB / 3.40 GB\" ✓ (and 27% ≈ 961/3.40 GB ✓).\n4. Light and dark themes are consistent (colors, badges, sparkline, controls).\n5. Address is hidden by default with the \"› Show address\" control present in both themes.",
+        "reasoning_content": "Check screenshots. Detail panel: screenshot 3 shows Address row with \"Hide address\" and URL below on its own lines, full width, no overlap with Queue row? In screenshot 3, after URL there's no Queue/Resumable/Added rows — wait, screenshot 3 shows Address, Hide address, URL, then Show in folder buttons. Queue/Resumable/Added rows are missing when expanded — that could be a defect but was previously fixed layout... Actually in screenshot 3, expanded address pushes Queue/Resumable/Added out of view — detail panel content just extends; buttons at bottom. The rows Queue/Resumable/Added aren't visible—panel may scroll. Is that a new defect? Possibly the expanded URL pushes rows below the fold, but the fix said \"URL block below the Hide-address control on its own line(s), full panel width, no overlap with Queue row\". In screenshot 3, the URL appears at y~585-600, buttons at ~663. Queue row not visible — hmm, but maybe it's just scrolled/cut. That would be a Major? But fix spec said no overlap with Queue row; Queue row not visible in screenshot 3 — could be overflow. Actually panel bottom: buttons fixed at bottom; rows between Address and buttons: in screenshot 3 the gap between URL (ends ~600) and buttons (~650) is small; Queue/Resumable/Added missing. That's a concrete defect: expanded address hides Queue/Resumable/Added rows. Report Major.\n\nMetrics: row 1: 35%, 2.20/6.10 GB, 12.5 MB/s, 5m 21s — panel matches 35%, 2.20 GB, 12.5, 5m 21s. Row2: 27%, 219/812, 11.1, 54s — consistent. Row3: 21%, 88.4/412, 13.1, 25s. Percent vs size: 219/812 = 27% ✓; 88.4/412=21.4% ✓; 2.20/6.10=36% vs shown 35% — rounding, fine (screenshot 1: 2.18/6.10=35.7→35 ok).\n\nFailed row: \"961 MB / 3.40 GB\" shown ✓, 27% shown with 961/3.40GB=27% ✓.\n\nThemes: light and dark consistent. Address hidden by default with \"Show address\" ✓ in 1&2.\n\nOne minor: screenshot 1 percentage 35% vs 2.18/6.10=35.7% — within rounding.\n\nReport: Major — expanded URL hides Queue/Resumable/Added rows (or they're cut). Hmm, but could panel be scrollable and screenshot cut? Panel shows all the way to buttons; rows absent. Report as Major.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797102683,
+  "id": "20261213031105bba5813c371e4d03",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261213031105bba5813c371e4d03",
+  "usage": {
+    "completion_tokens": 985,
+    "completion_tokens_details": {
+      "reasoning_tokens": 630
+    },
+    "prompt_tokens": 3203,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 4188
+  }
+}

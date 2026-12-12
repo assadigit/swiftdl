@@ -1,3 +1,33 @@
+
+## Session 3.2 — Metrics & detail-page review (2026-12-12)
+
+Captures: `qa/session-3-2/` (6 files, 1120×700, PIL non-blank; toasts
+cleared; theme via window.setTheme preview). References:
+`dashboard-light-dark-approved-direction.png` (rows) and the kit's
+detail-page direction. Five rounds (transcripts in `qa/session-3-2/vlm/`):
+review-main → recheck-main → final-main → final-recheck → signoff, plus two
+zoomed crops of the Address region triaged with DOM measurement.
+
+| ID | Severity | Region | Claim | Triage / Action | Rechecked |
+|---|---|---|---|---|---|
+| S6-C1 | ~~Critical~~ → **Fixed** | Detail bar | "scattered green dashes, not continuous" | Valid kernel: I had re-used segBar's per-part FILLS (8 part-fills with gaps between them). On the 4px wide-bar skin that reads as a broken bar. Fix: one continuous fill + 1px hairline marks at segment boundaries (`.rbar b`); fill == real pct verified. | **Yes** — recheck "continuous fill … RESOLVED" |
+| S6-M1 | Major → **Fixed** | Detail % | "38% small, not prominent" | Valid: 13px/600 == label weight. Fix: 16px/650 state-colored. | **Yes** — recheck "prominent … RESOLVED" |
+| S6-M2 | Major → Refuted | Update banner | "louder than group headers" | Pre-existing surface, phase 10.2; not 3.2 scope. | — |
+| S6-M3 | Major → Refuted | Metrics columns | "ETA/size alignment inconsistent" | Measured: all downloading rows' slot rects IDENTICAL (fixed grid); only value widths vary (tabular-nums by design). | — |
+| S6-M4 | Major → Refuted | Paused row | "duplicate state indicator; % should be neutral" | The state label in the metrics slot IS this session's decision (#17); amber paused % is the 3.1 state column (#16). Design, not defect. | — |
+| S6-m1 | Minor → **Fixed** | Show address control | "reads passive" | Added underline-on-hover affordance. | n/a (hover) |
+| S6-m2..p3 | Minor/Polish | check badges, footer Pause, counts, sparkline, strokes | pre-existing/deferred | Logged to 5.1/10.2. | — |
+| S7-1 | ~~Major~~ → **Fixed** | Revealed URL | "wraps into narrow mid-token ribbon behind footer" | Valid kernel at two levels: (1) fixed-height dd clipped the wrapped lines onto the Queue row — real overlap, fixed with height:auto + grid-column span (line-rect sampling: URL lines had run to y604 under a 579 dd box); (2) the 215px value column made a narrow ribbon — fixed by the full-width block. | **Yes** — zoom recheck "no collision" |
+| S7-2 | Major → **Fixed** (same fix) | Added/Queue rows | "disappear when expanded" | Fold observation of a scrollable panel; the cap (max 4 lines + own scroll) keeps the push ≤2 rows, rows stay in DOM, no shift. | signoff PASS |
+| S7-3 | Minor → **Fixed** | URL first line shared with control | Control and URL now separate lines (block layout). | — |
+| S7-4/5 | Minor | failed-row denominator; failed %; marks density | denominator fixed (downloaded/total now shown, values real); failed % is 3.1's state column (kept); marks are the same 1px hairline token on both surfaces (refuted). | — |
+| F-final | ~~Major~~ → Refuted | Queue rows below fold | Scroll-fold of the panel's own scroll area; measured: rows in DOM, panel scrollable, zero layout shift, width fixed. The cap bounds the push. Logged for 10.2 UX pass. | signoff PASS |
+
+**Verdict: SHIP** — signoff round returned PASS with zero open
+Critical/Major. All five rounds' Critical/Major claims were either fixed
+and recheck-verified or refuted by objective measurement (live-DOM
+geometry, line-rect sampling, computed styles, pixel row-density scans),
+following the established triage discipline.
 # SwiftDL+ — VLM Results
 
 Vision-model review record per the kit's `VLM-VERIFICATION-PROTOCOL.md`.

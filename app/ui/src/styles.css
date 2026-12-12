@@ -270,6 +270,13 @@ kbd {
 .r-meta .m-eta { min-width: 52px; text-align: right; }
 .r-meta .m-size { min-width: 112px; text-align: right; }
 .r-meta .m-when { min-width: 64px; text-align: right; color: var(--faint); }
+/* The metrics line's state word (3.2): rows that owe no live transfer —
+   paused, queued — carry the state label in this slot instead of a speed,
+   keeping one column rhythm across rows; it inherits the quiet muted
+   metrics voice (not the salience of the line-1 % / bar colors), with the
+   paused word tinted amber so the state stays readable on the row itself. */
+.r-meta .m-state { color: var(--muted); font-weight: 500; min-width: 72px; text-align: right; }
+.r-meta .m-state.st-paused { color: var(--amber); }
 
 /* The wide progress component (spec §4.3 — approved hybrid: classic macOS
    bar character with a restrained modern treatment). The bar spans the
@@ -410,11 +417,24 @@ button.chip:hover { background: var(--hover); color: var(--text); }
 .ins-meta .st-error { color: var(--red); }
 .ins-meta .trunc { color: var(--faint); }
 .ins-meta .trunc { overflow: hidden; text-overflow: ellipsis; }
-.ins-bar { height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; margin-bottom: 6px; }
+.ins-bar { height: 4px; border-radius: 2px; background: var(--track); margin-bottom: 6px; }
+/* The detail page's bar (3.2) reuses the 3.1 wide-row bar treatment —
+   the same .rbar classes below supply the state colors, the sheen/glow
+   (downloading only) and the reduced-motion guard; .ins-bar sets only
+   this surface's geometry. The inspector keeps the per-connection map
+   (segBar parts + hairlines ride the same track). */
 .ins-bar i { display: block; height: 100%; border-radius: 2px; background: var(--accent); transition: width .45s linear; }
 .ins-bar.paused i, .ins-bar.queued i { background: var(--amber); }
-.ins-bar.completed i { background: var(--green); }
+.ins-bar.completed i, .ins-bar.done i { background: var(--green); }
 .ins-bar.error i { background: var(--red); }
+/* The prominent % (spec §5): state-colored like the row's line-1 % and
+   clearly the largest element in the Progress section header (VLM S6/M1:
+   13px read as same weight as the label — a detail page's % should read
+   prominent at a glance, without reaching display scale). */
+.ins-sec-head #ins-pct { font-size: 16px; font-weight: 650; color: var(--accent-text); font-variant-numeric: tabular-nums; line-height: 1; }
+.ins-sec-head #ins-pct.paused { color: var(--amber); }
+.ins-sec-head #ins-pct.queued { color: var(--muted); }
+.ins-sec-head #ins-pct.error { color: var(--red); }
 .ins-sec { margin-top: 22px; }
 .ins-sec-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; font-size: 12px; font-weight: 550; color: var(--muted); }
 .ins-sec-head span { font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -435,6 +455,9 @@ button.chip:hover { background: var(--hover); color: var(--text); }
 .cmap-legend i { width: 8px; height: 8px; border-radius: 2px; }
 #ins-graph { display: block; width: 100%; height: 56px; }
 #ins-bar { margin-bottom: 6px; }
+/* The per-connection hairline marks on the detail page's bar: same idiom
+   as the segbar's <b> marks, positioned over the continuous fill. */
+.rbar b { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--panel); z-index: 1; }
 
 /* One rounded slot per connection, laid out where its part of the file
    is, filled as far as that connection has got. */
@@ -768,3 +791,37 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 .props .queue-select { max-width: 100%; height: 24px; padding: 0 6px; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--border-2); border-radius: 5px; }
 .props .queue-select option { background: var(--panel); color: var(--text); }
 .props .copy:focus-visible { opacity: 1; }
+/* The address disclosure (spec §5 — the core 3.2 requirement): a small
+   quiet control next to the Address row, its chevron pointing right while
+   the URL is hidden and down once revealed. The revealed URL wraps at any
+   length (no overflow of the panel, no window widening); the copy button
+   appears beside it, the existing props copy path. Specificity: the props
+   cell's own span rule (.props dd > span, ellipsis/nowrap) is overridden
+   explicitly here so the URL can wrap, and the fixed 32px row height is
+   lifted only for this cell — the wrapped URL grows its row instead of
+   painting over the rows below. */
+.ins-addr-toggle { display: inline-flex; align-items: center; gap: 4px; flex: none; height: 22px; padding: 0 6px 0 4px; border-radius: 6px; color: var(--muted); font-size: 12px; font-weight: 500; background: none; border: 0; cursor: pointer; }
+.ins-addr-toggle:hover { background: var(--hover); color: var(--text-2); }
+.ins-addr-toggle:hover { text-decoration: underline; text-underline-offset: 2px; }
+.ins-addr-toggle svg.ic { width: 12px; height: 12px; transition: transform .15s ease; }
+.ins-addr-toggle[aria-expanded="true"] svg.ic { transform: rotate(90deg); }
+.props dd > span.ins-addr { flex: 1 1 auto; min-width: 0; width: auto; height: auto; font-size: 12.5px; color: var(--text-2); overflow-wrap: anywhere; white-space: normal; text-overflow: clip; user-select: text; line-height: 1.45; padding: 4px 0; }
+/* Revealed, the URL takes the full props width on its own line(s) below
+   the label + control row (VLM S6-1/F3: the 215px value column wraps a
+   long URL into a narrow mid-token ribbon, and the control and URL share
+   a cramped line). Grid-column span moves nothing else — it only widens
+   this one row's value area. Height must go auto here: the shared
+   `.props dd { height: 32px }` would otherwise clip the wrapped lines
+   onto the Queue row below (VLM S6-F1, confirmed by line-rect sampling:
+   URL lines ran to y604 under the dd's fixed 579 bottom). */
+.props dd:has(span.ins-addr:not([hidden])) { grid-column: 1 / -1; display: block; height: auto; min-height: 32px; }
+.props dd:has(span.ins-addr:not([hidden])) .ins-addr-toggle { margin-left: 104px; }
+.props dd:has(span.ins-addr:not([hidden])) .copy { margin-left: 4px; vertical-align: middle; }
+/* The URL gets its own line below the control (VLM F3: sharing the
+   control's line squeezed the URL's first fragment); in the block-layout
+   dd this makes the span a block box, full width. A very long URL caps
+   at ~4 lines with its own scroll (VLM F-final: 8 wrapped lines pushed
+   Queue/Resumable/Added below the fold) — every row stays visible, and
+   the whole URL stays reachable/selected in the capped box. */
+.props dd:has(span.ins-addr:not([hidden])) span.ins-addr { display: block; margin-top: 2px; max-height: 5.85em; overflow-y: auto; border-radius: 4px; padding: 4px 6px; background: var(--group); }
+.props dd:has(span.ins-addr:not([hidden])) span.ins-addr:focus-visible { outline: 1px solid var(--border-2); }

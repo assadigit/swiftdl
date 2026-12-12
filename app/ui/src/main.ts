@@ -216,15 +216,20 @@ function nameLine(it: Item) {
   const rpct = p != null && it.status !== "completed" ? `<span class="rpct ${it.status}">${p}%</span>` : "";
   return `<span class="r-name" title="${esc(it.filename)}">${esc(it.filename.replace(/\.[^.]+$/, "") || it.filename)}</span>${e ? `<span class="r-ext">${e}</span>` : ""}${it.status === "error" ? `<span class="r-err" title="${esc(it.error || "Failed")}">${esc(it.error || "Failed")}</span>` : ""}${rpct}`;
 }
-// Line 2: the metrics. Values the model does not have stay "—" / empty —
-// never fabricated (spec §5).
+// Line 2: the metrics (spec §4.2 — %, downloaded/total, speed and time
+// remaining, arranged without visual crowding; the % itself sits on line 1
+// per 3.1's state column). The four value slots keep one column rhythm:
+// downloaded/total, speed, ETA, and — on rows that owe no live transfer —
+// the state word, all parked clear of the hover pill's reserved gutter.
+// Values the model does not have stay "—" / empty — never fabricated
+// (spec §5).
 function meta(it: Item) {
   switch (it.status) {
     case "downloading":
-      return `<span class="m-size">${bytes(it.downloaded)} / ${bytes(it.size)}</span><span class="m-speed">${it.speed > 0 ? speed(it.speed) : "Connecting…"}</span><span class="m-eta">${dur(eta(it))}</span>`;
-    case "queued": return `<span class="m-size">${it.size ? bytes(it.size) : "—"}</span><span class="m-speed" style="color:var(--muted);font-weight:500">Queued · #${queuePos(it)}</span>`;
-    case "paused": return `<span class="m-size">${bytes(it.downloaded)} / ${bytes(it.size)}</span><span class="m-speed" style="color:var(--amber);font-weight:500">Paused</span>`;
-    case "error": return `<span class="m-size">${bytes(it.size)}</span><span class="m-when">${when(it.addedAt)}</span>`;
+      return `<span class="m-size">${bytes(it.downloaded)} / ${bytes(it.size)}</span><span class="m-speed">${it.speed > 0 ? speed(it.speed) : "Connecting…"}</span><span class="m-eta">${it.speed > 0 && it.size && it.size - it.downloaded > 0 ? dur(eta(it)) : "—"}</span>`;
+    case "queued": return `<span class="m-size">${it.size ? bytes(it.size) : "—"}</span><span class="m-state">Queued · #${queuePos(it)}</span>`;
+    case "paused": return `<span class="m-size">${bytes(it.downloaded)} / ${bytes(it.size)}</span><span class="m-state st-paused">Paused</span>`;
+    case "error": return `<span class="m-size">${it.size ? `${bytes(it.downloaded)} / ${bytes(it.size)}` : bytes(it.downloaded)}</span><span class="m-when">${when(it.addedAt)}</span>`;
     // The category moved onto the row tile, so the completed meta line is
     // just size + timestamp (spec §4.2); no bar, no % — the corner check is
     // the success indication (spec §4.3 static success).
@@ -346,10 +351,14 @@ function renderList() {
 
 // ---------- inspector ----------
 let insKey: string | null = null;
+// The detail page's address disclosure state (spec §5): hidden by default,
+// revealed per session by the Show/Hide control. Reset when the panel
+// re-targets a different download (a new item starts concealed).
+let insAddrOpen = false;
 function renderInspector() {
   const panel = $("inspector");
   const it = byId(state.selected);
-  if (!it) { panel.hidden = true; insKey = null; return; }
+  if (!it) { panel.hidden = true; insKey = null; insAddrOpen = false; return; }
   panel.hidden = false;
   const key = `${it.id}:${it.status}`;
   const dl = it.status === "downloading";
@@ -357,7 +366,7 @@ function renderInspector() {
     insKey = key;
     panel.innerHTML = `<div class="ins-scroll">
         <div class="ins-top"><span class="ins-glyph fam">${icon(cat(it).icon)}</span><div class="ins-head"><div class="ins-title">${esc(it.filename)}</div><div class="ins-meta" id="ins-chips"></div></div><button class="sq-btn" data-ins="close" title="Close (Esc)">${icon("x")}</button></div>
-        <div class="ins-sec"><div class="ins-sec-head">Progress<span id="ins-pct"></span></div><div class="segbar" id="ins-bar"></div><dl class="props" id="ins-stats"></dl></div>
+        <div class="ins-sec"><div class="ins-sec-head">Progress<span id="ins-pct"></span></div><div class="ins-bar rbar" id="ins-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div><dl class="props" id="ins-stats"></dl></div>
         <div class="ins-sec" id="ins-graph-sec"><div class="ins-sec-head">Speed<span id="ins-peak"></span></div><canvas id="ins-graph"></canvas></div>
         <div class="ins-sec"><div class="ins-sec-head">Details</div><dl class="props" id="ins-props"></dl></div>
       </div>
@@ -367,15 +376,50 @@ function renderInspector() {
   const meta = `<span class="st-${it.status}">${finishing ? "Finishing…" : STATUS[it.status]}</span><span class="trunc">from ${esc(host(it.url))}</span>`;
   if ($("ins-chips").innerHTML !== meta) $("ins-chips").innerHTML = meta;
 
+  // The detail page's prominent % (spec §5) — same state coloring as the
+  // row's line-1 %; empty when the size is unknown, never invented.
   $("ins-pct").textContent = it.size ? `${Math.floor(pct(it))}%` : "";
+  $("ins-pct").className = `ins-pct ${it.status}`;
+  // The bar reuses the 3.1 wide-bar treatment (states, sheen/glow while
+  // downloading only, indeterminate band, reduced-motion guard) — one bar
+  // design across surfaces, not a fork. DOM built once per shape; only the
+  // fill width moves afterwards.
   const bar = $("ins-bar");
-  bar.className = `segbar ${it.status}`;
-  segBar(bar, null, undefined, pct(it));
+  const barCls = it.status === "downloading" ? "dl" : it.status === "paused" ? "paused" : it.status === "error" ? "failed" : it.status === "queued" ? "queued" : "done";
+  const shape = `${barCls}${it.size ? "" : "-indet"}`;
+  if (bar.dataset.shape !== shape) {
+    bar.dataset.shape = shape;
+    bar.className = `ins-bar rbar ${barCls}${it.size ? "" : " indet"}`;
+    bar.innerHTML = "<i></i>";
+    bar.setAttribute("aria-label", it.size ? `${it.filename} progress` : `${it.filename} progress unknown`);
+  }
+  if (it.size) {
+    const p = Math.min(100, pct(it));
+    (bar.firstElementChild as HTMLElement).style.width = `${p}%`;
+    bar.setAttribute("aria-valuenow", String(Math.floor(p)));
+  } else bar.removeAttribute("aria-valuenow");
+  // The per-connection map rides the same bar as hairline marks (the
+  // inspector's "how"): the fill stays one continuous element — the same
+  // wide-bar geometry as the rows (VLM S6-1/C1: eight separate part-fills
+  // with gaps between them read as a broken/dashed bar on the 4px skin;
+  // the segmentation detail belongs in the marks, not in splitting the
+  // fill). segBar(null-mode) builds exactly one <i> fill + <b> marks at
+  // segment boundaries.
+  if (it.size && (it.segments || []).length > 1) {
+    (bar.firstElementChild as HTMLElement).style.width = "";
+    segBar(bar, null, undefined, pct(it));
+    (it.segments || []).slice(1).forEach(([s]) => {
+      if (s >= it.size!) return;
+      const b = document.createElement("b");
+      b.style.left = `${(s / it.size!) * 100}%`;
+      bar.appendChild(b);
+    });
+  }
   const row = (k: string, v: string) => `<dt>${k}</dt><dd><span>${v}</span></dd>`;
   const stats = it.status === "completed"
     ? row("Size", bytes(it.size)) + row("Finished", when(it.completedAt) || "—") + (it.verified ? row("Checksum", "SHA-256 matches") : "")
     : row("Downloaded", it.size ? `${bytes(it.downloaded)} of ${bytes(it.size)}` : bytes(it.downloaded)) +
-      (dl && !finishing ? row("Speed", speed(it.speed)) + row("Time left", dur(eta(it))) : "") +
+      (dl && !finishing ? row("Speed", it.speed > 0 ? speed(it.speed) : "Connecting…") + row("Time left", it.speed > 0 && it.size && it.size - it.downloaded > 0 ? dur(eta(it)) : "—") : "") +
       (dl && it.connections ? row("Connections", String(it.connections)) : "");
   if ($("ins-stats").innerHTML !== stats) $("ins-stats").innerHTML = stats;
 
@@ -383,15 +427,30 @@ function renderInspector() {
   $("ins-graph-sec").hidden = !hist.some((v: number) => v > 0);
   if (!$("ins-graph-sec").hidden) { areaChart($("ins-graph"), hist, { fill: false }); $("ins-peak").textContent = `Peak ${speed(Math.max(...hist))}`; }
 
+  // The address disclosure (spec §5, the core 3.2 requirement): the source
+  // URL is hidden by default on this detail page; a small control next to
+  // Address reveals it. Revealed, it spans the full props width below the
+  // label column and wraps at any length (never widens the panel/window);
+  // the row scrolls into view so the reveal is actually visible in the
+  // panel's scroll area (VLM S6-2: a wrapped URL that lands below the fold
+  // read as clipped). The copy button keeps the existing copy path. The
+  // New Download dialog's address stays visible — the disclosure is this
+  // page only.
   const dir = it.path.replace(/[\\/][^\\/]*$/, "");
   const props = `
     <dt>Location</dt><dd><button type="button" class="link" data-ins="folder" title="${esc(it.path)}">${esc(dir)}</button><button type="button" class="copy" data-ins="copy-path" title="Copy path" aria-label="Copy path">${icon("copy")}</button></dd>
-    <dt>Source</dt><dd><span title="${esc(it.url)}">${esc(it.url)}</span><button type="button" class="copy" data-ins="copy" title="Copy link" aria-label="Copy link">${icon("copy")}</button></dd>
+    <dt>Address</dt><dd><button type="button" class="ins-addr-toggle" data-ins="addr" aria-expanded="${insAddrOpen}" aria-controls="ins-addr" title="${insAddrOpen ? "Hide address" : "Show address"}">${icon("chevron")}${insAddrOpen ? "Hide address" : "Show address"}</button><span class="ins-addr" id="ins-addr" ${insAddrOpen ? "" : "hidden"}>${esc(it.url)}</span>${insAddrOpen ? `<button type="button" class="copy" data-ins="copy" title="Copy link" aria-label="Copy link">${icon("copy")}</button>` : ""}</dd>
     <dt>Queue</dt><dd><select class="queue-select" id="ins-queue" aria-label="Download queue" ${it.status === "downloading" || it.status === "completed" ? "disabled" : ""}><option value="">Default</option>${Object.keys(settings().queues || {}).map((q) => `<option value="${esc(q)}"${q === it.queue ? " selected" : ""}>${esc(q)}</option>`).join("")}</select></dd>
     <dt>Resumable</dt><dd><span>${it.resumable ? "Yes" : "No, the server doesn't support it"}</span></dd>
     <dt>Added</dt><dd><span>${new Date(it.addedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</span></dd>
     ${it.error ? `<dt>Error</dt><dd><span style="color:var(--red)" title="${esc(it.error)}">${esc(it.error)}</span></dd>` : ""}`;
-  if ($("ins-props").innerHTML !== props) $("ins-props").innerHTML = props;
+  if ($("ins-props").innerHTML !== props) {
+    $("ins-props").innerHTML = props;
+    // A reveal that lands below the panel's fold reads as clipped (VLM
+    // S6-2/F-final): scroll the whole Address row into view so the
+    // wrapped URL and the rows after it stay reachable at a glance.
+    if (insAddrOpen) $("ins-addr")?.closest("dd")?.scrollIntoView({ block: "nearest" });
+  }
 
   const primary = it.status === "completed" ? `<button class="btn primary" data-ins="open">Open</button>`
     : it.status === "error" ? `<button class="btn" data-ins="browser" title="Open the link in your browser, which downloads it with your own session">Download in browser</button><button class="btn primary" data-ins="resume">Retry</button>`
@@ -613,8 +672,7 @@ function act(name: string, it: Item | null | undefined, anchor?: HTMLElement) {
     case "delete": return askDelete(it);
     case "more": { const r = anchor!.getBoundingClientRect(); return itemMenu(it, r.right - 220, r.top - 8, true); }
   }
-}
-function select(id: number | null, scroll = true) {
+}function select(id: number | null, scroll = true) {
   state.selected = id;
   render();
   if (scroll && id != null) rowEls.get(id)?.scrollIntoView({ block: "nearest" });
@@ -723,6 +781,10 @@ $("inspector").addEventListener("click", (e) => {
   const b = target(e).closest<HTMLElement>("[data-ins]");
   if (!b) return;
   if (b.dataset.ins === "close") { state.selected = null; render(); return; }
+  // The address disclosure (spec §5): toggle, then re-render — the props
+  // row rebuilds with the URL shown/hidden and the control's label, title
+  // and aria-expanded flip together.
+  if (b.dataset.ins === "addr") { insAddrOpen = !insAddrOpen; renderInspector(); return; }
   act(b.dataset.ins!, byId(state.selected), b);
 });
 $("nav").addEventListener("click", (e) => {

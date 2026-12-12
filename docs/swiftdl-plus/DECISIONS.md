@@ -365,6 +365,41 @@ at the repo root).
       changed nothing.
 
 
+
+17. **Session 3.2 metrics line + state label** (spec §4.2/§5). The four
+    metrics slots keep the 2.2/3.1 flex rhythm (size · speed · ETA, parked
+    clear of the pill gutter): downloading rows show downloaded/total +
+    speed + ETA; the ETA renders "—" whenever it isn't computable (speed 0
+    or nothing left) and the speed slot shows "Connecting…" while speed is
+    0 — never a fabricated or zeroed value. The paused "Paused" label
+    (3.1's S5-9, deferred here) moves from the speed slot styling into a
+    dedicated `.m-state` slot — same column position, quiet muted metrics
+    voice (not the line-1 % salience), amber tint so the state is readable
+    on the row itself; queued's "Queued · #n" uses the same slot. Failed
+    rows now carry downloaded/total (both values real — grammar parity with
+    active rows, VLM S7-4).
+18. **Session 3.2 detail page** (spec §5). The inspector panel IS the
+    detail page. Its Progress section now reuses the 3.1 wide-bar classes
+    (`.rbar dl/paused/failed/queued/indet`) — one bar design across
+    surfaces, not a fork: same state colors, sheen/glow downloading-only,
+    reduced-motion guard; per-connection segmentation rides as 1px hairline
+    `<b>` marks over one continuous fill (NOT segBar's per-part fills —
+    eight gapped part-fills read as a broken bar on the 4px skin, VLM S6-C1;
+    fill always the real pct). The % is prominent: 16px/650 state-colored,
+    empty when the size is unknown. Unknown/non-computable values render
+    "—" or "Connecting…", never zeroed.
+19. **Session 3.2 address disclosure** (spec §5, the core requirement).
+    Hidden by default on the detail page only (module state, resets when
+    the panel re-targets); a quiet chevron control beside the Address row
+    ("Show address"/"Hide address", title + aria-expanded +
+    aria-controls=#ins-addr, chevron rotates). Revealed: the URL spans the
+    full props width below the control line (grid-column 1/-1 — moves no
+    other control), wraps with overflow-wrap:anywhere, is capped at 4
+    lines with its own scroll (keeps every row visible; a 325-char URL
+    wraps 8 lines otherwise), keeps the existing copy path, and the row
+    scroll-into-views so the reveal is visible. The New Download dialog's
+    address is untouched (regression-verified).
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

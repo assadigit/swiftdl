@@ -51,8 +51,12 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   app's first prefers-reduced-motion guard; truthfulness/state-matrix/
   reduced-motion/grouping/2.2-checks all verified; VLM 0 confirmed
   defects after triage; see Session 3.1 log)
-- **Next session:** 3.2 — Metrics & download detail page (asset-independent;
-  may proceed while Bundle A is pending).
+- **Session 3.2 status:** COMPLETE (metrics line with true values +
+  fallbacks, paused/queued state label slot, detail page with the 3.1
+  wide-bar treatment, prominent %, address disclosure hidden-by-default;
+  all checks green; see Session 3.2 log)
+- **Next session:** 4.1 — New Download dialog layout & visibility contract
+  (asset-independent).
 
 ## Phase / session status
 
@@ -64,7 +68,7 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 2 Dashboard | 2.1 Nav, sections, grouping | **Complete** |
 | 2 Dashboard | 2.2 Row layout & interactions | **Complete** (this commit) |
 | 3 Progress & detail | 3.1 Wide progress component | **Complete** (this commit) |
-| 3 Progress & detail | 3.2 Metrics & detail page | Not started (next — asset-independent) |
+| 3 Progress & detail | 3.2 Metrics & detail page | **Complete** (this commit) |
 | 4 New Download dialog | 4.1 Dialog layout & visibility | Not started (much already true; verify + polish) |
 | 5 Categories & search | 5.1 Category icon/color system | Not started — final icons asset-gated (Bundle A) |
 | 5 Categories & search | 5.2 Search & organization | Not started |
@@ -151,6 +155,59 @@ mid-word ellipsis (pre-existing idiom, 10.2); paused "Paused" label sits
 in the speed slot (3.2 metrics layout); badge/tile corner polish (5.1).
 
 **Risks / blockers:** none. Next session 3.2 needs no assets.
+
+
+## Session 3.2 — Metrics & download detail page (2026-12-12)
+
+**Scope:** per MASTER-IMPLEMENTATION-PLAN Phase 3 / Session 3.2 and
+PRODUCT-UX-SPEC §5 — the row metrics arrangement (%, downloaded/total,
+speed, ETA "without crowding"), the paused state-label placement (3.1's
+deferred S5-9), the download detail page metrics + wide bar, and the core
+address disclosure. No category icons (5.1), no context-menu behavior
+(7.1), no notifications/sounds (8/9), no Rust changes.
+
+**Completed:**
+
+1. **Environment recovery.** Sandbox recycled again; re-cloned from
+   `origin/main` at `0ba973a` (3.1 checkpoint + its re-verification record),
+   clean tree, artifacts intact; env rebuilt per SETUP-RUST-ENV.md. Baseline
+   fully green (91/0/11; build 400 ms).
+2. **Row metrics line** (DECISIONS #17): downloading rows show
+   downloaded/total · speed · ETA in the 3.1 two-line geometry; ETA renders
+   "—" when not computable and speed "Connecting…" while 0 — never
+   fabricated. Paused "Paused" and queued "Queued · #n" moved into a
+   dedicated `.m-state` metrics slot (same column rhythm across rows; amber
+   tint on the paused word). Failed rows now show downloaded/total.
+3. **Detail page** (DECISIONS #18): the inspector's Progress section reuses
+   the 3.1 wide-bar classes (state colors, sheen/glow downloading-only,
+   reduced-motion guard — no second bar design); segmentation rides as
+   hairline marks over ONE continuous fill (VLM S6-C1 fix — per-part fills
+   read broken); prominent state-colored % (16px/650); unknown values "—".
+4. **Address disclosure** (DECISIONS #19, the core requirement): the URL
+   is hidden by default on the detail page; a chevron control ("Show/Hide
+   address", aria-expanded/aria-controls, title) reveals it as a
+   full-width capped block below the control line — wraps safely, keeps
+   the existing copy path, moves no other control (grid-column span), no
+   window widening; the New Download dialog's address stays visible
+   (regression-verified).
+5. **Verification:** build/check/extension green at every round;
+   `cargo test --workspace` green in 4 post-change runs (91/0/11, no Rust
+   changed). Objective checks recorded in TEST-RESULTS.md: metrics
+   truthfulness per-id against the mock model; disclosure behavior incl.
+   a real 325-char URL wrap test + copy path + dialog regression; 2.1
+   grouping audit; 2.2 matrix/keyboard/truncation re-runs; 3.1 fill/state/
+   reduced-motion re-runs. 6 PIL-verified captures in `qa/session-3-2/`
+   (main + detail hidden/revealed × both themes). VLM five rounds
+   (review/recheck/final/final-recheck/signoff) — every Critical/Major
+   either fixed + recheck-verified or refuted by measurement; signoff
+   **PASS** (VLM-RESULTS.md Session 3.2).
+
+**Known issues / deferred:** the detail panel's scroll fold (rows below
+the fold when a long URL is revealed — capped, no shift; 10.2 UX pass);
+Location path ellipsis is the pre-existing props idiom; the update banner
+weight and other pre-existing observations logged for 10.2.
+
+**Risks / blockers:** none. Next session 4.1 needs no assets.
 
 ## Session 0.1 — Audit and baseline (2026-12-11)
 

@@ -1,3 +1,117 @@
+
+## Session 3.2 — Metrics & download detail page (2026-12-12)
+
+Sandbox recycled again (working copy gone) — re-cloned from `origin/main`,
+verified HEAD `0ba973a` (= post-3.1 re-verification docs record; the 3.1
+checkpoint `aed862d` beneath it), clean tree, all 8 session-3-1 captures +
+3 VLM transcripts + kit ZIP intact. Environment rebuilt per
+SETUP-RUST-ENV.md (npm ci; rustup 1.100.1; 80-deb sysroot, gtk OK/webkit OK).
+
+### Baseline (pre-change, HEAD `0ba973a`)
+
+| Command | Result |
+|---|---|
+| `npm ci` | OK |
+| `npm run build` | **PASS** — ✓ built in 400 ms |
+| `npm run check` | **PASS** — a11y markup, filetype gate (18 rows), dialog visibility |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — **91 passed / 0 failed / 11 ignored** (identical to 3.1) |
+
+### Post-change (files: `app/ui/src/main.ts`, `app/ui/src/styles.css` — no Rust)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — final ✓ built in 527 ms (iterations 468–654 ms through the VLM-fix rounds) |
+| `npm run check` | **PASS** — all 3 contract tests at every round |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 at every round (4×) |
+| `cargo test --workspace` | **PASS** — 4 post-change runs, every one **91 passed / 0 failed / 11 ignored** (swiftdl-app 77/0/11, engine 14/0/0). **No Rust file changed.** |
+
+### (a) Metrics truthfulness (live DOM × mock `get_state`, paired by row id)
+
+- downloading rows: `.m-size` "X / Y", `.m-speed`, `.m-eta` and `.rpct` all
+  matched the model's real downloaded/size/speed/ETA at every sample
+  (e.g. id1 2.30 GB / 6.10 GB ↔ 37% ↔ fill 37.0% real 37.1; ETA recomputed
+  numerically equal to displayed "6m 16s" etc.); speed>0+remaining>0 gates
+  the ETA — "—" otherwise, "Connecting…" when speed=0; never fabricated.
+- queued: size or "—" + "Queued · #n" (queue position verified against the
+  queued ordering); paused: downloaded/total + Paused label; failed: now
+  "downloaded / total" (grammar fix, both values real — e.g.
+  "1.18 GB / 3.40 GB" = 27% ↔ red %); completed: size + timestamp.
+- Column rhythm: all downloading rows' size/speed/ETA slot rectangles are
+  IDENTICAL (size right=412, speed 430–502, ETA 520–572 at 1120px) — the
+  slots are a fixed grid; VLM's "inconsistent alignment" claim refuted by
+  measurement.
+
+### (b) Disclosure behavior (detail page)
+
+- Hidden by default (fresh select → `#ins-addr` hidden, label "Show
+  address", aria-expanded=false) on every item and state.
+- Toggle cycles: reveal → URL shown, label "Hide address", aria-expanded
+  true, copy button present; conceal → hidden again (verified in both
+  directions, both themes; survives progress re-renders — module state).
+- aria-expanded + aria-controls wired; title "Show/Hide address".
+- Copy path: the revealed copy button is the inspector's existing
+  `data-ins=copy` → `act("copy")` → clipboard + toast (reused, not forked).
+- Long-URL safety: a real 325-char URL (added via the mock bridge) wraps
+  into the capped block (max 4 lines + its own overflow-y scroll), stays
+  inside the dd (last line bottom ≤ dd bottom), zero horizontal overflow
+  (dd.scrollWidth == clientWidth), panel width fixed 360, window 1120
+  unchanged. A 400-char probe wraps multi-line (height 219px in a detached
+  clone at width 256 < 360) — no clipping.
+- No shift of unrelated controls: grid-column span affects only the Address
+  row; panel/window widths measured identical hidden vs revealed.
+- New Download dialog regression: `#add-url` input visible with its
+  placeholder, dialog opens via Ctrl+N — address stays visible by default
+  (spec §5 scope distinction holds).
+
+### (c) 2.1 grouping audit re-run — 0 issues
+
+All rows' model status matched their group header; header counts equal
+rows per group; all five groups present.
+
+### (d) 2.2 checks re-run — exact
+
+Action matrix on every row (downloading/queued → pause·folder·more;
+paused → resume·folder·more; error → resume·folder·more; completed →
+open·folder·more; no impossible action); title == aria-label on every
+button; keyboard — focus reveals the pill (opacity 0→1), Space on the
+focused row's button paused exactly that row (the guard holds — the
+global shortcut did not double-fire), row resumed back to Downloading;
+long-filename truncation (nowrap/hidden/ellipsis measured, row width
+unchanged).
+
+### (e) 3.1 checks re-run — reproduce
+
+Fill truthfulness: every bar's measured fill within rounding of its
+item's real downloaded/size (deltas ≤ 0.6 pp mid-transition); aria-valuenow
+== floor(pct) == the .rpct text; completed rows render no bar. State color
+matrix (computed styles, both themes): dl #287C4D/#36A765 + sheen + glow;
+paused #b9780c/#E9A13A, failed #cf4540/#e0605a, both no sheen/glow;
+queued faint static. Reduced-motion: emulated via `agent-browser set media
+reduced-motion` — sheen content/animation none + glow none on every bar;
+round-trip restored (sheen/2.4s + glow back). The inspector's bar (3.2)
+inherits the same guard (same .rbar classes).
+
+### QA captures (qa/session-3-2/)
+
+6 captures at 1120×700, all PIL-verified non-blank (0.997–1.0):
+`main-{light,dark}.png` (metrics visible on active rows), `detail-hidden-
+{light,dark}.png` (address concealed, control present), `detail-revealed-
+{light,dark}.png` (URL shown, capped block, copy button). Toasts waited
+out/cleared before every capture. VLM transcripts in `vlm/`:
+review-main, recheck-main, final-main, final-recheck, signoff (+ zoom
+checks of the Address region).
+
+### Known issues / deferred (not 3.2 defects)
+
+- Detail panel already overflowed its scroll area by ~22px pre-3.2 (section
+  margins); revealing adds ≤2 rows of push into the panel's own scroll —
+  rows stay in the DOM one flick away; no layout shift (measured).
+- VLM fold observations (Queue rows below the fold when a long URL is
+  revealed) — refuted as defects by DOM/geometry measurement; logged for
+  the 10.2 pass.
+- Location value ellipsizes long paths (pre-existing props idiom, tooltip
+  provided) — unchanged, out of 3.2 scope.
 # SwiftDL+ — Test Results
 
 Only commands actually executed, with real outcomes. Environment notes at
