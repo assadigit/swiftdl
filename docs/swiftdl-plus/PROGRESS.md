@@ -12,12 +12,13 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 - **Branch:** `main` (repository has no feature-branch/PR convention; the
   owner's commits push directly to `main`. SwiftDL+ work also goes to
   `main` to match that convention — see DECISIONS.md #1.)
-- **HEAD at session start:** `02fb5e2` ("feat(ui): refine download row
-  layout and hover actions"). Sandbox note: this session's sandbox had
-  been recycled again and the working copy was gone; the clone was
-  re-created from `origin/main` (verified at exactly `02fb5e2`, clean
-  tree, all 7 session-2-2 captures + 5 VLM transcripts and both kit
-  ZIPs intact) before any work.
+- **HEAD at session start:** `0ba973a` ("docs(swiftdl-plus): record Session
+  3.1 checkpoint re-verification" — on top of the 3.1 code checkpoint
+  `aed862d`). Sandbox note: this session's sandbox had been recycled
+  again and the working copy was gone; the clone was re-created from
+  `origin/main` (verified at exactly `0ba973a`, clean tree, all 8
+  session-3-1 captures + VLM transcripts and both kit ZIPs intact)
+  before any work.
 - **3.1 follow-up run (2026-12-12):** the sandbox was recycled *again
   after the 3.1 checkpoint was committed and pushed*; the re-clone found
   HEAD `aed862d` (= the 3.1 checkpoint, already on `origin/main`) rather
@@ -51,8 +52,16 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   app's first prefers-reduced-motion guard; truthfulness/state-matrix/
   reduced-motion/grouping/2.2-checks all verified; VLM 0 confirmed
   defects after triage; see Session 3.1 log)
-- **Next session:** 3.2 — Metrics & download detail page (asset-independent;
-  may proceed while Bundle A is pending).
+- **Session 3.2 status:** COMPLETE (metrics-line column rhythm —
+  size/speed/ETA with "—" fallbacks, state label out of the speed slot
+  (S5-9 resolved); both detail surfaces reuse the 3.1 wide bar with
+  prominent state-colored %; address hidden by default on the detail
+  pages with a Show/Hide toggle, copyable revealed URL, safe wrap, and
+  per-item scoping; New Download dialog untouched; VLM 0 confirmed
+  Critical/Major after triage, 2 kernels fixed in session; see the
+  Session 3.2 log and DECISIONS.md #17)
+- **Next session:** 4.1 — New Download dialog layout & visibility contract
+  (asset-independent; may proceed while Bundle A is pending).
 
 ## Phase / session status
 
@@ -62,10 +71,10 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 1 Design foundation | 1.1 Tokens & theme architecture | **Complete** |
 | 1 Design foundation | 1.2 SwiftDL+ brand integration | **Part A complete** (labels); Part B (icon) **asset-blocked** — Bundle A pending |
 | 2 Dashboard | 2.1 Nav, sections, grouping | **Complete** |
-| 2 Dashboard | 2.2 Row layout & interactions | **Complete** (this commit) |
-| 3 Progress & detail | 3.1 Wide progress component | **Complete** (this commit) |
-| 3 Progress & detail | 3.2 Metrics & detail page | Not started (next — asset-independent) |
-| 4 New Download dialog | 4.1 Dialog layout & visibility | Not started (much already true; verify + polish) |
+| 2 Dashboard | 2.2 Row layout & interactions | **Complete** |
+| 3 Progress & detail | 3.1 Wide progress component | **Complete** |
+| 3 Progress & detail | 3.2 Metrics & detail page | **Complete** (this commit) |
+| 4 New Download dialog | 4.1 Dialog layout & visibility | Not started (next — asset-independent) |
 | 5 Categories & search | 5.1 Category icon/color system | Not started — final icons asset-gated (Bundle A) |
 | 5 Categories & search | 5.2 Search & organization | Not started |
 | 6 Network & empty states | 6.1 Network widget | Not started |
@@ -152,7 +161,99 @@ in the speed slot (3.2 metrics layout); badge/tile corner polish (5.1).
 
 **Risks / blockers:** none. Next session 3.2 needs no assets.
 
-## Session 0.1 — Audit and baseline (2026-12-11)
+## Session 3.2 — Metrics & download detail page (2026-12-12)
+
+**Scope:** per MASTER-IMPLEMENTATION-PLAN Phase 3 / Session 3.2 and
+PRODUCT-UX-SPEC §4.2/§5 — the row metrics arrangement "without visual
+crowding" with honest fallbacks; the paused/queued state-label placement
+(3.1 VLM S5-9, deferred here); the download detail pages (the inspector
+panel + the per-download window) gaining filename/file-type icon/state/
+prominent %/wide bar/downloaded/total/speed/ETA/connection count, reusing
+the 3.1 bar treatment (no second bar design); and the session's core
+requirement — the address hidden by default on the detail pages behind a
+"Show address"/"Hide address" disclosure, with the New Download dialog's
+address staying visible (scope distinction). No category icons (5.1), no
+context menus (7.1), no notifications/sounds (8/9), no Rust changes.
+
+**Completed:**
+
+1. **Environment recovery.** Sandbox recycled again (working copy gone).
+   Re-cloned from `origin/main`, confirmed HEAD `0ba973a` (the 3.1
+   checkpoint re-verification docs commit on top of `aed862d`), clean
+   tree, all session-3-1 artifacts + both kit ZIPs present; rebuilt the
+   env per SETUP-RUST-ENV.md. Baseline fully green — identical counts
+   (91-0-11; build 392 ms).
+2. **Row metrics layout** (DECISIONS.md #17): every bar row renders the
+   same fixed tabular columns — size / speed / ETA — right-aligned and
+   column-stable across states (measured 340/250/180px from the row's
+   right edge on every state); unknown values show the "—" fallback in
+   their own column, never fabricated; downloading rows show
+   "Connecting…" while the speed is genuinely being established. The
+   state label ("Paused", "Queued · #n", "Failed") moved out of the
+   speed slot into a trailing muted `.m-state` label after the numbers
+   (S5-9 resolved with evidence: a label is not a value, and the old
+   placement ragged the numeric edge).
+3. **Detail pages** (spec §5): both surfaces now show the prominent
+   state-colored percentage (15px/600) and the 3.1 wide bar at 6px —
+   the inspector's old segmented bar and the window's `.segbar` were
+   replaced by the same `.rbar` component (state colors, sheen/glow
+   downloading-only, static elsewhere, unknown-size band, shared
+   reduced-motion guard; fill always the real downloaded/size). The
+   inspector Stats carry Downloaded/Speed/Time left/Connections (when
+   the model reports them); the window's live line carries speed · ETA ·
+   connection count with "Calculating…"/"Finishing…" as accurate
+   interim labels. Completed = full static green (new `.rbar.completed`
+   rule; list rows still render no bar).
+4. **Address disclosure** (the core requirement): hidden by default on
+   both detail surfaces; a small quiet toggle in the label cell
+   ("Show address"/"Hide address", chevron, `aria-expanded` +
+   `aria-controls` + matching title — the app's established disclosure
+   idiom). Reveal unhides an always-present row: nothing above moves,
+   nothing widens (fixed 360px panel / fixed 560px card; URLs wrap with
+   break-anywhere inside a min-width:0 cell; the inspector's Address row
+   grows downward via min-height). Copy reuses the existing paths
+   (inspector `act("copy")` + toast; the window gains a copy button with
+   a copied state). Per-item scoping (`addrShownFor`): switching items
+   resets to hidden — a reveal can never leak onto another item's URL.
+   The New Download composer and confirm window keep their addresses
+   visible (regression-checked live).
+5. **Verification:** build ✓ (465/579 ms), check ✓ (3 contract tests),
+   extension tests ✓ (exit 0, twice), `cargo test --workspace` ✓ —
+   **91 passed / 0 failed / 11 ignored, identical to baseline; no Rust
+   file changed**. Objective checks (TEST-RESULTS.md): (a) per-id
+   metrics truthfulness across ticks — every %, size, speed and ETA
+   matches its item's model values, "—" fallbacks for unknowns;
+   (b) disclosure behavior — hidden default, toggle + aria wiring,
+   copy captures the real URL, long URLs wrap with zero horizontal
+   overflow and no widening, per-item reset, dialog regression; (c) the
+   2.1 grouping audit re-run — 0 issues across churn incl. a five-group
+   state; (d) the 2.2 matrix/keyboard/truncation/pill-geometry re-runs
+   (incl. a real Space keypress with focus carry); (e) the 3.1 checks
+   re-run — per-id fill truthfulness, state matrix both themes,
+   reduced-motion emulation on BOTH detail bars with round-trip.
+   QA: 13 captures in `qa/session-3-2/` (main light+dark, inspector
+   hidden/revealed × light+dark, per-download window hidden/revealed ×
+   light+dark, row strips, hover pill, recheck pair), all PIL-verified;
+   toasts waited out; theme persisted via Settings → Save. VLM review →
+   recheck → final per VLM-VERIFICATION-PROTOCOL.md — **0 Critical/Major
+   confirmed after triage**; two real kernels fixed in session (toggle
+   contrast floor `--muted`; per-item reveal scoping) and
+   recheck-verified (6/6 PASS); every "Critical/Major" claim triaged
+   against DOM/pixel/measurement evidence (VLM-RESULTS.md Session 3.2).
+
+**Known issues / deferred:** URL wrap breaks mid-token (break-all; the
+safe containment — word-boundary wrapping joins the 10.2 truncation
+pass with S5-8); the "from <host>" breadcrumb shows the origin while the
+address is hidden (pre-existing original design, outside the spec's
+address scope — owner design question logged); the mock's dev-only
+preview banner overlaps the inspector footer in captures (mock element,
+absent in production builds — flagged again by VLM, refuted as product
+scope); queued rows show a real 0% only when downloaded==0 of a known
+size (true value, never invented); speed-column weight 550 predates
+SwiftDL+ (idiom).
+
+**Risks / blockers:** none. Next session 4.1 needs no assets.
+
 
 **Scope:** git/CI audit, architecture and UI mapping, icon pipeline
 identification, baseline screenshots light+dark, pre-change test run,

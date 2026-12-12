@@ -268,8 +268,15 @@ kbd {
 .r-meta { display: flex; align-items: center; gap: 18px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .r-meta .m-speed { color: var(--text-2); font-weight: 550; min-width: 72px; text-align: right; }
 .r-meta .m-eta { min-width: 52px; text-align: right; }
-.r-meta .m-size { min-width: 112px; text-align: right; }
+.r-meta .m-size { min-width: 112px; }
 .r-meta .m-when { min-width: 64px; text-align: right; color: var(--faint); }
+/* The state label (Paused / Queued · #n / Failed) rides before the numbers
+   (3.2 — 3.1 VLM S5-9): the base metrics color, one weight down from the
+   speed value, so the fixed size/speed/ETA columns end every bar row at the
+   same right edge and the label never squats in a value slot. The fixed
+   column min-widths above absorb row-to-row width jitter; the label is
+   margin-left:auto so only it flexes. */
+.r-meta .m-state { margin-left: auto; color: var(--muted); font-weight: 450; padding-left: 8px; }
 
 /* The wide progress component (spec §4.3 — approved hybrid: classic macOS
    bar character with a restrained modern treatment). The bar spans the
@@ -301,6 +308,11 @@ kbd {
 .rbar.paused i { background: var(--amber); }
 .rbar.failed i { background: var(--red); opacity: .75; }
 .rbar.queued i { background: var(--faint); }
+/* Completed on the detail surfaces (spec §4.3 static success): the main
+   list's completed rows render no bar at all (corner check = success), but
+   the detail pages keep the bar as their progress element — a full static
+   green fill, no sheen, no glow. */
+.rbar.completed i { background: var(--green); width: 100%; }
 /* indeterminate: a band travels the track (clipped by the bar); no fill
    percentage exists anywhere on the row for this state */
 .rbar.indet { overflow: hidden; }
@@ -410,14 +422,23 @@ button.chip:hover { background: var(--hover); color: var(--text); }
 .ins-meta .st-error { color: var(--red); }
 .ins-meta .trunc { color: var(--faint); }
 .ins-meta .trunc { overflow: hidden; text-overflow: ellipsis; }
-.ins-bar { height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; margin-bottom: 6px; }
-.ins-bar i { display: block; height: 100%; border-radius: 2px; background: var(--accent); transition: width .45s linear; }
-.ins-bar.paused i, .ins-bar.queued i { background: var(--amber); }
-.ins-bar.completed i { background: var(--green); }
-.ins-bar.error i { background: var(--red); }
 .ins-sec { margin-top: 22px; }
 .ins-sec-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; font-size: 12px; font-weight: 550; color: var(--muted); }
 .ins-sec-head span { font-weight: 500; font-variant-numeric: tabular-nums; }
+/* The detail page's prominent percentage (spec §5): the Progress section
+   head carries the state-colored number, one weight/step above the row's
+   12.5px .rpct so the figure anchors the section — still quiet next to the
+   filename, which keeps the hierarchy. */
+.ins-pct { font-size: 15px; font-weight: 600; color: var(--accent-text); }
+.ins-pct.paused { color: var(--amber); }
+.ins-pct.queued { color: var(--muted); }
+.ins-pct.error { color: var(--red); }
+.ins-pct.completed { color: var(--green); }
+/* The 3.1 wide bar reused on the detail surface: one bar design app-wide
+   (same .rbar rules — state colors, sheen/glow while downloading only,
+   static elsewhere, the shared reduced-motion guard); a touch taller here
+   where the bar owns its own section instead of squeezing under a row. */
+.rbar.ins { height: 6px; grid-area: auto; border-radius: 3px; margin-bottom: 14px; }
 .big-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; border-radius: 10px; overflow: hidden; background: var(--border); box-shadow: 0 0 0 1px var(--border); }
 .big-stats > div { background: var(--panel); padding: 10px 12px; }
 .big-stats span { display: block; font-size: 11.5px; color: var(--muted); font-weight: 500; }
@@ -434,7 +455,6 @@ button.chip:hover { background: var(--hover); color: var(--text); }
 .cmap-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .cmap-legend i { width: 8px; height: 8px; border-radius: 2px; }
 #ins-graph { display: block; width: 100%; height: 56px; }
-#ins-bar { margin-bottom: 6px; }
 
 /* One rounded slot per connection, laid out where its part of the file
    is, filled as far as that connection has got. */
@@ -457,6 +477,28 @@ button.chip:hover { background: var(--hover); color: var(--text); }
 .props dd:hover .copy { opacity: 1; }
 .props .copy:hover { background: var(--hover); color: var(--text); }
 .props .copy svg.ic { width: 13px; height: 13px; }
+/* Address disclosure on the detail page (spec §5, this session): a small
+   quiet text button riding inside the Address label cell — unobtrusive next
+   to the label, never in the value column. Revealing only unhides the row
+   that was always in the DOM, so nothing below shifts when it is hidden and
+   the reveal pushes Details down (the panel scrolls); the URL wraps inside
+   its fixed-width value cell (the panel is a fixed 360px flex column, so no
+   window can widen). The copy button reuses the hover-revealed .copy idiom
+   next to it. */
+.props dt { display: flex; align-items: center; gap: 6px; }
+.addr-toggle { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; padding: 2px 4px; border-radius: 5px; color: var(--muted); font: 500 11px/1 var(--font); white-space: nowrap; }
+.addr-toggle:hover { background: var(--hover); color: var(--text-2); }
+.addr-toggle:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--accent-text); }
+.addr-toggle svg.ic { width: 11px; height: 11px; transition: transform .15s ease; }
+.addr-toggle[aria-expanded="true"] svg.ic { transform: rotate(180deg); }
+.props dd .url { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; word-break: break-all; line-height: 1.45; text-align: left; }
+/* The revealed Address row grows to fit the wrapped URL (spec §5 "wrap
+   within layout bounds"): every other .props row keeps the fixed 32px, this
+   one switches to min-height so one line looks identical and long URLs add
+   lines downward inside the scrollable panel — nothing widens, nothing
+   above moves. */
+#ins-addr { height: auto; min-height: 32px; align-items: center; }
+#ins-addr .copy { align-self: center; }
 .ins-foot { display: flex; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--border); flex: none; }
 .ins-foot .btn:not(.icon) { flex: 1; }
 

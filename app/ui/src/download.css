@@ -45,6 +45,28 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 .p-pct { font-size: 13px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
 .p-meta { margin-top: 8px; min-height: 16px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: pre; }
 
+/* The 3.1 wide bar reused on this window (spec §5): the same .rbar rules the
+   main window renders (state colors, sheen/glow downloading-only, static
+   elsewhere, the shared reduced-motion guard); a touch taller here where it
+   owns a line of its own. */
+.rbar.dlw { height: 6px; border-radius: 3px; grid-area: auto; }
+
+/* Address disclosure (spec §5): hidden by default on this detail page only
+   (the New download dialog above keeps its address visible — scope
+   distinction). A small quiet toggle rides in the label cell beside
+   "Address"; revealing unhides the value row below, which wraps within the
+   fixed 560px window (it only grows downward, within its height cap) — no
+   control moves sideways, nothing widens. */
+.kv .k { display: flex; align-items: center; gap: 6px; }
+.kv .addr-toggle { margin-left: auto; }
+.kv .p-addr.hid { display: none; }
+.kv .p-addr { align-items: flex-start; }
+.kv .p-addr .url { flex: 1; white-space: normal; overflow-wrap: anywhere; word-break: break-all; line-height: 1.45; align-self: center; }
+.kv .copy-btn { flex: none; width: 22px; height: 22px; border-radius: 5px; display: grid; place-items: center; color: var(--muted); align-self: center; }
+.kv .copy-btn:hover { background: var(--hover); color: var(--text); }
+.kv .copy-btn.copied { color: var(--green); }
+.kv .copy-btn svg.ic { width: 13px; height: 13px; }
+
 /* read-only label/value rows (the progress and complete views) */
 .kv { display: grid; grid-template-columns: 92px minmax(0, 1fr); row-gap: 2px; margin-top: 16px; font-size: 12.5px; }
 .kv > * { min-height: 26px; display: flex; align-items: center; min-width: 0; }
@@ -90,6 +112,15 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 .adv-toggle[aria-expanded="true"] svg.ic { transform: rotate(180deg); }
 .adv-hint { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--faint); }
 .adv-body { padding: 2px 0 6px; }
+
+/* The detail page's own address toggle (the .kv label-cell pattern; the
+   toggle itself is styled with .addr-toggle from styles.css so both windows
+   share one look). */
+.kv .addr-toggle { display: inline-flex; align-items: center; gap: 3px; padding: 2px 4px; border-radius: 5px; color: var(--muted); font: 500 11px/1 var(--font); white-space: nowrap; }
+.kv .addr-toggle:hover { background: var(--hover); color: var(--text-2); }
+.kv .addr-toggle:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--accent-text); }
+.kv .addr-toggle svg.ic { width: 11px; height: 11px; transition: transform .15s ease; }
+.kv .addr-toggle[aria-expanded="true"] svg.ic { transform: rotate(180deg); }
 
 /* parts (details) */
 .conn { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--border); }

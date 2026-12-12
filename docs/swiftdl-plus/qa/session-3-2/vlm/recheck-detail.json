@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "PASS — Contrast: 'Show address'/'Hide address' label reads as legible muted metadata grey, no longer faint, no strikethrough.\nPASS — Leak containment: hidden state shows no URL text; revealed URL stays inside the panel and Image 1 shows no residue from the revealed state (previously \"Show Qutrees\"-style bleed gone).\nPASS — No layout shift: revealed URL wraps to three lines within the panel; panel width unchanged and left-column rows (Location, Queue, Resumable) align identically across both images.\nPASS — Control size/placement: toggle is small, inline next to \"Address\", unobtrusive, no overlap with Location above or Queue below.\nPASS — Metrics: Downloaded 2.52 GB of 6.10 GB, Speed 11.8 MB/s, Time left 5m 10s, Connections 8 — all consistent with the 41% active download; no invented zeros.\nPASS — State colors: green progress/speed consistent across both states; disclosed URL is neutral/green link tone, no color inconsistency introduced.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797104689,
+  "id": "202612130344438bdf9da446cb4610",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612130344438bdf9da446cb4610",
+  "usage": {
+    "completion_tokens": 226,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 2186,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2412
+  }
+}
