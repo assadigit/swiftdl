@@ -32,7 +32,7 @@ fn free_folder(dir: &Path, name: &str) -> PathBuf {
 /// Unpacks `archive` and returns the folder it went into.
 pub fn unpack(archive: &Path) -> Result<PathBuf> {
     let name = archive.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-    let kind = kind(&name).context("not an archive SwiftDL can unpack")?;
+    let kind = kind(&name).context("not an archive SwiftDL+ can unpack")?;
     let dir = archive.parent().unwrap_or(Path::new("."));
     let target = free_folder(dir, &stem(&name));
     std::fs::create_dir_all(&target)?;

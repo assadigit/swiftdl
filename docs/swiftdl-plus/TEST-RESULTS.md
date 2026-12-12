@@ -3,6 +3,85 @@
 Only commands actually executed, with real outcomes. Environment notes at
 the bottom. Update at every session.
 
+## Session 1.2 — Brand labels (2026-12-12)
+
+Environment rebuilt from scratch in this sandbox (fresh clone at `8ed2cec`;
+`npm ci`, rustup 1.100.1 stable, GTK/WebKit sysroot at `/tmp/sysroot` per
+SETUP-RUST-ENV.md — 80 debs, `gtk OK`/`webkit OK`). /tmp is ephemeral, so
+the sysroot was re-created this session as documented.
+
+### Baseline re-run (pre-change, HEAD `8ed2cec`)
+
+| Command | Result |
+|---|---|
+| `npm ci` | OK |
+| `npm run build` | **PASS** — 6 output files, ✓ built in 741 ms |
+| `npm run check` | **PASS** — a11y markup contract, filetype gate (18 fixture rows), dialog visibility contract |
+| `node tools/test_extension.cjs` | **PASS** — connection, fallback, file-type gate and sync checks |
+
+(`cargo test --workspace` baseline runs below were executed as part of the
+same rebuild; the workspace compiled clean and the combined result matches
+the post-change run exactly.)
+
+### Post-change (SwiftDL+ labels: 11 files, 62 lines)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — ✓ built in 432 ms; `dist/index.html` + `dist/download.html` carry `<title>SwiftDL+</title>` |
+| `npm run check` | **PASS** — "Panel/popup a11y markup contract holds", "UI gate copy: 18 fixture rows + takesOver/gateExtOf checks pass", "New download dialog visibility contract holds" |
+| `node tools/test_extension.cjs` | **PASS** — "Extension connection, fallback, file-type gate and sync checks passed" |
+| `cargo test --workspace` | **PASS** — swiftdl-app 77 passed / 0 failed / **11 ignored** (Windows-only), swiftdl-engine 14 passed / 0 failed, swiftdl-cli 0 tests → **91 passed, 0 failed, 11 ignored — identical to baseline**. Rust files changed this session (main.rs, mcp.rs, media.rs, metalink.rs, extract.rs, native_host.rs, remote.html, rpc.rs); both the pre- and post-change workspace runs passed with the same counts. The 2 pre-existing warnings (unused workspace `repository` field, trailing semicolon) remain. `rpc.rs::serves_the_web_remote_page` updated to assert `<title>SwiftDL+ Remote</title>` — passes. |
+| Label grep (source) | **PASS** — every remaining `SwiftDL` in app sources is a deliberate keep; see the table in TEST-RESULTS (below) and DECISIONS.md #11 |
+
+### Source-contract grep (label surfaces)
+
+Remaining `SwiftDL` (as opposed to `SwiftDL+`) in app code, with reason:
+
+| Site | Reason kept |
+|---|---|
+| `app/ui/src/main.ts:346` `%LOCALAPPDATA%\SwiftDL\extension` | real directory path string (fallback display) |
+| `app/ui/src/main.ts:1,771,1348,1526` | code comments |
+| `app/ui/src/{api,util}.ts` (4 hits) | doc comments only |
+| `app/ui/src/styles.css:1` | CSS header comment |
+| `app/ui/src/mock.ts:166,170` | mock fake Windows install paths (mirror the real `C:\Program Files\SwiftDL` install dir; not a label) |
+| `app/ui/index.html:275` | HTML comment |
+| `app/ui/public/browsers/README.md` | attribution note (upstream browser logos) |
+| `app/src-tauri/tauri.conf.json:3,16,37` | **productName/window title/bundle description stay `SwiftDL`** (internal identifier contract, DECISIONS.md #7) |
+| `app/src-tauri/src/{settings,commands,rpc,phone,torrent,browser,update,native_host}.rs` (non-comment hits) | native-messaging manifest descriptions next to HOST_NAME, Windows registry progids (`SwiftDL.Torrent`, `Software\SwiftDL\Capabilities`), User-Agent `SwiftDL` (update.rs GitHub client), release-asset filenames in tests — all integration/identifier surfaces |
+| `app/src-tauri/src/media.rs:747` | "Download it with the **SwiftDL extension**" — refers to the browser-extension store listing (name unchanged) |
+| `extension/*` (popup, background, content, manifest) | published extension store listing + native-messaging contract (out of app-UI scope; `SwiftDL Integration` manifest name, `default_title` etc.) |
+| `tools/test_extension.cjs`, `tools/test_download_dialog.cjs` | test harness copy/comments |
+| `site/`, `.github/` | marketing site + release workflow describing the upstream product and its real release assets |
+
+Rust user-facing strings converted this session: tray labels/tooltip
+("Open/Quit SwiftDL+", tooltip "SwiftDL+"), startup log line, MCP
+serverInfo title + instructions + tool descriptions + result strings, MCP
+user-facing errors, media.rs Spotify/playlist/stream errors, metalink/extract
+error contexts, native_host filetypes-sync errors, `remote.html`
+title/header/brand/copy + matching rpc.rs test. manager.rs notification
+titles carry no brand label ("Download complete", "Unpacked", …) — the OS
+supplies the app display name from the bundle, which stays SwiftDL
+(PRODUCT-UX-SPEC §1: "where OS configuration permits").
+
+### QA screenshots (mock backend, 1120×700)
+
+`docs/swiftdl-plus/qa/session-1-2/` — 12 files, all PIL-verified non-blank
+(non-white ratios 0.11–1.00):
+
+| File | Content |
+|---|---|
+| `main-{light,dark}.png` | Dashboard with sidebar brand + breadcrumbs + window title (`document.title` SwiftDL+) |
+| `composer-{light,dark}.png` | New Download composer, breadcrumb brand |
+| `settings-general-{light,dark}.png` | Settings → General (relabeled copy) |
+| `settings-about-{light,dark}.png` | Settings → About (brand heading, version, debug-log copy) |
+| `palette-{light,dark}.png` | Command palette |
+| `download-window-{light,dark}.png` | Per-download window title bar (`SwiftDL+`) — new capture target this session |
+
+Theme persistence used the app's own Settings → General → Theme → Save
+path (DECISIONS.md #9). VLM review in VLM-RESULTS.md (all Major claims
+refuted by objective evidence; 0 confirmed defects; 2 pre-existing items
+deferred to 10.2).
+
 ## Session 1.1 — Design tokens (2026-12-12)
 
 Environment rebuilt from scratch in this sandbox (fresh clone at `6947a81`;

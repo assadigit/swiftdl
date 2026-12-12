@@ -48,8 +48,8 @@ fn handle(msg: &Value, api: &mut dyn FnMut() -> Result<Api, String>) -> Option<V
             ok(json!({
                 "protocolVersion": version,
                 "capabilities": { "tools": {} },
-                "serverInfo": { "name": "swiftdl", "title": "SwiftDL", "version": env!("CARGO_PKG_VERSION") },
-                "instructions": "SwiftDL is the user's download manager. Use add_download to download a file or a video (YouTube and most video sites) to their computer, and list_downloads to see progress. Downloads run in SwiftDL, so they continue after this conversation.",
+                "serverInfo": { "name": "swiftdl", "title": "SwiftDL+", "version": env!("CARGO_PKG_VERSION") },
+                "instructions": "SwiftDL+ is the user's download manager. Use add_download to download a file or a video (YouTube and most video sites) to their computer, and list_downloads to see progress. Downloads run in SwiftDL+, so they continue after this conversation.",
             }))
         }
         "ping" => ok(json!({})),
@@ -73,7 +73,7 @@ fn tools() -> Value {
         {
             "name": "add_download",
             "title": "Download a link",
-            "description": "Downloads a link on the user's computer with SwiftDL: a file (zip, iso, pdf, installer...), a video or playlist page (YouTube and most video sites), or a magnet link. It starts at once and is saved in the user's download folder, sorted by type.",
+            "description": "Downloads a link on the user's computer with SwiftDL+: a file (zip, iso, pdf, installer...), a video or playlist page (YouTube and most video sites), or a magnet link. It starts at once and is saved in the user's download folder, sorted by type.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -86,7 +86,7 @@ fn tools() -> Value {
         {
             "name": "list_downloads",
             "title": "List downloads",
-            "description": "Lists SwiftDL's downloads with their id, status, progress, speed, size and where they're saved.",
+            "description": "Lists SwiftDL+'s downloads with their id, status, progress, speed, size and where they're saved.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -97,7 +97,7 @@ fn tools() -> Value {
         },
         { "name": "pause_download", "title": "Pause a download", "description": "Pauses a download. It can be resumed later from where it stopped.", "inputSchema": { "type": "object", "properties": { "id": id.clone() }, "required": ["id"] } },
         { "name": "resume_download", "title": "Resume a download", "description": "Resumes a paused download, or retries a failed one.", "inputSchema": { "type": "object", "properties": { "id": id.clone() }, "required": ["id"] } },
-        { "name": "remove_download", "title": "Remove a download", "description": "Cancels a download and removes it from SwiftDL's list. A finished file stays on disk.", "inputSchema": { "type": "object", "properties": { "id": id } , "required": ["id"] }, "annotations": { "destructiveHint": true } },
+        { "name": "remove_download", "title": "Remove a download", "description": "Cancels a download and removes it from SwiftDL+'s list. A finished file stays on disk.", "inputSchema": { "type": "object", "properties": { "id": id } , "required": ["id"] }, "annotations": { "destructiveHint": true } },
         { "name": "pause_all", "title": "Pause everything", "description": "Pauses all running downloads.", "inputSchema": { "type": "object", "properties": {} } },
         { "name": "resume_all", "title": "Resume everything", "description": "Resumes all paused downloads.", "inputSchema": { "type": "object", "properties": {} } }
     ])
@@ -110,7 +110,7 @@ fn call_tool(api: &Api, name: &str, args: &Value) -> Result<String, String> {
             let url = args["url"].as_str().ok_or("Give a url to download.")?;
             let quality = args["quality"].as_str().unwrap_or("high");
             api.call("swiftdl.add", json!([url, { "quality": quality }]))?;
-            Ok(format!("Started downloading {url} in SwiftDL. Use list_downloads to see its progress."))
+            Ok(format!("Started downloading {url} in SwiftDL+. Use list_downloads to see its progress."))
         }
         "list_downloads" => {
             let which = args["status"].as_str().unwrap_or("all");
@@ -131,7 +131,7 @@ fn call_tool(api: &Api, name: &str, args: &Value) -> Result<String, String> {
         }
         "pause_download" => api.call("aria2.pause", json!([id()?])).map(|_| "Paused.".into()),
         "resume_download" => api.call("aria2.unpause", json!([id()?])).map(|_| "Resumed.".into()),
-        "remove_download" => api.call("aria2.remove", json!([id()?])).map(|_| "Removed from SwiftDL.".into()),
+        "remove_download" => api.call("aria2.remove", json!([id()?])).map(|_| "Removed from SwiftDL+.".into()),
         "pause_all" => api.call("aria2.pauseAll", json!([])).map(|_| "Paused all downloads.".into()),
         "resume_all" => api.call("aria2.unpauseAll", json!([])).map(|_| "Resumed all downloads.".into()),
         _ => Err(format!("Unknown tool {name}")),
@@ -226,7 +226,7 @@ impl Api {
             .and_then(|raw| serde_json::from_slice::<crate::settings::Settings>(&raw).ok())
             .unwrap_or_default();
         if !s.api_enabled || s.api_secret.is_empty() {
-            return Err("SwiftDL's connection for AI assistants is off. In SwiftDL, open Settings → Browser → AI assistants and choose Set up.".into());
+            return Err("SwiftDL+'s connection for AI assistants is off. In SwiftDL+, open Settings → Browser → AI assistants and choose Set up.".into());
         }
         Ok(Api { port: s.api_port, secret: s.api_secret })
     }
@@ -247,9 +247,9 @@ impl Api {
                 }
             }
         }
-        let v = answer.ok_or("Couldn't reach SwiftDL. Is it installed, and was it restarted after turning on AI assistants?")?;
+        let v = answer.ok_or("Couldn't reach SwiftDL+. Is it installed, and was it restarted after turning on AI assistants?")?;
         match v.get("error") {
-            Some(e) => Err(e["message"].as_str().unwrap_or("SwiftDL said no").to_string()),
+            Some(e) => Err(e["message"].as_str().unwrap_or("SwiftDL+ said no").to_string()),
             None => Ok(v["result"].clone()),
         }
     }

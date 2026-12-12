@@ -135,8 +135,8 @@ fn via_local_api_filetypes(v: &Value) -> Result<(), Option<String>> {
     let body = json!({ "jsonrpc": "2.0", "id": 1, "method": "swiftdl.filetypes", "params": [format!("token:{}", s.api_secret), params] }).to_string();
     match post(s.api_port, &body) {
         Some(reply) if reply["result"]["rev"].is_u64() => Ok(()),
-        Some(reply) => Err(Some(reply["error"]["message"].as_str().unwrap_or("SwiftDL did not accept the file types").to_string())),
-        None => Err(Some("SwiftDL did not answer".into())),
+        Some(reply) => Err(Some(reply["error"]["message"].as_str().unwrap_or("SwiftDL+ did not accept the file types").to_string())),
+        None => Err(Some("SwiftDL+ did not answer".into())),
     }
 }
 

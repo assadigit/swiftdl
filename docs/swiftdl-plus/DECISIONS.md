@@ -122,6 +122,70 @@ at the repo root).
       palette; it previously pinned the superseded UI-refresh values
       (#26834F/#242424/#303030/#383838) that 1.1 replaced by decision #3.
 
+11. **Session 1.2 label inventory** (audited surface map from #7, extended
+    by a fresh repo-wide grep; full keep-list with reasons in
+    TEST-RESULTS.md "Source-contract grep" table):
+    - **Converted to SwiftDL+** (user-facing labels): `index.html` —
+      page title, sidebar brand, drop-overlay text, ×3 dialog breadcrumbs
+      (composer/grab/playlist), Settings copy (startup toggle, clipboard
+      watch, proxy + network-address restart notes, aria2 API row ×2, LAN
+      warning, "Quit SwiftDL+" when-done, debug-log row), Browser tab lead
+      + save-as note, File-types lead + engine note, About heading,
+      extension-guide dialog (5 strings); `download.html` — page title +
+      per-download window title bar; `main.ts` — delete-dialog copy ×2,
+      composer idle copy, file-types summary, phone dialog (4 strings),
+      AI-assistant dialog (5), update banner, `document.title` inherited
+      from HTML; Rust — tray menu "Open/Quit SwiftDL+" + tooltip
+      "SwiftDL+" (main.rs), startup log line, MCP serverInfo
+      title/instructions/tool descriptions/result strings and user-facing
+      errors (mcp.rs), media error strings (Spotify, playlist, expired
+      stream; NOT the "SwiftDL extension" reference), metalink/extract
+      error contexts, native_host filetypes-sync errors,
+      `remote.html` (web remote served by the local API) title/brand/copy
+      + its rpc.rs test assertion.
+    - **Kept as SwiftDL, with reason**: `tauri.conf.json`
+      productName/window title/bundle longDescription (identifier
+      contract, #7); `%LOCALAPPDATA%\SwiftDL\extension` and mock.ts
+      `C:\Program Files\SwiftDL…` paths (real directories);
+      native-messaging manifest `description` + HOST_NAME (browser.rs —
+      integration contract, and the description sits next to the
+      machine-read host name in a manifest, not a UI label); Windows
+      registry progids/keys (`SwiftDL.Torrent`,
+      `Software\SwiftDL\Capabilities`, RegisteredApplications — OS
+      registration identifiers); `User-Agent: SwiftDL` and release-asset
+      filenames in update.rs (upstream release channel);
+      `serverInfo.name "swiftdl"` (MCP protocol name) while its
+      human-facing `title` became SwiftDL+; extension/ (published store
+      listing, popup copy, native messaging); site/ and .github/
+      (marketing site + release workflow describing upstream SwiftDL);
+      all code comments; manager.rs notification titles (carry no brand;
+      the OS app display name comes from the bundle, deliberately
+      unchanged — NOTIFICATIONS-SPEC §4 "where OS configuration permits").
+    - **Verification**: every converted surface confirmed in the live DOM
+      (exact-string equality checks) + 12 PIL-verified captures + VLM
+      review (VLM-RESULTS.md Session 1.2: 0 confirmed defects, Major
+      claims refuted by measurement).
+    - Spacing was checked per string (e.g. "SwiftDL+ checks the file's
+      name and size before downloading.", "…always has SwiftDL+ to send
+      downloads to", "What SwiftDL+ did and any errors…"); one measured
+      side effect: the About debug-log line was already ellipsized
+      pre-change (scrollW 395 > clientW 393) and remains so (405 > 393) —
+      pre-existing, logged for 10.2.
+
+12. **Session 1.2 Part B (production icon) — asset-gated, blocked.**
+    `SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip` (Bundle A) is NOT present in the
+    repo root at this checkpoint; per ASSET-HANDOFF-AND-GATES.md §2 the
+    agent stopped after Part A, committed it, and did not fabricate or
+    placeholder any production icon (no generated SVG substitutes for
+    `app/src-tauri/icons/`; the current vector `app/icon.svg` /
+    `app/ui/public/logo.svg` and platform exports remain the upstream
+    SwiftDL icon, untouched). Session 1.2 status is therefore
+    "Implementation complete — asset integration pending" for its icon
+    half. The icon integration (and Bundle A's categories/ SVG family for
+    Phase 5.1) resumes when the owner uploads Bundle A; the next planned
+    session (2.1, navigation/grouping) is asset-independent and may
+    proceed meanwhile.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

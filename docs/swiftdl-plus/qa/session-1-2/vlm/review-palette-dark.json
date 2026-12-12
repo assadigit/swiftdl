@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "# SwiftDL+ 1.2 Visual QA — Findings\n\nScope honored: icons, row layout, and progress-bar geometry are 2.x/3.x/5.x items and are **not** reported. No functional claims are made from a static image.\n\n## 1. Brand string verification (visible occurrences)\n\n| Occurrence | Rendered text | Verdict |\n|---|---|---|\n| Sidebar brand (top-left) | \"SwiftDL+\" | ✅ Correct — single plus, no odd spacing |\n| Update banner | \"SwiftDL+ 0.3.2 is available\" | ✅ Correct |\n| Sidebar nav, palette items, toast, banner copy | No other brand strings visible | ✅ n/a |\n\n**Not verifiable from this screenshot:** About dialog heading, document/window title, settings copy, dialog breadcrumbs. If separate screenshots of those surfaces exist in this set, they should be reviewed before sign-off; I cannot confirm them here. **No Critical or Major brand defects found** in anything visible.\n\n## 2. Findings\n\n**Finding 1 — Minor | Toast, bottom-right (\"Settings saved\")**\nThe toast sits flush against the bottom edge of the viewport with essentially no margin; the bottom border/shadow appears clipped. While not caused by the label change, it is visible in the 1.2 build.\n*Correction:* apply the standard toast offset (e.g., 16–24px from bottom edge) so the toast's full border and shadow render.\n\n**Finding 2 — Polish | Command palette footer keycaps**\nThe `↑ ↓ navigate · Enter select · Esc close` row is very tight against the palette's bottom edge; the \"Esc\" keycap nearly touches the border. The one-character-longer brand in the banner behind the modal is not the cause — this is pre-existing crowding.\n*Correction:* add ~8px bottom padding inside the palette footer so keycaps have consistent breathing room matching the top search row.\n\n**Finding 3 — Polish | Palette top \"Esc\" chip**\nThe Esc chip in the search field sits close to the field's right border compared to the generous left padding. Suggest equalizing horizontal inset (e.g., 12px both sides).\n\n## 3. Palette / state-color audit\n\n- **Neutral graphite confirmed:** panel and sidebar surfaces read as neutral dark gray (~#1E–#25 range) with no green, navy, or purple cast. The only saturated hues are functional accents: green (success/sparkline/\"In progress\" dot) and amber/orange (\"Paused\" state, warnings). These are semantic state colors, not tinting of the neutral palette — acceptable.\n- **Sparkline green:** the network graph trace is green. If the graphite spec defines the graph as monochrome gray, this would be a Minor tint issue — but a status-colored graph is a plausible accent, so I flag it as **needs spec confirmation**, not a defect.\n- **Light/dark internal consistency:** only the dark theme is shown in this screenshot. Light-theme consistency cannot be evaluated from this image and should be checked in the paired screenshot set.\n\n## 4. Text truncation / wrapping check (label grew by one character)\n\n- Update banner: \"SwiftDL+ 0.3.2 is available You have 0.1.0 (preview)\" fits on one line with adequate gap to \"What's new / Get it\" on the right — no crowding or truncation. ✅\n- Sidebar brand: no clipping, plus sign not cropped by the panel edge. ✅\n- No overlapping or oddly wrapped text anywhere attributable to the longer name.\n\n## Summary\n\n| Severity | Count |\n|---|---|\n| Critical | 0 |\n| Major | 0 |\n| Minor | 1 (toast clipped at viewport bottom) |\n| Polish | 2 |\n\n**Recommendation:** 1.2 brand-label change is correctly implemented in all visible occurrences. Fix the Minor toast offset; resolve the light-theme and About/title surfaces in the remaining screenshots before final sign-off.",
+        "reasoning_content": "Review screenshot: dark theme, command palette open. Check brand occurrences. Sidebar \"SwiftDL+\" — looks correct. Update banner \"SwiftDL+ 0.3.2 is available\" — correct. Dialog breadcrumb? The About heading/document title not visible (screenshots only one; only verify what's visible). Palette tint: dark graphite looks fine; network graph sparkline is green — that's a state color, ok? Green tint on sparkline may be accent, acceptable. Sidebar \"In progress\" dot green — accent ok.\n\nPotential issues: the \"Esc\" key badge in palette search field overlaps? It's fine. Footer of palette: text \"navigate / select / close\" — bottom of palette clipped? The palette bottom edge cuts close to footer; \"⬇ Programs\" row overlapped by palette — that's modal overlay, fine.\n\nMinor findings: the footer keycap row appears slightly cramped/cut at palette bottom edge? It appears fully within. The window title not visible.\n\nI can note: no defects in brand rendering; possibly flag the palette overlaps background rows (expected). Maybe flag: \"No limit\" pill, \"Settings saved\" toast bottom-right partially cut off at bottom edge — toast appears at very bottom, possibly clipped. Also the \"Settings\" item at bottom-left cut? It's visible.\n\nAlso there appears to be text \"po...grams\" behind palette — expected.\n\nFindings I can raise: 1) toast \"Settings saved\" bottom margin appears flush with viewport edge — Polish. 2) Cannot verify document title/About from screenshot — note limitation.\n\nKeep concise.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797039768,
+  "id": "20261212094223c86d78fd66a7431e",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261212094223c86d78fd66a7431e",
+  "usage": {
+    "completion_tokens": 1165,
+    "completion_tokens_details": {
+      "reasoning_tokens": 328
+    },
+    "prompt_tokens": 1281,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2446
+  }
+}

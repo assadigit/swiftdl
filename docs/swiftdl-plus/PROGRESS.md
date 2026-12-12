@@ -12,23 +12,26 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 - **Branch:** `main` (repository has no feature-branch/PR convention; the
   owner's commits push directly to `main`. SwiftDL+ work also goes to
   `main` to match that convention — see DECISIONS.md #1.)
-- **HEAD at session start:** `6947a81` ("docs(swiftdl-plus): Session 0.1
-  audit, architecture map, baseline screenshots")
+- **HEAD at session start:** `8ed2cec` ("feat(ui): SwiftDL+ design token
+  foundation")
 - **Session 0.1 status:** COMPLETE (audit, mapping, baseline, screenshots)
 - **Session 1.1 status:** COMPLETE (design tokens aligned to the kit values,
   both themes verified; see Session 1.1 log below)
-- **Next session:** 1.2 — SwiftDL+ user-facing brand integration. Text-label
-  work is asset-independent; the icon integration part is **asset-gated**
-  (Bundle A, `SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip`, not yet in the repo root).
+- **Session 1.2 status:** Part A COMPLETE (user-facing labels → SwiftDL+,
+  both themes verified, tests/VLM green); **Part B (production icon)
+  asset-blocked** — `SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip` not uploaded;
+  no fabricated icons. Icon integration resumes with Bundle A.
+- **Next session:** 2.1 — Navigation, sections and grouping
+  (asset-independent; may proceed while Bundle A is pending).
 
 ## Phase / session status
 
 | Phase | Session | Status |
 |---|---|---|
 | 0 Baseline | 0.1 Audit & baseline | **Complete** |
-| 1 Design foundation | 1.1 Tokens & theme architecture | **Complete** — this commit |
-| 1 Design foundation | 1.2 SwiftDL+ brand integration | Not started (next) — asset-gated (Bundle A) for icon; text labels asset-independent |
-| 2 Dashboard | 2.1 Nav, sections, grouping | Not started |
+| 1 Design foundation | 1.1 Tokens & theme architecture | **Complete** |
+| 1 Design foundation | 1.2 SwiftDL+ brand integration | **Part A complete** (labels, this commit); Part B (icon) **asset-blocked** — Bundle A pending |
+| 2 Dashboard | 2.1 Nav, sections, grouping | Not started (next) |
 | 2 Dashboard | 2.2 Row layout & interactions | Not started |
 | 3 Progress & detail | 3.1 Wide progress component | Not started |
 | 3 Progress & detail | 3.2 Metrics & detail page | Not started |
@@ -104,6 +107,55 @@ progress-file scaffolding. No behavior changes (exit gate requires it).
 documented in TEST-RESULTS.md (no display for real Tauri runtime; app-crate
 tests need a local sysroot for GTK/WebKit; disk pressure from target/).
 
+## Session 1.2 — SwiftDL+ user-facing brand integration (2026-12-12)
+
+**Scope:** Part A (asset-independent, done): relabel every user-facing
+"SwiftDL" → "SwiftDL+" on the audited surface map (DECISIONS.md #7),
+leaving all internal identifiers, paths, contracts and attribution
+untouched. Part B (production icon): asset-gated on Bundle A
+(`SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip`), which was NOT present in the
+repo root → stopped after Part A per ASSET-HANDOFF-AND-GATES.md §2; no
+icon was fabricated or substituted.
+
+**Completed (Part A):**
+
+1. **Label conversion** — 11 files, 62 lines (full inventory in
+   DECISIONS.md #11): `index.html` (title, sidebar brand, drop overlay,
+   3 breadcrumbs, ~12 Settings strings, About heading, extension-guide
+   copy), `download.html` (title + per-download window title bar),
+   `main.ts` (delete-dialog ×2, composer idle, file-types summary,
+   phone/AI dialogs, update banner), Rust `main.rs` (tray labels +
+   tooltip, startup log), `mcp.rs` (serverInfo title/instructions, tool
+   descriptions, result + error strings), `media.rs` / `metalink.rs` /
+   `extract.rs` / `native_host.rs` (user-facing error strings),
+   `remote.html` (web-remote title/brand/copy) + matching `rpc.rs` test
+   assertion.
+2. **Deliberately kept as "SwiftDL"** (with reasons, TEST-RESULTS.md
+   table): tauri.conf productName/window title/bundle description,
+   `%LOCALAPPDATA%\SwiftDL\extension`, mock install paths,
+   native-messaging manifest + HOST_NAME, Windows registry progids,
+   User-Agent + release asset names, `serverInfo.name "swiftdl"`,
+   extension/ store listing, site/.github marketing, all comments.
+   manager.rs notification titles carry no brand (OS supplies the app
+   display name from the bundle).
+3. **Verification:** `npm run build` ✓ (432 ms), `npm run check` ✓,
+   `tools/test_extension.cjs` ✓, `cargo test --workspace` ✓ — 91 passed /
+   0 failed / 11 ignored (identical to baseline; Rust files changed).
+   Live-DOM exact-string checks on every converted surface; 12
+   PIL-verified screenshots (light+dark × main/composer/Settings
+   General/Settings About/palette/download-window); VLM review of all 10
+   main captures — every Major claim refuted by objective evidence
+   (DOM measurement, git history, pixel analysis), 0 confirmed defects,
+   2 pre-existing items deferred to 10.2 (VLM-RESULTS.md Session 1.2).
+
+**Known issues:** the About debug-log description is ellipsized —
+pre-existing (measured pre-change 395 > 393 px), not flipped by the +1
+char; deferred to Phase 10.2. Toast-bottom/palette-keycap spacing
+observations also pre-existing (Phase 10.2 log).
+
+**Risks / blockers:** Part B icon integration blocked on Bundle A upload
+(owner action). Next session 2.1 needs no assets.
+
 ## Session 1.1 — Design tokens and theme architecture (2026-12-12)
 
 **Scope:** align the semantic theme tokens in `app/ui/src/styles.css` to the
@@ -164,8 +216,9 @@ its icon integration part is asset-gated (Bundle A).
 
 ## Remaining work
 
-Per phase table above. The immediate next session is 1.2 (SwiftDL+
-user-facing brand integration): the visible-text relabeling is
-asset-independent and may proceed; the production icon integration part is
-asset-gated on `SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip` (Bundle A, see
-NEXT-SESSION.md).
+Per phase table above. The immediate next session is 2.1 (Navigation,
+sections and grouping — asset-independent; see NEXT-SESSION.md). The
+pending asset lane: Bundle A `SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip` for
+the Session 1.2 Part B production icon (plus Phase 5.1 category icons);
+Bundle B `SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip` for Phase 9.2 sounds.
+Asset-independent sessions continue while those are pending.

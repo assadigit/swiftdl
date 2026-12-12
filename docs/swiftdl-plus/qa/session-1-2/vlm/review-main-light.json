@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "# SwiftDL+ 1.2 Screenshot Review — Brand Label Scope\n\n**Scope applied:** Only brand-label changes are in this release. Icon style, row layout, progress-bar geometry, etc. are 2.x/3.x/5.x and excluded. Only one screenshot was provided (light theme, main window); dark theme, About dialog, and document-title occurrences could not be inspected from this image — flagged below rather than silently passed.\n\n---\n\n## Findings\n\n### 1. Sidebar brand reads \"SwiftDL+\" but spacing around the \"+\" is suspect — **Major**\n- **Region:** Top-left sidebar brand, next to the app icon.\n- **Mismatch:** The label renders as \"SwiftDL+\" but the \"+\" appears tightly kerned against the \"L\" with visibly less clearance than character spacing elsewhere in the wordmark. This is the classic symptom of the \"+\" being appended without adjusted tracking, or the string being clipped at a fixed-width container. At small sizes it can read as \"SwiftDL\" with an artifact, or \"SwiftDL +\" — exactly the \"missing/duplicated plus\" ambiguity the requirement targets.\n- **Correction:** Verify the rendered string is exactly `SwiftDL+` (no space, no duplicate `+`). Add ~0.02em letter-spacing after the \"+\" or use the brand font's built-in plus glyph; ensure the sidebar header container auto-sizes (no fixed width truncating the sixth-plus-one characters).\n\n### 2. Dark theme not verifiable from this screenshot — **Major (process)**\n- **Region:** Entire screenshot is light theme only.\n- **Mismatch:** Requirement (3) and (4) ask that graphite dark palette be neutral and both themes be internally consistent. Only the light theme is supplied; I cannot confirm the dark theme's hue neutrality or internal consistency from this evidence.\n- **Correction:** Supply dark-theme screenshots (main window + dialogs) for review. If the dark theme ships as-is unreviewed, that's a release-gate gap.\n\n### 3. Light-theme palette neutrality — **Pass with a caution — Minor**\n- **Region:** Overall surfaces, sidebar, list rows, section headers.\n- **Observation:** The light theme's surfaces are neutral warm-gray/graphite, correct. However, the accent system is heavily green (Downloading icons, progress fills, Completed checkmarks, network sparkline, sidebar active-dot). That is acceptable as *state* color, but confirm in the dark theme it doesn't tint the neutral surfaces green — green-on-graphite at low elevation commonly drags the perceived hue.\n- **Correction:** No change needed in light theme. In dark theme screenshots (when supplied), sample surface colors and confirm hue ≈ neutral (saturation near zero) rather than green-shifted.\n\n### 4. \"SwiftDL+\" occurrences in dialogs, About heading, window/document title — **not verifiable — Major (process)**\n- **Region:** No dialog, About panel, or OS-level title bar appears in the screenshot. The content area's breadcrumb equivalent (\"All downloads\") contains no product name, so no breadcrumb occurrence can be checked either.\n- **Mismatch:** Requirement (1) lists four occurrence sites; only the sidebar is visible here.\n- **Correction:** Provide screenshots of: the About dialog, a modal with breadcrumb/title showing the product name, and the app window title bar (or document title string). Each must render exactly `SwiftDL+`.\n\n### 5. No truncation/overlap from the longer name — **Pass (visible scope)**\n- **Region:** Sidebar header.\n- **Observation:** The one-character-longer label fits its container; no ellipsis, wrap, or overlap with the search/edit icons to its right. No other brand occurrences are visible to test. No defect in the visible region.\n\n### 6. Footer caption readability — **Polish**\n- **Region:** Bottom-right \"Preview · simulated downloads\".\n- **Mismatch:** Very low contrast against the light surface; borderline for accessibility. Not a brand-label defect, but affects polish of the text-rendering pass this release touches.\n- **Correction:** Darken to meet ~4.5:1 contrast on its background.\n\n---\n\n## Summary\n\n| Severity | Count |\n|---|---|\n| Critical | 0 |\n| Major | 3 (two are evidence gaps, one spacing) |\n| Minor | 1 |\n| Polish | 1 |\n\nNo Critical defects found in the visible region. The single actionable visual defect is the \"+\" spacing in the sidebar wordmark. The main blocker to sign-off is evidence coverage: dark theme, dialogs, About, and window title were not provided, so requirement (1)'s \"every visible occurrence\" and requirements (3)/(4) cannot be certified from this image. Functionality was not assessed — screenshots cannot verify behavior.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797039506,
+  "id": "202612120938064bae56a4a2544128",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612120938064bae56a4a2544128",
+  "usage": {
+    "completion_tokens": 989,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 1281,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2270
+  }
+}

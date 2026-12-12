@@ -42,7 +42,7 @@ pub fn is_media_url(url: &str) -> bool {
 }
 
 /// Spotify's music is copy-protected, so no downloader can save it.
-pub const SPOTIFY_MSG: &str = "Spotify's music is copy-protected, so SwiftDL can't download it.";
+pub const SPOTIFY_MSG: &str = "Spotify's music is copy-protected, so SwiftDL+ can't download it.";
 
 pub fn is_spotify(url: &str) -> bool {
     url::Url::parse(url).ok().and_then(|u| u.host_str().map(|h| h.to_ascii_lowercase())).is_some_and(|h| h == "spotify.com" || h.ends_with(".spotify.com"))
@@ -93,7 +93,7 @@ fn parse_playlist(v: &Value) -> Result<Playlist> {
         .take(500)
         .collect();
     if entries.is_empty() {
-        bail!("that playlist has no videos SwiftDL can download");
+        bail!("that playlist has no videos SwiftDL+ can download");
     }
     Ok(Playlist { title: v["title"].as_str().unwrap_or("Playlist").to_string(), entries })
 }
@@ -739,7 +739,7 @@ fn last_error(stderr: &str) -> Option<String> {
     // A stream address the site no longer serves: links like these expire, or
     // work once, and "generic" is yt-dlp's name for a plain address.
     if e.contains("[generic]") && (e.contains("HTTP Error 404") || e.contains("HTTP Error 403") || e.contains("HTTP Error 410")) {
-        return Some("The site no longer gives out this stream link. Such links can expire or work only once: play the video again in the browser, then use SwiftDL on it.".into());
+        return Some("The site no longer gives out this stream link. Such links can expire or work only once: play the video again in the browser, then use SwiftDL+ on it.".into());
     }
     // yt-dlp's advice names its own flags, which mean nothing here.
     let lower = e.to_lowercase();

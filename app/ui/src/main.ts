@@ -451,7 +451,7 @@ function askDelete(it: Item | null | undefined) {
   const dlg = $("dlg-delete");
   const live = it.status !== "completed";
   $("del-title").textContent = live ? "Cancel this download?" : "Remove from list?";
-  $("del-text").textContent = live ? `“${it.filename}” will stop and its partial data will be deleted.` : `“${it.filename}” will be removed from SwiftDL.`;
+  $("del-text").textContent = live ? `“${it.filename}” will stop and its partial data will be deleted.` : `“${it.filename}” will be removed from SwiftDL+.`;
   $("del-ok").textContent = live ? "Cancel download" : "Remove";
   $("del-files").checked = false;
   $("del-files-row").hidden = live;
@@ -474,7 +474,7 @@ function askDeleteMany(items: Item[]) {
   const dlg = $("dlg-delete");
   const live = items.filter((i) => i.status !== "completed").length;
   $("del-title").textContent = `Remove ${items.length} downloads?`;
-  $("del-text").textContent = live ? `${live} still running or waiting will stop and their partial data will be deleted. The rest will be removed from SwiftDL.` : `${items.length} downloads will be removed from SwiftDL.`;
+  $("del-text").textContent = live ? `${live} still running or waiting will stop and their partial data will be deleted. The rest will be removed from SwiftDL+.` : `${items.length} downloads will be removed from SwiftDL+.`;
   $("del-ok").textContent = `Remove ${items.length}`;
   $("del-files").checked = false;
   $("del-files-row").hidden = live === items.length;
@@ -789,7 +789,7 @@ const readClip = (): Promise<string | undefined> => (navigator.clipboard?.readTe
 function setState(kind: "idle" | "loading" | "error" | "done", msg = "") {
   const el = $("add-state");
   el.className = `comp-state ${kind === "error" ? "err" : ""}`;
-  el.innerHTML = kind === "loading" ? `<span class="spinner"></span>Fetching file details…` : kind === "error" ? `${icon("alert")}${esc(msg)}` : kind === "idle" ? `SwiftDL checks the file's name and size before downloading.` : "";
+  el.innerHTML = kind === "loading" ? `<span class="spinner"></span>Fetching file details…` : kind === "error" ? `${icon("alert")}${esc(msg)}` : kind === "idle" ? `SwiftDL+ checks the file's name and size before downloading.` : "";
   el.hidden = kind === "done";
   $("add-start").disabled = $("add-later").disabled = kind !== "done";
 }
@@ -1197,7 +1197,7 @@ let setTypes: FileTypeGroup[] = [];
 const typeExpanded = new Set<string>();
 function typesSummary() {
   const off = setTypes.filter((g) => !g.on).map((g) => g.name).join(", ");
-  $("types-hint").textContent = off ? `${off} off — the browser keeps those` : "SwiftDL takes over every file type";
+  $("types-hint").textContent = off ? `${off} off — the browser keeps those` : "SwiftDL+ takes over every file type";
 }
 // Re-rendering replaces every control, so keyboard users would lose their
 // place after each toggle. `focus` puts it back: "g<i>-switch" (the group's
@@ -1318,14 +1318,14 @@ async function showPhone() {
       body.innerHTML = `<div class="phone-qr">${p.qr}</div>
         <ol><li>Join the same Wi-Fi as this PC.</li><li>Point your phone's camera at the code and open the link.</li><li>Add it to your home screen to come back in one tap.</li></ol>
         <div class="phone-url">${esc(p.url || "")}</div>
-        <p class="phone-warn">Anyone who scans this code on your Wi-Fi can control SwiftDL. To stop that, change the secret in Local API below.</p>`;
+        <p class="phone-warn">Anyone who scans this code on your Wi-Fi can control SwiftDL+. To stop that, change the secret in Local API below.</p>`;
     } else if (p.state === "restart") {
-      body.innerHTML = `<p>SwiftDL needs to restart once to open the connection for your phone. Downloads continue after the restart.</p><button type="button" class="btn primary" id="phone-restart">Restart SwiftDL</button>`;
+      body.innerHTML = `<p>SwiftDL+ needs to restart once to open the connection for your phone. Downloads continue after the restart.</p><button type="button" class="btn primary" id="phone-restart">Restart SwiftDL+</button>`;
       $("phone-restart").onclick = () => invoke("restart_app");
     } else if (p.state === "offline") {
       body.innerHTML = `<p>This PC doesn't seem to be on a network right now. Connect it to Wi-Fi or a cable, then try again.</p>`;
     } else {
-      body.innerHTML = `<p>Your phone opens a page from SwiftDL over your Wi-Fi: paste a link there and it downloads on this PC, and you can follow and pause downloads.</p>
+      body.innerHTML = `<p>Your phone opens a page from SwiftDL+ over your Wi-Fi: paste a link there and it downloads on this PC, and you can follow and pause downloads.</p>
         <p class="phone-warn">This turns on the Local API for your network, with a long random secret. Only do this on a network you trust: the connection isn't encrypted.</p>
         <button type="button" class="btn primary" id="phone-on">Turn on and show the code</button>`;
       $("phone-on").onclick = async () => {
@@ -1357,12 +1357,12 @@ async function showAi(enable = false) {
     $("set-api-secret").value = s.apiSecret;
   }
   if (a.state === "off") {
-    body.innerHTML = `<p>An assistant like Claude can then download links for you ("download this video in 1080p") and tell you how your downloads are going. Downloads run in SwiftDL as usual.</p>
+    body.innerHTML = `<p>An assistant like Claude can then download links for you ("download this video in 1080p") and tell you how your downloads are going. Downloads run in SwiftDL+ as usual.</p>
       <p class="phone-warn">This turns on the Local API on this PC only, with a random secret.</p>
       <button type="button" class="btn primary" id="ai-on">Turn on</button>`;
     $("ai-on").onclick = () => showAi(true);
   } else if (a.state === "restart") {
-    body.innerHTML = `<p>SwiftDL needs to restart once to open the connection. Downloads continue after the restart.</p><button type="button" class="btn primary" id="ai-restart">Restart SwiftDL</button>`;
+    body.innerHTML = `<p>SwiftDL+ needs to restart once to open the connection. Downloads continue after the restart.</p><button type="button" class="btn primary" id="ai-restart">Restart SwiftDL+</button>`;
     $("ai-restart").onclick = () => invoke("restart_app");
   } else {
     const exe = a.exe;
@@ -1370,7 +1370,7 @@ async function showAi(enable = false) {
     const json = JSON.stringify({ mcpServers: { swiftdl: { command: exe, args: ["--mcp"] } } }, null, 2);
     body.innerHTML = `<h4>Claude Code</h4><div class="code"><pre>${esc(cli)}</pre><button type="button" class="btn sm" data-copy="cli">Copy</button></div>
       <h4>Claude Desktop and other apps</h4><div class="code"><pre>${esc(json)}</pre><button type="button" class="btn sm" data-copy="json">Copy</button></div>
-      <p class="try">In Claude Desktop, add this in Settings → Developer → Edit Config, then restart it. Then try: "Download the latest Ubuntu ISO with SwiftDL."</p>`;
+      <p class="try">In Claude Desktop, add this in Settings → Developer → Edit Config, then restart it. Then try: "Download the latest Ubuntu ISO with SwiftDL+."</p>`;
     body.querySelectorAll<HTMLElement>("[data-copy]").forEach((b) => (b.onclick = async () => {
       try { await navigator.clipboard.writeText(b.dataset.copy === "cli" ? cli : json); b.textContent = "Copied"; } catch { toast("Couldn't copy: select the text instead"); }
     }));
@@ -1480,7 +1480,7 @@ function renderUpdate(busy = false) {
   if (card.hidden || !update) return;
   const install = update.asset ? (update.asset.endsWith(".exe") ? "Install and restart" : "Download") : "Get it";
   card.innerHTML = `<span class="ob-icon">${icon("download")}</span>
-    <span class="ob-text"><b>SwiftDL ${esc(update.version)} is available</b>${busy ? "Downloading the update…" : "You have " + esc(state.version)}</span>
+    <span class="ob-text"><b>SwiftDL+ ${esc(update.version)} is available</b>${busy ? "Downloading the update…" : "You have " + esc(state.version)}</span>
     <span class="ob-actions">${busy ? "" : `<button class="link-btn" data-notes>What's new</button><button class="link-btn" data-install>${install}</button><button class="sq-btn" data-skip title="Skip this version">${icon("x")}</button>`}</span>`;
 }
 async function checkUpdate() {

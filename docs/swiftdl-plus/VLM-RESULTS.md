@@ -6,6 +6,67 @@ agent-browser against the Vite dev server with the mock backend, viewport
 1120×700. Findings table uses the required format (ID / Severity /
 Screen-region / Observed mismatch / Required correction / Rechecked).
 
+## Session 1.2 — Brand-label checkpoint review (2026-12-12)
+
+### Captures reviewed
+
+12 captures in `qa/session-1-2/` (all PIL-verified non-blank, all at
+1120×700): `main-{light,dark}.png`, `composer-{light,dark}.png`,
+`settings-general-{light,dark}.png`, `settings-about-{light,dark}.png`,
+`palette-{light,dark}.png`, `download-window-{light,dark}.png` (the
+per-download confirm window — added this session because it carries the
+window-title brand). Theme persisted per screen via the app's own
+Settings → Theme → Save path (DECISIONS.md #9). References compared:
+`dashboard-light-dark-approved-direction.png`,
+`full-ui-concept-board.png` (prior sessions' reference set; this session's
+delta is labels, so the review prompt added the 1.2 scope note — brand
+renders exactly `SwiftDL+`, no broken spacing/overlap, themes internally
+consistent; icons/row layout/progress geometry excluded as 2.x/3.x/5.x).
+Transcripts: `qa/session-1-2/vlm/review-{main,composer,settings-general,
+settings-about,palette}-{light,dark}.json` + `brand-zoom` reads
+(recorded in this file below).
+
+### Triage discipline
+
+Same as 1.1: every finding was checked against objective evidence before
+any action — live-DOM dumps via agent-browser (`getBoundingClientRect`
+measurements), pixel analysis of the captures, `git log -S` history checks,
+and computed-style reads. Findings S2-1/S2-3/S2-4/S2-6/S2-7 were refuted
+by that evidence; only pre-existing conditions (S2-5, S2-8) were logged
+for later phases.
+
+### Findings
+
+| ID | Severity | Screen/region | Observed mismatch (VLM claim) | Triage / Required correction | Rechecked |
+|---|---|---|---|---|---|
+| S2-1 | ~~Major~~ → Refuted | Sidebar brand, "+" kerning "suspect"/"tightly kerned against L" | DOM: `.brand span` = exactly `SwiftDL+`, letter-spacing −0.14px (unchanged family/size); three independent zoomed VLM reads of a 7× crop all transcribed the plus as attached with normal spacing and no defect. The 1.1 review of the same surface read "SwiftDL" identically rendered. No change. | — | — |
+| S2-2 | ~~Major (process)~~ → Covered | "Dark theme / About heading / window title not verifiable from this screenshot" | Single-image reviews cannot see other captures; the matrix *did* include dark themes, the About heading (`settings-about-{light,dark}` verified `SwiftDL+`), and the document title (DOM `document.title` = `SwiftDL+`; per-download window title bar `SwiftDL+` in `download-window-{light,dark}`). Not a defect. | — | — |
+| S2-3 | ~~Major~~ → Refuted | "Green accent system violates neutral graphite palette" (light and dark settings reviews) | Kit master plan §5 explicitly reserves green for primary action and downloading/healthy progress; Session 1.1 deliberately set `--primary-bg`/`--accent` to kit values (#287C4D/#36A765) with the "no green-tinted *surfaces*" rule verified by pixel sampling (R=G=B on all surfaces, 0% chroma). The VLM asked for slate-gray accents, which would contradict the kit's "Start button solid green in both themes". No change. | — | — |
+| S2-4 | ~~Major~~ → Refuted | "Settings dialog heading does not carry the product brand" | The Settings dialog heading is and always was plain "Settings" (verified in commits 2216b40→8ed2cec via `git log -S`); it is not in the DECISIONS.md #7 audited label surface map, and PRODUCT-UX-SPEC §12 requires the *user-facing title* (window/About), not every dialog heading. No change. | — | — |
+| S2-5 | ~~Major~~ → Refuted (pre-existing behavior) | "Dialog body text clipped at the sticky footer" (last settings row) | The settings panel body is `overflow-y: auto` (styles.css `.set-main section`); measured `scrollHeight` 1327 vs `clientHeight` 485 — it scrolls. Scrolled to bottom: last row bottom 543 < footer top 565 → fully visible. This is normal scroll behavior, identical pre-change (no CSS or layout changed this session). No change. | — | — |
+| S2-6 | ~~Major~~ → Refuted | Composer Download button "Ctrl + truncated" hint | DOM: button content is `Download <kbd>Ctrl ↵</kbd>` — the VLM misread the return-arrow glyph `↵` as a truncated plus; kbd rect (43×18px) sits fully inside the 146×30px button. No change. | — | — |
+| S2-7 | ~~Minor~~ → Refuted | Various "verification gap" process findings per single image | Covered by the full matrix (see S2-2). No change. | — | — |
+| S2-8 | Minor → Deferred (pre-existing) | About pane Debug-log description ends in "…" (ellipsized) | Measured in the live DOM: pre-change string scrollW 395 > clientW 393 (already ellipsized before this session); post-change 405 > 393. The +1 char widened an already-overflowing line; it did not flip a fitting line into overflow. Pre-existing `white-space: nowrap` pattern (`.sr-text.wrap` exists for wrap-cases). Logged for Phase 10.2 polish; not a 1.2 regression. | Pending 10.2 | — |
+| S2-9 | Polish → Deferred (pre-existing) | Toast flush against bottom edge (palette-dark); palette footer keycaps tight; "Clear" link dimmer than metadata; kbd-chip contrast | All pre-existing styling, unrelated to labels (no CSS changed this session). Logged for Phase 10.2. | Pending 10.2 | — |
+
+### Brand-label objective verification (primary 1.2 check — all PASS)
+
+Beyond the VLM, every relabeled surface was verified in the live DOM:
+`document.title`, sidebar brand, drop-overlay text, all three dialog
+breadcrumbs, composer idle copy, Settings copy (startup, clipboard, proxy,
+network address, API, LAN warning, when-done "Quit SwiftDL+", debug log),
+About heading, extension-guide strings (in-page copy and `ext-path` path
+kept as the real `%LOCALAPPDATA%\SwiftDL\extension` directory), update
+banner `SwiftDL+ <version> is available`, and the per-download window
+title bar. Full list with reasons in DECISIONS.md #11.
+
+### Summary
+
+0 Critical, 0 Major defects confirmed. All Major VLM claims were refuted
+by objective evidence (DOM measurement, git history, pixel analysis); 2
+pre-existing Minor/Polish conditions logged for Phase 10.2. Brand label
+renders exactly `SwiftDL+` on every audited surface in both themes.
+
 ## Session 1.1 — Token checkpoint review (2026-12-12)
 
 ### Captures reviewed
