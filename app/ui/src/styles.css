@@ -195,18 +195,24 @@ kbd {
 @container (max-width: 760px) { .r-meta .m-size, .r-meta .cat { display: none; } }
 @container (max-width: 560px) { .r-meta .mini, .r-meta .pct, .r-meta .m-when { display: none; } }
 
-/* group header */
+/* group header — an understated section label: smaller, lighter and quieter
+   than the file rows so the rows stay the dominant element (spec §4.1: the
+   item is "more prominent in typographic weight and content than the group
+   label" — so the label stays at or below row weight, muted, sentence case).
+   The count stays a quiet secondary indicator and the trailing summary
+   (aggregate speed / total size) keeps normal sentence case. */
 .ghead {
   position: sticky; top: 0; z-index: 2;
-  display: flex; align-items: center; gap: 9px;
-  height: 36px; padding: 0 18px; background: var(--group);
+  display: flex; align-items: center; gap: 8px;
+  height: 32px; padding: 0 18px; background: var(--group);
   border-bottom: 1px solid var(--border);
-  font-weight: 550; color: var(--text-2);
+  font-size: 11.5px; font-weight: 500; color: var(--muted);
   backdrop-filter: blur(12px);
 }
 .ghead { background: color-mix(in srgb, var(--group) 92%, transparent); }
-.ghead .gc { color: var(--faint); font-weight: 500; font-variant-numeric: tabular-nums; }
-.ghead .gr { margin-left: auto; color: var(--muted); font-weight: 500; font-size: 12px; font-variant-numeric: tabular-nums; }
+.ghead .status { width: 14px; height: 14px; }
+.ghead .gc { color: var(--faint); font-weight: 500; font-size: 11px; font-variant-numeric: tabular-nums; }
+.ghead .gr { margin-left: auto; color: var(--muted); font-weight: 500; font-size: 11px; font-variant-numeric: tabular-nums; }
 
 /* rows */
 .row {

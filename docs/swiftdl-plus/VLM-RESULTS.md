@@ -6,6 +6,65 @@ agent-browser against the Vite dev server with the mock backend, viewport
 1120×700. Findings table uses the required format (ID / Severity /
 Screen-region / Observed mismatch / Required correction / Rechecked).
 
+## Session 2.1 — Group-header checkpoint review (2026-12-12)
+
+### Captures reviewed
+
+`qa/session-2-1/` (all PIL-verified non-blank, 1120×700; crops 876×252):
+`main-{light,dark}.png` (all five groups: Downloading 3, Queued 2, Paused
+1, Failed 1, Completed 10 — queued rows added through the composer),
+`category-{light,dark}.png` (Compressed filtered view + its header),
+`header-strip-{light,dark}.png` (zoomed header/row crops). References
+compared: `dashboard-light-dark-approved-direction.png` (primary),
+`full-ui-concept-board.png` context. Review prompt per
+VLM-VERIFICATION-PROTOCOL.md §5 with a Session-2.1 scope note (deferred
+2.2/3.1/5.1/6.1/10.2 deltas excluded). Three rounds: **review** (first
+styling), **recheck** (after the sentence-case fix — the first styling's
+uppercase/600 was corrected), **final** (clean captures). Transcripts:
+`qa/session-2-1/vlm/review-*.json` (4), `recheck-*.json` (3),
+`final-*.json` (3).
+
+### Triage discipline
+
+Same as 1.1/1.2: every finding was checked against objective evidence
+before action — live-DOM computed styles (`getComputedStyle`, measured
+sizes/weights/colors), a status-deriving grouping audit over `#rows`
+(run at every capture), WCAG contrast math on the token values, CSS
+source inspection (single `.ghead` rule styles all groups), and pixel
+sampling of the captures. Multiple "Critical/Major" claims were refuted
+by that evidence; two real items were fixed or worked around, the rest
+logged to their deferred phases.
+
+### Findings
+
+| ID | Severity | Screen/region | Observed mismatch (VLM claim) | Triage / Required correction | Rechecked |
+|---|---|---|---|---|---|
+| S3-1 | ~~Major~~ → **Fixed** | Group-header label vs rows (all captures) | Uppercase + weight 600 + tracking makes the label the heaviest typography in the stack; reference headers are quiet sentence-case | Measured valid kernel: header 600 vs filename 500 inverted the spec's "item more prominent in typographic weight". Fix: sentence case, weight 500, no tracking (DECISIONS.md #13). | **Yes** — recheck + final passes; focused review: "headers clearly quieter… rows dominate"; category review: "core 2.1 contract met" |
+| S3-2 | ~~Major/Minor~~ → **Fixed** | Count `.gc` | "Count same size/weight/color as the label; reads as part of the title" | Color claim refuted (count is `--faint` ≠ label `--muted`); size/quietness kernel valid → count reduced to 11px. Bare-number format kept (app idiom, `.h-count`/`.ni-count`); "(n)" rejected as reference-only. | **Yes** — final focused review: "quiet badge, not competing content" |
+| S3-3 | Minor → Refuted / Deferred (2.2) | `.gr` aggregate speed / total size on the header band | "Near-full brightness"; "ambiguous ownership"; relocate to toolbar/row (×3 reviews) | Brightness refuted (computed: 11px/500/`--muted` — same gray as the label, not brighter). Relocation is a structural change beyond a visual restyle and the content is pre-existing → logged for 2.2. | Pending 2.2 |
+| S3-4 | ~~Major~~ → Refuted | Header band background | "Full-width tinted band competes; remove the band so the header reads as bare text" | Headers are `position: sticky` and need an opaque background for scroll readability; `--group` is the app's existing section-surface token, one quiet luminance step below panel; band 32px < row 42px. No change. | — |
+| S3-5 | ~~Minor~~ → Refuted | FAILED header band (light, category view) | "Red-tinted band, nearly as loud as the error row" | Pixel-sampled the bands: #F0EFE8 / #FAF9F4 composites, R−B ≈ 7 (warm stone neutral, zero red tint). The red is the 14px row/header status glyph, not the band. No change. | — |
+| S3-6 | Minor → Deferred (2.2) | Failed row error text | Red error string competes with the row filename | Row-internal typography = Session 2.2 scope ("row layout inside rows"). Logged. | Pending 2.2 |
+| S3-7 | ~~Major (capture artifact)~~ → Worked around; app behavior deferred (10.2) | Toasts | Stacked duplicate "Settings saved" toasts occlude rows in a capture; toast overlaps footer text | Real observation — caused by the capture workflow saving settings twice quickly. App-side (toast stacking/coalescing) is pre-existing behavior logged for 10.2 (with 1.2's S2-9 toast notes); capture workflow now waits out the 2.8 s auto-dismiss. | **Yes** — final captures toast-free |
+| S3-8 | Minor → Deferred (5.1/later icon phase) | Header status icons | "Colored icons at full saturation give the header pull; desaturate or remove; reference headers are text-only" | This is S1-9's colored-status-icon half, explicitly deferred by the session mandate ("colored-status-icon part belongs to later phases"). Scale already reduced 16→14px this session; color treatment stays for the icon phase. | Pending icon phase |
+| S3-9 | Minor → Deferred (5.1 icon phase) | Queued-row glyph | "Dashed/spinner glyph for queued rows miscommunicates state" | Pre-existing statusIcon design (dashed ring, not a spinner — no motion); part of the icon system deferred to 5.1. Logged. | Pending 5.1 |
+| S3-10 | ~~Major~~ → Refuted | Sidebar vs list counts | "In-progress badge 7 conflicts with the groups" / "counts do not match" | The VLM's own arithmetic omitted the queued group: In progress = downloading 3 + queued 3 + paused 1 = 7 = `VIEWS.active.test`. The live-DOM audit (every capture) verified every header count equals its rows; 0 issues. No change. | — |
+| S3-11 | ~~Critical/Major~~ → Refuted | Header label vs filename (recheck + final rounds) | "Same weight and size as row titles"; "'Completed' header is the boldest, brightest text in the list" | Computed styles: 11.5px vs 13px, equal 500 weight, 3.79:1/5.38:1 vs ~12:1; one `.ghead` rule styles all groups identically (no per-group variation exists). Contradicted within the same round by the focused-crop review ("clearly quieter… Good hierarchy in both themes") and by the round-1 review of the same metric ("label size clearly below filename size"). No change. | — |
+| S3-12 | Polish → Deferred (10.2) | Update banner | "Saturated green links compete with progress state" | Pre-existing banner styling outside group-header scope; noted for the owning session. | Pending |
+
+### Summary
+
+0 Critical, 0 Major confirmed in scope after triage. Two items were acted
+on in session (S3-1 typography inversion — the real fix this session
+existed to make; S3-2 count size), one capture-workflow workaround applied
+(S3-7), and the rest are refuted-with-evidence or logged to 2.2 / 5.1 /
+10.2. Final-round verdicts: focused header review **PASS** ("headers
+recede, rows dominate; count quiet secondary; nothing clipped; light/dark
+consistent"); category review **"core 2.1 contract met"** (Minor/Polish
+only, all triaged); grouping and counts verified objectively in the live
+DOM at every capture (TEST-RESULTS.md). S1-9's group-header quietness half
+is resolved; the colored-status-icon half remains deferred.
+
 ## Session 1.2 — Brand-label checkpoint review (2026-12-12)
 
 ### Captures reviewed

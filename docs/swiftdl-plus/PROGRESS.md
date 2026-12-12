@@ -12,8 +12,11 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 - **Branch:** `main` (repository has no feature-branch/PR convention; the
   owner's commits push directly to `main`. SwiftDL+ work also goes to
   `main` to match that convention — see DECISIONS.md #1.)
-- **HEAD at session start:** `8ed2cec` ("feat(ui): SwiftDL+ design token
-  foundation")
+- **HEAD at session start:** `347568a` ("feat(brand): SwiftDL+ user-facing
+  labels"). Sandbox note: this session's sandbox had been recycled and the
+  working copy was gone; the clone was re-created from `origin/main`
+  (verified at exactly `347568a`, clean tree, session-1-2 QA artifacts and
+  kit ZIP intact) before any work.
 - **Session 0.1 status:** COMPLETE (audit, mapping, baseline, screenshots)
 - **Session 1.1 status:** COMPLETE (design tokens aligned to the kit values,
   both themes verified; see Session 1.1 log below)
@@ -21,7 +24,9 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   both themes verified, tests/VLM green); **Part B (production icon)
   asset-blocked** — `SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip` not uploaded;
   no fabricated icons. Icon integration resumes with Bundle A.
-- **Next session:** 2.1 — Navigation, sections and grouping
+- **Session 2.1 status:** COMPLETE (understated group headers, rows
+  dominant, grouping/counts verified live-DOM + VLM; see Session 2.1 log)
+- **Next session:** 2.2 — Download row layout and interactions
   (asset-independent; may proceed while Bundle A is pending).
 
 ## Phase / session status
@@ -30,9 +35,9 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 |---|---|---|
 | 0 Baseline | 0.1 Audit & baseline | **Complete** |
 | 1 Design foundation | 1.1 Tokens & theme architecture | **Complete** |
-| 1 Design foundation | 1.2 SwiftDL+ brand integration | **Part A complete** (labels, this commit); Part B (icon) **asset-blocked** — Bundle A pending |
-| 2 Dashboard | 2.1 Nav, sections, grouping | Not started (next) |
-| 2 Dashboard | 2.2 Row layout & interactions | Not started |
+| 1 Design foundation | 1.2 SwiftDL+ brand integration | **Part A complete** (labels); Part B (icon) **asset-blocked** — Bundle A pending |
+| 2 Dashboard | 2.1 Nav, sections, grouping | **Complete** (this commit) |
+| 2 Dashboard | 2.2 Row layout & interactions | Not started (next) |
 | 3 Progress & detail | 3.1 Wide progress component | Not started |
 | 3 Progress & detail | 3.2 Metrics & detail page | Not started |
 | 4 New Download dialog | 4.1 Dialog layout & visibility | Not started (much already true; verify + polish) |
@@ -106,6 +111,65 @@ progress-file scaffolding. No behavior changes (exit gate requires it).
 **Risks / blockers:** none blocking Session 1.1. Sandbox limitations
 documented in TEST-RESULTS.md (no display for real Tauri runtime; app-crate
 tests need a local sysroot for GTK/WebKit; disk pressure from target/).
+
+## Session 2.1 — Navigation, sections and download grouping (2026-12-12)
+
+**Scope:** make the group headers (Downloading / Queued / Paused / Failed /
+Completed — exactly as `main.ts GROUPS` defines them) understated and
+subordinate, keep the download rows visually dominant, verify each item sits
+inside its status group, preserve filters/counts/categories exactly. No
+row-layout work (2.2), no progress-bar geometry (3.1), no category icons
+(5.1, asset-gated); grouping logic preserved, not rewritten.
+
+**Completed:**
+
+1. **Environment recovery.** The sandbox had been recycled (working copy
+   lost — /home/z is ephemeral). Re-cloned from `origin/main`, confirmed
+   HEAD `347568a` = the Session 1.2 Part A checkpoint with a clean tree,
+   the 12 session-1-2 captures + VLM transcripts and the kit ZIP present,
+   then rebuilt the env per SETUP-RUST-ENV.md (npm ci; rustup stable;
+   80-deb sysroot, `gtk OK`/`webkit OK`). Baseline re-run fully green —
+   identical counts to 1.2 (TEST-RESULTS.md).
+2. **Audit before change.** `GROUPS`/`grouped()` logic reviewed (fixed
+   order, per-group sorting, empty groups dropped); rendering is flat —
+   a `.ghead` followed by its `.row` siblings inside `#rows`. Pre-change
+   live-DOM audit: every row's status (derived from the row's own glyph +
+   content, independent of app state) matched the header it sits under and
+   every header count equalled its row count — grouping was already
+   correct, so no DOM/semantics fix was needed (consistent with the
+   Session 0.1 map). Post-change audit re-run green on the final captures,
+   including all five groups (queued rows added through the composer).
+3. **Group-header restyle** (CSS `styles.css` `.ghead` block + one-line
+   markup hook `.gt` in `main.ts`; rationale in DECISIONS.md #13): label
+   13px/550/`--text-2` → **11.5px/500/`--muted`** sentence case (measured
+   contrast 3.79:1 light / 5.38:1 dark vs filenames at ~12:1, so rows now
+   dominate on size, contrast and ink), band 36 → **32px**, header status
+   icon 16 → **14px** (color treatment untouched — deferred), count →
+   **11px** `--faint` (quiet secondary), trailing aggregate `.gr` kept at
+   11px `--muted`. An interim uppercase/600 variant was rejected in VLM
+   round 1 for violating "item more prominent in typographic weight" and
+   corrected to sentence case before the final captures.
+4. **Verification:** `npm run build` ✓ (448 ms), `npm run check` ✓ (3
+   contract tests), `tools/test_extension.cjs` ✓, `cargo test --workspace` ✓
+   — 91 passed / 0 failed / 11 ignored Windows-only, identical to baseline;
+   no Rust file changed. 6 QA captures in `qa/session-2-1/` (main light +
+   dark with all five groups, category-filtered view light + dark showing
+   its header, two group-header zoom crops), all PIL-verified non-blank;
+   VLM review + recheck + final pass per VLM-VERIFICATION-PROTOCOL.md —
+   0 confirmed in-scope defects; every "Critical/Major" claim triaged
+   against objective evidence and either refuted by measurement or logged
+   to its deferred phase (VLM-RESULTS.md Session 2.1). S1-9's group-header
+   quietness half is addressed; the colored-status-icon half stays
+   deferred.
+
+**Known issues / deferred:** light-theme header label 3.79:1 and count
+2.80:1 on the group band (quiet, duplicated info — a11y-logged for the
+10.2 pass); `.gr` aggregate speed/size on the header band (relocation is
+2.2); failed-row error-text weight (2.2); queued-row glyph design and
+header-icon saturation (5.1 icon phase); stacked identical toasts + toast
+occlusion (10.2, capture workflow already waits out auto-dismiss).
+
+**Risks / blockers:** none. Next session 2.2 needs no assets.
 
 ## Session 1.2 — SwiftDL+ user-facing brand integration (2026-12-12)
 
@@ -216,9 +280,10 @@ its icon integration part is asset-gated (Bundle A).
 
 ## Remaining work
 
-Per phase table above. The immediate next session is 2.1 (Navigation,
-sections and grouping — asset-independent; see NEXT-SESSION.md). The
-pending asset lane: Bundle A `SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip` for
+Per phase table above. The immediate next session is 2.2 (Download row
+layout and interactions — asset-independent; see NEXT-SESSION.md; the 2.1
+deferred items that land there are listed in VLM-RESULTS.md Session 2.1).
+The pending asset lane: Bundle A `SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip` for
 the Session 1.2 Part B production icon (plus Phase 5.1 category icons);
 Bundle B `SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip` for Phase 9.2 sounds.
 Asset-independent sessions continue while those are pending.

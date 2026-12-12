@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Yes on the main questions:\n\n**Group headers vs. rows:** The headers (\"Downloading 3\", \"Queued 3\") are clearly quieter — smaller font, lighter gray, smaller icons, no filename weight. The download row filenames are noticeably larger, heavier and darker/more prominent. Good hierarchy in both themes.\n\n**Count as secondary indicator:** Yes — the \"3\" next to each header is lighter and visually recessive; it reads as a quiet badge/counter, not competing content.\n\n**Alignment/consistency:** Nothing clipped or overflowing in either strip. Columns (progress bar, %, size, speed, ETA) align consistently across rows in both themes. Light and dark strips are structurally identical — same layout, spacing, badges, icon states. Only differences are the expected live data changes (percentages, speeds, ETAs, e.g. 3% vs 6%, 55s vs 56s), which is fine.\n\nMinor note: the filename rows sit on alternating banding (light gray/white in theme 1, dark gray/black in theme 2) while the queued row's band matches the header band — consistent behavior across both themes, so no inconsistency flagged.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797041951,
+  "id": "20261212101905ec86a7909bc24445",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261212101905ec86a7909bc24445",
+  "usage": {
+    "completion_tokens": 246,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 665,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 911
+  }
+}

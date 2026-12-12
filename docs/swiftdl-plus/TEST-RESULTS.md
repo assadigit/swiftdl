@@ -3,6 +3,107 @@
 Only commands actually executed, with real outcomes. Environment notes at
 the bottom. Update at every session.
 
+## Session 2.1 — Navigation, sections and grouping (2026-12-12)
+
+Environment rebuilt from scratch in this sandbox (the sandbox was recycled
+and the previous working copy was gone — re-cloned from `origin/main`,
+verified HEAD `347568a` = the 1.2 Part A checkpoint, clean tree, session-1-2
+QA artifacts + kit ZIP intact; `npm ci`, rustup stable, GTK/WebKit sysroot
+at `/tmp/sysroot` per SETUP-RUST-ENV.md — 80 debs, `gtk OK`/`webkit OK`).
+/tmp is ephemeral, so the sysroot was re-created this session as documented.
+
+### Baseline re-run (pre-change, HEAD `347568a`)
+
+| Command | Result |
+|---|---|
+| `npm ci` | OK |
+| `npm run build` | **PASS** — 6 output files, ✓ built in 456 ms |
+| `npm run check` | **PASS** — a11y markup contract, filetype gate (18 fixture rows), dialog visibility contract |
+| `node tools/test_extension.cjs` | **PASS** — connection, fallback, file-type gate and sync checks |
+| `cargo test --workspace` | **PASS** — swiftdl-app 77 passed / 0 failed / **11 ignored** (Windows-only), swiftdl-engine 14 passed / 0 failed, swiftdl-cli 0 tests → **91 passed, 0 failed, 11 ignored — identical to the Session 1.2 baseline** |
+
+### Post-change (group-header restyle: `styles.css` `.ghead` block + `.gt`
+markup hook in `main.ts` — 2 files, no Rust)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — ✓ built in 448 ms |
+| `npm run check` | **PASS** — "Panel/popup a11y markup contract holds", "UI gate copy: 18 fixture rows + takesOver/gateExtOf checks pass", "New download dialog visibility contract holds" |
+| `node tools/test_extension.cjs` | **PASS** — "Extension connection, fallback, file-type gate and sync checks passed" (exit 0) |
+| `cargo test --workspace` | **PASS** — run twice after the change (mid-session and final): **91 passed, 0 failed, 11 ignored** — swiftdl-app 77/0/11, swiftdl-engine 14/0/0, swiftdl-cli bin 0 tests, both runs identical to baseline. No Rust file changed (UI files are not part of the Rust build). |
+
+### Objective grouping check (live DOM, mock backend)
+
+Method: an audit script walks `#rows` children in order; each `.row`'s
+status is derived from the row's own DOM — status-glyph markup (green
+check = completed, red badge = error, dashed ring = queued, pause bars =
+paused, down-arrow ring = downloading) cross-checked against row content
+("Paused", "Queued · #n", `.r-err`, `.cat` pill) — and compared with the
+`.ghead` it follows; each header's `.gc` count must equal the rows under
+it. Independent of app-internal state.
+
+- **Pre-change** (default view): Downloading 3, Paused 1, Failed 1,
+  Completed 4 — every row's status matched its group, every count
+  matched, **0 issues**. The queued row of the Session 0.1 baseline
+  state had already auto-promoted into the freed 3rd concurrent slot, so
+  queued rows were re-seeded through the composer (probe → Download)
+  for the 5-group captures, which is how the mock queues them.
+- **Post-change (final captures)**: main light AND dark, identical
+  state — Downloading 3, Queued 2, Paused 1, Failed 1, Completed 10
+  (17 items), group order `downloading,queued,paused,error,completed`
+  exactly as `GROUPS` defines; every row under its correct status group
+  (e.g. Completed items under Completed), every header count equal to
+  its rows, **0 issues** in both themes.
+- **Category/filtered view** (sidebar "Compressed"): header "Compressed",
+  count 3; groups Downloading 1 (ubuntu.iso — `.iso` classifies as
+  Compressed in the app's existing category model, preserved), Failed 1,
+  Completed 1; all rows under correct groups, counts correct, **0
+  issues** in both themes. Filters/counts/categories unchanged by the
+  restyle (grouping logic untouched).
+- Sidebar rollup verified consistent: "In progress" = downloading +
+  queued + paused (`VIEWS.active.test`), e.g. 3+2+1 at capture time.
+
+### Group-header objective measurements (final CSS state)
+
+| Measurement | Header label | Row filename |
+|---|---|---|
+| font-size | 11.5px | 13px |
+| font-weight | 500 | 500 |
+| color | `--muted` #737B72 / #999999 | `--text` #2E342F / #ECECEC |
+| contrast on its surface | **3.79:1** (light) / **5.38:1** (dark) | **12.09:1** / **11.99:1** |
+| band height | 32px | row 42px |
+| header status icon | 14px (rows keep 16px) | — |
+| count `.gc` | 11px, `--faint` (2.80:1 light / 3.42:1 dark) | — |
+
+(WCAG relative-luminance math on the token values; pre-change label was
+6.58:1/6.22:1 at 13px/550 — the restyle is the hierarchy delta.)
+
+### QA screenshots (mock backend, 1120×700)
+
+`docs/swiftdl-plus/qa/session-2-1/` — 6 PNGs, all PIL-verified non-blank:
+
+| File | Content |
+|---|---|
+| `main-{light,dark}.png` | All five groups (Downloading 3, Queued 2, Paused 1, Failed 1, Completed 10) — queued rows added via the composer; identical states at both capture times (audited) |
+| `category-{light,dark}.png` | Compressed category view showing its header ("Compressed", count 3) and its Downloading/Failed/Completed groups |
+| `header-strip-{light,dark}.png` | Zoomed crops of the header + rows region for the focused VLM review |
+
+Theme persisted per screen via the app's own Settings → General → Theme →
+Save path (DECISIONS.md #9); each capture waits out the "Settings saved"
+toast auto-dismiss (2.8 s) so no toast occludes the list. VLM review,
+recheck and final pass in VLM-RESULTS.md (0 confirmed in-scope defects).
+Transcripts: `qa/session-2-1/vlm/{review,recheck,final}-*.json` (10 files).
+
+### Session 2.1 a11y log (recorded, deliberately deferred — 10.2 pass)
+
+- Light header label 3.79:1 and light count 2.80:1 on the group band
+  (dark 5.38:1 / 3.42:1). The label/count is quiet, duplicated structural
+  info; candidates for the same both-theme bump as the existing faint
+  items logged in 1.1.
+- Pre-existing items from earlier logs remain open (dark `--faint`
+  3.16:1, light `--muted` ~4.2:1, amber/reds as small status text, no
+  `prefers-reduced-motion` guard).
+
 ## Session 1.2 — Brand labels (2026-12-12)
 
 Environment rebuilt from scratch in this sandbox (fresh clone at `8ed2cec`;

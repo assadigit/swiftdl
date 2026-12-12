@@ -186,6 +186,52 @@ at the repo root).
     session (2.1, navigation/grouping) is asset-independent and may
     proceed meanwhile.
 
+13. **Session 2.1 group-header treatment** (spec PRODUCT-UX-SPEC §4.1:
+    headings understated, smaller/lighter than rows, count a quiet
+    secondary indicator, item "more prominent in typographic weight and
+    content than the group label"). Final values, after one measured
+    iteration (see VLM-RESULTS.md Session 2.1):
+    - **Label**: 11.5px / weight 500 / `--muted` (#737B72 light, #999999
+      dark), sentence case, no letter-spacing; band height 36 → 32px.
+      Pre-change it was 13px/550/`--text-2` — nearly the filename's
+      prominence (contrast 6.58:1/6.22:1 vs the filename's ~12:1) and
+      bolder in nominal weight than the 500-weight filename. An interim
+      uppercase/600 variant was rejected in VLM round 1: uppercase + 600
+      + tracking left the *label* the highest typographic weight in the
+      stack, violating the "item more prominent in typographic weight"
+      clause; the final sentence-case 500 keeps the label at-or-below
+      row weight on every axis (size 11.5 < 13px, contrast 3.79:1 /
+      5.38:1 vs ~12:1, equal weight, dimmer color).
+    - **Count** `.gc`: 11px `--faint`, bare number (not "(n)") — matches
+      the app's existing count idiom (`.h-count`, `.ni-count` are bare
+      faint numerals); VLM's "(n) per the reference" suggestion rejected
+      for internal consistency (reference text is directional).
+    - **Band kept** (`--group` surface + border-bottom + blur): the
+      headers are `position: sticky` and need an opaque background for
+      scroll readability (rows scroll under them); `--group` is the app's
+      existing section-surface token, one quiet luminance step below the
+      panel. VLM's "remove the tinted band" rejected on this evidence.
+    - **Header status icon** shrunk 16 → 14px as a quietness measure
+      (`.ghead .status`); its *color treatment* is untouched — the
+      S1-9 "colored status icons" half stays deferred to the later icon
+      phase per the session mandate.
+    - **Trailing aggregate** `.gr` (Downloading group speed, Completed
+      total bytes) kept in place at 11px `--muted` — it is pre-existing
+      content and the session is a visual restyle only; three VLM
+      suggestions to relocate it (toolbar/row metadata) are logged for
+      2.2.
+    - **Grouping logic untouched**: `GROUPS`/`grouped()` verified, not
+      rewritten; DOM structure unchanged (flat `.ghead` + `.row`
+      siblings in `#rows`); association is positional and was verified
+      live-DOM pre- and post-change (every row's status — derived from
+      the row's own glyph + content — matches the header it follows;
+      header counts equal rows per group). A `class="gt"` hook was added
+      to the title span (single markup line) for stable styling/testing.
+    - **a11y log additions** (TEST-RESULTS.md): light label 3.79:1 and
+      light count 2.80:1 on the band (quiet, duplicated info —
+      candidates for the 10.2 both-theme pass alongside the existing
+      faint items); dark 5.38:1 / 3.42:1.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no
