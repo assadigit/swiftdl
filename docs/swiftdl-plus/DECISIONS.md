@@ -232,6 +232,63 @@ at the repo root).
       candidates for the 10.2 both-theme pass alongside the existing
       faint items); dark 5.38:1 / 3.42:1.
 
+14. **Session 2.2 download-row treatment** (spec §4.1/§4.2/§4.4; findings
+    B-2, B-3, S3-3, S3-6). All row-internal; the 2.1 group headers are
+    untouched:
+    - **File-identity tile (B-2)**: every row now leads with a 34×34px
+      rounded tile (`--group` surface + `--border` inset ring — the
+      app's existing tile idiom, as `.ftile`/the download window's
+      `.tile`) carrying the existing `.fam` category glyph at 20px
+      (title = the category name). No new icon art — the final family is
+      Bundle A / 5.1. The live status glyph (16px → 13px render) sits on
+      an 18px `--panel` backdrop pinned to the tile's corner, so one
+      cluster answers "what is this file" and "what is happening to it"
+      (glyph *colors* untouched — deferred icon phase). The completed
+      rows' right-side `.cat` color-dot pill was removed as redundant
+      (category now on every row's tile; name remains in the sidebar,
+      inspector and filters); its CSS and container-query mention were
+      removed with it. Row height 42 → 46px; name column keeps
+      `minmax(0,1fr)` + ellipsis + full-name `title` (row never widens —
+      measured with a forced 120-char name).
+    - **Hover/focus row actions (B-3)**: three icon-only buttons
+      revealed on `.row:hover` / `.row:focus-within` (and on
+      `.row.sel` under `@media (hover: none)` — context menu and
+      inspector remain the other paths) inside one opaque 88×32px
+      elevated pill at `right: 12px` (the app's segmented-control
+      idiom) — an overlay, so nothing shifts layout, and opaque so no
+      metadata text peeks between buttons (VLM S4-8 fix). Per-state set,
+      mirroring `itemMenu`/inspector semantics: downloading/queued →
+      Pause; paused → Resume; error → Retry; completed → Open — plus
+      Show in folder and More (the existing `act()`/`itemMenu` paths, no
+      new commands; never an impossible action — matrix-audited). Each
+      button carries `title` + `aria-label`. Keyboard: buttons stay in
+      the tab order; a new guard makes the global Space/Enter shortcut
+      return early when the event targets a button (fixes a pre-existing
+      double-fire on the header Clear button too); a state flip hands
+      focus to the rebuilt same-slot button, and a focus carry across
+      `renderList`'s group-move re-insertion keeps focus from dropping to
+      `body` — both verified by live key-press tests.
+    - **Completed quietness (§4.1)**: completed filenames step down to
+      `--text-2` — **7.20:1 light / 5.75:1 dark** vs the active
+      filename's 12.09:1 — quieter, comfortably legible (AA), verified
+      by the final VLM round ("visibly quieter … yet fully legible").
+    - **S3-3 — the `.gr` header aggregates**: the Downloading group's
+      aggregate speed is **removed** from the band (evidence: the
+      sidebar Network widget shows that same aggregate persistently —
+      `renderNav` computes the identical `active.reduce` sum — so
+      relocating it to the toolbar would only duplicate it again, and an
+      aggregate belongs to no single row; VLM ×3 had flagged the band).
+      The Completed group's total size **stays**: it is the only surface
+      carrying that information, it was never measured as loud, and
+      removing it would lose real data. Header stays quiet either way.
+    - **S3-6 — failed-row error text**: 12px/red (full row weight) →
+      **11.5px / weight 450 / `--red` / `max-width: min(46%, 300px)`** +
+      ellipsis + a full-text `title` tooltip (new). The filename keeps
+      priority on every axis (13px/500/12.09:1 vs 11.5px/450/4.35:1).
+      The VLM's suggestion to widen the error was rejected (it would
+      reverse the subordination S3-6 asked for); the full reason stays
+      reachable via tooltip and the inspector's Details section.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

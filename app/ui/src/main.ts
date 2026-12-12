@@ -186,8 +186,12 @@ const rowEls = new Map<number, RowEl>(), headEls = new Map<string, HTMLDivElemen
 function makeRow(id: number): RowEl {
   const el = document.createElement("div") as RowEl;
   el.className = "row"; el.dataset.id = String(id);
-  el.innerHTML = `<span class="r-status"></span><div class="r-main"></div><div class="r-meta"></div>`;
-  el._c = [...el.children] as HTMLElement[]; el._k = [];
+  // One cluster answers "what is this file" (the category tile) and "what is
+  // happening to it" (the status glyph pinned to its corner), so the filename
+  // keeps the room the old status-glyph column took (spec §4.2).
+  el.innerHTML = `<span class="r-tile"><span class="r-type fam"></span><span class="r-status"></span></span><div class="r-main"></div><div class="r-meta"></div><div class="r-act"></div>`;
+  const tile = el.firstElementChild as HTMLElement;
+  el._c = [tile.children[0] as HTMLElement, tile.children[1] as HTMLElement, el.children[1] as HTMLElement, el.children[2] as HTMLElement, el.children[3] as HTMLElement]; el._k = [];
   return el;
 }
 function set(el: RowEl, i: number, html: string) { if (el._k[i] !== html) { el._k[i] = html; el._c[i].innerHTML = html; } }
@@ -200,15 +204,44 @@ function meta(it: Item) {
     case "queued": return `${mini("queued")}<span class="m-size">${it.size ? bytes(it.size) : "—"}</span><span class="m-speed" style="color:var(--muted);font-weight:500">Queued · #${queuePos(it)}</span><span class="m-eta"></span>`;
     case "paused": return `${mini("paused")}<span class="m-size">${bytes(it.downloaded)} / ${bytes(it.size)}</span><span class="m-speed" style="color:var(--amber);font-weight:500">Paused</span><span class="m-eta"></span>`;
     case "error": return `<span class="m-size">${bytes(it.size)}</span><span class="m-when">${when(it.addedAt)}</span>`;
-    default: return `<span class="cat"><i style="background:${cat(it).color}"></i>${esc(it.category)}</span><span class="m-size">${bytes(it.size)}</span><span class="m-when">${when(it.completedAt)}</span>`;
+    // The category moved onto the row tile, so the completed meta line is
+    // just size + timestamp (spec §4.2).
+    default: return `<span class="m-size">${bytes(it.size)}</span><span class="m-when">${when(it.completedAt)}</span>`;
   }
+}
+// Hover/focus-revealed row actions (spec §4.4): the state's own primary
+// action, Show in folder and More — every one an existing act()/itemMenu
+// command path, and never an action the row's state cannot run (no Pause on
+// a completed row). Icon-only, so each carries title + aria-label.
+function actions(it: Item) {
+  const b = (a: string, label: string, ic: string) => `<button type="button" data-a="${a}" title="${label}" aria-label="${label}">${icon(ic)}</button>`;
+  const first = it.status === "completed" ? b("open", "Open", "open")
+    : it.status === "error" ? b("resume", "Retry", "retry")
+    : isActive(it) ? b("pause", "Pause", "pause")
+    : b("resume", "Resume", "play");
+  return `${first}${b("folder", "Show in folder", "folder")}${b("more", "More", "more")}`;
 }
 function updateRow(el: RowEl, it: Item) {
   el.classList.toggle("sel", state.selected === it.id || state.picked.has(it.id));
-  set(el, 0, statusIcon(it));
+  // Completed rows read quieter than active ones (spec §4.1): the filename
+  // steps down to the secondary text ramp — still 7.0:1 light / 5.7:1 dark on
+  // the row surface, so it stays comfortably legible.
+  el.classList.toggle("done", it.status === "completed");
+  (el.firstElementChild as HTMLElement).title = it.category;
+  set(el, 0, icon(cat(it).icon));
+  set(el, 1, statusIcon(it));
   const e = ext(it.filename);
-  set(el, 1, `<span class="r-name" title="${esc(it.filename)}">${esc(it.filename.replace(/\.[^.]+$/, "") || it.filename)}</span>${e ? `<span class="r-ext">${e}</span>` : ""}${it.status === "error" ? `<span class="r-err">${esc(it.error || "Failed")}</span>` : ""}`);
-  set(el, 2, meta(it));
+  set(el, 2, `<span class="r-name" title="${esc(it.filename)}">${esc(it.filename.replace(/\.[^.]+$/, "") || it.filename)}</span>${e ? `<span class="r-ext">${e}</span>` : ""}${it.status === "error" ? `<span class="r-err" title="${esc(it.error || "Failed")}">${esc(it.error || "Failed")}</span>` : ""}`);
+  set(el, 3, meta(it));
+  const a = actions(it);
+  if (el._k[4] !== a) {
+    // A state flip rebuilds the buttons (Pause becomes Resume); hand focus to
+    // the same slot so keyboard users never lose it mid-interaction.
+    const activeEl = document.activeElement;
+    const active = activeEl && el._c[4].contains(activeEl) ? [...el._c[4].children].indexOf(activeEl) : -1;
+    el._k[4] = a; el._c[4].innerHTML = a;
+    if (active >= 0) (el._c[4].children[active] as HTMLElement).focus();
+  }
 }
 function renderList() {
   const list = visible();
@@ -216,7 +249,12 @@ function renderList() {
   for (const g of grouped(list)) {
     let h = headEls.get(g.s);
     if (!h) { h = document.createElement("div"); h.className = "ghead"; headEls.set(g.s, h); }
-    const right = g.s === "downloading" ? speed(g.items.reduce((s, i) => s + (i.speed || 0), 0)) : g.s === "completed" ? bytes(g.items.reduce((s, i) => s + (i.size || 0), 0)) : "";
+    // The Downloading aggregate speed is off the band (S3-3): the sidebar
+    // Network widget shows that same aggregate persistently, so relocating it
+    // would only duplicate it again and the header stays quiet (spec §4.1).
+    // The Completed total size stays — the accumulated size exists nowhere
+    // else.
+    const right = g.s === "completed" ? bytes(g.items.reduce((s, i) => s + (i.size || 0), 0)) : "";
     const html = `${statusIcon({ status: g.s, size: 4, downloaded: 3 })}<span class="gt">${g.title}</span><span class="gc">${g.items.length}</span><span class="gr">${right}</span>${g.s === "completed" ? `<button type="button" class="gclear" data-clear title="Remove finished downloads from the list (the files stay)">Clear</button>` : ""}`;
     if (h.innerHTML !== html) h.innerHTML = html;
     nodes.push(h);
@@ -229,7 +267,15 @@ function renderList() {
   }
   for (const id of rowEls.keys()) if (!byId(id)) rowEls.delete(id);
   const root = $("rows");
-  if (root.children.length !== nodes.length || nodes.some((n, i) => root.children[i] !== n)) root.replaceChildren(...nodes);
+  if (root.children.length !== nodes.length || nodes.some((n, i) => root.children[i] !== n)) {
+    // Moving a row between groups re-inserts its element, which would drop a
+    // focused row action to the body — carry the focus across the move.
+    const btn = document.activeElement instanceof HTMLElement && document.activeElement.closest(".r-act") ? document.activeElement : null;
+    const slot = btn ? [...btn.parentElement!.children].indexOf(btn) : -1;
+    const rowOf = btn?.closest(".row") as HTMLElement | null;
+    root.replaceChildren(...nodes);
+    if (rowOf && slot >= 0) (rowOf.querySelectorAll(".r-act button")[slot] as HTMLElement | undefined)?.focus();
+  }
 
   $("empty").hidden = list.length > 0;
   if (!list.length) {
@@ -578,7 +624,17 @@ $("rows").addEventListener("click", async (e) => {
   await call("remove", { ids, deleteFiles: false });
   toast(`Cleared ${ids.length} from the list`, "ok");
 });
+// Hover/focus row actions run the same act() paths as the context menu and
+// inspector (spec §4.4) — they only pick the command up from the button.
+$("rows").addEventListener("click", (e) => {
+  const b = target(e).closest<HTMLElement>(".r-act button");
+  if (!b) return;
+  const r = b.closest<HTMLElement>(".row");
+  const it = r ? byId(Number(r.dataset.id)) : undefined;
+  if (it) act(b.dataset.a!, it, b);
+});
 $("rows").addEventListener("mousedown", (e) => {
+  if (target(e).closest<HTMLElement>(".r-act")) return; // the buttons act on the row; don't also select it
   const r = target(e).closest<HTMLElement>(".row"), it = r ? byId(Number(r.dataset.id)) : undefined;
   if (!it || e.button !== 0) return;
   if (e.detail === 2) { if (it.status === "completed") act("open", it); else toggle(it); return; }
@@ -644,6 +700,10 @@ document.addEventListener("keydown", (e) => {
   const mod = e.ctrlKey || e.metaKey, k = e.key;
   if (mod && k.toLowerCase() === "k") { e.preventDefault(); if (!$("dlg-palette").open) openPalette(); return; }
   if (document.querySelector("dialog[open]") || target(e).closest?.("input, textarea, select")) return;
+  // A focused button (row action, header Clear) handles Space/Enter with its
+  // native activation; firing the selected row's shortcut too would act on
+  // two rows at once.
+  if ((k === " " || k === "Enter") && target(e).closest?.("button")) return;
   const it = byId(state.selected);
   if (mod && k.toLowerCase() === "n") { e.preventDefault(); openComposer(); }
   else if (mod && k === ",") { e.preventDefault(); openSettings(); }

@@ -3,6 +3,135 @@
 Only commands actually executed, with real outcomes. Environment notes at
 the bottom. Update at every session.
 
+## Session 2.2 — Download row layout and interactions (2026-12-12)
+
+Environment rebuilt from scratch in this sandbox (recycled again — the
+working copy was gone): re-cloned from `origin/main`, verified HEAD
+`55aa980` = the Session 2.1 checkpoint with a clean tree, the 6
+session-2-1 captures + VLM transcripts and the kit ZIP intact; `npm ci`,
+rustup stable, GTK/WebKit sysroot at `/tmp/sysroot` (`gtk OK`/`webkit OK`).
+The UI dev workflow (Vite on 5179, mock backend, agent-browser at
+1120×700) used the same recipe as prior sessions.
+
+### Baseline re-run (pre-change, HEAD `55aa980`)
+
+| Command | Result |
+|---|---|
+| `npm ci` | OK |
+| `npm run build` | **PASS** — 6 output files, ✓ built in 412 ms |
+| `npm run check` | **PASS** — a11y markup contract, filetype gate (18 fixture rows), dialog visibility contract |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — swiftdl-app 77 passed / 0 failed / **11 ignored** (Windows-only), swiftdl-engine 14 passed / 0 failed, swiftdl-cli 0 tests → **91 passed, 0 failed, 11 ignored — identical to the Session 2.1 baseline** |
+
+### Post-change (row layout + hover actions: `main.ts` + `styles.css` — 2 files, no Rust)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — ✓ built in 441 ms / 426 ms / 410 ms / 544 ms across the session's iterations (final run 544 ms) |
+| `npm run check` | **PASS** — "Panel/popup a11y markup contract holds", "UI gate copy: 18 fixture rows + takesOver/gateExtOf checks pass", "New download dialog visibility contract holds" |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 ("Extension connection, fallback, file-type gate and sync checks passed") |
+| `cargo test --workspace` | **PASS** — run twice after the change (mid-session and final): **91 passed, 0 failed, 11 ignored** (swiftdl-app 77/0/11, engine 14/0/0), identical to baseline. **No Rust file changed** (UI sources are not part of the Rust build; the app crate re-embedded the rebuilt `dist/` and still passed). |
+
+### Objective grouping check (live DOM, mock backend — 2.1 audit pattern re-run)
+
+Same method as Session 2.1: an audit script walks `#rows` children in
+order, derives each `.row`'s status from the row's own DOM (status-glyph
+markup — now inside the tile's badge — cross-checked against row content)
+and compares it with the `.ghead` it follows; header `.gc` counts must
+equal the rows under each. Independent of app state. **0 issues in every
+run**: light 5-group state (Downloading 3, Queued 2, Paused 1, Failed 1,
+Completed 10 → 16 rows), dark 5-group states (incl. Downloading 3, Queued
+2, Paused 1, Failed 1, Completed 21), and intermediate churn states —
+grouping survived the row-layout change (the `.ghead` treatment itself is
+untouched, per mandate). The audit also asserts the S3-3 outcome: the
+Downloading band carries **no** `.gr` text; the Completed band keeps its
+total size (e.g. "261 MB" → "13.1 GB").
+
+### Row-state × action matrix (live DOM)
+
+Expected per-state hover-action set (from `itemMenu`/inspector semantics):
+downloading/queued → pause·folder·more; paused/error → resume·folder·more
+(Retry label on error); completed → open·folder·more. **All 16 rows in
+the audited state matched exactly** — no impossible action exposed (no
+Pause on completed, no Resume on downloading, no Open on non-completed).
+Every `.r-act button` carries both `title` and `aria-label` (equal
+strings), none is removed from the tab order (`tabIndex` ≥ 0). All hover
+actions reuse the existing `act()`/`itemMenu` command paths.
+
+### Keyboard access checks (live DOM + real key presses)
+
+- **Focus reveal**: focusing a row's action button sets the row's
+  `:focus-within` and the overlay's computed opacity 0 → **1**
+  (transition suspended for the measurement; verified again with a
+  250 ms wait). Hidden buttons are focusable but not clickable
+  (`pointer-events: none` until hover/focus-within; `@media (hover:
+  none)` also reveals them on the selected row for touch).
+- **Space activation**: with a Pause button focused on a downloading row,
+  `press Space` paused exactly that row; the **selected (different) row
+  did not change state** — the new keydown guard (`target(e).closest(
+  "button")` + Space/Enter → return) prevents the global shortcut from
+  double-firing. Reproduced twice with instrumented before/after state
+  snapshots.
+- **Enter activation + focus carry**: after the Space pause, focus had
+  moved to the rebuilt Resume button (slot-preserving focus restore in
+  `updateRow` + a focus carry across the group move in `renderList` —
+  moving a row between groups re-inserts its element, which drops focus
+  to `body` without the carry); `press Enter` resumed the download
+  (→ queued, correct mock queue semantics) with focus again preserved.
+- One non-reproducible observation is logged honestly: in one early test
+  sequence a paused row resumed seconds after a guard test read it as
+  still paused; under identical instrumented reproduction (twice) the
+  guard held and no code path could be found that resumes a paused row
+  without a user action (grep of `resume(`/`toggle(` call sites). The
+  verified outcome stands on the two reproductions.
+
+### Row measurements (final CSS state, live DOM)
+
+| Measurement | Value |
+|---|---|
+| row height / grid | 46px (was 42) / `34px minmax(0,1fr) auto` |
+| file tile | 34×34px, radius 9px, `--group` bg + `--border` inset ring, `.fam` category glyph 20px (title = category name) |
+| status badge | 18px circle, `--panel` bg + `--border` ring, 13px status glyph pinned at tile corner (glyph colors untouched — deferred icon phase) |
+| completed filename | `--text-2` = **7.20:1** light / **5.75:1** dark (active filename `--text` 12.09:1) — quieter but comfortably legible |
+| error text (S3-6) | 11.5px / 450 / `--red` (4.35:1 light, 4.04:1 dark), max-width `min(46%, 300px)`, ellipsis + full-text `title` tooltip (verified in DOM); filename keeps priority |
+| tile glyph contrast | 11.05:1 light / 12.98:1 dark on the tile surface |
+| hover action pill | 88×32px, `--elev` bg + `--border-2` ring + shadow; icons `--text-2` = 7.59:1 light / 5.36:1 dark; anchored `right: 12px` (More button ends 12px inside the row edge — no clipping, measured) |
+| long-filename truncation | forced ~120-char name: ellipsis renders (`text-overflow: ellipsis`, `overflow: hidden`), row width unchanged (876px before/after), `title` carries the full name |
+
+### QA screenshots (mock backend, 1120×700)
+
+`docs/swiftdl-plus/qa/session-2-2/` — all PIL-verified non-blank:
+
+| File | Content |
+|---|---|
+| `main-{light,dark}.png` | All five groups (light: Downloading 3, Queued 2, Paused 1, Failed 1, Completed 10; dark final: Downloading 3, Queued 2, Paused 1, Failed 1, Completed 21) — no toast occlusion (each theme persisted via Settings → Theme → Save, 3.2–3.6 s toast wait; the one capture that caught the composer's "Downloading…" toast was re-taken) |
+| `hover-active-{light,dark}.png` | Hover-revealed action pill on a downloading row (Pause / Show in folder / More), overlay opacity 1 at capture |
+| `hover-completed-light.png` | Hover-revealed action pill on a completed row (Open / Show in folder / More) |
+| `row-strip-main-{light,dark}.png` | Cropped rows region for the focused VLM review |
+| `vlm/{review-main,review-rows,review-hover,recheck-hover,final-main}.json` | VLM transcripts (5) |
+
+Capture-state note: the mock auto-completes its simulated downloads
+(ubuntu's 6.1 GB ≈ 9 min was the only long-lived one), so the Queued group
+was re-seeded through the composer before each 5-group capture and the
+exact state was recorded at capture time (the grouping audit passed at
+every intermediate state too). One truncation-test artifact (a
+DOM-injected long filename) polluted two intermediate dark captures; the
+row was restored and `main-dark.png`/`row-strip-main-dark.png` re-taken
+clean.
+
+### Session 2.2 a11y log (recorded, deliberately deferred)
+
+- Hover-revealed actions cover the row's ETA/timestamp while the pointer
+  rests on the row (inherent to the no-layout-shift overlay; the pill is
+  opaque so covered text reads as behind a control, not corrupted — VLM
+  recheck confirmed; inspector keeps full metrics for the selected row).
+- Error text at 4.04:1 dark (red readable variant, pre-existing level);
+  pre-existing items from earlier logs remain open (dark `--faint`
+  3.16:1, light `--muted` ~4.2:1, amber/reds as small status text, group
+  label 3.79:1 light / count 2.80:1, no `prefers-reduced-motion` guard —
+  the .08s overlay fade and .06s row fade are the only motions this
+  session added).
+
 ## Session 2.1 — Navigation, sections and grouping (2026-12-12)
 
 Environment rebuilt from scratch in this sandbox (the sandbox was recycled

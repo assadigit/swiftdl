@@ -12,10 +12,10 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 - **Branch:** `main` (repository has no feature-branch/PR convention; the
   owner's commits push directly to `main`. SwiftDL+ work also goes to
   `main` to match that convention — see DECISIONS.md #1.)
-- **HEAD at session start:** `347568a` ("feat(brand): SwiftDL+ user-facing
-  labels"). Sandbox note: this session's sandbox had been recycled and the
+- **HEAD at session start:** `55aa980` ("feat(ui): refine download group
+  hierarchy"). Sandbox note: this session's sandbox had been recycled and the
   working copy was gone; the clone was re-created from `origin/main`
-  (verified at exactly `347568a`, clean tree, session-1-2 QA artifacts and
+  (verified at exactly `55aa980`, clean tree, session-2-1 QA artifacts and
   kit ZIP intact) before any work.
 - **Session 0.1 status:** COMPLETE (audit, mapping, baseline, screenshots)
 - **Session 1.1 status:** COMPLETE (design tokens aligned to the kit values,
@@ -26,8 +26,12 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   no fabricated icons. Icon integration resumes with Bundle A.
 - **Session 2.1 status:** COMPLETE (understated group headers, rows
   dominant, grouping/counts verified live-DOM + VLM; see Session 2.1 log)
-- **Next session:** 2.2 — Download row layout and interactions
-  (asset-independent; may proceed while Bundle A is pending).
+- **Session 2.2 status:** COMPLETE (row file tile + status badge,
+  hover/focus action pill, quieter completed rows, S3-3/S3-6 resolved;
+  grouping re-verified, keyboard/matrix checks, VLM 0 confirmed defects;
+  see Session 2.2 log)
+- **Next session:** 3.1 — Wide progress component (asset-independent;
+  may proceed while Bundle A is pending).
 
 ## Phase / session status
 
@@ -36,9 +40,9 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 0 Baseline | 0.1 Audit & baseline | **Complete** |
 | 1 Design foundation | 1.1 Tokens & theme architecture | **Complete** |
 | 1 Design foundation | 1.2 SwiftDL+ brand integration | **Part A complete** (labels); Part B (icon) **asset-blocked** — Bundle A pending |
-| 2 Dashboard | 2.1 Nav, sections, grouping | **Complete** (this commit) |
-| 2 Dashboard | 2.2 Row layout & interactions | Not started (next) |
-| 3 Progress & detail | 3.1 Wide progress component | Not started |
+| 2 Dashboard | 2.1 Nav, sections, grouping | **Complete** |
+| 2 Dashboard | 2.2 Row layout & interactions | **Complete** (this commit) |
+| 3 Progress & detail | 3.1 Wide progress component | Not started (next — asset-independent) |
 | 3 Progress & detail | 3.2 Metrics & detail page | Not started |
 | 4 New Download dialog | 4.1 Dialog layout & visibility | Not started (much already true; verify + polish) |
 | 5 Categories & search | 5.1 Category icon/color system | Not started — final icons asset-gated (Bundle A) |
@@ -111,6 +115,79 @@ progress-file scaffolding. No behavior changes (exit gate requires it).
 **Risks / blockers:** none blocking Session 1.1. Sandbox limitations
 documented in TEST-RESULTS.md (no display for real Tauri runtime; app-crate
 tests need a local sysroot for GTK/WebKit; disk pressure from target/).
+
+## Session 2.2 — Download row layout and interactions (2026-12-12)
+
+**Scope:** refine the download row's file icon, filename, metadata and
+state indicators (row-internal only); add hover/focus-revealed row
+actions with keyboard access and per-state gating; make completed rows
+quieter than active rows while filenames stay legible; keep long
+filenames truncating gracefully without widening the row. Resolve the
+deferred S3-3 (header aggregate) and S3-6 (failed-row error typography)
+plus baseline B-2 (icon tile) and B-3 (hover actions). No progress-bar
+geometry/animation (3.1 — the narrow right-column mini bar stays), no
+category icon/color restyling (5.1, asset-gated — the existing family
+is reused), no detail page (3.2), no context-menu behavior changes
+(7.1). Group headers from 2.1 stay exactly as shipped.
+
+**Completed:**
+
+1. **Environment recovery.** Sandbox recycled again (working copy gone).
+   Re-cloned from `origin/main`, confirmed HEAD `55aa980` = the Session
+   2.1 checkpoint with a clean tree, the 6 session-2-1 captures + VLM
+   transcripts and the kit ZIP present, then rebuilt the env per
+   SETUP-RUST-ENV.md (npm ci; rustup stable; 80-deb sysroot, `gtk
+   OK`/`webkit OK`). Baseline re-run fully green — identical counts to
+   2.1 (TEST-RESULTS.md).
+2. **Row layout** (rationale and final values in DECISIONS.md #14): every
+   row now leads with a 34×34 file-identity tile (existing `.fam`
+   category glyph, existing tile idiom — B-2 without new art) with the
+   live status glyph on an 18px corner badge; row height 42 → 46px; the
+   completed rows' `.cat` color-dot pill was removed as redundant; the
+   failed row's error text stepped down to 11.5px/450 with a
+   `min(46%, 300px)` cap and a full-text tooltip (S3-6); completed
+   filenames step to `--text-2` (7.20:1 light / 5.75:1 dark vs active
+   12.09:1 — §4.1 quiet-but-legible); the S3-3 Downloading aggregate
+   speed is off the header band (redundant with the sidebar Network
+   widget), the Completed total size stays (unique information).
+3. **Hover/focus row actions** (B-3): an opaque elevated pill at the
+   row's right edge holds three icon-only circular buttons — the state's
+   own primary action (Pause / Resume / Retry / Open per state), Show in
+   folder, More — every one an existing `act()`/`itemMenu` path, never an
+   impossible action (matrix-audited 16/16 rows). Revealed by
+   `:hover`/`:focus-within` (plus `.row.sel` on hover-less touch);
+   `title` + `aria-label` on every button; keyboard: Space/Enter guard
+   against shortcut double-fire (also fixes the pre-existing Clear-button
+   double-fire), focus is preserved across button rebuilds and group
+   moves; long filenames keep truncating with the full-name tooltip
+   without widening the row.
+4. **Verification:** `npm run build` ✓ (final 544 ms), `npm run check` ✓
+   (3 contract tests), `tools/test_extension.cjs` ✓, `cargo test
+   --workspace` ✓ twice — 91 passed / 0 failed / 11 ignored, identical to
+   baseline; **no Rust file changed**. Objective checks: the 2.1
+   grouping-audit pattern re-run at every capture (0 issues — grouping
+   green after the row change), row-state × action matrix (all rows
+   exact, no impossible action), keyboard access (focus reveal, Space,
+   Enter, guard, focus carry — live key presses), truncation DOM check.
+   8 QA captures in `qa/session-2-2/` (main light + dark with all five
+   groups — queued re-seeded through the composer, theme persisted via
+   Settings → Save, toasts waited out; hover pill on an active row in
+   both themes and on a completed row), all PIL-verified non-blank; VLM
+   review → recheck → final per VLM-VERIFICATION-PROTOCOL.md — **0
+   Critical/Major confirmed in scope after triage**; one real defect
+   fixed in session (the pill container, S4-8) and rechecked PASS; two
+   capture artifacts (toast, DOM pollution) caught and re-captured
+   (VLM-RESULTS.md Session 2.2).
+
+**Known issues / deferred:** hover actions cover the row's
+ETA/timestamp while the pointer rests on the row (inherent to the
+no-layout-shift overlay; recheck-verified as clean); error text 4.04:1
+dark (pre-existing red level); extension chips and queued track contrast
+are pre-existing styling (10.2 / 3.1); colored status badges and the
+queued glyph stay with the icon phase (S1-9/S3-8/S3-9); toast stacking
+(10.2).
+
+**Risks / blockers:** none. Next session 3.1 needs no assets.
 
 ## Session 2.1 — Navigation, sections and download grouping (2026-12-12)
 
@@ -280,10 +357,11 @@ its icon integration part is asset-gated (Bundle A).
 
 ## Remaining work
 
-Per phase table above. The immediate next session is 2.2 (Download row
-layout and interactions — asset-independent; see NEXT-SESSION.md; the 2.1
-deferred items that land there are listed in VLM-RESULTS.md Session 2.1).
-The pending asset lane: Bundle A `SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip` for
-the Session 1.2 Part B production icon (plus Phase 5.1 category icons);
-Bundle B `SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip` for Phase 9.2 sounds.
+Per phase table above. The immediate next session is 3.1 (Wide progress
+component — asset-independent; see NEXT-SESSION.md; the row-layout
+state 3.1 builds on is this session's, and the deferred findings that
+land there are listed in VLM-RESULTS.md Session 2.2). The pending asset
+lane: Bundle A `SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip` for the Session 1.2
+Part B production icon (plus Phase 5.1 category icons); Bundle B
+`SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip` for Phase 9.2 sounds.
 Asset-independent sessions continue while those are pending.

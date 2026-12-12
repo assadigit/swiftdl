@@ -192,7 +192,7 @@ kbd {
 
 .body { flex: 1; min-height: 0; display: flex; }
 .list { flex: 1; min-width: 0; overflow-y: auto; position: relative; container-type: inline-size; }
-@container (max-width: 760px) { .r-meta .m-size, .r-meta .cat { display: none; } }
+@container (max-width: 760px) { .r-meta .m-size { display: none; } }
 @container (max-width: 560px) { .r-meta .mini, .r-meta .pct, .r-meta .m-when { display: none; } }
 
 /* group header — an understated section label: smaller, lighter and quieter
@@ -216,19 +216,34 @@ kbd {
 
 /* rows */
 .row {
+  position: relative;
   display: grid;
-  grid-template-columns: 16px minmax(0, 1fr) auto;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
   align-items: center; gap: 12px;
-  height: 42px; padding: 0 18px;
+  height: 46px; padding: 0 18px;
   border-bottom: 1px solid var(--border);
   transition: background .06s;
 }
 .row:hover { background: var(--hover); }
 .row.sel { background: var(--active); }
+/* The file-identity tile (spec §4.2): the existing category family on the
+   app's tile idiom (as .ftile and the download window's .tile), sized for
+   the row. The live status glyph sits on its corner on a small backdrop so
+   it stays legible over the family strokes. */
+.r-tile { position: relative; width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--group); box-shadow: inset 0 0 0 1px var(--border); }
+.r-tile .r-type svg.ic { width: 20px; height: 20px; stroke-width: 1.4; }
+.r-status { position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); box-shadow: inset 0 0 0 1px var(--border); }
+.r-status .status { width: 13px; height: 13px; }
 .r-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .r-name { font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Completed rows read quieter than active ones (spec §4.1) — the filename
+   steps down to the secondary ramp, still 7.0:1 light / 5.7:1 dark. */
+.row.done .r-name { color: var(--text-2); }
 .r-ext { flex: none; height: 18px; padding: 0 5px; border-radius: 4px; display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 600; color: var(--muted); box-shadow: inset 0 0 0 1px var(--border-2); letter-spacing: .02em; }
-.r-err { color: var(--red); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* A failure's reason rides along after the name but never outweighs it
+   (S3-6): one size down, capped so a long server message ellipsizes before
+   it can crowd the filename out of the line. */
+.r-err { color: var(--red); font-size: 11.5px; font-weight: 450; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; max-width: min(46%, 300px); }
 .r-meta { display: flex; align-items: center; gap: 18px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .r-meta .m-speed { color: var(--text-2); font-weight: 550; min-width: 72px; text-align: right; }
 .r-meta .m-eta { min-width: 52px; text-align: right; }
@@ -240,8 +255,23 @@ kbd {
 .mini.queued i { background: var(--faint); }
 .mini.error i { background: var(--red); opacity: .7; }
 .pct { min-width: 32px; text-align: right; color: var(--muted); }
-.cat { display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 8px 0 7px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--border); font-size: 11.5px; font-weight: 500; color: var(--muted); }
-.cat i { width: 7px; height: 7px; border-radius: 50%; }
+/* Hover/focus-revealed row actions (spec §4.4): one elevated pill floating
+   over the row's right edge — an opaque container (the app's segmented
+   control idiom) so no metadata text peeks out between the buttons and
+   nothing shifts layout. They stay in the tab order and are revealed by
+   :focus-within as focus arrives; on hover-less touch they appear on the
+   selected row (the context menu and inspector keep working as the other
+   paths). */
+.r-act { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--elev); box-shadow: 0 0 0 1px var(--border-2), 0 1px 2px rgba(0, 0, 0, .08); opacity: 0; transition: opacity .08s; }
+.r-act button { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: var(--text-2); pointer-events: none; }
+.r-act button svg.ic { width: 15px; height: 15px; }
+.r-act button:hover { background: var(--btn-hover); color: var(--text); }
+.row:hover .r-act, .row:focus-within .r-act { opacity: 1; }
+.row:hover .r-act button, .row:focus-within .r-act button { pointer-events: auto; }
+@media (hover: none) {
+  .row.sel .r-act { opacity: 1; }
+  .row.sel .r-act button { pointer-events: auto; }
+}
 
 /* onboarding card */
 /* "Connect your browser": a quiet bar in the list, like a group header */

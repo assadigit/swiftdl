@@ -6,6 +6,71 @@ agent-browser against the Vite dev server with the mock backend, viewport
 1120×700. Findings table uses the required format (ID / Severity /
 Screen-region / Observed mismatch / Required correction / Rechecked).
 
+## Session 2.2 — Download row checkpoint review (2026-12-12)
+
+### Captures reviewed
+
+`qa/session-2-2/` (all PIL-verified non-blank, 1120×700): main light +
+dark (all five groups; queued rows seeded through the composer),
+hover-active light + dark, hover-completed light (action pill revealed,
+overlay opacity 1 at capture), row-strip crops. References compared:
+`dashboard-light-dark-approved-direction.png` (primary), with a
+Session-2.2 scope note (mini bar = 3.1, category icon family final form
+= 5.1, group headers = shipped 2.1 treatment, detail page = 3.2, context
+menus = 7.1). Three rounds: **review** (main + rows + hover),
+**recheck** (the action-pill fix), **final** (closing pass). Transcripts:
+`qa/session-2-2/vlm/review-{main,rows,hover}.json`,
+`recheck-hover.json`, `final-main.json`.
+
+### Triage discipline
+
+Same as 1.1/1.2/2.1: every finding was checked against objective
+evidence before action — pixel sampling of the captures (surface
+neutrality, band tints, button edges), live-DOM computed styles and
+`getBoundingClientRect` measurements, the status-deriving grouping audit
+(run at every capture), WCAG contrast math on the token values, CSS
+source inspection, and the written kit specs (written spec > reference
+mockup). Multiple "Critical/Major" claims were refuted by that evidence;
+three real items were acted on (a capture-workflow toast artifact, a
+DOM-pollution artifact, and the pill fix), the rest logged to their
+deferred phases.
+
+### Findings
+
+| ID | Severity | Screen/region | Observed mismatch (VLM claim) | Triage / Required correction | Rechecked |
+|---|---|---|---|---|---|
+| S4-1 | ~~Critical~~ → Refuted | Group-header bands (both themes) | "Tinted bands — green for Downloading, orange for Paused, red for Failed; headers louder than rows" (repeat of S3-4/S3-5) | Pixel-sampled the bands: light `rgb(241,240,234)` (R−G=1, G−B=6 — the kit warm-stone neutral, zero state tint), dark `rgb(37,37,37)` (R=G=B). The "color" is the 14px status glyph, not the band. Band retained: sticky headers need an opaque background (2.1, S3-4); header treatment is frozen this session. | — |
+| S4-2 | ~~Critical~~ → Refuted | Dark theme overall | "Green-tinted surfaces #1E241E–#232A23; rebuild the ramp" (repeat of S1-1) | Pixel-sampled every dark surface: canvas rgb(33,33,33), sidebar rgb(38,38,38), panel rgb(43,43,43), band rgb(37,37,37) — **R=G=B exactly, 0% chroma** (kit graphite #212121/#262626/#2B2B2B/#252525). The VLM's proposed values (#1C1C1E, #202022…) are not kit values and would violate the master plan. | — |
+| S4-3 | ~~Major~~ → Refuted / Deferred (3.1) | Active rows | "No primary cue; percent should be big bold green like the reference" | The large green % + wide bar is the Phase 3.1 progress component (S1-6 already established `.pct` as muted 12px by existing design; progress geometry explicitly frozen this session). | — |
+| S4-4 | ~~Major~~ → Refuted | Paused rows | "Amber is a third hue; render Paused in neutral gray" | Amber is the kit's own paused semantic (master plan §5 `#E9A13A`, spec §4.3 "Paused: orange/amber"). Written spec wins over the reviewer's taste. | — |
+| S4-5 | ~~Major~~ → Refuted / Deferred (10.2) | Extension chips; list card structure; banner; sparkline; kbd chip; sidebar counts | "Chips overweight", "wrap rows in rounded cards", "banner loud", etc. | `.r-ext` chips, the flat list-with-hairlines structure, update banner and sparkline are pre-existing styling unchanged this session (S1-7/S3-12/S1-10 already logged the live ones). Card-structure suggestion has no written-spec basis and is a list-surface restructure outside row-internal scope; noted for 3.1's row redesign if wanted. | — |
+| S4-6 | ~~Major~~ → Deferred (icon phase) | Completed check badges; Clear link color | "Filled green check badges keep completed salient (reference: thin outline check)"; "Clear is green in light / white in dark" | The status-glyph color treatment is S1-9's deferred half — explicitly out of scope ("do not restyle status glyph colors this session"). Clear refuted by computed style: `--muted` (#737B72 light / #999999 dark) in both themes, never green/white. Completed quietness delivered via the filename ramp instead (measured 7.20:1/5.75:1 vs active 12.09:1). | — |
+| S4-7 | ~~Major~~ → Refuted | Truncation "inconsistency" | "`.part` rows look clipped with no ellipsis; long names inconsistent" | Misread: `capture-queued-4.part` is the exact stem of the real filename `capture-queued-4.part.rar` (extension in the chip) — nothing truncated. The one genuinely long name in the crop was a **test artifact** (DOM-injected truncation-test string that the app's innerHTML diff cache kept alive) — see S4-10. | — |
+| S4-8 | Major → **Fixed** | Hover action overlay | "Buttons float over data columns with no backing; speed reads '10.5 M' with '/s' hidden under a button — like a data bug" (valid kernel) | Real: the 96px overlay fully covers the ETA and clips the speed's tail. Fix: the three circular buttons now sit inside one opaque elevated pill (`.r-act` bg `--elev` + `--border-2` ring, the app's segmented-control idiom) — no text peeks between buttons and the cluster reads as one control. | **Yes** — VLM recheck: all 5 checks PASS ("no fragments leak between the circles"; legible both themes; centered; correct button sets; no new defects) |
+| S4-9 | Minor → Refuted / Deferred | Error text tooltip; queued right column; queued track contrast; Paused label weight; pct width | "No affordance for the truncated error" (its own screenshot shows the ellipsis; the full-text `title` tooltip added this session was verified in the DOM — the VLM's proposed correction is already implemented); "queued label stops short of right edge" (the ETA column is empty because a queued download has no ETA — spec §5: never fabricate values); "queued track too faint" (pre-existing `--track` token, 3.1 owns the bar); "Paused label heavier" (same 500 weight as Queued — color, not weight; pre-existing) | Widening the error's max-width (its other suggestion) would reverse the S3-6 subordination this session established — rejected. | — |
+| S4-10 | ~~Minor~~ → **Fixed** (capture artifact) | Dark captures | An "an-extremely-long-download-filename…" row in the dark crop that is not a real download | Real artifact: the truncation DOM test had overwritten a row's name via `textContent`, which the app's `_k` innerHTML diff cache preserved. The row was restored to its true name and `main-dark.png`/`row-strip-main-dark.png` re-captured clean; grouping re-audited 0 issues. | **Yes** — clean final captures |
+| S4-11 | ~~Polish (capture artifact)~~ → **Fixed** | main-dark.png | "Toast 'Downloading d…' clipped at bottom-right" | Real: the composer's 2.8s "Downloading…" toast was still on screen from the queued re-seed. Re-captured after waiting out the toast (bottom-right region verified pure panel by pixel check). Same class as S3-7; capture workflow now waits out *every* toast, not just the settings toast. | **Yes** — final main-dark toast-free |
+| S4-12 | ~~Minor~~ → Refuted | Light-theme tiles | "Glyphs nearly invisible; tiles read as empty gray blocks" | Computed + sampled: glyph `--text` on `--group` = **11.05:1** light (strokes pixel-sampled present in the capture); dark 12.98:1. The quiet tile bg (one luminance step below panel) is the intended treatment. | — |
+| S4-13 | ~~Critical~~ → Refuted | More button "clipped by panel edge" (hover review) | Measured: More button spans x=1072..1100, row/list right edge 1112 — ends **12px inside**, no clipping; all rows' pills identically placed (left=1004, w=96 — the "misaligned cluster" claim in the same review also refuted by these numbers). | — |
+| S4-14 | Minor → Deferred (5.1/10.2) | Completed check badge saturation; covered-while-hovering speed/timestamp | Final-round residuals: the badge treatment stays with the deferred icon phase; the pill covering the ETA while hovering is inherent to the no-layout-shift overlay (spec §4.4 + VLM protocol §7), recheck-verified as reading cleanly, and the inspector keeps full metrics. | Pending icon phase / 10.2 |
+
+### Summary
+
+0 Critical, 0 Major confirmed in scope after triage. One real in-scope
+defect was fixed in session (S4-8 — the pill container for hover
+actions), two capture artifacts were caught and re-captured (S4-10
+DOM pollution, S4-11 toast), and the rest are refuted-with-evidence or
+logged to 3.1 / 5.1 / 10.2. Recheck round: pill fix **PASS** on all five
+checks. Final round verdict: "rows clearly the dominant element over the
+small, muted group headers … completed rows are visibly quieter than
+active rows yet fully legible; the failed row keeps its red error text
+subordinate … no Critical or Major findings remain" — with the three
+remaining Minors triaged above (tooltip already implemented, empty ETA
+spec-correct, track token pre-existing). Grouping and counts verified
+objectively in the live DOM at every capture (TEST-RESULTS.md). B-2
+(icon tile) and B-3 (hover actions) are resolved for this session's
+scope; S3-3 and S3-6 are resolved (DECISIONS.md #14).
+
 ## Session 2.1 — Group-header checkpoint review (2026-12-12)
 
 ### Captures reviewed
