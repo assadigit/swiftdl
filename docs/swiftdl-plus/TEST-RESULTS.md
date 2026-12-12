@@ -3,6 +3,169 @@
 Only commands actually executed, with real outcomes. Environment notes at
 the bottom. Update at every session.
 
+## Session 3.1 — Wide progress component (2026-12-12)
+
+Environment rebuilt from scratch in this sandbox (recycled again — the
+working copy was gone): re-cloned from `origin/main`, verified HEAD
+`02fb5e2` = the Session 2.2 checkpoint with a clean tree, all 7
+session-2-2 captures + 5 VLM transcripts and both kit ZIPs intact; `npm ci`,
+rustup 1.100.1 stable, GTK/WebKit sysroot at `/tmp/sysroot` (80 debs,
+`gtk OK`/`webkit OK`). /tmp is ephemeral, so the sysroot was re-created this
+session per SETUP-RUST-ENV.md.
+
+### Baseline re-run (pre-change, HEAD `02fb5e2`)
+
+| Command | Result |
+|---|---|
+| `npm ci` | OK |
+| `npm run build` | **PASS** — 6 output files, ✓ built in 462 ms |
+| `npm run check` | **PASS** — a11y markup contract, filetype gate (18 fixture rows), dialog visibility contract |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 ("Extension connection, fallback, file-type gate and sync checks passed") |
+| `cargo test --workspace` | **PASS** — swiftdl-app 77 passed / 0 failed / **11 ignored** (Windows-only), swiftdl-engine 14 passed / 0 failed, swiftdl-cli 0 tests → **91 passed, 0 failed, 11 ignored — identical to the Session 2.2 baseline** |
+
+### Post-change (wide two-line row + state-aware progress: `main.ts` + `styles.css` — 2 files, no Rust)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — ✓ built in 525 ms (first iteration) / 586 ms (final, after the VLM-triaged fixes); tsc clean at every step |
+| `npm run check` | **PASS** — "Panel/popup a11y markup contract holds", "UI gate copy: 18 fixture rows + takesOver/gateExtOf checks pass", "New download dialog visibility contract holds" |
+| `node tools/test_extension.cjs` | **PASS** — exit 0, twice (mid-session and final) |
+| `cargo test --workspace` | **PASS** — run twice after the change (mid-session and final): **91 passed, 0 failed, 11 ignored** (swiftdl-app 77/0/11, engine 14/0/0), identical to baseline. **No Rust file changed** (UI sources are not part of the Rust build; the app crate re-embedded the rebuilt `dist/` and still passed). |
+
+### (a) Progress truthfulness (live DOM × mock backend, per-id across ticks)
+
+Method: sampled every rendered bar's fill width (getBoundingClientRect)
+against the **same item's** `downloaded/size` read from the mock's own
+`get_state` through the app's `__TAURI__` bridge, paired by row id, twice
+~1.1 s apart (the mock ticks at 500 ms). **All rows matched within
+rounding** — ubuntu 49.42% real vs 49.41% measured fill (then 49.69 vs
+49.60); paused lofi 35.76 vs 35.76 (frozen, correct); failed dataset
+28.74 vs 28.74 (frozen at failure, correct); completed rows render **no
+bar at all** (bar hidden, no aria progressbar). The `.rpct` label and the
+bar's `aria-valuenow` carry the same floor(pct) value as the fill.
+(An earlier truth-sample that appeared to show a mismatch was an audit
+bug — it paired list positions, not ids, while rows moved between groups
+mid-sample; the per-id re-run is the recorded result.)
+
+### (b) State color matrix (computed styles, BOTH themes)
+
+| State | Fill background (light) | Fill background (dark) | Sheen | Glow | Static? |
+|---|---|---|---|---|---|
+| downloading | `rgb(40,124,77)` = #287C4D | `rgb(54,167,101)` = #36A765 (kit) | `sheen` 2.4 s infinite (running) | 6px 0.45α accent | animated (by design) |
+| paused | `rgb(185,120,12)` = #b9780c | `rgb(233,161,58)` = #E9A13A (kit) | **none** | **none** | static ✓ |
+| failed | `rgb(207,69,64)` = #cf4540, opacity .75 | `rgb(224,96,90)` = #e0605a, opacity .75 | **none** | **none** | static ✓ |
+| completed | — no bar rendered — | — no bar rendered — | — | — | static ✓ (corner check badge is the success indication) |
+| queued | `var(--faint)` fill | same | none | none | static ✓ |
+
+State-colored % at the filename line's right: downloading
+`--accent-text` (5.07:1 light / 4.86:1 dark), paused `--amber`, queued
+`--muted`, failed `--red` — verified per state in both themes via
+getComputedStyle.
+
+### (c) Reduced motion (emulated in the capture browser)
+
+`agent-browser set media reduced-motion` (Chromium emulation; the MQL
+matches). With the guard active on all rendered bars: sheen `::after`
+content **none** + animation **none**, glow `box-shadow` **none**,
+indeterminate band animation **none** (band reads as a dim full-width
+track, still never a percentage). The green fill itself stays — the clear
+static state spec §4.3 requires. Repeated after reload with the emulation
+active (5 rows): sheen/glow none on every bar, fill colors unchanged.
+Without the emulation, sheen `sheen`/2.4s + glow present (round-trip
+check). Capture: `reduced-motion-{light,dark}.png`.
+
+### (d) Indeterminate treatment (simulated — honest limitation)
+
+The mock always sets a size, so a live indeterminate row could not be
+exercised end-to-end; verified via a row-exact test node carrying the
+exact markup `updateBar` emits for `size: null`: fill renders a **30%**
+band, `animation: indet-travel 1.3s infinite`, `aria-label` "…
+progress unknown", and — decisively — **no percentage anywhere on the
+row** (nameLine emits no `.rpct` when size is unknown). The probe node
+was removed; the real download window's pre-existing `.segbar.indet`
+(download.ts:373 sets `indet` when `!it.size && run`) gets the same
+reduced-motion guard so both surfaces behave identically. Not exercised
+against the real backend this session (no display/Tauri runtime in the
+sandbox).
+
+### (e) 2.2 checks re-run on the new row shape
+
+- **Grouping audit** (2.1 pattern: status derived from each row's own
+  badge glyph + bar class + content, compared with the header it follows;
+  header `.gc` counts equal rows per group): **0 issues** at every
+  capture, across intermediate churn states (Downloading 1–3, Paused
+  1–2, Failed 1, Completed 4–7 at various times; group order always
+  `downloading,queued,paused,error,completed`). Grouping survived the
+  geometry change; the `.ghead` treatment is untouched.
+- **Row-state × action matrix**: all rows exact per state
+  (downloading/queued → pause·folder·more; paused → resume·folder·more;
+  error → resume(Retry)·folder·more; completed → open·folder·more) —
+  **no impossible action**; every `.r-act button` carries equal
+  `title`/`aria-label` and stays in the tab order.
+- **Pill geometry on the new shape**: the reserved 100px right gutter
+  means the pill overlaps **zero text nodes** on bar rows (measured per
+  row: no `.r-main`/`.r-meta` child intersects the pill rect) — this
+  resolves the 2.2 known issue "hover actions cover the ETA/timestamp" on
+  all bar rows; completed rows keep the 2.2 overlay position (compact
+  form, metadata under the name, still clear).
+- **Keyboard**: focus reveal (pill opacity 0 → 1 after the .08s
+  transition, pointer-events auto); Space on a focused Pause button
+  paused exactly that row while the other *selected* row did not change
+  state (Space/Enter guard holds — no double-fire); focus carried to the
+  rebuilt Resume button on the state flip; Enter on Resume resumed the
+  row, it moved back into the Downloading group, and focus carried across
+  the group re-insertion (activeElement = the rebuilt Pause button in the
+  row's pill, not body).
+- **Long-filename truncation**: forced ~110-char name on a live bar row:
+  ellipsis renders (`text-overflow: ellipsis`), row width 876px
+  before/after (no widening), row right edge stays inside the list.
+  The injected test string self-healed on the next render tick (verified
+  gone 1.5 s later) — no 2.2-style `_k` cache pollution because the
+  app re-renders rows from real state every 500 ms.
+
+### Row measurements (final CSS state, live DOM)
+
+| Measurement | Value |
+|---|---|
+| bar row height / compact (completed) row | 63.2px / 46px (active rows physically dominant, spec §4.1) |
+| row grid | bar rows `34px minmax(0,1fr) 100px`; completed `34px minmax(0,1fr) 0` (2.2 form) |
+| bar | 840px wide (full row width: 18px left inset, spans under tile + text + gutter), 4px tall, `--track` |
+| fill | real pct via width transition .5s linear; min-width 3px so a 0% fill still shows its state |
+| % anchor (`.rpct`) | 12.5px/550 state-colored, ends 138px from the row's right edge — pill starts 100px from right, so the pill never occludes it (measured per row) |
+| hover pill | unchanged 88×32px, `right: 12px`, vertically centered on the row |
+| completed rows | no bar, no %; filename `--text-2` (2.2 quietness kept); meta (size + timestamp) sits under the name — uniform two-line rhythm (the geometry change this session owns; was right-aligned in 2.2) |
+
+### QA screenshots (mock backend, 1120×700)
+
+`docs/swiftdl-plus/qa/session-3-1/` — all PIL-verified non-blank:
+
+| File | Content |
+|---|---|
+| `main-{light,dark}.png` | Downloading 3, Paused 1, Failed 1, Completed 4 (fresh mock seed state at both capture times; the one long-lived item, ubuntu 6.1 GB, anchors the Downloading group); no toast occlusion — the "Settings saved" and composer "Downloading…" toasts were waited out (3.2–3.4 s) before every capture |
+| `hover-active-{light,dark}.png` | Hover-revealed action pill on a downloading row over the new two-line geometry (pill pixel-verified present: 141/154 samples elev-colored light, 145/154 dark) |
+| `reduced-motion-{light,dark}.png` | Same window with `prefers-reduced-motion` emulated — sheen/glow off, static states clear |
+| `row-strip-main-{light,dark}.png` | Cropped rows region for the focused VLM review |
+| `vlm/{review-main,recheck-rows,final-main}.json` | VLM transcripts (3) |
+
+Theme persisted via the app's own Settings → General → Theme → **Save**
+(the form's `type="submit"` footer button — the first attempt clicked a
+nonexistent `#set-save` id and silently didn't save; closing Settings
+reverted the preview as documented in DECISIONS.md #9. The real Save
+button persists it).
+
+### Session 3.1 a11y log (recorded, deliberately deferred)
+
+- The width transition (.5s linear) on the fill stays under reduced
+  motion: it is progress *change* driven by real backend ticks, not
+  continuous decoration (the 10.2 motion pass may revisit).
+- One-shot entrance animations (pop/toast/slide/fade) and the composer
+  spinner are unchanged by this session's guard (logged since 1.1;
+  10.2 owns the full both-theme motion pass).
+- Pre-existing items from earlier logs remain open (dark `--faint`
+  3.16:1, light `--muted` ~4.2:1, amber/reds as small status text, group
+  label 3.79:1 light / count 2.80:1).
+
+
 ## Session 2.2 — Download row layout and interactions (2026-12-12)
 
 Environment rebuilt from scratch in this sandbox (recycled again — the

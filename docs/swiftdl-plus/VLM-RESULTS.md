@@ -6,6 +6,67 @@ agent-browser against the Vite dev server with the mock backend, viewport
 1120×700. Findings table uses the required format (ID / Severity /
 Screen-region / Observed mismatch / Required correction / Rechecked).
 
+## Session 3.1 — Wide progress component review (2026-12-12)
+
+### Captures reviewed
+
+`qa/session-3-1/` (all PIL-verified non-blank, 1120×700; strips 884×530):
+`main-{light,dark}.png` (Downloading 3, Paused 1, Failed 1, Completed 4 —
+fresh seed state, toasts waited out), `hover-active-{light,dark}.png`
+(pill revealed over the new two-line geometry),
+`reduced-motion-{light,dark}.png` (`prefers-reduced-motion` emulated),
+`row-strip-main-{light,dark}.png`. References compared:
+`dashboard-light-dark-approved-direction.png` (primary). Three rounds:
+**review** (main light+dark), **recheck** (row strips + both hovers, after
+the in-session fixes), **final** (closing pass on both mains). Transcripts:
+`qa/session-3-1/vlm/{review-main,recheck-rows,final-main}.json`.
+A pre-implementation VLM read of the reference image also grounded the
+geometry decisions (bar spans full width below both text lines; % on line
+1 at the right; no bar on completed rows) — treated as direction only,
+written specs win.
+
+### Triage discipline
+
+Same as every prior session: each finding was checked against objective
+evidence before action — getComputedStyle typography/color reads,
+getBoundingClientRect geometry, per-id fill-width-vs-backend sampling,
+pixel sampling of the captures, and the status-deriving grouping audit
+(run at every capture). Both "Major" claims in round 1 were refuted by
+measurement (the S4-1/S4-2/S4-13 pattern again); two Minor kernels were
+real and fixed in session; animation claims were settled by DOM
+animationName/box-shadow reads + pixel sampling, not by stills.
+
+### Findings
+
+| ID | Severity | Screen/region | Observed mismatch (VLM claim) | Triage / Required correction | Rechecked |
+|---|---|---|---|---|---|
+| S5-1 | ~~Major~~ → Refuted | % typography "inconsistent" (downloading % "larger and bolder" than paused %) | getComputedStyle: downloading % and paused % are **identical** — 12.5px / weight 550 both; the only difference is color (green vs amber), which is the state coloring the spec itself requires. The VLM read color salience as size. No change. | — |
+| S5-2 | ~~Major~~ → Refuted | "Suspicious full-width line under completed rows … indistinguishable from a progress track" | The line is the list's pre-existing 1px row-separator `border-bottom` (`--border`), at the row's bottom edge on **every** row since before 2.1 — not a track. The active bar sits 8px above the row border with 4px thickness, a different position and geometry. No bar exists on completed rows: the `.r-bar` node is `hidden` (verified in DOM). No change. | — |
+| S5-3 | Minor → **Fixed** | Failed row's error text "collapses the % column; ragged right edge" | Valid kernel: error rows had no %, so the right state column was inconsistent across states. Fix: the failed row now carries its **real frozen %** (red, same downloaded/size truth — 30% at capture) in the same right slot as other states; the error reason stays beside the name (S3-6 subordination, 2.2-frozen). | **Yes** — recheck: "failed row shows 30% in red at the right state column … ✅" |
+| S5-4 | Minor → **Fixed** | "% and pill share the same slot; hover would occlude the %" | Valid kernel: the % sat at the column's right edge, flush with where the pill lands. Fix: `.rpct { margin-right: 8px }` parks it clear of the reserved gutter — measured: % ends 138px from the row's right edge, pill starts 100px from right; per-row intersection test: pill overlaps zero text nodes. (This also structurally resolves the 2.2 known issue "pill covers ETA/timestamp" on bar rows.) | **Yes** — recheck: "% x-position identical between hovered and unhovered rows … ✅" |
+| S5-5 | Minor → Refuted | "Paused 0% row reads blank" (optional nub) | Fixed by the 3px min-width nub (implemented as a legibility measure). At capture the paused row was 31%, so the specific claim wasn't reproducible; the nub covers the 0% case anyway. | n/a (nub shipped) |
+| S5-6 | Polish → Refuted (verified in DOM) | "Sheen/glow not verifiable from stills — do not sign off without a separate check" | Done, as required: DOM reads show `animation: sheen 2.4s infinite` + 6px/0.45α glow on downloading fills and **none** on paused/failed; pixel sampling of both captures shows the sheen band present in both themes (216 vs 201 brighter-than-base samples — statistically identical; the round-2 "light-theme sheen missing" claim was the same capture-timing misread). | — |
+| S5-7 | Polish → Refuted | "Failed bar width ~50% is unspecified — confirm it freezes at real progress" | Confirmed: the failed fill is the item's real frozen `downloaded/size` (28.74% at audit time, matched by the per-id truthfulness check) — the same render path as active rows. Never an arbitrary width. | — |
+| S5-8 | Minor → Deferred (10.2, pre-existing) | "Error text truncates mid-word" | Standard `text-overflow: ellipsis` behavior, the app-wide idiom for every truncating text since before 2.2; full text is in the `title` tooltip (2.2-shipped, verified in DOM) and the inspector's Details row. Word-boundary truncation is a 10.2 polish candidate across all truncating surfaces. | — |
+| S5-9 | Polish → Deferred (3.2/5.1) | "Paused label in the speed slot — ragged second line" / "badge overlaps tile corner" | The metrics-line arrangement is pre-existing and owned by 3.2 (metrics layout); the tile/badge design is 2.2-shipped and owned by the icon phase (5.1). Logged. | — |
+| S5-10 | Polish → Refuted (pre-existing/mock-only) | Final-round: "error affordance invisible" / "preview banner low contrast" / "Clear is text-only" | The error's full-text tooltip exists (DOM-verified; invisible in stills by nature — S4-9 pattern); the preview banner is the mock's dev-mode element (not in production builds); Clear is the 2.1-frozen header treatment. | — |
+
+### Summary
+
+0 Critical, 0 Major confirmed in scope after triage. Two real Minor
+kernels were fixed in session (S5-3 failed-row % in the state column,
+S5-4 %/pill de-conflict) and recheck-verified; both round-1 Majors were
+refuted by measurement (S5-1 typography identical, S5-2 the pre-existing
+row hairline); animation concerns were settled by DOM reads + pixel
+sampling (S5-6/S5-7). Final-round verdict: **SHIP — "No Critical or Major
+findings remain in either screenshot … Session 3.1 (wide progress
+component) is approved for close-out"**, with the three remaining
+Polish items triaged above. The objective checks (truthfulness per-id
+across ticks, state matrix both themes, reduced-motion emulation,
+grouping audit, 2.2 matrix/keyboard/truncation re-runs) all passed and
+are recorded in TEST-RESULTS.md.
+
+
 ## Session 2.2 — Download row checkpoint review (2026-12-12)
 
 ### Captures reviewed

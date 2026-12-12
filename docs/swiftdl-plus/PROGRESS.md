@@ -12,11 +12,12 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 - **Branch:** `main` (repository has no feature-branch/PR convention; the
   owner's commits push directly to `main`. SwiftDL+ work also goes to
   `main` to match that convention — see DECISIONS.md #1.)
-- **HEAD at session start:** `55aa980` ("feat(ui): refine download group
-  hierarchy"). Sandbox note: this session's sandbox had been recycled and the
-  working copy was gone; the clone was re-created from `origin/main`
-  (verified at exactly `55aa980`, clean tree, session-2-1 QA artifacts and
-  kit ZIP intact) before any work.
+- **HEAD at session start:** `02fb5e2` ("feat(ui): refine download row
+  layout and hover actions"). Sandbox note: this session's sandbox had
+  been recycled again and the working copy was gone; the clone was
+  re-created from `origin/main` (verified at exactly `02fb5e2`, clean
+  tree, all 7 session-2-2 captures + 5 VLM transcripts and both kit
+  ZIPs intact) before any work.
 - **Session 0.1 status:** COMPLETE (audit, mapping, baseline, screenshots)
 - **Session 1.1 status:** COMPLETE (design tokens aligned to the kit values,
   both themes verified; see Session 1.1 log below)
@@ -30,7 +31,13 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   hover/focus action pill, quieter completed rows, S3-3/S3-6 resolved;
   grouping re-verified, keyboard/matrix checks, VLM 0 confirmed defects;
   see Session 2.2 log)
-- **Next session:** 3.1 — Wide progress component (asset-independent;
+- **Session 3.1 status:** COMPLETE (wide two-line row + state-aware
+  progress bar — real fill, sheen+glow downloading only, amber/red
+  static, completed barless, indeterminate band, state-colored %, the
+  app's first prefers-reduced-motion guard; truthfulness/state-matrix/
+  reduced-motion/grouping/2.2-checks all verified; VLM 0 confirmed
+  defects after triage; see Session 3.1 log)
+- **Next session:** 3.2 — Metrics & download detail page (asset-independent;
   may proceed while Bundle A is pending).
 
 ## Phase / session status
@@ -42,8 +49,8 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 1 Design foundation | 1.2 SwiftDL+ brand integration | **Part A complete** (labels); Part B (icon) **asset-blocked** — Bundle A pending |
 | 2 Dashboard | 2.1 Nav, sections, grouping | **Complete** |
 | 2 Dashboard | 2.2 Row layout & interactions | **Complete** (this commit) |
-| 3 Progress & detail | 3.1 Wide progress component | Not started (next — asset-independent) |
-| 3 Progress & detail | 3.2 Metrics & detail page | Not started |
+| 3 Progress & detail | 3.1 Wide progress component | **Complete** (this commit) |
+| 3 Progress & detail | 3.2 Metrics & detail page | Not started (next — asset-independent) |
 | 4 New Download dialog | 4.1 Dialog layout & visibility | Not started (much already true; verify + polish) |
 | 5 Categories & search | 5.1 Category icon/color system | Not started — final icons asset-gated (Bundle A) |
 | 5 Categories & search | 5.2 Search & organization | Not started |
@@ -55,6 +62,81 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 9 Sounds | 9.1 Sound playback infrastructure | Not started — final audio asset-gated (Bundle B) |
 | 9 Sounds | 9.2 Integrate final five sounds | Not started — asset-gated (Bundle B) |
 | 10 Final QA | 10.1/10.2/10.3 | Not started |
+
+## Session 3.1 — Wide progress component (2026-12-12)
+
+**Scope:** make the progress bar the dominant row element per PRODUCT-UX-SPEC
+§4.3 — the wide two-line row geometry (DECISIONS.md #5/#16), the state-aware
+bar (green + restrained sheen/glow while downloading only; amber/red static;
+completed barless static success), indeterminate treatment, the state-colored
+%, and the app's first `prefers-reduced-motion` guard. Replace the narrow
+right-column mini bar (`.mini` + `.pct`, B-1). Keep everything 2.1/2.2
+shipped intact (headers, tile/badge, action pill semantics + keyboard path,
+completed quietness, error treatment, truncation; the pill may move — it
+gained a reserved gutter). No detail-page work (3.2), no category icons
+(5.1), no context-menu behavior (7.1), no notifications/sounds (8/9), no
+Rust changes.
+
+**Completed:**
+
+1. **Environment recovery.** Sandbox recycled again (working copy gone).
+   Re-cloned from `origin/main`, confirmed HEAD `02fb5e2` = the Session
+   2.2 checkpoint with a clean tree, all 7 session-2-2 captures + VLM
+   transcripts and both kit ZIPs present, then rebuilt the env per
+   SETUP-RUST-ENV.md (npm ci; rustup 1.100.1; 80-deb sysroot, `gtk
+   OK`/`webkit OK`). Baseline re-run fully green — identical counts to
+   2.2 (TEST-RESULTS.md).
+2. **Wide two-line row + state-aware bar** (rationale and final values in
+   DECISIONS.md #16): every progress-owing row now renders line 1
+   (filename + ext chip + error + state-colored %) over line 2 (metrics)
+   with a full-width 4px bar below; completed rows keep the compact 2.2
+   form (no bar, no % — corner check = success). The fill is the real
+   `downloaded/size` set imperatively (DOM built once per shape so the
+   sheen and width transition survive progress ticks); `.mini`/`.pct`
+   removed. Downloading: kit green fill + clipped travelling sheen +
+   soft accent glow; paused amber static; failed red @.75 static; queued
+   faint static. Indeterminate (unknown size): travelling band, no %,
+   aria "progress unknown". `role="progressbar"` + aria-valuenow on the
+   bar. Segmentation stays in the inspector (evidence in #16).
+3. **Reduced-motion guard** (the a11y item pending since 1.1): under
+   `prefers-reduced-motion: reduce` the sheen and glow come off the
+   downloading fill, the indeterminate band (row bar and the download
+   window's segbar) freezes as a dim full track — the static states stay
+   clear. Verified by emulating the media in the capture browser (DOM
+   reads + both-theme captures).
+4. **Verification:** `npm run build` ✓ (525/586 ms), `npm run check` ✓
+   (3 contract tests), `tools/test_extension.cjs` ✓ twice, `cargo test
+   --workspace` ✓ twice — 91 passed / 0 failed / 11 ignored, identical
+   to baseline; **no Rust file changed**. Objective checks (all recorded
+   in TEST-RESULTS.md): (a) per-id fill-truthfulness across ticks —
+   every bar within rounding of its item's real downloaded/size; (b)
+   state color matrix in both themes via computed styles; (c)
+   reduced-motion emulation — sheen/glow removed, static clear;
+   (d) the 2.1 grouping audit re-run — 0 issues at every capture;
+   (e) the 2.2 checks re-run on the new shape — action matrix exact (no
+   impossible action), keyboard (focus reveal, Space + guard, Enter,
+   both focus carries), long-filename truncation without row widening;
+   plus the pill-overlap measurement (the reserved gutter means the
+   pill covers zero text nodes — the 2.2 known issue is resolved on bar
+   rows). 8 QA captures in `qa/session-3-1/` (main light + dark, hover
+   light + dark, reduced-motion light + dark, two row strips), all
+   PIL-verified non-blank, toasts waited out, theme persisted via
+   Settings → Save. VLM review → recheck → final per
+   VLM-VERIFICATION-PROTOCOL.md — **0 Critical/Major confirmed in scope
+   after triage**; two real Minor kernels fixed in session (failed-row %
+   joins the state column; % parked clear of the pill) and
+   recheck-verified; both round-1 Majors refuted by measurement; final
+   verdict SHIP (VLM-RESULTS.md Session 3.1).
+
+**Known issues / deferred:** the indeterminate band was verified via a
+row-exact DOM probe (the mock always sets a size — not exercised against a
+live backend); the fill's width transition stays under reduced motion
+(progress change, not decoration — 10.2 may revisit); entrance animations
+and the spinner remain unguarded (10.2 both-theme motion pass); error-text
+mid-word ellipsis (pre-existing idiom, 10.2); paused "Paused" label sits
+in the speed slot (3.2 metrics layout); badge/tile corner polish (5.1).
+
+**Risks / blockers:** none. Next session 3.2 needs no assets.
 
 ## Session 0.1 — Audit and baseline (2026-12-11)
 
@@ -357,11 +439,11 @@ its icon integration part is asset-gated (Bundle A).
 
 ## Remaining work
 
-Per phase table above. The immediate next session is 3.1 (Wide progress
-component — asset-independent; see NEXT-SESSION.md; the row-layout
-state 3.1 builds on is this session's, and the deferred findings that
-land there are listed in VLM-RESULTS.md Session 2.2). The pending asset
-lane: Bundle A `SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip` for the Session 1.2
-Part B production icon (plus Phase 5.1 category icons); Bundle B
-`SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip` for Phase 9.2 sounds.
+Per phase table above. The immediate next session is 3.2 (Metrics &
+download detail page — asset-independent; see NEXT-SESSION.md; it builds
+on this session's row geometry and owns the metrics-line arrangement,
+the detail-page metrics layout and the address disclosure). The pending
+asset lane: Bundle A `SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip` for the
+Session 1.2 Part B production icon (plus Phase 5.1 category icons);
+Bundle B `SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip` for Phase 9.2 sounds.
 Asset-independent sessions continue while those are pending.

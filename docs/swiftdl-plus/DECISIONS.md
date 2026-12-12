@@ -289,6 +289,82 @@ at the repo root).
       reverse the subordination S3-6 asked for); the full reason stays
       reachable via tooltip and the inspector's Details section.
 
+16. **Session 3.1 wide progress component** (spec §4.3; resolves B-1 and
+    S4-3's deferred big-%; delivers the a11y log's reduced-motion item,
+    pending since 1.1). All row-internal progress geometry; the 2.1 group
+    headers and the 2.2 tile/badge/actions/error/truncation treatments
+    are unchanged:
+    - **Two-line row geometry**: `.row` becomes a grid of tile / text
+      block / reserved 100px right gutter; the text block stacks line 1
+      (filename + ext chip + error + state-colored %) over line 2
+      (metrics); `.r-bar` spans `grid-area 2/1/3/4` — the full row width
+      below both lines, 4px tall on `--track`. Bar rows are 63.2px (two
+      text lines need the room; active rows are physically dominant per
+      §4.1); **completed rows keep the compact 46px 2.2 form with no bar
+      and no %** — the approved reference shows completed rows without a
+      track and the corner check is the success indication (§4.3 static
+      success). Completed meta (size + timestamp) moved under the name
+      (right-aligned in 2.2): uniform two-line rhythm, still clear of
+      the pill. The reserved gutter structurally resolves the 2.2 known
+      issue "hover pill covers the ETA/timestamp" on every bar row
+      (measured: the pill overlaps zero text nodes).
+    - **Progress truthfulness**: the fill width is set imperatively from
+      `item.downloaded/size` on each render — never a faked value; the
+      width `.5s linear` transition is progress change, not decoration.
+      The bar's DOM is built once per shape (state + indeterminate) and
+      only the fill width updates afterwards — rebuilding per tick would
+      restart the sheen every 500 ms and defeat the width transition.
+      `role="progressbar"` + aria-valuenow/min/max on the bar; the
+      unknown-size case gets "progress unknown" and no number anywhere.
+    - **The hybrid treatment**: `.rbar.dl` fill = `--accent` (kit green
+      per theme), a diagonal white .5-alpha sheen band sweeping the
+      filled segment only (clipped to the fill, transform-only, 2.4 s
+      loop — decorative, implies no extra progress), plus a soft 6px
+      `--accent-2` glow at 0.45 alpha. Paused = amber static, failed =
+      red at .75 opacity static, queued = `--faint` static — verified
+      by computed styles: no animationName, no shadow on any of them.
+      Completed: no bar at all.
+    - **Segmentation choice (decided with evidence)**: the wide row bar
+      keeps a **simple fill** — no per-connection segmentation.
+      Evidence: `segBar`'s per-part hairlines read as texture at 4px
+      row scale (the inspector's bar + connection-map UI exists
+      precisely to explain them); a sheen travelling over segmented
+      parts would blur into exactly the "implies extra progress"
+      ambiguity §4.3 prohibits; and the segmentation data stays fully
+      available in the inspector (unchanged `segBar` + lanes). The row
+      bar answers "how far"; the inspector answers "how".
+    - **State-colored % (line 1)**: `.rpct` 12.5px/550 at the filename
+      line's right — downloading `--accent-text`, paused `--amber`,
+      queued `--muted`, failed `--red` (the failed row keeps its real
+      frozen % — the same downloaded/size truth; the error reason stays
+      beside the name, S3-6-frozen). Never larger than the filename.
+      Parked 8px inside the text column so the hover pill never
+      occludes it (VLM S5-4, fixed + recheck-verified). The old
+      right-column `.mini` + `.pct` are removed (B-1 resolved).
+    - **Indeterminate**: unknown total size → a 30% band travels the
+      track (`indet-travel` 1.3s), **no percentage anywhere**; the
+      per-download window's pre-existing `.segbar.indet` keeps the
+      identical treatment. Honest limitation: the mock always sets a
+      size, so this was verified against a row-exact DOM probe, not a
+      live backend item (TEST-RESULTS.md).
+    - **Reduced motion — the app's first guard**: `@media
+      (prefers-reduced-motion: reduce)` removes the sheen (content +
+      animation none) and the glow, and freezes the indeterminate band
+      as a dim full-width track (still no invented %), on both the row
+      bar and the download window's segbar. The green fill, state
+      colors and % stay — the clear static state §4.3 requires.
+      Verified by emulating `prefers-reduced-motion` in the capture
+      browser (DOM reads + captures in both themes). Entrance animations
+      (pop/toast/slide/fade) and the composer spinner stay logged for
+      the 10.2 both-theme motion pass.
+    - **VLM-driven fixes**: S5-3 (failed-row % joins the state column)
+      and S5-4 (% parked clear of the pill) — both recheck-verified;
+      the two round-1 Majors (S5-1 typography "inconsistency", S5-2
+      "completed-row track") were refuted by measurement (identical
+      computed type; the "line" is the pre-existing row hairline) and
+      changed nothing.
+
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

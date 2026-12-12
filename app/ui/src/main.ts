@@ -189,25 +189,82 @@ function makeRow(id: number): RowEl {
   // One cluster answers "what is this file" (the category tile) and "what is
   // happening to it" (the status glyph pinned to its corner), so the filename
   // keeps the room the old status-glyph column took (spec §4.2).
-  el.innerHTML = `<span class="r-tile"><span class="r-type fam"></span><span class="r-status"></span></span><div class="r-main"></div><div class="r-meta"></div><div class="r-act"></div>`;
+  // Wide two-line row (spec §4.3 / DECISIONS.md #5): line 1 = filename with
+  // the state-colored percentage at its right, line 2 = metrics, then the
+  // full-width progress bar below. Completed rows keep the compact 2.2
+  // single-line form (no bar — the corner check is the success indication).
+  // The .r-act pill floats over the reserved right zone, covering no text.
+  el.innerHTML = `<span class="r-tile"><span class="r-type fam"></span><span class="r-status"></span></span><div class="r-lines"><div class="r-main"></div><div class="r-meta"></div></div><div class="r-bar" hidden></div><div class="r-act"></div>`;
   const tile = el.firstElementChild as HTMLElement;
-  el._c = [tile.children[0] as HTMLElement, tile.children[1] as HTMLElement, el.children[1] as HTMLElement, el.children[2] as HTMLElement, el.children[3] as HTMLElement]; el._k = [];
+  const lines = el.children[1] as HTMLElement;
+  el._c = [tile.children[0] as HTMLElement, tile.children[1] as HTMLElement, lines.children[0] as HTMLElement, lines.children[1] as HTMLElement, el.children[2] as HTMLElement, el.children[3] as HTMLElement]; el._k = [];
   return el;
 }
 function set(el: RowEl, i: number, html: string) { if (el._k[i] !== html) { el._k[i] = html; el._c[i].innerHTML = html; } }
+// Line 1: filename, extension chip, error (failed rows) and — for states that
+// still owe progress — the percentage at the line's right edge, state-colored
+// (the active row's primary cue per the approved reference; muted hierarchy
+// kept: filename first, % a numeric anchor, never larger than the name). The
+// failed row keeps its real frozen % too (red — the same downloaded/size
+// truth), so the right edge reads as one consistent state column across
+// downloading/paused/queued/failed; the error reason stays beside the name
+// (S3-6 subordination, 2.2). The % is empty only when the total size is
+// unknown — a % must never be invented.
+function nameLine(it: Item) {
+  const e = ext(it.filename);
+  const p = it.size ? Math.floor(pct(it)) : null;
+  const rpct = p != null && it.status !== "completed" ? `<span class="rpct ${it.status}">${p}%</span>` : "";
+  return `<span class="r-name" title="${esc(it.filename)}">${esc(it.filename.replace(/\.[^.]+$/, "") || it.filename)}</span>${e ? `<span class="r-ext">${e}</span>` : ""}${it.status === "error" ? `<span class="r-err" title="${esc(it.error || "Failed")}">${esc(it.error || "Failed")}</span>` : ""}${rpct}`;
+}
+// Line 2: the metrics. Values the model does not have stay "—" / empty —
+// never fabricated (spec §5).
 function meta(it: Item) {
-  const p = Math.floor(pct(it));
-  const mini = (cls: string) => `<span class="mini ${cls}"><i style="width:${pct(it)}%"></i></span><span class="pct">${it.size ? p + "%" : ""}</span>`;
   switch (it.status) {
     case "downloading":
-      return `${mini("")}<span class="m-size">${bytes(it.downloaded)} / ${bytes(it.size)}</span><span class="m-speed">${it.speed > 0 ? speed(it.speed) : "Connecting…"}</span><span class="m-eta">${dur(eta(it))}</span>`;
-    case "queued": return `${mini("queued")}<span class="m-size">${it.size ? bytes(it.size) : "—"}</span><span class="m-speed" style="color:var(--muted);font-weight:500">Queued · #${queuePos(it)}</span><span class="m-eta"></span>`;
-    case "paused": return `${mini("paused")}<span class="m-size">${bytes(it.downloaded)} / ${bytes(it.size)}</span><span class="m-speed" style="color:var(--amber);font-weight:500">Paused</span><span class="m-eta"></span>`;
+      return `<span class="m-size">${bytes(it.downloaded)} / ${bytes(it.size)}</span><span class="m-speed">${it.speed > 0 ? speed(it.speed) : "Connecting…"}</span><span class="m-eta">${dur(eta(it))}</span>`;
+    case "queued": return `<span class="m-size">${it.size ? bytes(it.size) : "—"}</span><span class="m-speed" style="color:var(--muted);font-weight:500">Queued · #${queuePos(it)}</span>`;
+    case "paused": return `<span class="m-size">${bytes(it.downloaded)} / ${bytes(it.size)}</span><span class="m-speed" style="color:var(--amber);font-weight:500">Paused</span>`;
     case "error": return `<span class="m-size">${bytes(it.size)}</span><span class="m-when">${when(it.addedAt)}</span>`;
     // The category moved onto the row tile, so the completed meta line is
-    // just size + timestamp (spec §4.2).
+    // just size + timestamp (spec §4.2); no bar, no % — the corner check is
+    // the success indication (spec §4.3 static success).
     default: return `<span class="m-size">${bytes(it.size)}</span><span class="m-when">${when(it.completedAt)}</span>`;
   }
+}
+// The wide progress component (spec §4.3): fill width is always the real
+// item.downloaded/size — never a faked value. Downloading = green + the
+// travelling sheen + the soft state-colored glow; paused amber, failed red,
+// queued neutral — all static, never animated. Unknown total size → the
+// indeterminate band (a clearly indeterminate treatment, no invented %).
+// The bar's DOM is built once per shape (state, indeterminate) and updated
+// imperatively after that, so progress ticks move the fill through its CSS
+// transition instead of rebuilding it — the sheen would restart on every
+// tick otherwise. Segmentation stays in the inspector's connection map
+// (util.ts segBar): the row bar keeps a single fill, because per-part
+// hairlines read as texture at row scale and the moving sheen must not
+// imply extra progress (spec §4.3).
+function updateBar(el: RowEl, it: Item) {
+  const bar = el._c[4];
+  const show = it.status !== "completed";
+  const cls = it.status === "downloading" ? "dl" : it.status === "paused" ? "paused" : it.status === "error" ? "failed" : "queued";
+  const key = show ? `${cls}${it.size ? "" : "-indet"}` : "";
+  if (el._k[4] !== key) {
+    el._k[4] = key;
+    el.classList.toggle("with-bar", show);
+    bar.hidden = !show;
+    if (!show) { bar.innerHTML = ""; bar.removeAttribute("role"); bar.removeAttribute("aria-label"); bar.removeAttribute("aria-valuenow"); return; }
+    bar.className = `r-bar rbar ${cls}${it.size ? "" : " indet"}`;
+    bar.setAttribute("role", "progressbar");
+    bar.setAttribute("aria-label", it.size ? `${it.filename} progress` : `${it.filename} progress unknown`);
+    bar.setAttribute("aria-valuemin", "0");
+    bar.setAttribute("aria-valuemax", "100");
+    bar.innerHTML = "<i></i>";
+  }
+  if (!show) return;
+  if (!it.size) return; // indeterminate: the band's width comes from its class
+  const p = Math.min(100, (it.downloaded / it.size) * 100);
+  (bar.firstElementChild as HTMLElement).style.width = `${p}%`;
+  bar.setAttribute("aria-valuenow", String(Math.floor(p)));
 }
 // Hover/focus-revealed row actions (spec §4.4): the state's own primary
 // action, Show in folder and More — every one an existing act()/itemMenu
@@ -230,17 +287,17 @@ function updateRow(el: RowEl, it: Item) {
   (el.firstElementChild as HTMLElement).title = it.category;
   set(el, 0, icon(cat(it).icon));
   set(el, 1, statusIcon(it));
-  const e = ext(it.filename);
-  set(el, 2, `<span class="r-name" title="${esc(it.filename)}">${esc(it.filename.replace(/\.[^.]+$/, "") || it.filename)}</span>${e ? `<span class="r-ext">${e}</span>` : ""}${it.status === "error" ? `<span class="r-err" title="${esc(it.error || "Failed")}">${esc(it.error || "Failed")}</span>` : ""}`);
+  set(el, 2, nameLine(it));
   set(el, 3, meta(it));
+  updateBar(el, it);
   const a = actions(it);
-  if (el._k[4] !== a) {
+  if (el._k[5] !== a) {
     // A state flip rebuilds the buttons (Pause becomes Resume); hand focus to
     // the same slot so keyboard users never lose it mid-interaction.
     const activeEl = document.activeElement;
-    const active = activeEl && el._c[4].contains(activeEl) ? [...el._c[4].children].indexOf(activeEl) : -1;
-    el._k[4] = a; el._c[4].innerHTML = a;
-    if (active >= 0) (el._c[4].children[active] as HTMLElement).focus();
+    const active = activeEl && el._c[5].contains(activeEl) ? [...el._c[5].children].indexOf(activeEl) : -1;
+    el._k[5] = a; el._c[5].innerHTML = a;
+    if (active >= 0) (el._c[5].children[active] as HTMLElement).focus();
   }
 }
 function renderList() {
