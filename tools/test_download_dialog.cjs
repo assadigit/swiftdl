@@ -50,15 +50,21 @@ assert.ok(/Can't resume · 1 connection/.test(dialog), "the non-resumable case m
 assert.ok(dialog.includes('<select id="c-cat">'), "Category must remain an editable <select>");
 assert.ok(dialog.includes('$("c-cat").onchange'), "changing the category must still be wired");
 
-// 7. The theme contract: the dark palette is neutral graphite (spec §1).
+// 7. The theme contract: the SwiftDL+ kit palette (MASTER-IMPLEMENTATION-PLAN
+//    §5). Dark is the kit graphite ladder; the primary action is the kit
+//    green in both themes; light stays warm stone. Light/dark readable
+//    splits are recorded in docs/swiftdl-plus/DECISIONS.md #10.
 const css = fs.readFileSync(path.join(root, "app", "ui", "src", "styles.css"), "utf8");
 const dark = css.slice(css.indexOf('[data-theme="dark"]'));
-assert.ok(/--bg: #242424/.test(dark) && /--panel: #303030/.test(dark) && /--elev: #383838/.test(dark), "the dark surfaces must be the spec's graphite ladder (#242424 → #303030 → #383838)");
-assert.ok(/--accent: #26834F/.test(dark), "the dark primary action stays the spec's green");
-assert.ok(/--primary-bg: #26834F/.test(dark), "the dark primary button background must be green, not white");
+assert.ok(/--bg: #212121/.test(dark) && /--sidebar: #262626/.test(dark) && /--panel: #2B2B2B/.test(dark) && /--elev: #303030/.test(dark), "the dark surfaces must be the kit graphite ladder (#212121 → #262626 → #2B2B2B → #303030)");
+assert.ok(/--text: #ECECEC/.test(dark) && /--text-2: #A5A5A5/.test(dark), "the dark text ramp must be the kit primary/secondary greys");
+assert.ok(/--accent: #36A765/.test(dark), "the dark progress/interactive green is the kit downloading green");
+assert.ok(/--primary-bg: #287C4D/.test(dark), "the dark primary button background must be the kit primary green, not white");
+assert.ok(/--amber: #E9A13A/.test(dark), "the dark paused state is the kit amber");
 const light = css.slice(0, css.indexOf('[data-theme="dark"]'));
-assert.ok(/--primary-bg: #26834F/.test(light), "the light primary button background must be green, not black");
-assert.ok(/--bg: #F2F1EB/.test(light) && /--panel: #FAF9F4/.test(light), "the light surfaces must be the spec's warm stone palette");
+assert.ok(/--primary-bg: #287C4D/.test(light), "the light primary button background must be the kit primary green, not black");
+assert.ok(/--accent: #287C4D/.test(light) && /--green: #287C4D/.test(light), "the light greens sit on the kit primary green (readable split; #36A765 fails AA on light surfaces)");
+assert.ok(/--bg: #F2F1EB/.test(light) && /--panel: #FAF9F4/.test(light), "the light surfaces must be the kit warm stone palette");
 
 // 8. Category icons: all seven categories use the generated two-tone family
 //    (Music/Programs extended with owner approval on 2026-12-11, spec §5).

@@ -68,7 +68,59 @@ at the repo root).
    (glm-4.6v-plus etc.); local Chromium via agent-browser for captures.
    Screenshot workflow: mock backend (`npm run dev`), `window.setTheme()`
    to force themes, screenshot, PIL non-blank check, VLM review against the
-   kit references.
+   kit references. Session 1.1 addition: to *persist* a theme across
+   captures, switch it through Settings → General → Theme + Save — closing
+   the Settings dialog reverts an unsaved preview (`restoreTheme`,
+   main.ts), which silently re-themes later screenshots. VLM output is
+   triaged against objective evidence (pixel sampling, live-DOM dumps,
+   source) before it changes anything; several 1.1 findings were refuted
+   that way (see VLM-RESULTS.md).
+10. **Session 1.1 token mapping** (kit values with documented readable
+    splits; contrast measured with WCAG relative luminance):
+    - Dark surfaces exactly per kit: bg `#212121`, sidebar `#262626`,
+      panel `#2B2B2B`, elev `#303030`, group/input `#252525`, border
+      `#414141` (already kit). `--menu` translucency follows elev
+      (rgba(48,48,48,.92)). Light verified already matching the kit and
+      left unchanged (warm stone is the kit's own light direction).
+    - Dark text ramp: text `#ECECEC` (kit primary), text-2 `#A5A5A5`
+      (kit secondary), muted **`#999999` (AA split** — kit muted `#777777`
+      is 3.16:1 on the new panel, below the 4.5:1 the 11.5–12.5px metadata
+      in this slot needs; `#999999` passes at 4.63–5.65:1 everywhere),
+      faint `#777777` (kit muted, for the quietest slot — matches the
+      light theme's pre-existing faint de-emphasis level of ~3.0:1;
+      a11y-logged).
+    - Greens: dark `--accent`/`--accent-2`/`--green` = kit downloading
+      green `#36A765` (4.63:1 on panel; also the areaChart color at
+      runtime); light `--accent`/`--green` = kit primary `#287C4D` (kit
+      downloading green is 2.07:1 on light surfaces — unusable for light
+      state text/fills). `--primary-bg: #287C4D` in BOTH themes (kit: Start
+      button solid green in both themes; white label 5.15:1), hover
+      `#237347` (same step as before, white 5.81:1). `--accent-text` kept
+      per-theme readable variants (`#1F7A46` light 5.07:1, `#4CAF7D` dark
+      4.86–5.93:1). `--accent-soft`, `--icon-acc`, `--blue`, `--border-2`,
+      `--btn-hover`, shadows unchanged (already neutral/restrained).
+    - Amber: dark `#E9A13A` (kit paused, 6.05–7.38:1); light kept `#b9780c`
+      (kit amber is ~2.07:1 on light surfaces — unusable as light status
+      text). Red: kept readable variants in both themes (light `#cf4540`
+      4.35:1, dark `#e0605a` 4.04:1; kit `#D94B4B` is below both for the
+      12px error text). These are the deliberate light/dark splits the kit
+      explicitly allows ("starting points; keep readable variants").
+    - Modal backdrops unchanged (rgba(34,36,33,.35) light,
+      rgba(0,0,0,.55) dark): a scrim dims the content behind a dialog, it
+      is not a surface; the canvas stays `#212121`/`#F2F1EB` (no
+      pure-black canvas — verified by pixel sampling).
+    - Source contract: literal hex only inside the two token blocks, except
+      three documented exceptions — native window-close hover `#e5484d`/
+      `#fff` (platform convention, deliberately not themed), the
+      always-white switch knob `#fff` (both themes, macOS-style), and the
+      select-chevron glyph encoded in a data-URI (`%238a8e98`, mid-gray in
+      both themes). `.btn.danger`/`.btn.armed` label color tokenized to
+      `--on-accent`. Search field boundary moved from `--border` to the
+      input-boundary token `--border-2` (VLM F-08; consistent with
+      `.sq-btn.bordered` and `.custom input`).
+    - `tools/test_download_dialog.cjs` §7 updated to assert the kit
+      palette; it previously pinned the superseded UI-refresh values
+      (#26834F/#242424/#303030/#383838) that 1.1 replaced by decision #3.
 
 ## Architecture map (Session 0.1 audit)
 

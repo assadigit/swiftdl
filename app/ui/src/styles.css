@@ -3,7 +3,8 @@
    small medium-weight type, quiet grey metadata. Neutral buttons; one green
    used only for the primary download action, progress, selection and focus.
    Warm mineral light theme, neutral graphite dark theme. No gradients.
-   Palette source: docs/ui-refresh/swiftdl-ui-refresh-pack/SWIFTDL-UI-REFRESH-SPEC.md */
+   Palette source: swiftdl-plus-implementation-kit-v2 (MASTER-IMPLEMENTATION-PLAN
+   §5); light/dark splits that keep small text readable are in DECISIONS.md #10. */
 
 :root {
   --bg: #F2F1EB;
@@ -20,17 +21,17 @@
   --text-2: #4E564F;
   --muted: #737B72;
   --faint: #8B9188;
-  --accent: #26834F;
-  --accent-2: #26834F;
+  --accent: #287C4D;
+  --accent-2: #287C4D;
   --accent-soft: #E5EFE7;
   --accent-text: #1F7A46;
   --on-accent: #ffffff;
-  --primary-bg: #26834F;
-  --primary-hover: #217A49;
+  --primary-bg: #287C4D;
+  --primary-hover: #237347;
   --primary-text: #ffffff;
   --btn-bg: rgba(46, 52, 47, .055);
   --btn-hover: rgba(46, 52, 47, .095);
-  --green: #26834F;
+  --green: #287C4D;
   --amber: #b9780c;
   --red: #cf4540;
   --blue: #3b82f6;
@@ -46,40 +47,40 @@
 /* Dark theme — neutral graphite, never green-tinted. Each window sets
    data-theme on <html>: "light" or "dark", chosen in Settings or following
    the system (see theme.ts). Depth is small neutral luminance steps:
-   window #242424 → sidebar #282828 → card/dialog #303030 → raised #383838. */
+   window #212121 → sidebar #262626 → card #2B2B2B → dialog/menu #303030. */
 :root[data-theme="dark"] {
-  --bg: #242424;
-  --sidebar: #282828;
-  --panel: #303030;
-  --elev: #383838;
-  --menu: rgba(56, 56, 56, .92);
-  --hover: rgba(238, 238, 234, .045);
-  --active: rgba(238, 238, 234, .08);
-  --group: #2B2B2B;
+  --bg: #212121;
+  --sidebar: #262626;
+  --panel: #2B2B2B;
+  --elev: #303030;
+  --menu: rgba(48, 48, 48, .92);
+  --hover: rgba(236, 236, 236, .045);
+  --active: rgba(236, 236, 236, .08);
+  --group: #252525;
   --border: #414141;
   --border-2: #4C4C4C;
-  --text: #EEEEEA;
-  --text-2: #C6C6C0;
-  --muted: #B8B8B2;
-  --faint: #969690;
-  --accent: #26834F;
-  --accent-2: #26834F;
+  --text: #ECECEC;
+  --text-2: #A5A5A5;
+  --muted: #999999;
+  --faint: #777777;
+  --accent: #36A765;
+  --accent-2: #36A765;
   --accent-soft: #393D3A;
   --accent-text: #4CAF7D;
   --on-accent: #ffffff;
-  --primary-bg: #26834F;
-  --primary-hover: #217A49;
+  --primary-bg: #287C4D;
+  --primary-hover: #237347;
   --primary-text: #ffffff;
-  --btn-bg: #292929;
+  --btn-bg: #252525;
   --btn-hover: #333333;
-  --green: #3fa877;
-  --amber: #d9a03e;
+  --green: #36A765;
+  --amber: #E9A13A;
   --red: #e0605a;
   --blue: #5aa2fb;
-  --track: rgba(238, 238, 234, .1);
+  --track: rgba(236, 236, 236, .1);
   --shadow-card: 0 0 0 1px var(--border), 0 1px 2px rgba(0, 0, 0, .18);
-  --shadow-pop: 0 0 0 1px rgba(238, 238, 234, .09), 0 8px 24px rgba(0, 0, 0, .45), 0 24px 64px -12px rgba(0, 0, 0, .6);
-  --kbd-bg: rgba(238, 238, 234, .07);
+  --shadow-pop: 0 0 0 1px rgba(236, 236, 236, .09), 0 8px 24px rgba(0, 0, 0, .45), 0 24px 64px -12px rgba(0, 0, 0, .6);
+  --kbd-bg: rgba(236, 236, 236, .07);
   --icon-acc: #8fb99a;
   color-scheme: dark;
 }
@@ -178,10 +179,10 @@ kbd {
 .ghost-btn svg.ic { width: 14px; height: 14px; }
 .search-btn {
   display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 6px 0 9px; margin-left: 4px; width: 210px;
-  border-radius: 7px; color: var(--faint); box-shadow: inset 0 0 0 1px var(--border); transition: box-shadow .1s, color .1s;
+  border-radius: 7px; color: var(--faint); box-shadow: inset 0 0 0 1px var(--border-2); transition: box-shadow .1s, color .1s;
 }
 .search-btn span { flex: 1; text-align: left; }
-.search-btn:hover { color: var(--muted); box-shadow: inset 0 0 0 1px var(--border-2); }
+.search-btn:hover { color: var(--muted); box-shadow: inset 0 0 0 1px var(--faint); }
 .search-btn svg.ic { width: 14px; height: 14px; }
 .win-ctrls { display: flex; margin-left: 8px; padding-left: 8px; border-left: 1px solid var(--border); }
 .win-ctrls button { width: 32px; height: 28px; border-radius: 6px; display: grid; place-items: center; color: var(--muted); }
@@ -372,7 +373,7 @@ button.chip:hover { background: var(--hover); color: var(--text); }
 .btn.primary:hover:not(:disabled) { background: var(--primary-hover); }
 .btn.primary:active:not(:disabled) { background: var(--primary-hover); opacity: .9; }
 .btn.primary kbd { background: color-mix(in srgb, var(--primary-text) 12%, transparent); color: color-mix(in srgb, var(--primary-text) 70%, transparent); }
-.btn.danger { background: var(--red); color: #fff; }
+.btn.danger { background: var(--red); color: var(--on-accent); }
 .btn.danger:hover:not(:disabled) { background: var(--red); opacity: .88; }
 
 /* ============ Modals ============ */

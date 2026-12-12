@@ -3,6 +3,64 @@
 Only commands actually executed, with real outcomes. Environment notes at
 the bottom. Update at every session.
 
+## Session 1.1 — Design tokens (2026-12-12)
+
+Environment rebuilt from scratch in this sandbox (fresh clone at `6947a81`;
+`npm ci`, rustup 1.x stable, GTK/WebKit sysroot at `/tmp/sysroot` per
+SETUP-RUST-ENV.md — all 80 debs extracted, `gtk OK`/`webkit OK`).
+
+### Baseline re-run (pre-change, HEAD `6947a81`)
+
+| Command | Result |
+|---|---|
+| `npm ci` | OK |
+| `npm run build` | **PASS** — 10 modules, 6 output files, 479 ms |
+| `npm run check` | **PASS** — a11y markup contract, filetype gate (18 fixture rows), dialog visibility contract |
+| `node tools/test_extension.cjs` | **PASS** — connection, fallback, file-type gate and sync checks |
+
+### Post-change (token alignment + search-ring fix)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — ✓ built in 446 ms |
+| `npm run check` | **PASS** — "Panel/popup a11y markup contract holds", "UI gate copy: 18 fixture rows + takesOver/gateExtOf checks pass", "New download dialog visibility contract holds" (dialog test §7 now asserts the kit palette — see DECISIONS.md #10) |
+| `node tools/test_extension.cjs` | **PASS** — "Extension connection, fallback, file-type gate and sync checks passed" |
+| `cargo test --workspace` | **PASS** — exit 0; swiftdl-app 77 passed / 0 failed / **11 ignored** (Windows-only), swiftdl-engine 14 passed / 0 failed, swiftdl-cli bin 0 tests → **91 passed, 0 failed, 11 ignored — identical to the Session 0.1 baseline**. No Rust file changed this session; the suite ran once against the CSS-only working tree (CSS is not part of the Rust build) and once at the end. |
+
+### Source-contract grep (stray hex)
+
+`grep -n "#[0-9a-fA-F]{3,6}" styles.css download.css`: every literal hex is
+inside the `:root` / `:root[data-theme="dark"]` token blocks, except the
+three documented exceptions (window-close hover `#e5484d`/`#fff`, switch
+knob `#fff`, data-URI select chevron `%238a8e98`) and one false positive
+(`#add` = the `#add-chips` ID selector). `download.css` contains **zero**
+literal hex after `.btn.armed` was tokenized to `--on-accent`. Full mapping
+in DECISIONS.md #10.
+
+### QA screenshots (mock backend, 1120×700)
+
+`docs/swiftdl-plus/qa/session-1-1/` — all PIL-verified non-blank, then
+**pixel-verified against the kit values** (tolerance ±2/channel):
+
+| Check | Dark | Light |
+|---|---|---|
+| canvas `--bg` | `#212121` exact | `#F2F1EB` exact |
+| sidebar | `#262626` exact | `#ECEBE4` exact |
+| content panel | `#2B2B2B` exact | `#FAF9F4` exact |
+| modal/dialog `--elev` (composer/settings/palette/drop card) | `#303030` exact | `#FFFFFF` exact |
+| settings nav rail `--group` | `#252525` exact | `#F0EFE8` exact |
+| context menu surface | `#2f2f2f` (rgba(48,48,48,.92) composite) | `#fffefd` composite |
+| modal scrim | `#131313` composite | `#afafab` composite |
+| old `#242424` canvas | absent | — |
+
+Files: `main-{light,dark}.png`, `composer-{light,dark}.png`,
+`settings-general-{light,dark}.png`, `palette-{light,dark}.png`,
+`context-menu-{light,dark}.png`, `drop-{light,dark}.png` (+ `vlm/*.json`
+review transcripts). Workflow note: theme must be persisted via Settings →
+Theme + Save (closing Settings reverts unsaved previews — first capture
+attempt had this bug; re-captured correctly). VLM review in
+VLM-RESULTS.md.
+
 ## Session 0.1 — Baseline (2026-12-11)
 
 ### Frontend (app/, Node 22 / npm)

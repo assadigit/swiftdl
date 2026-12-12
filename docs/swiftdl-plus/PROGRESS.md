@@ -10,19 +10,24 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 ## Current state
 
 - **Branch:** `main` (repository has no feature-branch/PR convention; the
-  owner's commits push directly to `main`. SwiftDL+ work will also go to
+  owner's commits push directly to `main`. SwiftDL+ work also goes to
   `main` to match that convention — see DECISIONS.md #1.)
-- **HEAD at session start:** `5bb3b1e` ("Add files via upload" — the kit ZIP)
+- **HEAD at session start:** `6947a81` ("docs(swiftdl-plus): Session 0.1
+  audit, architecture map, baseline screenshots")
 - **Session 0.1 status:** COMPLETE (audit, mapping, baseline, screenshots)
-- **Next session:** 1.1 — Design tokens and theme architecture
+- **Session 1.1 status:** COMPLETE (design tokens aligned to the kit values,
+  both themes verified; see Session 1.1 log below)
+- **Next session:** 1.2 — SwiftDL+ user-facing brand integration. Text-label
+  work is asset-independent; the icon integration part is **asset-gated**
+  (Bundle A, `SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip`, not yet in the repo root).
 
 ## Phase / session status
 
 | Phase | Session | Status |
 |---|---|---|
-| 0 Baseline | 0.1 Audit & baseline | **Complete** — this commit |
-| 1 Design foundation | 1.1 Tokens & theme architecture | Not started (next) |
-| 1 Design foundation | 1.2 SwiftDL+ brand integration | Not started — asset-gated (Bundle A) for icon |
+| 0 Baseline | 0.1 Audit & baseline | **Complete** |
+| 1 Design foundation | 1.1 Tokens & theme architecture | **Complete** — this commit |
+| 1 Design foundation | 1.2 SwiftDL+ brand integration | Not started (next) — asset-gated (Bundle A) for icon; text labels asset-independent |
 | 2 Dashboard | 2.1 Nav, sections, grouping | Not started |
 | 2 Dashboard | 2.2 Row layout & interactions | Not started |
 | 3 Progress & detail | 3.1 Wide progress component | Not started |
@@ -99,7 +104,68 @@ progress-file scaffolding. No behavior changes (exit gate requires it).
 documented in TEST-RESULTS.md (no display for real Tauri runtime; app-crate
 tests need a local sysroot for GTK/WebKit; disk pressure from target/).
 
+## Session 1.1 — Design tokens and theme architecture (2026-12-12)
+
+**Scope:** align the semantic theme tokens in `app/ui/src/styles.css` to the
+approved SwiftDL+ kit values (light verified, dark shifted), keep the
+existing token names/structure, verify every redesigned surface in both
+themes, and leave behavior (theme persistence/switching, zoom, engine,
+identifiers, row layout, progress bar) untouched.
+
+**Completed:**
+
+1. **Token alignment** (mapping and split rationale in DECISIONS.md #10):
+   dark surfaces to the kit graphite ladder — bg `#212121`, sidebar `#262626`,
+   panel `#2B2B2B` (content card), elev `#303030` (dialogs/menus/toasts),
+   group/input `#252525`, border `#414141`; dark text ramp `#ECECEC /
+   #A5A5A5 / #999999 / #777777` (kit primary/secondary + documented AA split
+   and kit muted); dark state colors — green `#36A765` (kit downloading
+   green), amber `#E9A13A` (kit paused), red kept at the readable
+   `#e0605a`; primary button `#287C4D` (kit primary action) in BOTH themes
+   with hover `#237347`; light theme verified already matching the kit and
+   unchanged except the green family (`#287C4D` family, kit primary). Light
+   theme stays warm stone — verified.
+2. **Source contract**: every literal hex now lives inside the two token
+   blocks. The only exceptions (documented in DECISIONS.md #10): the native
+   window-close hover (`#e5484d`/`#fff` platform convention), the
+   always-white switch knob, and the select-chevron glyph inside a data-URI
+   (mid-gray both themes). `.btn.danger`/`.btn.armed` labels tokenized to
+   `--on-accent`.
+3. **One VLM-driven in-scope fix**: the search field boundary moved from
+   `--border` to the input-boundary token `--border-2` (VLM F-08, see
+   VLM-RESULTS.md), matching `.sq-btn.bordered`/`.custom input` usage.
+4. **Theme contract test updated** (`tools/test_download_dialog.cjs` §7):
+   now asserts the kit palette (graphite ladder, kit greens/amber, warm
+   stone light). The old assertions pinned the superseded UI-refresh values
+   (DECISIONS.md #3). No other test needed changes.
+5. **Verification** (details in TEST-RESULTS.md): `npm run build`,
+   `npm run check`, `tools/test_extension.cjs`, `cargo test --workspace`
+   (91 passed / 0 failed / 11 ignored Windows-only — identical to baseline;
+   no Rust file changed). Objective pixel verification of every captured
+   surface against the kit values in both themes (bg/sidebar/panel/elev/
+   group/menu/scrim/drop card — all exact). 12 QA screenshots
+   (main, composer, Settings, palette, context menu, drop overlay × light/
+   dark) + PIL non-blank + VLM review with triage (2 VLM "Critical" claims
+   refuted by live-DOM/pixel evidence; 1 finding fixed and rechecked).
+
+**Known issues / a11y log** (recorded, deliberately not fixed here — see
+DECISIONS.md #10 and VLM-RESULTS.md): dark `--faint #777777` at 3.16:1 on
+panel for the quietest text (counts/placeholders) — mirrors the light
+theme's pre-existing faint level (~3.0:1); light `--muted #737B72` (kit
+secondary) at ~4.2:1 for 12px metadata (kit-specified value); light amber
+`#b9780c` 3.4:1 and reds ~4.0–4.4:1 as small status text (pre-existing);
+no `prefers-reduced-motion` guard app-wide yet (Phase 3.1/10.2). Deferred
+VLM observations: group-header quietness + colored status icons (2.1),
+sparkline area-fill weight (6.1), palette selected-row contrast (10.2),
+disabled menu-item contrast (7.1).
+
+**Risks / blockers:** none. Next session 1.2 text labels need no assets;
+its icon integration part is asset-gated (Bundle A).
+
 ## Remaining work
 
-Per phase table above. The immediate next session is 1.1 (design tokens
-and theme architecture) — asset-independent.
+Per phase table above. The immediate next session is 1.2 (SwiftDL+
+user-facing brand integration): the visible-text relabeling is
+asset-independent and may proceed; the production icon integration part is
+asset-gated on `SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip` (Bundle A, see
+NEXT-SESSION.md).
