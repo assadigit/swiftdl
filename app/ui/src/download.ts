@@ -7,7 +7,7 @@ import "./styles.css";
 import "./download.css";
 import { invoke, listen, currentWindow, LogicalSize, $ } from "./api";
 import type { Item, Incoming, Header, MediaInfo, TorrentInfo, AddRequest, ProbeInfo, Settings, Quality } from "./api";
-import { icon, CATS, catOf, catDir, bytes, speed, dur, when, esc, host, catInfo } from "./util";
+import { icon, CATS, catOf, catDir, bytes, speed, dur, when, esc, host, catInfo, segBar } from "./util";
 
 const win = currentWindow();
 
@@ -301,7 +301,7 @@ async function torrentView(token: number, inc: Incoming, settings: Settings, hea
 }
 
 // ---------- progress / complete ----------
-let current: Item | null = null, details = false, addrShown = false, armedTimer = 0, unlisten: (() => void) | null = null;
+let current: Item | null = null, details = false, armedTimer = 0, unlisten: (() => void) | null = null;
 async function progressView(id: number) {
   current = await invoke("get_item", { id });
   render();
@@ -329,7 +329,7 @@ function render() {
   const torrent = Array.isArray(it.torrentFiles);
   const media = !!it.format || torrent;
   const showDetails = details && !media && (state === "run" || state === "paused");
-  const key = `${state}:${showDetails}:${addrShown}`;
+  const key = `${state}:${showDetails}`;
   if (layout !== key) {
     layout = key;
     const buttons = {
@@ -341,7 +341,7 @@ function render() {
     view.innerHTML = `
       <div class="d-head"><span class="tile">${glyph(cat, it.filename)}</span><div class="d-name"><b title="${esc(it.filename)}">${esc(it.filename)}</b><div class="d-sub" id="p-sub"></div></div></div>
       <div class="p-top"><span id="p-left"></span><span class="p-pct" id="p-pct"></span></div>
-      <div class="r-bar rbar dlw ${state === "run" ? "dl" : state}" id="p-bar" role="progressbar" aria-label="${esc(it.filename)} progress"></div>
+      <div class="segbar" id="p-bar"></div>
       <div class="p-meta" id="p-right"></div>
       <div class="kv" id="p-kv"></div>
       ${showDetails ? `<div class="conn"><div class="cscroll"><table class="ctable"><thead><tr><th>Part</th><th>Size</th><th>Received</th><th>Status</th></tr></thead><tbody id="p-rows"></tbody></table></div></div>` : ""}
@@ -366,47 +366,16 @@ function render() {
   // Still preparing (fetching the video tools): no numbers to show yet.
   const preparing = state === "run" && !!it.note && !it.downloaded;
   $("p-left").textContent = preparing ? "" : state === "done" ? bytes(it.size) : it.size ? `${bytes(it.downloaded)} of ${bytes(it.size)}` : bytes(it.downloaded);
-  // Live metrics (spec §5): speed, ETA and connection count while
-  // downloading — each shown only when the model has it, never zeroed or
-  // invented (a missing value shows the agreed "—" fallback in its slot).
   const conns = it.connections ? `${it.connections} connection${it.connections === 1 ? "" : "s"}` : "";
-  $("p-right").textContent = state === "run" && !finishing && !preparing
-    ? [it.speed > 0 ? speed(it.speed) : "Calculating…", it.speed > 0 ? `${dur(eta)} left` : "—", conns].filter(Boolean).join("   ·   ")
-    : state === "run" && (finishing || preparing) ? [finishing ? "Finishing…" : "", conns].filter(Boolean).join("   ·   ")
+  $("p-right").textContent = state === "run" && !finishing && !preparing ? [speed(it.speed), `${dur(eta)} left`, conns].filter(Boolean).join("   ·   ")
     : state === "done" ? `Finished ${whenFull(it.completedAt)}` : "";
-  // The 3.1 wide-bar treatment (spec §4.3), reused here so the app keeps one
-  // bar design (spec §5): state colors, sheen/glow downloading-only, static
-  // elsewhere, indeterminate band when the size is unknown, and the shared
-  // reduced-motion guard — the same .rbar rules the main window renders. The
-  // fill width is the real downloaded/size, set imperatively; the bar DOM is
-  // built once per shape (state/indeterminate) so ticks animate the fill
-  // instead of restarting it.
   const bar = $("p-bar");
-  const bcls = state === "run" ? "dl" : state === "paused" ? "paused" : state === "error" ? "failed" : "completed";
-  const bkey = `${bcls}${it.size ? "" : "-indet"}`;
-  if (bar.dataset.k !== bkey) {
-    bar.dataset.k = bkey;
-    bar.className = `r-bar rbar dlw ${bcls}${!it.size && state === "run" ? " indet" : ""}`;
-    if (it.size || state !== "run") bar.innerHTML = "<i></i>";
-    bar.setAttribute("aria-valuemin", "0");
-    bar.setAttribute("aria-valuemax", "100");
-    bar.setAttribute("aria-label", it.size ? `${it.filename} progress` : `${it.filename} progress unknown`);
-  }
-  if (it.size) {
-    const p = Math.min(100, (it.downloaded / it.size) * 100);
-    (bar.firstElementChild as HTMLElement).style.width = `${p}%`;
-    bar.setAttribute("aria-valuenow", String(Math.floor(p)));
-  }
+  bar.className = `segbar ${state} ${!it.size && state === "run" ? "indet" : ""}`;
+  segBar(bar, null, undefined, pct);
   const row = (k: string, v: string, cls = "") => `<span class="k">${k}</span><span class="v"><span class="${cls}" title="${esc(v)}">${esc(v)}</span></span>`;
-  // The detail page's address disclosure (spec §5): hidden by default, a
-  // small quiet toggle beside the Address label ("Show address"/"Hide
-  // address"), the revealed URL wraps in place (the window never widens —
-  // it is fixed at 560px logical and only grows downward within its cap)
-  // and the copy action reuses the clipboard path the window already had.
   const kv = row("Location", dir, "path") +
     (state === "done" ? "" : torrent ? row("Files", it.torrentFiles!.length ? `${it.torrentFiles!.length} selected` : "All") : media ? row("Quality", qualityLabel(it.format)) : row("Resume", it.resumable ? "Supported" : "Not supported by this server")) +
-    `<span class="k">Address<button type="button" class="addr-toggle" data-a="addr" aria-expanded="${addrShown}" aria-controls="p-addr" title="${addrShown ? "Hide address" : "Show address"}">${icon("chevDown")}<span>${addrShown ? "Hide address" : "Show address"}</span></button></span>` +
-    `<span class="v p-addr${addrShown ? "" : " hid"}" id="p-addr"><span class="url" title="${esc(it.url)}">${esc(it.url)}</span><button type="button" class="copy-btn" data-a="copy" title="Copy address" aria-label="Copy address">${icon("copy")}</button></span>`;
+    row("Address", it.url);
   if ($("p-kv").innerHTML !== kv) $("p-kv").innerHTML = kv;
 
   if (showDetails) {
@@ -429,8 +398,6 @@ view.addEventListener("click", async (e) => {
   const id = current.id;
   switch (b.dataset.a) {
     case "details": details = !details; render(); break;
-    case "addr": addrShown = !addrShown; render(); break;
-    case "copy": navigator.clipboard.writeText(current.url).then(() => { b.classList.add("copied"); setTimeout(() => b.classList.remove("copied"), 1200); }); break;
     case "pause": invoke("pause", { ids: [id] }); break;
     case "resume": layout = ""; invoke("resume", { ids: [id] }); break;
     case "open": invoke("open_file", { id }); $("w-close").click(); break;

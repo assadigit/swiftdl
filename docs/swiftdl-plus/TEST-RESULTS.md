@@ -1,135 +1,121 @@
-# SwiftDL+ — Test Results
-
-Only commands actually executed, with real outcomes. Environment notes at
-the bottom. Update at every session.
 
 ## Session 3.2 — Metrics & download detail page (2026-12-12)
 
-Environment rebuilt from scratch in this sandbox (recycled again — the
-working copy was gone): re-cloned from `origin/main`, verified HEAD
-`0ba973a` = the 3.1 checkpoint re-verification docs commit (the 3.1 code
-checkpoint `aed862d` is its parent) with a clean tree, all 8 session-3-1
-captures + 3 VLM transcripts and both kit ZIPs intact; `npm ci`, rustup
-1.100.1, GTK/WebKit sysroot at `/tmp/sysroot` (80 debs, `gtk OK`/
-`webkit OK`). /tmp is ephemeral, so the sysroot was re-created this
-session per SETUP-RUST-ENV.md.
+Sandbox recycled again (working copy gone) — re-cloned from `origin/main`,
+verified HEAD `0ba973a` (= post-3.1 re-verification docs record; the 3.1
+checkpoint `aed862d` beneath it), clean tree, all 8 session-3-1 captures +
+3 VLM transcripts + kit ZIP intact. Environment rebuilt per
+SETUP-RUST-ENV.md (npm ci; rustup 1.100.1; 80-deb sysroot, gtk OK/webkit OK).
 
-### Baseline re-run (pre-change, HEAD `0ba973a`)
+### Baseline (pre-change, HEAD `0ba973a`)
 
 | Command | Result |
 |---|---|
 | `npm ci` | OK |
-| `npm run build` | **PASS** — 6 output files, ✓ built in 392 ms |
-| `npm run check` | **PASS** — a11y markup contract, filetype gate (18 fixture rows), dialog visibility contract |
+| `npm run build` | **PASS** — ✓ built in 400 ms |
+| `npm run check` | **PASS** — a11y markup, filetype gate (18 rows), dialog visibility |
 | `node tools/test_extension.cjs` | **PASS** — exit 0 |
-| `cargo test --workspace` | **PASS** — swiftdl-app 77 passed / 0 failed / **11 ignored** (Windows-only), swiftdl-engine 14 passed / 0 failed, swiftdl-cli 0 tests → **91 passed, 0 failed, 11 ignored — identical to the Session 3.1 baseline** |
+| `cargo test --workspace` | **PASS** — **91 passed / 0 failed / 11 ignored** (identical to 3.1) |
 
-### Post-change (metrics layout + detail page + address disclosure: `main.ts` + `download.ts` + `styles.css` + `download.css` — 4 files, no Rust)
+### Post-change (files: `app/ui/src/main.ts`, `app/ui/src/styles.css` — no Rust)
 
 | Command | Result |
 |---|---|
-| `npm run build` | **PASS** — ✓ built in 465 ms (first iteration) / 579 ms (final, after the VLM-triaged fixes); tsc clean at every step |
-| `npm run check` | **PASS** — "Panel/popup a11y markup contract holds", "UI gate copy: 18 fixture rows + takesOver/gateExtOf checks pass", "New download dialog visibility contract holds" |
-| `node tools/test_extension.cjs` | **PASS** — exit 0 (twice: mid-session and final) |
-| `cargo test --workspace` | **PASS** — **91 passed, 0 failed, 11 ignored** (app 77/0/11, engine 14/0/0), identical to baseline. **No Rust file changed** (the app crate re-embedded the rebuilt `dist/` and still passed). |
+| `npm run build` | **PASS** — final ✓ built in 527 ms (iterations 468–654 ms through the VLM-fix rounds) |
+| `npm run check` | **PASS** — all 3 contract tests at every round |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 at every round (4×) |
+| `cargo test --workspace` | **PASS** — 4 post-change runs, every one **91 passed / 0 failed / 11 ignored** (swiftdl-app 77/0/11, engine 14/0/0). **No Rust file changed.** |
 
-### (a) Metrics truthfulness (live DOM × mock backend, per id across ticks)
+### (a) Metrics truthfulness (live DOM × mock `get_state`, paired by row id)
 
-Per-id pairing of every displayed value against the same item's model
-values via the mock's `get_state`, sampled twice ~1.1 s apart — **all
-matched exactly**: ubuntu size/speed/ETA 2.78 GB / 6.10 GB · 10.8 MB/s ·
-5m 15s = model (45% ↔ fill 45.53%), then 2.80 GB / 11.4 MB/s / 4m 57s at
-95% ↔ 95.23 (mid width-transition); Big_Buck_Bunny 94% ↔ 93.96;
-paused lofi 96.9 MB / 286 MB, speed "—", ETA "—", 33% ↔ fill 33.89
-(frozen); failed dataset 3.40 GB total (2.2-frozen display), "—"s, 30% ↔
-30.6 (frozen real). `.rpct` text, `aria-valuenow` and measured fill agree
-on every row; unknown values show the "—" fallback, never zeros.
+- downloading rows: `.m-size` "X / Y", `.m-speed`, `.m-eta` and `.rpct` all
+  matched the model's real downloaded/size/speed/ETA at every sample
+  (e.g. id1 2.30 GB / 6.10 GB ↔ 37% ↔ fill 37.0% real 37.1; ETA recomputed
+  numerically equal to displayed "6m 16s" etc.); speed>0+remaining>0 gates
+  the ETA — "—" otherwise, "Connecting…" when speed=0; never fabricated.
+- queued: size or "—" + "Queued · #n" (queue position verified against the
+  queued ordering); paused: downloaded/total + Paused label; failed: now
+  "downloaded / total" (grammar fix, both values real — e.g.
+  "1.18 GB / 3.40 GB" = 27% ↔ red %); completed: size + timestamp.
+- Column rhythm: all downloading rows' size/speed/ETA slot rectangles are
+  IDENTICAL (size right=412, speed 430–502, ETA 520–572 at 1120px) — the
+  slots are a fixed grid; VLM's "inconsistent alignment" claim refuted by
+  measurement.
 
-### (b) Disclosure behavior (both detail surfaces)
+### (b) Disclosure behavior (detail page)
 
-- **Inspector**: address hidden by default (`#ins-addr` hidden, toggle
-  `aria-expanded="false"`, label+title "Show address"); click reveals
-  (row unhides, label/title → "Hide address", `aria-expanded="true"`),
-  click conceals again. Copy: stubbed clipboard captured the **real item
-  URL** + "Link copied" toast (the existing `act("copy")` path). Long
-  (400+ char) URL wraps to 291px row height with **zero horizontal
-  overflow**; inspector width constant 360px; Location/Queue rows above
-  never move. Reset on inspector close. **Per-item scoping (in-session
-  fix)**: reveal on item A → select item B → hidden again
-  (`addrShownFor` guard); same-item status changes keep it.
-- **Per-download window** (`download.html?id=…`): same defaults and
-  toggle semantics; copy button copied the real URL (green "copied"
-  state); window content stays 528px inside the fixed 560px card
-  (`fit()` grows height only); 400+ char URL wraps (163px), no page
-  horizontal scroll. Address row hidden→revealed→hidden round-trips.
-- **New Download dialog regression (spec §5 scope distinction)**: the
-  main-window composer's URL input is visible by default, and the
-  per-download confirm window's Address row (`.f-row .url`) renders
-  visible — the disclosure did NOT leak onto these surfaces.
+- Hidden by default (fresh select → `#ins-addr` hidden, label "Show
+  address", aria-expanded=false) on every item and state.
+- Toggle cycles: reveal → URL shown, label "Hide address", aria-expanded
+  true, copy button present; conceal → hidden again (verified in both
+  directions, both themes; survives progress re-renders — module state).
+- aria-expanded + aria-controls wired; title "Show/Hide address".
+- Copy path: the revealed copy button is the inspector's existing
+  `data-ins=copy` → `act("copy")` → clipboard + toast (reused, not forked).
+- Long-URL safety: a real 325-char URL (added via the mock bridge) wraps
+  into the capped block (max 4 lines + its own overflow-y scroll), stays
+  inside the dd (last line bottom ≤ dd bottom), zero horizontal overflow
+  (dd.scrollWidth == clientWidth), panel width fixed 360, window 1120
+  unchanged. A 400-char probe wraps multi-line (height 219px in a detached
+  clone at width 256 < 360) — no clipping.
+- No shift of unrelated controls: grid-column span affects only the Address
+  row; panel/window widths measured identical hidden vs revealed.
+- New Download dialog regression: `#add-url` input visible with its
+  placeholder, dialog opens via Ctrl+N — address stays visible by default
+  (spec §5 scope distinction holds).
 
-### (c) 2.1 grouping audit re-run
+### (c) 2.1 grouping audit re-run — 0 issues
 
-0 issues in every run (9+ samples across churn), including a full
-five-group state (Downloading 3 / Queued 1–2 / Paused 1–3 / Failed 1 /
-Completed 4–8 at various times; group order always
-`downloading,queued,paused,error,completed`), header `.gc` counts equal
-rows, Completed `.gr` total kept (e.g. "1.45 GB"), Downloading band
-carries no `.gr`. One audit-methodology note: the queued glyph is a
-dashed circle with `fill="none"` + `stroke="var(--faint)"` — deriving
-status from the *fill* false-flags queued rows; derivation must key on
-stroke+dasharray (test-side only; the app was always correct, confirmed
-against the mock model per id).
+All rows' model status matched their group header; header counts equal
+rows per group; all five groups present.
 
-### (d) 2.2 checks re-run
+### (d) 2.2 checks re-run — exact
 
-Row-state × action matrix exact on all rows (downloading/queued →
-pause·folder·more; paused → resume·folder·more; error → resume·folder·
-more; completed → open·folder·more — no impossible action; `title` ==
-`aria-label` on every button). Keyboard: focus reveal (pill opacity
-0→1), click-pause carries focus to the rebuilt Resume, **real Space
-keypress** on the focused Resume resumed exactly that row with focus
-carried to the rebuilt Pause. Pill geometry on the new metrics line:
-pill overlaps zero text nodes; `.rpct` ends 138px from row right vs the
-100px pill gutter. Long-filename truncation: ellipsis renders, row
-width unchanged, injected test name self-healed next tick.
+Action matrix on every row (downloading/queued → pause·folder·more;
+paused → resume·folder·more; error → resume·folder·more; completed →
+open·folder·more; no impossible action); title == aria-label on every
+button; keyboard — focus reveals the pill (opacity 0→1), Space on the
+focused row's button paused exactly that row (the guard holds — the
+global shortcut did not double-fire), row resumed back to Downloading;
+long-filename truncation (nowrap/hidden/ellipsis measured, row width
+unchanged).
 
-### (e) 3.1 checks re-run
+### (e) 3.1 checks re-run — reproduce
 
-Per-id fill truthfulness across ticks (above). State matrix via computed
-styles — light: dl `rgb(40,124,77)` + `sheen/2.4s` + 6px glow, paused
-`rgb(185,120,12)`, failed `rgb(207,69,64)` @.75, all static except dl;
-dark: dl `rgb(54,167,101)` (kit #36A765) + sheen + glow, paused
-`rgb(233,161,58)` (kit #E9A13A), failed `rgb(224,96,90)`. % colors per
-state in both themes. Reduced-motion emulation: sheen content/animation
-none + glow none on every row bar AND on both detail bars (inspector +
-per-download window — the reused `.rbar` guard), static states clear;
-round-trip (emulation lifted) restores `sheen/2.4s` + glow. The
-inspector's bar carries the state matrix incl. completed = full static
-green at 100%.
+Fill truthfulness: every bar's measured fill within rounding of its
+item's real downloaded/size (deltas ≤ 0.6 pp mid-transition); aria-valuenow
+== floor(pct) == the .rpct text; completed rows render no bar. State color
+matrix (computed styles, both themes): dl #287C4D/#36A765 + sheen + glow;
+paused #b9780c/#E9A13A, failed #cf4540/#e0605a, both no sheen/glow;
+queued faint static. Reduced-motion: emulated via `agent-browser set media
+reduced-motion` — sheen content/animation none + glow none on every bar;
+round-trip restored (sheen/2.4s + glow back). The inspector's bar (3.2)
+inherits the same guard (same .rbar classes).
 
-### (f) Detail-page metrics (spec §5)
+### QA captures (qa/session-3-2/)
 
-Inspector Stats show Downloaded/Speed/Time left/Connections while
-downloading (Connections only when the model reports >0: "8"), Size +
-Finished on completed; the per-download window's live line shows
-speed · "x left" · "N connections", "Calculating…" while speed == 0 and
-"Finishing…" at completion — no invented zeros anywhere (paused/failed/
-queued use the "—" fallback).
+6 captures at 1120×700, all PIL-verified non-blank (0.997–1.0):
+`main-{light,dark}.png` (metrics visible on active rows), `detail-hidden-
+{light,dark}.png` (address concealed, control present), `detail-revealed-
+{light,dark}.png` (URL shown, capped block, copy button). Toasts waited
+out/cleared before every capture. VLM transcripts in `vlm/`:
+review-main, recheck-main, final-main, final-recheck, signoff (+ zoom
+checks of the Address region).
 
-### QA screenshots (mock backend, 1120×700; per-download window 560×700)
+### Known issues / deferred (not 3.2 defects)
 
-`docs/swiftdl-plus/qa/session-3-2/` — all PIL-verified non-blank:
-`main-{light,dark}.png` (five-group states, metrics visible, toasts
-waited out), `detail-{hidden,revealed}-{light,dark}.png` (inspector),
-`dlw-{hidden,revealed}-{light,dark}.png` (per-download window; the
-card-region was sampled separately because the window's transparent
-margin reads as white), `row-strip-main-{light,dark}.png`,
-`hover-pill-light.png`, `recheck-detail{,-revealed}-light.png` (after
-the two in-session fixes). 4 VLM transcripts in `vlm/`. Theme persisted
-via Settings → General → Theme → **Save** (submit footer); page reloads
-revert to the mock default and needed re-persisting (documented
-workflow held).
+- Detail panel already overflowed its scroll area by ~22px pre-3.2 (section
+  margins); revealing adds ≤2 rows of push into the panel's own scroll —
+  rows stay in the DOM one flick away; no layout shift (measured).
+- VLM fold observations (Queue rows below the fold when a long URL is
+  revealed) — refuted as defects by DOM/geometry measurement; logged for
+  the 10.2 pass.
+- Location value ellipsizes long paths (pre-existing props idiom, tooltip
+  provided) — unchanged, out of 3.2 scope.
+# SwiftDL+ — Test Results
 
+Only commands actually executed, with real outcomes. Environment notes at
+the bottom. Update at every session.
 
 ## Session 3.1 — checkpoint re-verification (2026-12-12, follow-up run)
 

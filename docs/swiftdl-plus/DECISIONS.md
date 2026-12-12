@@ -359,84 +359,46 @@ at the repo root).
       the 10.2 both-theme motion pass.
     - **VLM-driven fixes**: S5-3 (failed-row % joins the state column)
       and S5-4 (% parked clear of the pill) — both recheck-verified;
-    the two round-1 Majors (S5-1 typography "inconsistency", S5-2
-    "completed-row track") were refuted by measurement (identical
-    computed type; the "line" is the pre-existing row hairline) and
-    changed nothing.
+      the two round-1 Majors (S5-1 typography "inconsistency", S5-2
+      "completed-row track") were refuted by measurement (identical
+      computed type; the "line" is the pre-existing row hairline) and
+      changed nothing.
 
-17. **Session 3.2 metrics & detail-page treatment** (spec §4.2/§5; resolves
-    3.1's deferred S5-9 and delivers the spec's core address-disclosure
-    requirement). UI-only (`main.ts`, `download.ts`, `styles.css`,
-    `download.css` — no Rust):
 
-    - **Metrics-line column rhythm**: every bar row renders the same three
-      tabular columns — size (min-width 112px), speed (72px), ETA (52px) —
-      right-aligned, so all states' columns end at identical positions
-      (measured 340/250/180px from the row's right edge across
-      downloading/paused/failed/queued). A value the model does not have
-      shows the agreed "—" fallback in its own column (spec §5: never
-      fabricated; the rhythm stays legible); downloading rows show
-      "Connecting…" while speed == 0 (the value is genuinely being
-      established). The size column left-aligns so "x of y" and a lone
-      total (failed rows keep the 2.2 total-size display) start at the
-      same x.
-    - **State label placement (S5-9 resolved)**: "Paused" / "Queued · #n" /
-      "Failed" moved OUT of the speed column into a trailing `.m-state`
-      slot (`margin-left: auto`, `--muted`, weight 450) after the numbers.
-      Evidence: with the label in the speed slot that column changed
-      meaning per state (a label is not a value) and paused/queued rows
-      ended in words where downloading rows ended in numbers — the right
-      edge was ragged when scanning. After the move every row's numeric
-      edge is identical, and the state stays triply reachable (label +
-      tile badge glyph + bar state color).
-    - **Detail surfaces reuse the 3.1 wide bar** (spec §5 — one bar design
-      app-wide): the inspector's segmented `segBar` and the per-download
-      window's `.segbar` were replaced by the same `.rbar` component at
-      6px (`.rbar.ins` / `.rbar.dlw`) — same state colors, sheen + glow
-      downloading-only, static elsewhere, unknown-size travelling band,
-      and the shared `prefers-reduced-motion` guard. Fill width stays the
-      real `downloaded/size`, set imperatively. The inspector's % becomes
-      the prominent percentage (`.ins-pct` 15px/600 state-colored in the
-      Progress head). A `.rbar.completed` rule (full static green) serves
-      the detail pages; the main list's completed rows still render no
-      bar (corner check = success, 3.1). `util.ts segBar` stays exported
-      (per-connection data remains in the parts table); its two UI call
-      sites are gone.
-    - **Address disclosure (the session's core requirement)**: hidden by
-      default on BOTH detail surfaces — the inspector's Details section
-      and the per-download window's Address row — via a small quiet
-      toggle riding in the label cell (chevDown glyph + "Show address" /
-      "Hide address", `aria-expanded` + `aria-controls`, matching
-      `title`), the established disclosure idiom of the New-download
-      Advanced options. Reveal unhides a row that is always in the DOM:
-      rows above never move; the inspector is a fixed 360px column and
-      the per-download window a fixed 560px card, so nothing can widen
-      (long URLs wrap with `overflow-wrap: anywhere` + `break-all` in a
-      `min-width: 0` cell; the inspector's Address row switches to
-      `min-height` so wraps grow downward inside the scrollable panel).
-      Copy reuses the existing paths: the inspector's hover-revealed
-      `.copy` button → `act("copy")`; the per-download window gains a
-      `.copy-btn` → clipboard with a green "copied" state.
-    - **Reveal scoping**: `addrShown` resets when the selected item changes
-      (`addrShownFor` guard) — a revealed URL must never leak onto a
-      different item's detail view (VLM round-2 triage found the
-      cross-item carry; fixed + recheck-verified). It survives status
-      changes of the same item and resets when the inspector closes.
-    - **New Download dialog regression**: both the main-window composer
-      and the per-download confirm window keep their address visible by
-      default (spec §5 "Scope distinction") — live-DOM verified
-      post-change.
-    - **Toggle contrast floor**: the disclosure label uses `--muted`
-      (4.2:1 light / 4.63:1 dark at 11px), not `--faint` — the first
-      `--faint` rendering (3.06:1/3.16:1) was borderline-illegible at
-      11px (VLM "struck through" was a misread — DOM/pixel-verified no
-      strike, no overlap — but the quiet level was real); interactive
-      control labels get the muted floor.
-    - **Host breadcrumb kept**: "from <host>" in both detail subtitles is
-      the pre-existing original design (`dd1f452`, pre-SwiftDL+); the
-      spec's disclosure covers the address/URL, not the host. Logged as
-      an owner design question (VLM-RESULTS D-F02).
 
+17. **Session 3.2 metrics line + state label** (spec §4.2/§5). The four
+    metrics slots keep the 2.2/3.1 flex rhythm (size · speed · ETA, parked
+    clear of the pill gutter): downloading rows show downloaded/total +
+    speed + ETA; the ETA renders "—" whenever it isn't computable (speed 0
+    or nothing left) and the speed slot shows "Connecting…" while speed is
+    0 — never a fabricated or zeroed value. The paused "Paused" label
+    (3.1's S5-9, deferred here) moves from the speed slot styling into a
+    dedicated `.m-state` slot — same column position, quiet muted metrics
+    voice (not the line-1 % salience), amber tint so the state is readable
+    on the row itself; queued's "Queued · #n" uses the same slot. Failed
+    rows now carry downloaded/total (both values real — grammar parity with
+    active rows, VLM S7-4).
+18. **Session 3.2 detail page** (spec §5). The inspector panel IS the
+    detail page. Its Progress section now reuses the 3.1 wide-bar classes
+    (`.rbar dl/paused/failed/queued/indet`) — one bar design across
+    surfaces, not a fork: same state colors, sheen/glow downloading-only,
+    reduced-motion guard; per-connection segmentation rides as 1px hairline
+    `<b>` marks over one continuous fill (NOT segBar's per-part fills —
+    eight gapped part-fills read as a broken bar on the 4px skin, VLM S6-C1;
+    fill always the real pct). The % is prominent: 16px/650 state-colored,
+    empty when the size is unknown. Unknown/non-computable values render
+    "—" or "Connecting…", never zeroed.
+19. **Session 3.2 address disclosure** (spec §5, the core requirement).
+    Hidden by default on the detail page only (module state, resets when
+    the panel re-targets); a quiet chevron control beside the Address row
+    ("Show address"/"Hide address", title + aria-expanded +
+    aria-controls=#ins-addr, chevron rotates). Revealed: the URL spans the
+    full props width below the control line (grid-column 1/-1 — moves no
+    other control), wraps with overflow-wrap:anywhere, is capped at 4
+    lines with its own scroll (keeps every row visible; a 325-char URL
+    wraps 8 lines otherwise), keeps the existing copy path, and the row
+    scroll-into-views so the reveal is visible. The New Download dialog's
+    address is untouched (regression-verified).
 
 ## Architecture map (Session 0.1 audit)
 

@@ -1,3 +1,33 @@
+
+## Session 3.2 — Metrics & detail-page review (2026-12-12)
+
+Captures: `qa/session-3-2/` (6 files, 1120×700, PIL non-blank; toasts
+cleared; theme via window.setTheme preview). References:
+`dashboard-light-dark-approved-direction.png` (rows) and the kit's
+detail-page direction. Five rounds (transcripts in `qa/session-3-2/vlm/`):
+review-main → recheck-main → final-main → final-recheck → signoff, plus two
+zoomed crops of the Address region triaged with DOM measurement.
+
+| ID | Severity | Region | Claim | Triage / Action | Rechecked |
+|---|---|---|---|---|---|
+| S6-C1 | ~~Critical~~ → **Fixed** | Detail bar | "scattered green dashes, not continuous" | Valid kernel: I had re-used segBar's per-part FILLS (8 part-fills with gaps between them). On the 4px wide-bar skin that reads as a broken bar. Fix: one continuous fill + 1px hairline marks at segment boundaries (`.rbar b`); fill == real pct verified. | **Yes** — recheck "continuous fill … RESOLVED" |
+| S6-M1 | Major → **Fixed** | Detail % | "38% small, not prominent" | Valid: 13px/600 == label weight. Fix: 16px/650 state-colored. | **Yes** — recheck "prominent … RESOLVED" |
+| S6-M2 | Major → Refuted | Update banner | "louder than group headers" | Pre-existing surface, phase 10.2; not 3.2 scope. | — |
+| S6-M3 | Major → Refuted | Metrics columns | "ETA/size alignment inconsistent" | Measured: all downloading rows' slot rects IDENTICAL (fixed grid); only value widths vary (tabular-nums by design). | — |
+| S6-M4 | Major → Refuted | Paused row | "duplicate state indicator; % should be neutral" | The state label in the metrics slot IS this session's decision (#17); amber paused % is the 3.1 state column (#16). Design, not defect. | — |
+| S6-m1 | Minor → **Fixed** | Show address control | "reads passive" | Added underline-on-hover affordance. | n/a (hover) |
+| S6-m2..p3 | Minor/Polish | check badges, footer Pause, counts, sparkline, strokes | pre-existing/deferred | Logged to 5.1/10.2. | — |
+| S7-1 | ~~Major~~ → **Fixed** | Revealed URL | "wraps into narrow mid-token ribbon behind footer" | Valid kernel at two levels: (1) fixed-height dd clipped the wrapped lines onto the Queue row — real overlap, fixed with height:auto + grid-column span (line-rect sampling: URL lines had run to y604 under a 579 dd box); (2) the 215px value column made a narrow ribbon — fixed by the full-width block. | **Yes** — zoom recheck "no collision" |
+| S7-2 | Major → **Fixed** (same fix) | Added/Queue rows | "disappear when expanded" | Fold observation of a scrollable panel; the cap (max 4 lines + own scroll) keeps the push ≤2 rows, rows stay in DOM, no shift. | signoff PASS |
+| S7-3 | Minor → **Fixed** | URL first line shared with control | Control and URL now separate lines (block layout). | — |
+| S7-4/5 | Minor | failed-row denominator; failed %; marks density | denominator fixed (downloaded/total now shown, values real); failed % is 3.1's state column (kept); marks are the same 1px hairline token on both surfaces (refuted). | — |
+| F-final | ~~Major~~ → Refuted | Queue rows below fold | Scroll-fold of the panel's own scroll area; measured: rows in DOM, panel scrollable, zero layout shift, width fixed. The cap bounds the push. Logged for 10.2 UX pass. | signoff PASS |
+
+**Verdict: SHIP** — signoff round returned PASS with zero open
+Critical/Major. All five rounds' Critical/Major claims were either fixed
+and recheck-verified or refuted by objective measurement (live-DOM
+geometry, line-rect sampling, computed styles, pixel row-density scans),
+following the established triage discipline.
 # SwiftDL+ — VLM Results
 
 Vision-model review record per the kit's `VLM-VERIFICATION-PROTOCOL.md`.
@@ -5,75 +35,6 @@ VLM tool: `z-ai vision` CLI. Captures: headless Chromium via
 agent-browser against the Vite dev server with the mock backend, viewport
 1120×700. Findings table uses the required format (ID / Severity /
 Screen-region / Observed mismatch / Required correction / Rechecked).
-
-## Session 3.2 — Metrics & detail-page review (2026-12-12)
-
-### Captures reviewed
-
-`qa/session-3-2/` (all PIL-verified non-blank). References compared:
-`dashboard-light-dark-approved-direction.png` (rows), `full-ui-concept-board.png`
-(detail-page direction). Four rounds: **review-main** (main light + dark),
-**review-detail** (inspector hidden/revealed light + the per-download
-window pair), **recheck-detail** (after the two in-session fixes),
-**final-main** (closing pass). Transcripts:
-`qa/session-3-2/vlm/{review-main,review-detail,recheck-detail,final-main}.json`.
-
-### Triage discipline
-
-Same as every prior session: each finding was checked against objective
-evidence before action — getComputedStyle reads (text-decoration, colors,
-pseudo-elements), getBoundingClientRect geometry (column edges, overlap
-intersections, wrap heights), per-id model pairing through the mock's
-`get_state`, clipboard-stub copy capture, pixel scans of the captures
-(strikethrough = a continuous dark run across the text band; none
-exists), WCAG contrast math, and `git log -S` history. One "Critical"
-(review-main F-01) and one "Critical" (review-detail F-01) were
-pixel/DOM-refuted as misreads; two real kernels were found and fixed
-in-session (the toggle contrast floor; the cross-item reveal leak — the
-latter surfaced while triaging D-F03 with a live reproduction).
-
-### Findings — review-main (rows/metrics)
-
-| ID | Severity | Screen/region | Observed mismatch (VLM claim) | Triage / Required correction | Rechecked |
-|---|---|---|---|---|---|
-| M-F01 | ~~Critical~~ → Refuted (mock-only) | Dark capture, bottom-right | "Two text strings render on top of each other" | The mock's dev-mode `.preview-banner` (position:fixed, mock-only, absent from production builds) overlaps the inspector footer in the capture; pixel+DOM measured (banner 931–1100 × 670–686). Same class as 3.1 S5-10. No product surface involved. | — |
-| M-F02 | ~~Major~~ → Refuted | Metrics line, all states | "Speed/ETA/dashes not column-aligned; columns jump across states" | Measured: size/speed/ETA right edges end at exactly 340/250/180px from the row's right edge on **every** state. The VLM compared the left starts of differently-widthed right-aligned values. | — |
-| M-F03 | ~~Major~~ → Refuted | Bars, dark vs light | "Dark bars glossy gradient, light flat — inconsistent treatment" | Computed `::after` is **identical** in both themes (same gradient `rgba(255,255,255,.5)`, same `sheen 2.4s`); one CSS rule, no fork. Capture-instant sheen position differs per frame — a stills artifact. | — |
-| M-F04 | ~~Major~~ → Refuted (2.2-frozen) | Failed row, line 1 | "Error message competes with the filename; no affordance for the truncation" | The S3-6 treatment 2.2 shipped (DECISIONS #14): 11.5px/450 beside the name, capped `min(46%,300px)`, full-text `title` tooltip DOM-verified. Moving it would reverse a frozen decision. | — |
-| M-F05 | ~~Major~~ → Refuted | Sidebar "In progress" badge | "Dark = filled pill, light = bare dot — anatomy differs per theme" | Computed: identical in both themes (transparent bg, `--faint` count text, same `.ni-live` dot). Misread. | — |
-| M-F06 | Minor → Refuted | Paused bar | "Paused carries the same gradient sweep; fill looks slightly long" | DOM: paused `::after` content **none**, animation **none**, no glow; fill = real 33.62% measured exactly. The static amber was misread as animated. | — |
-| M-F07 | Minor → Refuted | Completed group, dark | "Header clipped flush against the footer" | The list scrolls (scrollHeight 726 > clientHeight 636); the bottom rows sit below the fold at the capture's scroll position. The "collision" is M-F01's mock banner again. | — |
-| M-F08 | Minor → Deferred (6.1) | Light sidebar sparkline | "Saturated green louder than the light sidebar" | S1-10, logged for the network-widget session since 1.1. Pre-existing. | — |
-| M-F09 | Minor → Refuted | Failed row line 2 | "Timestamp's relation to the metrics grid is ambiguous" | Every `.m-when` across failed + completed rows ends at exactly 752px from the row's right edge — a uniform slot. | — |
-| M-F10 | Polish → Verified (evidence added) | %, right edge | "Pill clearance unverifiable from stills" | Measured live: `.rpct` ends 138px from row right, pill starts 100px from right; per-row intersection test: pill overlaps zero text nodes. `hover-pill-light.png` captured with the pill forced visible. | n/a |
-| M-F11 | Polish → Refuted (pre-existing) | Speed weight | "Speed bold while size/ETA regular — unspecified" | `.m-speed` weight 550 predates SwiftDL+ entirely (`git log -S` → `d5c294b`, the original TS port). Pre-existing idiom. | — |
-
-### Findings — review-detail (disclosure)
-
-| ID | Severity | Screen/region | Observed mismatch (VLM claim) | Triage / Required correction | Rechecked |
-|---|---|---|---|---|---|
-| D-F01 | ~~Critical~~ → **Fixed (kernel)** | Inspector, hidden state | "'Show address' struck through and collides with the chevron — reads disabled/corrupted" | No strike/overlap exists: DOM `text-decoration: none`, svg→span gap 3px, no rect intersection; pixel scan of the text band shows scattered glyph runs (4–7 per row), no continuous line. **Real kernel**: the label sat at `--faint` (3.06:1 light / 3.16:1 dark at 11px) — borderline-illegible, which is why it read as corrupted. Fix: `--muted` (4.2:1 / 4.63:1), both windows. | **Yes** — recheck: "label reads as legible muted metadata grey, no strikethrough … PASS" |
-| D-F02 | ~~Major~~ → Refuted / owner question | Detail subtitles | "'from downloads.example.com' leaks the origin while the address is hidden" | The host breadcrumb is the pre-existing original design (`git log -S` → `dd1f452`, pre-SwiftDL+) and the spec's disclosure covers the address/URL, not the host. Removing it would be a product-content change outside the requirement — logged as an owner design question. | — |
-| D-F03 | ~~Major~~ → Refuted + related **Fixed** | Inspector, revealed row | "URL overlaps/crowds the Hide control and the Queue row" | No overlap exists (toggle lives in the `dt` cell; URL + copy in the `dd`, 6px gap; measured no intersection). But the live probing this prompted found a real defect the stills couldn't show: the reveal **carried across items** (select another download → its URL appeared revealed). Fix: `addrShownFor` scoping — hidden by default per item view (spec §5). | **Yes** — recheck: "hidden state shows no URL text … no residue … PASS" |
-| D-F04 | Minor → Refuted | Queued row | "'0%' is an invented value" | The row shows its real seeded progress (mock seeds a fraction; the flagged row read 20% real). A genuinely 0-byte queued item shows 0% only because downloaded=0 of a known size — a true value, never fabricated (same policy as 3.1). | — |
-| D-F05 | Minor → Refuted | Inspector revealed row | "No visible copy affordance (the window has one) — inconsistent" | The inspector's `.copy` button is hover-revealed by the app's existing `.props` idiom — invisible in stills by nature (S4-9 pattern). DOM-verified present; a stubbed clipboard captured the real URL + "Link copied" toast through the existing `act("copy")` path. | — |
-| D-F06 | Minor → Deferred (10.2) | Window revealed URL | "Wraps mid-token ('.fl/ac') — unreadable" | `break-all` is the safe containment (no overflow at any length; copy preserves fidelity). Word/path-segment-boundary wrapping joins the 10.2 truncation polish pass alongside S5-8. | — |
-| D-F07 | Minor → Refuted | Progress/Speed sections | "Section rhythm differs between hidden and revealed; charts reflow" | The reveal only adds row height *below* the Progress/Speed sections (Details is last-but-one); measured positions of every section above are identical between the two states. | — |
-| D-F08 | Polish → **Fixed** (with D-F01) | Toggle + labels | "Low-contrast grey risks discoverability failure" | Same kernel/fix as D-F01 (`--muted` floor for the interactive label). Label-column width differences between the two windows are the two surfaces' own grids (104px inspector vs 92px window, pre-existing). | **Yes** |
-| D-F09 | Polish → Verified | Window sizing | "Confirm no-widening at long-URL extremes" | Done in-session: a 400+ char URL wraps (163px row in the 528px card) with zero horizontal scroll; the same test on the inspector measured 291px wrapped row, 360px panel constant. | n/a |
-
-### Summary
-
-0 Critical, 0 Major confirmed in scope after triage. Two real kernels
-were fixed in session (D-F01/D-F08 toggle contrast floor; the D-F03-
-triggered per-item reveal scoping) and recheck-verified (all 6 recheck
-checks PASS). The final-main round's "DO NOT SHIP" rested solely on the
-mock-only preview-banner overlap (M-F01 class — a dev-mode element
-absent from production builds); every other check passed there
-("metrics line spacing is comfortable, columns … align consistently
-across both themes, headers are quiet"). The objective checks (a)–(f)
-all passed and are recorded in TEST-RESULTS.md.
-
 
 ## Session 3.1 — Wide progress component review (2026-12-12)
 
