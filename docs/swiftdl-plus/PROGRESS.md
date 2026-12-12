@@ -18,6 +18,20 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   re-created from `origin/main` (verified at exactly `02fb5e2`, clean
   tree, all 7 session-2-2 captures + 5 VLM transcripts and both kit
   ZIPs intact) before any work.
+- **3.1 follow-up run (2026-12-12):** the sandbox was recycled *again
+  after the 3.1 checkpoint was committed and pushed*; the re-clone found
+  HEAD `aed862d` (= the 3.1 checkpoint, already on `origin/main`) rather
+  than the pre-3.1 `02fb5e2` this run's brief expected. Per the
+  no-restart rule, the session pivoted to end-to-end re-verification of
+  the checkpoint instead of redoing it: full test suite re-run green with
+  identical counts (91-0-11; build 400 ms), all 8 captures re-verified
+  non-blank, and every 3.1 objective check re-run live (fill
+  truthfulness per-id, state matrix both themes, reduced-motion with
+  round-trip, grouping audit incl. churn, the 2.2 matrix/keyboard/
+  truncation/pill-geometry re-runs) — all reproduce; the record is in
+  TEST-RESULTS.md ("checkpoint re-verification"). No code changes; the
+  only diff is the docs record. The audit-methodology note there (hidden
+  bar keeps its last state class) is for future grouping audits.
 - **Session 0.1 status:** COMPLETE (audit, mapping, baseline, screenshots)
 - **Session 1.1 status:** COMPLETE (design tokens aligned to the kit values,
   both themes verified; see Session 1.1 log below)

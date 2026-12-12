@@ -3,6 +3,74 @@
 Only commands actually executed, with real outcomes. Environment notes at
 the bottom. Update at every session.
 
+## Session 3.1 — checkpoint re-verification (2026-12-12, follow-up run)
+
+The sandbox was recycled after the 3.1 checkpoint was committed and pushed;
+this session re-cloned from `origin/main` (HEAD `aed862d` = the 3.1
+checkpoint, clean tree, all 8 session-3-1 captures + 3 VLM transcripts and
+the kit ZIPs intact) and re-verified the checkpoint end-to-end instead of
+restarting completed work. Environment rebuilt from scratch per
+SETUP-RUST-ENV.md (`npm ci`; rustup 1.100.1; 80-deb sysroot, `gtk OK`/
+`webkit OK`).
+
+| Command | Result |
+|---|---|
+| `npm ci` | OK |
+| `npm run build` | **PASS** — 6 output files, ✓ built in 400 ms |
+| `npm run check` | **PASS** — a11y markup contract, filetype gate (18 fixture rows), dialog visibility contract |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 ("Extension connection, fallback, file-type gate and sync checks passed") |
+| `cargo test --workspace` | **PASS** — swiftdl-app 77 passed / 0 failed / **11 ignored** (Windows-only), swiftdl-engine 14 passed / 0 failed, swiftdl-cli 0 tests → **91 passed, 0 failed, 11 ignored — identical to the 3.1 post-change run** |
+
+Live-DOM objective checks re-run against the re-cloned HEAD (mock backend,
+agent-browser at 1120×700; dark theme persisted via Settings → Save):
+
+- **QA captures**: all 8 files re-verified non-blank via PIL (non-white
+  ratios 0.997–1.000) and pixel-sampled for state colors — every main/
+  strip/reduced-motion capture shows green/amber/red pixels in quantities
+  consistent with its documented states. A fresh live capture of the
+  current build matches the shipped `main-dark.png` state-color profile
+  (mock churn aside) — the checked-in evidence reflects the checked-out
+  code.
+- **(a) Fill truthfulness**: per-id pairing of every bar's measured fill
+  width against the same item's `downloaded/size` via the mock's
+  `get_state`: all within rounding (deltas 0–0.18 pp, the nonzero ones
+  mid width-transition); `.rpct` text and `aria-valuenow` agree with the
+  fill; paused/failed fills frozen exactly across samples; an item that
+  completed mid-audit correctly dropped its bar and %.
+- **(b) State matrix**: light — dl `rgb(40,124,77)` + sheen `sheen/2.4s`
+  (on the `::after`, verified on the pseudo-element) + 6px 0.45α glow;
+  paused `rgb(185,120,12)`, failed `rgb(207,69,64)`, both no sheen/glow;
+  dark — dl `rgb(54,167,101)` (#36A765 kit), paused `rgb(233,161,58)`
+  (#E9A13A kit), failed `rgb(224,96,90)`, static; % colors per state in
+  both themes.
+- **(c) Reduced motion**: emulated in the browser (MQL matches) — sheen
+  `content/animation: none` + glow `none` on every rendered bar, state
+  fills intact; round-trip with emulation lifted restores `sheen/2.4s` +
+  glow. Indeterminate probe (`rbar dl indet`): 30% band,
+  `indet-travel 1.3s`, no glow — as documented, mock never sets size:null
+  live.
+- **(d) Grouping audit**: 0 issues, header counts equal rows, at fresh
+  seed (Downloading 3 / Paused 1 / Failed 1 / Completed 4) and across
+  mid-audit churn (Completed 4→6). One audit-methodology note for future
+  sessions: a completed row's hidden bar keeps its last state class
+  (`bar.hidden=true`, no aria) — status derivation must treat a hidden
+  bar as completed (my first two audit drafts mis-flagged this; DOM
+  ground truth + mock `get_state` confirmed the rows were correct).
+- **(e) 2.2 checks**: action matrix exact on all rows (downloading/
+  paused/error/completed → pause|resume|retry|open · folder · more; no
+  impossible action; `title` == `aria-label` on every button; all in tab
+  order); keyboard — focus reveal (overlay 0→1, pointer-events auto),
+  Space paused exactly the focused row (guard holds), focus carried to
+  the rebuilt Resume, Enter resumed it back into Downloading with focus
+  on the rebuilt Pause; long-filename truncation (ellipsis, row width
+  876px unchanged, injected test name self-healed next tick); pill
+  geometry on the two-line shape — pill 88×32 at 12px from row right,
+  overlaps **zero** text nodes, % ends 138px from row right vs the
+  100px pill gutter (S5-4 confirmed on live geometry).
+
+Re-verification verdict: the `aed862d` checkpoint's claims all reproduce.
+No code changes were needed; this session's only diff is this record.
+
 ## Session 3.1 — Wide progress component (2026-12-12)
 
 Environment rebuilt from scratch in this sandbox (recycled again — the
