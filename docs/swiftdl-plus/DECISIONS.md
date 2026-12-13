@@ -515,6 +515,33 @@ at the repo root).
     palette rather than a unilateral re-tint, per the no-substitution
     rule.
 
+26. **Session 6.2 — the empty-state grammar (spec §10):** one branch
+    in renderList derives every state from the real model, in priority
+    order: a set query → the 5.2 no-results state EXACTLY (frozen:
+    "No results" + quoted query + the searchOff glyph + Clear search —
+    DECISIONS #23); a zero-item model → the onboarding idiom ("No
+    downloads yet" + BOTH actions); otherwise per-view states whose
+    titles name their own view — "Nothing in progress" (its text
+    teaches the view's real contents: downloading, queued AND paused,
+    because VIEWS.active.test includes paused), "No completed
+    downloads", "No failed downloads" (NO action — nothing to add
+    helps a failure view; retry exists per-item when something HAS
+    failed), "No {Category} downloads" with the file-type
+    explanation. Action rules: New download where adding fills the
+    view (active/completed/category) — re-using the existing
+    #empty-add button with its Ctrl N hint, no new markup; the
+    Get-the-extension button stays exclusive to the first-run state.
+    The queue group needs no dedicated state (spec §10's "if the app
+    exposes a queue group"): no queue-only view exists and the group
+    header already hides when nothing is queued — truthful by
+    construction. The generic pre-6.2 "Nothing here" title is retired
+    (asserted by the §12 source contract). VLM triage note for the
+    record: the reviewer's Major "sidebar counts contradict the empty
+    panes" was REFUTED — a view with 0 items renders NO badge (`n ||
+    ""`, the shipped 2.1 idiom); the counts the reviewer read belong
+    to neighboring rows and are true for their views. Blank-at-zero
+    stays.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

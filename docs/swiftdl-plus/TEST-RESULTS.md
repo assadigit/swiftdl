@@ -1,3 +1,126 @@
+## Session 6.2 — Empty states (2026-12-14)
+
+Session 6.2, asset-independent. The owner's pasted prompt was the STALE
+Session 5.1 prompt (its baseline named `be2e590`); the actual origin/main
+HEAD was `1cbd386` = the completed 5.1 implementation `1456cb8` plus its
+docs record — Bundle A already integrated and green. Per the no-restart
+rule the session verified the published 5.1 state (qa/session-5-1/ 22
+captures + 9 vlm transcripts present, DECISIONS #25, assets/
+swiftdl-plus/branding-v1/ intact, tree clean) and ran the governing
+NEXT-SESSION.md's actual next session: **6.2 Empty states** (spec §10 /
+MASTER-PLAN Phase 6). Sandbox recycled again — re-cloned from
+`origin/main` at `1cbd386` and rebuilt the environment per
+SETUP-RUST-ENV.md (rustup 1.100.1 toolchain repair after a mid-download
+kill; 80-deb sysroot, gtk OK/webkit OK; npm ci; agent-browser + z-ai CLI).
+A parallel run published the docs-only 5.1 re-verification `34ca1b4`
+mid-session; the 6.2 implementation was rebased on top of it (no code
+overlap — the re-verification made no code changes).
+
+### Baseline (pre-change, HEAD 1cbd386)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 439 ms |
+| `npm run check` | **PASS** — 3 contract groups (a11y markup, filetype gate 18 rows, dialog visibility contract) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — 91/0/11 (14 + 77 passed, 11 ignored Windows-only) |
+
+### Final (post-change)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 487 ms |
+| `npm run check` | **PASS** — 3 contract groups + the new §12 empty-state contract in `tools/test_download_dialog.cjs` |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — 91/0/11 identical; **no Rust file changed** (TS/CSS-less change: `main.ts` + the contract test only) |
+
+### (a) Every empty state derives ONLY from the real model
+
+For each state the visible list was asserted empty against the DOM row
+count (not the state widget) and paired against the mock's `get_state`
+ground truth. All 6 states × both themes exact (title, text, action
+gating):
+
+| State | DOM rows | Title | Text | Actions |
+|---|---|---|---|---|
+| No downloads yet (all removed) | 0 (items: none) | No downloads yet | Paste a link, drop one onto this window… | New download + Get the browser extension |
+| Empty In progress | 0 (items: 1 error + 4 completed) | Nothing in progress | Anything you start, queue or pause will show up here until it finishes or fails. | New download only |
+| Empty Completed | 0 (items: 3 downloading + 1 paused + 1 error) | No completed downloads | Finished downloads will show up here. | New download only |
+| Empty Failed (entered while the error item existed, then removed) | 0 (items: 3 downloading + 1 paused + 4 completed) | No failed downloads | If a download goes wrong, it will show up here to retry. | none (by design) |
+| Empty category (Images) | 0 (items: 9 in other categories) | No Images downloads | A download lands here when its file type puts it in Images. | New download only |
+| No search results ("zzz-no-match") | 0 (items: 9) | No results | No downloads match "zzz-no-match". | Clear search only |
+
+The Get-the-extension action stays exclusive to the first-run idiom; the
+search glyph stays searchOff only for the query state. The queue group
+needs no state of its own: after pause-all the sidebar list renders
+Paused/Failed/Completed headers only — the Queued group simply does not
+render while nothing is queued (verified live).
+
+### (b) Immediate clear after add / remove
+
+- **Add:** from the empty In-progress state, clicking the empty state's
+  own New download button → real composer flow (URL probe → Start
+  download) → the row is visible in the still-active view **117 ms**
+  after the Start click (one mock tick = 500 ms; the whole composer flow
+  incl. the 700 ms probe measured 1483 ms). Full-evidence transition
+  captures in both themes show the new row with its real 15.3% progress.
+- **Remove:** row selected → Delete → confirm dialog → **129 ms** until
+  the empty state is visible. (A first attempt that appeared to take 34 s
+  was a probe artifact — the row had not been selected, so Delete was a
+  no-op and the test item finished downloading; re-run properly selected.)
+
+### (c) 5.2 search truthfulness (re-run, visible == model matches)
+
+14-query matrix, every visible row id set paired against an independent
+in-page matcher over `get_state`: ubu→[1], music→[4,9], flac→[4],
+iso→[1,9], .iso→[1], zzz→[]+no-results, BIG_BUCK→[2], pdf→[6], exe→[8],
+video→[2], pictures→[]+no-results, ubuntu-26.04-desktop-amd64.iso→[1],
+m4a→[]+no-results — **14/14 agree**; Clear search restores the full list
+(9/9). The no-results state renders its Clear search action and the
+searchOff glyph exactly as shipped in 5.2.
+
+### (d) Regression battery (all live-DOM on the mock)
+
+- **2.1 grouping:** re-seeded a queued item through the composer (slots
+  full → stays queued): headers Downloading:3, Queued:1, Paused:1,
+  Failed:1, Completed:4 in the documented order; every group's DOM
+  membership == the model's status sets — 0 issues.
+- **2.2 action matrix + 3.1 fills:** all 10 rows exact — pills
+  Pause/Resume|Retry/Open + folder + More per state; bar fills equal
+  downloaded/size within 0.15; queued indeterminate; completed barless.
+- **3.2 disclosure + revealed-copy PAINT:** detail address hidden by
+  default (aria-expanded false); reveal shows the URL and the copy button
+  **paints** — 39 glyph pixels (light) / 37 (dark) sampled in the
+  button's rect (background-relative ink count).
+- **4.1 dialog contract, BOTH surfaces:** composer — Advanced collapsed
+  by default holding only Mirrors+SHA-256; URL input, editable Category
+  select, folder chip, filename visible after probe; bad SHA-256
+  ("not-a-sum") submit → auto-expand + .bad + focus on the field;
+  collapse/expand preserves both values. Confirm window
+  (`download.html?confirm=1`) — Address/Category/Save rows visible,
+  c-adv-body hidden + aria false; mirrors persist across toggle; bad
+  SHA ("xyz") → submit blocked + .bad + focus c-sum. Source contract
+  §3/§9/§10/§11 + new §12 green.
+- **5.1 category checks:** sidebar `.ni-type` tints 7/7 exact (rgb
+  155,120,232 / 217,106,168 / 79,145,232 / 217,164,65 / 67,185,154 /
+  229,138,85 / 146,153,163 = the Bundle A palette); row `.r-type` `--c`
+  9/9 exact; composer tile re-tints live on select change
+  (probe .mp4 → #9B78E8 → Music #D96AA8 → Video #9B78E8).
+- **6.1 widget spot checks:** pause-all + 19 s settle → speed 0 B/s,
+  foot "Idle", `.idle` class, limit chip "No limit"; canvas pixel audit
+  **0 green-chroma pixels in the graph band both themes**; limit menu →
+  chip "≤ 256 KB/s" + `.on`, reset → "No limit" cleanly.
+
+### QA captures (qa/session-6-2/ — 18 files + vlm/)
+
+empty-all/empty-active/empty-completed/empty-failed/empty-category/
+no-results/transition × light+dark, net-idle × light+dark, revealed-copy
+× light+dark — all PIL-verified non-blank at 1120×700 (non-modal pixel
+fractions 0.21–0.43). VLM transcripts in vlm/ (review-light.json,
+review-dark.json). The net-idle pair doubles as the 6.1 idle pixel
+evidence; the revealed-copy pair as the 3.2 paint evidence.
+
+
 ## Session 5.1 — Category icon family & production app icon (2026-12-13)
 
 Session 5.1, ASSET-GATED on Bundle A (`SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip`),

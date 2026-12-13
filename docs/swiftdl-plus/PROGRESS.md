@@ -12,15 +12,24 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 - **Branch:** `main` (repository has no feature-branch/PR convention; the
   owner's commits push directly to `main`. SwiftDL+ work also goes to
   `main` to match that convention — see DECISIONS.md #1.)
-- **HEAD at session start:** `16ac34a` ("Add files via upload" — the
-  owner's Bundle A upload, adding only `SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip`
-  on top of the 6.1 checkpoint `be2e590`). Sandbox note: the sandbox was
-  recycled again — the local working copy was the sandbox boilerplate
-  "Initial commit" with no remote configured; this session re-fetched
-  `origin` (assadigit/swiftdl), verified `7dcacd1` (restored 5.2) and
-  `be2e590` (6.1) in the history, reset main to `origin/main` at exactly
-  `16ac34a`, and rebuilt the environment per SETUP-RUST-ENV.md.
-- **Session 5.1 (2026-12-13, this session):** Bundle A validated (47
+- **HEAD at session start:** `1cbd386` (the Session 5.1 docs record on
+  top of the 5.1 implementation `1456cb8`, the owner's Bundle A upload
+  `16ac34a`, 6.1 `be2e590`, restored 5.2 `7dcacd1`). Routing note: the
+  owner's pasted prompt was the STALE 5.1 prompt (its baseline named
+  `be2e590`); 5.1 was verified complete and green on origin/main
+  (qa/session-5-1/ 22 captures + 9 vlm transcripts, DECISIONS #25,
+  assets/swiftdl-plus/branding-v1/ sources, clean tree), so per the
+  no-restart rule the session ran the governing NEXT-SESSION.md's actual
+  next session (6.2). Sandbox recycled again — re-cloned `origin`
+  (assadigit/swiftdl) at `1cbd386` and rebuilt the environment per
+  SETUP-RUST-ENV.md (rustup toolchain repaired: the first install was
+  killed mid-download; a clean reinstall completed it). Mid-session, the
+  first push was rejected because a parallel run had meanwhile published
+  `34ca1b4` — a docs-only Session 5.1 checkpoint re-verification (17
+  captures + a VLM re-review, no code changes; the e618b56 pattern
+  again). The 6.2 implementation was rebased on top of it (impl =
+  `e247ace`) and both records kept.
+- **Session 5.1 (2026-12-13):** Bundle A validated (47
   files, no path traversal, CRCs OK, manifest/SVG/colors/geometry all
   verified; two owner-feedback observations recorded, none blocking) and
   integrated: the production SwiftDL+ app icon through the full Tauri
@@ -45,6 +54,16 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   identical), 17 re-verification captures + a 5-round VLM re-review —
   details in TEST-RESULTS.md / VLM-RESULTS.md "Session 5.1 checkpoint
   re-verification". **No code changes.**
+- **Session 6.2 (2026-12-14, this session):** purposeful per-view empty
+  states shipped (spec §10): the 5.2 no-results state kept exactly, the
+  onboarding idiom kept for a zero-item model, and per-view copy + one
+  fitting action for empty In-progress/Completed/Failed/category views
+  (actionless failed view by design; the extension button first-run-only;
+  the queue group already hides itself when empty). Full regression
+  battery green (91/0/11 cargo, build/check/extension green, 18 new
+  PIL-verified captures, VLM two rounds 0 Critical/0 Major confirmed —
+  every Major refuted with model/geometry/pixel/source evidence);
+  details in the Session 6.2 log below.
 - **3.2 re-verify restoration (2026-12-13, the Session 4.1 run):** defect confirmed
   live on origin/main (revealed copy button opacity 0 without hover — 0 glyph
   pixels in its rect; own line below the URL block, 0.125px past the panel
@@ -103,9 +122,9 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   confirmed the defect live on origin/main (no header search field at all;
   `state.search` unreachable from the UI), re-implemented the session per
   the documented scope, and re-verified it end-to-end.
-- **Next session:** 6.2 — Empty states (asset-independent), per the
-  master plan's Phase 6 sequencing; Bundle B (notification sounds) is
-  needed only later, for Phase 9.2 — not yet.
+- **Next session:** 7.1 — Context menu & hover actions (asset-independent),
+  per the master plan's Phase 7 sequencing; Bundle B (notification sounds)
+  is needed only later, for Phase 9.2 — not yet.
 
 ## Phase / session status
 
@@ -122,7 +141,7 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 5 Categories & search | 5.1 Category icon/color system | **Complete** (this session; Bundle A integrated) |
 | 5 Categories & search | 5.2 Search & organization | **Complete** (restored + re-verified this session) |
 | 6 Network & empty states | 6.1 Network widget | **Complete** (this session; 5.1 asset-gated so 6.1 ran as the fallback) |
-| 6 Network & empty states | 6.2 Empty states | Not started |
+| 6 Network & empty states | 6.2 Empty states | **Complete** (this session) |
 | 7 Context menus | 7.1 Context menu & hover actions | Not started |
 | 8 Notifications | 8.1 Settings & system integration | Not started |
 | 8 Notifications | 8.2 Event routing & dedup | Not started |
@@ -130,6 +149,79 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 9 Sounds | 9.2 Integrate final five sounds | Not started — asset-gated (Bundle B) |
 | 10 Final QA | 10.1/10.2/10.3 | Not started |
 
+
+## Session 6.2 — Empty states (2026-12-14)
+
+**Routing:** the owner's pasted prompt was the STALE Session 5.1 prompt
+(its baseline named `be2e590`), but origin/main sat at `1cbd386` = the
+completed and green 5.1 (implementation `1456cb8` + its docs record).
+Per the no-restart rule the session verified the published 5.1
+checkpoint (history, qa/session-5-1/ 22 captures + 9 vlm transcripts,
+DECISIONS #25, assets/swiftdl-plus/branding-v1/ sources, clean tree)
+and ran the governing NEXT-SESSION.md's real next session: 6.2
+(asset-independent).
+
+**Parallel-run integration:** the first push was rejected (non-fast-
+forward) because a second run had meanwhile published `34ca1b4` — a
+docs-only 5.1 checkpoint re-verification recording the same stale-prompt
+routing (17 captures + VLM re-review, no code changes). The 6.2
+implementation (zero file overlap) was rebased onto it and both records
+kept; PROGRESS merged by hand at the one insertion-point collision.
+
+**Scope:** per MASTER-PLAN Phase 6 / PRODUCT-UX-SPEC §10 — purposeful
+states for no downloads yet, no in-progress, no completed, empty
+category and no search results; concise copy + one relevant action
+where helpful; the same visual language, nothing noisy or oversized;
+derived only from real list state, updating immediately after
+add/remove. 5.2's no-results state verified and kept, not rebuilt.
+
+**Completed (2 files):**
+
+1. **`app/ui/src/main.ts`** — renderList's empty branch became a
+   per-state derivation (priority: query → the frozen 5.2 no-results
+   state; zero items → the onboarding idiom; otherwise per-view titles
+   that name their own view — "Nothing in progress" (its text teaches
+   the view's real contents: downloading, queued AND paused, because
+   VIEWS.active.test includes paused), "No completed downloads", "No
+   failed downloads" (actionless by design), "No {Category} downloads"
+   with the file-type explanation). Actions re-use the existing
+   #empty-add button (Ctrl N hint and all) where adding fills the view;
+   #empty-ext stays first-run-only; the retired generic "Nothing here"
+   title is gone. The queue group needs no state: no queue-only view
+   exists and the group already hides when nothing is queued. No CSS,
+   icon or markup changes — the same glyph/title/text/actions slots
+   render (DECISIONS #26).
+2. **`tools/test_download_dialog.cjs`** — new §12 source contract for
+   the empty states: the per-view copy strings, the frozen no-results
+   branch order (the query wins before the view branches), per-state
+   actions gating, the extension button's first-run exclusivity, the
+   actionless failed state, and the retired generic title.
+
+**Verification:** baseline green before the change (build 439 ms, 3
+contract groups, extension exit 0, cargo 91/0/11) and green after
+(487 ms, +§12, extension 0, cargo 91/0/11 identical — no Rust file
+changed). Objective battery: every empty state derives only from the
+real model (6 states × both themes, DOM row counts vs the mock's
+get_state); add-from-empty via the empty state's own button → row
+visible in 117 ms (view stays active), remove (Del + confirm dialog)
+→ empty in 129 ms; 5.2 truthfulness re-run 14/14 (incl. a category
+query and a no-match query); full regression battery re-run live: 2.1
+grouping (5 groups exact incl. a composer-re-seeded queued item), 2.2
+action matrix + 3.1 fills (10/10 rows), 3.2 disclosure +
+revealed-copy PAINT (39/37 glyph pixels), 4.1 dialog contract on both
+surfaces, 5.1 category tints (sidebar 7/7, rows 9/9, composer re-tint
+live), 6.1 idle/limit (0 B/s, Idle, 0 green-chroma pixels in the graph
+band both themes, chip set/remove exact). 18 PIL-verified captures in
+qa/session-6-2/ (6 empty states + no-results + transition + net-idle +
+revealed-copy × light/dark). VLM two rounds: 0 Critical / 0 Major
+confirmed — four Majors refuted with objective evidence (the
+sidebar-count misread vs the blank-at-zero 2.1 idiom; the transition
+bar's 1000px full-width track with its real 15.291% fill; the
+pre-settle real-sample decay 6.1 already documented; the mock-only
+preview banner). Verdict SHIP (VLM-RESULTS Session 6.2).
+
+**Risks / blockers:** none. Next session 7.1 (context menus & hover
+actions) needs no assets; Bundle B is first needed for Phase 9.2.
 
 ## Session 5.1 — Category icon family & production app icon (2026-12-13)
 

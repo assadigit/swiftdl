@@ -1,3 +1,40 @@
+## Session 6.2 — Empty states review (2026-12-14)
+
+Captures: qa/session-6-2/ (18 files, PIL-verified non-blank 0.21–0.43
+non-modal fractions); reference dashboard-light-dark-approved-direction.png
++ the written §10 contract. Two rounds (transcripts in vlm/:
+review-light.json, review-dark.json), each sending the reference plus the
+nine theme captures (six empty states, no-results, transition, net-idle,
+revealed-copy). Triage per the established discipline — live-DOM probes,
+geometry measurement, pixel sampling, mock source, CSS source.
+
+| ID | Severity | Screen/region | Claim | Triage / Action | Rechecked |
+|---|---|---|---|---|---|
+| 6.2-V1 | Major→**refuted** (both rounds) | Sidebar counts vs empty panes | "'In progress 4' selected while the pane says 'Nothing in progress'; counts contradict the empty views; Images/Other rows lack counts inconsistently" | Misread of adjacent rows: the selected In-progress row carries NO badge (active count 0 renders blank — `n \|\| ""`, the shipped 2.1 idiom), the "4" the reviewer attributed belongs to the neighboring Completed row and is true. Zero-count-blank is consistent across every row; the panes are empty exactly per the model (TEST-RESULTS 6.2a). Verified against `get_state` + renderNav source. | Yes — model+source-checked |
+| 6.2-V2 | Major→**refuted** | Transition capture, new row's progress bar | "bar terminates at ~350px, not the wide bar of the established rows; short spark" | Geometry: the bar TRACK is 1000px on the 1036px row — the identical full-width bar as every established row (measured downloading/paused/transition rows: 1000/1036 each); the "short spark" was the real 15.291% FILL at capture time (fill==model within 0.15). Fill/truth exact. | Yes — measured |
+| 6.2-V3 | Major→**refuted** (dark round) / Minor (light) | Idle network widget in the empty-all captures | "0 B/s + Idle but the sparkline shows a green pulse/bump" | The real-sample decay: those captures were taken ~2 s after seeding (the recent-window still holds REAL pre-removal samples). The 6.1 record documents exactly this ("a capture racing the 15 s recent-window decay — a REAL residual tail"); the settled net-idle pair (19 s wait) pixel-audits **0 green-chroma px in BOTH themes**. Nothing fabricated; §9 holds. | Yes — pixel-audited |
+| 6.2-V4 | Major→**refuted** | Detail capture, dark | "'Preview · simulated downloads' watermark overlaps the Pause button row" | Dev-mode-only element: mock.ts appends the banner ONLY when the page runs outside Tauri ("In the real app this file does nothing") — it cannot ship. Capture-environment nit, not a product defect. | Yes — source-checked |
+| 6.2-V5 | Minor→**refuted** | Transition row metrics | "missing '•' separators other rows use" | No bullet separators exist anywhere in the row meta (meta() in main.ts emits plain spans; styles.css has no separators) — the reviewer inferred bullets from spacing. Same grammar as every shipped row. | Yes — source-checked |
+| 6.2-V6 | Minor→**refuted** | Transition row tile/density | "tile ~2px smaller, padding tighter than Image 9 rows" | Measured: tile 34×34 identical in downloading, paused and transition rows; row height/padding come from the same classes. | Yes — measured |
+| 6.2-V7 | Minor→**refuted** | Empty-state copy wrapping | "copy wraps to two ragged lines; widen max-width to ~480–520px" | The shipped onboarding text wraps two lines at the same 340px max-width since before 6.2 — the new states match the established idiom exactly. A max-width change would alter the pre-6.2 first-run state too. Logged for 10.2 polish consideration, not a defect. | Yes — source-checked |
+| 6.2-V8 | Minor→**refuted** (dark) | "Hide address" toggle alignment | "indented differently from the Address label" | The 3.2 shipped design: the disclosure lives in the value column (dt/dd layout), deliberately beside the label column. Unchanged by 6.2. | Yes — source-checked |
+| 6.2-V9 | Minor→**refuted** | Cross-capture data drift | "counts shift between shots; not internally consistent" | Intentional: every capture re-seeds the mock for its state (each state's ground truth is recorded in TEST-RESULTS 6.2a). A review-set property, not a defect. | Yes — documented |
+| 6.2-V10 | Minor/Polish (deferred, both rounds) | Revealed copy button quietness | "painted but faint; consider a bordered chip treatment" | The quiet glyph is the 3.2 shipped idiom (DECISIONS #21: opacity 1 when revealed, matching the Location row's copy button); it paints (39/37 glyph px sampled). Deferred to 10.2 with the prior sessions' quiet-affordance items. | Deferred |
+| 6.2-V11 | Polish (deferred) | Ctrl N kbd chip on the green button; URL mid-token wrap | Pre-existing markup/3.2 word-break behavior, unchanged by 6.2 | Deferred to 10.2 |
+| 6.2-V12 | Polish→**refuted** | "use contextual glyphs per empty state" | The 6.2 scope explicitly extends the ONE established idiom ("not a new design"); the no-results state alone carries the distinct searchOff glyph (DECISIONS #23). Design confirmed as shipped. | — |
+
+Round summary: light and dark rounds found **0 Critical and 0 Major
+confirmed defects**. The core requirements were independently confirmed
+compliant by the reviewer: the no-results state preserved exactly; the
+failed state correctly actionless; the first-run state keeping both
+actions; category copy explaining the file-type mechanism; the empty
+grammar (one 56px tile, one title, short text, at most two actions)
+consistent; both palettes on-spec; the idle widget (settled captures)
+flat and truthful; the transition row matching the established row
+design. Verdict: **SHIP** — every Major refuted with objective evidence
+(model, geometry, pixel audit, source), no code changes required from
+the review; deferred items recorded for 10.2.
+
 ## Session 5.1 — Category family & production icon review (2026-12-13)
 
 Screenshots inspected: 20 captures in qa/session-5-1/ (rows, detail,
