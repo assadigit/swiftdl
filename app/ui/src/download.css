@@ -101,10 +101,11 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 .cscroll { max-height: 150px; overflow-y: auto; }
 
 /* Footer: separated by a hairline; the green Start download is the only
-   primary action (spec §2). */
+   primary action (spec §2). Subtle shadow only (spec §6): one soft drop in
+   the button's own green — no gradient, texture or glow. */
 .d-foot { display: flex; align-items: center; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
 .d-foot .btn { height: 40px; padding: 0 18px; border-radius: 9px; }
-.d-foot .btn.primary { padding: 0 22px; font-weight: 600; }
+.d-foot .btn.primary { padding: 0 22px; font-weight: 600; box-shadow: 0 1px 2px color-mix(in srgb, var(--primary-bg) 45%, transparent); }
 .d-foot .btn.armed { background: var(--red); color: var(--on-accent); }
 .note { margin: 14px 0 0; font-size: 12px; }
 
