@@ -1,3 +1,110 @@
+## Session 7.1 — Context menus and hover/focus actions (2026-12-14)
+
+Session 7.1, asset-independent. The owner's pasted prompt was the STALE
+Session 5.1 prompt a THIRD time (its baseline named `be2e590`); the actual
+origin/main HEAD was `72fb682` — 5.1 complete AND re-verified
+(`1456cb8`/`1cbd386`/`34ca1b4`) plus 6.2 complete (`e247ace` + docs). Per
+the stale-prompt protocol (NEXT-SESSION.md trap (b) and its two documented
+precedents) this session ran the governing NEXT-SESSION.md's actual next
+session: 7.1. Sandbox recycled — re-cloned origin/main at `72fb682` and
+rebuilt the environment per SETUP-RUST-ENV.md (rustc 1.100.1; 80-deb
+sysroot, gtk OK/webkit OK; npm ci; agent-browser + z-ai VLM). Audit
+scripts, capture driver and result JSONs live outside the repo in the
+session workspace; the evidence below is what they measured live.
+
+### Baseline (pre-change, HEAD 72fb682)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 493 ms |
+| `npm run check` | **PASS** — 3 contract groups (a11y markup, filetype gate 18 rows, dialog visibility) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — 91/0/11 (77 + 14 passed, 11 ignored Windows-only) |
+
+### Final (post-change)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 506 ms |
+| `npm run check` | **PASS** — 4 contract groups: the three above + the NEW §13 context-menu contract in `tools/test_download_dialog.cjs` (state matrix, keyboard access, destructive semantics) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — 91/0/11 (no Rust file changed) |
+
+### 7.1a — Per-state menu matrix (live DOM audit, light AND dark)
+
+For each state the rendered entries, in order, with enabled(✓)/muted(✗):
+`Open`, `Show in folder`, `View details` (new), `Pause`/`Resume`/`Retry`,
+`Start over`, `Download next`, `Download in browser`, `Replace link from
+clipboard`, `Copy link`, `Remove…`/`Cancel download…` (danger). Both themes
+measured identical matrices; the queued item was ensured at audit time via
+the backend add path (the mock's scheduler promotes the seeded queued item
+to downloading within one tick — maxConcurrent 3).
+
+| Item state | Open | View details | Pause/Resume | Start over | Download next | In browser | Replace link | Copy link | Remove |
+|---|---|---|---|---|---|---|---|---|---|
+| downloading | ✗ | ✓ | Pause ✓ | ✗ | ✗ | ✗ | ✗ | ✓ | Cancel… ✓ |
+| queued | ✗ | ✓ | Pause ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | Cancel… ✓ |
+| paused | ✗ | ✓ | Resume ✓ | ✗ | ✗ | ✗ | ✓ | ✓ | Cancel… ✓ |
+| failed | ✗ | ✓ | Retry ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | Cancel… ✓ |
+| completed | ✓ | ✓ | Resume ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | Remove… ✓ |
+| multi (paused+completed) | — | — | Pause 2 ✗ / Resume 2 ✓ | — | — | — | — | — | Remove 2… ✓ |
+| multi (downloading+paused) | — | — | Pause 2 ✓ / Resume 2 ✓ | — | — | — | — | — | Remove 2… ✓ |
+
+View details verified functionally: clicking it selects the row and the
+inspector shows that item's filename (`rowSelected`/`inspectorShowsItem`
+both true, both themes). The multi-selection title reads
+"N downloads selected".
+
+### 7.1b — Destructive semantics (live, invoke spy)
+
+| Flow | Evidence |
+|---|---|
+| Completed → Remove… | Dialog "Remove from list?" / "…will be removed from SwiftDL+." + separate unchecked "Also delete the file from disk" checkbox + Remove button; confirming invokes `remove` with **`{ids:[id], deleteFiles:false}`** and the item is gone from `get_state` |
+| Live → Cancel download… | Dialog "Cancel this download?" + **no delete-files checkbox** (row hidden) + Cancel download button; dismissing keeps the item and `remove` is never called |
+| Mixed multi → Remove N… | Title "Remove 2 downloads?", text "1 still running or waiting will stop and their partial data will be deleted. The rest will be removed from SwiftDL+.", checkbox visible (completed present) |
+
+§11 holds: removing never deletes the file silently; the disk-delete
+option is separate, clearly worded and behind the confirmation. Open is
+gated on completed (the only model-level state signal; a missing file
+surfaces through the backend's `open_file` failure path — no new command
+was added, backend contracts frozen).
+
+### 7.1c — Keyboard and touch access (live)
+
+| Check | Evidence |
+|---|---|
+| Pills keyboard-reachable | 9–10 rows audited: every `.r-act` button focusable (no `tabindex=-1`, none disabled); the pill shows while its row holds focus (`:focus-within`, computed after the 80 ms settle) |
+| Menu opens from keyboard | Focusing the completed row's More pill and activating it opens the menu; the first ENABLED entry receives focus (Open for completed; Show in folder when Open is muted) |
+| Arrow/Home/End walking | ArrowDown moved Open→Show in folder→View details; End→last enabled (Remove…); Home→first; disabled entries are skipped |
+| Esc | Closes the menu AND focus returns to the invoker (the More pill) — before any other Escape handling |
+| Row shortcuts intact | With no menu open, Escape still clears the selection; the Space/Enter native-activation guard for focused buttons is unchanged |
+| Limit chip | The speed-limit menu opens through the same path, sets `≤ 1.00 MB/s` (chip `on`), resets to No limit — with first-entry focus |
+
+### 7.1d — Regression re-runs (live)
+
+| Prior checkpoint | Result |
+|---|---|
+| 2.1 grouping | All rows under the correct status headings (Downloading/Paused/Failed/Completed), zero misplacements |
+| 2.2 action matrix | First pill per state: downloading→Pause, queued→Pause, paused→Resume, failed→Retry, completed→Open — match |
+| 3.1 bar fills | DOM fill fraction == model fraction within 0.02 on every downloading/paused bar (e.g. 0.39/0.39, 0.341/0.341) |
+| 3.2 disclosure + revealed-copy | Address hidden by default (aria-expanded false), reveals the real URL, the copy button paints (opacity 1, visible, hit at its centre) |
+| 4.1 dialog contract | With a URL probed: tile, chips (incl. category select), Download later/Download visible; Advanced collapsed (`hidden`, aria-expanded false) holding Mirrors + SHA-256 only; closes cleanly |
+| 5.2 search truthfulness | "documents" → exactly the matching rows visible, all matching visible; "zzz" → dedicated No-results state with Clear search; clearing restores all 9 rows |
+| 6.1 network widget | Limit chip set/reset live; settled idle: `0 B/s` + Idle + `.idle` class + **0 green pixels** in the graph canvas after the 19 s decay |
+| 5.1 category checks | Sidebar 7 tints exact; every row tile `--c` == its category colour; composer tile re-tints on category change (#9299A3→#9B78E8) |
+| 6.2 empty states | Per-view titles exact (Nothing in progress / No failed downloads (+ no add action) / No Video·Images downloads / onboarding "No downloads yet" + extension action); no-results distinct; empty state clears **25 ms** after add and re-appears **502 ms** after remove |
+
+### Notes
+
+- 5.1 published state integrity re-confirmed (no redo): Bundle A
+  `SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip` 820,546 bytes / 47 files CRC-clean,
+  `assets/swiftdl-plus/branding-v1/` 15 source files, 17 pipeline files in
+  `app/src-tauri/icons/`, `app/icon.svg` + `app/ui/public/logo.svg` present.
+- The queued state is auditable only at audit time (scheduler promotion);
+  future sessions should ensure a queued item exists before queue-state
+  captures (this session's `ensure-states` probe does it through the
+  backend add path).
+
 ## Session 6.2 — Empty states (2026-12-14)
 
 Session 6.2, asset-independent. The owner's pasted prompt was the STALE

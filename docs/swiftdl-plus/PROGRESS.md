@@ -12,23 +12,23 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 - **Branch:** `main` (repository has no feature-branch/PR convention; the
   owner's commits push directly to `main`. SwiftDL+ work also goes to
   `main` to match that convention — see DECISIONS.md #1.)
-- **HEAD at session start:** `1cbd386` (the Session 5.1 docs record on
-  top of the 5.1 implementation `1456cb8`, the owner's Bundle A upload
+- **HEAD at session start:** `72fb682` (the Session 6.2 docs record on
+  top of the 6.2 implementation `e247ace`, the 5.1 re-verification
+  `34ca1b4`, 5.1 `1cbd386`/`1456cb8`, the owner's Bundle A upload
   `16ac34a`, 6.1 `be2e590`, restored 5.2 `7dcacd1`). Routing note: the
-  owner's pasted prompt was the STALE 5.1 prompt (its baseline named
-  `be2e590`); 5.1 was verified complete and green on origin/main
-  (qa/session-5-1/ 22 captures + 9 vlm transcripts, DECISIONS #25,
-  assets/swiftdl-plus/branding-v1/ sources, clean tree), so per the
-  no-restart rule the session ran the governing NEXT-SESSION.md's actual
-  next session (6.2). Sandbox recycled again — re-cloned `origin`
-  (assadigit/swiftdl) at `1cbd386` and rebuilt the environment per
-  SETUP-RUST-ENV.md (rustup toolchain repaired: the first install was
-  killed mid-download; a clean reinstall completed it). Mid-session, the
-  first push was rejected because a parallel run had meanwhile published
-  `34ca1b4` — a docs-only Session 5.1 checkpoint re-verification (17
-  captures + a VLM re-review, no code changes; the e618b56 pattern
-  again). The 6.2 implementation was rebased on top of it (impl =
-  `e247ace`) and both records kept.
+  owner's pasted prompt was the STALE 5.1 prompt for the THIRD time (its
+  baseline named `be2e590`); 5.1 was complete AND re-verified and 6.2 was
+  complete on origin/main, so per the no-restart rule and the twice-
+  documented stale-prompt protocol the session verified the published
+  checkpoints (all 8 commits in history, qa/session-6-2/ 18+2,
+  qa/session-5-1/reverify/ 18+6, DECISIONS #25/#26, Bundle A 47 files
+  CRC-clean, clean tree) and ran the governing NEXT-SESSION.md's actual
+  next session (7.1). Sandbox recycled again — re-cloned `origin`
+  (assadigit/swiftdl) at `72fb682` and rebuilt the environment per
+  SETUP-RUST-ENV.md (rustc 1.100.1 clean install; 80-deb sysroot, gtk OK/
+  webkit OK; npm ci; agent-browser + z-ai VLM). The GitHub access token in
+  this session's brief authenticated as the owner and the clone succeeded
+  — resolving the previous attempt's documented hard stop.
 - **Session 5.1 (2026-12-13):** Bundle A validated (47
   files, no path traversal, CRCs OK, manifest/SVG/colors/geometry all
   verified; two owner-feedback observations recorded, none blocking) and
@@ -54,7 +54,7 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   identical), 17 re-verification captures + a 5-round VLM re-review —
   details in TEST-RESULTS.md / VLM-RESULTS.md "Session 5.1 checkpoint
   re-verification". **No code changes.**
-- **Session 6.2 (2026-12-14, this session):** purposeful per-view empty
+- **Session 6.2 (2026-12-14):** purposeful per-view empty
   states shipped (spec §10): the 5.2 no-results state kept exactly, the
   onboarding idiom kept for a zero-item model, and per-view copy + one
   fitting action for empty In-progress/Completed/Failed/category views
@@ -64,6 +64,17 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   PIL-verified captures, VLM two rounds 0 Critical/0 Major confirmed —
   every Major refuted with model/geometry/pixel/source evidence);
   details in the Session 6.2 log below.
+- **Session 7.1 (2026-12-14, this session):** state-aware context menus
+  shipped (spec §11): the item menu's missing View details entry added
+  (select() → the 3.2 inspector), the multi menu's Pause/Resume gated on
+  the 2.2 state matrix, and every menu surface made keyboard-operable
+  (focus-on-open, arrows/Home/End, Esc + focus return to the invoker);
+  the destructive contract audited green with live invoke-spy evidence.
+  Full battery green (build 506 ms, 4 contract groups incl. a NEW §13
+  menu source contract, extension exit 0, cargo 91/0/11 no Rust change),
+  22 new PIL-verified captures, VLM two rounds 0 Critical/0 Major
+  confirmed — every Major refuted with computed/geometry/audit evidence;
+  details in the Session 7.1 log below.
 - **3.2 re-verify restoration (2026-12-13, the Session 4.1 run):** defect confirmed
   live on origin/main (revealed copy button opacity 0 without hover — 0 glyph
   pixels in its rect; own line below the URL block, 0.125px past the panel
@@ -142,13 +153,82 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 5 Categories & search | 5.2 Search & organization | **Complete** (restored + re-verified this session) |
 | 6 Network & empty states | 6.1 Network widget | **Complete** (this session; 5.1 asset-gated so 6.1 ran as the fallback) |
 | 6 Network & empty states | 6.2 Empty states | **Complete** (this session) |
-| 7 Context menus | 7.1 Context menu & hover actions | Not started |
+| 7 Context menus | 7.1 Context menu & hover actions | **Complete** (this session) |
 | 8 Notifications | 8.1 Settings & system integration | Not started |
 | 8 Notifications | 8.2 Event routing & dedup | Not started |
 | 9 Sounds | 9.1 Sound playback infrastructure | Not started — final audio asset-gated (Bundle B) |
 | 9 Sounds | 9.2 Integrate final five sounds | Not started — asset-gated (Bundle B) |
 | 10 Final QA | 10.1/10.2/10.3 | Not started |
 
+
+## Session 7.1 — Context menus and hover/focus actions (2026-12-14)
+
+**Routing:** the owner's pasted prompt was the STALE Session 5.1 prompt
+for the THIRD time (its baseline named `be2e590`), while origin/main sat
+at `72fb682` = 6.2 complete on top of 5.1 complete + re-verified. The
+GitHub access token in the brief authenticated as the repo owner and the
+clone succeeded — Step 0 of the continuation brief resolved the previous
+attempt's documented hard stop. Per the no-restart rule and the
+twice-documented stale-prompt protocol the session verified the
+published checkpoints and ran the governing NEXT-SESSION.md's real next
+session: 7.1 (asset-independent).
+
+**Scope:** per MASTER-PLAN Phase 7 / PRODUCT-UX-SPEC §11 —
+state-appropriate context-menu actions through the existing
+act()/itemMenu()/manyMenu() command paths (audit the existing menu and
+close the gaps, not rebuild), menu content matched to state (never an
+impossible action as active), the destructive-action contract, and
+keyboard + touch access.
+
+**Audit result (the gaps closed):**
+
+1. **View details** was missing from the item menu (§11's action list)
+   — added, wired through `select()` (the inspector IS the 3.2 detail
+   surface; the same path a plain row click takes; no new command).
+2. **The multi-selection menu** offered Pause N / Resume N
+   unconditionally — now gated on the 2.2 state matrix: Pause N needs an
+   active item in the selection, Resume N a halted (paused/failed) one.
+3. **No keyboard access into the DOM-built menu** — showMenu now takes
+   focus on open (first ENABLED entry), the arrows/Home/End walk the
+   enabled entries (disabled skipped, wrapping), Esc closes the menu and
+   returns focus to the invoker (the row More pill, the inspector More
+   button, the limit chip — threaded through act("more")/itemMenu/
+   showMenu), and activating an entry restores the invoker before the
+   action runs (a dialog opened by Remove… still takes focus through
+   showModal). The row shortcuts and the 2.2 pills' tab-stop path are
+   untouched and re-verified live.
+4. **The destructive contract audited, no change needed:** askDelete/
+   askDeleteMany already separate remove-from-list vs cancel + the
+   "Also delete the file from disk" checkbox (completed-only, separate,
+   confirmed); live evidence with an invoke spy — remove goes out with
+   `{deleteFiles:false}` unless the box is checked, and dismissing the
+   dialog never calls remove.
+5. **Open gating audited:** completed is the only model-level signal
+   (backend `open_file` handles a missing file; no new command, backend
+   contracts frozen).
+
+**Verification:** baseline and final both green — build 493→506 ms;
+`npm run check` 3→4 contract groups (a NEW §13 context-menu source
+contract in tools/test_download_dialog.cjs: state matrix, keyboard
+access, destructive semantics); extension exit 0; cargo 91/0/11 with no
+Rust file changed. Live audits in BOTH themes: the per-state menu matrix
+(5 states + 2 multi shapes), destructive semantics via invoke spy,
+keyboard paths, and the full regression battery re-run (2.1 grouping,
+2.2 matrix, 3.1 fills, 3.2 disclosure + copy paint, 4.1 composer
+contract with a probed URL, 5.2 search truthfulness, 6.1 idle
+0-green-px + limit chip, 5.1 tints + tile re-tint, 6.2 empty states +
+25/502 ms clear latency) — all green (TEST-RESULTS 7.1a–7.1d). 22 new
+PIL-verified captures in qa/session-7-1/ (menus × 6 states + hover pills
+× 5 states, light and dark); VLM two rounds — 0 Critical/0 Major
+confirmed, every Major refuted with computed styles / live geometry /
+the audit matrix / mock source / git history (VLM-RESULTS). Operational
+note: the seeded queued item is promoted by the mock's scheduler within
+one tick, so queue-state audits/captures must ensure a queued item at
+audit time (the backend add path works).
+
+**Files:** app/ui/src/main.ts, tools/test_download_dialog.cjs,
+CHANGELOG.md, docs/swiftdl-plus/qa/session-7-1/**, + the five docs
+records (this session's docs commit).
 
 ## Session 6.2 — Empty states (2026-12-14)
 

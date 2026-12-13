@@ -1,3 +1,46 @@
+## Session 7.1 — Context menus and hover/focus review (2026-12-14)
+
+Captures: qa/session-7-1/ (22 files, PIL-verified non-blank 0.51–0.61
+non-modal fractions: the open context menu on a downloading, queued,
+paused, failed and completed item plus a multi-selection, and one hover
+pill per state — in light AND dark, all at 1120×700); reference
+dashboard-light-dark-approved-direction.png + the written §11 contract.
+Two rounds (transcripts in vlm/: review-light.json, review-dark.json), each
+sending the reference plus the eleven theme captures. Triage per the
+established discipline — computed styles, live geometry measurement, canvas
+pixel audits, the DOM audit matrix, mock source and git history.
+
+| ID | Severity | Round/region | Claim | Triage / Action | Rechecked |
+|---|---|---|---|---|---|
+| 7.1-V1 | Major→**refuted** | light, completed menu | "six consecutive disabled entries dilute the menu; hide state-invalid entries entirely" | The shipped design keeps one stable command surface with state-gated ENABLEMENT — spec §11 words it as "never expose an impossible action AS ACTIVE", and the entry set + disabled idiom predate 7.1 unchanged (git diff: 7.1 only added View details + invoker threading). Native-menu convention (disabled ≠ active). Hiding entries = a design change, logged for the 10.2/owner pass | Yes — source + git diff |
+| 7.1-V2 | Major→**refuted** | light, multi menu | "Pause 2 and Resume 2 simultaneously enabled contradicts itself" | Heterogeneous selection (downloading + paused): BOTH operations are valid — pause() acts on the active subset, resume() on the halted subset (commands filter by state). The homogeneous no-active selection measures Pause 2 DISABLED / Resume 2 enabled (audit JSON multiNoActive) — exactly the extended 2.2 matrix | Yes — live audit |
+| 7.1-V3 | Major→**refuted** | light, queued menu | "queued menu identical to downloading; no queue-specific action" | Pause IS valid on queued (isActive includes queued — the app model since 2.2; backend pause accepts queued; the 2.2 pill shows Pause for queued). The queue's own action already exists and is ENABLED for queued: Download next. Move up/down is beyond §11's action set and has no existing command (backend contracts frozen) — logged as owner-lane enhancement | Yes — model + source |
+| 7.1-V4 | Minor→**refuted** | light, completed hover pill | "pill clipped by footer, overlaps watermark" | Geometry probe: every `.r-act` rect is CONTAINED in its row (all rows measured, both themes) with a uniform 12px right inset; the row itself was partially scrolled in the capture (capture composition), and the "Preview · simulated downloads" banner is the mock-only chrome that never ships (6.2-V4 precedent) | Yes — measured |
+| 7.1-V5 | Minor→**refuted** | light, detail footer | "panel bottom bar overlaps the preview watermark" | The watermark is mock-only chrome (mock.ts appends it only outside Tauri) — same refutation as 6.2-V4 | Yes — source |
+| 7.1-V6 / 7.1-DV2 | Minor→**refuted** (both rounds) | focused menu entry | "green outline ring reads as accent state, not a neutral first-item highlight" | That ring IS the keyboard focus indicator on the first enabled entry — the intended §11 focus-first contract. Computed: `outline: solid rgb(76,175,125)` = the app's established 1.1 focus-visible token (legible green ring), while hover uses the filled `--active` treatment. A subtler combined first-item treatment logged for 10.2 | Yes — computed |
+| 7.1-V7 / 7.1-DV5 | Polish→**logged 10.2** | disabled rows | "hint chips read half-active; pre-destructive divider tighter" | `.menu button:disabled { opacity:.4 }` dims the whole row uniformly (label and hints share it); perception of kbd chip borders. Divider margins from one token. Logged for the 10.2 polish pass | Logged |
+| 7.1-V8 | Polish→**confirmed pass** | destructive rows | naming/state pairing and red treatment confirmed correct | No change needed | — |
+| 7.1-DV1 | Major→**refuted** | dark, menu surface | "no visible shadow or border; menu reads flush" | Computed: `box-shadow: rgba(236,236,236,.09) 0 0 0 1px, rgba(0,0,0,.45) 0 8px 24px` — literally the requested `0 8px 24px rgba(0,0,0,.45)` elevation + a 1px ring, on background `rgba(48,48,48,.92)` + `backdrop-filter: blur(20px) saturate(1.6)` — the app's established menu idiom (styles.css .menu), unchanged this session | Yes — computed |
+| 7.1-DV3 | Minor→**refuted** | dark, Remove… contrast | "Remove… dimmer red than Cancel download…" | Computed both menus live: danger colour `rgb(224,96,90)` at opacity **1** in both — identical token, identical opacity. The perceived dimness comes from the disabled neighbours (0.4) around the completed menu's Remove… | Yes — computed |
+| 7.1-DV4 | Minor→**refuted** | dark, "queued menu not evidenced" | Image 3 IS the queued capture (menu-queued-dark.png on queued-state-probe.zip); the reviewer misattributed it to downloading. The queued matrix is additionally proven by the live audit table (TEST-RESULTS 7.1a) | Yes — file + audit |
+| 7.1-DV6 | Major→**refuted** | dark, completed hover pill | "pill overlaps footer / clipped by viewport" | Same geometry probe as 7.1-V4: pill ⊂ row (contained vertically and horizontally, uniform 12px inset, all rows); the captured row sat at the scroll edge — capture composition; the watermark never ships | Yes — measured |
+| 7.1-DV7 | Minor→**refuted** | dark, pill inset | "failed row's pill right padding tighter than others" | Measured: right inset exactly 12px on EVERY row (9–10 rows, both themes) — one class, one token | Yes — measured |
+| 7.1-DV8 | Minor→**logged 10.2** | failed row error truncation | Pre-existing shipped 2.2/5.1 idiom (5.1-V7 precedent); the inspector carries the full error text and the row text has a title | Logged |
+| 7.1-DV9 | Pass (polish) | detail Location truncation | Pre-existing 3.2 idiom (title tooltip) — logged for 10.2 with DV8 | Logged |
+| 7.1-DV10 | Evidence note | New Download dialog not in this set | Correct: 7.1's required matrix is the menu/pill captures; the 4.1 surface is unchanged and was re-verified this session via the §6/§9 contract tests + the live composer check (TEST-RESULTS 7.1d) | — |
+| 7.1-DV12 | Minor→**refuted** | update banner appears mid-capture set | Real mock behaviour with timing: the update check resolves during a capture set and the banner then shifts rows; a capture-set property, not a defect. Operational note recorded for future capture runs (settle the banner before menu captures) | Yes — source |
+
+Round summary: the light and dark rounds found **0 Critical and 0 Major
+confirmed defects**. Independently confirmed compliant: menu elevation,
+radii and border consistency; icon/label/keyboard-hint alignment; the
+paused→Resume and failed→Retry swaps; the multi-menu elevation and
+state-gated entries; hover pills as one opaque surface not overlapping row
+text; the detail page's hidden address; the solid green primary button;
+wide non-neon progress bars; the neutral graphite dark palette; completed
+row legibility. Every Major was refuted with objective evidence
+(computed styles, live geometry, the DOM audit matrix, mock source, git
+history); polish items are logged for the 10.2 pass. Verdict: **SHIP**.
+
 ## Session 6.2 — Empty states review (2026-12-14)
 
 Captures: qa/session-6-2/ (18 files, PIL-verified non-blank 0.21–0.43

@@ -542,6 +542,34 @@ at the repo root).
     to neighboring rows and are true for their views. Blank-at-zero
     stays.
 
+27. **Session 7.1 — the menu keyboard contract and the state matrix
+    extension (spec §11):** every showMenu surface (item menu, multi menu,
+    the network limit chip's menu) takes keyboard focus on open — the
+    first ENABLED entry — and owns Esc (closing + returning focus to the
+    invoker: the row's More pill, the inspector's More button, the limit
+    chip) and the arrows/Home/End (walking enabled entries, wrapping,
+    disabled entries skipped) BEFORE the row shortcuts, which stay intact
+    whenever no menu is open; entries activate natively with Space/Enter
+    (the existing button-activation guard covers them). Focus is
+    restored before an entry's run() so a dialog opened by an action
+    (Remove…) still takes focus through showModal. The item menu gains
+    the §11 View details entry, wired through select() — the inspector
+    IS the detail surface (3.2), the same path a plain row click takes;
+    no new command. The multi menu's enablement extends the 2.2 state
+    matrix: Pause N enabled iff the selection holds an active
+    (downloading/queued) item, Resume N iff it holds a halted
+    (paused/failed) one — a heterogeneous selection legitimately offers
+    BOTH (pause() and resume() act on their own state-filtered subsets
+    server-side). VLM triage for the record: the rounds' Majors were all
+    REFUTED — §11 says "never expose an impossible action AS ACTIVE", so
+    the shipped stable command surface keeps state-invalid entries
+    visibly disabled (the pre-7.1 idiom, verified against git history)
+    rather than hidden; "Pause 2 + Resume 2 both enabled" is valid for a
+    mixed selection (commands filter by state); the queued menu already
+    carries the queue's own action (Download next) and Pause-on-queued
+    is the app's model since 2.2. A §13 source contract
+    (tools/test_download_dialog.cjs) pins the whole surface.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no
