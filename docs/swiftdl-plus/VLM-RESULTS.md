@@ -1,3 +1,32 @@
+## Session 5.1 — Category family & production icon review (2026-12-13)
+
+Screenshots inspected: 20 captures in qa/session-5-1/ (rows, detail,
+category view, composer+probe, settings Categories/File types, About,
+no-results, net-idle/net-limit, revealed-copy, confirm window — light and
+dark) plus the asset-gate inspection artifacts (size ladder 16–512 px,
+bundle preview sheets; transcripts in vlm/). References compared: the
+kit's dashboard-light-dark-approved-direction, the original icon reference,
+the selected-concept image, and the bundle's own brand/categories light+dark
+preview sheets.
+
+| ID | Severity | Screen/region | Observed mismatch | Required correction | Rechecked |
+|---|---|---|---|---|---|
+| 5.1-V1 | Major→**refuted** | Settings › General, expanded Categories editor | "Table clipped at panel bottom, no visible scroll affordance" (dark round) | Not a defect: the settings section scrolls (687 px content in 485 px container); after a 200 px scroll all six category rows are live in the viewport with the buttons — proven by DOM coordinates and the settings-cats-scrolled-light.png capture | Yes — refuted with evidence |
+| 5.1-V2 | Minor→**refuted** | Row tile, ubuntu ISO | "ISO as Compressed/amber reads ambiguous — maybe Programs/Other" | Intentional and long-standing: `iso` is in the app's Compressed extension list (BUILT_IN, backend matches) — the 2.1 audit reached the same conclusion; not a regression | Yes — source-checked |
+| 5.1-V3 | Minor (owner feedback) | Light theme, all family sites | 6 of 7 tints below 3:1 non-text contrast on light (2.07–2.95); grey Other faintest, amber Compressed worst | Palette supplied by Bundle A (manifest = spec); not altered unilaterally — flagged for a possible v2 palette; measured ratios recorded in TEST-RESULTS (dark passes 4.2–6.9:1) | Measured, not fixed (by design) |
+| 5.1-V4 | Minor (owner feedback) | Category family, Other glyph | Other shares the dog-eared-page base with Documents; colour is the only differentiator | Production asset supplied by the owner — no substitution allowed; recorded as feedback for a future bundle revision | Triaged vs SVG source (confirmed) |
+| 5.1-V5 | Polish | Sidebar brand tile at 20 px | Green trails invisible, chevron merges with strokes at 16–24 px | Inherent to the supplied mark (the original degrades the same way); reads as the brand tile; 32 px+ fully legible (size-ladder evidence) | Deferred |
+| 5.1-V6 | Polish→**refuted** | "Asset preview sheet uses a different icon family (filled file tiles)" | The VLM compared the concept board's mockup file tiles; concept images are explicitly not requirements; the in-app family is the bundle's, byte-for-byte in its path data | Refuted vs the bundle's actual preview sheet | Refuted |
+| 5.1-V7 | Polish (pre-existing) | Update banner, failed-row error truncation | Banner copy truncates early; error text mid-sentence | Pre-existing mock/2.2 behavior, unchanged by 5.1 (verified vs 6.1 captures); out of session scope | Deferred |
+
+Round summary: light round, dark round and a refreshed-state recheck all
+found **0 Critical and 0 Major confirmed defects** on the integrated
+surfaces. The recheck verified every visible row's tint against its true
+category (11/11 exact), group-header quietness, and the no-results state.
+The address disclosure ("confirm it expands") was verified functionally:
+reveal shows the real URL and the copy button paints (33 glyph pixels).
+Verdict: **SHIP**.
+
 ## Session 6.1 — Network widget review (2026-12-13)
 
 Captures: qa/session-6-1/ (6 files, PIL-verified; idle after the 18 s

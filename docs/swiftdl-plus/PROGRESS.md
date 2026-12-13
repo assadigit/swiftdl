@@ -12,17 +12,27 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 - **Branch:** `main` (repository has no feature-branch/PR convention; the
   owner's commits push directly to `main`. SwiftDL+ work also goes to
   `main` to match that convention — see DECISIONS.md #1.)
-- **HEAD at session start:** `e618b56` ("merge: reconcile duplicate
-  Session 3.2 runs"). Sandbox note: the sandbox was recycled again; the
-  working copy was gone and this session re-cloned from `origin/main`
-  (verified at exactly `e618b56`, clean tree, all 3.2 captures + transcripts
-  + kit ZIPs intact). IMPORTANT: the 2026-12-13 3.2 re-verification commit
-  `d40a157` documented in the prior handoff existed ONLY in that recycled
-  sandbox — origin never received it (no push credentials there), so its
-  copy-button paint fix was lost. This session confirmed the defect live,
-  restored the fix, and re-verified it (see the Session 4.1 log and
-  `qa/session-3-2/reverify/`).
-- **3.2 re-verify restoration (2026-12-13, this session):** defect confirmed
+- **HEAD at session start:** `16ac34a` ("Add files via upload" — the
+  owner's Bundle A upload, adding only `SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip`
+  on top of the 6.1 checkpoint `be2e590`). Sandbox note: the sandbox was
+  recycled again — the local working copy was the sandbox boilerplate
+  "Initial commit" with no remote configured; this session re-fetched
+  `origin` (assadigit/swiftdl), verified `7dcacd1` (restored 5.2) and
+  `be2e590` (6.1) in the history, reset main to `origin/main` at exactly
+  `16ac34a`, and rebuilt the environment per SETUP-RUST-ENV.md.
+- **Session 5.1 (2026-12-13, this session):** Bundle A validated (47
+  files, no path traversal, CRCs OK, manifest/SVG/colors/geometry all
+  verified; two owner-feedback observations recorded, none blocking) and
+  integrated: the production SwiftDL+ app icon through the full Tauri
+  pipeline (app/icon.svg, app/ui/public/logo.svg, 17 files in
+  app/src-tauri/icons/ incl. Windows Store squares; 64×64 generated from
+  the 1024 master by the bundle's own Lanczos method; sources preserved at
+  assets/swiftdl-plus/branding-v1/) + the seven-category icon family with
+  the bundle's color mapping tinted through the app's original `--c`
+  idiom across sidebar, rows, header, inspector, composer, download
+  windows, palette and Settings. Full regression battery green; VLM SHIP
+  (details in the Session 5.1 log below).
+- **3.2 re-verify restoration (2026-12-13, the Session 4.1 run):** defect confirmed
   live on origin/main (revealed copy button opacity 0 without hover — 0 glyph
   pixels in its rect; own line below the URL block, 0.125px past the panel
   fold) → fix restored (opacity 1 when revealed + reveal scroll covers the
@@ -46,9 +56,9 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 - **Session 1.1 status:** COMPLETE (design tokens aligned to the kit values,
   both themes verified; see Session 1.1 log below)
 - **Session 1.2 status:** Part A COMPLETE (user-facing labels → SwiftDL+,
-  both themes verified, tests/VLM green); **Part B (production icon)
-  asset-blocked** — `SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip` not uploaded;
-  no fabricated icons. Icon integration resumes with Bundle A.
+  both themes verified, tests/VLM green); **Part B COMPLETE (2026-12-13,
+  Session 5.1)** — Bundle A validated and the production icon integrated
+  through the full Tauri pipeline + UI logo sites; see the Session 5.1 log.
 - **Session 2.1 status:** COMPLETE (understated group headers, rows
   dominant, grouping/counts verified live-DOM + VLM; see Session 2.1 log)
 - **Session 2.2 status:** COMPLETE (row file tile + status badge,
@@ -80,9 +90,9 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   confirmed the defect live on origin/main (no header search field at all;
   `state.search` unreachable from the UI), re-implemented the session per
   the documented scope, and re-verified it end-to-end.
-- **Next session:** 5.1 — Category icons & Session 1.2 Part B production
-  icon, ASSET-GATED on Bundle A (SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip,
-  absent from the repo root at this checkpoint).
+- **Next session:** 6.2 — Empty states (asset-independent), per the
+  master plan's Phase 6 sequencing; Bundle B (notification sounds) is
+  needed only later, for Phase 9.2 — not yet.
 
 ## Phase / session status
 
@@ -90,13 +100,13 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 |---|---|---|
 | 0 Baseline | 0.1 Audit & baseline | **Complete** |
 | 1 Design foundation | 1.1 Tokens & theme architecture | **Complete** |
-| 1 Design foundation | 1.2 SwiftDL+ brand integration | **Part A complete** (labels); Part B (icon) **asset-blocked** — Bundle A pending |
+| 1 Design foundation | 1.2 SwiftDL+ brand integration | **Complete** (Part A labels + Part B production icon via Bundle A, Session 5.1) |
 | 2 Dashboard | 2.1 Nav, sections, grouping | **Complete** |
 | 2 Dashboard | 2.2 Row layout & interactions | **Complete** (this commit) |
 | 3 Progress & detail | 3.1 Wide progress component | **Complete** (this commit) |
 | 3 Progress & detail | 3.2 Metrics & detail page | **Complete** (this commit) |
 | 4 New Download dialog | 4.1 Dialog layout & visibility | **Complete** (this commit; + restored 3.2-reverify fix) |
-| 5 Categories & search | 5.1 Category icon/color system | Not started — final icons asset-gated (Bundle A) |
+| 5 Categories & search | 5.1 Category icon/color system | **Complete** (this session; Bundle A integrated) |
 | 5 Categories & search | 5.2 Search & organization | **Complete** (restored + re-verified this session) |
 | 6 Network & empty states | 6.1 Network widget | **Complete** (this session; 5.1 asset-gated so 6.1 ran as the fallback) |
 | 6 Network & empty states | 6.2 Empty states | Not started |
@@ -107,6 +117,66 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 9 Sounds | 9.2 Integrate final five sounds | Not started — asset-gated (Bundle B) |
 | 10 Final QA | 10.1/10.2/10.3 | Not started |
 
+
+## Session 5.1 — Category icon family & production app icon (2026-12-13)
+
+**Routing:** Bundle A (`SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip`) was present —
+uploaded by the owner as `16ac34a` on top of the 6.1 checkpoint `be2e590` —
+so the asset-gated 5.1 ran as planned (the first session since the gate
+opened that did NOT have to route to a fallback).
+
+**Scope:** per MASTER-PLAN Phase 5 / Session 5.1, PRODUCT-UX-SPEC §7 and
+the kit's ASSET-HANDOFF §3-4: (1) validate Bundle A before any integration;
+(2) Session 1.2 Part B — the production SwiftDL+ app icon through the
+repo's existing pipeline; (3) the seven-category icon family with the
+bundle's color mapping across every surface where a category appears.
+Identifiers, theme tokens, engine, extension and all prior session scope
+untouched (DECISIONS.md #25 records the integration mechanics).
+
+**Asset gate:** PASS — 47 files, no path traversal/symlinks/absolute
+paths, all CRCs OK; manifest complete; icon SVG preserves the original
+four rounded vertical strokes + downward chevron (not rotated, not a play
+arrow) with the approved horizontal emerald/mint trails entering from the
+LEFT; all seven category SVGs at 24×24 with the exact manifest colors;
+every raster export matches its claimed size; ICO/ICNS containers valid;
+the bundle's own small exports are byte-exact Lanczos downscales of the
+1024 master (MAD 0.000), which is the method used for the one pipeline
+size the bundle does not ship (64×64). Two owner-feedback observations
+recorded, neither blocking: Other shares the page base with Documents,
+and 6 of 7 light-theme tints measure below the 3:1 non-text ratio (exact
+numbers in TEST-RESULTS §c).
+
+**Implementation (4 source files + asset swap):** `util.ts` — the bundle's
+seven glyphs in `P` under the existing `cat*` keys (inner
+`<g stroke-width="1.8">` pins the designed weight; old two-tone geometry
+and `cat*16` variants removed; single design serves all sizes) + the
+bundle palette in `CATS`; `main.ts` — `--c` tint plumbing at typeIcon/
+ftile/updateRow/ins-glyph/add-tile and the gate-group color map; `download.ts`
+— the window glyph tint; `styles.css`/`download.css` — the `.fam` untinting
+overrides removed (the app's ORIGINAL tinted-tile idiom restored),
+`.r-type` tint rule added, dead sage `.acc` rule removed (token definitions
+kept — 1.1 scope). Icon pipeline: `app/icon.svg` + `app/ui/public/logo.svg`
++ 17 files in `app/src-tauri/icons/` replaced from the bundle's exports
+(64×64 generated; icon.png = the 512 export; StoreLogo.png = the
+Square50x50 export); sources + manifest preserved at
+`assets/swiftdl-plus/branding-v1/`. No Rust, tauri.conf or identifier
+changes.
+
+**Verification:** baseline re-run green before the change (build 559 ms,
+3 contract groups, extension tests, cargo 91/0/11) and green after (build
+503 ms, same contracts, cargo 91/0/11 identical, no Rust file changed).
+Full regression battery live on the mock: 2.1 grouping (5 groups, counts
+exact, order correct), 2.2 action matrix (all five states exact), 3.1 bar
+truthfulness (4/4 within rounding), 3.2 metrics + address disclosure +
+revealed-copy PAINT (33 glyph pixels), 4.1 dialog contract on both
+surfaces, 5.2 search truthfulness (filename/extension/category queries +
+no-results + Clear search), 6.1 widget idle (0 B/s, 0 green pixels in the
+graph) and limit chip. 20 PIL-verified captures; VLM light/dark/recheck
+rounds: 0 Critical, 0 Major confirmed (one Major refuted with scroll
+evidence — see VLM-RESULTS 5.1-V1); verdict SHIP.
+
+**Risks / blockers:** none. Next session 6.2 (empty states) needs no
+assets; Bundle B is first needed for Phase 9.2.
 
 ## Session 6.1 — Network widget (2026-12-13, asset-independent fallback)
 

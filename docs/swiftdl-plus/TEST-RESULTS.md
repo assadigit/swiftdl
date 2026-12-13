@@ -1,3 +1,117 @@
+## Session 5.1 — Category icon family & production app icon (2026-12-13)
+
+Session 5.1, ASSET-GATED on Bundle A (`SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip`),
+which the owner uploaded to the repo root as `16ac34a` on top of the 6.1
+checkpoint `be2e590`. Sandbox was recycled again (local working copy was the
+sandbox boilerplate "Initial commit" with no remote): re-fetched `origin`
+(assadigit/swiftdl), verified `7dcacd1` (restored 5.2) and `be2e590` (6.1)
+in history, reset main to `origin/main` = `16ac34a` (adds only the ZIP, byte
+size 820546 — exactly the asset-gate upload 5.1 was waiting for), rebuilt
+the environment per SETUP-RUST-ENV.md (rustup + 80-deb GTK/WebKit sysroot,
+`gtk OK`/`webkit OK`, `npm ci`).
+
+### Asset gate validation (before any integration)
+
+| Check | Result |
+|---|---|
+| Archive listing (no extraction) | 47 files, structure matches ASSET-HANDOFF §3 exactly |
+| Path traversal / symlinks / absolute paths / odd entries | **NONE** (Python zipfile walk) |
+| CRC integrity | all 47 entries OK |
+| `manifest.md` read | present, complete (icon geometry, 7 category colors, export list, licensing caveat, integration instructions) |
+| SVG parse + viewBox | icon 1024×1024; 7 categories all 24×24 — all parse (ElementTree) |
+| Icon geometry vs the original mark | 4 rounded vertical strokes (x=332/456/580/704, rx=39) + downward chevron (y 606→741→606) + 3 horizontal left-to-right trails (x 54–314) in emerald/mint gradient (#1D8B53→#2DBB70→#8AE8B2) — NOT the rejected play-arrow/vertical-trail concepts; orientation matches `app/icon.svg`'s original glyph |
+| Category colors vs manifest | all 7 exact (#9B78E8/#D96AA8/#4F91E8/#D9A441/#43B99A/#E58A55/#9299A3) |
+| Raster exports | every PNG matches its claimed size, non-blank; ICO magic/entries valid (16–256, 7 images); ICNS magic valid |
+| Export provenance | bundle small PNGs are byte-exact (MAD 0.000) Lanczos downscales of the 1024 master — the same method is used for the generated 64×64 |
+| Icon at sizes (VLM size-ladder 16→512 + kit references) | recognizable from 32 px; at 16 px the mark reads as the dark brand tile (the original degrades identically); trails read from 128 px |
+| Upstream license | repo + parent harshsinghsv/swiftdl both MIT (GitHub API + repo LICENSE); manifest caveat stands — app-mark is a derivative of the upstream visual identity, owner must clear trademark/redistribution before release |
+
+**Verdict: bundle VALID — integration proceeded.** Two non-blocking
+observations recorded as owner feedback (not modified, per the
+no-substitution rule): the Other glyph shares the dog-eared-page base with
+Documents (colour is the only differentiator), and the light-theme
+non-text contrast of 6 of 7 tints is below 3:1 (see below).
+
+### Final (post-change)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 503 ms |
+| `npm run check` | **PASS** — 3 contract groups (a11y markup, filetype gate 18 rows, dialog visibility contract) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0, all checks |
+| `cargo test --workspace` | **PASS** — baseline 91/0/11 AND post-change 91/0/11 (identical); **no Rust file changed** |
+
+### (a) Category model preserved
+
+All seven categories present and correctly classified: sidebar Types lists
+Video/Music/Programs/Compressed/Documents/Images/Other with correct counts;
+the composer Category select offers all 7 in order; every mock row's tile
+tint matches its true classification (`.iso/.tar.gz/.zip/.7z`→amber,
+`.mp4/.mkv`→purple, `.exe/.msi`→blue, `.flac/.mp3`→pink, `.pdf`→teal —
+live-DOM computed-color audit, 15 rows). 5.2 category search re-run: "music"
+returns exactly the Music rows (category matching), "flac" the extension
+matches, "ubu" filename, "zzzz" nothing.
+
+### (b) Icon consistency across every site + both themes
+
+Computed colors verified live: sidebar `.ni-type` (7/7 exact palette colors),
+row `.r-type` (15/15), composer tile (`--c` re-tints live on select change:
+Video→#9B78E8, Music→#D96AA8), inspector glyph (#9B78E8 on a Video row),
+download-window tile (#4F91E8 on the .exe confirm), gate-group `.ft-ic`
+(5/5 mapped colors), Settings category dots (new palette). The tints are
+inline hex (theme-independent); light and dark captures both show the same
+family. No generic cube/box/file placeholder renders where a category icon
+is required (GROUP_ICONS covers all 5 gate groups; palette items use
+typeIcon).
+
+### (c) Contrast (WCAG 1.4.11 non-text, 3:1)
+
+Dark surfaces: all 7 tints **pass** (4.21–6.90:1). Light surfaces: Video
+3.09:1 passes; Music 2.93 / Programs 2.95 / Compressed 2.07 / Documents
+2.23 / Images 2.38 / Other 2.64 — **below 3:1** (borderline but legible at
+the shipped 1.8 stroke/16–20 px sizes; VLM: "no icon truly invisible in
+light"). Kept exactly as supplied (manifest = spec); recorded as owner
+feedback for a possible v2 palette.
+
+### (d) Regression battery (all live-DOM on the mock)
+
+- **2.1 grouping:** re-seeded active downloads (composer probe → Download);
+  groups Downloading 3/3, Queued 1/1, Paused 1/1, Failed 1/1, Completed 9/9
+  in the documented order — 0 issues.
+- **2.2 action matrix:** per-state hover pills exact (downloading/queued:
+  Pause·folder·More; paused: Resume·folder·More; error: Retry·folder·More;
+  completed: Open·folder·More).
+- **3.1 bars:** 4 bars audited — fill widths equal downloaded/size within
+  rounding (23.8/78.9/35.0/36.3 vs expected 23.8/78.9/35.0/36.2).
+- **3.2 metrics/disclosure/copy:** detail page address hidden by default
+  (`#ins-addr` hidden, aria-expanded=false); reveal shows the real URL and
+  the Copy link button at opacity 1 — **paints** (33 glyph pixels sampled in
+  the button's rect, DECISIONS #21's lesson applied).
+- **4.1 dialog contract:** composer — Advanced collapsed by default
+  holding only Mirrors+SHA-256, editable Category select (live re-tint +
+  folder follow); confirm window (`download.html?confirm=1`) — Address/Size/
+  Category/Save to visible, only Mirrors+SHA-256 behind the collapsed
+  disclosure; `tools/test_download_dialog.cjs` green.
+- **5.2 search truthfulness:** ubu/music/flac/zzzz all truthful; no-results
+  state with Clear search captured in both themes; Clear restores all rows.
+- **6.1 widget spot checks:** pause-all → 0 B/s, "Idle" foot, `.idle` class,
+  **0 green pixels** in the graph canvas (image-audited); limit menu → chip
+  "≤ 256 KB/s" with `.on`, removed cleanly.
+
+### QA captures (qa/session-5-1/ — 20 files + vlm/)
+
+rows/detail/view-video/composer-probe/settings-cats/settings-types/about ×
+light+dark, plus no-results × both themes, net-idle/net-limit (light),
+detail-revealed-copy + confirm-window (light), settings-cats-scrolled
+(scroll-reachability proof for the dark-review "clipping" claim). All
+PIL-verified non-blank at 1120×700. Surfaces not exercisable in the mock
+(tray/taskbar/packaged window icon, Windows Store squares at runtime)
+verified at the pipeline level instead: all 17 `app/src-tauri/icons/` files
+replaced with verified exports, dimensions matched to the pipeline's
+filenames (incl. Windows Store squares; StoreLogo.png = 50×50 per the
+existing pipeline), `tauri.conf.json` bundle list unchanged and satisfied.
+
+
 ## Session 6.1 — Network widget (2026-12-13, asset-independent fallback)
 
 Session 5.1 was asset-gated (Bundle A absent from the repo root — checked
