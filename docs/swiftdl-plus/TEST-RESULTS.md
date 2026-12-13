@@ -1,3 +1,65 @@
+## Session 4.1 — New Download dialog layout & visibility (2026-12-13)
+
+Re-cloned from origin/main at e618b56 (clean; artifacts intact; env rebuilt per
+SETUP-RUST-ENV.md). The documented 3.2-reverify commit d40a157 was NEVER on
+origin (lost with the recycled sandbox) — its copy-button paint fix was
+restored and re-verified this session.
+
+| Command | Result |
+|---|---|
+| Baseline build/check/extension/cargo | PASS (436 ms / 3 tests / exit 0 / 91-0-11) |
+| Final `npm run build` | **PASS** — 478 ms |
+| Final `npm run check` | **PASS** at every round (incl. new §9 composer-parity + §10 shadow/texture assertions in tools/test_download_dialog.cjs) |
+| `node tools/test_extension.cjs` | **PASS** exit 0 (x3) |
+| `cargo test --workspace` | **PASS** x2 — 91 / 0 / 11; **no Rust file changed** |
+
+### 3.2-reverify restoration
+
+Defect confirmed live on e618b56: revealed copy button opacity 0 with no
+hover (0 glyph pixels in its rect vs 70 hovered); own line below the URL
+block, bottom edge 0.125px past the fold. Fix (styles.css + reveal scroll in
+main.ts): paints opacity 1 — 70 glyph pixels verified light AND dark;
+copy-path keeps the hover-reveal idiom; hidden state removes the button.
+4 captures in qa/session-3-2/reverify/ all PIL-verified (0.997-1.0).
+
+### (a) Visibility contract — BOTH surfaces (live DOM)
+
+Confirm window: URL, Size+Resumable+connections, Category select, Save
+to+Change visible by default; Advanced collapsed (hidden,
+aria-expanded=false), holds ONLY Mirrors+SHA-256; values persist across
+collapse/expand/re-expand. Composer: URL input, size chip,
+resumable/connections chip, EDITABLE Category select (change to Video
+re-targeted folder to Downloads\Video + updated the tile), folder chip
+visible by default; Advanced collapsed on every open, holds ONLY
+Mirrors+SHA-256; values persist; submit with Advanced collapsed still
+carries checksum+mirrors in the captured AddRequest. Validation: bad SHA-256 /
+bad mirrors blocks submit, marks .bad, auto-expands the disclosure and
+focuses the field.
+
+### (b) Contract test extended
+
+S9 composer parity (2 inputs only in disclosure, collapsed default, aria
+wiring, values preserved, editable select wired, checksum+mirrors in submit,
+Download later kept); S10 primary button flat green + subtle shadow + no
+texture on both surfaces.
+
+### (c) Regressions — all green
+
+2.1 grouping audit 0 issues (vs model ground truth); 2.2 action matrix exact,
+keyboard focus-reveal, pause->Resume focus carry->resume->Pause focus,
+truncation CSS; 3.1 state colors + reduced-motion round-trip + completed
+barless; 3.2 metrics truthfulness across ticks (58.46%->58.62% model vs
+shown 58%, fill 58.4625%->58.6192%), detail % 16px/650, address
+hidden-by-default on fresh select, dialog address visible. Min-window
+820x520: expanded dialog fits (bottom 486<520); 125% zoom at 1120x700 fits
+(634<700).
+
+### QA captures (qa/session-4-1/ — 10 files)
+
+composer-{collapsed,expanded}-{light,dark}; confirm-{collapsed,expanded}-
+{light,dark}; composer-min-820-expanded-light; recheck-copy-button-light.
+All PIL-verified non-blank (0.481-1.0).
+
 
 ## Session 3.2 — Metrics & download detail page (2026-12-12)
 

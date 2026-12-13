@@ -1,3 +1,23 @@
+## Session 4.1 — New Download dialog review (2026-12-13)
+
+Captures: qa/session-4-1/ (10 files, PIL-verified); references
+full-ui-concept-board.png + the written §6 contract. Two rounds (transcripts
+in vlm/: review-expanded-{light,dark}). Triage per the established discipline
+(live-DOM geometry, pixel sampling, mock source).
+
+| ID | Severity | Region | Claim | Triage / Action | Rechecked |
+|---|---|---|---|---|---|
+| S8-1/S8-8 | ~~Major~~ -> Refuted (capture artifact) | Advanced default state | "expanded in capture — must be collapsed by default" | Captures deliberately taken EXPANDED (the matrix requires both states); live DOM proved hidden-by-default on every open, both surfaces; contract test S9 asserts it. | n/a |
+| S8-2 | ~~Major~~ -> Kernel fixed | Composer chips affordance | "metadata and controls indistinguishable" | Category IS a real select, folder chip a button (semantics existed); read-only chips now cursor:default. Restyling rejected: chips are the composer's shipped idiom; spec §6 governs WHAT is visible. | Re-captured |
+| S8-3 | ~~Minor~~ -> Refuted | Save chip clipped | Measured inset 20px == URL inset 20px; last chip fits (791<880). No clipping. | — |
+| S8-A / S8-D1 | ~~Major~~ -> Refuted (mock artifacts) | size "629 vs 305 MB"; "light canvas" | mock probe_url returns a RANDOM size per probe (two probes); the light area is the mock's dev-mode preview banner — body bg computed rgb(33,33,33) kit graphite. | — |
+| S8-4/5/9-13, D-m1/m2/p1/p2 | Minor/Polish -> Deferred (10.2) | baseline/caption/pill-contrast/keycap/secondary-text | Pre-existing idioms (1.1 tokens, 3.2-frozen surfaces); logged for the 10.2 polish pass. | — |
+| In-session | — | Composer validation | hidden input cannot take focus | revealAdv() auto-expands the disclosure on a blocked submit and focuses the field. | Live-verified |
+
+**Verdict: SHIP** — 0 Critical; every Major refuted by measurement or
+fixed-kernel+re-verified; the VLM's own pass-checks confirmed the full §6
+content contract on both surfaces and themes.
+
 
 ## Session 3.2 — Metrics & detail-page review (2026-12-12)
 

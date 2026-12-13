@@ -73,4 +73,43 @@ for (const [cat, ic] of [["Video", "catVideo"], ["Music", "catMusic"], ["Program
   assert.ok(new RegExp(`${cat}: \\{ color: "[^"]+", icon: "${ic}", tone: "family" \\}`).test(util), `${cat} must use the generated family icon ${ic}`);
 }
 
-console.log("New download dialog visibility contract holds (spec §3/§4)");
+// 9. The main-window composer (index.html + main.ts) must satisfy the same
+//    §6 visibility contract as the per-download window (Session 4.1; the
+//    composer-parity decision in DECISIONS.md #21): an Advanced options
+//    disclosure holding ONLY Mirrors and SHA-256, collapsed by default with
+//    aria wiring, values surviving the toggle; the Address input, Category
+//    SELECT and submit/queue actions stay outside it.
+const html = fs.readFileSync(path.join(root, "app", "ui", "index.html"), "utf8");
+const composer = html.slice(html.indexOf('id="dlg-add"'), html.indexOf('id="dlg-grab"'));
+assert.ok(composer.includes('id="dlg-add"'), "could not bracket the composer dialog");
+const composerBody = composer.slice(composer.indexOf('id="add-adv-body"'), composer.indexOf('<div class="comp-foot">'));
+assert.ok(composer.includes('id="add-adv-body"') && composerBody.includes('id="add-mirrors"'), "Mirrors must be inside the composer's Advanced options body");
+assert.ok(composerBody.includes('id="add-sum"'), "SHA-256 must be inside the composer's Advanced options body");
+const advInputs = (composerBody.match(/<input/g) || []).length;
+assert.equal(advInputs, 2, "the composer's disclosure body holds exactly two inputs (Mirrors, SHA-256)");
+for (const forbidden of ["add-url", "add-cat", "add-folder", "add-filename"]) {
+  assert.ok(!composerBody.includes(`id="${forbidden}"`), `${forbidden} must NOT be inside Advanced options (only Mirrors and SHA-256 are)`);
+}
+assert.ok(composer.includes('class="adv-body" id="add-adv-body" hidden'), "the composer's Advanced options must start hidden");
+assert.ok(composer.includes('id="add-adv" aria-expanded="false" aria-controls="add-adv-body"'), "the disclosure button must start aria-expanded=false and control its body");
+const mts = fs.readFileSync(path.join(root, "app", "ui", "src", "main.ts"), "utf8");
+assert.ok(/add-adv"\)\.onclick[\s\S]{0,220}hidden = open/.test(mts), "toggling the composer's disclosure must only flip the body's hidden state (values preserved)");
+assert.ok(/\$\("add-adv"\)\.setAttribute\("aria-expanded", String\(!open\)\)/.test(mts), "the toggle must keep aria-expanded in step");
+assert.ok(mts.includes('id="add-cat') || /`\$\{Object\.keys\(CATS\)\.map\(\(c\) => `<option\$\{c === add\.cat/.test(mts), "the composer must render an editable Category <select> (spec §6)");
+assert.ok(/cat\.onchange = \(\) => \{/.test(mts) && /catDir\(settings\(\), cat\.value\)/.test(mts), "changing the composer's category must be wired (re-classify + re-target folder)");
+assert.ok(/add-sum"\)\.value\.trim\(\)\.toLowerCase\(\)/.test(mts) && /add-mirrors"\)\.value\.split/.test(mts), "submit must read and validate the Advanced values (SHA-256 64 hex; mirrors http(s))");
+assert.ok(/checksum: sum \|\| null, mirrors/.test(mts), "the composer's add_download request must carry checksum and mirrors");
+assert.ok(html.includes('id="add-later"'), "Download later must remain a composer action");
+
+// 10. The Start/Download button: solid kit green with a subtle shadow and no
+//    texture in BOTH surfaces (spec §6) — background is flat (no gradient
+//    image), the shadow is one soft drop in the button's own green.
+const btnCss = css.slice(css.indexOf(".btn.primary"), css.indexOf(".btn.danger"));
+assert.ok(/--primary-bg/.test(btnCss), "the primary button background must be the flat token green");
+assert.ok(!/gradient|url\(/i.test(btnCss.replace(/\/\*[\s\S]*?\*\//g, "")), "the primary button must carry no texture/gradient");
+assert.ok(/box-shadow: 0 1px 2px/.test(btnCss) || /\.btn\.primary:not\(:disabled\) \{ box-shadow: 0 1px 2px/.test(css), "the primary button must have a subtle shadow (spec §6)");
+const dcss = fs.readFileSync(path.join(root, "app", "ui", "src", "download.css"), "utf8");
+assert.ok(/\.d-foot \.btn\.primary[^\n]*box-shadow: 0 1px 2px/.test(dcss), "the confirm window's Start download must have a subtle shadow (spec §6)");
+assert.ok(!/gradient|url\(/i.test(dcss.split(".d-foot .btn.primary")[1]?.slice(0, 200) || ""), "the Start download button must carry no texture");
+
+console.log("New download dialog visibility contract holds (spec §3/§4; composer parity per §6)");

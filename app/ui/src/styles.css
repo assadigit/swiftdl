@@ -498,9 +498,11 @@ button.chip:hover { background: var(--hover); color: var(--text); }
 .btn.icon { width: 30px; padding: 0; }
 .btn.primary { background: var(--primary-bg); color: var(--primary-text); }
 /* Green in both themes (spec §2); a distinct hover step, not just opacity,
-   so the pressed state stays a solid, confident green. */
+   so the pressed state stays a solid, confident green. A subtle shadow only
+   (spec §6): one soft drop, never a gradient, texture or glow. */
 .btn.primary:hover:not(:disabled) { background: var(--primary-hover); }
 .btn.primary:active:not(:disabled) { background: var(--primary-hover); opacity: .9; }
+.btn.primary:not(:disabled) { box-shadow: 0 1px 2px color-mix(in srgb, var(--primary-bg) 45%, transparent); }
 .btn.primary kbd { background: color-mix(in srgb, var(--primary-text) 12%, transparent); color: color-mix(in srgb, var(--primary-text) 70%, transparent); }
 .btn.danger { background: var(--red); color: var(--on-accent); }
 .btn.danger:hover:not(:disabled) { background: var(--red); opacity: .88; }
@@ -566,6 +568,39 @@ button.chip:hover { background: var(--hover); color: var(--text); }
 .spinner { width: 14px; height: 14px; border-radius: 50%; border: 1.75px solid var(--track); border-top-color: var(--accent-text); animation: spin .7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 #add-chips { margin: 14px 20px 0; min-height: 24px; }
+/* Read-only chips state their affordance explicitly (VLM 4.1 #2): metadata
+   chips are plain text, the folder chip and the Category select are the
+   interactive controls. */
+#add-chips .chip { align-self: center; cursor: default; }
+#add-chips button.chip { cursor: pointer; }
+/* The composer's editable Category selector (spec §6: visible and editable
+   by default) rides in the chips row — same voice as the chips, but a real
+   control: the app's small select idiom. */
+#add-cat {
+  height: 26px; padding: 0 22px 0 10px; border: 0; border-radius: 6px; align-self: center;
+  background: var(--btn-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5l3 3 3-3' stroke='%238a8e98' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 8px center;
+  color: var(--text-2); font: 500 12px/1 var(--font); appearance: none; cursor: pointer;
+}
+#add-cat:hover { background-color: var(--btn-hover); }
+#add-cat:focus { outline: none; box-shadow: inset 0 0 0 1px var(--accent-text); }
+/* Advanced options in the composer (spec §6): the only collapsed-by-default
+   disclosure, holding only Mirrors and SHA-256. Same design language as the
+   per-download window's .adv (download.css) — mirrored here for the main
+   window, with the composer's own horizontal rhythm (the 20px side margins). */
+.comp-adv { margin: 16px 20px 0; border-top: 1px solid var(--border); }
+.comp-adv .adv-toggle { display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; border-radius: 8px; color: var(--text-2); font: 550 13px/1 var(--font); text-align: left; transition: background .1s, color .1s; }
+.comp-adv .adv-toggle:hover { background: var(--hover); color: var(--text); }
+.comp-adv .adv-toggle svg.ic { width: 14px; height: 14px; color: var(--muted); transition: transform .15s ease; }
+.comp-adv .adv-toggle[aria-expanded="true"] svg.ic { transform: rotate(180deg); }
+.comp-adv .adv-hint { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--faint); }
+.comp-adv .adv-body { padding: 4px 0 8px; }
+.comp-adv .f-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; min-height: 40px; }
+.comp-adv .f-k { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.comp-adv .f-v { display: flex; align-items: center; min-width: 0; color: var(--text); font-size: 13px; }
+.comp-adv .f-v input { width: 100%; height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--btn-bg); color: var(--text); font: inherit; user-select: text; }
+.comp-adv .f-v input:focus { outline: none; box-shadow: inset 0 0 0 1px var(--accent-text); }
+.comp-adv .f-v input::placeholder { color: var(--faint); }
+.comp-adv .f-v input.bad { box-shadow: inset 0 0 0 1px var(--red); }
 .comp-foot { display: flex; align-items: center; gap: 8px; margin-top: 18px; padding: 12px 12px 12px 10px; border-top: 1px solid var(--border); }
 
 /* settings */
@@ -817,6 +852,14 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 .props dd:has(span.ins-addr:not([hidden])) { grid-column: 1 / -1; display: block; height: auto; min-height: 32px; }
 .props dd:has(span.ins-addr:not([hidden])) .ins-addr-toggle { margin-left: 104px; }
 .props dd:has(span.ins-addr:not([hidden])) .copy { margin-left: 4px; vertical-align: middle; }
+/* The revealed-address copy button must PAINT, not just exist (2026-12-13
+   re-verification, DECISIONS.md #20): the hover-only reveal rule above leaves
+   it at opacity 0 next to a URL block that just appeared — pixel-sampled 0
+   glyph pixels in its rect without hover. It shares the hover/focus reveal
+   with the Location row's copy-path button only while the address is
+   hidden; revealed, it stays visible (it is the affordance for the block
+   the user just opened). */
+.props dd:has(span.ins-addr:not([hidden])) .copy { opacity: 1; }
 /* The URL gets its own line below the control (VLM F3: sharing the
    control's line squeezed the URL's first fragment); in the block-layout
    dd this makes the span a block box, full width. A very long URL caps

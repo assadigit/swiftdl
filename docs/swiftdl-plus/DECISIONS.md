@@ -400,6 +400,34 @@ at the repo root).
     scroll-into-views so the reveal is visible. The New Download dialog's
     address is untouched (regression-verified).
 
+
+20. **Session 4.1 composer parity (resolves #6's open question, live
+    evidence):** the per-download confirm window already satisfies §6 and was
+    verified, not rebuilt. The composer did NOT — its Category was a
+    read-only chip (spec requires an editable selector) and it had no
+    Mirrors/SHA-256 inputs anywhere. Because media/torrent/playlist URLs
+    divert to the per-download window but direct typed/pasted URLs never
+    pass through download.ts, parity required ADDING the Advanced disclosure
+    to the composer. It mirrors download.ts's contract exactly: collapsed by
+    default, aria wiring, values persist across toggle, same validation
+    (SHA-256 64-hex; mirrors http(s); a blocked submit auto-expands and
+    focuses the field). The editable Category select re-classifies and
+    re-targets the save folder like `catDir` (unless hand-picked). The
+    always-visible fields stay outside it: URL input, size chip, resumable +
+    connections chip, Category select, folder chip (with picker). Start
+    button shadow: one subtle 0-1-2 drop in the button's own green on BOTH
+    surfaces (spec §6 "subtle shadow, no texture") — implemented as
+    `box-shadow: 0 1px 2px color-mix(in srgb, var(--primary-bg) 45%, transparent)`.
+21. **Session 4.1 restored 3.2-reverify fix (the lost d40a157's decision, re-made as #20 never reached origin):** the
+    revealed-address copy button must PAINT when the address is revealed —
+    the hover-only `.copy` reveal rule left it at opacity 0 next to a URL
+    block that had just appeared (pixel-sampled 0 glyph pixels in its rect
+    without hover, on origin/main e618b56). Fix: `.props dd:has(
+    span.ins-addr:not([hidden])) .copy { opacity: 1 }` — the Location row's
+    copy-path button keeps the hover-reveal idiom (correct there: it sits
+    next to an always-visible value). The reveal's scroll now covers the
+    copy line's bottom edge (it measured 0.125px past the panel fold).
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

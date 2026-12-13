@@ -4,7 +4,7 @@
 import "./styles.css";
 import { invoke, listen, currentWindow, $ } from "./api";
 import type { Item, Settings, IntegrationStatus, BrowserStatus, Incoming, ProbeInfo, Header, Status, Commands, UpdateInfo, PhoneLink } from "./api";
-import { icon, CATS, catOf, parts, bytes, speed, dur, when, esc, host, segBar, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf } from "./util";
+import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf } from "./util";
 import type { Category, FileTypeGroup } from "./util";
 
 const appWindow = currentWindow();
@@ -447,9 +447,19 @@ function renderInspector() {
   if ($("ins-props").innerHTML !== props) {
     $("ins-props").innerHTML = props;
     // A reveal that lands below the panel's fold reads as clipped (VLM
-    // S6-2/F-final): scroll the whole Address row into view so the
-    // wrapped URL and the rows after it stay reachable at a glance.
-    if (insAddrOpen) $("ins-addr")?.closest("dd")?.scrollIntoView({ block: "nearest" });
+    // S6-2/F-final): scroll the whole Address row — INCLUDING the copy
+    // button's line below the URL block — into view so the reveal and its
+    // copy affordance stay reachable at a glance (the 2026-12-13
+    // re-verification measured the copy line's bottom edge 0.125px past
+    // the panel fold; scrolling the dd's bottom edge instead of its top
+    // covers both lines).
+    if (insAddrOpen) {
+      const cell = $("ins-addr")?.closest("dd");
+      cell?.scrollIntoView({ block: "nearest" });
+      const scroller = cell?.closest(".ins-scroll");
+      const over = cell && scroller ? cell.getBoundingClientRect().bottom - scroller.getBoundingClientRect().bottom : 0;
+      if (over > 0 && scroller) scroller.scrollTop += over;
+    }
   }
 
   const primary = it.status === "completed" ? `<button class="btn primary" data-ins="open">Open</button>`
@@ -927,8 +937,8 @@ $("pal-list").addEventListener("click", (e) => { const b = target(e).closest<HTM
 $("dlg-palette").addEventListener("click", (e) => { if (e.target === $("dlg-palette")) $("dlg-palette").close(); });
 
 // ---------- composer (new download) ----------
-const add: { headers: Header[]; seq: number; timer: number; dirTouched: boolean; dir: string; info: ProbeInfo | null; suggest: string } =
-  { headers: [], seq: 0, timer: 0, dirTouched: false, dir: "", info: null, suggest: "" };
+const add: { headers: Header[]; seq: number; timer: number; dirTouched: boolean; dir: string; info: ProbeInfo | null; suggest: string; cat: string } =
+  { headers: [], seq: 0, timer: 0, dirTouched: false, dir: "", info: null, suggest: "", cat: "Other" };
 interface ComposerInput { url: string; headers?: Header[]; filename?: string | null }
 function openComposer(incoming?: ComposerInput) {
   const dlg = $("dlg-add");
@@ -937,9 +947,14 @@ function openComposer(incoming?: ComposerInput) {
   add.suggest = incoming?.filename || "";
   add.dirTouched = false;
   add.info = null;
+  add.cat = "Other";
   add.dir = state.settings?.downloadDir || "";
   $("add-url").value = incoming?.url || "";
   $("add-file").hidden = true;
+  // Collapsed on every open (spec §6); typed values stay (they live in the
+  // inputs, only hidden). Reset only the derived state.
+  $("add-adv").setAttribute("aria-expanded", "false");
+  $("add-adv-body").hidden = true;
   renderChips();
   setState("idle");
   dlg.showModal();
@@ -977,10 +992,23 @@ function renderChips() {
   const folder = add.dir.split(/[\\/]/).filter(Boolean).slice(-2).join(" / ") || add.dir;
   $("add-chips").innerHTML = i ? [
     `<span class="chip">${icon("hash")}<span>${i.size != null ? bytes(i.size) : "Unknown size"}</span></span>`,
-    `<span class="chip"><i class="dot" style="background:${(CATS[i.category] || CATS.Other).color}"></i><span>${esc(i.category)}</span></span>`,
+    `<select id="add-cat" title="Category" aria-label="Category">${Object.keys(CATS).map((c) => `<option${c === add.cat ? " selected" : ""}>${c}</option>`).join("")}</select>`,
     i.resumable ? `<span class="chip ok">${icon("bolt")}<span>Up to ${state.settings?.connections || 8} connections</span></span>` : `<span class="chip warn">${icon("info")}<span>Single connection, no resume</span></span>`,
     `<button type="button" class="chip" id="add-folder" title="${esc(add.dir)}">${icon("folder")}<span>${esc(folder)}</span>${icon("chevDown")}</button>`,
   ].join("") : "";
+  // The Category selector is editable (spec §6): choosing one re-classifies
+  // the download and re-targets the save folder exactly like download.ts —
+  // unless the folder was picked by hand.
+  const cat = $("add-cat") as HTMLSelectElement | null;
+  if (cat) {
+    cat.value = add.cat;
+    cat.onchange = () => {
+      add.cat = cat.value;
+      if (!add.dirTouched) add.dir = catDir(settings(), cat.value);
+      $("add-tile").innerHTML = `<div class="ftile fam">${icon((CATS[cat.value] || CATS.Other).icon)}</div>`;
+      renderChips();
+    };
+  }
 }
 async function probe() {
   const url = $("add-url").value.trim();
@@ -1014,6 +1042,7 @@ async function probe() {
     const info = await invoke("probe_url", { url, headers: add.headers });
     if (seq !== add.seq) return;
     add.info = info;
+    add.cat = info.category;
     if (!add.dirTouched) add.dir = info.dir;
     // A name from the extension (e.g. the video page's title) beats a
     // generic server name like "videoplayback".
@@ -1148,6 +1177,24 @@ $("add-chips").addEventListener("click", async (e) => {
   const dir = await call("pick_folder", { start: add.dir || null });
   if (dir) { add.dir = dir; add.dirTouched = true; renderChips(); }
 });
+// Advanced options: the only disclosure in the composer (spec §6) — it holds
+// exactly Mirrors and SHA-256, starts collapsed, and toggling only flips the
+// body's hidden state so whatever was typed survives (same contract as the
+// per-download window's #c-adv). revealAdv() expands it (a blocked submit
+// needs its field visible and focusable).
+const revealAdv = () => {
+  if ($("add-adv-body").hidden) {
+    $("add-adv").setAttribute("aria-expanded", "true");
+    $("add-adv-body").hidden = false;
+  }
+};
+$("add-adv").onclick = () => {
+  const open = $("add-adv").getAttribute("aria-expanded") === "true";
+  $("add-adv").setAttribute("aria-expanded", String(!open));
+  $("add-adv-body").hidden = open;
+};
+$("add-mirrors").addEventListener("input", () => $("add-mirrors").classList.remove("bad"));
+$("add-sum").addEventListener("input", () => $("add-sum").classList.remove("bad"));
 $("add-paste").onclick = async () => { const u = await readClip(); if (u) { $("add-url").value = u; probe(); } else toast("No link on the clipboard"); };
 $("add-x").onclick = () => $("dlg-add").close();
 $("add-later").onclick = () => submitAdd(false);
@@ -1157,7 +1204,15 @@ $("dlg-add").addEventListener("close", () => { add.seq++; setTimeout(nextPending
 async function submitAdd(start: boolean) {
   const filename = $("add-filename").value.trim();
   if (!filename) return;
-  const id = await call("add_download", { req: { url: $("add-url").value.trim(), filename, dir: add.dir || settings().downloadDir, headers: add.headers, start } });
+  // Advanced values validate exactly like the per-download window: a SHA-256
+  // is 64 letters and digits; mirrors are http(s) links. A bad one expands
+  // the disclosure (it may be hidden) and focuses its field instead of
+  // submitting — the error is never silent.
+  const sum = $("add-sum").value.trim().toLowerCase();
+  if (sum && !/^[a-f0-9]{64}$/.test(sum)) { revealAdv(); $("add-sum").classList.add("bad"); $("add-sum").title = "A SHA-256 is 64 letters and digits"; $("add-sum").focus(); return; }
+  const mirrors = $("add-mirrors").value.split(/[\s,]+/).filter(Boolean);
+  if (mirrors.some((m) => !/^https?:\/\/\S+$/i.test(m))) { revealAdv(); $("add-mirrors").classList.add("bad"); $("add-mirrors").title = "Mirrors are http(s) links, separated by spaces or commas"; $("add-mirrors").focus(); return; }
+  const id = await call("add_download", { req: { url: $("add-url").value.trim(), filename, dir: add.dir || settings().downloadDir, headers: add.headers, start, checksum: sum || null, mirrors } });
   $("dlg-add").close();
   if (state.view !== "all" && state.view !== "active") state.view = "all";
   select(id);
