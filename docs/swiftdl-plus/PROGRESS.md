@@ -12,12 +12,22 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 - **Branch:** `main` (repository has no feature-branch/PR convention; the
   owner's commits push directly to `main`. SwiftDL+ work also goes to
   `main` to match that convention — see DECISIONS.md #1.)
-- **HEAD at session start:** `02fb5e2` ("feat(ui): refine download row
-  layout and hover actions"). Sandbox note: this session's sandbox had
-  been recycled again and the working copy was gone; the clone was
-  re-created from `origin/main` (verified at exactly `02fb5e2`, clean
-  tree, all 7 session-2-2 captures + 5 VLM transcripts and both kit
-  ZIPs intact) before any work.
+- **HEAD at session start:** `e618b56` ("merge: reconcile duplicate
+  Session 3.2 runs"). Sandbox note: the sandbox was recycled again; the
+  working copy was gone and this session re-cloned from `origin/main`
+  (verified at exactly `e618b56`, clean tree, all 3.2 captures + transcripts
+  + kit ZIPs intact). IMPORTANT: the 2026-12-13 3.2 re-verification commit
+  `d40a157` documented in the prior handoff existed ONLY in that recycled
+  sandbox — origin never received it (no push credentials there), so its
+  copy-button paint fix was lost. This session confirmed the defect live,
+  restored the fix, and re-verified it (see the Session 4.1 log and
+  `qa/session-3-2/reverify/`).
+- **3.2 re-verify restoration (2026-12-13, this session):** defect confirmed
+  live on origin/main (revealed copy button opacity 0 without hover — 0 glyph
+  pixels in its rect; own line below the URL block, 0.125px past the panel
+  fold) → fix restored (opacity 1 when revealed + reveal scroll covers the
+  copy line) → re-verified with 4 fresh PIL-verified captures and the full
+  regression battery re-run live (all green).
 - **3.1 follow-up run (2026-12-12):** the sandbox was recycled *again
   after the 3.1 checkpoint was committed and pushed*; the re-clone found
   HEAD `aed862d` (= the 3.1 checkpoint, already on `origin/main`) rather
@@ -54,9 +64,17 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 - **Session 3.2 status:** COMPLETE (metrics line with true values +
   fallbacks, paused/queued state label slot, detail page with the 3.1
   wide-bar treatment, prominent %, address disclosure hidden-by-default;
-  all checks green; see Session 3.2 log)
-- **Next session:** 4.1 — New Download dialog layout & visibility contract
-  (asset-independent).
+  all checks green; see Session 3.2 log) + **re-verified 2026-12-13** —
+  the paint fix from the lost re-verification commit restored and
+  re-verified end-to-end this session (see Session 4.1 log).
+- **Session 4.1 status:** COMPLETE (New Download dialog visibility
+  contract on BOTH surfaces: composer Advanced disclosure holding only
+  Mirrors+SHA-256, collapsed by default, values persisting; editable
+  Category select; subtle primary-button shadow on both surfaces; spacing
+  verified at min-window 820×520 and 125% zoom; contract test extended;
+  VLM 0 confirmed defects after triage; see Session 4.1 log).
+- **Next session:** 5.2 — Search & organization (asset-independent), or
+  5.1 when Bundle A lands.
 
 ## Phase / session status
 
@@ -69,7 +87,7 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 2 Dashboard | 2.2 Row layout & interactions | **Complete** (this commit) |
 | 3 Progress & detail | 3.1 Wide progress component | **Complete** (this commit) |
 | 3 Progress & detail | 3.2 Metrics & detail page | **Complete** (this commit) |
-| 4 New Download dialog | 4.1 Dialog layout & visibility | Not started (much already true; verify + polish) |
+| 4 New Download dialog | 4.1 Dialog layout & visibility | **Complete** (this commit; + restored 3.2-reverify fix) |
 | 5 Categories & search | 5.1 Category icon/color system | Not started — final icons asset-gated (Bundle A) |
 | 5 Categories & search | 5.2 Search & organization | Not started |
 | 6 Network & empty states | 6.1 Network widget | Not started |
@@ -80,6 +98,109 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 9 Sounds | 9.1 Sound playback infrastructure | Not started — final audio asset-gated (Bundle B) |
 | 9 Sounds | 9.2 Integrate final five sounds | Not started — asset-gated (Bundle B) |
 | 10 Final QA | 10.1/10.2/10.3 | Not started |
+
+
+## Session 4.1 — New Download dialog layout & visibility (2026-12-13)
+
+**Scope:** per MASTER-PLAN Phase 4 / PRODUCT-UX-SPEC §6 — the visibility
+contract on BOTH New Download surfaces, spacing/hierarchy polish, the
+composer-parity decision (DECISIONS.md #6's open question), plus restoring
+the lost 3.2-reverify paint fix (see above).
+
+**Completed:**
+
+1. **Environment recovery** (sandbox recycled, working copy gone): re-cloned
+   from `origin/main` at `e618b56` (clean; captures + transcripts + kit ZIP
+   intact), rebuilt env per SETUP-RUST-ENV.md; baseline fully green (build
+   436 ms; 3 contract tests; extension exit 0; cargo 91/0/11).
+2. **3.2-reverify restoration** (lost commit d40a157): defect confirmed live
+   → fix restored → 4 captures + full regression battery re-verified (all
+   green; TEST-RESULTS.md).
+3. **Composer parity decision with live evidence (DECISIONS.md #21):** the
+   per-download confirm window already satisfies §6 (verified, not rebuilt);
+   the composer did NOT — Category was a read-only chip (spec: editable
+   selector) and there were no Mirrors/SHA-256 inputs at all. Media/torrent
+   URLs divert to the per-download window, but direct typed/pasted URLs never
+   do — parity REQUIRED adding the Advanced disclosure to the composer.
+4. **Composer changes:** an `Advanced options` disclosure (collapsed by
+   default, aria-expanded/aria-controls, values persist across toggle — same
+   contract as `#c-adv`) holding exactly Mirrors + SHA-256 inputs with the
+   same validation as download.ts (SHA-256 64-hex, mirrors http(s); a blocked
+   submit auto-expands the disclosure and focuses the field); an EDITABLE
+   Category `<select>` in the chips row (re-classifies, re-targets the save
+   folder, updates the tile — unless the folder was hand-picked);
+   `submitAdd` now carries `checksum`/`mirrors` in the AddRequest;
+   read-only chips state `cursor: default` (VLM #2 kernel). Start/Download
+   button: solid kit green, subtle 0-1-2 shadow in the button's own green,
+   no texture — on BOTH surfaces (`.btn.primary` + `.d-foot .btn.primary`).
+5. **Verification:** build/check/extension green at every round (final build
+   478 ms); `cargo test --workspace` 91/0/11 ×2, **no Rust file changed**.
+   Objective checks in TEST-RESULTS.md: (a) visibility contract on both
+   surfaces live (every always-visible field present by default; ONLY
+   Mirrors+SHA-256 in the collapsed Advanced; values persist across
+   toggle — both surfaces); (b) `tools/test_download_dialog.cjs` extended
+   with composer-parity assertions (§9) + primary-button shadow/texture
+   assertions (§10); (c) 2.1 grouping audit, 2.2 action
+   matrix/keyboard/focus-carry/truncation, 3.1 bar state-colors +
+   reduced-motion round-trip, 3.2 metrics truthfulness + disclosure +
+   copy-button paint — all re-run green. 10 captures in `qa/session-4-1/`
+   (composer + confirm window × light/dark × collapsed/expanded, min-window
+   820×520 expanded, 125% zoom) all PIL-verified non-blank; VLM review in
+   both themes — 0 Critical; every Major refuted by measurement (captures
+   deliberately taken expanded; chip inset measured 20px == URL inset; the
+   "size mismatch" is the mock's random size per probe; the "light canvas"
+   around the confirm window is the mock's dev-mode preview banner, not
+   production), two real kernels fixed in-session (cursor affordances;
+   validation auto-expand — VLM-RESULTS.md Session 4.1).
+
+## Session 4.1 — New Download dialog layout & visibility (2026-12-13)
+
+**Scope:** per MASTER-IMPLEMENTATION-PLAN Phase 4 / PRODUCT-UX-SPEC §6 — the
+visibility contract on BOTH New Download surfaces, spacing/hierarchy polish,
+the composer-parity decision (DECISIONS.md #6's open question), plus
+restoring the lost 3.2-reverify paint fix. Asset-independent — no asset ZIP
+required (per ASSET-HANDOFF-AND-GATES.md).
+
+**Completed:**
+
+1. **Environment recovery** (sandbox recycled, working copy gone): re-cloned
+   from `origin/main` at `e618b56` (clean; artifacts + kit ZIPs intact),
+   rebuilt env per SETUP-RUST-ENV.md; baseline fully green (build 436 ms;
+   3 contract tests; extension exit 0; cargo 91/0/11).
+2. **3.2-reverify restoration** (the lost `d40a157`): defect confirmed live
+   (revealed copy button opacity 0 without hover — 0 glyph pixels in its
+   rect; own line below the URL block, bottom edge 0.125px past the panel
+   fold) → fix restored (revealed copy paints opacity 1; reveal scroll
+   covers the copy line) → re-verified: 4 fresh captures in
+   `qa/session-3-2/reverify/` + the full regression battery re-run live,
+   all green (TEST-RESULTS.md).
+3. **Composer parity decided with live evidence (DECISIONS.md #20):** the
+   per-download confirm window already satisfies §6 (verified, not
+   rebuilt); the composer did NOT — Category was a read-only chip (spec:
+   editable selector) and it had no Mirrors/SHA-256 inputs at all. Since
+   direct typed/pasted URLs never pass through download.ts, parity
+   REQUIRED adding the Advanced disclosure to the composer.
+4. **Composer changes:** `Advanced options` disclosure (collapsed by
+   default, aria wiring, values persist across toggle — the same contract
+   as `#c-adv`) holding exactly Mirrors + SHA-256, with download.ts's
+   validation (SHA-256 64-hex; mirrors http(s); a blocked submit
+   auto-expands the disclosure and focuses the field — a hidden input
+   cannot take focus); an EDITABLE Category `<select>` in the chips row
+   (re-classifies, re-targets the save folder, updates the tile — unless
+   the folder was hand-picked); `submitAdd` carries `checksum`/`mirrors`;
+   read-only chips state `cursor: default` (VLM kernel). Start/Download
+   button: solid kit green with a subtle 0-1-2 shadow in its own green, no
+   texture — on BOTH surfaces. Dialog: usable at the app's minimum
+   820×520 (expanded fits) and 125% UI scale at 1120×700.
+5. **Verification:** build/check/extension green at every round (final
+   build 478 ms); cargo 91/0/11 ×2, **no Rust file changed**. Objective
+   checks recorded in TEST-RESULTS.md: (a) visibility contract on both
+   surfaces live-DOM verified; (b) `tools/test_download_dialog.cjs`
+   extended with §9 composer-parity + §10 primary-button assertions; (c)
+   the 2.1/2.2/3.1/3.2 regression battery re-run green. 10 captures in
+   `qa/session-4-1/` all PIL-verified non-blank; VLM in both themes — 0
+   Critical, every Major refuted by measurement or fixed-kernel
+   (VLM-RESULTS.md Session 4.1).
 
 ## Session 3.1 — Wide progress component (2026-12-12)
 
