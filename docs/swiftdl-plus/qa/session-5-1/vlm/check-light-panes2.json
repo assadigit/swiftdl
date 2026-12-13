@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**Image 1: No** — This is not a Categories editor. It's the main SwiftDL+ download manager view showing a completed download (Big_Buck_Bunny_4K_60fps.mp4) with details panel. There is a \"Types\" sidebar list (Video, Music, Programs, Compressed, Documents, Images, Other) with coloured icons — purple (Video), pink (Music), purple (Programs), orange (Compressed), teal/green (Documents), orange (Images), grey (Other) — but no folder/file-type input fields, so it's not the editor described.\n\n**Image 2: No** — Nearly identical to Image 1 (only the network speed differs slightly: 11.0 MB/s). There is no File types section with group rows (Videos, Documents, Compressed, Pictures, Others) or toggles. The only coloured icons are the sidebar \"Types\" list mentioned above.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797174533,
+  "id": "2026121323085085b5c597d3ad4f64",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026121323085085b5c597d3ad4f64",
+  "usage": {
+    "completion_tokens": 195,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 2108,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2303
+  }
+}

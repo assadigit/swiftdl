@@ -6,6 +6,40 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Production SwiftDL+ application icon (owner-supplied Bundle A,
+  `SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip`): the vector source now lives at
+  `app/icon.svg` and `app/ui/public/logo.svg`, and every export in the
+  Tauri pipeline (`app/src-tauri/icons/`: 32/64/128/128@2x PNG, icon.png,
+  icon.ico, icon.icns, and the Windows Store square set + StoreLogo) is
+  the new mark — four rounded vertical strokes over the original
+  downward chevron with horizontal emerald/mint motion trails entering
+  from the left. Two pipeline exports the bundle does not ship were
+  generated from its 1024-px master with the bundle's own downscale
+  method: `icons/64x64.png` and `icons/icon.png` (512, from the bundle's
+  512 export); `StoreLogo.png` maps the bundle's Square50x50Logo export.
+  The bundle's editable sources and manifest are preserved under
+  `assets/swiftdl-plus/branding-v1/`. Bundle IDs, `productName`, registry
+  keys and every internal identifier are unchanged — this is an asset
+  swap, not an identity change.
+
+### Changed
+- The download-category icon family is now the production set from the
+  same bundle: one 24×24 glyph per category (Video, Music, Programs,
+  Compressed, Documents, Images, Other) drawn at the bundle's designed
+  1.8 stroke, replacing the interim two-tone charcoal+sage family and its
+  separate 16 px variants. Each category site tints its glyph with the
+  bundle's category colour through the app's `--c` custom property —
+  sidebar Types items, download-row tiles, view headers, the inspector,
+  the New Download composer and confirm-window tiles, the command palette,
+  the Settings file-type groups and the Settings category dots all follow
+  one palette (Video `#9B78E8`, Music `#D96AA8`, Programs `#4F91E8`,
+  Compressed `#D9A441`, Documents `#43B99A`, Images `#E58A55`, Other
+  `#9299A3`). Row tiles keep their neutral background with only the glyph
+  tinted; the composer tile returns to the app's original
+  category-tinted tile treatment. The category model itself (the seven
+  categories and their classification) is unchanged.
+
 ## [0.8.0] - 2026-12-11
 
 ### Changed

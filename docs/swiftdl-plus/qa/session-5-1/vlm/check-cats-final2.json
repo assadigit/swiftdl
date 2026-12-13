@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**No.**\n\nThe Settings → General page is shown with the Categories editor expanded, but only **one** category row is visible in the editor's frame: **Video** with a **purple** dot, a \"Video\" folder input, and an \"mp4, mkv, avi, mov, webm,...\" file-types input.\n\nThe rows for Music, Programs, Compressed, Documents, and Images do not appear as rows inside the Categories editor — they're only visible in the main window's left sidebar behind the modal (with pink, blue, amber, teal, and orange icons respectively), and the editor is cut off at the bottom of the modal anyway.",
+        "reasoning_content": "Categories editor expanded, only Video row visible; others are in sidebar, not editor rows. So answer: no — only purple dot (Video) visible in editor.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797174774,
+  "id": "20261213231250172a4d78a077426d",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261213231250172a4d78a077426d",
+  "usage": {
+    "completion_tokens": 172,
+    "completion_tokens_details": {
+      "reasoning_tokens": 34
+    },
+    "prompt_tokens": 1080,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 1252
+  }
+}

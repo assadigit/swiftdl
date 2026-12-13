@@ -1,0 +1,1 @@
+Bundle A for SwiftDL+ Session 5.1. Includes app icon SVG/PNG, platform exports, seven category SVGs and PNGs, light/dark VLM preview sheets, and manifest. Validate paths, SVGs, icon geometry and licensing caveat before integration.

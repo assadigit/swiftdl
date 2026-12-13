@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "No. The screenshot shows a Settings modal on the \"File types\" tab, but there is no expanded Categories editor with folder/file-type inputs. Instead it lists four groups with toggles and Edit links:\n\n- **Videos** — purple dot\n- **Documents** — green dot\n- **Compressed** — orange/amber dot\n- **Pictures** — orange/red dot\n\nThe rows for Music, Programs, etc. appear in the left sidebar of the main window (not the editor), and no pink, teal, or blue dots are visible in the list shown.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797174761,
+  "id": "202612132312385c6ed349178f41fa",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612132312385c6ed349178f41fa",
+  "usage": {
+    "completion_tokens": 118,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 1081,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 1199
+  }
+}

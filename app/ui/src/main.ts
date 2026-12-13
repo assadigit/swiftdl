@@ -19,9 +19,10 @@ const hydrate = () => document.querySelectorAll<HTMLElement>("i[data-icon]").for
 });
 
 const cat = (it: { category: string }) => CATS[it.category] || CATS.Other;
-// The category family renders untinted at every site (charcoal + sage).
-const typeIcon = (name: string) => { const c = CATS[name] || CATS.Other; return `<span class="ni-type fam">${icon(c.icon, true)}</span>`; };
-const ftile = (it: { category: string }, lg = false) => { const c = cat(it); return `<div class="ftile${lg ? " lg" : ""} fam">${icon(c.icon)}</div>`; };
+// The category family (Bundle A, Session 5.1): every family site passes the
+// category colour through --c, so the glyph itself carries the colour.
+const typeIcon = (name: string) => { const c = CATS[name] || CATS.Other; return `<span class="ni-type fam" style="--c:${c.color}">${icon(c.icon, true)}</span>`; };
+const ftile = (it: { category: string }, lg = false) => { const c = cat(it); return `<div class="ftile${lg ? " lg" : ""} fam" style="--c:${c.color}">${icon(c.icon)}</div>`; };
 
 // Status glyph: a progress ring that fills clockwise while downloading
 // (pause bars inside when paused), a dotted ring when queued, and filled
@@ -336,7 +337,12 @@ function updateRow(el: RowEl, it: Item) {
   // the row surface, so it stays comfortably legible.
   el.classList.toggle("done", it.status === "completed");
   (el.firstElementChild as HTMLElement).title = it.category;
-  set(el, 0, icon(cat(it).icon));
+  // The family glyph tints with the item's category colour (--c on the
+  // .r-type span); the row tile itself stays neutral so the list reads as
+  // one surface (spec §7: colour aids recognition, not a rainbow).
+  const c = cat(it);
+  el._c[0].style.setProperty("--c", c.color);
+  set(el, 0, icon(c.icon));
   set(el, 1, statusIcon(it));
   set(el, 2, nameLine(it));
   set(el, 3, meta(it));
@@ -418,7 +424,7 @@ function renderInspector() {
   if (insKey !== key) {
     insKey = key;
     panel.innerHTML = `<div class="ins-scroll">
-        <div class="ins-top"><span class="ins-glyph fam">${icon(cat(it).icon)}</span><div class="ins-head"><div class="ins-title">${esc(it.filename)}</div><div class="ins-meta" id="ins-chips"></div></div><button class="sq-btn" data-ins="close" title="Close (Esc)">${icon("x")}</button></div>
+        <div class="ins-top"><span class="ins-glyph fam" style="--c:${cat(it).color}">${icon(cat(it).icon)}</span><div class="ins-head"><div class="ins-title">${esc(it.filename)}</div><div class="ins-meta" id="ins-chips"></div></div><button class="sq-btn" data-ins="close" title="Close (Esc)">${icon("x")}</button></div>
         <div class="ins-sec"><div class="ins-sec-head">Progress<span id="ins-pct"></span></div><div class="ins-bar rbar" id="ins-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div><dl class="props" id="ins-stats"></dl></div>
         <div class="ins-sec" id="ins-graph-sec"><div class="ins-sec-head">Speed<span id="ins-peak"></span></div><canvas id="ins-graph"></canvas></div>
         <div class="ins-sec"><div class="ins-sec-head">Details</div><dl class="props" id="ins-props"></dl></div>
@@ -1095,7 +1101,8 @@ function renderChips() {
     cat.onchange = () => {
       add.cat = cat.value;
       if (!add.dirTouched) add.dir = catDir(settings(), cat.value);
-      $("add-tile").innerHTML = `<div class="ftile fam">${icon((CATS[cat.value] || CATS.Other).icon)}</div>`;
+      const c = CATS[cat.value] || CATS.Other;
+      $("add-tile").innerHTML = `<div class="ftile fam" style="--c:${c.color}">${icon(c.icon)}</div>`;
       renderChips();
     };
   }
@@ -1517,6 +1524,9 @@ const GROUP_COVERS: Record<string, string> = {
   Others: "programs, installers and unknown types",
 };
 const GROUP_ICONS: Record<string, string> = { Videos: "catVideo", Documents: "catDoc", Compressed: "catArchive", Pictures: "catPicture", Others: "catOther" };
+// The gate groups borrow the matching download-category colour (Pictures →
+// Images), so one palette covers both models (Bundle A, Session 5.1).
+const GROUP_COLOR: Record<string, string> = { Videos: "Video", Documents: "Documents", Compressed: "Compressed", Pictures: "Images", Others: "Other" };
 let setTypes: FileTypeGroup[] = [];
 const typeExpanded = new Set<string>();
 function typesSummary() {
@@ -1538,7 +1548,7 @@ function renderTypes() {
     const dim = !g.on && !open ? " dim" : "";
     return `<div class="ft-group${dim}" data-g="${esc(g.name)}">
       <label class="set-row ft-head">
-        <span class="ft-ic" aria-hidden="true">${icon(GROUP_ICONS[g.name] || "file", true)}</span>
+        <span class="ft-ic" style="--c:${(CATS[GROUP_COLOR[g.name]] || CATS.Other).color}" aria-hidden="true">${icon(GROUP_ICONS[g.name] || "file", true)}</span>
         <span class="sr-text"><b>${esc(g.name)}</b><span>${esc(GROUP_COVERS[g.name] || "")}</span></span>
         <button type="button" class="link-btn ft-edit" data-t="${i}" data-f="g${i}-edit">${open ? "Done" : "Edit…"}</button>
         <span class="switch"><input type="checkbox" data-t="${i}" data-f="g${i}-switch" ${g.on ? "checked" : ""} aria-label="Take over ${esc(g.name)}"><i></i></span>

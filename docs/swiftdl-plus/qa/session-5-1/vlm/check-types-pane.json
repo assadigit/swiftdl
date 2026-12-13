@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "It's the **General** pane. The 'File types' section with the five group rows (Videos, Documents, Compressed, Pictures, Others) is not shown — File types only appears as a navigation item in the settings sidebar on the left.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797174451,
+  "id": "20261213230729e60d7ae4d75b41fb",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261213230729e60d7ae4d75b41fb",
+  "usage": {
+    "completion_tokens": 53,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 1072,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 1125
+  }
+}

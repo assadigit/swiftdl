@@ -38,34 +38,21 @@ const P: Record<string, string> = {
   hash: '<path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/>',
   keyboard: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/>',
   video: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M7.5 4.5v15M16.5 4.5v15M3.5 9.5h4M3.5 14.5h4M16.5 9.5h4M16.5 14.5h4"/>',
-  // The category family (docs/ui-refresh/…/SWIFTDL-UI-REFRESH-SPEC.md §5):
-  // charcoal strokes with a restrained sage-green detail (`.acc`, filled).
-  // Recreated from the pack's reference PNGs so it stays crisp at 16–32 px
-  // and follows the theme through --icon-acc. The sage fold flap is drawn at
-  // classic dog-ear size (larger than the reference's) so the accent still
-  // reads at 16 px.
-  catVideo: '<rect x="2.75" y="5" width="18.5" height="14" rx="3.2"/><path class="acc" d="M9.3 8.9v6.2l5.4-3.1z"/>',
-  catDoc: '<path d="M6.1 2.7h8.3l5.4 4.4v12.4a1.7 1.7 0 0 1-1.7 1.7H6.1a1.7 1.7 0 0 1-1.7-1.7V4.4a1.7 1.7 0 0 1 1.7-1.7z"/><path class="acc" d="M14.4 2.7v4.4h5.4z"/><path d="M7.2 11.3h9.4M7.2 13.9h9.8M7.9 16.6h7.4"/>',
-  catArchive: '<path d="M6.1 2.7h8.3l5.4 4.4v12.4a1.7 1.7 0 0 1-1.7 1.7H6.1a1.7 1.7 0 0 1-1.7-1.7V4.4a1.7 1.7 0 0 1 1.7-1.7z"/><path class="acc" d="M14.4 2.7v4.4h5.4z"/><path d="M12 5.4v1.5M12 8.1v1.5M12 10.8v1.5"/><path d="M11.65 13.2v1.2c-1.1.45-1.9 1.5-1.9 2.85a2.2 2.2 0 0 0 4.4 0c0-1.35-.8-2.4-1.9-2.85v-1.2z"/>',
-  catPicture: '<rect x="2.75" y="5" width="18.5" height="14" rx="3.2"/><path class="acc" d="M4.9 17.2 9.3 11.6l3.4 3.4 3.5-1.4.9 3.6z"/><circle class="acc" cx="17.2" cy="8.8" r=".85"/>',
-  catOther: '<path d="M6.1 2.7h8.3l5.4 4.4v12.4a1.7 1.7 0 0 1-1.7 1.7H6.1a1.7 1.7 0 0 1-1.7-1.7V4.4a1.7 1.7 0 0 1 1.7-1.7z"/><path class="acc" d="M14.4 2.7v4.4h5.4z"/><circle cx="9" cy="13.4" r="1" fill="currentColor" stroke="none"/><circle cx="12.7" cy="13.4" r="1" fill="currentColor" stroke="none"/><circle cx="16.4" cy="13.4" r="1" fill="currentColor" stroke="none"/>',
-  // Music and Programs joined the family with owner approval on 2026-12-11
-  // (spec §5 note): same box construction as Videos/Pictures — charcoal
-  // rounded box, sage accent on the category symbol (the note's heads+beam,
-  // two app tiles) drawn large enough to read at 16 px, so their 16 px
-  // variants keep the geometry rather than trade detail for a wedge flap.
-  catMusic: '<rect x="2.75" y="5" width="18.5" height="14" rx="3.2"/><path d="M8.8 14.9V7.6l8.2-1.5v7.2"/><path class="acc" d="M8.8 7.6h8.2v1.9H8.8z"/><circle class="acc" cx="6.6" cy="14.9" r="2.3"/><circle class="acc" cx="14.8" cy="13.3" r="2.3"/>',
-  catPrograms: '<rect x="2.75" y="5" width="18.5" height="14" rx="3.2"/><path d="M2.75 8.6h18.5"/><circle cx="6.2" cy="6.8" r=".62" fill="currentColor" stroke="none"/><circle cx="8.9" cy="6.8" r=".62" fill="currentColor" stroke="none"/><rect class="acc" x="5.9" y="10.5" width="6" height="6" rx="1.4"/><rect class="acc" x="13.1" y="10.5" width="6" height="6" rx="1.4"/>',
-  // 16 px variants for the page-based family icons: a bigger wedge flap (the
-  // classic dog-ear triangle reads as a fleck at that size) and no zipper
-  // dashes on the archive page (three dots become noise). Used by icon(name,
-  // true) at the 16 px render sites (.ni-type, .ft-ic); the 19–32 px sites
-  // keep the full detail above.
-  catDoc16: '<path d="M6.1 2.7h8.3l5.4 4.4v12.4a1.7 1.7 0 0 1-1.7 1.7H6.1a1.7 1.7 0 0 1-1.7-1.7V4.4a1.7 1.7 0 0 1 1.7-1.7z"/><path class="acc" d="M11.5 2.7h2.9v5.2h5.7z"/><path d="M7.2 11.3h9.4M7.2 13.9h9.8M7.9 16.6h7.4"/>',
-  catArchive16: '<path d="M6.1 2.7h8.3l5.4 4.4v12.4a1.7 1.7 0 0 1-1.7 1.7H6.1a1.7 1.7 0 0 1-1.7-1.7V4.4a1.7 1.7 0 0 1 1.7-1.7z"/><path class="acc" d="M11.5 2.7h2.9v5.2h5.7z"/><path d="M11.65 13.2v1.2c-1.1.45-1.9 1.5-1.9 2.85a2.2 2.2 0 0 0 4.4 0c0-1.35-.8-2.4-1.9-2.85v-1.2z"/>',
-  catOther16: '<path d="M6.1 2.7h8.3l5.4 4.4v12.4a1.7 1.7 0 0 1-1.7 1.7H6.1a1.7 1.7 0 0 1-1.7-1.7V4.4a1.7 1.7 0 0 1 1.7-1.7z"/><path class="acc" d="M11.5 2.7h2.9v5.2h5.7z"/><circle cx="9" cy="13.4" r="1" fill="currentColor" stroke="none"/><circle cx="12.7" cy="13.4" r="1" fill="currentColor" stroke="none"/><circle cx="16.4" cy="13.4" r="1" fill="currentColor" stroke="none"/>',
-  catMusic16: '<rect x="2.75" y="5" width="18.5" height="14" rx="3.2"/><path d="M8.8 14.9V7.6l8.2-1.5v7.2"/><path class="acc" d="M8.8 7.6h8.2v1.9H8.8z"/><circle class="acc" cx="6.6" cy="14.9" r="2.3"/><circle class="acc" cx="14.8" cy="13.3" r="2.3"/>',
-  catPrograms16: '<rect x="2.75" y="5" width="18.5" height="14" rx="3.2"/><path d="M2.75 8.6h18.5"/><circle cx="6.2" cy="6.8" r=".62" fill="currentColor" stroke="none"/><circle cx="8.9" cy="6.8" r=".62" fill="currentColor" stroke="none"/><rect class="acc" x="5.9" y="10.5" width="6" height="6" rx="1.4"/><rect class="acc" x="13.1" y="10.5" width="6" height="6" rx="1.4"/>',
+  // The category family: the production set from Bundle A
+  // (SWIFTDL-PLUS-BRANDING-ASSETS-v1, Session 5.1; sources preserved at
+  // assets/swiftdl-plus/branding-v1/categories/). One 24×24 glyph per
+  // category at the designed 1.8 stroke — the inner <g> pins it so the
+  // per-site svg.ic stroke overrides thin only the non-family icons. Every
+  // family site tints the glyph with the category colour through the --c
+  // custom property (see CATS), and one design serves all sizes:
+  // icon(name, true) simply falls back to it.
+  catVideo: '<g stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9v6l5-3z" fill="currentColor" stroke="none"/></g>',
+  catDoc: '<g stroke-width="1.8"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 12h7M9 15h7M9 18h5"/></g>',
+  catArchive: '<g stroke-width="1.8"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M12 9v2m0 2v2m0 2v2"/></g>',
+  catPicture: '<g stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-5 3 3 3-4 5 6"/></g>',
+  catOther: '<g stroke-width="1.8"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></g>',
+  catMusic: '<g stroke-width="1.8"><path d="M10 17V5l10-2v12"/><circle cx="7" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></g>',
+  catPrograms: '<g stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 6.5h.01M11 6.5h.01"/></g>',
   music: '<path d="M9 17.5V6.3l10-1.8v11"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/>',
   app: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9h17"/><path d="M6.6 6.8h.01M9 6.8h.01" stroke-width="2.2"/>',
   archive: '<path d="M12 3.3 20 7.4v9.2l-8 4.1-8-4.1V7.4z"/><path d="m4 7.4 8 4.1 8-4.1M12 11.5v9.2M8 5.3l8 4.1"/>',
@@ -81,17 +68,17 @@ export const icon = (n: IconName, small = false): string => {
   return `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${P[key] || P[n] || P.file}</svg>`;
 };
 
-export interface Cat { color: string; icon: string; /** The generated two-tone family (sage accent on charcoal strokes);
-  *  renders untinted — the category colour stays on dots and tiles. */
+export interface Cat { color: string; icon: string; /** The production family (Bundle A, Session 5.1): every family
+  *  site tints its glyph with the category colour through --c. */
   tone?: "family" }
 export const CATS: Record<string, Cat> = {
-  Video: { color: "#8b5cf6", icon: "catVideo", tone: "family" },
-  Music: { color: "#ec4899", icon: "catMusic", tone: "family" },
-  Programs: { color: "#3b82f6", icon: "catPrograms", tone: "family" },
-  Compressed: { color: "#f59e0b", icon: "catArchive", tone: "family" },
-  Documents: { color: "#10b981", icon: "catDoc", tone: "family" },
-  Images: { color: "#f97316", icon: "catPicture", tone: "family" },
-  Other: { color: "#8b8f98", icon: "catOther", tone: "family" },
+  Video: { color: "#9B78E8", icon: "catVideo", tone: "family" },
+  Music: { color: "#D96AA8", icon: "catMusic", tone: "family" },
+  Programs: { color: "#4F91E8", icon: "catPrograms", tone: "family" },
+  Compressed: { color: "#D9A441", icon: "catArchive", tone: "family" },
+  Documents: { color: "#43B99A", icon: "catDoc", tone: "family" },
+  Images: { color: "#E58A55", icon: "catPicture", tone: "family" },
+  Other: { color: "#9299A3", icon: "catOther", tone: "family" },
 };
 export const catInfo = (name: string | null | undefined): Cat => CATS[name ?? ""] || CATS.Other;
 
