@@ -203,4 +203,39 @@ assert.ok(/deleteFiles: \$\("del-files"\)\.checked/.test(mts), "the remove comma
 assert.ok(/label: it\.status === "completed" \? "Remove…" : "Cancel download…"/.test(mts), "the menu's destructive entry must name the real semantics per state (remove vs cancel)");
 console.log("Context menu contract holds (spec §11: state matrix, keyboard access, destructive semantics)");
 
+// 14. Notifications settings (Session 8.1, spec §12 / NOTIFICATIONS-SPEC §1 /
+//     MASTER-PLAN Phase 8): a simple Settings → Notifications section with
+//     exactly two global, independent toggles — Desktop notifications and
+//     Notification sounds. No per-event matrix. Both persist through the
+//     existing Settings model (notifyOnComplete + the new notifySounds; no
+//     new storage keys), and OS notification permission is requested only in
+//     the user-understandable context of the save that turns desktop
+//     notifications on — never at launch. No event wiring (8.2 scope).
+const apis = fs.readFileSync(path.join(root, "app", "ui", "src", "api.ts"), "utf8");
+const mock = fs.readFileSync(path.join(root, "app", "ui", "src", "mock.ts"), "utf8");
+const rs = fs.readFileSync(path.join(root, "app", "src-tauri", "src", "settings.rs"), "utf8");
+const mgr = fs.readFileSync(path.join(root, "app", "src-tauri", "src", "manager.rs"), "utf8");
+assert.ok(html.indexOf('data-panel="notifications"') > -1 && html.indexOf('data-tab="notifications"') > -1, "Settings must gain a Notifications tab and panel");
+const notif = html.slice(html.indexOf('data-panel="notifications"'), html.indexOf('data-panel="about"'));
+assert.ok(notif.includes('id="set-notify"') && notif.includes('id="set-notify-sounds"'), "the Notifications panel must carry both toggles");
+assert.strictEqual((notif.match(/class="switch"/g) || []).length, 2, "exactly two toggles — no per-event settings matrix");
+assert.strictEqual((html.match(/id="set-notify"/g) || []).length, 1, "the desktop-notifications switch appears once (moved out of General)");
+assert.strictEqual((html.match(/id="set-notify-sounds"/g) || []).length, 1, "the sounds switch appears once");
+assert.ok(notif.includes("<b>Desktop notifications</b>") && notif.includes("<b>Notification sounds</b>"), "the toggles carry their spec labels");
+assert.ok(notif.includes("permission") && notif.includes("never at launch"), "the section must explain the OS-permission context honestly (never at launch)");
+assert.ok(!html.includes("Notify me when a download finishes"), "the old General-row copy is retired with the move");
+// Persistence through the existing model, each field from its own input.
+assert.ok(/\$\("set-notify"\)\.checked = s\.notifyOnComplete;/.test(mts) && /\$\("set-notify-sounds"\)\.checked = s\.notifySounds;/.test(mts), "load must bind each toggle to its own field");
+assert.ok(/notifyOnComplete: \$\("set-notify"\)\.checked,/.test(mts) && /notifySounds: \$\("set-notify-sounds"\)\.checked,/.test(mts), "save must persist each toggle from its own input (independence)");
+assert.ok(/notifyOnComplete: boolean;/.test(apis) && /notifySounds: boolean;/.test(apis), "the typed Settings bridge carries both fields");
+assert.ok(/notifyOnComplete: true, notifySounds: true,/.test(mock), "the mock's default settings carry both fields");
+assert.ok(/pub notify_on_complete: bool,/.test(rs) && /pub notify_sounds: bool,/.test(rs) && /notify_sounds: true,/.test(rs), "the Rust Settings persist notify_sounds next to notify_on_complete (serde default true for older files)");
+// The permission contract: in-context only, on the off→on transition, in the
+// existing set_settings path (no new backend command), nothing at launch.
+assert.ok(/if settings\.notify_on_complete && !self\.settings\(\)\.notify_on_complete \{[\s\S]{0,200}request_permission\(\);/.test(mgr), "the OS permission request must fire only on the save that turns desktop notifications on");
+assert.strictEqual((mgr.match(/request_permission/g) || []).length, 1, "exactly one permission request site — never at launch");
+assert.ok(!mts.includes("requestPermission") && !mock.includes("requestPermission") && !mts.includes("new Notification("), "the UI must not request permission or fire notifications itself (8.2 scope: no event wiring)");
+
+console.log("Notifications settings contract holds (spec §12/NOTIFICATIONS-SPEC §1: two independent toggles, in-context permission)");
+
 console.log("New download dialog visibility contract holds (spec §3/§4; composer parity per §6)");

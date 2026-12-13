@@ -1483,6 +1483,7 @@ function openSettings(tab = "general") {
   $("set-takeover").checked = s.takeOverDownloads ?? true;
   $("set-ask").checked = s.askBeforeDownload;
   $("set-notify").checked = s.notifyOnComplete;
+  $("set-notify-sounds").checked = s.notifySounds;
   $("set-clip").checked = s.watchClipboard;
   $("set-startup").checked = s.runAtStartup;
   $("set-extract").checked = s.extractArchives;
@@ -1829,6 +1830,7 @@ $("form-settings").addEventListener("submit", async (e) => {
     speedLimitKib: setLimitKib,
     askBeforeDownload: $("set-ask").checked,
     notifyOnComplete: $("set-notify").checked,
+    notifySounds: $("set-notify-sounds").checked,
     watchClipboard: $("set-clip").checked,
     runAtStartup: $("set-startup").checked,
     extractArchives: $("set-extract").checked,

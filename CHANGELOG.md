@@ -7,6 +7,19 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- A simple Notifications section in Settings (Session 8.1, spec §12 /
+  NOTIFICATIONS-SPEC §1): two global, independent switches — **Desktop
+  notifications** (the "notify me when a download finishes" preference,
+  moved out of General into its own tabbed section) and **Notification
+  sounds** (a new `notifySounds` preference persisted through the existing
+  Settings model — no new storage keys, no per-event matrix). Each switch
+  works on its own: sounds can be off while OS notifications still appear
+  silently, and sounds can be on while OS notifications are off. Turning
+  desktop notifications on asks your computer for permission in that
+  moment — never at launch — and a denial is respected: the preference
+  stays, the OS simply stays quiet until it is allowed again. The sounds
+  preference stores the setting; the event wiring and audio assets
+  arrive with later phases.
 - State-aware context menus with safe keyboard/touch access for every menu
   surface (Session 7.1, spec §11): the item menu gains the missing
   **View details** entry (it selects the row, which opens the inspector —

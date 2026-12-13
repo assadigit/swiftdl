@@ -164,6 +164,7 @@
         <button type="button" data-tab="speed"><i data-icon="gauge"></i>Speed</button>
         <button type="button" data-tab="browser"><i data-icon="globe"></i>Browser</button>
         <button type="button" data-tab="types"><i data-icon="file"></i>File types</button>
+        <button type="button" data-tab="notifications"><i data-icon="bell"></i>Notifications</button>
         <button type="button" data-tab="about"><i data-icon="info"></i>About</button>
       </nav>
       <div class="set-main">
@@ -193,7 +194,6 @@
             <div class="set-row col"><div class="sr-text"><b>Sponsor segments</b><span>Sponsor reads in YouTube videos, found by SponsorBlock</span></div>
               <div class="seg" id="set-sponsor"><button type="button" data-v="off">Keep</button><button type="button" data-v="mark">Mark as chapters</button><button type="button" data-v="remove">Cut out</button></div></div>
             <label class="set-row"><div class="sr-text"><b>Title and cover</b><span>Save the title, channel, chapters and thumbnail into video and music files</span></div><span class="switch"><input type="checkbox" id="set-vinfo"><i></i></span></label>
-            <label class="set-row"><div class="sr-text"><b>Notifications</b><span>Notify me when a download finishes</span></div><span class="switch"><input type="checkbox" id="set-notify"><i></i></span></label>
             <label class="set-row"><div class="sr-text"><b>Start with the computer</b><span>Open quietly in the tray at sign-in, so the browser extension always has SwiftDL+ to send downloads to</span></div><span class="switch"><input type="checkbox" id="set-startup"><i></i></span></label>
             <label class="set-row"><div class="sr-text"><b>Watch the clipboard</b><span>When you switch to SwiftDL+ after copying a download link, offer to download it</span></div><span class="switch"><input type="checkbox" id="set-clip"><i></i></span></label>
             <label class="set-row"><div class="sr-text"><b>Unpack archives</b><span>When a .zip, .tar.gz or .7z finishes, unpack it into a folder beside it</span></div><span class="switch"><input type="checkbox" id="set-extract"><i></i></span></label>
@@ -274,6 +274,15 @@
             <div class="set-row"><div class="sr-text"><b>Reset to defaults</b><span>All groups on with their original lists</span></div><button type="button" class="btn sm" id="types-reset">Reset…</button></div>
           </div>
           <p class="set-note">Browsers handle documents and images well; SwiftDL+'s segmented engine shines on big media and archives.</p>
+        </section>
+        <section data-panel="notifications" hidden>
+          <h2>Notifications</h2>
+          <p class="lead">Two simple switches for the whole app — each one works on its own.</p>
+          <div class="set-group">
+            <label class="set-row"><div class="sr-text"><b>Desktop notifications</b><span>Show a message from your computer when a download finishes</span></div><span class="switch"><input type="checkbox" id="set-notify"><i></i></span></label>
+            <label class="set-row"><div class="sr-text"><b>Notification sounds</b><span>Play the SwiftDL+ sounds for download events</span></div><span class="switch"><input type="checkbox" id="set-notify-sounds"><i></i></span></label>
+          </div>
+          <p class="set-note">Turning desktop notifications on asks your computer for permission then and there — never at launch. If it says no, SwiftDL+ stays quiet until you allow it in your computer's notification settings. Sounds need no permission, and each switch works on its own.</p>
         </section>
         <section data-panel="about" hidden>
           <div class="about"><img src="logo.svg" alt="" width="64" height="64"><h2>SwiftDL+</h2><p id="version"></p><p class="muted">Fast, resumable downloads with many connections at once.<br>Free and open source.</p></div>

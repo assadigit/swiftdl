@@ -145,6 +145,12 @@ pub struct Settings {
     /// Show the Add dialog for downloads caught from the browser.
     pub ask_before_download: bool,
     pub notify_on_complete: bool,
+    /// Play the SwiftDL+ event sounds for download events. Independent of
+    /// notify_on_complete (NOTIFICATIONS-SPEC §1): sounds off still allows
+    /// silent OS notifications; sounds on still allows OS notifications off.
+    /// The audio assets and event wiring arrive with Phases 8.2/9; until
+    /// then this stores the preference only.
+    pub notify_sounds: bool,
     /// Ask installed browsers to offer the extension (they prompt once).
     pub offer_extension: bool,
     /// The user closed the "connect your browser" card.
@@ -218,6 +224,7 @@ impl Default for Settings {
             take_over_downloads: true,
             ask_before_download: true,
             notify_on_complete: true,
+            notify_sounds: true,
             offer_extension: true,
             onboarding_dismissed: false,
             show_progress_window: true,
@@ -381,6 +388,16 @@ mod tests {
         let s: Settings = serde_json::from_str(r#"{"sortIntoCategories":true}"#).unwrap();
         assert_eq!(s.file_type_groups, default_file_type_groups());
         assert_eq!(s.file_types_rev, 0);
+    }
+
+    #[test]
+    fn older_settings_load_the_sounds_default_independently() {
+        // Session 8.1: notify_sounds rides next to notify_on_complete. A
+        // pre-8.1 settings.json omits it and loads the true default, and the
+        // two stay independent — one off never drags the other.
+        let s: Settings = serde_json::from_str(r#"{"notifyOnComplete":false}"#).unwrap();
+        assert!(!s.notify_on_complete);
+        assert!(s.notify_sounds, "an older file with notifications off still loads the sounds default (true)");
     }
 
     fn with_groups(groups: Vec<FileTypeGroup>) -> Settings {

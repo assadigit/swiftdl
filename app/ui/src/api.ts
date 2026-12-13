@@ -57,6 +57,9 @@ export interface Settings {
   takeOverDownloads?: boolean;
   askBeforeDownload: boolean;
   notifyOnComplete: boolean;
+  /** Event sounds, independent of desktop notifications (Session 8.1;
+   *  NOTIFICATIONS-SPEC §1). The audio itself arrives with Phase 9. */
+  notifySounds: boolean;
   offerExtension: boolean;
   onboardingDismissed: boolean;
   showProgressWindow: boolean;

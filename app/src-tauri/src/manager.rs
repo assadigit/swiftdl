@@ -405,6 +405,18 @@ impl DownloadManager {
         crate::media::set_proxy(&settings.proxy);
         crate::media::set_bind(&settings.bind_address);
         self.apply_limit(settings.speed_limit_kib);
+        // Session 8.1 (NOTIFICATIONS-SPEC §1): the save that turns desktop
+        // notifications on is the one user-understandable moment to ask the
+        // OS for notification permission — never at launch, never on an
+        // unrelated save. A denial is respected: the preference stays as the
+        // user set it and the OS simply does not show notifications until its
+        // own settings allow it again (the request fires once more on the
+        // next off→on transition). The desktop plugin resolves this without
+        // prompting (its documented behavior); sounds need no permission.
+        if settings.notify_on_complete && !self.settings().notify_on_complete {
+            use tauri_plugin_notification::NotificationExt;
+            let _ = self.app.notification().request_permission();
+        }
         if let Err(e) = crate::browser::offer_extension(settings.offer_extension) {
             crate::log::line(&format!("could not update browser extension offer: {e:#}"));
         }
