@@ -64,7 +64,7 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   PIL-verified captures, VLM two rounds 0 Critical/0 Major confirmed —
   every Major refuted with model/geometry/pixel/source evidence);
   details in the Session 6.2 log below.
-- **Session 7.1 (2026-12-14, this session):** state-aware context menus
+- **Session 7.1 (2026-12-14):** state-aware context menus
   shipped (spec §11): the item menu's missing View details entry added
   (select() → the 3.2 inspector), the multi menu's Pause/Resume gated on
   the 2.2 state matrix, and every menu surface made keyboard-operable
@@ -75,6 +75,29 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   22 new PIL-verified captures, VLM two rounds 0 Critical/0 Major
   confirmed — every Major refuted with computed/geometry/audit evidence;
   details in the Session 7.1 log below.
+- **Session 8.1 (2026-12-14, this session):** the notification settings
+  and system integration shipped (spec §12 / NOTIFICATIONS-SPEC §1):
+  a Settings → Notifications tab with exactly two independent toggles
+  (Desktop notifications = the existing notify_on_complete; Notification
+  sounds = a new notify_sounds bool persisted through the same Settings
+  model, default true, serde default covering older files), the
+  OS-permission request moved into the ONE user-understandable moment
+  (the save that turns the desktop toggle on — Rust-side in the existing
+  set_settings path on the off→on transition only, never at launch),
+  honest boundaries recorded (the mock cannot grant OS permission; the
+  desktop plugin API resolves Granted without prompting; no sound plays
+  yet — 8.2 wiring, 9.2 assets). Full battery green (build 499 ms, 5
+  contract groups incl. a NEW §14 notifications contract, extension
+  exit 0, cargo 92/0/11 with one new serde test), 8 PIL-verified captures
+  + pairwise pixel verification, the full regression battery re-run
+  green, VLM two rounds 0 Critical/0 Major confirmed; details in the
+  Session 8.1 log below.
+- **Next session:** 8.2 — Notification event routing and deduplication
+  (asset-independent), per the master plan's Phase 8 sequencing; Bundle B
+  (notification sounds) is needed only later, for Phase 9.2 — not yet.
+  (Docs correction: this line still said 7.1, a leftover the 7.1 session
+  missed in the Current-state block — its own log/table rows were
+  correct; history below is untouched.)
 - **3.2 re-verify restoration (2026-12-13, the Session 4.1 run):** defect confirmed
   live on origin/main (revealed copy button opacity 0 without hover — 0 glyph
   pixels in its rect; own line below the URL block, 0.125px past the panel
@@ -154,12 +177,86 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 6 Network & empty states | 6.1 Network widget | **Complete** (this session; 5.1 asset-gated so 6.1 ran as the fallback) |
 | 6 Network & empty states | 6.2 Empty states | **Complete** (this session) |
 | 7 Context menus | 7.1 Context menu & hover actions | **Complete** (this session) |
-| 8 Notifications | 8.1 Settings & system integration | Not started |
+| 8 Notifications | 8.1 Settings & system integration | **Complete** (this session) |
 | 8 Notifications | 8.2 Event routing & dedup | Not started |
 | 9 Sounds | 9.1 Sound playback infrastructure | Not started — final audio asset-gated (Bundle B) |
 | 9 Sounds | 9.2 Integrate final five sounds | Not started — asset-gated (Bundle B) |
 | 10 Final QA | 10.1/10.2/10.3 | Not started |
 
+
+## Session 8.1 — Notification settings and system integration (2026-12-14)
+
+**Routing:** the pasted brief's baseline (5c654da) matched the live
+origin/main HEAD exactly — not stale this time; 7.1 was complete on
+origin, so the session ran the governing NEXT-SESSION.md's next session
+directly: 8.1 (asset-independent). Sandbox recycled — re-cloned origin
+(assadigit/swiftdl) at 5c654da, verified all nine checkpoints in
+history plus qa/session-7-1/ (22 captures + vlm/), DECISIONS #27 and
+the TEST/VLM 7.1 sections live, and rebuilt the environment per
+SETUP-RUST-ENV.md (rustc 1.100.1; 80-deb sysroot, gtk OK/webkit OK;
+npm ci; agent-browser + z-ai vision; the GitHub token authenticated as
+the owner for fetch/push).
+
+**Scope:** per MASTER-PLAN Phase 8 / PRODUCT-UX-SPEC §12 /
+NOTIFICATIONS-SPEC §1 — exactly two global, independent toggles in a
+simple Settings → Notifications section, persisted through the existing
+Settings model, OS permission requested only in a user-understandable
+context, honest platform boundaries, NO event wiring (8.2 scope).
+
+**Shipped:**
+
+1. **Settings → Notifications** (a new nav tab between File types and
+   About, a bell icon in the inline family idiom) holding exactly two
+   `.set-row` switches in one `.set-group` card — the app's existing
+   settings grammar. The old General row was MOVED, not duplicated;
+   its copy is retired and pinned by the §14 source contract.
+2. **Persistence:** "Desktop notifications" binds the existing
+   `notify_on_complete`; "Notification sounds" is the new `notify_sounds`
+   bool (default true) through the same Settings model — api.ts, mock.ts,
+   main.ts load/save, settings.rs; serde's container default loads older
+   files at true independently (new cargo test). No new storage keys;
+   identifiers untouched.
+3. **The permission context:** manager.rs `set_settings` calls
+   `request_permission()` solely on the off→on transition of the desktop
+   toggle — the one user-understandable moment; never at launch, never on
+   an unrelated save. Denial respected (preference kept; the OS gates
+   delivery; the request re-fires on the next off→on save). No new
+   backend command.
+4. **Honest boundaries:** the mock cannot show OS notifications or grant
+   permission (stated, never faked); the desktop plugin API (2.8.0)
+   resolves Granted without prompting (crate source verified); no sound
+   plays at this checkpoint — the sounds toggle stores the preference;
+   event wiring is 8.2 and audio assets are 9.2 (Bundle B not requested).
+
+**Verification:** baseline and final both green — build 448→499 ms;
+`npm run check` 4→5 contract groups (a NEW §14 notifications source
+contract in tools/test_download_dialog.cjs: two toggles only, per-field
+wiring, in-context permission, no UI-side request); extension exit 0;
+cargo 91→92/0/11 (+1 serde test, no firing-behavior change). Live
+audits in BOTH themes: the four-combo walk with single-flip
+independence through get_state (all 8 PASS), dialog reload rehydration,
+no new storage keys, and the full regression battery re-run (2.1
+grouping misplaced 0; 2.2 matrix + hover pills 0→1; 3.1 delta 0.000;
+3.2 disclosure + revealed-copy PAINT; 4.1 composer contract with a
+probed URL; 5.2 search truthfulness; 6.1 chip + settled idle 0 green
+px; 5.1 sidebar 7 tints + 12/12 tiles + composer re-tint; 6.2 empty
+states 176/502 ms; 7.1 menu matrix + keyboard + destructive
+deleteFiles false/true + multi gating) — all green (TEST-RESULTS
+8.1a–8.1e). 8 new PIL-verified captures in qa/session-8-1/ (the four
+toggle combinations × light AND dark) with pairwise pixel verification
+(theme RMS 178, state diff RMS 5–6); VLM two rounds — 0 Critical/0 Major
+confirmed, every Major refuted with computed styles / live geometry /
+git diff (VLM-RESULTS). Operational notes for future sessions: the
+mock's `add_download` treats `start:false` as PAUSED (queued needs
+`start:true` with slots full — loop until one stays queued); the
+composer probe needs the 400 ms debounce + the mock's 700 ms probe
+delay (~1.6 s total).
+
+**Files:** app/ui/index.html, app/ui/src/util.ts, app/ui/src/api.ts,
+app/ui/src/mock.ts, app/ui/src/main.ts, app/src-tauri/src/settings.rs,
+app/src-tauri/src/manager.rs, tools/test_download_dialog.cjs,
+CHANGELOG.md, docs/swiftdl-plus/qa/session-8-1/**, + the five docs
+records (this session's docs commit).
 
 ## Session 7.1 — Context menus and hover/focus actions (2026-12-14)
 

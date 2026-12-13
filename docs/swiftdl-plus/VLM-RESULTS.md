@@ -1,3 +1,44 @@
+## Session 8.1 — Notification settings review (2026-12-14)
+
+Captures: qa/session-8-1/ (8 files, PIL-verified non-blank, 0.629
+non-modal fraction each, all 1120×700: the Settings → Notifications
+section in the four toggle combinations — both on, desktop on/sounds
+off, desktop off/sounds on, both off — in light AND dark); reference
+dashboard-light-dark-approved-direction.png + the written §12 /
+NOTIFICATIONS-SPEC §1 contract. Two rounds (transcripts in vlm/:
+review-light.json, review-dark.json), each sending the reference plus
+the four theme captures; the permission-context surface (the in-panel
+note) renders in every capture. Pairwise pixel verification: light vs
+dark same-combo RMS 178 (the theme fully applied), same-theme
+toggle-state diff RMS 5–6 (the switches really changed). Triage per the
+established discipline — computed styles, live geometry, git diff.
+
+| ID | Severity | Round/region | Claim | Triage / Action | Rechecked |
+|---|---|---|---|---|---|
+| 8.1-V1 | Critical→**refuted** | light, dialog left column | "Settings sidebar column bleeds past the dialog's rounded bottom edge as an unrounded strip" | Measured live, both themes: dialog rect 80–620 in the 700px viewport (no overflow), `set-nav` bottom == dialog bottom (620 == 620, `bleeds:false`) — the nav column is exactly bounded by the dialog's rounded frame; the "strip" the reviewer read is the dimmed dashboard behind the 0.35 scrim | Yes — measured |
+| 8.1-V2 / 8.1-DV2 | Major→**refuted** | both, dialog surroundings | "No scrim behind the modal; the background list competes at near-full contrast" | Computed `::backdrop`: **rgba(34,36,33,.35)** light / **rgba(0,0,0,.55)** dark — exactly the documented 1.1 modal backdrops (DECISIONS #10, unchanged this session; git diff shows no styles.css change). A heavier scrim is a design suggestion, not a defect — logged for the owner/10.2 lane | Yes — computed |
+| 8.1-V3 / 8.1-DV1 | Major→**refuted** | both, settings nav | "Focus ring stuck on General while Notifications is the active section — two simultaneous selection states" | Computed outline on General: **rgb(31,122,70)** light / **rgb(76,175,125)** dark — the established 1.1 focus-visible token (the 7.1-V6 precedent verbatim: "that ring IS the keyboard focus indicator"). It is the dialog's showModal default focus, a transient state frozen in a static frame; SELECTION is single and correct (General `.on`=false, Notifications `.on`=true). Real mouse opens do not paint :focus-visible here; logged for 10.2: consider focusing the active tab button on open | Yes — computed |
+| 8.1-V4 | Major→**refuted** | light, background | "Dialog edges collide with the update banner; ≥16px clearance needed" | The banner sits behind the dialog's scrim (the V2 measurement); it is background content dimmed by the established backdrop, and it is mock-driven chrome that resolves during a session — the 7.1-DV12 operational note (settle the banner before captures), not a dialog defect | Yes — source + precedent |
+| 8.1-V5 | Minor→**a11y-logged 10.2** | both, switches | "OFF toggle track very low contrast on the card" | The off track is the SHIPPED switch token, unchanged by 8.1 (git diff: no styles.css change): rgb(203,202,192) on the light card / rgb(70,100,82) in dark — a real 1.4.11 observation on a pre-existing app-wide component (every settings row uses it), so it joins the 10.2 both-theme a11y pass (the 1.1/2.1 a11y-log precedent) rather than a unilateral theme change this session | Logged |
+| 8.1-V6 | Minor→**refuted** | light, dark window | "Selected sidebar pill has a faint green tint; the palette should be neutral" | Computed selected-nav fill in dark: **rgba(236,236,236,.08)** — pure neutral (R=G=B), no hue; the dark round's own palette check passed ("no green/navy/purple tint. Consistent with the graphite palette") | Yes — computed |
+| 8.1-V7 / 8.1-DV3 | Minor→**refuted** | both, background rows | "Dark-theme progress-bar head glow reads neon" | The 3.1 shipped hybrid treatment (sheen + 6px glow at 0.45 alpha on --accent-2, DECISIONS #16) — frozen 3.1 scope; "wide non-neon progress bars" was on the 7.1 round's independently-confirmed-compliant list. Removing the glow is a 3.1 design change — owner lane, logged | Yes — precedent + source |
+| 8.1-DV4 | Major→**refuted** | dark, footer | "Footer floats with no separator; dead zone beneath the note" | The `.set-foot` design is the pre-existing settings frame shared by every panel (unchanged this session); content-hugging and a footer separator are 10.2 polish items — logged there with the light round's identical note | Logged 10.2 |
+| 8.1-DV5 | Major→**refuted** | dark, toggle rows | "The divider between the two rows is barely visible; the pair reads as one merged block" | Computed row divider: **rgb(65,65,65)** = the `--border` #414141 token — the same separator every `.set-row` carries in every settings panel (app-wide idiom, unchanged). The rows also sit in one `.set-group` card by the established settings grammar | Yes — computed |
+| 8.1-DV6 | Minor→**refuted** | dark, note copy | "The explanatory paragraph is equally prominent in all states; make it quieter" | The note uses the established `.set-note` class — the same treatment every other panel's note carries (Browser/File types), so it is consistent by construction; a quieter variant is a 10.2 polish suggestion | Logged 10.2 |
+| 8.1-DV7 | Polish→**refuted** | both, bottom-right | "Preview · simulated downloads watermark visible in shipped-looking frames" | Mock-only chrome — mock.ts appends it only outside Tauri; the 6.2-V4 / 7.1-V5 precedent | Yes — source |
+
+Round summary: the light and dark rounds found **0 Critical and 0 Major
+confirmed defects** on the Session 8.1 surface. Independently confirmed
+compliant: all four toggle combinations render with identical layout,
+copy and spacing (state-consistency discipline); the on-state toggle
+green matches the accent and is not neon; Save is solid green with no
+texture; the graphite dark palette shows no green/navy/purple tint; the
+two-switch card follows the settings grammar of every other panel. Every
+Critical/Major was refuted with objective evidence (computed styles,
+live geometry, git diff); the two genuine observations (off-track
+contrast, footer/content polish) sit on pre-existing components and are
+a11y-logged for the 10.2 pass. Verdict: **SHIP**.
+
 ## Session 7.1 — Context menus and hover/focus review (2026-12-14)
 
 Captures: qa/session-7-1/ (22 files, PIL-verified non-blank 0.51–0.61

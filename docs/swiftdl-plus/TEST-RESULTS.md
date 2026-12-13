@@ -1,3 +1,134 @@
+## Session 8.1 — Notification settings and system integration (2026-12-14)
+
+Session 8.1, asset-independent. The pasted brief's baseline matched the
+live origin/main HEAD exactly (5c654da — not stale this time), so the
+session ran the governing NEXT-SESSION.md's next session directly: 8.1.
+Sandbox recycled — re-cloned origin/main at 5c654da and rebuilt the
+environment per SETUP-RUST-ENV.md (rustc 1.100.1 clean install; 80-deb
+sysroot, gtk OK/webkit OK; npm ci; agent-browser + z-ai vision). Audit
+scripts live outside the repo in the session workspace; the evidence
+below is what they measured live.
+
+### Baseline (pre-change, HEAD 5c654da)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 448 ms |
+| `npm run check` | **PASS** — 4 contract groups (a11y markup, filetype gate 18 rows, §13 context menu, dialog visibility) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — 91/0/11 (77 + 14 passed, 11 ignored Windows-only) — identical to the 7.1 baseline |
+
+### Final (post-change)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 499 ms |
+| `npm run check` | **PASS** — 5 contract groups: the four above + the NEW §14 notifications contract in `tools/test_download_dialog.cjs` (two toggles only, per-field wiring, in-context permission, no UI-side request) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — 92/0/11 (78 + 14; +1 new serde test `older_settings_load_the_sounds_default_independently`) |
+
+### 8.1a — Render, persistence, independence (live, get_state through the app's own bridge)
+
+Both toggles render in Settings → Notifications with the exact labels
+"Desktop notifications" / "Notification sounds" (switchCount 2 — no
+per-event matrix) under the nav tab sequence General, Speed, Browser,
+File types, **Notifications**, About (a bell icon in the inline family
+idiom, hydrating through `data-icon`). The combo walk flipped exactly
+one field per save, in both themes:
+
+| Step | get_state after Save | Result |
+|---|---|---|
+| light A (desktop off) | `{"n":false,"snd":true,"theme":"light"}` | desktop persisted off, sounds untouched — independence 1 |
+| light B (sounds off) | `{"n":false,"snd":false,"theme":"light"}` | independence 2 |
+| light C (desktop on) | `{"n":true,"snd":false,"theme":"light"}` | independence 3 |
+| light D (sounds on) | `{"n":true,"snd":true,"theme":"light"}` | independence 4 |
+| dark A–D | identical, `"theme":"dark"` | all four again |
+
+Dialog reload after each save rehydrates both switches from get_state
+(load binds `set-notify`→notifyOnComplete, `set-notify-sounds`→
+notifySounds). The old General-row copy "Notify me when a download
+finishes" is retired (asserted once in the DOM by the §14 contract);
+`localStorage` keys after the whole run: `{}` — no new storage keys;
+both fields persist through the existing backend Settings model
+exactly like every other preference.
+
+### 8.1b — Settings IA and identifiers (objective c)
+
+The section follows the existing patterns end-to-end: `data-tab`/`data-
+panel` nav (the generic showTab handler needed no change), `.set-group`
+card, `.set-row` + `.switch` markup identical to every other toggle in
+the app, save through the existing `#form-settings` submit →
+`set_settings` path. No new backend commands (the permission request is
+a Rust-side call inside the existing set_settings flow); internal
+identifiers, storage keys and theme tokens untouched (git diff:
+settings.rs +2 fields, manager.rs +11 lines, index.html section move,
+main.ts/api.ts/mock.ts wiring, util.ts one icon, test file +35 lines).
+
+### 8.1c — Permission behavior, honestly recorded (objective d)
+
+**The mock/browser preview cannot show OS notifications or grant OS
+permission — nothing was faked.** What was exercisable was exercised:
+settings persistence, independence, UI rendering and the in-context
+copy. The permission request itself is Tauri-only: `manager.rs`
+`set_settings` calls the notification plugin's `request_permission()`
+solely on the off→on transition of the desktop toggle (never at launch,
+never on an unrelated save — pinned by the §14 source contract, exactly
+one `request_permission` site in the codebase). Honest platform note:
+with tauri-plugin-notification 2.8.0 the DESKTOP permission API is
+documented to resolve `Granted` without prompting (verified against the
+crate source in the cargo registry); a real denial leaves the preference
+as the user set it and the OS quietly not showing notifications until
+its own settings allow it again — the request re-fires on the next
+off→on save. macOS/Linux/Windows OS-level gating (Do Not Disturb,
+per-app switches) sits outside the plugin API and is documented, not
+simulated. No event wiring exists yet by scope (8.2); no sound plays at
+this checkpoint (the toggle stores the preference; audio assets and
+routing arrive with 8.2/9.x — never claimed otherwise in copy or
+changelog).
+
+### 8.1d — Capture matrix (qa/session-8-1/)
+
+8 PIL-verified captures (0.629 non-modal fraction, all 1120×700):
+toggles-{on-on, on-off, off-on, off-off} × {light, dark}. Pairwise pixel
+verification: light-vs-dark same combo RMS 178 (theme fully applied);
+same-theme toggle-state diff RMS 5–6 (the switches really changed state
+between captures). The permission-context surface (the in-panel note)
+renders in every capture. VLM two rounds (transcripts in vlm/) —
+0 Critical / 0 Major confirmed; every Major refuted with computed
+styles / live geometry / git diff (VLM-RESULTS.md Session 8.1).
+
+### 8.1e — Regression re-runs (live, all green)
+
+| Prior checkpoint | Evidence |
+|---|---|
+| 2.1 grouping | Every row under its correct `.gt` heading (Downloading 3/3, Queued 1/1, Paused 1/1, Failed 1/1, Completed 4/4), header `.gc` counts == rows, **misplaced 0** on every group |
+| 2.2 action matrix + hover pills | First pill per state: downloading→pause, queued→pause, paused→resume, error→Retry, completed→Open; pill opacity 0 at rest → **1 on row focus** (:focus-within) |
+| 3.1 bar fills | DOM fill fraction == model fraction on every bar row — 0.359/0.359, 0.338/0.338, 0.247/0.247, 0.306/0.306 (delta 0.000 within 0.02) |
+| 3.2 disclosure + revealed-copy PAINT | Address hidden by default (aria-expanded false, `#ins-addr` hidden) → reveal shows the real URL; the copy button PAINTS: computed opacity **1**, hit at its centre via elementFromPoint — plus the fresh-query aria-expanded true post-reveal |
+| 4.1 dialog contract | Composer with a probed URL (the 700 ms mock probe + 400 ms debounce waited out): file tile + chips render (size, editable category select, "Up to 8 connections", "Downloads / Compressed"); Advanced collapsed (`hidden`, aria-expanded false) holding ONLY Mirrors + SHA-256 (2 inputs); values persist across collapse/expand; Download later/Download visible |
+| 5.2 search truthfulness | "documents" → visible rows [6] == expected [6] (category query); "zzz" → the dedicated No-results state with Clear search; clearing restores the full list |
+| 6.1 network widget | Limit chip set live (≤ 256 KB/s, chip `on`) → reset to No limit (chip off); settled idle: **0 B/s** + Idle + `.idle` class + **0 green pixels** in the graph canvas after the decay |
+| 5.1 category checks | Sidebar 7 tints exact (#9B78E8/#D96AA8/#4F91E8/#D9A441/#43B99A/#E58A55/#9299A3); row tiles 12/12 `--c` == true category colour; composer tile re-tint on category change Music #D96AA8 → Video #9B78E8 |
+| 6.2 empty states | "No Images downloads" + the file-type explanation + New download action in the empty view; empty clears **176 ms** after an Images-matching add and reappears **502 ms** after remove |
+| 7.1 menu matrix | Per-state entries match the 7.1a table (downloading/queued/paused/error/completed): Open enabled only completed; Pause on active incl. queued; Download next enabled for queued; destructive label per state (Remove…/Cancel download…). Keyboard: first ENABLED entry focused on open, arrows/Home/End walk, **Esc closes + focus returns to the invoker** (verified per state) |
+| 7.1 destructive semantics | Invoke spy: completed unchecked → `remove {ids:[2], deleteFiles:false}` and the item gone; checked → `{ids:[3], deleteFiles:true}`; live item → no delete-files row (hidden), dismissing never calls remove; the request fires with `del-files-row` visible only for completed |
+| 7.1 multi gating | Heterogeneous (downloading+paused): "2 downloads selected", Pause 2 AND Resume 2 both enabled; all-completed: both disabled (no active, no halted) — the extended 2.2 matrix |
+
+### Notes
+
+- The queued item must be ensured at audit time via the backend add path
+  (`add_download` with `start:true` while slots are full; a single add
+  can be promoted within one tick when a slot frees — loop until one
+  stays queued, as the seed does). `start:false` creates a PAUSED item
+  in the mock — not a queued one (mock.ts `add_download` honors the
+  `start` flag this way; recorded for future sessions).
+- The composer URL probe needs the 400 ms input debounce plus the
+  mock's built-in 700 ms probe delay — wait ~1.6 s before asserting the
+  tile/chips.
+- A full battery pass leaves the model with the seeded probe items
+  (batch/q-probe/qa-*.bin); they are mock-only state and disappear with
+  the page.
+
 ## Session 7.1 — Context menus and hover/focus actions (2026-12-14)
 
 Session 7.1, asset-independent. The owner's pasted prompt was the STALE

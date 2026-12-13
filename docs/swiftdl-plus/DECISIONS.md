@@ -570,6 +570,58 @@ at the repo root).
     is the app's model since 2.2. A §13 source contract
     (tools/test_download_dialog.cjs) pins the whole surface.
 
+28. **Session 8.1 — the notifications settings design (spec §12 /
+    NOTIFICATIONS-SPEC §1 / MASTER-PLAN Phase 8):**
+    - **IA:** a dedicated Settings nav tab (`data-tab="notifications"`,
+      a bell icon added to the util.ts inline family in the 5.2
+      `searchOff` idiom — NOT part of the frozen 5.1 category family or
+      the icon pipeline) placed between File types and About, with a
+      `data-panel` section holding exactly two `.set-row` switches in
+      one `.set-group` card — the app's existing settings grammar, no
+      new patterns. The old General row ("Notify me when a download
+      finishes") was MOVED, not duplicated; its copy is retired and
+      pinned absent by the §14 source contract. No per-event matrix.
+    - **Field mapping (per the Session 0.1 plan, DECISIONS #8):**
+      "Desktop notifications" binds the existing `notify_on_complete`
+      (the persisted OS-notification master); "Notification sounds" is
+      the new `notify_sounds` bool, default true, persisted through the
+      same Settings model — serde's container default gives older
+      settings.json files the true default independently (pinned by the
+      new cargo test `older_settings_load_the_sounds_default_independently`).
+      No new storage keys; identifiers untouched.
+    - **The permission context:** the ONE user-understandable moment is
+      the save that turns the desktop toggle on. `manager.rs`
+      `set_settings` calls the plugin's `request_permission()` only on
+      the off→on transition — never at launch, never on unrelated
+      saves (exactly one `request_permission` site, pinned by §14). A
+      denial is respected: the preference stays as saved, the OS stays
+      quiet until its own settings allow it, and the request re-fires on
+      the next off→on save. Honest platform note recorded: the desktop
+      plugin API (2.8.0) resolves Granted without prompting (crate
+      source verified); OS-level gates (DND, per-app switches) are
+      outside the plugin and documented, not simulated. The mock cannot
+      grant OS permission — tested what is testable (persistence,
+      independence, UI) and the boundary is stated, never faked.
+    - **The sounds toggle's intermediate state:** the preference ships
+      now; NO audio plays at this checkpoint (event wiring is 8.2,
+      assets are 9.2 — Bundle B not requested, nothing fabricated). The
+      copy describes the setting's purpose in the approved end-state
+      terms; the changelog and TEST-RESULTS state the intermediate
+      truth explicitly.
+    - **VLM triage for the record:** both rounds' Critical/Major claims
+      were REFUTED with objective evidence — the "sidebar bleed"
+      (dialog 80–620 in the 700px viewport, nav bottom == dialog
+      bottom), the "no scrim" (::backdrop is exactly the documented
+      1.1 values rgba(34,36,33,.35)/rgba(0,0,0,.55)), the "stuck focus
+      ring on General" (the showModal default focus wearing the
+      established 1.1 focus-visible token — the 7.1-V6 precedent;
+      selection itself is single and correct), the "selected-pill green
+      tint" (rgba(236,236,236,.08) — pure neutral), and the "neon glow"
+      (3.1's frozen hybrid treatment). Genuine a11y observations (the
+      pre-existing switch off-track contrast; settings-footer polish)
+      sit on pre-existing components and are logged for the 10.2 pass —
+      no unilateral theme change this session.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no
