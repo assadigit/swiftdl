@@ -144,4 +144,34 @@ assert.ok(/searchClear\.hidden = !state\.search/.test(mts), "the field's clear a
 assert.ok(/q \? icon\("searchOff"\) : icon\("download"\)/.test(mts), "the no-results glyph must differ from the empty-dashboard arrow (VLM F-08/D-F4 kernel)");
 assert.ok(/!visible\(\)\.some\(\(i\) => i\.id === state\.selected\)/.test(mts), "a selection filtered out by the search must be dropped (no orphaned detail panel — VLM F-04 kernel)");
 
+// 12. Empty states (Session 6.2, spec §10 / MASTER-PLAN Phase 6): the
+//     purposeful per-view states derive only from the real model. A set
+//     query keeps the 5.2 no-results state EXACTLY (title, quoted text,
+//     searchOff glyph, Clear search action — see §11); a truly empty app
+//     keeps the onboarding idiom (title + text + BOTH actions); each
+//     other view (In-progress/Completed/Failed/category) gets its own
+//     concise title and text, with New download offered only where
+//     adding fills the view (not the failed view), and the browser-
+//     extension action kept to the first-run state alone. The queue
+//     group needs no state of its own — it simply does not render while
+//     nothing is queued.
+for (const s of [
+  "Nothing in progress",
+  "Anything you start, queue or pause will show up here until it finishes or fails.",
+  "No completed downloads",
+  "Finished downloads will show up here.",
+  "No failed downloads",
+  "If a download goes wrong, it will show up here to retry.",
+]) {
+  assert.ok(mts.includes(s), `the per-view empty states must carry their purposeful copy: ${JSON.stringify(s)}`);
+}
+assert.ok(mts.includes("No ${state.view} downloads"), "the category empty state must title itself with the view's name");
+assert.ok(mts.includes("A download lands here when its file type puts it in ${state.view}."), "the category empty state must explain the file-type mechanism");
+assert.ok(mts.includes('title = "No downloads yet"') && mts.includes("Paste a link, drop one onto this window, or start a download in your browser."), "the onboarding idiom must keep its established title and text");
+assert.ok(!mts.includes('"Nothing here"'), "the generic pre-6.2 empty title must be replaced by the per-view states");
+assert.ok(/\$\("empty-actions"\)\.hidden = !add/.test(mts), "the actions group must be gated per state, not by the raw item count");
+assert.ok(/\$\("empty-ext"\)\.hidden = !ext/.test(mts), "the Get-the-extension action must stay exclusive to the first-run idiom");
+assert.ok(/state\.view === "failed"\) \{[\s\S]{0,300}add = false/.test(mts), "the failed empty state must offer no New download action (nothing to add that helps)");
+assert.ok(mts.indexOf('title = "No results"') < mts.indexOf("else if (state.items.length)"), "the query branch must win before the per-view branches (searching inside any view — even an empty app — shows the no-results state)");
+
 console.log("New download dialog visibility contract holds (spec §3/§4; composer parity per §6)");

@@ -393,16 +393,53 @@ function renderList() {
 
   $("empty").hidden = list.length > 0;
   if (!list.length) {
+    // Purposeful empty states (spec §10, Session 6.2), derived only from the
+    // real model: a set query keeps the 5.2 no-results state exactly
+    // (DECISIONS #23 — verified and kept, never rebuilt); a truly empty app
+    // keeps the onboarding idiom; every other view gets its own concise
+    // copy plus one fitting action — New download where adding fills the
+    // view, nothing where it would not (nothing failed is good news). The
+    // queue group needs no state of its own: it simply does not render
+    // while nothing is queued. Same visual language as "No downloads
+    // yet" — the same glyph/title/text/actions slots, not a new design.
     const q = state.search.trim();
-    $("empty-title").textContent = q ? "No results" : state.items.length ? "Nothing here" : "No downloads yet";
-    $("empty-text").textContent = q ? `No downloads match “${q}”.` : state.items.length ? "Downloads in this view will show up here." : "Paste a link, drop one onto this window, or start a download in your browser.";
+    let title = "No downloads yet";
+    let text = "Paste a link, drop one onto this window, or start a download in your browser.";
+    let add = true, ext = true;
+    if (q) {
+      title = "No results";
+      text = `No downloads match “${q}”.`;
+      add = false; ext = false;
+    } else if (state.items.length) {
+      // Downloads exist, so this view is empty for a reason; the
+      // extension pitch belongs to the first-run state alone.
+      ext = false;
+      if (state.view === "active") {
+        title = "Nothing in progress";
+        text = "Anything you start, queue or pause will show up here until it finishes or fails.";
+      } else if (state.view === "completed") {
+        title = "No completed downloads";
+        text = "Finished downloads will show up here.";
+      } else if (state.view === "failed") {
+        title = "No failed downloads";
+        text = "If a download goes wrong, it will show up here to retry.";
+        add = false;
+      } else {
+        // The remaining views are the category views.
+        title = `No ${state.view} downloads`;
+        text = `A download lands here when its file type puts it in ${state.view}.`;
+      }
+    }
+    $("empty-title").textContent = title;
+    $("empty-text").textContent = text;
     // The no-results state must be distinguishable from the empty dashboard at
     // a glance, not only by its text (spec §8's dedicated state): a search
     // glyph replaces the download arrow while a query is set.
     $("empty-icon").innerHTML = q ? icon("searchOff") : icon("download");
     // The no-results state offers its clear-search action (spec §8); the
-    // usual empty-state actions stay hidden — none of them help here.
-    $("empty-actions").hidden = !!q || state.items.length > 0;
+    // other states offer New download only where it helps.
+    $("empty-actions").hidden = !add;
+    $("empty-ext").hidden = !ext;
     $("empty-search-actions").hidden = !q;
   }
   return list;

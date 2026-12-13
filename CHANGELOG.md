@@ -7,6 +7,19 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Purposeful empty states for every view (Session 6.2): a fresh app
+  keeps the onboarding state ("No downloads yet" with New download and
+  Get the browser extension), and each now-empty view explains itself
+  with concise copy — "Nothing in progress" (whose text teaches what
+  the view holds: downloading, queued and paused), "No completed
+  downloads", "No failed downloads" (deliberately no action — nothing
+  to add helps a failure view), and "No <category> downloads" with the
+  file-type explanation — offering New download exactly where adding
+  fills the view. The search no-results state from 5.2 is unchanged
+  and stays visually distinct, and the generic "Nothing here"
+  placeholder title is retired. Every state derives only from the real
+  list model and clears within one backend tick after an add or
+  remove (verified at 117 ms / 129 ms on the mock).
 - Production SwiftDL+ application icon (owner-supplied Bundle A,
   `SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip`): the vector source now lives at
   `app/icon.svg` and `app/ui/public/logo.svg`, and every export in the
