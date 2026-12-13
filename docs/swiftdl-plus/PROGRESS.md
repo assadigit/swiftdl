@@ -73,8 +73,15 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   Category select; subtle primary-button shadow on both surfaces; spacing
   verified at min-window 820×520 and 125% zoom; contract test extended;
   VLM 0 confirmed defects after triage; see Session 4.1 log).
-- **Next session:** 5.2 — Search & organization (asset-independent), or
-  5.1 when Bundle A lands.
+- **Session 5.2 status:** COMPLETE (restored this session — see the Session
+  5.2 log below). The original 2026-12-13 5.2 session's commit `d1cc273`
+  never reached origin (push credentials absent) and its delivered
+  checkpoint bundle was lost with the recycled sandbox; this session
+  confirmed the defect live on origin/main (no header search field at all;
+  `state.search` unreachable from the UI), re-implemented the session per
+  the documented scope, and re-verified it end-to-end.
+- **Next session:** 6.1 — Network widget (asset-independent); 5.1 stays
+  asset-gated on Bundle A.
 
 ## Phase / session status
 
@@ -89,7 +96,7 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 3 Progress & detail | 3.2 Metrics & detail page | **Complete** (this commit) |
 | 4 New Download dialog | 4.1 Dialog layout & visibility | **Complete** (this commit; + restored 3.2-reverify fix) |
 | 5 Categories & search | 5.1 Category icon/color system | Not started — final icons asset-gated (Bundle A) |
-| 5 Categories & search | 5.2 Search & organization | Not started |
+| 5 Categories & search | 5.2 Search & organization | **Complete** (restored + re-verified this session) |
 | 6 Network & empty states | 6.1 Network widget | Not started |
 | 6 Network & empty states | 6.2 Empty states | Not started |
 | 7 Context menus | 7.1 Context menu & hover actions | Not started |
@@ -99,6 +106,98 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 9 Sounds | 9.2 Integrate final five sounds | Not started — asset-gated (Bundle B) |
 | 10 Final QA | 10.1/10.2/10.3 | Not started |
 
+
+## Session 5.2 — Search & organization, restored (2026-12-13)
+
+**Scope:** per MASTER-PLAN Phase 5 / PRODUCT-UX-SPEC §8 — partial,
+case-insensitive search by filename, extension and category; a live header
+search field; a dedicated no-results state with a clear-search action;
+keyboard focus behavior ("/" focus, Esc clear, Ctrl K palette unchanged);
+the view filter and the search combine. Grouping semantics on filtered
+views re-verified (headers/counts re-derived for the matches only).
+
+**Restoration note (the second lost-commit recovery, after d40a157's
+precedent in Session 4.1):** the original 2026-12-13 5.2 session committed
+`d1cc273` and documented it, but its push failed ("could not read Username
+for 'https://github.com'") and the sandbox was recycled before the owner
+published it; the delivered bundle + patch under
+`download/swiftdl-5-2-checkpoint/` was ALSO lost with the recycled sandbox
+(this session searched /home/z and /tmp — nothing survives). Origin sat at
+`28a5fd8` (docs-only). Defect confirmed live: no header search field
+anywhere, `state.search` writable only from code, the "No results"
+empty-state branch dead code. The session was therefore re-implemented per
+its documented scope and re-verified end-to-end (not silently skipped).
+
+**Completed:**
+
+1. **Environment recovery:** re-cloned from `origin/main` at `28a5fd8`
+   (clean tree, kit ZIPs intact), rebuilt env per SETUP-RUST-ENV.md
+   (rustup 1.100.1; 80-deb sysroot, gtk OK/webkit OK). Baseline fully
+   green (build 456 ms; 3 contract tests; extension exit 0; cargo
+   91/0/11).
+2. **The live search field** (header, `.h-search`): input-boundary
+   treatment (`--border-2`, the F-08 token decision), the search-btn's
+   height/radius idiom, a clear affordance (`×`) appearing only with a
+   query, `type="search"` + aria-label stating the matching scope.
+   `/` focuses it (palette keeps Ctrl K); Esc in the field clears the
+   query (then blurs); the old "Search ⌘K" header pill was REMOVED — one
+   search affordance, not two (VLM round-1 Critical, valid kernel).
+3. **The matching** (`matchesSearch`): filename, extension (with or
+   without the leading dot, exact token), and category — all partial,
+   case-insensitive; combined with the active view filter (AND); no
+   debounce (small local list). `visible()` now derives from it, so
+   counts, grouping headers and the list all agree by construction.
+4. **The no-results state:** "No results" + `No downloads match "…"` +
+   a Clear search action (its own `.empty-actions` group), and a
+   DISTINCT glyph — a slashed magnifier (`searchOff`, new icon in
+   util.ts's family) instead of the empty-dashboard download arrow
+   (VLM F-08 kernel). Clearing: from the field's ×, from Esc, or from
+   the no-results button; a view switch resets the search through the
+   same `setSearch` path (field never shows a stale query over an
+   unfiltered list — a bug caught and fixed during verification).
+5. **Search/selection coherence:** a selected row filtered out of the
+   results drops the selection (no orphaned detail panel beside a list
+   that no longer contains it — VLM F-04 kernel, fixed + live-verified).
+6. **Verification:** build/check green at every round (final build
+   622 ms); `node tools/test_extension.cjs` exit 0; `cargo test
+   --workspace` 91/0/11 (no Rust file changed).
+   `tools/test_download_dialog.cjs` extended with §11 (the search
+   contract: field presence + scope aria, clear affordances, the
+   matching clauses, view+search combination, no-results state, Esc
+   clear, "/" focus, Ctrl K palette, renderHeader field sync, the
+   one-affordance rule, the distinct no-results glyph, the
+   filtered-out-selection rule). Objective checks: a 49-query
+   truthfulness matrix (filename partial/case/extension with and
+   without dot/category; every visible row id set == the model's
+   expected match set, paired against the mock's `get_state` as ground
+   truth) — 49/49 exact; the 2.1 grouping audit re-run on filtered
+   views at every query (0 issues); regressions re-run green: 2.2
+   action matrix + keyboard focus-reveal, 3.1 fill truthfulness + state
+   colors + completed barless, 3.2 metrics truthfulness + address
+   disclosure + revealed-copy paint (opacity 1 + inside the fold), 4.1
+   composer contract (collapsed default, editable select, values
+   persist, bad-SHA-256 auto-expand + focus). 12 captures in
+   `qa/session-5-2/` (search-mid/narrowed/category/no-results/clear ×
+   light+dark + detail-revealed-copy × light+dark), all PIL-verified
+   non-blank; theme persisted via Settings → Save (DECISIONS #9); toasts
+   waited out (one recheck-round claim was a capture race on the theme
+   toast — refuted after the wait was re-applied). VLM review + recheck:
+   round-1 Critical (duplicate affordances) + two Majors (distinct
+   no-results glyph, orphaned detail panel) fixed in-session and
+   re-verified with fresh captures; every other Major/Minor refuted by
+   measurement (completed-row filename 7.20:1 light — the 2.2 decision
+   value; failed % is 3.1's frozen state column per DECISIONS #16;
+   toolbar gating verified correct; grouping/uniformity claims are
+   2.1/2.2 shipped decisions). Final verdict SHIP
+   (VLM-RESULTS.md Session 5.2).
+
+**Known issues / deferred:** failed-row mid-word ellipsis and toast
+stacking (pre-existing, 10.2); "searchOff" glyph is in-family but its
+final form belongs to the 5.1 icon pass (asset-gated); sidebar counts
+stay global during a search (defensible, logged for 6.2's empty-state
+work); the field's focus ring could be stronger (10.2 polish).
+
+**Risks / blockers:** none. Next session 6.1 needs no assets.
 
 ## Session 4.1 — New Download dialog layout & visibility (2026-12-13)
 

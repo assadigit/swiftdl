@@ -1,3 +1,47 @@
+## Session 5.2 — Search & no-results review (2026-12-13, restored session)
+
+Captures: qa/session-5-2/ (12 files, PIL-verified 0.997–1.000); reference
+dashboard-light-dark-approved-direction.png + the written §8 contract. Two
+rounds (transcripts in vlm/: review-{light,dark}.json, recheck-{light,
+dark}.json). Triage per the established discipline (live-DOM probes, WCAG
+computation, mock source, CSS source).
+
+Round 1 (review-light/review-dark):
+
+| ID | Severity | Region | Claim | Triage / Action | Rechecked |
+|---|---|---|---|---|---|
+| F-01 (both) | ~~Critical~~ → **Kernel fixed** | Header | "Two search affordances — the new live field AND the old Search ⌘K pill" | VALID: two competing search inputs in one header is genuinely ambiguous. The pill was REMOVED (palette stays: sidebar button, Ctrl K, its listing); "/" now focuses the field. | **Yes** — recheck confirmed "exactly one search field" |
+| F-04/D-F04 | ~~Major~~ → **Kernel fixed** | Detail panel | "panel still shows the ubuntu download while the list is filtered/no results — orphaned content" | VALID kernel: the selection outlived its row's visibility. Fix: render() drops a selection filtered out of visible(). | **Yes** — recheck "no detail panel while the selected row is filtered out" (functional drop verified by DOM probe) |
+| F-08/D-F04b | ~~Minor/Major~~ → **Kernel fixed** | No-results glyph | "same download-arrow glyph as the empty dashboard — states not distinguishable" | VALID: only text differentiated them. Fix: slashed magnifier (searchOff, in-family stroke weights). | **Yes** — recheck "clearly distinct" |
+| F-02/D-F02 | ~~Major~~ → Refuted/Logged | Header spacing | "field wedged, ≥16px gaps needed, cap width" | The field sits in the header's flex row with the 12px family gap (`.h-actions` gap:4px + margin-left:4px = 8px visual, the app's header idiom since 1.1); measured header fits at 1120px with all controls + window buttons; the reference is a concept. Real polish item logged (10.2) not a Major. | — |
+| F-03/D-F03 | ~~Major~~ → Refuted | Toolbar | "Pause all and Resume all shown simultaneously — contradictory" | Verified live gating is correct: pause-all shows iff any active, resume-all iff any paused/error (both true on the mock). The pair has shipped since 2.2. Design decision, not a defect. | — |
+| F-06 light | ~~Minor~~ → Refuted | Search field | "placeholder + caret overlap" | `::placeholder` renders only when the field is empty; caret at x-position 0 with placeholder text is the standard browser rendering of a FOCUSED empty search input. No defect. | — |
+| F-07 light / D-F09 | ~~Minor~~ → Refuted | Header count | "no-results screen drops the count badge" | Pre-existing idiom: h-count renders only when non-empty (the `n || ""` pattern, 2.1's quiet-count decision). Consistent with every prior session. | — |
+| F-09 light | ~~Minor~~ → Refuted | Chevron direction | "revealed chevron should point up" | styles.css: `.ins-addr-toggle[aria-expanded=true] svg.ic { rotate(90deg) }` — right→down, the disclosed-contents idiom (3.2 decision #19). | — |
+| F-10 light / D-F08 | ~~Minor~~ → Refuted | Copy placement | "copy icon floats below the URL box — put it inside" | The full-width reveal block + own-line copy is DECISIONS #19 (VLM S6-1/S7-3 fixed it there: the 215px value column made a narrow ribbon; the control line and URL line are separate by design). | — |
+| F-11 light | ~~Polish~~ → Logged | Completed contrast | "low end — verify" | Measured 7.20:1 light on panel (2.2's shipped value, AA+). | — |
+| D-F06 | ~~Major~~ → Refuted (capture artifact) | Toast over footer | "'Settings saved' toast overlays Show in folder" | The theme-persist workflow's toast raced one capture; toasts auto-dismiss 2.8 s; DOM probe after wait: 0 toasts, footer clean. The capture set re-taken with the wait applied. | — |
+| D-F10 / R2-06 | ~~Minor~~ → Refuted | Failed row % | "33% reads as live progress — drop it" | DECISIONS #16: the failed row keeps its real frozen % in the state column; error text is S3-6's subordinate line. Shipped 3.1 design. | — |
+| D-F7 / R2-D misc | ~~Minor~~ → Refuted/Logged | Timestamp style, truncation points, sidebar global counts | Pre-existing `when()` idiom + 2.2 truncation; sidebar counts are global by design (the search is a list filter, not a view). 6.2/10.2 log. | — |
+
+Round 2 (recheck-light/recheck-dark): all three fixes confirmed ("Fixed.
+… exactly one search affordance"; "Fixed … slashed magnifier … clearly
+distinct"; the orphan-panel fix confirmed via the no-panel screenshots and
+functionally by the DOM probe). New claims: R2-01/R2-02 "Critical/Major"
+against the REFERENCE image itself (misidentified as an implementation
+screenshot — the kit mockup, not the product); D-F3 "count badge missing" —
+DOM probe: ni-count text '2' renders under no-results (refuted; the '4'
+in the claim was a reference misread); D-F1 toast overlap — the capture
+race above; F2 toolbar composition — verified gating; F6 completed-row
+contrast — measured 7.20:1 (the 2.2 value).
+
+**Verdict: SHIP** — 0 open Critical; every round-1 Critical/Major either
+fixed + recheck-verified (duplicate affordance, no-results glyph, orphaned
+panel) or refuted by objective measurement (contrast computed, gating
+verified live, CSS source cited, capture race identified). The round-2
+"Critical" was an asset-mismatch misread of the kit reference image, not
+a product defect.
+
 ## Session 4.1 — New Download dialog review (2026-12-13)
 
 Captures: qa/session-4-1/ (10 files, PIL-verified); references

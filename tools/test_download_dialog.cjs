@@ -112,4 +112,36 @@ const dcss = fs.readFileSync(path.join(root, "app", "ui", "src", "download.css")
 assert.ok(/\.d-foot \.btn\.primary[^\n]*box-shadow: 0 1px 2px/.test(dcss), "the confirm window's Start download must have a subtle shadow (spec §6)");
 assert.ok(!/gradient|url\(/i.test(dcss.split(".d-foot .btn.primary")[1]?.slice(0, 200) || ""), "the Start download button must carry no texture");
 
+// 11. Search (Session 5.2, spec §8 / TESTING-AND-ACCEPTANCE "Category/search"):
+//     a live header field filters the list by partial, case-insensitive
+//     filename, extension or category; the no-results state offers a clear
+//     action; "/" focuses the field and Esc clears it; Ctrl K stays the
+//     palette. The visible list derives from the same filter (visible ⊆
+//     matches ⊇ visible; counts agree) because renderList renders visible().
+assert.ok(html.includes('id="h-search-input"'), "the header must carry a live search input");
+assert.ok(html.includes('aria-label="Search downloads by name, extension or category"'), "the search input must state its matching scope");
+assert.ok(html.includes('id="h-search-clear"'), "the field must carry a clear affordance");
+assert.ok(html.includes('id="empty-clear-search"'), "the no-results empty state must offer a Clear search action");
+assert.ok(html.includes('id="empty-search-actions"'), "the no-results actions must render in their own group");
+// Exactly ONE search affordance in the header (the VLM round-1 Critical):
+// the old Ctrl K pill was removed when the live field landed — the palette
+// stays reachable through the sidebar button and the Ctrl K shortcut.
+assert.ok(!html.includes('id="btn-search"'), "the superseded Search/Ctrl K pill must not sit beside the live search field (one affordance)");
+assert.ok(html.includes('id="btn-palette"'), "the command palette stays reachable from the sidebar");
+assert.ok(/function matchesSearch/.test(mts) && /catName\.includes\(q\)/.test(mts) && /it\.category\.toLowerCase\(\)/.test(mts), "search must match the item's category (case-insensitive, partial)");
+assert.ok(/it\.filename\.toLowerCase\(\)/.test(mts) && /ext\(it\.filename\)\.toLowerCase\(\)/.test(mts), "search must match the filename and the extension");
+assert.ok(/q === e \|\| q === \`\.\$\{e\}\`/.test(mts), "the extension must match its token with or without the leading dot");
+assert.ok(/state\.search\.trim\(\)\.toLowerCase\(\)/.test(mts), "the query must be trimmed and lower-cased before matching");
+assert.ok(/\(v \? v\.test\(it\) : it\.category === state\.view\) && matchesSearch\(it, q\)/.test(mts), "the view filter and the search must combine (search never clears the user's view)");
+assert.ok(/searchInput\.addEventListener\("input"/.test(mts) && /setSearch\(searchInput\.value\)/.test(mts), "typing in the field must drive the filter");
+assert.ok(/"No results"/.test(mts) && /No downloads match/.test(mts), "an empty search result must render the dedicated no-results state");
+assert.ok(/\$\("empty-search-actions"\)\.hidden = !q/.test(mts), "the Clear search action must appear exactly when a query is set");
+assert.ok(/e\.key === "Escape"[\s\S]{0,200}setSearch\(""\)/.test(mts), "Esc in the search field must clear the query");
+assert.ok(/k === "\/"[\s\S]{0,80}searchInput\.focus\(\)/.test(mts), '"/" must focus the search field');
+assert.ok(/k\.toLowerCase\(\) === "k"[\s\S]{0,120}openPalette\(\)/.test(mts), "Ctrl K must still open the command palette");
+assert.ok(/searchInput\.value = state\.search/.test(mts), "renderHeader must keep the field in step with state.search");
+assert.ok(/searchClear\.hidden = !state\.search/.test(mts), "the field's clear affordance must appear only with a query");
+assert.ok(/q \? icon\("searchOff"\) : icon\("download"\)/.test(mts), "the no-results glyph must differ from the empty-dashboard arrow (VLM F-08/D-F4 kernel)");
+assert.ok(/!visible\(\)\.some\(\(i\) => i\.id === state\.selected\)/.test(mts), "a selection filtered out by the search must be dropped (no orphaned detail panel — VLM F-04 kernel)");
+
 console.log("New download dialog visibility contract holds (spec §3/§4; composer parity per §6)");

@@ -70,11 +70,22 @@ const VIEWS: Record<string, View> = {
   failed: { name: "Failed", icon: "alert", test: (i) => i.status === "error" },
 };
 const byId = (id: number | null) => state.items.find((i) => i.id === id);
+// Search (spec §8): partial, case-insensitive match on the filename, the
+// file's extension and its category. The existing category/status view
+// filter and the search combine (AND) — searching never clears the user's
+// current view. No debounce: the local list is small and every keystroke
+// re-renders promptly.
+function matchesSearch(it: Item, q: string): boolean {
+  if (!q) return true;
+  const name = it.filename.toLowerCase();
+  const e = ext(it.filename).toLowerCase();
+  const catName = it.category.toLowerCase();
+  return name.includes(q) || catName.includes(q) || (e !== "" && (q === e || q === `.${e}`));
+}
 function visible() {
   const v = VIEWS[state.view];
   const q = state.search.trim().toLowerCase();
-  return state.items.filter((it) => (v ? v.test(it) : it.category === state.view) &&
-    (!q || it.filename.toLowerCase().includes(q) || it.url.toLowerCase().includes(q)));
+  return state.items.filter((it) => (v ? v.test(it) : it.category === state.view) && matchesSearch(it, q));
 }
 const GROUPS: [Status, string][] = [
   ["downloading", "Downloading"], ["queued", "Queued"], ["paused", "Paused"], ["error", "Failed"], ["completed", "Completed"],
@@ -178,6 +189,11 @@ function renderHeader(list: Item[]) {
   $("h-count").textContent = list.length ? String(list.length) : "";
   $("btn-pause-all").hidden = !list.some(isActive);
   $("btn-resume-all").hidden = !list.some((i) => i.status === "paused" || i.status === "error");
+  // The live field stays in step with state.search however it changed (typed
+  // here, cleared from the no-results state, reset by a view switch), and the
+  // clear affordance appears only with a query to clear.
+  if (document.activeElement !== searchInput) searchInput.value = state.search;
+  searchClear.hidden = !state.search;
 }
 
 // ---------- list ----------
@@ -344,7 +360,14 @@ function renderList() {
     const q = state.search.trim();
     $("empty-title").textContent = q ? "No results" : state.items.length ? "Nothing here" : "No downloads yet";
     $("empty-text").textContent = q ? `No downloads match “${q}”.` : state.items.length ? "Downloads in this view will show up here." : "Paste a link, drop one onto this window, or start a download in your browser.";
+    // The no-results state must be distinguishable from the empty dashboard at
+    // a glance, not only by its text (spec §8's dedicated state): a search
+    // glyph replaces the download arrow while a query is set.
+    $("empty-icon").innerHTML = q ? icon("searchOff") : icon("download");
+    // The no-results state offers its clear-search action (spec §8); the
+    // usual empty-state actions stay hidden — none of them help here.
     $("empty-actions").hidden = !!q || state.items.length > 0;
+    $("empty-search-actions").hidden = !q;
   }
   return list;
 }
@@ -586,6 +609,11 @@ $("browser-list").addEventListener("click", (e) => { const b = target(e).closest
 
 function render() {
   if (state.selected != null && !byId(state.selected)) state.selected = null;
+  // A selected row filtered out of the current search leaves an orphaned
+  // detail panel beside a list that no longer contains it — drop the
+  // selection instead (it comes back with a cleared search; re-selecting
+  // is one click, and the panel's own Close path also runs this).
+  if (state.selected != null && !visible().some((i) => i.id === state.selected)) state.selected = null;
   for (const id of [...state.picked]) if (!byId(id)) state.picked.delete(id);
   const list = renderList();
   renderNav();
@@ -800,14 +828,44 @@ $("inspector").addEventListener("click", (e) => {
 $("nav").addEventListener("click", (e) => {
   if (target(e).closest<HTMLElement>("[data-toggle]")) { state.typesOpen = !state.typesOpen; render(); return; }
   const b = target(e).closest<HTMLElement>("[data-view]");
-  if (b) { state.view = b.dataset.view!; state.search = ""; render(); }
+  // Switching views resets the search (the pre-existing behavior; a fresh
+  // view starts unfiltered) — through setSearch so the field stays truthful.
+  if (b) { searchInput.blur(); setSearch(""); state.view = b.dataset.view!; render(); }
 });
 $("btn-pause-all").onclick = () => pause(visible().filter(isActive).map((i) => i.id));
 $("btn-resume-all").onclick = () => resume(visible().filter((i: Item) => i.status === "paused" || i.status === "error").map((i) => i.id));
 $("btn-add").onclick = $("empty-add").onclick = () => openComposer();
-$("btn-palette").onclick = $("btn-search").onclick = () => openPalette();
+$("btn-palette").onclick = () => openPalette();
 $("btn-settings").onclick = () => openSettings();
 $("empty-ext").onclick = () => openExtensionGuide();
+
+// ---------- header search ----------
+// One source of truth for the live field, the filter and the no-results
+// state: setSearch updates state.search, re-renders and keeps the input and
+// its clear affordance in step. renderHeader back-fills the field only when
+// it isn't focused (the user may be typing), so a programmatic clear writes
+// the field directly here — a focused field showing a stale query over an
+// unfiltered list would be a lie.
+function setSearch(q: string) {
+  state.search = q;
+  searchInput.value = q;
+  render();
+}
+const searchInput = $("h-search-input") as HTMLInputElement;
+const searchClear = $("h-search-clear") as HTMLElement;
+searchInput.addEventListener("input", () => setSearch(searchInput.value));
+// Esc in the field clears the query instead of just blurring (the palette's
+// Esc-closes idiom, applied to search); a second Esc then blurs.
+searchInput.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    e.preventDefault();
+    if (searchInput.value) setSearch("");
+    else searchInput.blur();
+  }
+});
+const clearSearch = () => { setSearch(""); searchInput.focus(); };
+searchClear.onclick = clearSearch;
+$("empty-clear-search").onclick = clearSearch;
 $("w-min").onclick = () => appWindow?.minimize();
 $("w-max").onclick = () => appWindow?.toggleMaximize();
 $("w-close").onclick = () => appWindow?.close();
@@ -846,7 +904,9 @@ document.addEventListener("keydown", (e) => {
   else if (k === "o" && it) act("folder", it);
   else if (k === "c" && it) act("copy", it);
   else if (k === "n") openComposer();
-  else if (k === "/") { e.preventDefault(); openPalette(); }
+  // "/" focuses the header search (the field is the quick filter; the
+  // palette keeps Ctrl K) — Esc there clears the query (spec §8).
+  else if (k === "/") { e.preventDefault(); searchInput.focus(); searchInput.select(); }
   else if (k === "Escape") { state.selected = null; state.picked.clear(); render(); }
 });
 

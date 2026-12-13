@@ -427,6 +427,38 @@ at the repo root).
     copy-path button keeps the hover-reveal idiom (correct there: it sits
     next to an always-visible value). The reveal's scroll now covers the
     copy line's bottom edge (it measured 0.125px past the panel fold).
+22. **Session 5.2 (restored 2026-12-13) — the lost d1cc273, re-made:** the
+    original 5.2 session's commit never reached origin (push credentials
+    absent, sandbox recycled) and its delivered checkpoint bundle was lost
+    with the sandbox; this session confirmed the defect live on origin
+    (no search UI at all) and re-implemented the documented scope. Design:
+    - **One search affordance:** the live header field REPLACED the old
+      "Search ⌘K" pill (the VLM round-1 Critical was right — two search
+      affordances in one header is ambiguous). The palette stays reachable
+      via the sidebar button + Ctrl K + its own listing; "/" now focuses
+      the field (quick filter — the palette keeps the command role).
+    - **Matching:** partial + case-insensitive on filename, category, and
+      the extension TOKEN (`.iso` or `iso` — a bare partial on the
+      extension would make "i" match every .iso, which is noise, while
+      filename text already covers substring hits inside the name). The
+      view filter ANDs with the search; switching views resets the search
+      through setSearch so the field can never show a stale query over an
+      unfiltered list.
+    - **No-debounce:** the local list is small; every keystroke re-renders
+      promptly (spec §8's "debounce only if needed for real performance
+      reasons" — it isn't).
+    - **Selection coherence:** a selected row filtered out of the results
+      drops the selection (the detail panel would otherwise show orphaned
+      content beside a list that no longer contains the item). One click
+      restores it; the panel's own Close path runs the same render.
+23. **Session 5.2 — the no-results state's identity:** "No results" +
+    quoted query + a Clear search action in its own actions group, and a
+    DISTINCT glyph — a slashed magnifier (`searchOff`, drawn in the util.ts
+    inline family, same stroke weights) — so the state reads at a glance as
+    "search found nothing", not as the empty-dashboard arrow re-used. The
+    field's × and Esc clear paths share setSearch with the no-results
+    button. The glyph's final production form belongs to the 5.1 icon pass
+    (asset-gated) like every other inline icon.
 
 ## Architecture map (Session 0.1 audit)
 

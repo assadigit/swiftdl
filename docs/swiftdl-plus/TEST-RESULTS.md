@@ -1,3 +1,94 @@
+## Session 5.2 — Search & organization, restored (2026-12-13)
+
+Re-cloned from origin/main at 28a5fd8 (the 4.1 lineage + docs-only commits;
+the documented 5.2 checkpoint d1cc273 was NEVER on origin — its push failed
+and the sandbox holding it, and the delivered checkpoint bundle, were both
+recycled; see PROGRESS.md Session 5.2 restoration note). Defect confirmed
+live before re-implementing: no header search field anywhere in the DOM,
+`state.search` writable only from code, the "No results" empty-state
+branch unreachable. Environment rebuilt per SETUP-RUST-ENV.md.
+
+### Baseline (pre-change, HEAD 28a5fd8)
+
+| Command | Result |
+|---|---|
+| `npm ci` | OK |
+| `npm run build` | **PASS** — 456 ms |
+| `npm run check` | **PASS** — a11y markup, filetype gate, dialog visibility (3 contract tests) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — 91 passed / 0 failed / 11 ignored (identical to 5.2's documented baseline) |
+
+### Final (post-change)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 622 ms (final round; 456–1,280 ms across rounds) |
+| `npm run check` | **PASS** — §11 search-contract assertions added to tools/test_download_dialog.cjs |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — 91 / 0 / 11; **no Rust file changed** |
+
+### (a) Search truthfulness — 49-query matrix (visible == model matches)
+
+Every query's visible row-id set compared against the expected id set
+computed from the mock's `get_state` ground truth (the 3.2 method):
+**49/49 exact** — filename partials ('ubu','ubuntu','annual','report',
+'2026','wallpaper','code','setup','lofi','blender','dataset','podcast',
+'episode','212','4K','60fps','amd64','windows','x64','5.2'), case
+variants ('BUNNY','FLAC','Music','Programs','.ISO','PDF'), extension
+tokens ('.iso','iso','FLAC','.msi','.zip','.pdf','.mp3','.mp4','.exe'),
+categories ('music','compressed','video','programs','other'), no-results
+('zzzz','archive') and the empty query. Header count == visible rows at
+every query.
+
+### (b) Grouping audit on filtered views (2.1 re-run)
+
+At every one of the 49 queries: every visible row sits under the header
+matching its status, and every header count == its rows. **0 issues.**
+Group headers re-derive for the matches only; no matching row hidden; no
+non-matching row visible.
+
+### (c) No-results state + clear actions
+
+`#empty` visible, title "No results", text `No downloads match "zzzz"`,
+`#empty-search-actions` visible with the Clear search button; clicking it
+restores the full list AND clears the field (searchInput.value === '').
+The field's × and the Esc path share the same setSearch(''); Esc with a
+query clears it (verified: field '' + 9 rows), Esc with no query blurs.
+A view switch resets the search through setSearch (field never stale).
+The no-results glyph is the slashed magnifier (distinct from the
+empty-dashboard arrow).
+
+### (d) Keyboard
+
+"/" (no dialog open) focuses the field (document.activeElement ===
+input); Ctrl K still opens the palette (verified open then closed); Esc
+in the palette closes it; typing is not hijacked by the global shortcut
+handler (the input/textarea guard).
+
+### (e) Regressions — all green
+
+2.1 grouping audit (above); 2.2 action matrix 16/16 rows exact (first
+button = the state's own primary action; 3 buttons each; title +
+aria-label on every one) + keyboard focus-reveal (focus-within shows the
+pill); 3.1 fill truthfulness (per-id bar widths within 0.01% of model
+downloaded/size) + state colors (dl #287C4D + glow, paused amber #b9780c,
+failed #cf4540, completed barless); 3.2 metrics truthfulness (row % ==
+floor(model %), 0 mismatches) + address disclosure (hidden by default,
+aria-expanded flips with the reveal, revealed copy button opacity 1 and
+inside the panel fold); 4.1 composer contract (collapsed default, aria
+false, editable Category select rendered, only 2 inputs in the Advanced
+body, values persist across toggle, bad SHA-256 blocks + auto-expands +
+focuses the field).
+
+### QA captures (qa/session-5-2/ — 12 files + vlm/)
+
+search-mid/narrowed/category/no-results/clear-restored/detail-revealed-copy
+× light+dark. All PIL-verified non-blank (0.997–1.000). Theme persisted
+through Settings → General → Theme → Save (DECISIONS #9); toasts waited
+out. VLM review + recheck in VLM-RESULTS.md Session 5.2: round-1
+Critical + 2 Majors fixed in-session and re-verified with fresh captures;
+all other claims refuted by measurement; final verdict SHIP.
+
 ## Session 4.1 — New Download dialog layout & visibility (2026-12-13)
 
 Re-cloned from origin/main at e618b56 (clean; artifacts intact; env rebuilt per
