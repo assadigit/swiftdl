@@ -32,6 +32,19 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   idiom across sidebar, rows, header, inspector, composer, download
   windows, palette and Settings. Full regression battery green; VLM SHIP
   (details in the Session 5.1 log below).
+- **Session 5.1 re-verification (2026-12-13, second run):** the owner
+  re-sent the 5.1 brief while origin/main already carried the published
+  checkpoint (`16ac34a` → `1456cb8` → `1cbd386`); per the no-restart rule
+  and the 3.1 precedent this run re-verified end-to-end instead of redoing
+  it: environment rebuilt from scratch in a recycled sandbox, baseline
+  identical (build 731 ms, 3 contract groups, extension exit 0, cargo
+  91/0/11), the Bundle A gate re-validated independently, every live
+  audit green (12/12 rows tint/category/action exact after re-seeding,
+  search 7/7, disclosure + revealed-copy paint 32 px, composer contract
+  incl. live tile re-tint, network idle 0 green px, dark re-audit
+  identical), 17 re-verification captures + a 5-round VLM re-review —
+  details in TEST-RESULTS.md / VLM-RESULTS.md "Session 5.1 checkpoint
+  re-verification". **No code changes.**
 - **3.2 re-verify restoration (2026-12-13, the Session 4.1 run):** defect confirmed
   live on origin/main (revealed copy button opacity 0 without hover — 0 glyph
   pixels in its rect; own line below the URL block, 0.125px past the panel

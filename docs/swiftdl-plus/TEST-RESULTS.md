@@ -111,6 +111,99 @@ replaced with verified exports, dimensions matched to the pipeline's
 filenames (incl. Windows Store squares; StoreLogo.png = 50×50 per the
 existing pipeline), `tauri.conf.json` bundle list unchanged and satisfied.
 
+## Session 5.1 checkpoint re-verification (2026-12-13, second run)
+
+The owner re-sent the Session 5.1 brief, but origin/main had already moved
+past its stated baseline: `16ac34a` (Bundle A upload) → `1456cb8` (the 5.1
+implementation) → `1cbd386` (5.1 docs + the 6.2 next-session prompt). Per
+the no-restart rule and the 3.1 re-verification precedent, this run
+re-verified the published checkpoint end-to-end instead of redoing it.
+**No code changes** — this section is the only repo diff besides the VLM
+record. Sandbox was recycled (boilerplate "Initial commit", no remote);
+re-fetched `origin` (assadigit/swiftdl), confirmed the full checkpoint
+chain in history (`7dcacd1`, `be2e590`, `16ac34a`, `1456cb8`, `1cbd386`),
+clean tree at `1cbd386`, rebuilt the environment per SETUP-RUST-ENV.md
+(rustup 1.100.1; 80-deb sysroot, `gtk OK`/`webkit OK`; `npm ci`).
+
+### Baseline re-run (identical counts to the 5.1 record)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 731 ms |
+| `npm run check` | **PASS** — 3 contract groups (a11y markup, filetype gate 18 rows, dialog visibility contract) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — 91/0/11 (77 app + 14 engine; 11 ignored Windows-only), **no Rust file changed** |
+
+### Asset gate re-validation (independent re-run against the ZIP in the repo root)
+
+47 entries listed without extraction, structure intact; no path traversal /
+absolute paths / symlinks; all CRCs OK; manifest complete (1024×1024
+composition, 7 category colours, export list, licensing caveat); all SVGs
+parse — icon 1024×1024, categories 24×24 ×7; icon geometry re-measured:
+4 rounded vertical strokes at x=332/456/580/704 (rx=39), downward chevron
+y 606→741→606, 3 horizontal trails entering from the left (M54/M70/M112 →
+H314), emerald/mint gradient stops #1D8B53/#2DBB70/#8AE8B2 — orientation
+matches the original `16ac34a:app/icon.svg` mark (4 vertical strokes +
+downward chevron), not rotated or mirrored; all 7 category colours exact;
+every raster export the claimed size and non-blank (the bundle's
+`128x128@2x.png` is correctly 256×256 physical per the @2x convention);
+ICO/ICNS containers valid; `app/icon.svg` + `app/ui/public/logo.svg` path
+data byte-equal the bundle icon; all 7 bundle glyphs embedded in util.ts;
+all 17 pipeline files dimension-correct; tauri.conf bundle list satisfied;
+`productName`/`identifier` unchanged. Two initial FAIL lines were script
+artifacts (a word-list expecting "geometry"/"colour" spellings the manifest
+does not use; the @2x size convention) — the underlying checks pass.
+Upstream license re-confirmed: repo MIT + upstream harshsinghsv/swiftdl
+MIT; the manifest's trademark caveat for the app-mark still stands.
+
+### Live re-verification (mock backend, `npm run dev` + headless browser, 1120×700)
+
+- **Category tints:** sidebar `.ni-type` 7/7 exact palette; every row's
+  `.r-type` tint and `.r-tile` category equal the live model's true
+  classification — 9/9 rows at first audit and 12/12 after re-seeding
+  active downloads through the composer (debian .iso / ambient .mp3 /
+  inkscape .exe added; 5 groups live: Downloading 3, Paused 1, Failed 1,
+  Completed 7); inspector glyph `#9B78E8` on the Video row; Settings
+  Categories dots inline `background:` palette (6 sampled + Other via the
+  sidebar); File-types gate groups map via GROUP_COLOR (Videos
+  `#9B78E8`, Documents `#43B99A`, Compressed `#D9A441`, Pictures
+  `#E58A55`, Others `#9299A3`); dark-theme re-audit identical (tints are
+  inline hex — theme-independent by design).
+- **2.1/2.2 spot checks:** group headers/counts re-derived from the live
+  model at both audits (0 misplaced rows); per-state primary action exact
+  on all 12 rows (downloading→Pause, paused→Resume, error→Retry,
+  completed→Open).
+- **3.1 bar truthfulness:** every visible fill within 0.6% of its item's
+  real downloaded/size at both audits; completed rows barless.
+- **3.2 disclosure + copy paint:** `#ins-addr` hidden by default
+  (aria-expanded false); reveal shows the real URL; the copy button
+  **paints** — 32 glyph pixels sampled in its 22×22 rect (5.1 measured
+  33; same treatment).
+- **4.1 composer contract:** Advanced collapsed by default holding ONLY
+  Mirrors + SHA-256; Category select editable with all 7 options; select
+  change re-tints the composer tile live (`--c:#9B78E8` → `#D96AA8`) and
+  re-targets the save folder (…\Downloads\Music).
+- **5.2 search truthfulness:** 7/7 queries exact against the model
+  (ubu→1, music→2 by category, flac→1 by extension token, iso→2 —
+  "ep**iso**de" is a correct filename-partial match, podcast→1,
+  zzzz→0 rows + the no-results state with Clear search, Esc-clear restores
+  all rows).
+- **6.1 network:** pause-all/settle → 0 B/s, "Idle" foot, `.net.idle`
+  class, **0 green pixels** in the 192×34 canvas region (image-audited).
+- **Theme round-trip:** Light→Dark→Light via Settings → Save; dark body
+  `#212121` (the 1.1 kit value); tints identical in both themes.
+
+### QA captures (qa/session-5-1/reverify/ — 17 files + vlm/)
+
+16 app captures at 1120×700, all PIL-verified non-blank (ink 0.617–1.000):
+rows / view-video / composer / settings-cats / about / no-results × light +
+dark, plus detail-revealed-copy (light), detail (dark),
+settings-types-light, net-idle-light — plus an icon size ladder
+(16/32/64/128/256/512 px from the pipeline exports, 16 px generated by the
+bundle's Lanczos method). VLM re-review per the protocol: 5 rounds,
+transcripts in `reverify/vlm/` (light, dark, category sites, icon ladder,
+states) — findings and verdict in VLM-RESULTS.md "Session 5.1
+re-verification".
 
 ## Session 6.1 — Network widget (2026-12-13, asset-independent fallback)
 

@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "## Comparison Table\n\n| Site | Same family as bundle previews (yes/no) | Evidence |\n|---|---|---|\n| Screenshot 1 — Download rows list + sidebar \"Types\" | **Yes** | Video rows (Big_Buck_Bunny MP4, blender MSI, inkscape EXE) use the rounded-rect-with-triangle Video glyph; MP3/FLAC rows use the beamed-note Music glyph; ISO/GZ/Ubuntu/Debian rows use the amber file-with-dotted-seam Compressed glyph — all matching bundle shapes and tints (#9B78E8, #D96AA8, #D9A441). Sidebar Video/Music/Programs/Compressed/Documents/Images/Other repeat the same seven glyphs with matching tints (#4F91E8 blue browser-window Programs, #43B99A teal Documents, #E58A55 orange Images photo-frame, #9299A3 gray Other). |\n| Screenshot 2 — Video category view + header | **Yes** | View header \"Video\" and the row tile for Big_Buck_Bunny_4K_60fps both render the exact bundle Video glyph: rounded rectangle, inner play triangle, purple tint. Sidebar list again repeats the full seven-glyph family stroke-for-stroke. |\n| Screenshot 3 — Settings → File types | **Yes** | \"Videos\" row uses the purple rounded-rect play glyph; \"Documents\" the teal folded-corner document with text lines; \"Compressed\" the amber folded-corner file with vertical dotted seam; \"Pictures\" the orange rounded photo-frame with mountain/circle. Shapes and tints match the bundle preview sheets exactly. |\n| Images 4–5 — Bundle preview sheets (ground truth) | — (reference) | Seven 24×24 rounded-linework glyphs: Video = rounded-rect+play triangle; Music = beamed double note; Programs = browser window with dots; Compressed = file with dotted zipper seam; Documents = document with text lines; Images = photo frame with mountain; Other = gray document. |\n\n## Generic placeholder check\n\n**No.** No site (screenshots 1–3) renders a generic cube, box, or placeholder icon in any category slot. Every category-bearing surface — sidebar Types, download-row tiles, view headers, Settings File types rows — renders one of the seven bundle glyphs. (Neutral UI icons like the sidebar clock/x/badge or the app logo are outside the seven-category system and are not category glyphs.)\n\n## Strokes verified\n\n- **Video:** rounded rect + solid right-pointing triangle — identical in header, tiles, sidebar, settings.\n- **Music:** two-note beam with angled flag, pink #D96AA8 — identical in rows 1/4 and sidebar.\n- **Programs:** browser-window outline with two dots, blue #4F91E8 — identical (EXE/MSI tiles, sidebar).\n- **Compressed:** folded-corner file with vertical dotted line, amber #D9A441 — identical (ISO/GZ tiles, sidebar, settings).\n- **Documents / Images / Other:** teal text-line document, orange photo-frame, gray document — identical throughout.\n\n**VERDICT: SAME FAMILY**",
+        "reasoning_content": "Bundle glyphs match in-app icons. Compressed appears as a zip archive file icon with dotted line in-app; bundle Compressed also file with dotted line. Yes. Note: downloads row tiles (EXE/ISO/GZ/FLAC tiles) — exe tile shows Programs browser window icon, ISO shows Compressed file with dotted line, GZ shows Compressed, FLAC shows Music note, MP4 shows Video. Consistent. No generic cube/box.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797181295,
+  "id": "20261214010121d26479aba3294edb",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261214010121d26479aba3294edb",
+  "usage": {
+    "completion_tokens": 768,
+    "completion_tokens_details": {
+      "reasoning_tokens": 94
+    },
+    "prompt_tokens": 4154,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 4922
+  }
+}

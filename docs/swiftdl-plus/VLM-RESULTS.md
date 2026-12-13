@@ -27,6 +27,44 @@ The address disclosure ("confirm it expands") was verified functionally:
 reveal shows the real URL and the copy button paints (33 glyph pixels).
 Verdict: **SHIP**.
 
+## Session 5.1 checkpoint re-verification (2026-12-13, second run)
+
+Re-review of the published 5.1 checkpoint after the owner re-sent the 5.1
+brief (origin/main was already at `1cbd386`). 17 fresh captures in
+`qa/session-5-1/reverify/` (16 app surfaces light+dark at 1120×700 + an
+icon size ladder 16→512 px), six VLM rounds (transcripts in
+`reverify/vlm/`): light, dark, category sites + detail disclosure, icon
+ladder vs the selected-concept reference, empty/no-results + network-idle
+states, and a final family-identity round against the bundle's own
+preview sheets. No code changed; every finding triaged against objective
+evidence per the protocol (computed styles, DOM probes, pixel audits,
+byte-identity with the bundle, capture context).
+
+| ID | Severity | Round/region | Claim | Triage / action | Rechecked |
+|---|---|---|---|---|---|
+| RV-1 | ~~Critical~~ → **refuted** | r2/r3/r5 rows | "generic amber/blue/grey box placeholder glyphs on row tiles" | Refuted three ways: every `.r-type` computed color is the exact palette hex on active AND completed rows (styles.css:272 rule, live-verified); util.ts embeds the bundle's path data byte-for-byte; the decisive round-6 comparison against the bundle's own preview sheets returns **SAME FAMILY** with "no site renders a generic cube, box, or placeholder" — the Compressed glyph is the owner's folded-file-with-zipper-seam design, misread out of context | Yes (round 6) |
+| RV-2 | ~~Critical~~ → **refuted** | r5 detail | "URL fully visible while control reads Hide address" | Capture context: that capture IS the deliberately-revealed state for the copy-paint audit (32 glyph pixels); hidden-by-default verified live in both themes (aria-expanded false, `#ins-addr` hidden); detail-dark.png shows it hidden | Yes (DOM) |
+| RV-3 | ~~Critical~~ → **refuted** | r2 composer | "size/resumability/category/path not visible pre-expansion" | Capture context: the dark composer capture was pre-probe. The probed contract verified live in BOTH themes (chips: 204 MB · 7-option Category select · "Up to 8 connections" resumability · Downloads/Video path; only Mirrors+SHA-256 behind the collapsed Advanced); a fair dark capture added (composer-probe-dark.png) | Yes (DOM + fair capture) |
+| RV-4 | Major → **refuted** | r1 composer | "resumability not shown anywhere" | The connections chip IS the resumability indicator ("Up to 8 connections" bolt / "Single connection, no resume") — the shipped 4.1 idiom, contract-tested | Yes (DOM) |
+| RV-5 | Major → **logged 10.2** | r2/r3/r5 detail | "completed 100% bar segmented — reads broken/strobed" | The 3.2 shipped design (hairline segmentation marks over ONE continuous fill, DECISIONS #18 — chosen over per-part fills in the 3.2 VLM round). Three independent rounds read the rest state as strobed: logged for the 10.2 pass to reconsider rest-state segmentation; not a 5.1 regression | Logged |
+| RV-6 | Major → **refuted** | r3 footer | "Preview · simulated downloads caption clipped by Open button" | The mock's dev-mode preview banner (mock.ts) — mock-only chrome that never ships; same refutation as the 4.1 round | Source-checked |
+| RV-7 | Major → **refuted** | r3 file types | "only 5 groups shown — Music/Programs missing; 'Pictures' naming" | The take-over gate has exactly five groups by design (GROUP_ICONS in main.ts:1526 + the test_filetypes.cjs fixture); "Pictures" is the gate's long-standing group name, tint-mapped to Images (DECISIONS #25). Naming logged as owner feedback | Yes (source) |
+| RV-8 | Minor → **refuted** | r1/r2/r5 ISO amber | "ISO is not Compressed" | 5.1-V2 again: `iso` is in the app's Compressed BUILT_IN list; the backend classification matches | Source-checked |
+| RV-9 | Minor → **refuted** | r5 idle graph | "stray horizontal rule above the sparkline baseline" | The 6.1 designed quiet-idle baseline (faint 1px, no fill) | Refuted vs 6.1 record |
+| RV-10 | Minor → **refuted** | r3 captures | "row order/counts differ between light and dark captures" | The mock state evolved between captures (3 downloads seeded mid-set, 9→12 items); captures are from the same build — documented capture timing | Capture timing |
+| RV-11 | Minor → **logged (owner)** | r4 icon ladder | 16 px trails smear; 128 px trail/stroke crowding; 512 px chevron carries an interior gradient stripe | Inherent to the owner-supplied mark (5.1-V5 precedent); owner feedback for a possible bundle v2 — no substitution allowed | Logged |
+| RV-12 | Polish → **logged 10.2** | r1/r3 | composer primary shadow width, inspector title wrap, Clear-search dark surface, Settings nav ring (light), inspector URL-block spacing, banner link loudness | Pre-existing or taste on shipped decisions; 10.2 pass | Logged |
+| RV-13 | Polish → **logged 6.2** | r1 Video view | empty area below a single-row category view has no empty-state treatment | Exactly Session 6.2's designed scope (empty category views) | Logged |
+
+Round-4 icon ladder: every orientation check PASSes at all six sizes
+(strokes upright, downward chevron, trails entering from the left,
+recognizable at 16–32 px, no clipping) — VERDICT: SHIP. Round-6 family
+identity: VERDICT: SAME FAMILY. Light/dark consistency confirmed across
+all paired surfaces. Every confirmed finding is pre-existing with a
+session record, an owner-feedback item on the supplied bundle, or a
+capture-context artifact. **Final verdict: SHIP — the published 5.1
+checkpoint re-verifies clean.**
+
 ## Session 6.1 — Network widget review (2026-12-13)
 
 Captures: qa/session-6-1/ (6 files, PIL-verified; idle after the 18 s
