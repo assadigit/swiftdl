@@ -174,4 +174,33 @@ assert.ok(/\$\("empty-ext"\)\.hidden = !ext/.test(mts), "the Get-the-extension a
 assert.ok(/state\.view === "failed"\) \{[\s\S]{0,300}add = false/.test(mts), "the failed empty state must offer no New download action (nothing to add that helps)");
 assert.ok(mts.indexOf('title = "No results"') < mts.indexOf("else if (state.items.length)"), "the query branch must win before the per-view branches (searching inside any view — even an empty app — shows the no-results state)");
 
+// 13. Context menus (Session 7.1, spec §11 / MASTER-PLAN Phase 7): the item
+//     menu offers the state-appropriate action set — Open gated on completed,
+//     Show in folder, View details, Pause/Resume/Retry per the 2.2 state
+//     matrix, Copy link, Remove — and the multi-selection menu gates
+//     Pause/Resume on what the selection can actually run. The menu itself
+//     must be keyboard-operable: it takes focus on open, Esc closes it, the
+//     arrows/Home/End walk its entries, and focus returns to the invoker.
+//     Destructive semantics: removal never silently deletes a file — the
+//     delete-files checkbox rides only on the remove dialog, which alone
+//     carries the deleteFiles flag to the remove command.
+assert.ok(/"View details", run: \(\) => select\(it\.id\)/.test(mts), "the item menu must offer View details through the select() path (the inspector is the detail surface)");
+assert.ok(/"Open", keys: \["Enter"\], enabled: it\.status === "completed"/.test(mts), "Open must stay gated on completed (never active for an unfinished item)");
+assert.ok(/isActive\(it\) \? \{ icon: "pause", label: "Pause", keys: \["Space"\]/.test(mts), "Pause must follow the 2.2 state matrix (active items only)");
+assert.ok(/label: it\.status === "error" \? "Retry" : "Resume", keys: \["Space"\], enabled: it\.status !== "completed"/.test(mts), "Resume/Retry must follow the state matrix and never be active for completed items");
+assert.ok(/it\.status === "completed" \? b\("open", "Open", "open"\)\s+:\s+it\.status === "error" \? b\("resume", "Retry", "retry"\)\s+:\s+isActive\(it\) \? b\("pause", "Pause", "pause"\)\s+:\s+b\("resume", "Resume", "play"\)/.test(mts), "the hover pills must keep the per-state first action (2.2 matrix unchanged)");
+assert.ok(/const anyActive = items\.some\(isActive\);/.test(mts) && /label: `Pause \$\{items\.length\}`, enabled: anyActive/.test(mts), "the multi menu must gate Pause on the selection holding an active item");
+assert.ok(/const anyHalted = items\.some\(\(i\) => i\.status === "paused" \|\| i\.status === "error"\);/.test(mts) && /label: `Resume \$\{items\.length\}`, enabled: anyHalted/.test(mts), "the multi menu must gate Resume on the selection holding a halted (paused/failed) item");
+assert.ok(/function closeMenu\(\) \{[\s\S]{0,240}if \(inv && inv\.isConnected\) inv\.focus\(\);/.test(mts), "closing the menu must hand focus back to what opened it");
+assert.ok(/if \(!\$\("menu"\)\.hidden\) \{[\s\S]{0,160}k === "Escape"[\s\S]{0,80}closeMenu\(\); return;/.test(mts), "an open menu must own Escape before the row shortcuts");
+assert.ok(/k === "ArrowDown" \|\| k === "ArrowUp" \|\| k === "Home" \|\| k === "End"\) \{ e\.preventDefault\(\); menuKey\(k\); return; \}/.test(mts) && /function menuKey\(k: string\)/.test(mts), "arrows/Home/End must walk the open menu's entries");
+assert.ok(/\[\.\.\.menu\.querySelectorAll<HTMLButtonElement>\("button:not\(\[disabled\]\)"\)\]\[0\]\?\.focus\(\);/.test(mts), "showMenu must focus the first enabled entry on open");
+assert.ok(/menuInvoker = invoker \?\? null;/.test(mts), "showMenu must remember its invoker for the focus return");
+// The destructive contract (§11): "Remove from list" never deletes the file.
+assert.ok(html.includes("<span>Also delete the file from disk</span>"), "the delete-files option must stay separate and clearly worded");
+assert.ok(/\$\("del-files-row"\)\.hidden = live;/.test(mts) && /\$\("del-files-row"\)\.hidden = live === items\.length;/.test(mts), "the delete-files checkbox may appear only when the removal includes completed items");
+assert.ok(/deleteFiles: \$\("del-files"\)\.checked/.test(mts), "the remove command must carry the checkbox state — never a silent delete");
+assert.ok(/label: it\.status === "completed" \? "Remove…" : "Cancel download…"/.test(mts), "the menu's destructive entry must name the real semantics per state (remove vs cancel)");
+console.log("Context menu contract holds (spec §11: state matrix, keyboard access, destructive semantics)");
+
 console.log("New download dialog visibility contract holds (spec §3/§4; composer parity per §6)");

@@ -762,10 +762,15 @@ function askDeleteMany(items: Item[]) {
 }
 function manyMenu(items: Item[], x: number, y: number) {
   const ids = items.map((i) => i.id);
+  // The 2.2 state matrix, extended to the menu (spec §11: never expose an
+  // action the state cannot run): Pause needs something active to pause,
+  // Resume something halted (paused or failed) to resume.
+  const anyActive = items.some(isActive);
+  const anyHalted = items.some((i) => i.status === "paused" || i.status === "error");
   showMenu(x, y, [
     { title: `${items.length} downloads selected` },
-    { icon: "pause", label: `Pause ${items.length}`, run: () => pause(ids) },
-    { icon: "play", label: `Resume ${items.length}`, run: () => resume(ids) },
+    { icon: "pause", label: `Pause ${items.length}`, enabled: anyActive, run: () => pause(ids) },
+    { icon: "play", label: `Resume ${items.length}`, enabled: anyHalted, run: () => resume(ids) },
     "-",
     { icon: "trash", label: `Remove ${items.length}…`, danger: true, run: () => askDeleteMany(items) },
   ]);
@@ -781,7 +786,7 @@ function act(name: string, it: Item | null | undefined, anchor?: HTMLElement) {
     case "copy": return void copy(it.url, "Link copied");
     case "copy-path": return void copy(it.path, "Path copied");
     case "delete": return askDelete(it);
-    case "more": { const r = anchor!.getBoundingClientRect(); return itemMenu(it, r.right - 220, r.top - 8, true); }
+    case "more": { const r = anchor!.getBoundingClientRect(); return itemMenu(it, r.right - 220, r.top - 8, true, anchor); }
   }
 }function select(id: number | null, scroll = true) {
   state.selected = id;
@@ -798,16 +803,38 @@ function move(d: number) {
 // ---------- menus ----------
 interface MenuEntry { label: string; icon?: string; keys?: string[]; enabled?: boolean; danger?: boolean; checked?: boolean; dot?: string; run: () => void }
 type MenuLine = MenuEntry | "-" | { title: string };
-function showMenu(x: number, y: number, entries: MenuLine[], above = false) {
+// The open menu owns the keyboard (spec §11: menus must work for mouse,
+// keyboard and touch): it takes focus on open, Esc closes it and hands focus
+// back to what opened it, and the arrows/Home/End walk its entries. The 2.2
+// pills reach it through act("more") and keep their own tab-stop path.
+let menuInvoker: HTMLElement | null = null;
+function closeMenu() {
+  const menu = $("menu");
+  if (menu.hidden) return;
+  menu.hidden = true;
+  const inv = menuInvoker;
+  menuInvoker = null;
+  if (inv && inv.isConnected) inv.focus();
+}
+function menuKey(k: string) {
+  const bs = [...$("menu").querySelectorAll<HTMLButtonElement>("button:not([disabled])")];
+  if (!bs.length) return;
+  const i = bs.indexOf(document.activeElement as HTMLButtonElement);
+  const n = k === "Home" ? 0 : k === "End" ? bs.length - 1 : i < 0 ? (k === "ArrowDown" ? 0 : bs.length - 1) : (i + (k === "ArrowDown" ? 1 : -1) + bs.length) % bs.length;
+  bs[n].focus();
+}
+function showMenu(x: number, y: number, entries: MenuLine[], above = false, invoker?: HTMLElement) {
   const menu = $("menu");
   menu.innerHTML = entries.map((e, i) => e === "-" ? `<div class="msep"></div>` : "title" in e ? `<div class="mtitle">${e.title}</div>` :
     `<button data-i="${i}" class="${e.danger ? "danger" : ""}" ${e.enabled === false ? "disabled" : ""}>${e.icon ? icon(e.icon) : e.dot ? `<span class="ni-dot" style="background:${e.dot};margin:0 3px"></span>` : ""}<span>${e.label}</span>${e.checked ? `<span class="mcheck">${icon("check")}</span>` : e.keys ? `<span class="mh">${e.keys.map((k) => `<kbd>${k}</kbd>`).join("")}</span>` : ""}</button>`).join("");
-  menu.onclick = (ev) => { const b = target(ev).closest<HTMLElement>("button[data-i]"); if (b) { menu.hidden = true; (entries[Number(b.dataset.i)] as MenuEntry).run(); } };
+  menu.onclick = (ev) => { const b = target(ev).closest<HTMLElement>("button[data-i]"); if (b) { closeMenu(); (entries[Number(b.dataset.i)] as MenuEntry).run(); } };
   menu.hidden = false;
   const r = menu.getBoundingClientRect();
   if (above) y = y - r.height;
   menu.style.left = `${Math.max(8, Math.min(x, innerWidth - r.width - 8))}px`;
   menu.style.top = `${Math.max(8, Math.min(y, innerHeight - r.height - 8))}px`;
+  menuInvoker = invoker ?? null;
+  [...menu.querySelectorAll<HTMLButtonElement>("button:not([disabled])")][0]?.focus();
 }
 async function downloadNext(it: Item) {
   const ok = await invoke("download_next", { id: it.id }).catch(() => false);
@@ -820,10 +847,13 @@ async function replaceLink(it: Item) {
   try { await invoke("set_url", { id: it.id, url }); toast("Link replaced, resuming", "ok"); }
   catch (e) { toast(esc(String(e)), "err"); }
 }
-function itemMenu(it: Item, x: number, y: number, above = false) {
+function itemMenu(it: Item, x: number, y: number, above = false, invoker?: HTMLElement) {
   showMenu(x, y, [
     { icon: "open", label: "Open", keys: ["Enter"], enabled: it.status === "completed", run: () => act("open", it) },
     { icon: "folder", label: "Show in folder", keys: ["O"], run: () => act("folder", it) },
+    // §11's View details: the inspector is the detail surface (Session 3.2);
+    // selecting the row shows it — the same path a plain click on the row takes.
+    { icon: "info", label: "View details", run: () => select(it.id) },
     "-",
     isActive(it) ? { icon: "pause", label: "Pause", keys: ["Space"], run: () => pause([it.id]) }
       : { icon: it.status === "error" ? "retry" : "play", label: it.status === "error" ? "Retry" : "Resume", keys: ["Space"], enabled: it.status !== "completed", run: () => resume([it.id]) },
@@ -834,9 +864,9 @@ function itemMenu(it: Item, x: number, y: number, above = false) {
     { icon: "link", label: "Copy link", keys: ["C"], run: () => act("copy", it) },
     "-",
     { icon: "trash", label: it.status === "completed" ? "Remove…" : "Cancel download…", keys: ["Del"], danger: true, run: () => askDelete(it) },
-  ], above);
+  ], above, invoker);
 }
-document.addEventListener("mousedown", (e) => { if (!target(e).closest<HTMLElement>("#menu") && !target(e).closest<HTMLElement>("#limit-btn") && !target(e).closest<HTMLElement>("[data-ins=more]")) $("menu").hidden = true; });
+document.addEventListener("mousedown", (e) => { if (!target(e).closest<HTMLElement>("#menu") && !target(e).closest<HTMLElement>("#limit-btn") && !target(e).closest<HTMLElement>("[data-ins=more]")) { $("menu").hidden = true; menuInvoker = null; } });
 document.addEventListener("contextmenu", (e) => { if (!target(e).closest<HTMLElement>("input, textarea")) e.preventDefault(); });
 
 // ---------- events ----------
@@ -954,11 +984,18 @@ const limitEntries = (): MenuLine[] => [
   "-",
   { icon: "sliders", label: "Custom…", run: () => openSettings("speed") },
 ];
-$("limit-btn").onclick = (e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); showMenu(r.left, r.top - 6, limitEntries(), true); };
+$("limit-btn").onclick = (e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); showMenu(r.left, r.top - 6, limitEntries(), true, e.currentTarget as HTMLElement); };
 
 document.addEventListener("keydown", (e) => {
   const mod = e.ctrlKey || e.metaKey, k = e.key;
   if (mod && k.toLowerCase() === "k") { e.preventDefault(); if (!$("dlg-palette").open) openPalette(); return; }
+  // An open menu owns the keyboard first (spec §11): Esc closes it and hands
+  // focus back to what opened it; the arrows/Home/End walk its entries —
+  // before the row shortcuts, which stay intact when no menu is open.
+  if (!$("menu").hidden) {
+    if (k === "Escape") { e.preventDefault(); closeMenu(); return; }
+    if (k === "ArrowDown" || k === "ArrowUp" || k === "Home" || k === "End") { e.preventDefault(); menuKey(k); return; }
+  }
   if (document.querySelector("dialog[open]") || target(e).closest?.("input, textarea, select")) return;
   // A focused button (row action, header Clear) handles Space/Enter with its
   // native activation; firing the selected row's shortcut too would act on

@@ -7,6 +7,21 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- State-aware context menus with safe keyboard/touch access for every menu
+  surface (Session 7.1, spec §11): the item menu gains the missing
+  **View details** entry (it selects the row, which opens the inspector —
+  the detail surface built in 3.2), the multi-selection menu now gates
+  Pause and Resume on what the selection can actually run (the 2.2 state
+  matrix extended to menus: Pause N needs an active item in the selection,
+  Resume N a paused or failed one — an all-completed selection shows Pause
+  muted, exactly as a single completed item does), and every menu — item,
+  multi-selection and the network speed-limit chip — now takes keyboard
+  focus when it opens (first enabled entry), walks its enabled entries
+  with the arrow keys/Home/End, and hands focus back to whatever opened it
+  on Esc or on activating an entry (the row's More pill, the inspector's
+  More button, the limit chip). The hover pills' tab-stop path, the row
+  keyboard shortcuts and all shipped menu entries are unchanged and were
+  re-verified live.
 - Purposeful empty states for every view (Session 6.2): a fresh app
   keeps the onboarding state ("No downloads yet" with New download and
   Get the browser extension), and each now-empty view explains itself
