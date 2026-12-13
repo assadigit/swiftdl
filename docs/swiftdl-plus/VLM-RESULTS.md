@@ -1,3 +1,42 @@
+## Session 6.1 — Network widget review (2026-12-13)
+
+Captures: qa/session-6-1/ (6 files, PIL-verified; idle after the 18 s
+recent-window wait); reference dashboard-light-dark-approved-direction.png
++ the written §9 contract. Three rounds (transcripts in vlm/:
+review-{light,dark}, recheck-{light,dark}, final + final-active). Triage
+discipline as before — canvas pixel audits are this session's instrument.
+
+Round 1 (review):
+
+| ID | Severity | Region | Claim | Triage / Action | Rechecked |
+|---|---|---|---|---|---|
+| NW-01/N1 | ~~Major~~ → **Kernel fixed** | Idle graph | "full-height historical plateau at idle — implies traffic" | VALID: the y-scale maxed over the whole 120-sample buffer, so real stale samples kept a tall plateau ~60 s after pause. Fix: recent-window y-scale + all-zero-recent → draw only the flat faint baseline. | **Yes** — pixel audit: 0 green px in the graph band both themes; recheck confirmed |
+| NW-02 | ~~Major~~ → Refuted | Graph height/fill vs reference | The 34px graph is the app's shipped widget idiom since 0.1 (reduced in 1.1's VLM S-item on sparkline weight); the reference is a concept. Logged for 10.2. | — |
+| NW-03/N3 | ~~Minor~~ → Refuted (kept) | Footer "3 active, 1 queued · X left" | Pre-existing real content (queue info). Removing real information to match a reference's shorter string is worse. Kept. | — |
+| NW-04/N4 | ~~Minor~~ → Logged | Limit chip amber louder than No-limit | Pre-existing 1.1 treatment (amber = active constraint). 10.2. | — |
+| NW-05 | ~~Minor~~ → Refuted | "Reference has an upload line — implement it" | The written spec §9 says nothing about uploads; the reference is a concept image whose content is explicitly NOT a requirement (kit rule). | — |
+| NW-06..NW-10 | Minor/Polish → Logged/Refuted | padding, cap-height alignment, insets, separator rhythm, "no dark captures" | Geometry nits (10.2); the coverage claim was a review-set artifact (dark captures existed, the prompt sent light-only). | — |
+
+Round 2 (recheck): the idle fix confirmed in dark ("no green plateau; only
+a faint short baseline dash; dimmed 0 B/s; Idle footer — resolved").
+New claims triaged: "Critical — idle still shows plateau" was the 3 s
+capture racing the 15 s recent-window decay (a REAL residual tail, re-shot
+after the 18 s wait → 0 green px); "U-shape active graph / stale buffer in
+dark" was the REAL pause→resume history (a graph of real samples being
+accused of being stale — re-taken after stabilization); "dark missing area
+fill" not visible after stabilization (PASS); "missing theme screens" —
+each recheck prompt carried only half the set (routing artifact; the final
+pass sent all six).
+
+Final pass (all six captures): 5/6 states pass; the dark-ACTIVE Major
+(U-shape) re-triaged as above; re-captured → final-active pass:
+**light PASS, dark PASS, zero mismatches** ("continuous curve with
+equivalent-weight soft area fill … all text elements legible").
+
+**Verdict: SHIP** — the one real defect (idle plateau) fixed + pixel-verified;
+every other Critical/Major refuted by pixel audit, capture-timing
+analysis, or the concept-not-requirement rule.
+
 ## Session 5.2 — Search & no-results review (2026-12-13, restored session)
 
 Captures: qa/session-5-2/ (12 files, PIL-verified 0.997–1.000); reference

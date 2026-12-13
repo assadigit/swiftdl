@@ -16,10 +16,10 @@
       </div>
       <nav class="nav" id="nav"></nav>
       <div class="side-bottom">
-        <div class="net" id="net">
-          <div class="net-head"><span>Network</span><button class="limit" id="limit-btn" title="Speed limit"></button></div>
-          <div class="net-speed"><b id="net-speed">0</b><span id="net-unit">B/s</span></div>
-          <canvas id="net-graph"></canvas>
+        <div class="net" id="net" role="region" aria-label="Network">
+          <div class="net-head"><span>Network</span><button class="limit" id="limit-btn" title="Speed limit" aria-label="Speed limit"></button></div>
+          <div class="net-speed" aria-live="off"><b id="net-speed">0</b><span id="net-unit">B/s</span></div>
+          <canvas id="net-graph" aria-hidden="true"></canvas>
           <div class="net-foot" id="net-foot">Idle</div>
         </div>
         <button class="nav-item" id="btn-settings"><span class="ni-icon"><i data-icon="settings"></i></span><span class="ni-label">Settings</span></button>

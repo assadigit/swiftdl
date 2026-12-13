@@ -115,7 +115,16 @@ function areaChart(canvas: HTMLCanvasElement, data: number[], { grid = false, fi
   const accent = css.getPropertyValue("--accent").trim();
   const line = css.getPropertyValue("--border").trim();
   const faint = css.getPropertyValue("--faint").trim();
-  const max = Math.max(1, ...data) * 1.2;
+  // The y-scale follows the RECENT window (the last quarter of the sample
+  // history), not the whole buffer: at idle the recent samples are real
+  // zeros, and scaling to stale full-intensity history would keep a tall
+  // plateau on screen for the whole buffer's decay — implying traffic the
+  // backend is no longer reporting (spec §9 "avoid implying network
+  // activity"). Older samples still draw (clipped at the top when they
+  // exceed the recent scale); the graph settles to its flat real baseline
+  // within seconds of going idle instead of ~60 s.
+  const recent = data.slice(-Math.max(8, Math.floor((data.length || 1) / 4)));
+  const max = Math.max(1, ...recent) * 1.2;
   // With a scale, labels get their own margin on the right so the graph
   // never draws over them.
   const gutter = grid ? 58 : 0;
@@ -137,7 +146,14 @@ function areaChart(canvas: HTMLCanvasElement, data: number[], { grid = false, fi
     ctx.setLineDash([]);
   }
   const n = HISTORY, span = Math.max(Math.min(data.length, n), 30) - 1;
-  const pts = data.slice(-n).map((v, i, a): [number, number] => [pw - (a.length - 1 - i) * (pw / span), yOf(v)]);
+  // When the RECENT window is all zeros (idle), the stale tail would tower
+  // over the 1-byte floor of the recent-based scale — its area fill would
+  // cover the whole widget and read as traffic the backend is no longer
+  // reporting. The idle graph therefore draws only the recent flat series
+  // (real zeros); the stale tail is dropped until real traffic returns.
+  const quiet = !recent.some((v) => v > 0);
+  const series = quiet ? recent : data;
+  const pts = series.map((v, i, a): [number, number] => [pw - (a.length - 1 - i) * (pw / span), yOf(v)]);
   if (pts.length < 2) return;
   const path = new Path2D();
   pts.forEach(([x, y], i) => {
@@ -148,8 +164,14 @@ function areaChart(canvas: HTMLCanvasElement, data: number[], { grid = false, fi
   area.lineTo(pts[pts.length - 1][0], h - bottom); area.lineTo(pts[0][0], h - bottom); area.closePath();
   const g = ctx.createLinearGradient(0, 0, 0, h);
   g.addColorStop(0, accent + "40"); g.addColorStop(1, accent + "00");
-  if (fill) { ctx.fillStyle = g; ctx.fill(area); }
-  ctx.strokeStyle = accent; ctx.lineWidth = 1.5; ctx.stroke(path);
+  // An all-zero series draws as its flat real baseline; under the widget's
+  // idle treatment the line drops to the faint ramp so the graph itself
+  // says "no activity" (spec §9 — the samples are real zeros, never a
+  // fabricated wiggle, and the line keeps the samples' truth visible).
+  if (fill && !quiet) { ctx.fillStyle = g; ctx.fill(area); }
+  ctx.strokeStyle = quiet ? faint : accent;
+  ctx.lineWidth = quiet ? 1 : 1.5;
+  ctx.stroke(path);
 }
 
 // ---------- sidebar ----------
@@ -170,11 +192,19 @@ function renderNav() {
   const active = state.items.filter((i) => i.status === "downloading");
   const queued = state.items.filter((i) => i.status === "queued").length;
   const total = active.reduce((s, i) => s + (i.speed || 0), 0);
+  // The widget's aggregate is the real sum of the downloading items' speeds
+  // (spec §9: current aggregate download speed, from real samples only —
+  // never fabricated). The idle state is explicit: at zero speed the number
+  // reads 0 B/s, the footer says Idle and the widget itself dims so the
+  // "clearly idle" requirement reads at a glance, not only in the text.
   const [v, u] = total > 0 ? parts(total) : ["0", "B"];
   $("net-speed").textContent = v;
   $("net-unit").textContent = `${u}/s`;
+  $("net").classList.toggle("idle", total === 0);
   const left = active.reduce((s, i) => s + Math.max(0, (i.size || 0) - i.downloaded), 0);
   $("net-foot").textContent = active.length ? `${active.length} active${queued ? `, ${queued} queued` : ""} · ${bytes(left)} left` : queued ? `${queued} queued` : "Idle";
+  // A configured limit shows quietly (spec §9): the chip states the cap; the
+  // amber tint marks it as an active constraint, not a status.
   const lim = state.settings?.speedLimitKib || 0;
   $("limit-btn").textContent = lim ? `≤ ${bytes(lim * 1024)}/s` : "No limit";
   $("limit-btn").classList.toggle("on", !!lim);

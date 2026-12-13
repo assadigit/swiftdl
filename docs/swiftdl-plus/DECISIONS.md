@@ -459,6 +459,24 @@ at the repo root).
     field's × and Esc clear paths share setSearch with the no-results
     button. The glyph's final production form belongs to the 5.1 icon pass
     (asset-gated) like every other inline icon.
+24. **Session 6.1 — the network widget's truthfulness model (spec §9):**
+    the aggregate speed stays the real `active.reduce(speed)` sum (already
+    truthful; only presentation changed). The graph's y-scale follows the
+    RECENT window (the last quarter of the sample history) instead of the
+    whole buffer, and when that recent window is all-zero the stale tail is
+    dropped entirely (faint 1px baseline, no fill): a widget that showed
+    full-height real-but-stale samples for ~60 s after the last pause read
+    as traffic the backend was no longer reporting — the exact §9
+    "avoid implying network activity" violation. Older samples still draw
+    while traffic is live; nothing is ever fabricated. Idle presentation:
+    `.net.idle` dims the big number to the muted ramp; the canvas stays in
+    the DOM (real zeros) and is aria-hidden (decorative); the readout is
+    deliberately NOT aria-live (it changes every 500 ms — a live region
+    would spam screen readers; the footer carries the same information).
+    The widget became a labelled `role="region" aria-label="Network"`.
+    Session routing decision: 5.1 is asset-gated and Bundle A was absent
+    (checked twice), so 6.1 ran as the asset-independent fallback and the
+    session ends at the asset gate.
 
 ## Architecture map (Session 0.1 audit)
 

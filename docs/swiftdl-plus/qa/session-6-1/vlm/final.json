@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "## Review verdict: 5 of 6 states pass; 1 Major issue in DARK ACTIVE graph\n\n**Passing states (no action):**\n- Light ACTIVE: real curve + soft green area, 13.2 MB/s, \"1 active · 2.52 GB left\", \"No limit\" chip — ✅\n- Light IDLE: dimmed 0 B/s, \"Idle\" footer, flat faint 1px baseline, no plateau — ✅ (prior Critical fix confirmed)\n- Light LIMIT-SET: \"≤ 1.00 MB/s\" chip quiet and legible; idle rendering identical to idle state — ✅\n- Dark IDLE: dimmed 0 B/s, \"Idle\" footer, flat faint baseline, no plateau — ✅\n- Dark LIMIT-SET: amber \"≤ 1.00 MB/s\" chip legible on dark surface without shouting; idle rendering correct — ✅\n\n**Findings table:**\n\n| ID | Severity | Region | Observed mismatch | Required correction | Rechecked |\n|----|----------|--------|-------------------|---------------------|-----------|\n| N-01 | Major | Dark theme, ACTIVE Network widget — sparkline area | Graph does not read as recent throughput: the line hugs the zero baseline across most of the width with tall spikes only at the left and right edges, forming a U/step shape. This contradicts the 13.0 MB/s steady-state headline and the light-theme counterpart, which shows a continuous jagged curve with soft area fill. Reads as a stale/partial buffer or wrong series being drawn in dark theme. | Render the same continuous throughput series as light theme: jagged line tracking ~13 MB/s across the full time window with a soft area fill under the curve at the dark-theme opacity token (subtle green fill, clearly visible but not glowing). Verify the data buffer is populated before first dark-theme paint. | ☐ |\n| N-02 | Minor | Dark theme, ACTIVE widget — area fill vs. light theme | Even accounting for N-01, the dark active graph shows no perceptible soft area fill under the curve segments, while light theme has a visible soft green fill — a theme-parity gap in the graph treatment. | Define a dark-theme fill token (green at ~12–15% opacity, e.g. matching the dark progress-bar fill) so the area fill is visible in both themes at equivalent perceptual weight. | ☐ |\n| N-03 | Minor | Dark theme, bottom-right toast \"Settings saved\" | Toast overlaps the lower-right region adjacent to the Network widget and clips the \"Preview · simulated downloads\" footer text. Not a widget-state defect, but it obscures content in the captured dark-active state and could cover the widget footer at narrower widths. | Re-position toast so it clears the Network widget's footer row and the main-panel footer text (e.g. raise ~16px, or inset from the right edge above the footer line). | ☐ |\n| N-04 | Polish | All idle states, graph baseline | Baseline is present and faint as required, but in light theme it sits very close to the footer divider, making it read slightly like a stray rule rather than a chart baseline. | Nudge baseline 2–3px above the footer divider (or add ~2px bottom padding in the graph area) so it reads as an intentional zero line in both themes. | ☐ |\n\n**Subordination & palette check (both themes):** widget remains visually subordinate — muted card surface, smaller type scale than the list, no glow/emphasis; neutral grays hold in idle states, green reserved for active throughput, amber only on the limit chip. No color-category violations.\n\n**Scope note:** this is a static-capture review only. Runtime behavior (live series updates, buffer transitions on pause/resume, chip persistence) cannot be confirmed from screenshots and requires functional verification.",
+        "reasoning_content": "Review the six Network widget captures. Find issues.\n\nLight active (1): graph shows curve + soft area, 13.2 MB/s, footer \"1 active · 2.52 GB left\", chip \"No limit\". Good.\n\nLight idle (2): 0 B/s, Idle footer, flat faint baseline. Good.\n\nLight limit (3): chip ≤ 1.00 MB/s, idle same. Good.\n\nDark active (4): graph looks odd — flat line mostly, with spikes at left and right edges, plateau in middle? The dark active graph appears to show a mostly flat line with tall spikes at edges — reads as flat baseline rather than throughput curve. Actually description: dark active graph shows a line low across with peaks at ends — looks like a \"U\" shape, not matching 13.0 MB/s steady throughput. Flag Major: dark active graph doesn't show realistic recent throughput curve consistent with 13.0 MB/s; area fill appears missing/dim. Correct.\n\nAlso dark active has \"Settings saved\" toast overlapping bottom — not widget, fine; but toast covers footer area? It's near widget bottom right overlapping main panel, minor maybe out of scope.\n\nDark idle (5): baseline present, 0 B/s, Idle footer. Good.\n\nDark limit (6): chip ≤ 1.00 MB/s amber, idle fine.\n\nDark active graph line appears to hug bottom then spike at right edge — inconsistent. Also dark active footer \"1 active · 2.43 GB left\".\n\nLimit chip dark idle: amber chip on dark background — legible, quiet.\n\nCheck baseline visibility in light idle: faint line present. Dark idle: line present.\n\nMinor: dark active graph area fill seems absent/very faint compared to light theme — theme parity issue.\n\nAlso in light idle, baseline is quite low/short — consistent.\n\nAnother: dark active graph shows discontinuity — spikes at both edges with flat middle suggests stale/zero data mid-buffer while headline says 13.0 MB/s — Major.\n\nTable.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797171371,
+  "id": "202612132215481253c3b703a84e03",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612132215481253c3b703a84e03",
+  "usage": {
+    "completion_tokens": 1225,
+    "completion_tokens_details": {
+      "reasoning_tokens": 415
+    },
+    "prompt_tokens": 6251,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 7476
+  }
+}

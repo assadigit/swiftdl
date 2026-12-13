@@ -80,8 +80,9 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   confirmed the defect live on origin/main (no header search field at all;
   `state.search` unreachable from the UI), re-implemented the session per
   the documented scope, and re-verified it end-to-end.
-- **Next session:** 6.1 — Network widget (asset-independent); 5.1 stays
-  asset-gated on Bundle A.
+- **Next session:** 5.1 — Category icons & Session 1.2 Part B production
+  icon, ASSET-GATED on Bundle A (SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip,
+  absent from the repo root at this checkpoint).
 
 ## Phase / session status
 
@@ -97,7 +98,7 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 4 New Download dialog | 4.1 Dialog layout & visibility | **Complete** (this commit; + restored 3.2-reverify fix) |
 | 5 Categories & search | 5.1 Category icon/color system | Not started — final icons asset-gated (Bundle A) |
 | 5 Categories & search | 5.2 Search & organization | **Complete** (restored + re-verified this session) |
-| 6 Network & empty states | 6.1 Network widget | Not started |
+| 6 Network & empty states | 6.1 Network widget | **Complete** (this session; 5.1 asset-gated so 6.1 ran as the fallback) |
 | 6 Network & empty states | 6.2 Empty states | Not started |
 | 7 Context menus | 7.1 Context menu & hover actions | Not started |
 | 8 Notifications | 8.1 Settings & system integration | Not started |
@@ -106,6 +107,89 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 9 Sounds | 9.2 Integrate final five sounds | Not started — asset-gated (Bundle B) |
 | 10 Final QA | 10.1/10.2/10.3 | Not started |
 
+
+## Session 6.1 — Network widget (2026-12-13, asset-independent fallback)
+
+**Routing note:** Session 5.1 is ASSET-GATED on Bundle A
+(`SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip`), which was NOT present in the repo
+root at this checkpoint (checked and re-checked after the 5.2 restoration
+commit). Per the fallback rule, this session ran the asset-independent
+6.1 instead and ends at the asset gate requesting Bundle A.
+
+**Scope:** per MASTER-PLAN Phase 6 / PRODUCT-UX-SPEC §9 — the compact
+sidebar Network widget: current aggregate download speed from REAL samples,
+a small recent-throughput area graph, a clear idle state at zero speed
+(no fabricated activity), the configured speed limit shown quietly, and
+graceful handling of no-sample history and app start. The widget's real
+data plumbing (renderNav's aggregate sum, totalHist sampling, the limit
+menu) is preserved — restyled/completed, not rebuilt.
+
+**Pre-change audit (all live-verified against the mock):** the widget was
+already truthful — the big number equals the real sum of downloading
+items' speeds (binary units; deltas ≤0.05 = render rounding only), the
+graph paints the real totalHist samples, the limit chip reads
+"No limit"/"≤ N KB/s" and the mock's step() genuinely caps throughput
+under a limit (measured settling 6.9 → 245 KB/s under a 256 KB/s cap).
+Gaps found: no widget region semantics/aria-label; the limit chip had
+title but no aria-label; the idle state did not READ as idle — the
+120-sample history window kept a full-height plateau of REAL stale samples
+for ~60 s after the last download paused (implying traffic the backend no
+longer reported — the §9 violation), and the graph scale maxed over the
+whole buffer so it never flattened.
+
+**Completed:**
+
+1. **Idle graph truthfulness** (the session's core fix): areaChart's
+   y-scale now follows the RECENT window (the last quarter of the sample
+   history), not the whole buffer — at idle the recent samples are real
+   zeros, so the graph settles to its flat baseline within seconds
+   instead of ~60 s; and when the recent window is all-zero the stale
+   tail is dropped entirely (the quiet flag: faint 1px baseline only, no
+   fill, no plateau). Verified by canvas row-density probes: idle at 3 s
+   and 9 s paints exactly rows 31–32 (the flat baseline), 0 green pixels
+   in the graph band in BOTH themes; resume restores the real curve
+   (26–27 painted rows). The inspector's Speed graph (fill:false) is
+   unaffected and verified.
+2. **Idle presentation (§9's "clearly says Idle"):** `.net.idle` — at
+   zero aggregate the big number dims to the muted ramp (550 weight),
+   the unit to faint; foot "Idle"; speed "0 B/s" — verified
+   `--muted #737B72` applied live.
+3. **Semantics/a11y:** the widget is a labelled region
+   (`role="region" aria-label="Network"`), the canvas is aria-hidden
+   (decorative), the limit chip gained `aria-label="Speed limit"` (it
+   already had title), and the speed readout keeps `aria-live="off"`
+   (it changes every 500 ms — a live region would spam; the footer
+   carries the same information quietly).
+4. **Verification:** build/check green at every round (final build
+   610–647 ms); extension exit 0; `cargo test --workspace` 91/0/11 ×2,
+   **no Rust file changed**. Objective checks recorded in
+   TEST-RESULTS.md: aggregate truthfulness across ticks (5 samples,
+   binary-unit deltas ≤0.05); limit chip states; limit enforcement
+   (settling curve); idle canvas pixel audits both themes; the
+   5.2/2.1/2.2/3.1/3.2/4.1 regression spot re-runs (search still
+   truthful — the 6.1 change touched renderNav/areaChart only).
+   6 captures in `qa/session-6-1/` (active/idle/limit × light/dark),
+   PIL-verified; idle captured after the 18 s recent-window wait so the
+   baseline is fully settled. VLM three rounds: round-1 Major (idle
+   plateau) — the real kernel, fixed (recent-window scale + quiet idle
+   rendering) and re-verified with pixel audits; recheck claims
+   (missing-theme screens, "U-shape active graph", "dark missing fill")
+   were capture-workflow artifacts (the recheck prompts included only
+   half the set each; the U-shape was the REAL post-resume pause→ramp
+   history; re-taken after stabilization both active states PASS with
+   zero mismatches); remaining items (chip loudness weight, footer
+   contrast) logged for 10.2. Final verdict SHIP (VLM-RESULTS.md
+   Session 6.1).
+
+**Known issues / deferred:** the limit chip's amber weight when ON
+(pre-existing since 1.1, VLM'd as Minor/Polish — 10.2); footer "N active,
+M queued · X left" carries the queued count (pre-existing content, kept —
+removing real information to satisfy a reference would be worse); the
+graph's left edge inset (Polish, 10.2).
+
+**Risks / blockers:** Bundle A still pending for 5.1 —
+`OWNER ASSET UPLOAD REQUIRED — waiting for
+SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip`.
 
 ## Session 5.2 — Search & organization, restored (2026-12-13)
 

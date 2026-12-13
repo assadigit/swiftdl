@@ -1,4 +1,70 @@
-## Session 5.2 — Search & organization, restored (2026-12-13)
+## Session 6.1 — Network widget (2026-12-13, asset-independent fallback)
+
+Session 5.1 was asset-gated (Bundle A absent from the repo root — checked
+twice), so 6.1 ran as the fallback per the routing rule. Working tree at
+7dcacd1 (the restored 5.2 checkpoint, pushed to origin). Baseline for this
+session = the 5.2 final state (green).
+
+### Final (post-change)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 610–647 ms (three rounds) |
+| `npm run check` | **PASS** — 3 contract test groups (search §11 included) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** ×2 — 91 / 0 / 11; **no Rust file changed** |
+
+### (a) Aggregate-speed truthfulness (5 live samples, binary units)
+
+| model sum (B/s) | shown | delta |
+|---|---|---|
+| 37,596,336 | 35.9 MB/s | 0.05 (35.85 MiB) |
+| 38,080,267 | 36.3 MB/s | 0.02 |
+| 37,731,105 | 36.0 MB/s | 0.02 |
+| 37,180,916 | 35.5 MB/s | 0.04 |
+| 38,309,768 | 36.5 MB/s | 0.04 |
+
+(The "MB/s" label is the app's long-shipped decimal-ish rendering of the
+binary ladder — the deltas are render rounding only; the number is the real
+`active.reduce(speed)` sum.)
+
+### (b) Idle state — canvas pixel audits
+
+Pause-all, then canvas row-density probes: at 3 s AND 9 s the graph paints
+exactly rows 31–32 (the flat faint 1px baseline) — 0 green pixels in the
+graph band in BOTH themes (pixel-sampled the captures). Speed shows 0 B/s,
+foot "Idle", the big number dimmed (`--muted #737B72` computed live).
+Resume: the real curve returns (26–27 painted rows; speed 38.3 MB/s). The
+pre-change idle kept a full-height plateau of stale REAL samples for the
+120-sample window (~60 s) — the §9 "implying activity" violation, fixed
+by the recent-window y-scale + quiet rendering.
+
+### (c) Speed-limit display + enforcement
+
+Through the real limit menu: chip → "≤ 256 KB/s" with `.on` (amber);
+throughput settles 6.9 → 245 KB/s over 10 ticks (the mock's real cap);
+chip → "No limit" on removal. Limit chip states verified both themes.
+
+### (d) Regressions (spot re-runs after the renderNav/areaChart change)
+
+5.2 search: field present, one affordance, queries 'ubu'/'music'/'zzzz'
+all truthful (visible == model matches); 2.1 grouping: headers/counts
+match rows; 2.2 action matrix on the visible rows exact; 3.1 bar fills:
+widths match model; 3.2 inspector speed graph (the other areaChart
+consumer, fill:false) paints real samples (857 px, peak label correct);
+4.1 composer: collapsed by default + editable select intact.
+
+### QA captures (qa/session-6-1/ — 6 files + vlm/)
+
+net-{active,idle,limit} × light+dark; idle captured after an 18 s wait
+(the recent-window decay — an earlier 3 s capture raced it, showing a real
+residual tail the VLM rightly read as activity). All PIL-verified
+non-blank. VLM: 3 rounds — round-1 Major fixed (idle plateau) + verified
+by pixel audit; recheck artifacts (half-sets, the real post-resume
+U-history) re-captured after stabilization; final pass on both active
+states: PASS/PASS, zero mismatches. Verdict SHIP (VLM-RESULTS.md 6.1).
+
+
 
 Re-cloned from origin/main at 28a5fd8 (the 4.1 lineage + docs-only commits;
 the documented 5.2 checkpoint d1cc273 was NEVER on origin — its push failed

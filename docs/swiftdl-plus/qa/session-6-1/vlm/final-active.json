@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "## Network Widget — Final Verification\n\n**Light theme (screenshot 1)**\n- Curve: continuous, no gaps, mid-range wobble consistent with stabilized 9.82 MB/s — matches displayed value.\n- Area fill: soft green fill visible under the curve, gentle opacity, no hard edges.\n- Legibility: \"9.82 MB/s\" number, \"1 active · 764 MB left\" footer, and \"No limit\" chip all legible; chip contrast sufficient on light card.\n\n**Dark theme (screenshot 2)**\n- Curve: continuous, active jitter at mid-height — consistent with 11.5 MB/s. No baseline-hugging U-shape; prior post-resume shape no longer present.\n- Area fill: soft fill present under the curve in dark theme too — the previously claimed missing fill is now visible. Fill weight is visually equivalent to light theme (subtle tint suited to dark background, same softness).\n- Legibility: \"11.5 MB/s\", \"1 active · 721 MB left\", \"No limit\" chip all legible; chip border/contrast adequate on dark card.\n\n### Mismatch table\n\n| ID | Severity | Region | Observed mismatch | Required correction | Rechecked |\n|----|----------|--------|-------------------|---------------------|-----------|\n| — | — | — | None found | — | — |\n\n### Verdict\n\n- **Light theme: PASS**\n- **Dark theme: PASS**\n\nBoth active graphs render a continuous curve with an equivalent-weight soft area fill in their respective themes, and all text elements are legible. Note: this verifies visual rendering only; live sampling/data correctness cannot be confirmed from static screenshots.",
+        "reasoning_content": "Light theme: graph shows a wavy line with soft green fill — yes. Dark: graph also shows a line with subtle fill. Both legible. Report PASS/FAIL, table empty or minor. Dark fill appears present (slightly visible green tint). Give PASS both; no mismatches — table can say \"none\".",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797171437,
+  "id": "20261213221708bd105efd93264eaa",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261213221708bd105efd93264eaa",
+  "usage": {
+    "completion_tokens": 418,
+    "completion_tokens_details": {
+      "reasoning_tokens": 67
+    },
+    "prompt_tokens": 2195,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2613
+  }
+}
