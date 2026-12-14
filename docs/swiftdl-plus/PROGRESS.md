@@ -12,16 +12,16 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 - **Branch:** `main` (repository has no feature-branch/PR convention; the
   owner's commits push directly to `main`. SwiftDL+ work also goes to
   `main` to match that convention — see DECISIONS.md #1.)
-- **HEAD at session start:** `bf56e2c` (the 10.1 record on the restored
-  9.2 integration `ad180f6`, on top of the owner's `12cc5cf`/`6d32d7a`
-  asset uploads, the 9.2 gate-run record `5fa0ea6`, the 9.1 pair
-  `d780c1b`/`19fc5ef`, the 8.2 pair `a647650`/`d87678c`, the 8.1 pair
-  `5b5e086`/`d10de06`, the 7.1 pair `ee06468`/`5c654da`, the 6.2 pair
-  `e247ace`+docs, the 5.1 re-verification `34ca1b4`, 5.1
-  `1cbd386`/`1456cb8`, the owner's Bundle A upload `16ac34a`, 6.1
-  `be2e590`, restored 5.2 `7dcacd1`). Sandbox recycled again — re-cloned
-  `origin` (assadigit/swiftdl) at `bf56e2c` and rebuilt the environment
-  per SETUP-RUST-ENV.md.
+- **HEAD at session start:** `d17fdd9` (the 10.2 checkpoint on the 10.1
+  record `bf56e2c`, on the restored 9.2 integration `ad180f6`, on top
+  of the owner's `12cc5cf`/`6d32d7a` asset uploads, the 9.2 gate-run
+  record `5fa0ea6`, the 9.1 pair `d780c1b`/`19fc5ef`, the 8.2 pair
+  `a647650`/`d87678c`, the 8.1 pair `5b5e086`/`d10de06`, the 7.1 pair
+  `ee06468`/`5c654da`, the 6.2 pair `e247ace`+docs, the 5.1
+  re-verification `34ca1b4`, 5.1 `1cbd386`/`1456cb8`, the owner's
+  Bundle A upload `16ac34a`, 6.1 `be2e590`, restored 5.2 `7dcacd1`).
+  Sandbox recycled again — re-cloned `origin` (assadigit/swiftdl) at
+  `d17fdd9` and rebuilt the environment per SETUP-RUST-ENV.md.
 - **Session 5.1 (2026-12-13):** Bundle A validated (47
   files, no path traversal, CRCs OK, manifest/SVG/colors/geometry all
   verified; two owner-feedback observations recorded, none blocking) and
@@ -196,12 +196,33 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   2.1→8.2), 4 PIL-verified captures + VLM two rounds 0 Critical/0
   Major confirmed (paused/failed fill claims refuted with live
   delta-0 measurements); details in the Session 9.1 log below.
-- **Next session:** 10.3 — Final visual audit and handoff
-  (asset-independent): the full screenshot/VLM matrix, any
-  high/medium-priority visual defect fixes, the changelog and the
-  implementation report. The prior sessions' design-owner notes
-  (grouped in VLM-RESULTS) are the input list for the owner's own
-  decisions.
+- **Session 10.3 (2026-12-15):** the final visual audit and handoff
+  (MASTER-PLAN Phase 10.3) — the FULL screenshot/VLM matrix: all
+  sixteen protocol-§3 states, 35 PIL-verified captures in
+  qa/session-10-3/ (both themes where required, the probed composer
+  collapsed/expanded, the detail address hidden/revealed, search
+  results/no-results, empty dashboard/category, the three context-menu
+  states, the network widget active/idle, the notifications panel with
+  both toggle states, the About/small-scale branding, 820×520 and
+  150% uiScale); the desktop-notification state honestly not captured
+  (the browser preview cannot surface Rust-side OS notifications — the
+  standing boundary). The VLM review: round 1 in two batches (1
+  Critical + 7 Major + 12 Minor + 9 Polish raised), every one refuted
+  or logged with objective evidence (pinned decisions, written specs,
+  live computed styles, live canvas pixel scans, source reads), round 2
+  agreeing with every triage and confirming **0 Critical / 0 Major** —
+  disposition SHIP. **No code changed** (10.1's precedent — nothing
+  broken found; the only evidence-side redo was the two empty-dashboard
+  frames retaken at the settled steady state). The changelog debt
+  paid (10.2's user-facing polish entry added to CHANGELOG.md at
+  handoff), the final implementation report written (below), the full
+  battery green before and after at identical counts. The plan is
+  COMPLETE — NEXT-SESSION.md is now the final handoff statement.
+- **Next session:** none — the SwiftDL+ implementation plan is complete.
+  NEXT-SESSION.md carries the final handoff statement (the repository
+  state, the owner's remaining per-OS acceptance checks, the
+  known-issues design notes, and the standing next-steps for
+  post-SwiftDL+ work).
 - **3.2 re-verify restoration (2026-12-13, the Session 4.1 run):** defect confirmed
   live on origin/main (revealed copy button opacity 0 without hover — 0 glyph
   pixels in its rect; own line below the URL block, 0.125px past the panel
@@ -282,8 +303,149 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 8 Notifications | 8.2 Event routing & dedup | **Complete** (this session) |
 | 9 Sounds | 9.1 Sound playback infrastructure | **Complete** (mock/test adapter until Bundle B — 9.2 integrates the real files) |
 | 9 Sounds | 9.2 Integrate final five sounds | **Complete** (Bundle B delivered and integrated as delivered — restored 2026-12-15 after the lost-export push failure; DECISIONS #32) |
-| 10 Final QA | 10.1/10.2/10.3 | 10.1, 10.2 **Complete** (10.2 this session — a11y/perf/polish green, 0C/0M VLM-confirmed; 10.3 pending) |
+| 10 Final QA | 10.1/10.2/10.3 | 10.1, 10.2, 10.3 **Complete** (10.3 this session — the final visual audit and handoff: the full 16-state matrix, 35 PIL-verified captures, VLM two rounds 0C/0M confirmed, no code changed; the plan is complete) |
 
+
+## Session 10.3 — Final visual audit and handoff (2026-12-15)
+
+**Routing:** the brief was the Session 10.3 prompt; origin/main HEAD
+(`d17fdd9`, the 10.2 checkpoint) matched the named baseline exactly —
+not stale, no parallel run. Sandbox recycled again — the clone was
+re-established from origin and the environment rebuilt per
+SETUP-RUST-ENV.md (rustup 1.100.1, the sysroot, npm ci); the baseline
+battery re-run green at the recorded counts (build 465 ms; 7 contract
+groups incl. §15 + §16 with the integrated five-asset walk; extension
+exit 0; cargo 110/0/11), the five delivered WAVs verified byte-identical
+at both pinned locations, the tree clean, every named checkpoint
+present.
+
+**The matrix (VLM-VERIFICATION-PROTOCOL §3, all sixteen states):** 35
+captures in qa/session-10-3/, every one PIL-verified (35/35 PASS —
+size, luminance, dark/light pixel fractions, theme correctness): the
+dashboard both themes; paused and failed rows with the inspector in
+both themes, the address hidden AND revealed in both themes; the
+Completed view both themes; the New Download dialog light/dark ×
+Advanced collapsed/expanded (a real probed composer — the URL filled
+through real input events, the probe resolved, the 4.1 field contract
+verified live before capture: filename/size/resumability chip/category/
+save path visible, Mirrors+SHA-256 hidden); search results and the
+no-results state in both themes; the empty dashboard (light+dark, at
+the settled steady state) and an empty category view; the context menus
+for active/completed/failed items (the 7.1 state matrix verified live
+before each capture); the network widget active (11.1 MB/s live) and
+idle (0 B/s — a flat chart, pixel-verified); Settings → Notifications
+with both toggles ON and both OFF, both themes (the OFF walk through
+the real settings-save path with persistence verified from get_state);
+the About dialog (64-px production icon); the branding at small scale
+(the 16-px logo of the floating download window); and the size
+variants — 820×520 both themes and 150% uiScale through the real
+settings path. The desktop-notification state (§3.15) is the recorded
+honest boundary: OS notifications fire from the Rust layer; the
+browser preview cannot surface them — per-OS acceptance stays with the
+owner.
+
+**The review:** round 1 ran the §5 prompt against the kit references
+in two batches (1 Critical + 7 Major + 12 Minor + 9 Polish raised in
+total). Every finding was triaged against objective evidence and every
+Critical/Major REFUTED: the resumability claim died on DECISIONS #33
+(the connections chip, verbatim again); the dialog-footer claim on
+PRODUCT-UX-SPEC §6's own "preserve the app's existing actions" (the
+concept board's footer text is mockup content and written specs win);
+the button-texture claim on the source (one flat fill + the spec's
+soft 1-2px shadow; no gradient rule exists); the inspector-bar claim
+on the 3.2 design (one continuous fill with the per-connection hairline
+map); the idle-sparkline claim on measurement (0 green pixels in the
+idle capture AND in a live 16-second steady-state canvas scan — the
+first empty-dashboard frames had caught only the documented sub-second
+truthful decay); the theme-green claim on the frozen 1.1 tokens (the
+kit documents both greens + its light tuning clause); the
+empty-state-button claim on live computed styles (every .btn.primary =
+rgb(40,124,77)). Round 2 verified every triage against the evidence
+captures, found no new Critical or Major, and returned **SHIP —
+0 Critical / 0 Major confirmed**; its two new Minors were refuted with
+source (the 3.1 `min-width: 3px` 0% state cue; the green-vs-amber
+state difference). **No code changed** — 10.1's precedent (a QA
+session fixes only what it finds broken; the matrix found nothing
+broken). The known-issues list — every owner-lane design note from the
+whole project with its evidence — is grouped in VLM-RESULTS
+"Session 10.3".
+
+**The handoff artifacts:** the changelog debt paid (Session 10.2's
+user-facing a11y/perf polish entry added to CHANGELOG.md — its only
+missed documentation); the final implementation report below; the
+per-OS acceptance rows that remain the owner's (TESTING-AND-ACCEPTANCE
+§4: the UI/theme/icon/notification/menu/scaling rows on real Windows/
+macOS/Linux machines, the audibility of the five sounds through real
+speakers, the OS-permission and tray/hidden-window behaviors); and the
+known-issues design notes for the owner's own decisions. No release was
+fabricated (MASTER-PLAN Phase 10.3's own boundary — the owner-run
+release process stays the owner's); the handoff is the pushed
+checkpoint.
+
+**Risks / blockers:** none. The implementation plan is complete;
+NEXT-SESSION.md is the final handoff statement.
+
+## SwiftDL+ — final implementation report
+
+The approved SwiftDL+ experience is implemented, verified and shipped
+as a series of frozen checkpoints on `main`, ending at this session's
+handoff commit. The download engine, browser integration, native
+messaging, persistence, queueing and resume are untouched throughout;
+every internal identifier (com.swiftdl.app, extension/native-messaging
+IDs, app-data paths, registry keys, updater identifiers, tauri.conf
+productName/bundle identifiers) is unchanged; only user-facing labels
+say SwiftDL+.
+
+**What shipped, session by session:** the 0.1 audit and baseline; the
+1.1 design-token foundation (the kit's graphite dark + warm stone
+light, one .fam icon family); 1.2 the SwiftDL+ labels + (via 5.1's
+Bundle A) the production app icon through the full Tauri pipeline; 2.1
+understated group headers with live grouping/counts; 2.2 the row file
+tile + status badge + hover/focus action pills (the quieter completed
+rows); 3.1 the wide two-line row with the state-aware progress bar
+(true fill, sheen+glow only while downloading, amber/red static, the
+first reduced-motion guard); 3.2 true metrics with fallbacks + the
+detail page with the address hidden until disclosed; 4.1 the New
+Download dialog visibility contract (only Mirrors+SHA-256 behind the
+collapsed Advanced, values persisting); 5.2 (restored) search with the
+no-results state; 6.1 the truthful network widget (idle is idle, zero
+means zero); 5.1 the seven-category icon family + production icon
+(Bundle A, owner-delivered); 6.2 purposeful per-view empty states; 7.1
+state-aware context menus with the full keyboard contract; 8.1 the
+notification settings (two independent toggles, the permission request
+in the one understandable moment); 8.2 the EventGate (five events on
+real transitions only, dedup, safe text, click-through); 9.1 the native
+SoundService (rodio/CPAL through the OS audio stack, priority queue,
+the notify_sounds gate); 9.2 the five delivered sounds integrated as
+delivered (Bundle B, restored per the lost-commit precedent); 10.1 the
+cross-feature regression sweep (all green, no code changed); 10.2 the
+a11y/perf/polish pass (the contrast ramp ≥ 4.5:1 everywhere, the
+reduced-motion surface, the hidden-window render gate, the narrow-width
+row guards); and 10.3 this final audit (the full matrix, 0 Critical /
+0 Major, no code changed).
+
+**The recorded honest boundaries:** per-OS audibility of the five
+sounds requires real machines (the sandbox has no audio device); the
+browser-preview mock cannot surface OS notifications or grant OS
+permission (the 8.1-recorded boundary — the desktop plugin API resolves
+Granted in production); per-OS acceptance (UI/themes/icons/
+notifications/menus/scaling on real Windows/macOS/Linux, tray/hidden
+behavior, OS volume/mute, notification permission) is the owner's to
+verify per TESTING-AND-ACCEPTANCE §4; and the known-issues design
+notes (eleven grouped items with their evidence) await the owner's own
+decisions. No release was published from the agent environment — the
+owner-run release process owns that step.
+
+**Where everything lives:** the four progress documents
+(PROGRESS/DECISIONS/TEST-RESULTS/VLM-RESULTS + this NEXT-SESSION
+handoff) in docs/swiftdl-plus/; the QA evidence per session in
+docs/swiftdl-plus/qa/session-*/ with the VLM transcripts; the
+implementation kit ZIP in the repository root with its docs/ the
+governing specs; the delivered assets at assets/swiftdl-plus/ (sources)
+and their production copies (app/src-tauri/icons/, app/src-tauri/
+sounds/ — byte-identical pairs, pinned in Rust and the §16 contract);
+the changelog in CHANGELOG.md (Unreleased — the owner cuts the release
+version when they ship it).
 
 ## Session 10.2 — Accessibility, performance and polish (2026-12-15)
 

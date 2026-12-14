@@ -1,3 +1,114 @@
+## Session 10.3 — Final visual audit and handoff (2026-12-15)
+
+**Scope:** MASTER-PLAN Phase 10.3 (asset-independent) — the FULL
+screenshot/VLM matrix (VLM-VERIFICATION-PROTOCOL §3, all sixteen states),
+PIL verification of every capture, the VLM review against the kit
+references with per-finding triage, the changelog + final implementation
+report, and the handoff evidence. Baseline at d17fdd9 (the 10.2
+checkpoint) — sandbox recycled again, so the environment was rebuilt per
+SETUP-RUST-ENV.md (rustup 1.100.1, the GTK/WebKit/ALSA/dbus sysroot with
+the static libdbus-1.a removed, npm ci) and the clone re-established
+from origin at d17fdd9; clean tree, every named checkpoint present
+(7dcacd1 … ad180f6, bf56e2c, d17fdd9), qa/session-9-1 … session-10-2
+with their transcripts, DECISIONS #30–#34, and the five WAVs verified
+byte-identical at both pinned locations before work began.
+
+### Baseline battery (re-run at session start, HEAD d17fdd9)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 465 ms |
+| `npm run check` | **PASS** — 7 contract groups incl. §15 + §16 (the integrated five-asset walk) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — **110 passed / 0 failed / 11 ignored** (app 96 + engine 14) |
+
+### The capture matrix (35 PIL-verified captures, qa/session-10-3/)
+
+All sixteen protocol-§3 states, both themes where the protocol requires
+them, at the normal 1120×700 plus the required narrower/higher-scale
+variants (820×520 both themes, 150% uiScale through the real settings
+path; the small-scale branding shot on the 560-px confirm-window page at
+640×480). Every capture verified by the PIL script (size, luminance
+mean, dark/light pixel fractions, theme-correctness): **35/35 PASS, 0
+fail**. The desktop-notification state (§3.15) is honestly NOT captured:
+OS notifications fire from the Rust layer through the OS notification
+plugin, which the browser preview cannot surface — the same recorded
+boundary as Sessions 8.1–9.2 (the sandbox has no OS notification
+surface; per-OS acceptance stays with the owner).
+
+Matrix coverage: dashboard both themes (seeded model), paused row+detail
+both themes with the address hidden AND revealed (both themes), failed
+row+detail both themes, Completed view both themes, the New Download
+dialog light/dark with Advanced collapsed AND expanded (a real probed
+composer: URL filled through the input events, the probe resolved,
+fields verified live before capture), search results + no-results (both
+themes), empty dashboard (light+dark, captured at the settled steady
+state after the documented sub-second decay) + an empty category view,
+context menus for active/completed/failed items (state matrix verified
+live before capture), the network widget active (11.1 MB/s live) and
+idle (0 B/s, flat), Settings → Notifications with both toggles ON
+(light+dark) and both OFF (light+dark, walked through the real
+settings-save path with persistence verified from `get_state`), the
+About dialog (64-px production icon), and the branding at window scale
+(dashboard header + About) and small scale (the 16-px logo of the
+floating download window).
+
+### Live objective checks (all in the QA browser sessions, mock backend)
+
+| Check | Evidence |
+|---|---|
+| composer 4.1 field contract | Live DOM at capture time: URL filled, filename `obsidian-setup.exe`, size chip `214 MB`, resumability chip `Up to 8 connections`, category Programs selected, save path `Downloads / Programs` all visible; `#add-adv` aria-expanded=false with `#add-adv-body` hidden; after expansion only Mirrors + SHA-256 added (verified: both present, body unhidden) |
+| menu 7.1 state matrix | Active row: Open disabled, Show in folder/View details/Pause/Cancel enabled, Start over/Download next disabled; completed: Open/Show in folder/View details/Copy link/Remove enabled; failed: Retry/Start over enabled — matches the frozen matrix |
+| menu keyboard contract | Focus lands on the FIRST ENABLED entry (active → Show in folder; completed → Open) — the round-2 evidence |
+| network widget truthfulness | Active: 11.1 MB/s, "1 active · 1.71 GB left", green fill present; after pausing everything: `0` `B/s`, foot `Idle`, and an in-canvas pixel scan of the sparkline at the 16 s steady state found **0 green pixels** (the chart is flat — captures network-idle-light.png and the settled empty-dashboard frames pixel-sampled at 0 green px too) |
+| empty states | Images category: "No Images downloads" + fitting copy; zero-item dashboard: "No downloads yet" + the onboarding-style copy; queue group hides itself |
+| search | "blender" → 1 row exactly (model-derived); gibberish → the 5.2 no-results state with the clear-search action (`#empty-search-actions` unhidden) |
+| notifications persistence | Both-OFF saved through the real path and verified OFF after reopen from `get_state` (`notifyOnComplete:false`, `notifySounds:false`), then restored ON and verified true in `get_state` |
+| theme walk | The dark off-state capture taken through the REAL theme-picker path (segment → Save → reopen) after the first attempt caught the documented settings-close re-apply (`restoreTheme()`); narrow/scale captures verified `documentElement.style.zoom` = 1.5 → restored to 1 |
+| §15 + §16 contracts | Green inside `npm run check` (7 groups, §16 with the integrated five-asset walk + the byte-identical pair pin) |
+| extension contract | `node tools/test_extension.cjs` exit 0 (run from the repo root) |
+| console errors | Zero in the QA sessions. One transient TypeError (`target(...).closest is not a function`, main.ts mousedown handler) traced to THIS session's own synthetic `document.dispatchEvent(mousedown)` harness artifact — the 10.2 precedent class; a real CDP click (nav item) after the page settled produced ZERO errors, view switch verified |
+
+### The VLM review (two-batch round 1 + round 2; transcripts in vlm/)
+
+Round 1 ran the §5 review prompt against the kit references in two
+batches (round1a-full.json: references + 16 captures; round1b-full.json:
+references + 19 captures; all 35 captures covered across the two).
+Round 1 returned 1 Critical + 5 Major + 6 Minor + 5 Polish (batch A) and
+2 Major + 6 Minor + 4 Polish (batch B). Every one triaged against
+objective evidence — pinned decisions, written specs, live computed
+styles, live canvas pixel scans, source reads, capture pixel sampling —
+and every Critical/Major REFUTED (the full table is VLM-RESULTS
+"Session 10.3"). Round 2 (round2-evidence.json) reviewed the triage
+plus the evidence captures and AGREED with every refutation, found
+**no new Critical or Major defects**, disposition: **SHIP — 0 Critical
+/ 0 Major confirmed**. The two new round-2 Minors were both refuted
+with source: the "0% bar stray dot" is the shipped 3.1 `min-width: 3px`
+fill ("a 0% fill still shows its state at a glance" — the CSS comment
+documents the intent), and the "olive vs amber" is a state difference
+(downloading green vs paused amber), not token drift.
+
+**No code changed** (10.1's precedent — a QA session fixes only what it
+finds broken; the matrix found nothing broken). The one evidence
+improvement: the two empty-dashboard captures were retaken at the
+settled steady state (16 s after the model emptied) because the first
+frames had caught the documented sub-second decay window — the honest
+record of both measurements is above.
+
+### Final battery (re-run at session end, after the docs/changelog work)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 643 ms |
+| `npm run check` | **PASS** — 7 contract groups |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — **110 passed / 0 failed / 11 ignored** (identical counts — no Rust file changed) |
+
+Changed files this session: the 35 captures + 3 VLM transcripts under
+docs/swiftdl-plus/qa/session-10-3/, CHANGELOG.md (the 10.2 user-facing
+polish entry it never got, added now), and the five documentation files.
+No app/, no Rust, no identifier, no label, no audio touched.
+
 ## Session 10.2 — Accessibility, performance and polish (2026-12-15)
 
 **Scope:** MASTER-PLAN Phase 10.2 (asset-independent) — keyboard

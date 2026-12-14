@@ -107,6 +107,22 @@ uses [Semantic Versioning](https://semver.org/).
   swap, not an identity change.
 
 ### Changed
+- Accessibility, contrast and quiet-performance polish (Session 10.2,
+  recorded at handoff): every quiet small-text use now meets 4.5:1 on
+  its real surface in both themes (the light secondary text ramp was
+  retuned — timestamps, counts and labels moved off the faintest step
+  onto the darker one; the light amber and red status colors were
+  deepened; the dark error red was lifted), switch OFF tracks are now
+  clearly visible against their cards (previously near-invisible at
+  1.4:1, now over 3:1) with the ON state's green untouched,
+  `prefers-reduced-motion` now stills every entrance, toast, menu,
+  spinner and progress-fill transition (not just the progress bars),
+  and a window hidden to the tray stops re-rendering its invisible UI
+  entirely (it repaints once when shown again — a measured ~12
+  paints/second to zero) while downloads, events and sounds continue
+  untouched. At the minimum window width with the details panel open,
+  filenames no longer collapse to zero width: narrow windows switch to
+  the compact row layout with a 64-px filename floor.
 - The download-category icon family is now the production set from the
   same bundle: one 24×24 glyph per category (Video, Music, Programs,
   Compressed, Documents, Images, Other) drawn at the bundle's designed

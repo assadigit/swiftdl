@@ -1,3 +1,107 @@
+## Session 10.3 — Final visual audit and handoff review (2026-12-15)
+
+Scope note: the FINAL full matrix — 35 PIL-verified captures in
+qa/session-10-3/ covering all sixteen VLM-PROTOCOL §3 states (dashboard
+both themes; paused/failed/completed rows+detail both themes; the
+composer light/dark × collapsed/expanded with a real probe; the detail
+address hidden AND revealed both themes; search results + no-results
+both themes; empty dashboard/category; context menus for
+active/completed/failed; the network widget active and idle; Settings →
+Notifications with both toggles on and off, both themes; the About
+branding and the 16-px small-scale window; 820×520 both themes and
+150% uiScale). The desktop-notification state is the recorded honest
+boundary (OS notifications fire from the Rust layer; the browser
+preview cannot surface them — per-OS acceptance is the owner's).
+References dashboard-light-dark-approved-direction.png +
+full-ui-concept-board.png. Round 1 ran in two batches (transcripts
+vlm/round1a-full.json + round1b-full.json — 1 Critical + 5 Major + 6
+Minor + 5 Polish and 2 Major + 6 Minor + 4 Polish respectively); round 2
+(vlm/round2-evidence.json) verified the triage against the evidence
+captures. Triage per the established discipline — pinned decisions,
+written specs, live computed styles, live canvas pixel scans, source
+reads, capture pixel sampling.
+
+| ID | Severity | Round/region | Claim | Triage / Action | Rechecked |
+|---|---|---|---|---|---|
+| 10.3-C1 | Critical→**refuted (pinned DECISIONS #33 verbatim)** | composer, resumability | "Missing the resumability indicator" | The green "Up to 8 connections" chip IS the resumability surface (4.1-shipped; non-resumable renders "Single connection, no resume"); visible next to size/category/save path in every composer capture; the reviewer itself listed the chip as present | Yes — round 2 |
+| 10.3-M1 | Major→**refuted (written spec + mockup rule)** | composer footer | "Footer should be Cancel + Start download like the reference" | PRODUCT-UX-SPEC §6 says PRESERVE the app's existing actions ("Preserve Download later, Cancel, save-folder picker...") and requires only the primary submit button solid green — which it is; the concept board's footer text is mockup content and written specs win (the brief's own rule); Esc/X close the dialog | Yes — round 2 |
+| 10.3-M2 | Major→**refuted (source)** | primary buttons | "Textured/gradient fill with saturated border glow" | `.btn.primary { background: var(--primary-bg) }` — one flat fill; the only shadow is the spec's own `0 1px 2px` soft drop; no gradient rule exists; the "sheen" is the kbd hint chip inside the button | Yes — round 2 |
+| 10.3-M3 | Major→**refuted (3.2-shipped design)** | inspector bar | "Segmented/tick-marked bar, inconsistent with rows" | The inspector bar is ONE continuous fill with per-connection hairline marks riding on it — the 3.2 design (its own VLM round demanded exactly this merge); same wide-bar geometry as the rows | Yes — round 2 |
+| 10.3-M4 | Major→**logged (pre-existing surface + mock content)** | update banner | "Persistent green-accented update banner not in the approved direction" | The update banner is the app's pre-existing updater surface; the "0.3.2 available" content is the simulated backend's canned answer shown only when an update exists (mock.ts `check_update`); the banner treatment was logged as the pre-existing idiom in 10.2-r2-2 | Logged (owner lane) |
+| 10.3-M5 | Major→**refuted (pixel scan + live measurement)** | network widget at idle | "Idle sparkline still renders a tall filled shape at near-full amplitude" | network-idle-light.png contains ZERO green pixels in the chart region (pixel-sampled); the empty-dashboard frames re-captured at the 16 s steady state also sample 0 green px with the 0 B/s / Idle readout; a live in-canvas scan at the steady state found 0 green px — the first empty-dashboard frames had caught the documented sub-second truthful decay (the code comment: settles flat "within seconds"); the chart cannot fabricate activity (6.1 truthfulness) | Yes — round 2 |
+| 10.3-M6 | Major→**refuted (frozen 1.1 tokens + kit palette)** | progress green per theme | "Active bar color drifts between themes — two different greens" | The per-theme greens are the frozen Session 1.1 token design recorded in TEST-RESULTS ("dl #287C4D/#36A765"); the kit documents both values (#36A765 downloading green, #287C4D primary green) plus the light-palette tuning clause; primary buttons use #287C4D in BOTH themes (computed rgb(40,124,77) everywhere) | Yes — round 2 |
+| 10.3-m1 | Minor→**refuted (live computed styles)** | empty-state primary button | "New download CTA renders darker/desaturated in the category empty state" | Every `.btn.primary` on the live page computes the identical `rgb(40,124,77)` fill — the empty-add button included | Yes — round 2 |
+| 10.3-m2 | Minor→**refuted (same renderer)** | search-result row grid | "Metadata at ad-hoc x-positions off the shared grid" | Search results reuse the exact row renderer/grid as the list (state.search filters; one .row markup); the 2.2 frozen row layout | Yes — round 2 |
+| 10.3-m3 | Minor→**refuted (written spec)** | light surfaces | "Cream-tinted vs approved neutral light" | The kit REQUIRES warm light surfaces ("warm, paper/stone-inspired palette rather than generic pure white"; TESTING §3 "Light theme uses warm neutral surfaces") — the warmth is the spec | Yes — round 2 |
+| 10.3-m4 | Minor→**refuted (7.1 semantics)** | menu naming | "Cancel download vs Remove read as one renamed action" | Deliberately different actions per the frozen state matrix — live items Cancel download (stop + remove), completed Remove (record + optional file deletion); the 7.1 destructive contract | Yes — round 2 |
+| 10.3-m5 | Minor→**refuted (7.1 keyboard contract)** | menu focus ring | "Ring on Show in folder in some menus, plain Open in others — inconsistent treatment" | The menu focuses the FIRST ENABLED entry on open: active/failed rows disable Open so the ring lands on Show in folder; completed rows enable Open so it lands there — one rule, correctly applied (round-2 images 12/13) | Yes — round 2 |
+| 10.3-m6 | Minor→**logged (transient overlay)** | toast placement | "Settings-saved toast overlaps the preview caption / footer corner" | The 2.8 s transient toast (10.2-r2-3 precedent); the caption is mock-only; production footer unaffected | Logged |
+| 10.3-m7 | Minor→**refuted (spec precedence)** | composer chips | "'Up to 8 connections' chip accented green vs neutral siblings" | The chip is the resumability surface (10.1-V1/#33 pinned; C1 above) | Yes — round 2 |
+| 10.3-m8 | Minor→**refuted (3.2 affordance)** | address reveal icon | "Should be an eye + chevron like the reference" | The chevron-only `Show address` toggle is the 3.2-shipped affordance (refuted identically at 4.1); the reference's eye glyph is mockup content | — |
+| 10.3-m9 | Minor→**refuted (app's own header idiom)** | dialog header | "Breadcrumb 'SwiftDL+ › New download' deviates" | The crumb header is the app's existing dialog idiom preserved by 4.1 (index.html ships it for every dialog page) | — |
+| 10.3-m10 | Minor→**refuted (2.1 idiom)** | sidebar live dot | "In-progress green dot adds a second green signal" | The `ni-live` indicator is the 2.1-shipped nav idiom | — |
+| 10.3-m11 | Minor→**refuted (2.2 layout)** | completed-row metadata | "Two separated columns, no 'Completed' qualifier vs reference's single line" | The 2.2 frozen row layout (size + relative time on the metadata line); the reference's line is mockup content | — |
+| 10.3-m12 | Minor→**refuted (measured, 10.2 pass)** | dark completed secondary text | "Slightly too dim, raise one step" | The 10.2 contrast pass measured every quiet small-text use ≥ 4.5:1 in both themes (dark timestamps 4.97:1) | — |
+| 10.3-p1..p6 | Polish→**logged/refuted** | group strips, percent under menu, disabled shortcuts, sparkline style, kbd chip, 16-px logo | misc | Group-header strips (2.1 idiom); percent behind the open menu (transient overlay, by design); disabled-entry shortcut hints (7.1 idiom); the filled area sparkline (6.1 design, decays flat); the kbd hint on the primary (4.1 design); the 16-px logo renders from the production SVG (5.1 pipeline) | Logged |
+| 10.3-r2-1 | Minor→**refuted (3.1 design, CSS comment)** | 0% bar left-edge dot | "A tiny stray dark dot at the left edge of a 0% bar — suggest zero-clamp" | The dot IS the fill: `.rbar i { min-width: 3px }` — "a 0% fill still shows its state at a glance" is the shipped 3.1 intent, documented in the CSS | — |
+| 10.3-r2-2 | Minor→**refuted (state difference)** | paused vs downloading bar color | "Ubuntu bar reads olive vs lofi's amber at different widths" | Different STATES, not token drift: ubuntu was downloading (green) while lofi was paused (amber); the paused token is uniform across surfaces (3.1 record) | — |
+| 10.3-b2 | scope note→**covered by batch A** | detail-page capture | "No final-audit capture shows the detail page — not verified" | A batch-split artifact: batch A carried the six detail-page captures (paused/failed × hidden/revealed × themes) and its review verified the hidden/revealed contract ✔ | — |
+
+Round 2 (the settled empty-dashboard frames + the flat idle captures +
+the triage evidence set): **agrees with every triage item** (each
+refutation checked against the visible evidence), finds **no new
+Critical or Major defects**, and returns the disposition **SHIP — 0
+Critical / 0 Major confirmed**. The full-set contract items verified
+across both batches: detail-page address hidden until disclosed ✔,
+Advanced holds only Mirrors + SHA-256 ✔, the composer keeps URL /
+size / resumability / connections / category / save path visible ✔,
+group headings quieter than rows ✔, completed entries legible ✔, bars
+wide and alive-not-neon ✔, dark palette graphite-neutral ✔, warm light
+palette per spec ✔.
+
+Verdict: **SHIP** — the final matrix found no genuine visual defect;
+no code changed (10.1's precedent). The owner-lane notes below are the
+complete design-owner backlog for the owner's own decisions.
+
+### The known-issues list (owner lane, grouped; final handoff inventory)
+
+Every design note accumulated across the project's VLM reviews, with
+its evidence — the items the owner may choose to act on (none is a
+regression; all are logged design directions):
+
+1. **Group-header state icons saturation** (2.1 origin, re-logged since
+   incl. 10.2-M1): the state-colored glyphs beside "Downloading /
+   Failed" labels read slightly louder than pure quiet — the labels
+   themselves are muted text at 4.97–5.22:1. One-line change if wanted.
+2. **Disabled-menu dim** (7.1-V7/7.1-DV5, 10.2-m2): uniform 0.4
+   opacity on disabled entries — WCAG exempts inactive components;
+   dimming less would erode the enabled/disabled distinction.
+3. **Row-error truncation** (7.1-DV8, 10.2-M3): long row errors
+   ellipsize with the full text in the title tooltip and the
+   inspector's Details row — the shipped idiom.
+4. **Inspector host truncation at the 820 floor** (7.1-DV9, 10.2-m4):
+   the Location host ellipsizes at the minimum width with a title
+   tooltip.
+5. **The responsive ≤920 header compression** (10.2-r2-1/r2-2): the
+   search field narrows to ~70px (placeholder clips, aria-label
+   persists) and the onboarding banner text ellipsizes — the app's
+   pre-existing responsive rules.
+6. **Scrim weight / dialog surface splits / footer anchoring** (4.1-era
+   notes, re-listed at 8.2): modal scrim and dialog-ground choices the
+   owner may want to tune.
+7. **The toast's 2.8 s footprint** (10.2-r2-3, 10.3-m6): a transient
+   overlay over whatever sits in its corner.
+8. **The update-banner accent** (10.3-M4): green action links on the
+   pre-existing updater surface.
+9. **The area sparkline vs stroked line** (10.3-m1(B) residue): the
+   6.1 filled-area chart vs the reference's thin line — a deliberate
+   truthfulness-first design (decays flat at idle, measured).
+10. **Per-OS audibility of the five sounds** (9.2): requires real
+    machines — the sandbox has no audio device.
+11. **Desktop-notification appearance per OS** (8.1–10.3): the
+    browser preview cannot surface OS notifications; the owner's
+    per-OS acceptance rows (TESTING-AND-ACCEPTANCE §4) cover it.
+
 ## Session 10.2 — Accessibility, performance and polish review (2026-12-15)
 
 Scope note: the polish session's evidence set — 16 PIL-verified

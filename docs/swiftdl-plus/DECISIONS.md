@@ -1006,6 +1006,59 @@ at the repo root).
       (VLM-RESULTS Session 10.2, 0 Critical / 0 Major confirmed after
       triage).
 
+35. **Session 10.3 — the final audit's verdict: the matrix found
+    nothing broken, so nothing was changed (10.1's precedent); the
+    changelog debt was paid; the handoff is the pushed checkpoint, not
+    a fabricated release.** The decisions:
+    - **The full matrix, both rounds, 0 Critical / 0 Major confirmed
+      after triage — no code changed.** All sixteen VLM-PROTOCOL §3
+      states captured (35 PIL-verified captures; the one honest
+      exception: the desktop-notification state cannot be surfaced by
+      the browser preview — OS notifications fire from the Rust layer;
+      recorded as the standing boundary). Round 1 (two batches) raised
+      1 Critical + 7 Major + 12 Minor + 9 Polish; EVERY one was
+      refuted or logged with objective evidence — pinned decisions
+      (#33's resumability chip verbatim again), written specs beating
+      concept-image text (PRODUCT-UX-SPEC §6's "preserve the app's
+      existing dialog actions"; the kit's warm light palette; the
+      kit's own two documented greens behind the per-theme split),
+      live computed styles (every .btn.primary = rgb(40,124,77)), live
+      canvas pixel scans (0 green pixels at the idle steady state —
+      the "stale activity" claim died on measurement), and source
+      reads (the flat primary fill; the 3.1 `min-width: 3px` 0%
+      state cue the round-2 review mistook for a stray dot). Round 2
+      agreed with every triage and found no new Critical/Major. A QA
+      session that finds nothing broken changes nothing — 10.1's
+      precedent applied verbatim; the only evidence-side change was
+      re-taking the two empty-dashboard frames at the settled steady
+      state (the first frames had caught the documented sub-second
+      sparkline decay, which the live measurement proves settles flat).
+    - **The changelog debt was paid at handoff.** Session 10.2 changed
+      user-facing values (contrast ramp, switch tracks, reduced-motion
+      coverage, the hidden-window render gate, the narrow-window
+      filename floor) but never wrote its CHANGELOG.md entry — the
+      final audit added the missing user-facing entry now, in the
+      repo's existing Keep-a-Changelog voice, rather than leaving the
+      Unreleased section claiming the last user-visible change was
+      9.2's sounds. The implementation plan's own summary lives in
+      PROGRESS.md's final implementation report.
+    - **No release was fabricated.** MASTER-PLAN Phase 10.3's own
+      instruction: if tagging/publishing is not possible from this
+      environment, record the boundary and stop at the pushed
+      checkpoint. The repo's release process (owner-run GitHub
+      Releases, as v0.7.0/v0.8.0 were) is not available to this
+      session; the handoff is the pushed commit with the complete
+      evidence set. The owner's remaining rows are the per-OS
+      acceptance checks on real machines (TESTING-AND-ACCEPTANCE §4:
+      audibility through real speakers, hidden/tray behavior, OS
+      volume/mute, notification permission) and the known-issues
+      design notes grouped in VLM-RESULTS.
+    - **The next-session prompt is now the final handoff statement**
+      (NEXT-SESSION.md): the implementation plan is complete — future
+      sessions resume from the pushed HEAD for post-SwiftDL+ work or
+      the owner's design decisions, never restarting completed work.
+
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no
