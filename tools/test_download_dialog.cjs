@@ -312,10 +312,16 @@ console.log("Notification event routing contract holds (spec §3/§4: transition
 //     coalescing and completion/failure priority (a failure is never
 //     drowned out by a just-fired start); assets resolve locally through
 //     the native OS audio stack (rodio/CPAL — never the WebView, never the
-//     network); the test double lives inside the tests; and — Bundle B not
-//     yet delivered — NO audio file exists in the tree and nothing is
-//     fabricated: the production adapter no-ops honestly until the real
-//     sounds land (9.2).
+//     network); the test double lives inside the tests; and — Bundle B
+//     integrated (Session 9.2) — the tree carries EXACTLY the five
+//     delivered §7 files at their two pinned locations: the preserved
+//     bundle payload at assets/swiftdl-plus/sounds-v1/sounds/ and the
+//     production pipeline at app/src-tauri/sounds/ (byte-identical,
+//     shipping through tauri.conf.json bundle.resources
+//     "sounds/": "sounds/" → resource_dir()/sounds/<asset>, the source
+//     tree as the dev-run fallback). No other audio exists anywhere in
+//     the tree, and nothing is ever fabricated, regenerated or
+//     re-encoded.
 const cargoToml = fs.readFileSync(path.join(root, "app", "src-tauri", "Cargo.toml"), "utf8");
 // The mapping: exactly the five event keys, each naming its §7 asset.
 const assetNames = [...new Set(snd.match(/download-[a-z]+\.wav/g) || [])];
@@ -349,15 +355,28 @@ assert.ok(/rodio = \{ version = "0\.23\.0", default-features = false, features =
 assert.ok(snd.includes("rodio::DeviceSinkBuilder::open_default_sink"), "the native backend must own the audio stream through the OS stack, not the WebView");
 assert.ok(snd.includes("resource_dir()"), "the production backend resolves bundled resources");
 assert.ok(!/reqwest|https?:\/\/|fetch\(|ureq|TcpStream/.test(snd), "sound assets resolve locally — never a network fetch (spec §5)");
-// The honest adapter boundary: the test double stays inside the tests; no
-// audio is fabricated anywhere in the tree before Bundle B arrives.
+// The adapter boundary after 9.2: the test double stays inside the
+// tests; no audio is fabricated anywhere — the tree holds exactly the
+// delivered five, at their two pinned locations, and nothing else.
 assert.ok(snd.indexOf("struct RecordingBackend") > snd.indexOf("mod tests"), "the recording test double must live inside the tests only");
 assert.ok(!/SineWave|write_wav|wav_to_file/.test(snd), "no synthesized or fabricated audio — the stub records, it never emits a tone");
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-  e.isDirectory() ? ([".git", "target", "node_modules", "dist"].includes(e.name) ? [] : walk(path.join(dir, e.name))) : [e.name]);
+  e.isDirectory() ? ([".git", "target", "node_modules", "dist"].includes(e.name) ? [] : walk(path.join(dir, e.name))) : [path.join(path.relative(root, dir), e.name)]);
 const audioInTree = walk(root).filter((f) => /\.(wav|mp3|ogg|flac|m4a|aac)$/i.test(f));
-assert.deepStrictEqual(audioInTree, [], `no sound asset may exist yet (Bundle B, 9.2) — and none may be fabricated: found ${audioInTree.join(", ")}`);
+const fiveDelivered = ["download-completed.wav", "download-failed.wav", "download-paused.wav", "download-resumed.wav", "download-started.wav"];
+const expectedAudio = [
+  ...fiveDelivered.map((f) => path.join("assets/swiftdl-plus/sounds-v1/sounds", f)),
+  ...fiveDelivered.map((f) => path.join("app/src-tauri/sounds", f)),
+].sort();
+assert.deepStrictEqual(audioInTree.sort(), expectedAudio, `after 9.2 the tree carries EXACTLY the five delivered §7 assets at their two pinned locations (preserved payload + production pipeline) — no other audio anywhere: found ${JSON.stringify(audioInTree)}`);
+for (const f of fiveDelivered) {
+  const preserved = fs.readFileSync(path.join(root, "assets/swiftdl-plus/sounds-v1/sounds", f));
+  const pipeline = fs.readFileSync(path.join(root, "app/src-tauri/sounds", f));
+  assert.ok(preserved.equals(pipeline), `${f} must be byte-identical at both pinned locations — integrated as delivered, never re-encoded`);
+}
+const tauriConf16 = fs.readFileSync(path.join(root, "app", "src-tauri", "tauri.conf.json"), "utf8");
+assert.ok(/"sounds\/"\s*:\s*"sounds\/"/.test(tauriConf16), "the bundle must map the sounds/ resource directory — resource_dir()/sounds/<asset> resolves in an installed app");
 
-console.log("Sound playback contract holds (spec §5/§6: five-asset mapping, notify_sounds-only gate, serial priority queue, local native playback, honest pre-Bundle-B boundary)");
+console.log("Sound playback contract holds (spec §5/§6: five-asset mapping, notify_sounds-only gate, serial priority queue, local native playback, the five delivered assets integrated at their two pinned locations)");
 
 console.log("New download dialog visibility contract holds (spec §3/§4; composer parity per §6)");

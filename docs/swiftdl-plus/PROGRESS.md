@@ -12,22 +12,23 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 - **Branch:** `main` (repository has no feature-branch/PR convention; the
   owner's commits push directly to `main`. SwiftDL+ work also goes to
   `main` to match that convention — see DECISIONS.md #1.)
-- **HEAD at session start:** `19fc5ef` (the Session 9.1 docs record on
-  top of the 9.1 implementation `d780c1b`, the 8.2 pair
-  `a647650`/`d87678c`, the 8.1 pair `5b5e086`/`d10de06`, the 7.1 pair
-  `ee06468`/`5c654da`, the 6.2 pair `e247ace`+docs, the 5.1
-  re-verification `34ca1b4`, 5.1 `1cbd386`/`1456cb8`, the owner's
-  Bundle A upload `16ac34a`, 6.1 `be2e590`, restored 5.2 `7dcacd1`).
-  Routing note: the pasted brief was the governing 9.2 prompt and its
-  baseline matched the live origin/main HEAD exactly — not stale.
-  **The 9.2 asset gate FIRED: `SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip`
-  (Bundle B) is absent from the repository root**, so per the gate the
-  session ran the verification-only fallback (no audio fabricated,
-  generated or placeholdered; DECISIONS #31). Sandbox recycled again
-  — re-cloned `origin` (assadigit/swiftdl) at `19fc5ef` and rebuilt
-  the environment per SETUP-RUST-ENV.md (rustc 1.100.1 clean install;
-  83-deb sysroot incl. ALSA + the libdbus-1-3 runtime, gtk OK/webkit
-  OK/alsa OK; npm ci; agent-browser + z-ai vision).
+- **HEAD at session start:** `12cc5cf` (the owner's byte-identical
+  re-upload of Bundle A — an empty commit — on top of `6d32d7a` (the
+  owner's Bundle B upload, SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip),
+  `5fa0ea6` (the 9.2 gate-run docs record), `19fc5ef` (the 9.1 docs
+  record on `d780c1b`), the 8.2 pair `a647650`/`d87678c`, the 8.1 pair
+  `5b5e086`/`d10de06`, the 7.1 pair `ee06468`/`5c654da`, the 6.2 pair
+  `e247ace`+docs, the 5.1 re-verification `34ca1b4`, 5.1
+  `1cbd386`/`1456cb8`, the owner's Bundle A upload `16ac34a`, 6.1
+  `be2e590`, restored 5.2 `7dcacd1`). **PHASE 0 of Session 10.1:
+  the pending 9.2 checkpoint was RESTORED and published** — the
+  original integration (`1df8369`) never reached origin (push failed;
+  its exported bundle + patch were lost with the sandbox recycle),
+  so per the lost-commit precedent the session re-integrated from
+  the delivered Bundle B and shipped it as a single combined commit
+  (implementation + docs together; DECISIONS #32). Sandbox recycled
+  again — re-cloned `origin` (assadigit/swiftdl) at `12cc5cf` and
+  rebuilt the environment per SETUP-RUST-ENV.md.
 - **Session 5.1 (2026-12-13):** Bundle A validated (47
   files, no path traversal, CRCs OK, manifest/SVG/colors/geometry all
   verified; two owner-feedback observations recorded, none blocking) and
@@ -112,7 +113,23 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   (2.1→8.1), 4 PIL-verified captures + VLM two rounds 0 Critical/0
   Major confirmed (every claim refuted with pixels/computed styles/
   precedents); details in the Session 8.2 log below.
-- **Session 9.2 (2026-12-14, this session):** the asset gate fired
+- **Session 9.2 integration (2026-12-14, restored 2026-12-15):** the
+  final five sounds DELIVERED and integrated as delivered — Bundle B
+  validated strictly per ASSET-HANDOFF §3 / NOTIFICATIONS-SPEC §7
+  (every manifest measurement independently re-measured), the
+  payload preserved at assets/swiftdl-plus/sounds-v1/ + the five
+  WAVs in the production pipeline at app/src-tauri/sounds/ (a
+  byte-identical pair, pinned in Rust AND §16), the tauri.conf.json
+  resources mapping, the resolver extracted to a pure
+  resolve_asset() + injected-dir tests, every file decoding through
+  the production rodio::Decoder, §16's walk revised to the five-file
+  truth, +4 sounds::tests (cargo 110/0/11), the full 16-check
+  battery green, fresh captures + a two-round VLM review at 0
+  Critical / 0 Major confirmed, per-OS audibility recorded as the
+  owner's acceptance check (the sandbox has no audio device).
+  Restored and re-verified per the lost-commit precedent after the
+  original run's push failure + lost exports (DECISIONS #32).
+- **Session 9.2 gate run (2026-12-14):** the asset gate fired
   (Bundle B absent — see above), so the session's work is the
   end-to-end re-verification of 9.1's infrastructure per the gate's
   fallback, recorded honestly: environment rebuilt, the full battery
@@ -237,9 +254,66 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 8 Notifications | 8.1 Settings & system integration | **Complete** (this session) |
 | 8 Notifications | 8.2 Event routing & dedup | **Complete** (this session) |
 | 9 Sounds | 9.1 Sound playback infrastructure | **Complete** (mock/test adapter until Bundle B — 9.2 integrates the real files) |
-| 9 Sounds | 9.2 Integrate final five sounds | **Blocked at the asset gate** (Bundle B absent — verification fallback run this session; DECISIONS #31; the integration runs when the bundle lands) |
+| 9 Sounds | 9.2 Integrate final five sounds | **Complete** (Bundle B delivered and integrated as delivered — restored 2026-12-15 after the lost-export push failure; DECISIONS #32) |
 | 10 Final QA | 10.1/10.2/10.3 | Not started |
 
+
+## Session 9.2 integration — the final five sounds (2026-12-14, restored 2026-12-15)
+
+**Routing / restoration:** the pasted brief was the Session 10.1 prompt
+with a PHASE 0 preamble — publish the pending 9.2 checkpoint. The
+publication could not run as planned: the exported git bundle +
+format-patch (the push-failure protocol's exports, saved to the
+sandbox's download/) were **lost with the sandbox recycle**, and the
+defect was confirmed live before any restoration attempt (origin/main
+HEAD = `12cc5cf`, `1df8369` absent and unreachable — `git cat-file`
+fails, both exports gone from the filesystem). Per the lost-commit
+precedent (d40a157/d1cc273), the session then re-integrated the 9.2
+work from the delivered `SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip`
+(still in the repository root at `6d32d7a`) rather than silently
+skipping it — the same spec, the same validation, a new SHA, the redo
+recorded honestly (DECISIONS #32). The re-integration ran the full 9.2
+scope: strict bundle validation, the two pinned byte-identical
+locations, the resources mapping, the pure resolver, the decode test,
+the §16 revision, the full 16-check battery, fresh captures, the
+two-round VLM review, and the docs — landing as a single combined
+commit (implementation + docs together, as the lost run did), pushed
+as a fast-forward onto `12cc5cf`.
+
+**Verified:** see TEST-RESULTS "Session 9.2 integration" — the Bundle
+B validation table (every manifest measurement independently
+re-measured), the battery (build 526 ms; 7 contract groups incl. §15 +
+the revised §16 integrated walk; extension exit 0; cargo 110/0/11
+with 12 `sounds::tests`; `cargo build --bin` links), the objective
+checks a–h, the 16-check regression battery 16/16, 4 PIL-verified
+captures in qa/session-9-2/ (list + notifications frames, both
+themes, the mock re-seeded), and the VLM two rounds — 0 Critical /
+0 Major confirmed (16 findings raised, every one refuted with live
+DOM geometry, computed styles, pixel sampling, shipped CSS values or
+prior-cleared captures; round 2 independently confirmed all 11
+re-reviewed refutations; VLM-RESULTS "Session 9.2 integration").
+
+**Honest playback boundary:** the sandbox has no audio device —
+nothing audible was verified and nothing was simulated as if run. What
+the sandbox carries: the decode test (every file through the
+production `rodio::Decoder`, real PCM out), the resolver tests, the
+metadata/CRC/manifest validation and the source contracts. Per-OS
+audibility on real machines (WASAPI/CoreAudio/ALSA, hidden/tray
+behavior, OS volume/mute) remains the owner's acceptance check
+(DECISIONS #30/#32).
+
+**Files:** assets/swiftdl-plus/sounds-v1/** (the preserved bundle
+payload), app/src-tauri/sounds/** (the five WAVs, byte-identical
+pair), app/src-tauri/tauri.conf.json (the resources mapping),
+app/src-tauri/src/sounds.rs (the pure `resolve_asset()` + 4 new tests
++ the boundary comments), tools/test_download_dialog.cjs (the §16
+walk revision + the resources pin), docs/swiftdl-plus/qa/session-9-2/**
+(4 fresh captures + vlm/round1-integration-full.json +
+vlm/round2-integration-evidence.json, the gate-run transcripts kept),
++ the five docs records (this record, DECISIONS #32, TEST-RESULTS,
+VLM-RESULTS, NEXT-SESSION → 10.1). Commit: "feat(notifications):
+integrate the final five sounds (Session 9.2)" — the same message the
+lost run used, on a new SHA.
 
 ## Session 9.2 — Asset gate: 9.1 infrastructure re-verification (2026-12-14)
 

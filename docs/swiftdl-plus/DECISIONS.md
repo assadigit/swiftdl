@@ -835,6 +835,71 @@ at the repo root).
       after 9.2 completes, the next session is 10.1 — Cross-feature
       regression, which is asset-independent.
 
+32. **Session 9.2 (integration, restored) — the lost-commit precedent
+    applied, and the delivered five integrated exactly as delivered.**
+    The original 9.2 integration completed locally as `1df8369`
+    (implementation + docs in one commit) but its push failed, and the
+    session's exported bundle + format-patch were lost when the sandbox
+    recycled before publication. The restoration session confirmed the
+    defect live (origin/main = `12cc5cf`; `1df8369` unreachable — both
+    exports gone), then re-integrated from the delivered
+    `SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip` per the d40a157/d1cc273
+    precedent: confirm the defect, restore, re-verify — never silently
+    skip and never redo published work (nothing was published; the
+    recovery is a fast-forward onto `12cc5cf`, no force-push, no history
+    rewritten; the original `1df8369` SHA is documented as lost, not
+    reused). The re-integration decisions, mirroring the lost run's
+    recorded shape:
+    - **Bundle B validated before extraction, independently:** exact
+      filename; one top-level dir with manifest.md + README.md +
+      sounds/ and NOTHING else; no traversal; CRC clean; canonical
+      RIFF/WAVE PCM 16-bit mono 48 kHz on all five; every manifest
+      measurement re-measured — durations 0.275/0.315/0.325/0.525/0.465 s,
+      peaks −4.00 dBFS ×5, RMS −11.70/−11.40/−11.35/−10.94/−11.50 dBFS,
+      all exact; no intentional lead/trail silence (exact-zero edges
+      ≤0.062 ms / ≤1.13 ms — the shaped envelope's tail). The
+      manifest's event keys map 1:1 to the five §7 filenames the 9.1
+      service already names — no renaming anywhere.
+    - **Two pinned locations, byte-identical:** the preserved bundle
+      payload at `assets/swiftdl-plus/sounds-v1/` (the whole ZIP payload
+      incl. manifest + README) and the production pipeline copy at
+      `app/src-tauri/sounds/` — byte-identical, pinned BOTH in Rust
+      (`the_pipeline_copy_is_byte_identical_to_the_preserved_bundle_payload`)
+      and in the §16 contract walk. Files are integrated exactly as
+      delivered — never regenerated, re-encoded or "improved".
+    - **The resources route:** tauri.conf.json `bundle.resources`
+      `"sounds/": "sounds/"` → `resource_dir()/sounds/<asset>` in an
+      installed app, the source tree beside the app crate as the dev-run
+      fallback — the resolution order 9.1 already implemented, now
+      extracted to the pure `resolve_asset()` and unit-tested against
+      injected directories (the `resource_dir()`-error and
+      no-resolution cases included).
+    - **§16 revised only where the 9.2 brief said:** the zero-audio walk
+      (the pre-Bundle-B truth it pinned) became the integrated walk —
+      EXACTLY the five delivered files at their two pinned locations,
+      no other audio anywhere — plus a pin of the resources mapping.
+      Every other §16 assertion byte-identical; §15 untouched.
+    - **Every delivered file decodes through the production
+      `rodio::Decoder`** with real, finite, non-silent PCM out (unit
+      test) — a file the queue would accept but the decoder cannot play
+      would be a silent integration failure, so the decode is pinned,
+      not assumed.
+    - **The honest boundary, restated for the integrated state:** a
+      resolver miss now means a broken install (the files ship), so the
+      once-only log says exactly that; still nothing is substituted and
+      nothing is fabricated. Per-OS audibility (WASAPI/CoreAudio/ALSA
+      through real speakers, hidden/tray behavior, OS volume/mute)
+      remains the owner's acceptance check — the sandbox has no audio
+      device, and nothing audible was claimed verified
+      (TESTING-AND-ACCEPTANCE §4's row is honestly open on real
+      machines).
+    - **Publication note (PHASE 0 of the 10.1 session):** the 9.2
+      checkpoint ships as a single combined commit — implementation +
+      docs together, exactly as the lost run did — and this time the
+      push to origin succeeds (fast-forward onto `12cc5cf`); the
+      earlier push failure and the lost exports are recorded here, not
+      papered over.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

@@ -7,6 +7,17 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- The final notification sounds (Session 9.2, NOTIFICATIONS-SPEC §7 /
+  ASSET-HANDOFF Bundle B): five original, short, restrained cues —
+  started, paused, resumed, completed, failed — delivered as canonical
+  48 kHz mono 16-bit PCM WAVs and integrated exactly as delivered
+  (validated per the asset contract: every manifest measurement
+  independently re-measured). The files ship through the app's bundled
+  resources (resource_dir()/sounds) with the source tree as the dev-run
+  fallback, so the 9.1 service now plays the real cues through the OS
+  audio stack instead of resolving nothing. Completion and failure
+  remain the news; per-OS audibility is the owner's acceptance check on
+  real machines.
 - Sound playback infrastructure for download events (Session 9.1,
   NOTIFICATIONS-SPEC §5/§6): a native sound service in the Rust layer
   — played through the OS audio stack (WASAPI/CoreAudio/ALSA via
@@ -19,10 +30,10 @@ uses [Semantic Versioning](https://semver.org/).
   with desktop notifications off, and stay silent with sounds off and
   notifications on. Rapid events never pile up — one sound at a time,
   with completion and failure taking priority over start/pause/resume
-  and a burst of the same cue playing once. The final sound files
-  arrive in a later asset pack; until they do, nothing plays and no
-  placeholder audio is shipped — the integration is honestly wired and
-  waiting for the real files.
+  and a burst of the same cue playing once. (Session 9.2 then
+  integrated the final delivered files — see above; this entry's
+  "until they do" boundary was the honest 9.1 state, superseded by
+  the delivered integration.)
 - Desktop notifications for the five download events (Session 8.2,
   NOTIFICATIONS-SPEC §3/§4): started, paused, resumed, completed and
   failed each fire once on the real state transition — a download

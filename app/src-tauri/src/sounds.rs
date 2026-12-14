@@ -17,13 +17,18 @@
 // irrelevant, the OS's own volume and mute govern the sound (§5), and no
 // OS permission is involved (§6).
 //
-// The honest boundary (Session 9.2 is asset-gated on Bundle B,
-// SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip): NO sound asset exists in the
-// tree yet. The mapping below names the five assets (§2/§7); the
-// production backend resolves them from the bundled resources and,
-// finding none, plays nothing — no synthesized tone, no committed
-// placeholder file, no fake "final" sound, nothing fabricated. The test
-// double records what WOULD play, and it lives inside the tests only.
+// The delivered assets (Session 9.2, Bundle B —
+// SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip, validated per ASSET-HANDOFF
+// §3 / NOTIFICATIONS-SPEC §7 and preserved byte-identical at
+// assets/swiftdl-plus/sounds-v1/): the five §7 WAVs live in the production
+// pipeline at app/src-tauri/sounds/ and ship through tauri.conf.json's
+// bundle.resources "sounds/": "sounds/" mapping, so the resolver finds
+// them at resource_dir()/sounds/<asset> in an installed app and beside
+// the app crate on a dev run. They are integrated exactly as delivered —
+// never regenerated, re-encoded or "improved". A resolver that somehow
+// finds none (a broken install) logs once and plays nothing; nothing is
+// ever substituted. The test double records what WOULD play, and it
+// lives inside the tests only.
 //
 // Where events come from (§5): the authoritative manager, never a visual
 // component. Session 8.2's EventGate already produces exactly the five
@@ -44,8 +49,9 @@ use tauri::{AppHandle, Manager};
 
 /// NOTIFICATIONS-SPEC §2/§7: each of the five download events names its
 /// bundled sound asset. These five are the whole mapping — nothing else
-/// has a sound. The files themselves arrive with Bundle B (Session 9.2);
-/// until then the resolver finds no asset and nothing plays.
+/// has a sound. The delivered files (Session 9.2, Bundle B) live in the
+/// production pipeline at app/src-tauri/sounds/ and resolve through
+/// `resolve_asset` below.
 pub fn asset_for(ev: &DownloadEvent) -> &'static str {
     SoundKey::of(ev).asset()
 }
@@ -242,6 +248,23 @@ impl SoundService {
     }
 }
 
+/// The pure resolution policy behind `NativeBackend::asset_path`: an
+/// installed app resolves `<bundled resources>/sounds/<asset>` first; a
+/// dev run (resources not yet copied) falls back to the source tree
+/// beside the app crate. Local files only — the caller passes the app's
+/// `resource_dir()` and the crate's own manifest dir, and tests inject
+/// their own directories.
+fn resolve_asset(bundled_dir: Option<&Path>, dev_dir: &Path, asset: &str) -> Option<PathBuf> {
+    if let Some(dir) = bundled_dir {
+        let p = dir.join("sounds").join(asset);
+        if p.is_file() {
+            return Some(p);
+        }
+    }
+    let dev = dev_dir.join("sounds").join(asset);
+    dev.is_file().then_some(dev)
+}
+
 /// The production backend (Session 9.1's route, DECISIONS.md #30): plays
 /// a bundled asset through the OS audio stack, owned by this process —
 /// WASAPI on Windows, CoreAudio on macOS, ALSA on Linux (rodio/CPAL). A
@@ -276,27 +299,20 @@ impl NativeBackend {
     /// Local bundled assets only (§5: never the network). The release
     /// layout resolves through the bundled resources; a dev run (cargo
     /// run / tauri dev, where resources are not yet copied) falls back to
-    /// the source tree next to the app crate.
+    /// the source tree next to the app crate. The pure function is the
+    /// whole resolution policy — unit-tested against injected dirs below.
     fn asset_path(&self, asset: &str) -> Option<PathBuf> {
-        let bundled = self
-            .app
-            .path()
-            .resource_dir()
-            .ok()
-            .map(|d| d.join("sounds").join(asset));
-        if let Some(p) = bundled {
-            if p.is_file() {
-                return Some(p);
-            }
-        }
-        let dev = Path::new(env!("CARGO_MANIFEST_DIR")).join("sounds").join(asset);
-        dev.is_file().then_some(dev)
+        resolve_asset(
+            self.app.path().resource_dir().ok().as_deref(),
+            Path::new(env!("CARGO_MANIFEST_DIR")),
+            asset,
+        )
     }
 
     fn warn_missing_once(&self, asset: &str) {
         if !self.warned.swap(true, Ordering::Relaxed) {
             crate::log::line(&format!(
-                "notification sounds: no bundled asset named {asset} yet (Session 9.2, Bundle B); nothing plays — no audio is fabricated"
+                "notification sounds: asset {asset} not resolvable (the five delivered files ship in app/src-tauri/sounds and the bundle resources); nothing plays"
             ));
         }
     }
@@ -305,8 +321,8 @@ impl NativeBackend {
 impl SoundBackend for NativeBackend {
     fn play(&self, asset: &str) {
         let Some(path) = self.asset_path(asset) else {
-            // The honest 9.1 boundary: the mapping names the asset, the
-            // file is not delivered, nothing plays.
+            // The delivered set is complete, so a miss here means the
+            // install is broken; log once, play nothing, never substitute.
             self.warn_missing_once(asset);
             return;
         };
@@ -541,5 +557,121 @@ mod tests {
         service.play(&DownloadEvent::Completed);
         std::thread::sleep(std::time::Duration::from_millis(120));
         assert_eq!(backend.played.lock().unwrap().len(), n, "still off: no event sound, ever");
+    }
+
+    // ---- Session 9.2: the delivered Bundle B assets (integration) ----
+
+    /// A unique scratch dir under the system temp dir, for resolver tests.
+    fn scratch_dir(tag: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!(
+            "swiftdl-sounds-test-{}-{tag}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(d.join("sounds")).unwrap();
+        d
+    }
+
+    #[test]
+    fn the_resolver_picks_bundled_resources_before_the_dev_tree() {
+        let bundled = scratch_dir("bundled");
+        let dev = scratch_dir("dev");
+        // Both locations carry a file: the bundled resource wins.
+        std::fs::write(bundled.join("sounds").join("a.wav"), b"bundled").unwrap();
+        std::fs::write(dev.join("sounds").join("a.wav"), b"dev").unwrap();
+        let resolved = resolve_asset(Some(&bundled), &dev, "a.wav").unwrap();
+        assert_eq!(
+            std::fs::read(&resolved).unwrap(),
+            b"bundled",
+            "an installed app resolves resource_dir()/sounds/<asset> first"
+        );
+        // The dev fallback only when the bundled location lacks the asset.
+        std::fs::remove_file(bundled.join("sounds").join("a.wav")).unwrap();
+        let resolved = resolve_asset(Some(&bundled), &dev, "a.wav").unwrap();
+        assert_eq!(
+            std::fs::read(&resolved).unwrap(),
+            b"dev",
+            "a dev run falls back to the source tree beside the app crate"
+        );
+        // Neither location has it: no resolution, no guess, nothing else.
+        std::fs::remove_file(dev.join("sounds").join("a.wav")).unwrap();
+        assert!(resolve_asset(Some(&bundled), &dev, "a.wav").is_none());
+        // A dev dir without a bundled dir at all (resource_dir() err'd).
+        std::fs::write(dev.join("sounds").join("b.wav"), b"dev").unwrap();
+        assert!(resolve_asset(None, &dev, "b.wav").is_some());
+        let _ = std::fs::remove_dir_all(&bundled);
+        let _ = std::fs::remove_dir_all(&dev);
+    }
+
+    #[test]
+    fn the_delivery_is_exactly_the_five_assets_in_the_pipeline_dir() {
+        // The production pipeline directory holds exactly the five §7
+        // names — the whole delivered set, nothing more, nothing else.
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("sounds");
+        let mut names: Vec<String> = std::fs::read_dir(&dir)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+        names.sort();
+        let expected: Vec<String> = [
+            "download-completed.wav",
+            "download-failed.wav",
+            "download-paused.wav",
+            "download-resumed.wav",
+            "download-started.wav",
+        ]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+        assert_eq!(
+            names, expected,
+            "app/src-tauri/sounds/ carries exactly the five delivered files"
+        );
+    }
+
+    #[test]
+    fn the_pipeline_copy_is_byte_identical_to_the_preserved_bundle_payload() {
+        // The asset protocol (ASSET-HANDOFF §4.5): the delivered bundle is
+        // preserved byte-identical under assets/swiftdl-plus/sounds-v1/,
+        // and the pipeline copy must be the very same bytes — integrated
+        // as delivered, never re-encoded.
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let preserved = root.join("assets/swiftdl-plus/sounds-v1/sounds");
+        let pipeline = Path::new(env!("CARGO_MANIFEST_DIR")).join("sounds");
+        for key in [SoundKey::Started, SoundKey::Paused, SoundKey::Resumed, SoundKey::Completed, SoundKey::Failed] {
+            let a = std::fs::read(preserved.join(key.asset())).unwrap();
+            let b = std::fs::read(pipeline.join(key.asset())).unwrap();
+            assert_eq!(
+                a, b,
+                "the pipeline copy of {} must be byte-identical to the preserved bundle payload",
+                key.asset()
+            );
+        }
+    }
+
+    #[test]
+    fn every_delivered_asset_decodes_through_the_production_decoder() {
+        // Every delivered file must decode through the same production
+        // route NativeBackend plays (rodio's WAV decoder), yielding real
+        // PCM — a file that cannot decode would be a silent integration
+        // failure (the service would queue it and emit nothing).
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("sounds");
+        for key in [SoundKey::Started, SoundKey::Paused, SoundKey::Resumed, SoundKey::Completed, SoundKey::Failed] {
+            let file = std::fs::File::open(dir.join(key.asset())).unwrap();
+            let mut decoder = rodio::Decoder::try_from(file)
+                .unwrap_or_else(|e| panic!("{} must decode: {e}", key.asset()));
+            let mut n = 0usize;
+            let mut nonzero = false;
+            for sample in &mut decoder {
+                let s: f32 = sample;
+                assert!(s.is_finite(), "{} produced a finite PCM sample", key.asset());
+                if s != 0.0 {
+                    nonzero = true;
+                }
+                n += 1;
+            }
+            assert!(n > 0, "{} produced real PCM samples", key.asset());
+            assert!(nonzero, "{} is not silence: at least one nonzero sample", key.asset());
+        }
     }
 }

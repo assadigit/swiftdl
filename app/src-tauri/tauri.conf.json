@@ -43,6 +43,7 @@
       "icons/icon.ico"
     ],
     "resources": {
+      "sounds/": "sounds/",
       "../../extension/": "extension/",
       "gen/extension-firefox/": "extension-firefox/"
     },

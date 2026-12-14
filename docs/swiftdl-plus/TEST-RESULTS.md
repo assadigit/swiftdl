@@ -1,4 +1,140 @@
-## Session 9.2 — Asset gate: 9.1 infrastructure re-verification (2026-12-14)
+## Session 9.2 integration — the final five sounds, delivered and integrated (2026-12-14, restored 2026-12-15)
+
+**Restoration record (the lost-commit precedent, d40a157/d1cc273):** the
+original 9.2 integration run completed locally as `1df8369` ("feat(notifications):
+integrate the final five sounds (Session 9.2)", implementation + docs in one
+commit) with the push to origin failing; the session's exported git bundle +
+format-patch were lost when the sandbox recycled before publication. This run
+confirmed the defect live (origin/main HEAD = `12cc5cf`, `1df8369` absent from
+origin and unrecoverable — both exports gone), then re-integrated from the
+delivered `SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip` (still present in the
+repository root at `6d32d7a`) per the lost-commit precedent. The re-integration
+follows the same spec (NOTIFICATIONS-SPEC §7 / ASSET-HANDOFF §3 / the 9.2
+session prompt) and lands as a new SHA — the original `1df8369` tree is
+documented here, not rewritten (DECISIONS #32).
+
+### Bundle B validation (before extraction, every check independent)
+
+| Check | Result |
+|---|---|
+| Exact filename | **PASS** — `SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip` in the repository root (owner upload `6d32d7a`) |
+| Listing (inspected first, no blind extract) | **PASS** — one top-level dir `swiftdl-plus-notification-sounds-v1/` with `manifest.md`, `README.md` (attribution) and `sounds/` |
+| Path traversal / absolute paths | **PASS** — none |
+| Exactly the five §7 WAVs | **PASS** — `download-started/paused/resumed/completed/failed.wav`, no other audio in the archive |
+| CRC (zipfile testzip) | **PASS** — clean |
+| Canonical RIFF/WAVE | **PASS** — every file: `RIFF`+`WAVE`, exactly `fmt ` + `data` chunks, RIFF size consistent |
+| Format | **PASS** — PCM (audio_format 1), 16-bit, mono, 48,000 Hz on all five |
+| Durations vs manifest | **PASS** — re-measured 0.275 / 0.315 / 0.325 / 0.525 / 0.465 s = the manifest's table exactly |
+| Peaks vs manifest | **PASS** — re-measured peak −4.00 dBFS on all five = the manifest's −4.00 exactly (int peak 20675) |
+| RMS vs manifest | **PASS** — re-measured −11.70 / −11.40 / −11.35 / −10.94 / −11.50 dBFS = the manifest's table exactly |
+| Lead/trail silence | **PASS** — no intentional padding: exact-zero edges ≤0.062 ms lead / ≤1.13 ms trail (the shaped release envelope's tail), consistent with the manifest's "no intentional leading or trailing silence" |
+| Event mapping vs repository | **PASS** — the manifest's `download_started/paused/resumed/completed/failed` keys map to exactly the five §7 filenames the 9.1 service already names; WAV filenames unchanged, no renaming needed (the manifest's own identifier note resolved) |
+
+### Battery (re-integrated tree)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 526 ms |
+| `npm run check` | **PASS** — 7 contract groups; §16 revised to the integrated truth: the tree-walk now expects EXACTLY the five delivered files at their two pinned locations (byte-identical) and pins tauri.conf.json's `bundle.resources "sounds/": "sounds/"` mapping; every other §16 assertion (five-asset mapping, both subscription sites, notify_sounds-only gate, off-never-plays at both boundaries, queue policy, exact rodio dependency, no network, test-double boundary) byte-identical and passing; §15 untouched |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 (18 fixture rows + connection/fallback/file-type-gate/sync checks) |
+| `cargo test --workspace` | **PASS** — **110 passed / 0 failed / 11 ignored** Windows-only (app 96 + engine 14; +4 new `sounds::tests` over the 9.1/gate-run record of 106) |
+| `cargo build --bin swiftdl-app` | **PASS** — the full app incl. the native audio backend links (pre-existing warnings only, all in untouched files) |
+
+The four new `sounds::tests` (12 total in the module):
+`the_resolver_picks_bundled_resources_before_the_dev_tree` (injected dirs —
+bundled resource wins, dev fallback, no-resolution case, `resource_dir()`
+error case), `the_delivery_is_exactly_the_five_assets_in_the_pipeline_dir`
+(app/src-tauri/sounds/ holds exactly the five §7 names),
+`the_pipeline_copy_is_byte_identical_to_the_preserved_bundle_payload`
+(the pair pinned in Rust, not only in §16), and
+`every_delivered_asset_decodes_through_the_production_decoder` (each file
+decoded through the production `rodio::Decoder` with real, finite, non-silent
+PCM out). The 8 frozen 9.1 tests unchanged and green.
+
+### Integration facts (objective checks a–h of the 9.2 brief)
+
+- **(a) The five files integrate under their exact §7 names** at BOTH
+  `assets/swiftdl-plus/sounds-v1/sounds/` (the preserved bundle payload —
+  manifest + README + the five WAVs, byte-identical to the ZIP contents) and
+  `app/src-tauri/sounds/` (the production pipeline copy, byte-identical pair).
+  Resolution: `resolve_asset()` is now a pure function (bundled resources
+  dir first, the source tree beside the app crate second), unit-tested
+  against injected directories; `NativeBackend::asset_path` passes
+  `resource_dir()` and the manifest dir to it. tauri.conf.json's
+  `bundle.resources` maps `"sounds/": "sounds/"`.
+- **(b) The sounds toggle still gates playback globally** — the 8.1/9.1 gate
+  tests green and unchanged (off = never plays, mid-queue included).
+- **(c) Independence** — desktop off + sounds on still routes sounds;
+  structurally pinned by §15/§16 (call sites outside `show_event`,
+  `notify_on_complete` never read) and re-verified live in the 8.1 four-combo
+  walk below (both themes).
+- **(d) The queue/priority policy unchanged** — all 9.1 `sounds::tests`
+  green byte-identical.
+- **(e) No network fetch** — §16 still pins it (no reqwest/ureq/fetch/URL
+  literals; local resolution only).
+- **(f) The adapter plays real assets** — exactly the five delivered files in
+  the tree (the revised §16 walk, 10 entries at the two pinned locations),
+  nothing extra, nothing fabricated; the manifest's metadata re-measured and
+  documented above.
+- **(g) §15 and §16 both pass** with the revised tree-walk assertion
+  (`npm run check` green above).
+- **(h) The full 16-check regression battery re-run — 16/16 PASS** (below).
+
+### The 16-check regression battery (live, mock backend, 1120×700)
+
+| Prior checkpoint | Evidence |
+|---|---|
+| 2.1 grouping | A queued item seeded through the real add path (id 10, stayed QUEUED on the first try — 3 slots busy); all FIVE groups live (Downloading 3 / Queued 1 / Paused 1 / Failed 1 / Completed 4); every header `.gc` count == rows under it; rows-under-correct-header **misplaced 0** (status-stable-across-two-model-reads derivation) |
+| 2.2 action matrix + pills | First action per state: downloading→pause/"Pause" ×3, queued→pause/"Pause", paused→resume/"Resume", error→resume/"Retry", completed→open/"Open" ×4; pill container opacity **0 at rest → 1 on focus-within** |
+| 3.1 bar fills | DOM fill == model fraction, window-checked between two model reads: downloading rows within the live tick window (max windowErr 0.0023 across the 500 ms tick); paused 0.00002 and failed 0.00000 static-exact; the queued row shows its neutral minimum stub (3px render floor) |
+| 3.2 disclosure + revealed copy | Address hidden by default (aria-expanded false, `#ins-addr` hidden, no copy button) → reveal (aria-expanded true, visible, copy computed opacity **1**) → re-hide (back to hidden, no copy) — the full round trip |
+| 4.1 dialog contract | Composer with a probed URL (400 ms debounce + 700 ms mock probe waited out): filename tiles through (`blender-9.1-setup.exe`), Programs tint on the live tile (`--c:#4F91E8`), Advanced collapsed (`hidden`, aria-expanded false) holding ONLY Mirrors + SHA-256 (exactly `["add-mirrors","add-sum"]`), typed values persist across collapse/expand, Download later present, dialog closes |
+| 5.2 search | "doc" → visible rows == live-model expectation (Annual-Report-2026, 1==1); "zzz-qa-no-match" → the dedicated No-results state ("No results", 0 rows, Clear search offered); clearing restores all 10 rows |
+| 6.1 network widget | Live 31.3 MB/s with 3 active + 1 queued ("3 active, 1 queued · 4.46 GB left"); limit menu → 1.00 MB/s → chip **"≤ 1.00 MB/s" (on)** → No limit → **"No limit" (off)** |
+| 5.1 category checks | Sidebar 7 tints exact (#9B78E8/#D96AA8/#4F91E8/#D9A441/#43B99A/#E58A55/#9299A3); row tiles 10/10 inline `--c` tints matching each file's category |
+| 6.2 empty states | Images (live-derived empty category): "No Images downloads" + the file-type explanation + New download action offered (extension button correctly first-run-only) |
+| 7.1 menu matrix | Per-state entries verified across ALL five states incl. completed and queued: Open enabled ONLY on completed; Pause on active incl. queued; Resume on paused, Retry on error; Start over enabled only error; Download next enabled ONLY queued; Download in browser only error; Replace link only error/paused; View details + Show in folder + Copy link always present; destructive label per state (completed "Remove…" vs the others "Cancel download…") — **bad []** |
+| 7.1 keyboard | First ENABLED entry focused on open ("Show in folder" — Open disabled on a downloading row), ArrowDown walks to "View details", **Esc closes and focus returns to the invoker** (the More button) |
+| 7.1 destructive | Invoke spy: completed unchecked → `remove {ids:[6], deleteFiles:false}`; checked → `{ids:[7], deleteFiles:true}` — both through the real menu → dialog → confirm |
+| 7.1 multi gating | Heterogeneous selection (downloading + paused): **Pause 2 AND Resume 2 both enabled** |
+| 8.1 toggles | The four-combo walk in BOTH themes, one field per save, **9 saves** (light on/off, off/off, off/on, on/on; theme→dark + the four again; theme→system): every save persisted through get_state, the Notifications panel exactly two switches throughout, both independence directions walked in both themes, restore-back true |
+| 8.2 transition | §15 green (above); mock-visible spot check: pause on a live downloading item → get_state **paused**, the row's first action flips to **resume/"Resume"**; resume → back in the active set (requeued — the freed slot had been taken by the promoted seeded item, the honest mock behavior), first action back to **pause/"Pause"** |
+| 9.2 assets | §16 green with the integrated walk; the five files at both pinned locations byte-identical (Rust-pinned + §16-pinned); all 12 `sounds::tests` green |
+
+No console errors in either QA browser session.
+
+### Captures (qa/session-9-2/) and VLM
+
+4 fresh PIL-verified captures (1120×700, the mock re-seeded with the queued
+item through the real add path): list-light, list-dark,
+notifications-light, notifications-dark (the unchanged 8.1 Notifications
+settings surface — the sounds toggle is the visible surface of the gating;
+captured through the full theme QA path: segment → Save → re-open, every
+toast waited out). Signatures in family with 9.1 and the gate-run: pairwise
+RMS list light-vs-dark 198, notifications light-vs-dark 179, list-vs-modal
+56/30; settings-frames changed-fraction 0.66–0.70 (the dialog + scrim
+genuinely in frame). VLM two rounds — round 1 raised 2 Critical / 4 Major /
+5 Minor / 5 Polish; **every one refuted with objective evidence** (live DOM
+geometry, computed styles, pixel sampling, shipped CSS values, prior-cleared
+captures) and round 2 independently confirmed all 11 re-reviewed
+refutations, its 3 new observations triaged to token values / expected
+modal occlusion — **0 Critical / 0 Major confirmed** (VLM-RESULTS "Session
+9.2 integration").
+
+### Honest playback boundary (unchanged in kind)
+
+The mock/browser preview cannot exercise the OS audio stack, and this
+sandbox has **no audio device at all** (no `/dev/snd`, no ALSA utility) —
+nothing audible was verified here and nothing was simulated as if run. What
+the sandbox verifies: every delivered file decodes through the production
+`rodio::Decoder` with real PCM out (unit test), the resolver's two-step
+resolution, the metadata/CRC/manifest validation, and the source contracts.
+Per-OS audibility (WASAPI/CoreAudio/ALSA through real speakers, the
+hidden/tray-resident behavior of TESTING-AND-ACCEPTANCE §4, OS volume/mute
+interplay) remains the owner's acceptance check on real machines
+(DECISIONS #30's platform honesty stands).
+
+## Session 9.2 gate run — Asset gate: 9.1 infrastructure re-verification (2026-12-14)
 
 Session 9.2 (Integrate the final five sounds) IS asset-gated on Bundle
 B. **The gate fired: `SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip` is ABSENT

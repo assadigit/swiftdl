@@ -1,3 +1,63 @@
+## Session 9.2 integration review (2026-12-14, restored 2026-12-15)
+
+Scope note: the restored 9.2 integration run. The integration adds no
+visible UI (the 8.1 surface is frozen; the sounds are files in the tree +
+the resources mapping), so per the brief the captures are the regression
+frames of what the integration touches: the unchanged 8.1 Settings →
+Notifications section (the sounds toggle IS the visible surface of the
+gate) in light AND dark, plus the main list in both themes, the mock
+re-seeded with a queued item through the real add path. Captures:
+qa/session-9-2/ (4 files, PIL-verified non-blank, 1120×700; pairwise RMS
+list light-vs-dark 198, notifications light-vs-dark 179, list-vs-modal
+56/30 — in family with the 9.1/gate-run values; settings-frames
+changed-fraction 0.66–0.70, the dialog + scrim genuinely in frame);
+references dashboard-light-dark-approved-direction.png +
+full-ui-concept-board.png. Two rounds (transcripts in vlm/:
+round1-integration-full.json, round2-integration-evidence.json — the
+gate-run transcripts round1-full.json/round2-evidence.json kept).
+Triage per the established discipline — live DOM geometry, computed
+styles, pixel sampling, shipped CSS values, prior-cleared captures.
+
+| ID | Severity | Round/region | Claim | Triage / Action | Rechecked |
+|---|---|---|---|---|---|
+| 9.2i-V1 | Critical→**refuted (live DOM geometry)** | lists, progress bars | "Bars constrained to ~55-60% of row width; not full-bleed" | Live measurement: row width 876px, bar track width 840px, inset 18px both sides — the track spans the full row content width (96%, the row padding). The ~40% the reviewer saw is the FILL at the ubuntu item's real 36-40% progress at capture time — the fill fraction is the honest progress value (delta-verified in the 3.1 check of this battery), not a constrained track | Yes — round 2 + DOM |
+| 9.2i-V2 | Critical→**refuted (pixel sampling)** | dark lists | "Dark surfaces read green-tinted" | Pixel samples from the dark capture: sidebar RGB(38,38,38), panel RGB(37,37,37), content RGB(65,65,65) — channel spread **0 on every surface** (the kit graphite ladder #262626/#212121 etc. is R=G=B by construction). A green cast is physically impossible; the reviewer reacted to the green accents (fills, category tiles) | Yes — round 2 + pixels |
+| 9.2i-V3 | Major→**refuted (computed styles + frozen 2.1)** | lists, group headers | "Headers as heavy as rows — hierarchy inverted" | Computed live: header 11.5px/weight 500/rgb(115,123,114) (muted, 3.79:1) vs row filename 13px/weight 500/rgb(46,52,47) (~11:1) — quieter on every axis; the identical claim was refuted in 2.1, 9.1 and the 9.2 gate run | Yes — round 2 |
+| 9.2i-V4 | Major→**refuted (contrast measurement)** | completed rows | "Completed titles nearly illegible" | Measured: completed title #4E564F (var(--text-2), the frozen 2.2 quieting with the corner check as success cue) on the light row bg = **7.20:1** — above WCAG AA with margin; dark uses the #A5A5A5 secondary on graphite, similarly passing | Yes — round 2 |
+| 9.2i-V5 | Major→**refuted (frozen 8.1 two-pane design + precedent)** | settings dialogs | "Rail/content margins inconsistent; footer unanchored" | Live: nav title and nav items both at 10px inside the rail pane; the two-pane sheet with per-pane padding is the shipped 8.1 design, cleared by the 8.1/8.2/9.1/9.2-gate VLM reviews of the same chrome and pinned by the §14 contract | Yes — round 2 |
+| 9.2i-V6 | Major→**refuted (frozen 2.2/3.1 subordination)** | failed row | "Four competing red elements" | The frozen design: the error reason is one size down (11.5px/450), capped at 46% width with ellipsis + title (S3-6 subordination); the red % is the frozen 3.1 state column ("one consistent state column across downloading/paused/queued/failed"); the red icon tile is 5.1's delivered family. Round 2 itself read the row as subordinate and consistent | Yes — round 2 |
+| 9.2i-V7 | Minor→**refuted (frozen 3.1 state column)** | rows, %/label duplication | "Amber Paused label duplicates the % signal" | The 3.1 state column + the 2.2 meta state word are the frozen designs (each shipped with its session's battery); a single-neutral-% proposal would restyle frozen checkpoints | Logged 10.2 (as every prior session logged it) |
+| 9.2i-V8 | Minor→**refuted (frozen 2.2 chip design)** | rows, extension chips | "Chips introduce an unapproved color system" | `.r-ext` is the frozen 2.2 row design — muted color, border token, 10.5px — part of the shipped row contract cleared by six prior VLM reviews; the concept board's row mockups do not override the written §4 row spec | Yes — round 2 |
+| 9.2i-V9 | Minor→**refuted (prior-cleared captures)** | top banner | "Update banner louder than the list" | The banner is present in the prior published, VLM-cleared captures of 9.1 and the 9.2 gate run (identical 56 green-CTA pixels in the same band in both) — the mock's check_update behavior, the same frame every prior review accepted; the banner style is out of 9.2's frozen scope | Yes — prior captures |
+| 9.2i-V10 | Minor→**refuted (mock-only artifact)** | bottom strip | "Preview notice collides with the list" | `.preview-banner` is injected by the MOCK ONLY (mock.ts) as a fixed overlay — it does not ship in the product; identical in the prior cleared captures | Yes — prior captures |
+| 9.2i-V11 | Minor→**refuted (frozen 5.1 family + 2.1 selection idiom)** | sidebar | "Type icons colorful vs monochrome reference; active pill vs green tint" | The colorful category icons are 5.1's delivered Bundle A family (frozen, asset-gated delivery); the active-nav treatment is 2.1's. The written specs + delivered assets govern over the concept board's monochrome suggestion | Frozen by design |
+| 9.2i-P1 | Polish→**refuted (shipped value IS the proposal, again)** | dialogs, scrim | "Increase scrim opacity 45-60%" | The shipped dark scrim IS `rgba(0,0,0,.55)` and the light `rgba(34,36,33,.35)` — the 1.1 frozen tokens; the identical proposal was refuted in the gate-run round 1 (the reviewer's own example was the shipped value) | Yes — round 2 + source |
+| 9.2i-P2 | Polish→**logged (frozen 8.1 surface)** | settings dialog | "Excess empty space before the footer" | The dialog height serves all five tabs; the Notifications tab holds a note + one group + two toggles. The same observation was logged (not acted) as 9.2-R2-3 in the gate run | Logged 10.2 |
+| 9.2i-P3 | Polish→**logged (frozen 6.1 widget)** | network card | "Flat line vs filled area chart" | The 6.1 sparkline is the shipped design; the area-fill weight observation is logged (as in prior sessions) | Logged 10.2 |
+| 9.2i-P4 | Polish→**refuted (shipped animated sheen)** | active bars | "No leading-edge sheen — flat solid" | The shipped CSS has the travelling sheen (`.rbar.dl i::after`, gradient white .5, `animation: sheen 2.4s linear infinite`) + the soft glow (box-shadow 45% alpha) — a still capture cannot show animation; round 2 itself noted the glow faintly visible | Yes — round 2 + source |
+| 9.2i-P5 | Polish→**refuted (normal scroll)** | list bottom | "Completed row clipped mid-glyph, no fade" | The rows continue below the viewport — the list scrolls (P5 is the list's clipped last visible row, standard list behavior, present in every prior capture) | Yes — prior captures |
+
+Round 2 (the same captures + the triage evidence embedded): **all 11
+re-reviewed findings confirmed REFUTED — 0 findings stand as genuine
+defects** ("Score: 0 findings stand as genuine defects; 11 refuted by
+evidence"). Its three new observations triaged:
+(1) high-chroma update-banner CTAs remain slightly legible through the
+light scrim — inherent to the 1.1 light-scrim token, the same surface
+logged as 9.2-R2-4 in the gate run (Logged 10.2);
+(2) the dark settings footer hairline reads more visible than the light
+one — both ship the SAME 1px `border-top: 1px solid var(--border)` with
+the theme's own border token (#DDDCD3 light vs #414141 dark, the 1.1
+ladder) — the token check the reviewer asked for confirms both are the
+spec'd values;
+(3) the "No limit" chip occluded by the dialog — expected modal
+occlusion (the reviewer itself said so).
+
+**0 Critical / 0 Major confirmed.** The integration changed no visible UI,
+so nothing was re-captured beyond the fresh set above; the sounds'
+audibility is not a visual property (VLM-PROTOCOL §8 — a sound file's
+quality requires listening/metadata validation, carried by the Rust
+decode test and the manifest re-measurement).
+
 ## Session 9.2 — Asset-gate verification review (2026-12-14)
 
 Scope note: Session 9.2 could not run — **Bundle B
