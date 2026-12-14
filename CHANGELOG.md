@@ -7,6 +7,22 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Sound playback infrastructure for download events (Session 9.1,
+  NOTIFICATIONS-SPEC §5/§6): a native sound service in the Rust layer
+  — played through the OS audio stack (WASAPI/CoreAudio/ALSA via
+  rodio/CPAL), never through the app's WebView, so a cue still works
+  while the window is closed to the tray — rides the same authoritative
+  download-event stream as the desktop notifications (real transitions
+  only, deduplicated, nothing replayed on a reopened page) and maps the
+  five events to five bundled sound files by name. The "Notification
+  sounds" switch now actually gates playback, on its own: sounds play
+  with desktop notifications off, and stay silent with sounds off and
+  notifications on. Rapid events never pile up — one sound at a time,
+  with completion and failure taking priority over start/pause/resume
+  and a burst of the same cue playing once. The final sound files
+  arrive in a later asset pack; until they do, nothing plays and no
+  placeholder audio is shipped — the integration is honestly wired and
+  waiting for the real files.
 - Desktop notifications for the five download events (Session 8.2,
   NOTIFICATIONS-SPEC §3/§4): started, paused, resumed, completed and
   failed each fire once on the real state transition — a download

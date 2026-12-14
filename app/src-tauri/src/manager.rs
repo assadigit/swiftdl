@@ -199,6 +199,12 @@ pub struct DownloadManager {
     /// the extension popup), so the UI opens Settings on the File types tab
     /// at boot and clears the flag.
     filetypes_tab: std::sync::atomic::AtomicBool,
+    /// Session 9.1 (NOTIFICATIONS-SPEC §5): the sound playback service —
+    /// it subscribes to the EventGate's fired events through this
+    /// manager's own call sites, never a UI render, and its single gate
+    /// is the notify_sounds preference (independent of the desktop-
+    /// notifications master, spec §1).
+    sounds: crate::sounds::SoundService,
     inner: Mutex<Inner>,
 }
 
@@ -219,6 +225,14 @@ impl DownloadManager {
             }
         }
         let next_id = items.iter().map(|i| i.id).max().unwrap_or(0) + 1;
+        // Session 9.1 (NOTIFICATIONS-SPEC §5/§6): the sound service rides
+        // the native OS audio stack through this process (rodio/CPAL), not
+        // the WebView — SwiftDL+ lives in the tray while downloads finish,
+        // and WebView media is not reliable there (DECISIONS.md #30).
+        let sounds_on = settings.notify_sounds;
+        let sounds = crate::sounds::SoundService::new(std::sync::Arc::new(
+            crate::sounds::NativeBackend::new(app.clone()),
+        ));
         let mgr = Arc::new(Self {
             app,
             client: {
@@ -230,6 +244,7 @@ impl DownloadManager {
             limiter: Arc::new(SpeedLimiter::new(settings.speed_limit_kib * 1024)),
             data_dir,
             filetypes_tab: std::sync::atomic::AtomicBool::new(false),
+            sounds,
             inner: Mutex::new(Inner {
                 items,
                 settings,
@@ -256,6 +271,10 @@ impl DownloadManager {
                 g.events.restored_as(id, status);
             }
         }
+        // Session 9.1 (NOTIFICATIONS-SPEC §1): the "Notification sounds"
+        // preference (8.1) gates the service from the first moment;
+        // set_settings keeps it in step on every save.
+        mgr.sounds.set_enabled(sounds_on);
         Ok(mgr)
     }
 
@@ -454,11 +473,16 @@ impl DownloadManager {
         }
         // Open windows (download windows) follow the theme at once.
         let _ = self.app.emit("settings", &settings);
+        // Session 9.1 (NOTIFICATIONS-SPEC §1): the sounds toggle keeps
+        // storing its preference (8.1) and now also gates playback — off
+        // means the service never plays, a pending queue included.
+        let sounds_on = settings.notify_sounds;
         {
             let mut g = self.inner.lock().unwrap();
             clear_removed_queues(&mut g.items, &settings.queues);
             g.settings = settings;
         }
+        self.sounds.set_enabled(sounds_on);
         self.changed();
         self.apply_autostart();
         self.save();
@@ -838,6 +862,12 @@ impl DownloadManager {
             (to_start, fired)
         };
         for (id, name, ev) in fired {
+            // Session 9.1 (NOTIFICATIONS-SPEC §5): the same gate-fired
+            // transition drives the sound service — never a UI render,
+            // never re-derived (the EventGate decided it under the lock).
+            // Spec §1: the two preferences are independent, so the cue
+            // rides the event whether or not the OS notification shows.
+            self.sounds.play(&ev);
             self.show_event(id, &name, ev);
         }
         if to_start.is_empty() {
@@ -997,6 +1027,12 @@ impl DownloadManager {
             }
         }
         for (id, name, ev) in fired {
+            // Session 9.1 (NOTIFICATIONS-SPEC §5): the same gate-fired
+            // transition drives the sound service — never a UI render,
+            // never re-derived (the EventGate decided it under the lock).
+            // Spec §1: the cue plays whether or not the OS notification
+            // itself is allowed to show (independent preferences).
+            self.sounds.play(&ev);
             self.show_event(id, &name, ev);
         }
         if let Some(path) = unpack {

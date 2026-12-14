@@ -293,9 +293,71 @@ assert.ok((mains.match(/on_action\(/g) || []).length === 1, "exactly one notific
 assert.ok(/show_main_window\(&notify_handle\);/.test(mains) && /emit\("show-download", id\)/.test(mains), "clicking a notification must focus the app and route to the download's id");
 assert.ok(/listen\("show-download"/.test(mts) && /if \(byId\(e\.payload\)\) select\(e\.payload\);/.test(mts), "the UI must select the clicked download through the existing detail path (no state change)");
 assert.ok(/"show-download": number;/.test(apis), "the event bridge must type the show-download payload");
-// Honest boundary: no sound playback in this session (9.x scope).
-assert.ok(!mgr.includes(".sound(") && !mains.includes(".sound("), "no notification sound is attached yet (Phase 9.x — Bundle B not integrated)");
+// Honest boundary (Session 9.1): the sound SERVICE now attaches to these
+// same gate-fired events (sounds.rs — see §16) without touching any §15
+// semantic above. The EventGate stays the single transition authority: the
+// sound layer subscribes and never re-derives. No final audio ships yet —
+// Bundle B is 9.2, asset-gated — so nothing here fabricates sound.
+const snd = fs.readFileSync(path.join(root, "app", "src-tauri", "src", "sounds.rs"), "utf8");
+assert.ok(!snd.includes("observe("), "the sound layer must subscribe to the gate's events, never re-derive transitions (spec §5)");
 
 console.log("Notification event routing contract holds (spec §3/§4: transition truth, dedup, startup silence, safe content, master-switch gating, click-through)");
+
+// 16. Sound playback infrastructure (Session 9.1, NOTIFICATIONS-SPEC §5/§6 /
+//     MASTER-PLAN Phase 9.1): the five gate-fired events name the five
+//     bundled assets; playback rides the authoritative manager stream —
+//     never a UI mount — through a sound service whose ONLY gate is the
+//     notify_sounds preference (independent of the desktop-notifications
+//     master, spec §1); rapid events queue serially with same-key
+//     coalescing and completion/failure priority (a failure is never
+//     drowned out by a just-fired start); assets resolve locally through
+//     the native OS audio stack (rodio/CPAL — never the WebView, never the
+//     network); the test double lives inside the tests; and — Bundle B not
+//     yet delivered — NO audio file exists in the tree and nothing is
+//     fabricated: the production adapter no-ops honestly until the real
+//     sounds land (9.2).
+const cargoToml = fs.readFileSync(path.join(root, "app", "src-tauri", "Cargo.toml"), "utf8");
+// The mapping: exactly the five event keys, each naming its §7 asset.
+const assetNames = [...new Set(snd.match(/download-[a-z]+\.wav/g) || [])];
+assert.deepStrictEqual(assetNames.sort(), ["download-completed.wav", "download-failed.wav", "download-paused.wav", "download-resumed.wav", "download-started.wav"], "exactly the five bundled assets — no others have a sound");
+for (const kind of ["Started", "Paused", "Resumed", "Completed", "Failed"]) {
+  assert.ok(snd.includes(`DownloadEvent::${kind}`), `the ${kind} event must reach the sound layer`);
+}
+// The subscription: the cue rides both authoritative fired-loops (the
+// manager's schedule()/finish()), outside show_event — so it plays whether
+// or not the OS notification itself is allowed to show (spec §1).
+assert.strictEqual((mgr.match(/self\.sounds\.play\(&ev\);/g) || []).length, 2, "the sound cue must ride both authoritative fired-loops (schedule + finish)");
+const showEvent16 = mgr.slice(mgr.indexOf("fn show_event"), mgr.indexOf("fn finish"));
+assert.ok(!showEvent16.includes("sounds.play"), "the cue must live OUTSIDE show_event — sounds are independent of the desktop-notifications master (spec §1)");
+assert.ok(!snd.includes("notify_on_complete"), "the sound service must never read the desktop-notifications master — its only gate is notify_sounds (spec §1)");
+assert.ok(mains.includes("mod sounds;"), "the sounds module must be registered");
+// The gate: notify_sounds, from launch and on every save; off means the
+// service never plays — the worker re-checks before each sound, so even a
+// pending queue goes silent.
+assert.ok(/let sounds_on = settings\.notify_sounds;/.test(mgr) && /mgr\.sounds\.set_enabled\(sounds_on\);/.test(mgr), "the service's gate must track notify_sounds from launch");
+assert.ok(/self\.sounds\.set_enabled\(sounds_on\);/.test(mgr), "and on every settings save");
+assert.ok(/if !self\.enabled\.load\(Ordering::Relaxed\) \{\s*return;/.test(snd), "sounds off must drop events outright at the service boundary");
+assert.ok(/if !worker_enabled\.load\(Ordering::Relaxed\) \{/.test(snd), "the worker must re-check the toggle before each play (off silences even a pending queue)");
+// No stacking: a small serial queue with priority and coalescing.
+assert.ok(/MAX_PENDING: usize = 3/.test(snd), "a small queue (depth 3), not a chaotic pile");
+assert.ok(snd.includes("Priority::High"), "completion/failure must outrank the transient cues (spec §5)");
+assert.ok(/if self\.pending\.contains\(&key\) \{\s*return;/.test(snd), "a key already waiting coalesces — a burst plays once");
+assert.ok(snd.includes("sleep_until_end()"), "the backend blocks to the end of each sound — sounds never overlap");
+// Local assets only, through the native OS audio stack — never a network
+// fetch, never a WebView-bound <audio> (DECISIONS.md #30).
+assert.ok(/rodio = \{ version = "0\.23\.0", default-features = false, features = \["playback", "wav"\] \}/.test(cargoToml), "the native playback dependency must be exactly the OS-audio stack (rodio/CPAL, WAV only)");
+assert.ok(snd.includes("rodio::DeviceSinkBuilder::open_default_sink"), "the native backend must own the audio stream through the OS stack, not the WebView");
+assert.ok(snd.includes("resource_dir()"), "the production backend resolves bundled resources");
+assert.ok(!/reqwest|https?:\/\/|fetch\(|ureq|TcpStream/.test(snd), "sound assets resolve locally — never a network fetch (spec §5)");
+// The honest adapter boundary: the test double stays inside the tests; no
+// audio is fabricated anywhere in the tree before Bundle B arrives.
+assert.ok(snd.indexOf("struct RecordingBackend") > snd.indexOf("mod tests"), "the recording test double must live inside the tests only");
+assert.ok(!/SineWave|write_wav|wav_to_file/.test(snd), "no synthesized or fabricated audio — the stub records, it never emits a tone");
+const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+  e.isDirectory() ? ([".git", "target", "node_modules", "dist"].includes(e.name) ? [] : walk(path.join(dir, e.name))) : [e.name]);
+const audioInTree = walk(root).filter((f) => /\.(wav|mp3|ogg|flac|m4a|aac)$/i.test(f));
+assert.deepStrictEqual(audioInTree, [], `no sound asset may exist yet (Bundle B, 9.2) — and none may be fabricated: found ${audioInTree.join(", ")}`);
+
+console.log("Sound playback contract holds (spec §5/§6: five-asset mapping, notify_sounds-only gate, serial priority queue, local native playback, honest pre-Bundle-B boundary)");
 
 console.log("New download dialog visibility contract holds (spec §3/§4; composer parity per §6)");

@@ -8,6 +8,7 @@ mod log;
 mod media;
 mod native_host;
 mod settings;
+mod sounds;
 mod torrent;
 mod batch;
 mod debrid;

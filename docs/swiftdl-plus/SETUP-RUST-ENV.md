@@ -18,7 +18,8 @@ Downloads .debs (no install) and extracts them to `/tmp/sysroot`:
 
 ```bash
 mkdir -p /tmp/debs && cd /tmp/debs
-# core webkit/gtk stack
+# core webkit/gtk stack (+ ALSA for rodio/CPAL since Session 9.1, and the
+# libdbus-1-3 runtime — see the note below the loops)
 for p in libwebkit2gtk-4.1-dev libwebkit2gtk-4.1-0 libjavascriptcoregtk-4.1-dev \
          libjavascriptcoregtk-4.1-0 libsoup-3.0-dev libsoup-3.0-0 libgtk-3-dev \
          libgtk-3-0t64 libatk1.0-dev libatk1.0-0t64 libatk-bridge2.0-dev \
@@ -28,11 +29,22 @@ for p in libwebkit2gtk-4.1-dev libwebkit2gtk-4.1-0 libjavascriptcoregtk-4.1-dev 
          libgbm-dev libdrm-dev libxcomposite-dev libxdamage-dev libxshmfence-dev \
          libxinerama-dev libxkbfile-dev libxau-dev libxdmcp-dev libbsd-dev libmd-dev \
          libmd0 libbsd0 libgl-dev libglx-dev libglx-mesa0 libglvnd-core-dev \
-         libopengl-dev libegl1 libglx0 libegl-dev libgles2-mesa-dev ; do
+         libopengl-dev libegl1 libglx0 libegl-dev libgles2-mesa-dev \
+         libasound2-dev libasound2t64 libdbus-1-3 ; do
   apt-get download $p 2>/dev/null | head -1
 done
 for d in *.deb; do dpkg -x "$d" /tmp/sysroot; done
 ```
+
+Note (Session 9.1): extract the `libdbus-1-3` runtime and REMOVE the
+static `/tmp/sysroot/usr/lib/x86_64-linux-gnu/libdbus-1.a` that
+`libdbus-1-dev` ships — the static archive references libsystemd
+symbols (`sd_listen_fds`/`sd_is_socket`) that nothing else links, so a
+plain `cargo build --bin swiftdl-app` fails at link time with them
+undefined (the test binaries `cargo test` builds never hit that archive
+member, which is why earlier sessions never saw it). With the runtime
+`.so.3` extracted, the dev package's `libdbus-1.so` symlink resolves and
+`-ldbus-1` picks the shared library.
 
 Transitive deps that also matter: glib/libxml2/x11 stack, harfbuzz, pcre2,
 ffi, ice/sm/xtst, gudev, mount, selinux, sepol, graphite2, uuid etc. — the
@@ -58,6 +70,8 @@ for d in *.deb; do dpkg -x "$d" /tmp/sysroot; done
 export PKG_CONFIG_PATH=/tmp/sysroot/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/lib/x86_64-linux-gnu/pkgconfig
 pkg-config --exists gtk+-3.0 && echo "gtk OK"    # both must print OK
 pkg-config --exists webkit2gtk-4.1 && echo "webkit OK"
+pkg-config --exists alsa && echo "alsa OK"        # since 9.1: rodio/CPAL needs it
+rm -f /tmp/sysroot/usr/lib/x86_64-linux-gnu/libdbus-1.a   # see the note above
 ```
 
 If either fails, `pkg-config --cflags gtk+-3.0` prints the missing package
