@@ -680,7 +680,19 @@ function renderBrowserPanel() {
 $("set-log").onclick = () => call("open_log");
 $("browser-list").addEventListener("click", (e) => { const b = target(e).closest<HTMLElement>("[data-add]"); if (b) openExtensionGuide(b.dataset.add); });
 
+// Session 10.2 (perf, measured): render() is a pure function of state, so
+// while the window is hidden (minimized, tray-resident — closeToTray keeps
+// the app running with no visible window) the DOM/canvas work it does every
+// backend tick is pure waste: measured on the mock, mutations continue at
+// ~12/s in a hidden tab while the engine already suspends frame production
+// (rAF 121/2 s visible → ~0 hidden). The gate skips the repaint and paints
+// once the moment the window returns (visibilitychange, belt-and-braces the
+// existing focus path for platforms that deliver focus before visibility).
+// State, events, toasts, dialogs, sounds and notifications are untouched —
+// only the invisible repaint is deferred.
+let hiddenDirty = false;
 function render() {
+  if (document.hidden) { hiddenDirty = true; return; }
   if (state.selected != null && !byId(state.selected)) state.selected = null;
   // A selected row filtered out of the current search leaves an orphaned
   // detail panel beside a list that no longer contains it — drop the
@@ -1923,10 +1935,13 @@ async function boot() {
   nextPending();
   loadIntegration();
   // Every 2 s until a browser connects, so adding the extension shows up at
-  // once; after that a slow check is enough. Also on coming back to the window.
+  // once; after that a slow check is enough. Also on coming back to the
+  // window. Skipped while hidden (the focus/visibility listeners below
+  // refresh it the moment the window returns).
   let tick = 0;
-  setInterval(() => { if (!state.integration?.lastSeen || ++tick % 8 === 0) loadIntegration(); }, 2000);
-  window.addEventListener("focus", () => loadIntegration());
+  setInterval(() => { if (document.hidden) return; if (!state.integration?.lastSeen || ++tick % 8 === 0) loadIntegration(); }, 2000);
+  window.addEventListener("focus", () => { loadIntegration(); if (hiddenDirty) { hiddenDirty = false; render(); } });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && hiddenDirty) { hiddenDirty = false; render(); } });
   setTimeout(checkUpdate, 5000);
   setInterval(checkUpdate, 12 * 60 * 60 * 1000);
   await listen("downloads", (e) => ingest(e.payload));
@@ -1947,6 +1962,10 @@ async function boot() {
     if (!state.items.some((i) => i.status === "downloading")) {
       state.totalHist.push(0);
       if (state.totalHist.length > HISTORY) state.totalHist.shift();
+      // The model keeps its truthful zero samples while hidden; only the
+      // redraw of a graph nobody can see is skipped (Session 10.2, measured
+      // pass — the draw resumes on the visibilitychange render above).
+      if (document.hidden) { hiddenDirty = true; return; }
       areaChart($("net-graph"), state.totalHist);
     }
   }, 500);

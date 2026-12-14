@@ -1,3 +1,120 @@
+## Session 10.2 — Accessibility, performance and polish (2026-12-15)
+
+**Scope:** MASTER-PLAN Phase 10.2 (asset-independent) — keyboard
+navigation/focus visibility, labels/tooltips, reduced motion, contrast,
+scaling, and the CPU/GPU inspection of the continuous progress
+animation. A polish session over frozen checkpoints: only a11y/perf
+items changed; the deferred-notes backlog triaged item by item
+(VLM-RESULTS Session 10.2). Baseline at bf56e2c (the 10.1 record) —
+clean tree, all checkpoints present, the five WAVs byte-identical at
+both pinned locations.
+
+### Baseline battery (re-run at session start, HEAD bf56e2c)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 538 ms |
+| `npm run check` | **PASS** — 7 contract groups incl. §15 + §16 (the integrated five-asset walk) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — **110 passed / 0 failed / 11 ignored** (app 96 + engine 14) |
+
+### What changed (and what did not)
+
+**Fixed this session** (all a11y/perf VALUE-level; no frozen surface
+restyled, no geometry changed at normal widths, no backend/identifier
+touched, no audio touched):
+
+1. **Light text-ramp retune** (the kit's light palette clause "may be
+   tuned for contrast after screenshot testing"): --muted #737B72 →
+   **#636B64** and --faint #8B9188 → **#747A72**. Every small-text use
+   of the two quiet steps now clears 4.5:1 on its real surface; the
+   four-step hierarchy and the warm stone family are preserved; --faint
+   after the pass is the decorative/placeholder grade.
+2. **Faint TEXT → muted grade at the 14 usage sites** (counts,
+   timestamps, palette labels/foot, menu titles, nav counts, header
+   count, cats header, grab rows, phone URL, inspector truncation,
+   advanced hint, preview banner, idle unit span) — the flagged
+   faint-text surfaces read the compliant muted value in BOTH themes
+   (dark needed no token change: dark --muted #999 passes everywhere;
+   the dark --faint token keeps the kit's exact #777777 for its
+   remaining decorative/placeholder uses).
+3. **Light --amber #b9780c → #8f6209** (all amber text ≥ 4.75:1 on
+   every surface incl. the sidebar limit chip) and **light --red
+   #cf4540 → #c23b36** (all light red text ≥ 5.01:1; the light danger
+   button's white label improves to 5.29:1). Dark amber is the kit's
+   #E9A13A at 6.49:1 — untouched.
+4. **Dark --red #e0605a → #f0736e** (error text 4.04 → 4.98:1 on the
+   panel, 4.64:1 on elevated) with ONE scoped rule keeping the dark
+   destructive button's white label compliant
+   (`:root[data-theme="dark"] .btn.danger { background: #C33D38 }` —
+   white on it 5.19:1; the light button keeps the token at 5.29:1).
+5. **Switch OFF track (the 8.1-V5-logged 1.4.11 item)**: #CBCAC0 →
+   #91918A light (3.17:1 vs card AND vs the white thumb; was 1.65),
+   #4C4C4C → #828282 dark (3.43:1 / 3.84:1; was 1.54) — scoped to the
+   not-checked state so the accent ON rule keeps winning the cascade
+   (verified live in dark: ON track = the accent green after the fix).
+6. **Reduced-motion guard extended** (the pass 3.1's block originally
+   logged): the one-shot entrances (pop/toast-in/toast-out/slide/fade),
+   the composer spinner, and the fill's width transition now all stop
+   under `prefers-reduced-motion: reduce`; the block moved to the END
+   of the sheet so its same-specificity overrides win the cascade
+   (verified: the modal's animation was still "pop" until the move).
+   Micro-interaction feedback (hover color steps, the 180 ms thumb
+   slide) deliberately stays.
+7. **Hidden-window render gating (measured, then implemented)**: with
+   the window hidden, render() now defers (state, events, dialogs,
+   toasts, sounds and notifications untouched) and paints once on
+   visibilitychange (belt-and-braces: the focus listener); the idle
+   sparkline interval skips only the DRAW (the model keeps its truthful
+   samples); the 2 s browser-integration poll skips while hidden.
+8. **The 820px scaling defect the VLM round 1 found (10.2-C2)**
+   fixed: below 920px the with-bar rows reuse the compact-row geometry
+   (the 2.2-verified pill-overlays-row-end idiom) plus a 64px filename
+   floor — the filename no longer collapses to 0px when the detail
+   panel is open at the minimum window; the ≥920 geometry (the 3.1
+   reserved 100px gutter) verified unchanged.
+
+**Triaged to the owner lane (not changed):** the dark --faint #777777
+token (the kit's own exact muted value; its failing text uses are fixed
+by the grade move above, its remaining uses are decorative/placeholder),
+the group-header state icons (2.1's logged saturation item — M1), the
+disabled-menu dim (WCAG inactive-component exemption — m2), the
+pre-existing responsive header compression at ≤920 (r2-1/r2-2), and the
+accumulated design-owner notes from prior sessions (scrim weight, dialog
+surface splits, footer anchoring — unchanged, re-listed in the VLM
+table).
+
+### Objective checks (per the brief's (a)–(f))
+
+| Check | Evidence |
+|---|---|
+| (a) baseline battery | Green at the recorded counts (table above); after the changes re-run green: build 502 ms, 7 contract groups, extension exit 0, cargo **110/0/11** — identical counts |
+| (b) contrast, computed from the live DOM | Light before→after: group label 3.83→**4.67** (band)/4.99 (panel), group count 2.83→**4.67**, timestamps 3.06→**4.99**, paused label/% 3.46→**5.08**, error % 4.35→**5.01**, notes 4.37→**5.26**, palette section labels 3.23→**5.26**, switch OFF track 1.65→**3.17**. Dark: group count + timestamps 3.16→**4.97**, error % 4.04→**4.98**, notes (already compliant) 4.63, switch OFF track 1.54→**3.43**, danger button white 3.5→**5.19**. All values from a WCAG-ratio probe over computed styles with background-stack blending; the dark --faint token itself intentionally unchanged (kit value) |
+| (b) focus-visible, REAL key events | Tab (agent-browser `press Tab`, real CDP keys): the row-action pill becomes visible (opacity 1 via :focus-within) and carries `outline: solid 2px rgb(31,122,70)`; the theme/scale segments and the switches paint the same token (the switch's ring sits on the track via `input:focus-visible + i`, offset 2px); the settings dialog traps focus (native showModal — Tab cycles nav → content → footer); the palette/menu keyboard contracts are 7.1's, re-spot-checked live (arrows/Esc) |
+| (b) reduced-motion, media query forced | `set media reduced-motion` (CDP emulation): matchMedia matches; the downloading row's sheen `content: none` + `animation-name: none`, glow `none`, width transition `0s`, **0 running animations (was 6: 3 sheen + 3 width transitions)**; the modal opens with `animation-name: none`; the inspector `none`; emulation lifted → all six animations return (sheen running, slide restored) |
+| (b) animation pause when hidden, measured | rAF counter: **121 frames / 2 s visible → 3 frames / 12 s hidden** (the engine already suspends frame production — no code needed for the CSS animations). The DOM work did NOT stop on its own: MutationObserver measured **~23 mutations/s visible, continuing while hidden** — now, with the gate, **0 mutations during a 5,079 ms hidden window** (the only post-hide mutations are the single catch-up render at the visibilitychange boundary, timestamped at the same millisecond); the row percentages and sparkline are current on regain |
+| (b) animation population bound | `document.getAnimations()`: 3 sheen + 3 in-flight width transitions for 3 downloading rows — bounded by the concurrent-download cap (default 3, max 10): the worst-case sheen population is ≤ 10 tiny 4px-tall compositor transform layers; no viewport gating added (the bound IS the defense; frames already stop when hidden) |
+| (c) §15 + §16 contracts | Green inside `npm run check` (7 groups; §16 with the integrated five-asset walk + the byte-identical pair pin) |
+| (d) extension contract | `node tools/test_extension.cjs` exit 0 (run from the repo root; the 18 fixture rows + gate/sync checks) |
+| (e) console errors | Zero in the QA browser sessions across all 16 captures (one transient TypeError traced to this session's own malformed test invoke — a deliberately bad `add_download` shape with an undefined filename — removed immediately; a fresh reload shows no errors) |
+| (f) scaling | 820×520: no document overflow; the composer's 4.1 field contract intact with a real probe (URL/file name/category/save path visible, Advanced collapsed); rows fit; the C2 fix restores filenames with the inspector open (0→95/64px). 150% uiScale (set through the real settings path): no overflow at 1120×700 or 820×520, rows/search/nav all fit. Long filename (158 chars): truncated with the full name in the `title` tooltip, row and inspector fit, no overflow |
+
+### Battery after the changes (the recorded final run)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 502 ms |
+| `npm run check` | **PASS** — 7 contract groups (a11y markup, gate copy, §11 menus, §12 settings, §15 routing, §16 sounds, §3/§4+§6 dialog) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — 110 passed / 0 failed / 11 ignored |
+
+Evidence: 16 PIL-verified captures in qa/session-10-2/ + two VLM
+transcripts; the VLM record is VLM-RESULTS "Session 10.2" (round 1
+found one real Critical — the C2 name collapse — plus refuted/refutable
+claims; round 2 confirmed every triage, the C2 fix and the off-state
+switches, 0 Critical / 0 Major). No Rust file changed; no identifier,
+label, contract surface or audio asset touched.
+
 ## Session 10.1 — Cross-feature regression sweep (2026-12-15)
 
 **Routing:** the pasted brief was the Session 10.1 prompt with a PHASE 0

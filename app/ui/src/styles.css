@@ -19,8 +19,16 @@
   --border-2: #CBCAC0;
   --text: #2E342F;
   --text-2: #4E564F;
-  --muted: #737B72;
-  --faint: #8B9188;
+  /* Session 10.2 a11y pass: the two quiet text steps are tuned darker so
+     every small-text use clears WCAG 1.4.3 (4.5:1) on the surfaces they
+     sit on (panel #FAF9F4, group band ~#F1EFEA, sidebar #ECEBE4, white
+     dialogs) — the kit's light palette clause "may be tuned for contrast
+     after screenshot testing" sanctions exactly this. Warm stone family
+     and the four-step hierarchy (text > text-2 > muted > faint) are kept;
+     --faint after this pass is the decorative/placeholder grade (no
+     contrast requirement), the text uses below read --muted. */
+  --muted: #636B64;
+  --faint: #747A72;
   --accent: #287C4D;
   --accent-2: #287C4D;
   --accent-soft: #E5EFE7;
@@ -32,8 +40,8 @@
   --btn-bg: rgba(46, 52, 47, .055);
   --btn-hover: rgba(46, 52, 47, .095);
   --green: #287C4D;
-  --amber: #b9780c;
-  --red: #cf4540;
+  --amber: #8f6209;
+  --red: #c23b36;
   --blue: #3b82f6;
   --track: rgba(46, 52, 47, .08);
   --shadow-card: 0 0 0 1px var(--border), 0 1px 2px rgba(46, 52, 47, .05);
@@ -75,7 +83,13 @@
   --btn-hover: #333333;
   --green: #36A765;
   --amber: #E9A13A;
-  --red: #e0605a;
+  /* Session 10.2 a11y pass: the error red is lightened one step so the
+     small status text that reads it (.r-err, .rpct.error, #ins-pct.error,
+     .set-err, menu danger labels) clears 4.5:1 on #2B2B2B and #303030 —
+     4.98 / 4.64. The destructive button keeps a darker ground for its
+     white label (the scoped override at the button rule below). Hue family
+     unchanged (the app's dark-red adaptation, not a kit surface value). */
+  --red: #f0736e;
   --blue: #5aa2fb;
   --track: rgba(236, 236, 236, .1);
   --shadow-card: 0 0 0 1px var(--border), 0 1px 2px rgba(0, 0, 0, .18);
@@ -147,7 +161,7 @@ kbd {
    category colour from each site's --c. */
 .ni-type svg.ic { width: 16px; height: 16px; }
 .ni-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ni-count { font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.ni-count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ni-live { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 
 .side-bottom { flex: none; display: flex; flex-direction: column; gap: 6px; }
@@ -167,7 +181,7 @@ kbd {
    only its visual weight drops, so idle reads at a glance while the widget
    still shows the truth of the samples it holds. */
 .net.idle .net-speed b { color: var(--muted); font-weight: 550; }
-.net.idle .net-speed span { color: var(--faint); }
+.net.idle .net-speed span { color: var(--muted); }
 
 /* ============ Main card ============ */
 .main {
@@ -178,7 +192,7 @@ kbd {
 .header { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 8px 0 18px; border-bottom: 1px solid var(--border); flex: none; }
 .h-title { flex: 1; display: flex; align-items: center; gap: 9px; min-width: 0; font-weight: 600; font-size: 13.5px; white-space: nowrap; }
 .h-icon { display: grid; place-items: center; color: var(--muted); }
-.h-count { color: var(--faint); font-weight: 500; font-variant-numeric: tabular-nums; }
+.h-count { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
 .h-actions { display: flex; align-items: center; gap: 4px; }
 .ghost-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px; border-radius: 7px; color: var(--muted); font-weight: 500; white-space: nowrap; transition: background .08s, color .08s; }
 .ghost-btn:hover { background: var(--hover); color: var(--text); }
@@ -235,7 +249,7 @@ kbd {
 }
 .ghead { background: color-mix(in srgb, var(--group) 92%, transparent); }
 .ghead .status { width: 14px; height: 14px; }
-.ghead .gc { color: var(--faint); font-weight: 500; font-size: 11px; font-variant-numeric: tabular-nums; }
+.ghead .gc { color: var(--muted); font-weight: 500; font-size: 11px; font-variant-numeric: tabular-nums; }
 .ghead .gr { margin-left: auto; color: var(--muted); font-weight: 500; font-size: 11px; font-variant-numeric: tabular-nums; }
 
 /* rows */
@@ -260,6 +274,17 @@ kbd {
    compact rows, kept minimal so the list stays dense (spec §4.2 "without
    visual crowding"). */
 .row.with-bar { grid-template-columns: 34px minmax(0, 1fr) 100px; height: auto; min-height: 58px; padding: 6px 18px 7px; }
+/* Session 10.2 — the 820px scaling pass: at the minimum window width with
+   the detail panel open (820 − 200 sidebar − 320 inspector ≈ 98px for the
+   name line), the with-bar rows' reserved pill gutter (the 3.1 geometry,
+   kept untouched at normal widths) starves the name column and the
+   filename collapses to zero width. Below 920px the bar rows reuse the
+   compact-row geometry — the pill overlays the row's right end, the same
+   2.2-verified covering idiom the completed rows have always used — so the
+   filename keeps a real column at the app's own minimum size. */
+@media (max-width: 920px) {
+  .row.with-bar { grid-template-columns: 34px minmax(0, 1fr) auto; }
+}
 .row:hover { background: var(--hover); }
 .row.sel { background: var(--active); }
 /* The file-identity tile (spec §4.2): the existing category family on the
@@ -275,7 +300,7 @@ kbd {
 .r-status .status { width: 13px; height: 13px; }
 .r-lines { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; grid-area: 1 / 2; }
 .r-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.r-name { font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.r-name { font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 64px; }
 /* Completed rows read quieter than active ones (spec §4.1) — the filename
    steps down to the secondary ramp, still 7.0:1 light / 5.7:1 dark. */
 .row.done .r-name { color: var(--text-2); }
@@ -297,7 +322,7 @@ kbd {
 .r-meta .m-speed { color: var(--text-2); font-weight: 550; min-width: 72px; text-align: right; }
 .r-meta .m-eta { min-width: 52px; text-align: right; }
 .r-meta .m-size { min-width: 112px; text-align: right; }
-.r-meta .m-when { min-width: 64px; text-align: right; color: var(--faint); }
+.r-meta .m-when { min-width: 64px; text-align: right; color: var(--muted); }
 /* The metrics line's state word (3.2): rows that owe no live transfer —
    paused, queued — carry the state label in this slot instead of a speed,
    keeping one column rhythm across rows; it inherits the quiet muted
@@ -361,21 +386,6 @@ kbd {
 @media (hover: none) {
   .row.sel .r-act { opacity: 1; }
   .row.sel .r-act button { pointer-events: auto; }
-}
-
-/* Reduced motion (spec §4.3) — the app's first guard, for the continuous
-   progress animations this session adds or owns: the sheen and the glow come
-   off the downloading fill (the green fill itself stays — a clear static
-   state), and the indeterminate band stops travelling and reads as a dim
-   full-track band (still never a percentage). The per-download window's
-   indeterminate segbar gets the same treatment. One-shot entrance
-   animations (pop/toast/slide/fade) and the transient composer spinner stay
-   logged for the 10.2 both-theme motion pass. */
-@media (prefers-reduced-motion: reduce) {
-  .rbar.dl i::after { content: none; animation: none; }
-  .rbar.dl i { box-shadow: none; }
-  .rbar.dl.indet i, .rbar.indet i { animation: none; width: 100%; opacity: .35; }
-  .segbar.indet i { animation: none; width: 100% !important; opacity: .35; }
 }
 
 /* onboarding card */
@@ -443,7 +453,7 @@ button.chip:hover { background: var(--hover); color: var(--text); }
 .ins-head { flex: 1; min-width: 0; }
 .ins-meta { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; }
 .ins-meta .st-error { color: var(--red); }
-.ins-meta .trunc { color: var(--faint); }
+.ins-meta .trunc { color: var(--muted); }
 .ins-meta .trunc { overflow: hidden; text-overflow: ellipsis; }
 .ins-bar { height: 4px; border-radius: 2px; background: var(--track); margin-bottom: 6px; }
 /* The detail page's bar (3.2) reuses the 3.1 wide-row bar treatment —
@@ -534,6 +544,12 @@ button.chip:hover { background: var(--hover); color: var(--text); }
 .btn.primary kbd { background: color-mix(in srgb, var(--primary-text) 12%, transparent); color: color-mix(in srgb, var(--primary-text) 70%, transparent); }
 .btn.danger { background: var(--red); color: var(--on-accent); }
 .btn.danger:hover:not(:disabled) { background: var(--red); opacity: .88; }
+/* Session 10.2: the dark theme's text-grade error red (4.5:1 small-text
+   pass above) is too light to carry a white button label, so the
+   destructive button keeps a darker ground there (white on #C33D38 =
+   5.19:1; light keeps the light --red at 5.29:1). */
+:root[data-theme="dark"] .btn.danger { background: #C33D38; }
+:root[data-theme="dark"] .btn.danger:hover:not(:disabled) { background: #C33D38; }
 
 /* ============ Modals ============ */
 .modal {
@@ -552,15 +568,15 @@ button.chip:hover { background: var(--hover); color: var(--text); }
 .pal-input input { flex: 1; min-width: 0; border: 0; outline: none; background: none; font-size: 15px; color: var(--text); user-select: text; }
 .pal-input input::placeholder { color: var(--faint); }
 .pal-list { max-height: 380px; overflow-y: auto; padding: 6px; }
-.pal-sec { padding: 10px 10px 4px; font-size: 11.5px; font-weight: 550; color: var(--faint); }
+.pal-sec { padding: 10px 10px 4px; font-size: 11.5px; font-weight: 550; color: var(--muted); }
 .pal-item { display: flex; align-items: center; gap: 11px; width: 100%; height: 38px; padding: 0 10px; border-radius: 8px; text-align: left; color: var(--text-2); }
 .pal-item.on { background: var(--active); color: var(--text); }
 .pal-item .pi-ic { width: 18px; display: grid; place-items: center; color: var(--muted); flex: none; }
 .pal-item .pi-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pal-item .pi-sub { color: var(--faint); font-size: 12px; margin-left: 8px; }
-.pal-item .pi-right { display: flex; gap: 3px; color: var(--faint); font-size: 12px; }
+.pal-item .pi-sub { color: var(--muted); font-size: 12px; margin-left: 8px; }
+.pal-item .pi-right { display: flex; gap: 3px; color: var(--muted); font-size: 12px; }
 .pal-empty { padding: 28px; text-align: center; color: var(--muted); }
-.pal-foot { display: flex; gap: 16px; height: 36px; align-items: center; padding: 0 14px; border-top: 1px solid var(--border); color: var(--faint); font-size: 11.5px; }
+.pal-foot { display: flex; gap: 16px; height: 36px; align-items: center; padding: 0 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: 11.5px; }
 .pal-foot span { display: inline-flex; align-items: center; gap: 4px; }
 .pal-foot kbd { height: 16px; padding: 0 4px; font-size: 10.5px; }
 
@@ -621,7 +637,7 @@ button.chip:hover { background: var(--hover); color: var(--text); }
 .comp-adv .adv-toggle:hover { background: var(--hover); color: var(--text); }
 .comp-adv .adv-toggle svg.ic { width: 14px; height: 14px; color: var(--muted); transition: transform .15s ease; }
 .comp-adv .adv-toggle[aria-expanded="true"] svg.ic { transform: rotate(180deg); }
-.comp-adv .adv-hint { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--faint); }
+.comp-adv .adv-hint { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--muted); }
 .comp-adv .adv-body { padding: 4px 0 8px; }
 .comp-adv .f-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; min-height: 40px; }
 .comp-adv .f-k { font-size: 12.5px; font-weight: 500; color: var(--muted); }
@@ -663,7 +679,16 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 
 .switch { position: relative; width: 34px; height: 20px; flex: none; }
 .switch input { position: absolute; inset: 0; opacity: 0; margin: 0; z-index: 1; }
-.switch i { position: absolute; inset: 0; border-radius: 10px; background: var(--border-2); transition: background .15s; }
+/* Session 10.2 a11y pass (the 8.1-V5-logged 1.4.11 item): the OFF track
+   now clears 3:1 against its card surface AND against the white thumb in
+   both themes — the old --border-2/#4C4C4C grounds read as 1.4–1.7:1, so
+   the switch's state boundary was under the non-text floor. Warm neutral
+   values in the app's family; the ON state (accent) is unchanged. */
+.switch i { position: absolute; inset: 0; border-radius: 10px; background: #91918A; transition: background .15s; }
+/* Scoped to the OFF state so the accent .switch input:checked + i rule
+   keeps winning the cascade in dark too (specificity: this selector wins
+   only because :not(:checked) outranks it while matching unchecked). */
+:root[data-theme="dark"] .switch input:not(:checked) + i { background: #828282; }
 .switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 0 0 .5px rgba(0, 0, 0, .05); transition: transform .18s cubic-bezier(.3, 1.3, .5, 1); }
 .switch input:checked + i { background: var(--accent); }
 .switch input:checked + i::after { transform: translateX(14px); }
@@ -725,7 +750,7 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 .menu button .mcheck { margin-left: auto; color: var(--accent-text); }
 .menu button.danger, .menu button.danger svg.ic { color: var(--red); }
 .menu .msep { height: 1px; background: var(--border); margin: 5px 6px; }
-.menu .mtitle { padding: 6px 8px 4px; font-size: 11.5px; font-weight: 550; color: var(--faint); }
+.menu .mtitle { padding: 6px 8px 4px; font-size: 11.5px; font-weight: 550; color: var(--muted); }
 
 .toasts { position: fixed; right: 20px; bottom: 20px; z-index: 70; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
 .toast {
@@ -747,7 +772,7 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 .drop-card svg.ic { width: 26px; height: 26px; color: var(--accent-text); margin-bottom: 4px; }
 .drop-card span { color: var(--muted); font-size: 12.5px; }
 
-.preview-banner { position: fixed; right: 20px; bottom: 14px; z-index: 40; font-size: 11px; color: var(--faint); }
+.preview-banner { position: fixed; right: 20px; bottom: 14px; z-index: 40; font-size: 11px; color: var(--muted); }
 
 @media (max-width: 1100px) { .inspector { width: 320px; } .r-meta .m-when { display: none; } }
 @media (max-width: 920px) { .app { grid-template-columns: 200px minmax(0, 1fr); } .search-btn, .h-search { width: auto; } .search-btn span, .search-btn kbd, .ghost-btn span { display: none; } .h-search input { width: 70px; } .r-meta .m-size { display: none; } }
@@ -790,10 +815,10 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 .grab-row:hover { background: var(--active); }
 .grab-row input { accent-color: var(--accent); flex: none; }
 .grab-row .gn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
-.grab-row .gh { flex: none; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--faint); font-size: 12px; }
+.grab-row .gh { flex: none; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 12px; }
 /* A find-files row whose file-type group is off: the browser will keep it
    (it can still be added — that's explicit intent). */
-.grab-row .gk { display: inline-flex; align-items: center; gap: 4px; flex: none; height: 20px; padding: 0 8px; border-radius: 10px; background: var(--btn-bg); color: var(--faint); font-size: 11px; }
+.grab-row .gk { display: inline-flex; align-items: center; gap: 4px; flex: none; height: 20px; padding: 0 8px; border-radius: 10px; background: var(--btn-bg); color: var(--muted); font-size: 11px; }
 .grab-row .gk .ic { width: 11px; height: 11px; }
 
 .gclear { margin-left: 10px; padding: 0 7px; height: 20px; border-radius: 5px; font-size: 11.5px; font-weight: 500; color: var(--muted); }
@@ -802,7 +827,7 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 /* Settings → Categories (#30) */
 .cats-edit { gap: 6px; padding-top: 4px; }
 .cats-head, .cat-row { display: grid; grid-template-columns: 112px minmax(0, 1fr) minmax(0, 1.25fr); gap: 8px; align-items: center; }
-.cats-head { font-size: 11.5px; color: var(--faint); padding: 0 2px; }
+.cats-head { font-size: 11.5px; color: var(--muted); padding: 0 2px; }
 .cat-row { min-height: 34px; }
 .cat-name { display: flex; align-items: center; gap: 8px; font-weight: 550; min-width: 0; }
 .cat-name i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
@@ -838,7 +863,7 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 .phone-qr { display: grid; place-items: center; margin: 14px 0 12px; }
 .phone-qr svg { width: 220px; height: 220px; border-radius: 10px; box-shadow: var(--shadow-card); }
 .phone ol { margin: 0 0 10px; padding-left: 20px; color: var(--text-2); line-height: 1.6; }
-.phone .phone-url { font-size: 12px; color: var(--faint); overflow-wrap: anywhere; user-select: text; }
+.phone .phone-url { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; user-select: text; }
 .phone .phone-warn { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 10px; }
 .ai { width: 520px; }
 .ai h4 { margin: 14px 0 6px; font-size: 12.5px; font-weight: 600; }
@@ -898,3 +923,33 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
    the whole URL stays reachable/selected in the capped box. */
 .props dd:has(span.ins-addr:not([hidden])) span.ins-addr { display: block; margin-top: 2px; max-height: 5.85em; overflow-y: auto; border-radius: 4px; padding: 4px 6px; background: var(--group); }
 .props dd:has(span.ins-addr:not([hidden])) span.ins-addr:focus-visible { outline: 1px solid var(--border-2); }
+
+/* Reduced motion (spec §4.3) — the app's first guard, for the continuous
+   progress animations this session adds or owns: the sheen and the glow come
+   off the downloading fill (the green fill itself stays — a clear static
+   state), and the indeterminate band stops travelling and reads as a dim
+   full-track band (still never a percentage). The per-download window's
+   indeterminate segbar gets the same treatment.
+   Session 10.2 — the both-theme motion pass this block originally logged:
+   the guard now also covers the one-shot entrance animations (pop/toast/
+   slide/fade/spin) and the fill's width transition — every element arrives
+   in its end state instantly, nothing moves continuously except by real
+   user scrolling. Micro-interaction feedback (hover color/opacity steps,
+   the 180 ms thumb slide) stays: it is state feedback tied to a direct
+   interaction, not decorative motion. The block lives at the END of the
+   sheet so its same-specificity overrides (media queries add none) beat
+   the base rules above regardless of where each was declared. */
+@media (prefers-reduced-motion: reduce) {
+  .rbar.dl i::after { content: none; animation: none; }
+  .rbar.dl i { box-shadow: none; }
+  .rbar.dl.indet i, .rbar.indet i { animation: none; width: 100%; opacity: .35; }
+  .segbar.indet i { animation: none; width: 100% !important; opacity: .35; }
+  .rbar i { transition: none; }
+  .modal[open] { animation: none; }
+  .menu { animation: none; }
+  .inspector { animation: none; }
+  .comp-file { animation: none; }
+  .spinner { animation: none; }
+  .toast { animation: none; }
+  .toast.out { animation: none; opacity: 0; }
+}

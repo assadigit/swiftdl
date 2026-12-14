@@ -935,6 +935,77 @@ at the repo root).
     and 10.1 both pushed to origin; the next session is 10.2 —
     Accessibility, performance and polish (asset-independent).
 
+34. **Session 10.2 — the a11y pass fixed VALUE, not design; one real
+    820px defect found by the review and fixed; the hidden-window gate
+    is measured, not assumed.** The polish session's decisions:
+    - **The light ramp was retuned inside the kit's own tuning
+      clause; the dark text ramp was not.** The kit's light palette
+      says it "is a direction and may be tuned for contrast after
+      screenshot testing" — that clause sanctions exactly the
+      --muted/--faint/--amber/--red VALUE changes (light --muted
+      #737B72 → #636B64, --faint #8B9188 → #747A72, --amber #b9780c
+      → #8f6209, --red #cf4540 → #c23b36); every small-text use of the
+      quiet steps now clears 4.5:1 on its real surface while the
+      four-step hierarchy and the warm stone family are preserved.
+      The DARK ramp is the kit's "exact" table (primary/secondary/
+      muted #ECECEC/#A5A5A5/#777777): dark --muted #999 and dark
+      --amber #E9A13A pass as-is, so only the dark error red moved
+      (#e0605a → #f0736e — the app's own adaptation, not a kit table
+      value) with one scoped rule keeping the destructive button's
+      white label at 5.19:1. The dark --faint token KEEPS the kit's
+      #777777: its failing TEXT uses are fixed by moving them to the
+      dark --muted grade at the usage sites (same treatment as light),
+      and its remaining uses are decorative/placeholder — the token
+      itself stays kit-true.
+    - **The switch OFF track crossed the 1.4.11 floor by changing the
+      track, not the design.** The old --border-2/#4C4C4C grounds read
+      1.4–1.7:1 against card and thumb. New warm-neutral values
+      (#91918A light / #828282 dark) clear 3:1 against BOTH adjacent
+      colors; the change is scoped to the not-checked state so the
+      accent ON rule keeps winning the cascade (an initial
+      unscoped version turned the dark ON switches grey — caught live
+      and fixed before capture).
+    - **The reduced-motion guard owns the whole motion surface now.**
+      3.1's block covered the continuous progress animations and
+      explicitly logged the one-shot entrances for "the 10.2 both-theme
+      motion pass" — this is that pass: pop/toast/slide/fade/spin and
+      the fill's width transition stop under the query, and the block
+      lives at the END of the sheet (media queries add no
+      specificity — a same-specificity base rule later in the file
+      would otherwise win; the modal guard silently failed until the
+      move). Micro-interaction feedback (hover color steps, the 180 ms
+      thumb slide) deliberately stays: it is state feedback tied to a
+      direct interaction, not decorative motion.
+    - **The hidden-window gate: measure first, then gate only what the
+      measurement shows running.** Measured: rAF 121/2 s visible →
+      ~0 hidden — the ENGINE already suspends frame production, so the
+      CSS animations needed no gating. But DOM mutations continued at
+      ~12/s while hidden (every 500 ms backend tick re-rendered a UI
+      nobody could see — real cost for a tray-resident app with
+      closeToTray). render() now defers while document.hidden and
+      paints once on visibilitychange (plus the focus listener as
+      belt-and-braces for platforms that deliver focus first); state,
+      events, toasts, dialogs, sounds and notifications are untouched.
+      After the gate: 0 mutations in a 5 s hidden window, with the
+      catch-up render timestamped at the visibilitychange boundary.
+      No row-in-viewport gating: the sheen population is bounded by
+      the concurrent-download cap (≤ 10 four-pixel compositor layers)
+      and frames already stop when hidden — the bound is the defense.
+    - **The one real defect the VLM found was fixed within the
+      scaling scope, not the frozen geometry.** At the minimum window
+      with the detail panel open (820 − 200 − 320), the with-bar rows'
+      reserved 100px pill gutter (the 3.1 geometry, untouched at
+      normal widths) starved the filename to 0px. Below 920px the bar
+      rows now reuse the compact-row geometry — the pill overlays the
+      row end, the same 2.2-verified covering idiom the completed rows
+      have always used — plus a 64px filename floor; the ≥920px
+      geometry is verified unchanged. The deferred-notes backlog was
+      triaged item by item: WCAG-exempt or logged design items were
+      NOT changed (the group-header icon saturation, the disabled-menu
+      dim, the dark --faint token); the a11y items were fixed
+      (VLM-RESULTS Session 10.2, 0 Critical / 0 Major confirmed after
+      triage).
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

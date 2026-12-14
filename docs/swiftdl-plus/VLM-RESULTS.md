@@ -1,3 +1,51 @@
+## Session 10.2 — Accessibility, performance and polish review (2026-12-15)
+
+Scope note: the polish session's evidence set — 16 PIL-verified
+captures in qa/session-10-2/ (14 + the two M4 off-switch additions and
+the two retaken 820px frames after the C2 fix): the dashboard in both
+themes, focus-visible on a row-action pill and on a settings switch
+(both driven with REAL Tab keys), reduced-motion emulation (the media
+query forced), the notifications panel both themes (the contrast-fixed
+note + switches, incl. both OFF states), the context menu, the probed
+composer, the destructive dialog in dark, long-filename truncation,
+820×520 both themes, and 150% uiScale. References
+dashboard-light-dark-approved-direction.png + full-ui-concept-board.png.
+Two rounds (transcripts in vlm/: round1-full.json,
+round2-evidence.json). Triage per the established discipline — live
+DOM, computed styles, live WCAG math, shipped source, pixel sampling,
+prior-cleared precedents.
+
+| ID | Severity | Round/region | Claim | Triage / Action | Rechecked |
+|---|---|---|---|---|---|
+| 10.2-C1 | Critical→**refuted (live geometry + pixel sampling)** | 820px, sidebar | "Network panel overlaps navigation — type items half-covered" | The nav's bottom edge IS the net card's top edge (both y=341 at 520px; zero intersection), and the nav is a scrollable list (scrollHeight 392 > clientHeight 289) — items below the fold are clipped by the nav's own overflow and reachable by scrolling, not occluded. Pixel sampling of the capture below the fold line finds only the net card's own title/speed text. The fold read as occlusion | Yes — round 2 |
+| 10.2-C2 | Critical→**CONFIRMED and FIXED (live flex measurement)** | 820px + inspector, rows | "Active row collapses to near-zero filename; metadata dropped" | Real: with the detail panel open at the minimum window (820 − 200 sidebar − 320 inspector), the with-bar rows' reserved 100px pill gutter (the shipped 3.1 geometry) left 98px for the name line and the filename flex item collapsed to **0px** (paused + failed rows measured live). Fix: below 920px the bar rows reuse the compact-row geometry (the pill overlays the row end — the 2.2-verified idiom) plus a 64px name floor; re-measured 0→95px (paused) and 0→64px (failed), no document overflow, and the ≥920 geometry (34px / 1fr / 100px gutter) verified unchanged | Yes — round 2 (both themes) |
+| 10.2-M1 | Major→**refuted (pre-existing logged design item)** | group headers, both themes | "Colored heading icons are louder than rows — inverts hierarchy" | The state-colored group-header icons are the frozen 2.1 design ("header-icon saturation" — logged as an owner-lane item in Session 2.1's known issues and re-logged verbatim by every session since, most recently 8.2-DV4); the header LABELS are muted text at 4.97–5.22:1 — quieter than the rows as required | Logged (owner lane) |
+| 10.2-M2 | Major→**refuted (shipped 2.2 idiom)** | hover pill over row end | "Pill occludes the truncated filename; no visible ellipsis" | The pill overlaying the compact row's right end with no layout shift is the deliberate 2.2 design (spec §4.4 + VLM protocol §7 "avoid layout shifts caused by hover actions"; recheck-verified at 2.2); on bar rows at normal width the pill lands in the reserved gutter covering no text (verified: pill left edge 30px clear of the lines column). The ellipsis is present — computed `text-overflow: ellipsis` + truncation confirmed in DOM | Yes — round 2 |
+| 10.2-M3 | Major→**refuted (shipped 2.2 idiom + precedent)** | failed row, error text | "Error truncated to uselessness; filename over-truncated" | The row error ellipsizes with the full text in its `title` tooltip and in the inspector's Details row — the 7.1-DV8 precedent verbatim (logged then, unchanged); the 64px name floor added for C2 also restores the failed row's name priority at the extreme | Yes — round 2 |
+| 10.2-M4 | Major→**addressed (evidence gap)** | switches, OFF state | "No off-state switch evidence anywhere" | Fair gap in the round-1 set: both captures showed ON switches. Two off-state captures added (off-switch-light/dark.png) and the live measurements recorded: light off-track 3.17:1 vs card and 3.17:1 vs white thumb; dark 3.43:1 / 3.84:1 (1.4.11 needs 3:1; the old tracks were 1.4–1.7:1) | Yes — round 2 |
+| 10.2-M5 | Major→**refuted (DECISIONS #33 verbatim)** | composer, resumability | "No resumable indicator on the dialog" | The connections chip IS the resumability surface (the pinned 10.1 triage: resumable renders the green "Up to N connections" chip, non-resumable the warn "Single connection, no resume" chip, always visible per spec §6); the round-1 reviewer itself listed the chip as present | Yes — round 2 |
+| 10.2-m1 | Minor→**refuted (same pinned decision)** | composer, chip color | "'Up to 8 connections' chip in full accent green" | The chip is the 4.1-shipped resumability surface (10.1-V1/#33); its color is the shipped design | Yes — round 2 |
+| 10.2-m2 | Minor→**refuted (WCAG exemption)** | menu, disabled entries | "Disabled entries near-invisible; target 4.5:1" | WCAG 1.4.3 explicitly exempts inactive UI components from contrast requirements; the uniform 0.4 dim is the shipped 7.1 idiom (7.1-V7/7.1-DV5 logged the same observation); dimming less would erode the disabled/enabled distinction | Yes — round 2 |
+| 10.2-m3 | Minor→**refuted (mock-only artifact)** | footer watermark | "Preview banner overlaps action row" | The "Preview · simulated downloads" banner is injected by the mock only (mock.ts) — the 10.1-V6 precedent verbatim; it does not ship | Yes — round 2 |
+| 10.2-m4 | Minor→**logged (3.2 idiom)** | inspector host at 820 | "Host truncated at narrow width" | The 3.2 truncation idiom with a title tooltip (7.1-DV9 precedent) | Logged |
+| 10.2-m5 | Minor→**refuted (live measurement)** | notifications, dark copy | "Dark note/description copy borderline" | Measured live: dark .set-note and .lead 4.63:1 on #303030, toggle descriptions (—muted #999) 4.63–5.31:1, light 5.26:1 — all pass 4.5:1 (the 10.1-N2 item this session's --muted tuning fixed) | Yes — round 2 |
+| 10.2-r2-1 | Minor→**logged (pre-existing responsive idiom)** | 820px header search | "Placeholder clips to 'Search dow'" | The ≤920px header compression (search field 70px) is the app's pre-existing responsive rule; placeholder text carries no content loss (the field's aria-label persists); round 2 itself saw the ellipsis on the banner text | Logged |
+| 10.2-r2-2 | Minor→**logged (pre-existing idiom, ellipsis present)** | 820px update banner | "Banner text truncates mid-sentence ('You have …')" | .ob-text ships `text-overflow: ellipsis` (the "…" the reviewer saw IS the affordance); actions remain fully visible; the pre-existing onboarding banner treatment | Logged |
+| 10.2-r2-3 | Polish→**accepted (transient by design)** | toast over footer | "Toast covers the Show-in-folder button for its 2.8 s life" | Transient overlay — the standard toast behavior; the button returns when the toast leaves | Accepted |
+| 10.2-r2-4 | Polish→**accepted (at the extreme only)** | inspector at 820 | "Action row sits tight at the minimum width" | The 820+inspector combination is the app's own floor; layout intact (no overflow — measured); normal widths unaffected | Accepted |
+
+Round 2 (the retaken 820px frames + the off-switch captures + the full
+triage evidence): **agrees with every triage item, C2's fix verified
+working in both themes ("no horizontal document overflow; rows
+intact"), the off-state switches "unambiguously OFF", and "no new
+Critical or Major defects"** — recommended disposition: ship. The two
+round-2 Minors and two Polishes are pre-existing responsive idioms /
+transient overlays — logged above.
+
+Verdict: **SHIP** — 0 Critical / 0 Major confirmed after triage; one
+real defect found by the review (C2) fixed and re-verified with fresh
+captures in both themes.
+
 ## Session 10.1 — Cross-feature regression review (2026-12-15)
 
 Scope note: the regression sweep's journey captures — the full

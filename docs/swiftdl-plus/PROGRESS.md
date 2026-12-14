@@ -12,23 +12,16 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 - **Branch:** `main` (repository has no feature-branch/PR convention; the
   owner's commits push directly to `main`. SwiftDL+ work also goes to
   `main` to match that convention — see DECISIONS.md #1.)
-- **HEAD at session start:** `12cc5cf` (the owner's byte-identical
-  re-upload of Bundle A — an empty commit — on top of `6d32d7a` (the
-  owner's Bundle B upload, SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip),
-  `5fa0ea6` (the 9.2 gate-run docs record), `19fc5ef` (the 9.1 docs
-  record on `d780c1b`), the 8.2 pair `a647650`/`d87678c`, the 8.1 pair
+- **HEAD at session start:** `bf56e2c` (the 10.1 record on the restored
+  9.2 integration `ad180f6`, on top of the owner's `12cc5cf`/`6d32d7a`
+  asset uploads, the 9.2 gate-run record `5fa0ea6`, the 9.1 pair
+  `d780c1b`/`19fc5ef`, the 8.2 pair `a647650`/`d87678c`, the 8.1 pair
   `5b5e086`/`d10de06`, the 7.1 pair `ee06468`/`5c654da`, the 6.2 pair
   `e247ace`+docs, the 5.1 re-verification `34ca1b4`, 5.1
   `1cbd386`/`1456cb8`, the owner's Bundle A upload `16ac34a`, 6.1
-  `be2e590`, restored 5.2 `7dcacd1`). **PHASE 0 of Session 10.1:
-  the pending 9.2 checkpoint was RESTORED and published** — the
-  original integration (`1df8369`) never reached origin (push failed;
-  its exported bundle + patch were lost with the sandbox recycle),
-  so per the lost-commit precedent the session re-integrated from
-  the delivered Bundle B and shipped it as a single combined commit
-  (implementation + docs together; DECISIONS #32). Sandbox recycled
-  again — re-cloned `origin` (assadigit/swiftdl) at `12cc5cf` and
-  rebuilt the environment per SETUP-RUST-ENV.md.
+  `be2e590`, restored 5.2 `7dcacd1`). Sandbox recycled again — re-cloned
+  `origin` (assadigit/swiftdl) at `bf56e2c` and rebuilt the environment
+  per SETUP-RUST-ENV.md.
 - **Session 5.1 (2026-12-13):** Bundle A validated (47
   files, no path traversal, CRCs OK, manifest/SVG/colors/geometry all
   verified; two owner-feedback observations recorded, none blocking) and
@@ -113,6 +106,25 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   (2.1→8.1), 4 PIL-verified captures + VLM two rounds 0 Critical/0
   Major confirmed (every claim refuted with pixels/computed styles/
   precedents); details in the Session 8.2 log below.
+- **Session 10.2 (2026-12-15):** the accessibility, performance and
+  polish pass (MASTER-PLAN Phase 10.2, asset-independent) — the a11y
+  backlog triaged item by item and FIXED at value level: the light
+  text ramp retuned inside the kit's own tuning clause (--muted
+  #636B64, --faint #747A72, light amber #8f6209, light red #c23b36;
+  every quiet small-text use now ≥ 4.5:1 on its real surface, both
+  themes), the faint TEXT moved to the muted grade at 14 usage sites,
+  the dark error red lifted with a scoped dark danger-button ground,
+  the switch OFF track crossing 1.4.11 (3.17/3.43:1 in both themes,
+  scoped to the not-checked state), the reduced-motion guard extended
+  to the whole motion surface (the pass 3.1's block logged), the
+  measured hidden-window render gate (0 mutations while hidden vs
+  ~12/s before), and the one real defect the VLM found — the
+  0px filename collapse at 820px + inspector — fixed inside the
+  scaling scope. Full battery green before AND after (build 502 ms,
+  7 contract groups incl. §15+§16, extension exit 0, cargo 110/0/11
+  at identical counts), 16 PIL-verified captures, VLM two rounds 0
+  Critical / 0 Major confirmed after triage (details in the Session
+  10.2 log below; DECISIONS #34).
 - **Session 10.1 (2026-12-15):** the cross-feature regression sweep
   (MASTER-PLAN Phase 10.1) — the full lifecycle journey
   (composer → queued → promotion via context-menu pause → row-action
@@ -184,12 +196,12 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   2.1→8.2), 4 PIL-verified captures + VLM two rounds 0 Critical/0
   Major confirmed (paused/failed fill claims refuted with live
   delta-0 measurements); details in the Session 9.1 log below.
-- **Next session:** 9.2 — Integrate the final five sounds,
-  ASSET-GATED on Bundle B (SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip,
-  five final .wav files per NOTIFICATIONS-SPEC §7 + manifest; validate
-  before work; this session's gate run found it absent and ran the
-  verification fallback — the bundle is still needed for the real
-  9.2).
+- **Next session:** 10.3 — Final visual audit and handoff
+  (asset-independent): the full screenshot/VLM matrix, any
+  high/medium-priority visual defect fixes, the changelog and the
+  implementation report. The prior sessions' design-owner notes
+  (grouped in VLM-RESULTS) are the input list for the owner's own
+  decisions.
 - **3.2 re-verify restoration (2026-12-13, the Session 4.1 run):** defect confirmed
   live on origin/main (revealed copy button opacity 0 without hover — 0 glyph
   pixels in its rect; own line below the URL block, 0.125px past the panel
@@ -270,8 +282,92 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 8 Notifications | 8.2 Event routing & dedup | **Complete** (this session) |
 | 9 Sounds | 9.1 Sound playback infrastructure | **Complete** (mock/test adapter until Bundle B — 9.2 integrates the real files) |
 | 9 Sounds | 9.2 Integrate final five sounds | **Complete** (Bundle B delivered and integrated as delivered — restored 2026-12-15 after the lost-export push failure; DECISIONS #32) |
-| 10 Final QA | 10.1/10.2/10.3 | 10.1 **Complete** (this session — regression green, no defects; 10.2/10.3 pending) |
+| 10 Final QA | 10.1/10.2/10.3 | 10.1, 10.2 **Complete** (10.2 this session — a11y/perf/polish green, 0C/0M VLM-confirmed; 10.3 pending) |
 
+
+## Session 10.2 — Accessibility, performance and polish (2026-12-15)
+
+**Routing:** the brief was the Session 10.2 prompt; origin/main HEAD
+(`bf56e2c`, the 10.1 record) matched the named baseline exactly — not
+stale, no parallel run. Environment rebuilt in a recycled sandbox
+(rustup 1.100.1, the GTK/WebKit/ALSA/dbus sysroot, npm ci); the
+baseline battery re-run green at the recorded counts (build 538 ms;
+7 contract groups incl. §15 + §16 with the integrated five-asset walk;
+extension exit 0; cargo 110/0/11), the five delivered WAVs verified
+byte-identical at both pinned locations, the tree clean.
+
+**The audit (all live, mock backend, 1120×700 unless noted):**
+keyboard/focus — the full tab order enumerated (sidebar → header →
+banner → row pills → Clear → completed pills, every stop labeled);
+focus rings driven with REAL Tab keys (the row-action pill revealed at
+opacity 1 via :focus-within with the 2px green token; theme/scale
+segments; the switch ring on the track; native showModal traps);
+aria/label coverage confirmed on every icon-only control (title +
+aria-label pairs; the progress bars carry role/aria-value). Contrast
+measured from the live DOM (WCAG ratio probe with background-stack
+blending): the flagged backlog items measured at 2.83–4.37:1 (light)
+and 2.95–4.04:1 (dark) — every failing TEXT use fixed at value level,
+the WCAG-exempt and design-owner items logged with evidence.
+Reduced-motion emulated via CDP (matchMedia forced; 0 running
+animations vs 6; every guarded surface verified and restored on lift).
+Scaling: 820×520 and 150% uiScale both overflow-free, the composer's
+4.1 contract re-verified with a real probe, a 158-char filename
+truncates with the full title tooltip.
+
+**The perf measurement (measured, then gated):** rAF 121/2 s visible →
+3/12 s hidden — the engine already suspends frames, so the CSS
+animations need no code; but a MutationObserver measured the mock's
+DOM work CONTINUING while hidden (~23 mutations/s visible, still
+~12/s hidden — every 500 ms tick repainting an invisible UI; real
+cost for a tray-resident app). render() now defers while
+document.hidden and paints once on visibilitychange + focus; the idle
+sparkline skips only the draw (model samples stay truthful); the 2 s
+integration poll skips while hidden. Re-measured after the gate:
+0 mutations in a 5,079 ms hidden window — the only post-hide
+mutations are the single catch-up render timestamped at the
+visibilitychange boundary.
+
+**The fixes shipped** (value-level only; no frozen surface restyled;
+no geometry changed at normal widths; no backend, identifier, label
+or audio touched): the light ramp retune inside the kit's tuning
+clause (--muted #636B64 / --faint #747A72), faint text → muted at the
+14 usage sites (both themes), light amber #8f6209 + light red #c23b36,
+dark red #f0736e with the scoped dark danger-button ground #C33D38,
+the switch OFF tracks (#91918A light / #828282 dark, scoped to
+:not(:checked) so the accent ON rule keeps winning — the first
+unscoped version turned the dark ON switches grey and was caught
+live), the reduced-motion extension (pop/toast/slide/fade/spin + the
+width transition, the block moved to the END of the sheet after the
+modal guard silently lost a same-specificity cascade), the
+hidden-window gate, and — the one real defect, found by the VLM round
+1 (10.2-C2) — the 0px filename collapse at 820px + inspector fixed by
+the ≤920px compact-row geometry + a 64px name floor (verified: 0 →
+95/64px, no overflow, ≥920px geometry unchanged).
+
+**The review:** 16 PIL-verified captures in qa/session-10-2/ (both
+themes, focus evidence, reduced-motion evidence, off-state switches
+in both themes, the retaken 820px frames, 150% scale, long filename,
+the probed composer, the dark destructive dialog); VLM two rounds —
+round 1's 2 Critical + 5 Major triaged (one real defect fixed; the
+rest refuted with geometry/computed styles/measurements/precedents —
+C1's "occlusion" is a scroll fold, M1 the logged 2.1 icon item, M2/M3
+the shipped 2.2 idioms, M5 the pinned #33 decision, m2 the WCAG
+inactive-component exemption, m3 the mock-only banner); round 2
+confirmed every triage, the C2 fix in both themes, the off-state
+switches, and found **no new Critical or Major defects** —
+recommended disposition: ship.
+
+Full battery green before AND after the changes (build 538→502 ms,
+7 contract groups, extension exit 0, cargo 110/0/11 at identical
+counts); no console errors in any QA session. **Changed files:**
+`app/ui/src/styles.css` (the tokens, the 14 usage-site color moves,
+the switch track, the danger override, the reduced-motion extension,
+the ≤920px with-bar rule + the name floor), `app/ui/src/main.ts`
+(the hidden-window gate + the two interval guards) — and the five
+documentation files. No Rust file changed; cargo counts identical.
+
+**Risks / blockers:** none. Next session 10.3 (final visual audit and
+handoff) is asset-independent and needs no owner upload.
 
 ## Session 10.1 — Cross-feature regression sweep (2026-12-15)
 
