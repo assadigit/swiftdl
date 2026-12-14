@@ -622,6 +622,80 @@ at the repo root).
       sit on pre-existing components and are logged for the 10.2 pass —
       no unilateral theme change this session.
 
+29. **Session 8.2 — the notification event routing model (spec §3/§4 /
+    NOTIFICATIONS-SPEC Phase 8):**
+    - **Where the routing lives:** the authoritative Rust manager, never
+      a visual component's lifecycle. A pure `EventGate`
+      (manager.rs, no OS notification inside it) observes the real
+      status transitions under the manager's own lock at exactly four
+      sites: `schedule()` (Queued→Downloading), `finish()` (the three
+      task outcomes), `pause()` (Queued→Paused of never-transferred
+      items), and `add()`/`new()` (birth and restore baselines). UI
+      renders, ticks and hydration can never fire an event by
+      construction (spec §5's architecture rule applied to this app).
+    - **Event identity (the dedup rule):** the download id plus the
+      activation number (an activation = one Queued→Downloading
+      transition). The gate mirrors each item's last observed status —
+      a re-reported state is not a transition and is ignored outright
+      (covers duplicate backend notifications, remounts, hydration);
+      per-activation episode counters (`started_at/paused_at/
+      completed_at/failed_at`) keep each event to one notification
+      per episode, while a retried download (a new activation) that
+      fails again is genuinely a new failure episode and notifies
+      again — the spec's exact semantics, unit-tested in
+      `manager::event_gate_tests`.
+    - **Started vs resumed:** the first active transfer of a download
+      that never stopped is "started"; any return to transfer after a
+      user-visible stopped state (a pause, a failure retried, a
+      restart-from-zero, or a "Download later" un-pause, which is born
+      stopped) is "resumed". Pausing a queued download that never
+      transferred emits nothing (nothing was paused) but marks it
+      stopped, so its later first transfer correctly reads as a
+      resume.
+    - **Startup restoration is a baseline, not a transition:** items
+      loaded from disk seed the gate (`restored_as`); nothing
+      notifies at load, and a download persisted in the queued state
+      drains silently on its first activation (the `restored` flag is
+      consumed there — the boot-time queue restart the user never saw
+      is not news), while its completion and every later pause/resume
+      of it notify normally. A restored paused/failed download resumes
+      (never "starts") when it transfers again.
+    - **Failure content is safe by construction:** `safe_reason` maps
+      the raw error onto one of ten fixed literal phrases (403/401/
+      404/410, disk full, DNS, unreachable, TLS, checksum) or returns
+      None — the raw error NEVER becomes notification text, so no URL,
+      token, cookie or header value can reach a notification body.
+      The pre-existing completion wording "Download complete" was
+      harmonized to the spec's event phrase "Download completed" (the
+      same notification, the approved §2 vocabulary).
+    - **The master switch governs every OS notification (the 8.1
+      gate question, resolved):** `notify_on_complete` ("Desktop
+      notifications") gates the five events AND the pre-existing
+      manager.rs sites — unpack success/failure, "Continuing with the
+      new link", and "Downloads finished" — because the toggle's
+      promise is "show operating-system notifications" and a site
+      exempt from it would contradict the setting. All four pre-
+      existing sites keep their bodies and behavior unchanged while
+      the switch is on (default): no working capability was removed,
+      only the off-state made honest. The sounds toggle still stores
+      its preference only (9.x; no audio exists in the tree and none
+      was fabricated).
+    - **Click-through:** the five lifecycle notifications carry the
+      download's id as the plugin notification id; main.rs registers
+      exactly one `on_action` handler at launch (before anything can
+      be shown — the plugin 2.8.0 desktop API reports clicks for
+      tracked notifications; verified against the crate source) that
+      focuses the main window and emits `show-download`, which the UI
+      resolves through the existing `select()` detail path without
+      changing any download state. Platform honesty, documented: the
+      notification server decides whether it reports a click (on
+      Windows only while the toast is on screen, not from the Action
+      Center; on macOS through the notification's options) — where it
+      doesn't, the OS's own activation still opens the app; the
+      mock/browser preview cannot deliver OS clicks at all (stated,
+      never faked — the §15 source contract + the 7.1 live menu
+      matrix cover the wiring and the select path).
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

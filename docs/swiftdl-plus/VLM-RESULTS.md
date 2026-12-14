@@ -1,3 +1,54 @@
+## Session 8.2 — Notification event routing review (2026-12-14)
+
+Scope note: Session 8.2 is a backend routing change — the five download
+events (started/paused/resumed/completed/failed) now fire as OS
+notifications from the authoritative Rust manager on real state
+transitions, deduped, startup-silent, with safe content and click-through
+to the download's detail. **No visible UI was added**, so per the
+brief the captures are regression frames of what the routing touches:
+the unchanged 8.1 Settings → Notifications section (the master switch
+that gates the five events) in light AND dark, plus the main list in
+both themes (the surface the events describe). Captures:
+qa/session-8-2/ (4 files, PIL-verified non-blank, 1120×700 — the
+notifications frames 0.627/0.999 non-modal fraction vs the plain list,
+light-vs-dark theme RMS 178–196); reference
+dashboard-light-dark-approved-direction.png + the written §3/§4
+contract. Two rounds (transcripts in vlm/: review-light.json,
+review-dark.json), each sending the reference plus the two theme
+captures. Triage per the established discipline — pixel sampling,
+computed styles, source, precedents.
+
+| ID | Severity | Round/region | Claim | Triage / Action | Rechecked |
+|---|---|---|---|---|---|
+| 8.2-DV1 | Critical→**refuted** | dark, all surfaces | "Green/olive surface tint — sidebar ≈ #1e241c, content ≈ #232820; the graphite direction is hue-neutral" | Pixel-sampled the captures: sidebar **rgb(38,38,38)** = #262626, content/rows/panel **rgb(43,43,43)** = #2B2B2B, dialog elev **rgb(48,48,48)** = #303030 — all exactly the frozen 1.1 kit graphite tokens, \|R−G\|+\|G−B\|+\|R−B\| = **0** (perfectly hue-neutral; the claimed olive values do not exist in the image) | Yes — pixels |
+| 8.2-V2 / 8.2-DV2 | Critical/Major→**refuted** | both, dialog surroundings | "No scrim behind the modal; background list at near-full contrast" | Computed `::backdrop`: **rgba(34,36,33,.35)** light (exactly the documented 1.1 backdrop, the 8.1-V2 measurement unchanged — git diff shows no styles.css change this session); in the dark capture the dimmed sidebar samples **rgb(17,17,17)** vs the undimmed **rgb(38,38,38)** — the ~55% dimming of the dark scrim measured in pixels. A .35/.55 scrim leaving content readable is the shipped design, not a missing scrim | Yes — computed + pixels |
+| 8.2-V3 | Major→**refuted** | light, Save button | "Solid green but flat, no elevation/shadow" | Computed box-shadow on the settings Save button: **0 1px 2px** in the button's own green at .45 alpha — the §10 contract's subtle shadow, present (the dark round itself scored this check "PASS: solid fill, faint shadow present"); bg rgb(40,124,77) = the kit primary green #287C4D | Yes — computed |
+| 8.2-V4 | Major→**refuted** | both, group headings | "Headings nearly the same weight/size as row titles; cramped spacing vs the reference" | Computed live: headings **11.5px / 500 / rgb(115,123,114)** vs row names **13px / 450 / rgb(46,52,47)** — the exact frozen 2.1 design (DECISIONS #13; measured contrast ratios recorded in Session 2.1). The reference is conceptual; the implemented quietness is the approved 2.1 checkpoint, re-verified | Yes — computed |
+| 8.2-V5 | Major→**refuted** | light, progress bars | "Paused bar reads olive/disabled; bar heights vary; muddy green vs reference" | The paused bar is the frozen 3.1 static amber treatment and the active fill the kit green #36A765 (dark) — computed on the paused row: % and "Paused" label both **rgb(185,120,12)**, one amber token (see 8.2-V6); bar heights are the frozen 3.1 single geometry. Reference is direction, not a pixel contract (kit §2 rule) | Yes — computed + precedent |
+| 8.2-DV3 | Major→**refuted** | dark, settings nav | "Selected Notifications pill barely distinguishable; inconsistent with General's outlined style" | Selection is single and correct (Notifications `.on`=true, General `.on`=false, computed). The "outline" on General is the keyboard focus indicator (rgb(31,122,70) — the 1.1 focus-visible token) frozen in a static frame — the 8.1-V3 precedent verbatim ("that ring IS the keyboard focus indicator", a transient showModal state) | Yes — computed + precedent |
+| 8.2-DV4 | Major→**refuted (pre-existing, logged)** | dark, group header icons | "Saturated colored heading icons compete with rows" | The group-header icon color treatment is the pre-existing deferred item logged in Session 2.1's known issues ("header-icon saturation" — deferred at 2.1; unchanged by 8.2, which touches no UI). Joins the 10.2 polish lane | Logged 10.2 |
+| 8.2-V6 | Minor→**refuted** | light, paused state | "Amber % and the Paused label differ in tone" | Computed: both **rgb(185,120,12)** — the same --amber token; the reviewer misread tone from the compressed frame | Yes — computed |
+| 8.2-V7 | Minor→**refuted** | light, icons | "Two icon systems: monochrome nav vs colored type icons; badge tiles heavy" | By design: the main nav uses the app's standard neutral icons; the Types section uses the frozen 5.1 generated two-tone category family (DECISIONS #25) with the original `--c` tint idiom. The 5.1 checkpoint is frozen and was re-verified this session (sidebar 7/7 tints exact) | Yes — precedent + audit |
+| 8.2-V8 / 8.2-DV5 | Minor/Polish→**refuted** | failed row | "Truncated error text with no affordance" | The error element carries a `title` attribute with the full text ("Server returned 403 Forbidden (link may have expired)") — the hover affordance exists in source and live; the truncation is the frozen 2.2 subordination (S3-6) | Yes — live DOM |
+| 8.2-DV6 | Minor→**refuted** | completed rows | "Check badge overlapping the file icon reads as a chip; not in reference" | That is the frozen 2.2/3.1 statusIcon corner-check design ("the corner check is the success indication", spec §4.3 static success) — unchanged since 2.2 | Yes — precedent |
+| 8.2-V9 / 8.2-DV7 | Minor/Polish→**refuted (mock chrome, pre-existing)** | update banner, footer | "Banner louder than rows; last row clipped under the preview watermark" | The update banner is mock-only chrome that resolves during a session (the 7.1-DV12 operational note: settle the banner before captures; real releases show it only until acted on). The clipped last row is an ordinary scroll state; the "Preview · simulated downloads" watermark is mock-only (6.2-V4 / 7.1-V5 precedent). Neither surface was touched by 8.2 | Yes — precedent |
+| 8.2-DV8 | Minor→**refuted** | metadata lines | "Failed-row metadata rhythm differs from completed" | Per-state metrics are the frozen 3.2 template (state label slot, error beside the name per S3-6) — unchanged | Yes — precedent |
+| 8.2-DV9 | Polish→**refuted (frozen 3.1)** | progress glow | "Glow edges toward neon" | The 3.1 shipped hybrid treatment (sheen + 6px glow at .45 alpha on the accent) — the 8.1-V7 / 8.1-DV3 precedent refuted the identical claim; a design change would touch a frozen checkpoint (owner lane) | Logged owner lane |
+| 8.2-DV10 | Polish→**logged 10.2** | sidebar pill, footer divider, network panel | "Align the In-progress count pill; extend the footer divider; network panel text slightly hot" | Pre-existing components all (nav pill, .set-foot, the frozen 6.1 widget); join the 10.2 both-theme polish lane alongside 8.1's footer notes — no unilateral change this session | Logged 10.2 |
+
+Round summary: the light and dark rounds found **0 Critical and 0 Major
+confirmed defects** — every Critical/Major was refuted with objective
+evidence (pixel sampling, computed styles, live DOM, git diff and the
+recorded precedents; the round's own checklist scored "Save button solid
+green with subtle shadow: PASS" and "state colors: PASS"). Independently
+confirmed compliant: the graphite dark palette is hue-neutral (pixel
+proof), completed rows legible, progress bars wide/alive, state colors
+consistent (one amber token), and the notifications frames carry the
+8.1 section unchanged (two toggles, both themes — the surface that now
+gates the routed events). Session 8.2 itself added no visible UI —
+nothing to regress visually, and the regression battery (TEST-RESULTS
+8.2) covers the functional truth. Verdict: **SHIP**.
+
 ## Session 8.1 — Notification settings review (2026-12-14)
 
 Captures: qa/session-8-1/ (8 files, PIL-verified non-blank, 0.629

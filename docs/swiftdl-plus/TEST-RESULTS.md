@@ -1,3 +1,170 @@
+## Session 8.2 — Notification event routing and dedup (2026-12-14)
+
+Session 8.2, asset-independent. The pasted brief's baseline matched the
+live origin/main HEAD exactly (d10de06 — not stale), so the session ran
+the governing NEXT-SESSION.md's next session directly: 8.2. Sandbox
+recycled — re-cloned origin/main at d10de06 (all nine checkpoints in
+history verified, qa/session-8-1/ 8+2, DECISIONS #28, clean tree) and
+rebuilt the environment per SETUP-RUST-ENV.md (rustc 1.100.1 clean
+install; 80-deb sysroot, gtk OK/webkit OK; npm ci; agent-browser +
+z-ai vision). Audit scripts live outside the repo in the session
+workspace; the evidence below is what they measured live.
+
+### Baseline (pre-change, HEAD d10de06)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 441 ms |
+| `npm run check` | **PASS** — 5 contract groups (incl. §14 notifications) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — 92/0/11 (78 + 14 passed, 11 ignored Windows-only) — identical to the 8.1 record |
+
+### Final (post-change)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 615 ms |
+| `npm run check` | **PASS** — 6 contract groups: the five above + the NEW §15 notification-routing source contract in `tools/test_download_dialog.cjs` (transition sites in the authoritative manager, episode identity/dedup, startup silence, safe_reason literals, master-switch gating of every notification site, click-through wiring, no sounds) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — 98/0/11 (84 + 14; +6 new `manager::event_gate_tests`: fresh start/completion, pause+resume transitions, never-transferred pause, startup restoration, retry-after-failure episodes, safe_reason leak-proofing) |
+
+### 8.2a — Transition truth (objective check a, Rust unit tests)
+
+The `EventGate` (manager.rs) observes status transitions under the
+manager's lock; only real transitions mean anything — a re-reported
+state (duplicate backend notification, remount, hydration) is nothing,
+which is the §3 dedup rule; episode identity is the download id plus
+the activation number. All asserted live in
+`manager::event_gate_tests`:
+
+| Scenario | Expectation | Result |
+|---|---|---|
+| fresh add → queued → active | one `Started` (queueing is not a transfer) | PASS |
+| active → intentionally paused | one `Paused` | PASS |
+| paused → re-queued → active | one `Resumed` (not Started) | PASS |
+| active → completed | one `Completed`; a duplicate completion report → none | PASS |
+| active → failed | one `Failed` with the safe reason; duplicate → none | PASS |
+| "Download later" (born paused) → active | `Resumed` | PASS |
+| queued item paused before it ever transferred | **no event** (nothing was paused); it now counts as stopped — first transfer later reads as a resume | PASS |
+| every re-report of an already-seen state | no event (not a transition) | PASS |
+
+### 8.2b — Startup restoration stays silent (objective checks b/c)
+
+`DownloadManager::new` seeds the gate from the restored statuses
+(`restored_as`): a queued download restored from the previous run
+drains silently on its first activation (the `restored` flag is
+consumed there) while its completion still notifies; a paused or
+failed download restored at launch notifies nothing at load (loading is
+a baseline, never observed as a transition — `tidy_loaded_items`'
+Downloading→Paused conversion predates the seeding) and reads as a
+resume when it transfers again; restored completed/failed records fire
+nothing. Unit-tested in `startup_restoration_stays_silent`; the load
+path itself exercises no notification site (the observation sites are
+only `schedule()`/`finish()`/`pause()`/`add()`, all unreachable during
+construction).
+
+### 8.2c — Dedup and retry episodes (objective check d)
+
+Episode identity = download id + activation number: the same failure
+reported twice stays one notification; a retried download (a NEW
+activation) that fails again notifies again — asserted in
+`a_retry_after_a_failure_is_a_new_failure_episode`, including that an
+unmappable error carries **no reason** rather than a leaky one.
+
+### 8.2d — Content safety (objective check e)
+
+`safe_reason` (manager.rs) maps the raw error to one of ten fixed
+literal phrases (403/401/404/410, disk full, DNS, unreachable,
+TLS/certificate, checksum) or returns None — the raw error NEVER
+becomes notification text, so no URL, token, cookie or header value
+can reach a notification by construction. `show_event` bodies are the
+event phrase + filename + optional safe phrase; the §15 source contract
+additionally pins that no raw `{e}`, `item.url` or error material
+appears in the notification builder, and the leak-proofing test feeds
+adversarial errors (token-bearing URLs, Cookie headers, Bearer
+payloads) and asserts none of the material survives into the phrase.
+The pre-existing notification sites (unpack, link replacement, power)
+keep their pre-existing bodies (unchanged working capability).
+
+### 8.2e — Preference gating + pre-existing sites (objective check f)
+
+The master switch `notify_on_complete` gates the five events at
+`show_event` and, as of this session, every pre-existing OS
+notification site — unpack success/failure, "Continuing with the new
+link", and "Downloads finished" (DECISIONS #29; each kept working
+identically while the switch is on). The sounds toggle still only
+stores its preference — no audio, no `.sound()` call anywhere (pinned
+by §15; Bundle B is 9.2, nothing fabricated).
+
+### 8.2f — Click-through routing (spec §4)
+
+The five lifecycle notifications carry the download's id as the plugin
+notification id (`show_event`); main.rs registers exactly one
+`on_action` handler at launch (before any notification can be shown —
+the plugin reports nothing for notifications shown before a handler
+existed) that focuses the main window and emits `show-download` with
+the id; the UI (main.ts) listens and selects the download through the
+existing `select()` path — the 3.2 inspector is the detail surface, no
+download state changes. Platform honesty, documented in DECISIONS #29:
+the notification server decides whether it reports a click (Windows
+only while the toast is on screen; macOS through the notification's
+options); where it doesn't, the OS's own activation still opens the
+app. The mock/browser preview cannot deliver OS notification clicks —
+this chain is pinned by the §15 source contract and the `select()`
+path is re-verified live through the 7.1 menu matrix below (the same
+function a View-details click drives); nothing was faked.
+
+### 8.2g — Regression re-runs (live, mock backend, all green)
+
+| Prior checkpoint | Evidence |
+|---|---|
+| 2.1 grouping | A queued item re-seeded through the backend add path (`add_download` with `{req:{start:true}}`, looped until one stays queued); all FIVE groups live (Downloading 3 / Queued 1 / Paused 1 / Failed 1 / Completed 4), rows-under-correct-header **misplaced 0**, every header `.gc` count == its row count |
+| 2.2 action matrix + hover pills | First pill per state: downloading→pause, queued→pause, paused→resume, error→Retry, completed→Open; pill opacity **0 at rest → 1 on row focus** (:focus-within, measured after the .08s transition) |
+| 3.1 bar fills | DOM fill width == model fraction on every downloading row: 35.802/35.802, 25.895/25.895, 11.232/11.232 (**delta 0.000**) |
+| 3.2 disclosure + revealed copy | Address hidden by default (aria-expanded false, `#ins-addr` hidden) → reveal paints the URL, fresh aria-expanded true, copy button computed opacity **1** |
+| 4.1 dialog contract | Composer with a probed URL (400 ms debounce + 700 ms mock probe waited out): file tile + chips render (492 MB, editable category, "Up to 8 connections", Downloads folder); Advanced collapsed (`hidden`, aria-expanded false) holding ONLY Mirrors + SHA-256 (2 inputs, ids verified); typed values persist across collapse/expand; Download later present |
+| 5.2 search truthfulness | "doc" → visible rows == live-model expectation (1==1, match true); "zzz-qa-no-match" → the dedicated No-results state + explanation + 0 rows + Clear search offered; clearing restores all rows |
+| 6.1 network widget | Live: 33.8 MB/s, "3 active · 4.32 GB left"; limit chip set live → **"≤ 256 KB/s" (on)** → reset → "No limit" (off) |
+| 5.1 category checks | Sidebar 7 tints exact (#9B78E8/#D96AA8/#4F91E8/#D9A441/#43B99A/#E58A55/#9299A3); row tiles 9/9 inline `--c` tints; composer tile tinted (#9299A3) |
+| 6.2 empty states | Images (live-derived empty category): "No Images downloads" + the file-type explanation + New download action offered; empty view renders through the real nav click |
+| 7.1 menu matrix | Per-state entries verified (downloading/queued/paused/error/completed, incl. the re-seeded queued row): Open enabled only completed; Pause on active incl. queued; Resume/Retry per matrix; destructive label per state (Remove… vs Cancel download…) |
+| 7.1 keyboard | Menu opens on the row More pill, first ENABLED entry focused, arrows walk, **Esc closes and focus returns to the invoker** (all four boolean checks true) |
+| 7.1 destructive semantics | Invoke spy: completed unchecked → `remove {ids:[6], deleteFiles:false}`; checked → `{ids:[7], deleteFiles:true}`; both through the real dialog |
+| 7.1 multi gating | Heterogeneous selection (downloading+paused): Pause 2 AND Resume 2 both enabled |
+| 8.1 toggles | The four-combo walk re-run in BOTH themes flipping exactly one field per save (all 8 PASS: light n/snd true→true, dark true→true round-trip); dialog reload rehydrates; localStorage keys `{theme}` only — no new storage keys |
+
+### 8.2h — Capture matrix (qa/session-8-2/) and the honest mock boundary
+
+4 PIL-verified captures (1120×700): list-light, list-dark (the surface
+the five events describe, both themes) and notifications-light /
+notifications-dark (the unchanged 8.1 Settings → Notifications section
+with the dialog OPEN — the master switch that now gates the routed
+events; first attempted with the dialog closed, caught by the pairwise
+pixel check, re-captured). Pairwise: notifications light-vs-dark RMS
+178 (theme fully applied — the 8.1 baseline value), list-vs-modal RMS
+57/30 (the dialog really is in the frame), non-modal fraction 0.627
+light (the 8.1 settings-dialog signature). **The mock/browser preview
+cannot show OS notifications, deliver notification clicks, or grant OS
+permission — nothing was faked**: what the mock exercises is the UI it
+can honestly drive (the battery above); the routing truth is carried by
+the Rust unit tests and the §15 source contract. VLM two rounds —
+0 Critical / 0 Major confirmed, every claim triaged against pixels /
+computed styles / live DOM / precedents (VLM-RESULTS Session 8.2).
+
+### Notes
+
+- The theme select is a segmented control (`#set-theme [data-v]`
+  buttons), not a `<select>` — theme QA must click the segment and
+  Save (closing the dialog reverts the unsaved preview). Recorded for
+  future sessions.
+- Saving settings closes the settings dialog (`dlg-settings.close()`
+  after submit) — captures of an open settings surface must be taken
+  after opening the dialog, not after a save.
+- The mock's `add_download` takes `{req: {...}}` (the Commands
+  signature), not a flat object — a flat call throws in mock.ts.
+- Row selection is wired on mousedown (not click); synthetic audits
+  must dispatch a `MouseEvent('mousedown', {button: 0, detail: 1})`.
+
 ## Session 8.1 — Notification settings and system integration (2026-12-14)
 
 Session 8.1, asset-independent. The pasted brief's baseline matched the

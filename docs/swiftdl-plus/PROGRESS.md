@@ -75,7 +75,7 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   22 new PIL-verified captures, VLM two rounds 0 Critical/0 Major
   confirmed — every Major refuted with computed/geometry/audit evidence;
   details in the Session 7.1 log below.
-- **Session 8.1 (2026-12-14, this session):** the notification settings
+- **Session 8.1 (2026-12-14):** the notification settings
   and system integration shipped (spec §12 / NOTIFICATIONS-SPEC §1):
   a Settings → Notifications tab with exactly two independent toggles
   (Desktop notifications = the existing notify_on_complete; Notification
@@ -92,12 +92,32 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   + pairwise pixel verification, the full regression battery re-run
   green, VLM two rounds 0 Critical/0 Major confirmed; details in the
   Session 8.1 log below.
-- **Next session:** 8.2 — Notification event routing and deduplication
-  (asset-independent), per the master plan's Phase 8 sequencing; Bundle B
-  (notification sounds) is needed only later, for Phase 9.2 — not yet.
-  (Docs correction: this line still said 7.1, a leftover the 7.1 session
-  missed in the Current-state block — its own log/table rows were
-  correct; history below is untouched.)
+- **Session 8.2 (2026-12-14, this session):** the notification event
+  routing and deduplication shipped (spec §3/§4 / MASTER-PLAN Phase 8):
+  the five events (started/paused/resumed/completed/failed) fire as OS
+  notifications from the authoritative Rust manager on REAL state
+  transitions only — a pure `EventGate` under the manager's lock
+  observing schedule()/finish()/pause() with episode identity (download
+  id + activation number: re-reports dedupe, retry-then-fail is a new
+  episode), startup restoration silent (restored queued items drain
+  quietly), failure text from a fixed safe-phrase table (raw errors,
+  URLs, tokens, cookies NEVER reach a notification), the master switch
+  gating the five events and every pre-existing notification site
+  (unpack/link/power — all kept working; DECISIONS #29), and
+  click-through: the notification carries the download id, one
+  launch-time on_action handler focuses the app and the UI selects the
+  download's detail through the existing path without changing state.
+  Full battery green (build 615 ms, 6 contract groups incl. a NEW §15
+  routing source contract, extension exit 0, cargo 98/0/11 with 6 new
+  event-gate tests), the full regression battery re-run green
+  (2.1→8.1), 4 PIL-verified captures + VLM two rounds 0 Critical/0
+  Major confirmed (every claim refuted with pixels/computed styles/
+  precedents); details in the Session 8.2 log below.
+- **Next session:** 9.1 — Sound playback infrastructure
+  (asset-independent: the playback service ships with mock/test
+  adapters until the real files arrive), per the master plan's Phase 9
+  sequencing; Bundle B (notification sounds) is needed only for 9.2 —
+  not yet.
 - **3.2 re-verify restoration (2026-12-13, the Session 4.1 run):** defect confirmed
   live on origin/main (revealed copy button opacity 0 without hover — 0 glyph
   pixels in its rect; own line below the URL block, 0.125px past the panel
@@ -156,9 +176,6 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   confirmed the defect live on origin/main (no header search field at all;
   `state.search` unreachable from the UI), re-implemented the session per
   the documented scope, and re-verified it end-to-end.
-- **Next session:** 7.1 — Context menu & hover actions (asset-independent),
-  per the master plan's Phase 7 sequencing; Bundle B (notification sounds)
-  is needed only later, for Phase 9.2 — not yet.
 
 ## Phase / session status
 
@@ -178,11 +195,125 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 6 Network & empty states | 6.2 Empty states | **Complete** (this session) |
 | 7 Context menus | 7.1 Context menu & hover actions | **Complete** (this session) |
 | 8 Notifications | 8.1 Settings & system integration | **Complete** (this session) |
-| 8 Notifications | 8.2 Event routing & dedup | Not started |
-| 9 Sounds | 9.1 Sound playback infrastructure | Not started — final audio asset-gated (Bundle B) |
+| 8 Notifications | 8.2 Event routing & dedup | **Complete** (this session) |
+| 9 Sounds | 9.1 Sound playback infrastructure | Not started — playback ships with mock/test adapters (asset-independent) |
 | 9 Sounds | 9.2 Integrate final five sounds | Not started — asset-gated (Bundle B) |
 | 10 Final QA | 10.1/10.2/10.3 | Not started |
 
+
+## Session 8.2 — Notification event routing and dedup (2026-12-14)
+
+**Routing:** the pasted brief's baseline (d10de06) matched the live
+origin/main HEAD exactly — not stale; 8.1 was complete on origin, so
+the session ran the governing NEXT-SESSION.md's next session directly:
+8.2 (asset-independent). Sandbox recycled — re-cloned origin
+(assadigit/swiftdl) at d10de06, verified all the checkpoints in
+history (7dcacd1 … e247ace … ee06468/5c654da … 5b5e086 + the 8.1 docs
+record d10de06), qa/session-8-1/ (8 captures + vlm/), DECISIONS #28
+and the TEST/VLM 8.1 sections live, and rebuilt the environment per
+SETUP-RUST-ENV.md (rustc 1.100.1 clean install; 80-deb sysroot, gtk
+OK/webkit OK; npm ci; agent-browser + z-ai vision). The GitHub access
+token in this session's brief authenticated as the owner for the
+clone.
+
+**Scope:** per MASTER-PLAN Phase 8 / NOTIFICATIONS-SPEC §3/§4 — wire
+the five event types (started, paused, resumed, completed, failed) as
+OS notifications through the existing tauri-plugin-notification path,
+fired on real state transitions (never on progress updates or UI
+renders), deduped by download id + episode identity, silent on startup
+restoration, with safe concise content (never URLs/tokens/cookies),
+click-to-detail behavior, and the 8.1 desktop-notifications master
+switch governing them and the pre-existing notification sites.
+
+**Shipped:**
+
+1. **The `EventGate` (manager.rs)** — pure transition truth and dedup:
+   the gate mirrors each item's last observed status (a re-reported
+   state is not a transition) and keeps per-activation episode
+   counters, so duplicate backend notifications, remounts and
+   hydration can't re-fire an episode while a retry (a new
+   activation) genuinely can. Unit-tested in six new
+   `manager::event_gate_tests` (fresh start, intentional pause,
+   never-transferred pause, startup restoration, retry episodes,
+   safe_reason leak-proofing).
+2. **The observation sites** — exactly four, all in the authoritative
+   manager under its own lock: `schedule()` (Queued→Downloading: the
+   real start/resume — the spec's own words, creating a record or
+   showing the dialog is not one), `finish()` (the three task
+   outcomes: completed once per episode, the intentional pause, the
+   failure with its safe reason), `pause()` (Queued→Paused of a
+   never-transferred item: no event, but it now counts as stopped so
+   its first transfer later reads as a resume), and the birth/restore
+   baselines in `add()`/`new()`. `resume()`/`restart()` re-queue
+   quietly; the event fires when the transfer actually begins.
+3. **Startup silence (§3):** items loaded from disk seed the gate;
+   nothing notifies at load, and a download persisted in the QUEUED
+   state drains silently on its first activation (its completion and
+   later transitions still notify); a restored paused/failed download
+   resumes (never "starts") when it transfers again.
+4. **Content safety (§4):** `safe_reason` maps the raw error to one
+   of ten fixed literal phrases or returns None — the raw error,
+   with its URLs, cookies and tokens, NEVER becomes notification
+   text (leak-tested with adversarial errors). The five notification
+   bodies are the event phrase + filename + optional safe phrase;
+   the pre-existing "Download complete" wording was harmonized to
+   the spec's "Download completed".
+5. **Master-switch gating (§1; DECISIONS #29):** `notify_on_complete`
+   gates the five events AND the pre-existing manager.rs sites —
+   unpack success/failure, "Continuing with the new link", "Downloads
+   finished" — each kept working identically while the switch is on
+   (default). The sounds toggle still stores its preference only
+   (9.x; no audio exists in the tree, nothing fabricated).
+6. **Click-through (§4):** the five lifecycle notifications carry
+   the download's id as the plugin notification id; main.rs registers
+   exactly one `on_action` handler at launch (before anything can be
+   shown; the plugin 2.8.0 desktop click API verified against the
+   crate source) that focuses the main window and emits
+   `show-download`; the UI selects the download through the existing
+   `select()` detail path without changing any download state.
+   Platform honesty documented: the notification server decides
+   whether it reports a click (Windows only while the toast is on
+   screen; macOS through the notification's options); the
+   mock/browser preview cannot deliver OS clicks at all — never
+   faked, the §15 contract + the live 7.1 menu matrix cover the
+   wiring and the select path.
+
+**Verification:** baseline and final both green — build 441→615 ms;
+`npm run check` 5→6 contract groups (a NEW §15 notification-routing
+source contract in tools/test_download_dialog.cjs: transition sites
+in the manager, episode identity/dedup, startup silence, safe_reason
+literals, master-switch gating of every site, click-through wiring,
+no sounds); extension exit 0; cargo 92→98/0/11 (+6 event-gate tests).
+The full regression battery re-run live: 2.1 grouping (queued item
+re-seeded, all five groups, misplaced 0, counts exact), 2.2 matrix +
+pills (0→1 on focus-within), 3.1 fills (delta 0.000), 3.2 disclosure
++ copy paint (opacity 1), 4.1 composer contract (probed URL, Advanced
+holding only Mirrors+SHA-256, values persisting), 5.2 search
+(live-derived expectations + the No-results state), 6.1 widget (33.8
+MB/s live; chip "≤ 256 KB/s" on → "No limit" off), 5.1 tints (7/7
+sidebar + 9/9 tiles), 6.2 empty states (Images), 7.1 menus (per-state
+matrix incl. queued, keyboard with focus return, destructive
+deleteFiles false/true through the invoke spy, multi gating) and the
+8.1 toggles (the four-combo walk in BOTH themes, all 8 PASS, no new
+storage keys) — all green (TEST-RESULTS 8.2a–8.2h). 4 PIL-verified
+captures in qa/session-8-2/ (list light+dark — the surface the events
+describe; the unchanged 8.1 notifications section light+dark with the
+dialog open — the master switch that gates the routing; first
+attempt closed-dialog frames caught by the pairwise pixel check and
+re-captured); VLM two rounds — 0 Critical/0 Major confirmed, every
+claim refuted with pixel sampling (the graphite palette sampled
+perfectly hue-neutral), computed styles, live DOM and precedents
+(VLM-RESULTS Session 8.2). Operational notes for future sessions:
+the theme picker is a segmented control (`#set-theme [data-v]`
+buttons) and saving settings closes the dialog — theme QA must click
+the segment, Save, then re-open before capturing; the mock's
+add_download takes `{req: {...}}`; row selection is wired on
+mousedown.
+
+**Files:** app/src-tauri/src/manager.rs, app/src-tauri/src/main.rs,
+app/ui/src/api.ts, app/ui/src/main.ts, tools/test_download_dialog.cjs,
+CHANGELOG.md, docs/swiftdl-plus/qa/session-8-2/**, + the five docs
+records (this session's docs commit).
 
 ## Session 8.1 — Notification settings and system integration (2026-12-14)
 
