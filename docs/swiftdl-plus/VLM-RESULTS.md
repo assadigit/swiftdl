@@ -1,3 +1,54 @@
+## Session 9.2 — Asset-gate verification review (2026-12-14)
+
+Scope note: Session 9.2 could not run — **Bundle B
+(SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip) is absent from the repository
+root**, so per the asset gate no integration happened and nothing visual
+changed. The session's work is the end-to-end re-verification of 9.1's
+infrastructure; per the brief the captures are the regression frames of
+what the gating touches: the unchanged 8.1 Settings → Notifications
+section (the sounds toggle IS the visible surface of the gate) in light
+AND dark, plus the main list in both themes. Captures:
+qa/session-9-2/ (4 files, PIL-verified non-blank, 1120×700; non-modal
+fraction 0.629 on both notifications captures — the 8.1/8.2/9.1
+settings-dialog signature exactly; lists 0.497/0.466; pairwise RMS list
+light-vs-dark 195, notifications light-vs-dark 178, list-vs-modal 58/29
+— all in family with the 9.1 values 198/179/56/30); reference
+dashboard-light-dark-approved-direction.png + the written §5/§6
+contract. Two rounds (transcripts in vlm/: round1-full.json,
+round2-evidence.json): round 1 sent the reference plus all four
+captures; round 2 re-reviewed the same surfaces with the round-1
+triage evidence embedded. Triage per the established discipline —
+computed styles, source, pixel metrics, precedents.
+
+| ID | Severity | Round/region | Claim | Triage / Action | Rechecked |
+|---|---|---|---|---|---|
+| 9.2-V1 | Major→**refuted (computed styles + frozen 2.1 + prior confirmation)** | both lists, group headers | "Headings compete with rows — hierarchy inverted" | Measured in source: `.ghead` is 11.5px / weight 500 / `var(--muted)` (secondary ramp), 32px tall, 14px icon, `.gc` count 11px `var(--faint)` — while `.r-name` uses `var(--text)` (primary ramp) at the row's main size. Headers are one size-class quieter by design (the frozen 2.1 understated header); 9.1's round 2 independently confirmed "group headings quieter than rows" on the identical surface | Yes — round 2 confirmed |
+| 9.2-V2 | Major→**refuted (pre-existing frozen modal chrome)** | light settings dialog | "Scrim barely perceptible; dialog reads as a panel not a modal" | The light scrim `rgba(34,36,33,.35)` is the app's pre-existing modal treatment — unchanged since before SwiftDL+ and passed by the 8.1/8.2/9.1 dialog reviews of the same chrome; the layering is real (list-vs-modal RMS 58, non-modal fraction 0.629 — the settings-dialog signature). A stronger light scrim is a design change (owner lane); logged for 10.2 | Logged 10.2 |
+| 9.2-V3 | Minor→**refuted (shipped value IS the proposal)** | dark settings dialog | "Use a darker scrim, e.g. rgba(0,0,0,0.55)" | The shipped dark scrim IS exactly `rgba(0,0,0,.55)` (`:root[data-theme="dark"] .modal::backdrop`, styles.css) — the reviewer's own example value is the shipped value | Yes — source |
+| 9.2-V4 | Minor→**refuted (source + precedent)** | failed row | "Error text truncates without escape" | The 8.2-V8/9.1-V8 precedent verbatim: `.r-err` carries a `title` attribute with the full error text — the hover affordance exists; the single-line ellipsis is the frozen 2.2 subordination (S3-6) | Yes — precedent |
+| 9.2-V5 | Minor→**refuted (frozen 2.2/3.1)** | completed rows | "Rows read idle; add a right-aligned check" | The quiet completed row is the frozen 2.2 design — no bar, the corner check glyph IS the success indication (3.1); the reviewer itself marked completed entries legible | Yes — precedent |
+| 9.2-V6 | Minor→**refuted (pre-existing idiom)** | sidebar counts | "Activity dot order/saturation" | The 9.1-V7 precedent verbatim: the activity dot on the In-progress count is the pre-existing 2.1 sidebar idiom; logged for 10.2 | Logged 10.2 |
+| 9.2-V7 | Polish→**refuted (frozen 3.1 + source)** | active bars | "Flat leading edge; reference shows a luminous cap" | The 9.1-V2/8.1-V7/8.2-DV9 precedent verbatim: the 3.1 hybrid treatment is an ANIMATED travelling sheen (`animation: sheen 2.4s linear infinite`, keyframes translateX 0→344%, styles.css) plus the soft glow — it cannot appear in a still frame; reduced-motion support shipped with 3.1. The reviewer itself allowed "if animated, this passes at runtime" | Yes — precedent + source |
+| 9.2-V8 | Polish→**logged (pre-existing dialog chrome)** | settings dialog, dark | "Nav column and content pane share one surface value" | The settings-dialog chrome is pre-existing app design (8.1 added only the Notifications section content; 9.2 touched nothing). A surface split is a design change — owner lane; logged for 10.2 | Logged 10.2 |
+| 9.2-R2-1 | Minor→**refuted (frozen kit token)** | paused label, dark | "Amber paused label could be brighter for parity with the red error" | The amber is the kit's paused token (`#E9A13A`, aligned in 1.1, shipped in 3.1 — frozen); written specs win over a taste nudge. Logged alongside the prior 10.2 color notes | Logged 10.2 |
+| 9.2-R2-2 | Minor→**refuted (documented mock behavior)** | light vs dark lists | "Counts diverge between captures — state-sync bug?" | The two list captures are different moments of the same live mock session, minutes apart (light after the light-walk saves, dark after the dark-walk saves) — downloads genuinely completed in between (the mock keeps downloading in real time; 9 items in both frames, completions moved). Real-time progression is the mock's documented behavior; no state-sync bug exists | Yes — timeline |
+| 9.2-R2-3 | Polish→**logged (frozen 8.1 surface)** | settings footer | "Empty region between paragraph and footer" | The 8.1 surface is frozen (two switches + the explanatory note + the standard dialog footer); vertical anchoring is a design change — owner lane; logged for 10.2 | Logged 10.2 |
+| 9.2-R2-4 | Polish→**logged (same surface as 9.2-V2)** | light scrim edge | "Update banner competes under the scrim" | The same frozen light-scrim surface as 9.2-V2 — round 2 itself called it "Acceptable"; logged once for 10.2 | Logged 10.2 |
+
+Round summary: **0 Critical and 0 Major confirmed defects** — both
+Majors refuted with objective evidence (computed header/row typography,
+the shipped scrim values — the dark proposal is literally the shipped
+value — plus the frozen-design precedents), and round 2 independently
+confirmed all five re-reviewed refutations. The four round-2 new items
+are frozen-design nudge or the documented mock real-time drift — all
+triaged above. Independently confirmed compliant: the graphite dark
+palette neutral, exactly two independent Notification switches in both
+themes, the theme switch fully applied in both directions, bars wide
+and not neon, the dialog genuinely layered over the dimmed app. No
+code changed this session (the asset gate held), so there was nothing
+to re-capture: the regression frames stand as captured. Verdict:
+**verification record stands — 9.2 remains asset-gated on Bundle B**.
+
 ## Session 9.1 — Sound playback infrastructure review (2026-12-14)
 
 Scope note: Session 9.1 is a backend sound service — the event-to-asset

@@ -779,6 +779,62 @@ at the repo root).
       the delivered files (TESTING-AND-ACCEPTANCE §4's sound-while-
       hidden row). Nothing was simulated as if verified.
 
+31. **Session 9.2 — the asset gate fired, and the honest boundary
+    stays (ASSET-HANDOFF-AND-GATES §3 Bundle B / the 9.2 brief's
+    gate):**
+    - **Bundle B is not delivered.** The repository root carries no
+      `SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip` (only the Bundle A
+      branding assets, the implementation kit and the legacy UI refresh
+      pack). Session 9.2 (integrate the final five sounds) is
+      asset-gated on exactly that ZIP, so the session did NOT run its
+      integration scope: no audio was fabricated, generated,
+      synthesized or placeholdered — no silent WAVs, no beeps
+      presented as final sounds, no invented "temporary" cues. The
+      gate's verification-only fallback ran instead: 9.1's
+      infrastructure re-verified end-to-end (environment rebuilt,
+      baseline battery, §15+§16 contracts, the 8 sounds unit tests, a
+      live mock regression spot-check, 4 PIL-verified captures + a
+      two-round VLM review — TEST-RESULTS 9.2-a/9.2-b, VLM-RESULTS
+      Session 9.2).
+    - **The pre-Bundle-B boundary in §16 remains the truth it pins.**
+      The zero-audio-in-tree walk assertion still passes because
+      there is still zero audio in the tree — it was never a defect
+      to "fix" but the honest statement of the gate. The production
+      `NativeBackend` still resolves a missing asset, logs once and
+      plays nothing. When Bundle B lands, 9.2 revises ONLY that walk
+      to expect exactly the five delivered files (plus the resource
+      mapping), per the 9.2 brief — until then, revising it would be
+      dishonest. Nothing audible was verified this session: there
+      are no files to play. Per-OS audibility, hidden-window
+      behavior and OS volume/mute interplay remain 9.2's acceptance
+      checks with the delivered bundle (DECISIONS #30's platform
+      honesty stands unchanged).
+    - **What the fallback re-verified (the session's recorded work):**
+      the whole battery on the current tree at 19fc5ef with counts
+      identical to the 9.1 record (build 461 ms; 7 contract groups
+      incl. §15 and §16; extension exit 0; cargo 106/0/11 with all 8
+      `sounds::tests` green); live-mock spot checks — five-group
+      grouping with a queued item seeded through the real add path
+      (misplaced 0), fill truthfulness at delta 0.0000 on every
+      measured row incl. the static paused/failed, the 8.2
+      pause→resume transition visible in model+DOM, and the 8.1
+      four-combo walk in both themes (9 saves, both directions of
+      independence, restore-back). 4 captures in qa/session-9-2/
+      with the established signatures (non-modal 0.629 on the
+      notifications frames). VLM two rounds: 0 Critical / 0 Major
+      confirmed (all findings refuted with computed styles, source
+      values and frozen-design precedents; round 2 independently
+      confirmed the refutations). One VLM claim worth preserving:
+      the round-1 "dark scrim too weak, use e.g. rgba(0,0,0,0.55)"
+      proposal — the shipped dark scrim IS rgba(0,0,0,.55); the
+      reviewer's own example was the shipped value.
+    - **Routing recorded:** the pasted brief's baseline (19fc5ef)
+      matched the live origin/main HEAD exactly — not stale, no
+      parallel run, nothing to rebase. The next session is STILL 9.2
+      (Integrate the final five sounds), asset-gated on Bundle B;
+      after 9.2 completes, the next session is 10.1 — Cross-feature
+      regression, which is asset-independent.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

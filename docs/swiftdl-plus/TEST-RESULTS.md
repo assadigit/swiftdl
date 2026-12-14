@@ -1,3 +1,83 @@
+## Session 9.2 — Asset gate: 9.1 infrastructure re-verification (2026-12-14)
+
+Session 9.2 (Integrate the final five sounds) IS asset-gated on Bundle
+B. **The gate fired: `SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip` is ABSENT
+from the repository root** (the root carries only
+`SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip`,
+`swiftdl-plus-implementation-kit-v2.zip` and
+`swiftdl-ui-refresh-pack.zip`). Per the gate rule, no audio was
+fabricated, generated or placeholdered — instead this session re-verified
+9.1's infrastructure end-to-end and records that verification as its
+work. Nothing in the tree changed except these docs + captures.
+
+The pasted brief's baseline matched the live origin/main HEAD exactly
+(19fc5ef — not stale; it is the 9.1 docs record, and the brief's sixteen
+required checkpoints were all verified in history: 7dcacd1 … e247ace
++ the 6.2 docs commit … ee06468/5c654da … 5b5e086/d10de06 …
+a647650/d87678c … d780c1b/19fc5ef), qa/session-9-1/ with its 4 captures
++ vlm/ transcripts present, DECISIONS #30 and the TEST/VLM 9.1 sections
+live, tree clean. Sandbox recycled — re-cloned origin/main at 19fc5ef
+and rebuilt the environment per SETUP-RUST-ENV.md (rustc 1.100.1 clean
+install; 83-deb sysroot incl. ALSA and the libdbus-1-3 runtime, static
+libdbus-1.a removed per §2; gtk OK / webkit OK / alsa OK; npm ci;
+agent-browser + z-ai vision).
+
+### Battery (current tree, HEAD 19fc5ef — identical counts to the 9.1 record)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 461 ms |
+| `npm run check` | **PASS** — 7 contract groups, incl. the §15 notification-routing contract and the §16 sound-playback contract (five-asset mapping, notify_sounds-only gate, serial priority queue, local native playback, honest pre-Bundle-B boundary — unchanged) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 (18 fixture rows + connection/fallback/file-type-gate/sync checks) |
+| `cargo test --workspace` | **PASS** — **106 passed / 0 failed / 11 ignored** Windows-only (app 92 + engine 14; identical to the 9.1 final record) |
+
+The 8 `sounds::tests` all green inside the 92:
+`the_five_events_name_exactly_the_five_assets`,
+`the_sounds_off_gate_means_no_event_sound_ever`,
+`disabling_mid_queue_stops_the_rest`,
+`a_burst_of_the_same_key_plays_once`,
+`completion_and_failure_outrank_the_transient_cues`,
+`a_high_event_displaces_the_oldest_low_one_when_full`,
+`lows_never_take_a_slot_from_high_news`,
+`the_service_plays_events_serially_under_the_queue_policy`.
+§16's zero-audio-in-tree walk still passes because it still pins the
+truth: **no audio files exist** — the production backend resolves a
+missing asset, logs once and plays nothing (no fabricated audio; the
+`RecordingBackend` double lives inside `mod tests`). **Nothing audible
+was verified this session** — there are no files to play; per-OS
+playback, hidden-window behavior and volume/mute interplay remain 9.2's
+acceptance checks once Bundle B is delivered (DECISIONS #30/#31).
+
+### 9.2-a — Mock regression spot-check (live, agent-browser, 1120×700)
+
+| Check | Evidence | Result |
+|---|---|---|
+| 2.1 grouping (queued seeded) | A queued item seeded through the real backend add path (`add_download` with `{req:{start:true}}` — stayed queued on the first try, 3 slots busy); **all five groups live**: Downloading 3 / Queued 1 / Paused 1 / Failed 1 / Completed 4; every header `.gc` count == rows under that header; rows-under-correct-header **misplaced 0** (status-stable-across-two-reads derivation) | PASS |
+| 2.2 spot (queued action) | The queued row's first action: `pause` / "Pause" (the matrix: Pause on active incl. queued) | PASS |
+| 3.1 bar fills | DOM fill width == model fraction on every measured row — **delta 0.0000** on the three downloading rows (exact at the read tick), the seeded queued row (0.0000), and the paused (34.8819) and failed (28.4431) rows at static exact; each DOM read was window-checked against model reads taken before and after it | PASS |
+| 8.2 transition spot check | `pause` on a live downloading item (ubuntu ISO) → get_state reports it **paused** and the row's first action flips to **resume/"Resume"**; `resume` → **downloading** again and the first action flips back to **pause/"Pause"** — the mock-visible surface of the same transition truth the EventGate owns | PASS |
+| 8.1 four-combo walk | The four combinations (desktop on/off × sounds on/off) walked in BOTH themes, one field per save, **9 saves**: light S1 sounds-off+theme-light … S4 restore; dark S5 sounds-off+theme-dark … S8 restore; S9 theme back to system. **Every save persisted through get_state AND was reflected in the DOM on re-open**; the Notifications panel rendered exactly the two switches throughout; independence verified both directions in both themes (desktop off + sounds on, and desktop on + sounds off); restore-back true | PASS |
+
+### 9.2-b — Captures (qa/session-9-2/) and the honest boundary
+
+4 PIL-verified captures (1120×700): list-light, list-dark,
+notifications-light, notifications-dark (the unchanged 8.1 Settings →
+Notifications section with the dialog open — the sounds toggle is the
+visible surface of the gating; captured through the full theme QA path:
+segment → Save → re-open, every 2.8 s toast waited out). Signatures:
+non-modal fraction 0.629 on both notifications captures (the 8.1/8.2/9.1
+settings-dialog signature exactly), lists 0.497/0.466; pairwise RMS list
+light-vs-dark 195, notifications light-vs-dark 178 (9.1: 198/179),
+list-vs-modal 58/29 (9.1: 56/30) — themes fully applied, the dialog
+genuinely in frame. The mock/browser preview still cannot play the
+native sound or exercise the OS audio stack — the playback route's truth
+remains carried by the Rust unit tests, the §16 source contract and
+DECISIONS #30's platform analysis. VLM two rounds — **0 Critical / 0
+Major confirmed** (VLM-RESULTS Session 9.2: every round-1 finding refuted
+with computed styles/source/precedents; round 2 independently confirmed
+all five re-reviewed refutations). 9.2 remains asset-gated: see the
+owner upload request in the final report.
+
 ## Session 9.1 — Sound playback infrastructure (2026-12-14)
 
 Session 9.1, asset-independent by design (NOTIFICATIONS-SPEC §2: test

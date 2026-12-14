@@ -12,19 +12,22 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 - **Branch:** `main` (repository has no feature-branch/PR convention; the
   owner's commits push directly to `main`. SwiftDL+ work also goes to
   `main` to match that convention — see DECISIONS.md #1.)
-- **HEAD at session start:** `d87678c` (the Session 8.2 docs record on
-  top of the 8.2 implementation `a647650`, the 8.1 pair
-  `5b5e086`/`d10de06`, the 7.1 pair `ee06468`/`5c654da`, the 6.2 pair
-  `e247ace`+docs, the 5.1 re-verification `34ca1b4`, 5.1
-  `1cbd386`/`1456cb8`, the owner's Bundle A upload `16ac34a`, 6.1
-  `be2e590`, restored 5.2 `7dcacd1`). Routing note: the pasted brief
-  was the governing 9.1 prompt and its baseline matched the live
-  origin/main HEAD exactly — not stale; 8.2 was complete on origin, so
-  the session ran 9.1 directly. Sandbox recycled again — re-cloned
-  `origin` (assadigit/swiftdl) at `d87678c` and rebuilt the
-  environment per SETUP-RUST-ENV.md (rustc 1.100.1 clean install;
-  82-deb sysroot incl. ALSA, gtk OK/webkit OK/alsa OK; npm ci;
-  agent-browser + z-ai vision).
+- **HEAD at session start:** `19fc5ef` (the Session 9.1 docs record on
+  top of the 9.1 implementation `d780c1b`, the 8.2 pair
+  `a647650`/`d87678c`, the 8.1 pair `5b5e086`/`d10de06`, the 7.1 pair
+  `ee06468`/`5c654da`, the 6.2 pair `e247ace`+docs, the 5.1
+  re-verification `34ca1b4`, 5.1 `1cbd386`/`1456cb8`, the owner's
+  Bundle A upload `16ac34a`, 6.1 `be2e590`, restored 5.2 `7dcacd1`).
+  Routing note: the pasted brief was the governing 9.2 prompt and its
+  baseline matched the live origin/main HEAD exactly — not stale.
+  **The 9.2 asset gate FIRED: `SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip`
+  (Bundle B) is absent from the repository root**, so per the gate the
+  session ran the verification-only fallback (no audio fabricated,
+  generated or placeholdered; DECISIONS #31). Sandbox recycled again
+  — re-cloned `origin` (assadigit/swiftdl) at `19fc5ef` and rebuilt
+  the environment per SETUP-RUST-ENV.md (rustc 1.100.1 clean install;
+  83-deb sysroot incl. ALSA + the libdbus-1-3 runtime, gtk OK/webkit
+  OK/alsa OK; npm ci; agent-browser + z-ai vision).
 - **Session 5.1 (2026-12-13):** Bundle A validated (47
   files, no path traversal, CRCs OK, manifest/SVG/colors/geometry all
   verified; two owner-feedback observations recorded, none blocking) and
@@ -109,7 +112,24 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   (2.1→8.1), 4 PIL-verified captures + VLM two rounds 0 Critical/0
   Major confirmed (every claim refuted with pixels/computed styles/
   precedents); details in the Session 8.2 log below.
-- **Session 9.1 (2026-12-14, this session):** the sound playback
+- **Session 9.2 (2026-12-14, this session):** the asset gate fired
+  (Bundle B absent — see above), so the session's work is the
+  end-to-end re-verification of 9.1's infrastructure per the gate's
+  fallback, recorded honestly: environment rebuilt, the full battery
+  green with counts identical to the 9.1 record (build 461 ms, 7
+  contract groups incl. §15 + the §16 sound contract with its honest
+  pre-Bundle-B boundary, extension exit 0, cargo 106/0/11 with all 8
+  `sounds::tests` green), a live mock regression spot-check (five
+  groups with a seeded queued item, misplaced 0; fills delta 0.0000
+  incl. static paused/failed; the 8.2 pause→resume transition in
+  model+DOM; the 8.1 four-combo walk in both themes — 9 saves, both
+  independence directions, restore-back), 4 PIL-verified captures in
+  qa/session-9-2/ (non-modal 0.629 signature on the notifications
+  frames) and a two-round VLM review — 0 Critical / 0 Major confirmed,
+  every finding refuted with computed styles/source/precedents and
+  round 2 independently confirming. **No code changed** (details in
+  the Session 9.2 log below; DECISIONS #31).
+- **Session 9.1 (2026-12-14):** the sound playback
   infrastructure shipped (spec §5/§6 / MASTER-PLAN Phase 9.1):
   a native `SoundService` (sounds.rs) — rodio 0.23/CPAL through the
   Rust process, WASAPI/CoreAudio/ALSA, never the WebView (DECISIONS
@@ -134,9 +154,10 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   delta-0 measurements); details in the Session 9.1 log below.
 - **Next session:** 9.2 — Integrate the final five sounds,
   ASSET-GATED on Bundle B (SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip,
-  five final .wav files per NOTIFICATIONS-SPEC §7; validate before
-  work; if absent, verify 9.1's infrastructure end-to-end and stop
-  there rather than fabricating audio).
+  five final .wav files per NOTIFICATIONS-SPEC §7 + manifest; validate
+  before work; this session's gate run found it absent and ran the
+  verification fallback — the bundle is still needed for the real
+  9.2).
 - **3.2 re-verify restoration (2026-12-13, the Session 4.1 run):** defect confirmed
   live on origin/main (revealed copy button opacity 0 without hover — 0 glyph
   pixels in its rect; own line below the URL block, 0.125px past the panel
@@ -215,10 +236,88 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 7 Context menus | 7.1 Context menu & hover actions | **Complete** (this session) |
 | 8 Notifications | 8.1 Settings & system integration | **Complete** (this session) |
 | 8 Notifications | 8.2 Event routing & dedup | **Complete** (this session) |
-| 9 Sounds | 9.1 Sound playback infrastructure | **Complete** (this session; mock/test adapter until Bundle B — 9.2 integrates the real files) |
-| 9 Sounds | 9.2 Integrate final five sounds | Not started — asset-gated (Bundle B) |
+| 9 Sounds | 9.1 Sound playback infrastructure | **Complete** (mock/test adapter until Bundle B — 9.2 integrates the real files) |
+| 9 Sounds | 9.2 Integrate final five sounds | **Blocked at the asset gate** (Bundle B absent — verification fallback run this session; DECISIONS #31; the integration runs when the bundle lands) |
 | 10 Final QA | 10.1/10.2/10.3 | Not started |
 
+
+## Session 9.2 — Asset gate: 9.1 infrastructure re-verification (2026-12-14)
+
+**Routing:** the pasted brief's baseline (19fc5ef) matched the live
+origin/main HEAD exactly — not stale; all sixteen required checkpoint
+commits verified in history (7dcacd1 … e247ace + the 6.2 docs commit …
+ee06468/5c654da … 5b5e086/d10de06 … a647650/d87678c …
+d780c1b/19fc5ef), qa/session-9-1/ (4 captures + vlm/), DECISIONS #30,
+the TEST/VLM 9.1 sections live, tree clean. **The asset gate fired
+before anything else: `SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip` is
+ABSENT from the repository root** (only the Bundle A branding ZIP, the
+implementation kit and the legacy UI refresh pack are present). Per
+the gate rule the session did NOT fabricate, generate or placeholder
+any audio — no silent WAVs, no synthesized beeps presented as final
+sounds — and instead ran the verification-only fallback: 9.1's
+infrastructure re-verified end-to-end, recorded as this session's
+work (DECISIONS #31). Sandbox recycled — re-cloned origin
+(assadigit/swiftdl) at 19fc5ef and rebuilt the environment per
+SETUP-RUST-ENV.md (rustc 1.100.1 clean install; 83-deb sysroot incl.
+ALSA + the libdbus-1-3 runtime with the static archive removed —
+gtk OK/webkit OK/alsa OK; npm ci; agent-browser + z-ai vision).
+
+**Scope (the fallback, per the gate):** re-verify the environment,
+the baseline battery, the §16 sound contract, the sounds unit tests,
+and a mock regression spot-check; capture the regression frames;
+record honestly and stop at the asset gate asking the owner for
+Bundle B. No integration scope ran; no code changed.
+
+**Verified:**
+
+1. **The battery, identical counts to the 9.1 record:** build
+   461 ms; `npm run check` 7 contract groups incl. §15 and §16 (the
+   sound contract still pinning the five-asset mapping, the
+   notify_sounds-only gate, both authoritative subscription sites,
+   the serial priority queue, the exact rodio dependency, no
+   network, the test-double boundary and the honest zero-audio-
+   in-tree walk); extension exit 0; cargo **106/0/11** with all 8
+   `sounds::tests` green. The zero-audio walk still passes because
+   it still pins the truth — no audio exists in the tree, the
+   production backend resolves a missing asset and plays nothing.
+2. **The live mock spot-check:** five-group grouping with a queued
+   item seeded through the real add path (misplaced 0, counts
+   exact); fill truthfulness at **delta 0.0000 on every measured
+   row** (3 downloading at the read tick, the queued 0.0000, paused
+   34.8819 / failed 28.4431 static-exact, each window-checked
+   between two model reads); the 8.2 pause→resume transition
+   visible in model+DOM (first action flipping resume→pause); the
+   8.1 four-combo walk in BOTH themes — 9 saves, every one
+   persisted through get_state AND reflected on re-open, both
+   independence directions verified in both themes, restore-back
+   true, the Notifications panel exactly two switches throughout.
+3. **4 PIL-verified captures** in qa/session-9-2/ (list light+dark,
+   notifications light+dark through the full theme QA path): the
+   non-modal 0.629 settings-dialog signature on both notification
+   frames; pairwise RMS 195/178 (lists/notifications light-vs-dark)
+   and list-vs-modal 58/29 — in family with the 9.1 values.
+4. **VLM two rounds:** round 1 raised 2 Major / 4 Minor / 2 Polish —
+   every one refuted with computed styles, shipped source values
+   and frozen-design precedents (notably: the "dark scrim too weak,
+   use e.g. rgba(0,0,0,0.55)" proposal — the shipped dark scrim IS
+   exactly that); round 2 independently confirmed all five
+   re-reviewed refutations; its four new observations triaged to
+   frozen designs / the documented mock real-time drift / the 10.2
+   log. **0 Critical / 0 Major confirmed** (VLM-RESULTS Session 9.2).
+
+**Honesty record:** nothing audible was verified — there are no
+files to play. The mock/browser preview still cannot exercise the
+OS audio stack; per-OS audibility, hidden-window playback and
+volume/mute interplay remain 9.2's acceptance checks once Bundle B
+is delivered. No check was simulated as if run.
+
+**Files (docs + evidence only, no code):** docs/swiftdl-plus/
+TEST-RESULTS.md, VLM-RESULTS.md, DECISIONS.md (#31), PROGRESS.md
+(this record), NEXT-SESSION.md (the re-issued 9.2 prompt), and
+qa/session-9-2/** (4 captures + vlm/ transcripts). Commit message:
+"docs(swiftdl-plus): record the Session 9.2 asset-gate verification
+(Bundle B absent)" — the integration checkpoint name stays reserved
+for the real 9.2.
 
 ## Session 9.1 — Sound playback infrastructure (2026-12-14)
 
