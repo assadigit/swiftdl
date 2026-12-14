@@ -1936,6 +1936,12 @@ async function boot() {
   // "Manage in SwiftDL" from the extension popup: a second launch passed
   // --filetypes to this window. Cold starts read the same wish at boot below.
   await listen("filetypes", () => openSettings("types"));
+  // Session 8.2 (NOTIFICATIONS-SPEC §4): a download's OS notification was
+  // clicked — select it here so its detail shows (the inspector is the
+  // detail surface), without changing any download state. The download may
+  // be gone or filtered out by then; select()/render() drop it in that
+  // case, and nothing else changes.
+  await listen("show-download", (e) => { if (byId(e.payload)) select(e.payload); });
   if (await invoke("filetypes_requested").catch(() => false)) openSettings("types");
   setInterval(() => {
     if (!state.items.some((i) => i.status === "downloading")) {

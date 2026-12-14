@@ -131,6 +131,28 @@ fn main() {
             if let Err(e) = build_tray(app.handle()) {
                 crate::log::line(&format!("tray icon not available: {e:#}"));
             }
+            // Session 8.2 (NOTIFICATIONS-SPEC §4): clicking one of the app's
+            // notifications opens the main window. The five download-event
+            // notifications carry the download's id (manager.rs show_event),
+            // so a click also selects that download's detail — without
+            // changing any download state. Registered before any notification
+            // can be shown (the plugin reports nothing for notifications
+            // shown before a handler existed). Platform honesty: the
+            // notification server decides whether it reports a click at all
+            // (on Windows only while the toast is on screen, not from the
+            // Action Center; on macOS through the notification's options) —
+            // where it doesn't, the OS still focuses the app itself.
+            {
+                use tauri_plugin_notification::NotificationExt;
+                let notify_handle = app.handle().clone();
+                let _ = app.notification().on_action(move |e| {
+                    show_main_window(&notify_handle);
+                    let id = e.notification().map(|n| n.id()).unwrap_or(0);
+                    if id > 0 {
+                        let _ = notify_handle.emit("show-download", id);
+                    }
+                });
+            }
             mgr.apply_autostart();
             mgr.start_ticker();
             rpc::start(&mgr);

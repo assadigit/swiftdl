@@ -7,6 +7,21 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Desktop notifications for the five download events (Session 8.2,
+  NOTIFICATIONS-SPEC §3/§4): started, paused, resumed, completed and
+  failed each fire once on the real state transition — a download
+  actually entering active transfer, an intentional pause, a paused
+  download actually returning to transfer, a completion, a failure (a
+  retried download that fails again is a new event) — never on every
+  progress update, never twice for the same episode, and never for
+  downloads merely restored at startup. Failed notifications add a
+  short safe reason when one is known (a fixed phrase like "The site
+  refused the download (403)."); the raw error, with its links, cookies
+  and tokens, never reaches a notification. Clicking one opens the app
+  at that download's detail. The Desktop notifications switch governs
+  these and every other notification the app shows (unpack results,
+  the refreshed-link notice, the all-downloads-finished notice) — each
+  still works exactly as before while the switch is on.
 - A simple Notifications section in Settings (Session 8.1, spec §12 /
   NOTIFICATIONS-SPEC §1): two global, independent switches — **Desktop
   notifications** (the "notify me when a download finishes" preference,

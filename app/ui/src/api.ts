@@ -190,6 +190,9 @@ export interface Events {
   settings: Settings;
   incoming: unknown;
   filetypes: unknown;
+  // Session 8.2 (NOTIFICATIONS-SPEC §4): a download's OS notification was
+  // clicked; the payload is the download's id.
+  "show-download": number;
 }
 
 // ---------- the Tauri globals (withGlobalTauri) ----------

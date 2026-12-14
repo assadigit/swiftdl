@@ -238,4 +238,64 @@ assert.ok(!mts.includes("requestPermission") && !mock.includes("requestPermissio
 
 console.log("Notifications settings contract holds (spec §12/NOTIFICATIONS-SPEC §1: two independent toggles, in-context permission)");
 
+// 15. Notification event routing and dedup (Session 8.2, NOTIFICATIONS-SPEC
+//     §3/§4 / MASTER-PLAN Phase 8): the five download events fire on real
+//     state transitions in the authoritative Rust manager — never from a UI
+//     render — each exactly once per episode; startup restoration stays
+//     silent; a retried download's later failure is a new episode; failure
+//     text is a fixed safe phrase, never the raw error (no URL/token/cookie
+//     material can reach a notification); the desktop-notifications master
+//     switch gates every OS notification; and clicking a notification opens
+//     the app at that download's detail without changing download state.
+const mains = fs.readFileSync(path.join(root, "app", "src-tauri", "src", "main.rs"), "utf8");
+assert.ok(mgr.includes("pub enum DownloadEvent"), "the five events need their enum in the manager");
+for (const kind of ["Started", "Paused", "Resumed", "Completed", "Failed"]) {
+  assert.ok(mgr.includes(`    ${kind},`) || mgr.includes(`    ${kind}(`), `the ${kind} event must exist`);
+}
+// Transition truth: the observation sites live in the authoritative paths.
+assert.ok(/events\.observe\(id, Status::Downloading, None\)/.test(mgr) && /item\.status = Status::Downloading;/.test(mgr), "the start/resume event must observe the real Queued→Downloading transition in schedule()");
+assert.ok(/transition = Some\(\(Status::Completed, None, item\.filename\.clone\(\)\)\)/.test(mgr), "completion must be observed from finish()'s Completed outcome");
+assert.ok(/transition = Some\(\(Status::Paused, None, item\.filename\.clone\(\)\)\)/.test(mgr), "the intentional pause must be observed from finish()'s Paused outcome");
+assert.ok(/transition = Some\(\(Status::Error, safe_reason\(&format!\("\{e:#\}"\)\), item\.filename\.clone\(\)\)\)/.test(mgr), "failure must be observed from finish()'s Err outcome, with the safe reason");
+assert.ok(/g\.events\.observe\(id, Status::Paused, None\);/.test(mgr), "pausing a queued (never-transferred) download must be observed as stopped, without a pause event");
+assert.ok(/g\.events\.born\(id, !req\.start\);/.test(mgr), "record creation must tell the gate how the download was born (Download later = paused)");
+assert.ok(/g\.events\.restored_as\(id, status\);/.test(mgr), "items loaded at launch must seed the gate (startup restoration baseline)");
+// Dedup: identity is download id + episode (a status the gate has already
+// seen is not a transition; per-activation episode counters keep one
+// notification per event).
+assert.ok(/if g\.status == Some\(now\) \{/.test(mgr) && /return None; \/\/ not a transition — already seen/.test(mgr), "a re-reported state (duplicate backend notification / remount / hydration) must not re-fire");
+assert.ok(/g\.started_at|g\.paused_at|g\.completed_at|g\.failed_at/.test(mgr), "episode identity must be the download id plus the activation");
+// Startup silence: a restored queued download's first activation drains silently.
+assert.ok(/let restored = std::mem::take\(&mut g\.restored\);/.test(mgr) && /\(!restored\)\.then\(/.test(mgr), "the startup queue drain must not notify (spec §3)");
+assert.ok(/Restored from the previous run while queued/.test(mgr), "the restored-queued flag must exist and say what it is for");
+// A retry's failure is a new episode (a new activation).
+assert.ok(/retry-then-fail passes: a new activation/.test(mgr) || /A retried download that fails/.test(mgr), "a new failure episode after a retry must be possible");
+// Content safety: notification text is the event phrase + file name + a
+// fixed safe phrase; the raw error never becomes notification text.
+const showEvent = mgr.slice(mgr.indexOf("fn show_event"), mgr.indexOf("fn finish"));
+assert.ok(showEvent.includes("fn show_event"), "could not bracket show_event()");
+for (const t of ["Download started", "Download paused", "Download resumed", "Download completed", "Download failed"]) {
+  assert.ok(showEvent.includes(t), `the ${t} notification title must exist`);
+}
+assert.ok(!/\{e\}|item\.url|e:#/.test(showEvent), "no raw error or URL material may reach a notification body");
+assert.ok(/fn safe_reason\(msg: &str\) -> Option<String> \{/.test(mgr) && /return None;/.test(mgr.slice(mgr.indexOf("fn safe_reason"), mgr.indexOf("#[cfg(test)]"))), "failure reasons must come from safe_reason's fixed phrases (None when unmappable)");
+assert.ok(mgr.slice(mgr.indexOf("fn safe_reason"), mgr.indexOf("fn safe_reason") + 2000).split('"').every((seg, i) => i % 2 === 0 || !/https?:|token|cookie|bearer/i.test(seg)), "safe_reason's outputs must be fixed literals, never raw material");
+// Preference gating: the master switch controls the five events and every
+// pre-existing notification site (unpack, link replacement, power).
+assert.ok(/if !self\.settings\(\)\.notify_on_complete \{\s*return;/.test(showEvent), "the five events must respect the desktop-notifications master switch");
+assert.ok(/let notify = self\.settings\(\)\.notify_on_complete;/.test(mgr) && /if notify \{/.test(mgr), "the unpack notices must be gated by the master switch");
+assert.ok(/if self\.settings\(\)\.notify_on_complete \{\s*use tauri_plugin_notification::NotificationExt;\s*let _ = self\.app\.notification\(\)\.builder\(\)\.title\("Continuing with the new link"\)/.test(mgr), "the link-replacement notice must be gated by the master switch");
+assert.ok(/if self\.settings\(\)\.notify_on_complete \{\s*let _ = self\.app\.notification\(\)\.builder\(\)\.title\("Downloads finished"\)/.test(mgr), "the all-downloads-finished notice must be gated by the master switch");
+// Click behavior: the notification carries the download id; a click opens
+// the app at that download's detail without changing download state.
+assert.ok(/\.id\(i32::try_from\(id\)\.unwrap_or\(0\)\)/.test(showEvent), "the lifecycle notifications must carry the download's id");
+assert.ok((mains.match(/on_action\(/g) || []).length === 1, "exactly one notification click handler, registered at launch");
+assert.ok(/show_main_window\(&notify_handle\);/.test(mains) && /emit\("show-download", id\)/.test(mains), "clicking a notification must focus the app and route to the download's id");
+assert.ok(/listen\("show-download"/.test(mts) && /if \(byId\(e\.payload\)\) select\(e\.payload\);/.test(mts), "the UI must select the clicked download through the existing detail path (no state change)");
+assert.ok(/"show-download": number;/.test(apis), "the event bridge must type the show-download payload");
+// Honest boundary: no sound playback in this session (9.x scope).
+assert.ok(!mgr.includes(".sound(") && !mains.includes(".sound("), "no notification sound is attached yet (Phase 9.x — Bundle B not integrated)");
+
+console.log("Notification event routing contract holds (spec §3/§4: transition truth, dedup, startup silence, safe content, master-switch gating, click-through)");
+
 console.log("New download dialog visibility contract holds (spec §3/§4; composer parity per §6)");

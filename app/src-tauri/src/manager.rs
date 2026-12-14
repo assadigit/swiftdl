@@ -180,6 +180,10 @@ struct Inner {
     windows: HashMap<u64, String>,
     /// Plain-file downloads asked to ignore saved progress on their next start.
     restart: std::collections::HashSet<u64>,
+    /// Session 8.2 (NOTIFICATIONS-SPEC §3): transition truth and dedup
+    /// for the five download events, kept in step with `items` under the
+    /// same lock.
+    events: EventGate,
     next_id: u64,
     dirty: bool,
 }
@@ -215,7 +219,7 @@ impl DownloadManager {
             }
         }
         let next_id = items.iter().map(|i| i.id).max().unwrap_or(0) + 1;
-        Ok(Arc::new(Self {
+        let mgr = Arc::new(Self {
             app,
             client: {
                 crate::media::set_proxy(&settings.proxy);
@@ -235,10 +239,24 @@ impl DownloadManager {
                 next_confirm: 1,
                 windows: HashMap::new(),
                 restart: std::collections::HashSet::new(),
+                events: EventGate::default(),
                 next_id,
                 dirty: false,
             }),
-        }))
+        });
+        // Session 8.2 (spec §3): what came back from disk is a baseline, not
+        // a transition — nothing notifies at launch. But it decides how the
+        // first live transition reads: a restored stopped download resumes
+        // when it transfers again, and a restored queued one drains silently
+        // at startup instead of announcing a "start" the user never saw.
+        {
+            let mut g = mgr.inner.lock().unwrap();
+            let seeds: Vec<(u64, Status)> = g.items.iter().map(|i| (i.id, i.status)).collect();
+            for (id, status) in seeds {
+                g.events.restored_as(id, status);
+            }
+        }
+        Ok(mgr)
     }
 
     pub fn client(&self) -> &Client {
@@ -305,6 +323,10 @@ impl DownloadManager {
             if let Some(label) = req.window {
                 g.windows.insert(id, label);
             }
+            // Session 8.2 (spec §3): "Download later" is born paused, so its
+            // first active transfer later reads as a resume; creating the
+            // record itself is not a start event.
+            g.events.born(id, !req.start);
             id
         };
         self.changed();
@@ -315,12 +337,22 @@ impl DownloadManager {
     pub fn pause(self: &Arc<Self>, ids: &[u64]) {
         {
             let mut g = self.inner.lock().unwrap();
+            let mut stopped_waiting: Vec<u64> = vec![];
             for id in ids {
                 if let Some(r) = g.running.get(id) {
                     r.cancel.cancel(); // the task marks it paused when it stops
                 } else if let Some(item) = g.items.iter_mut().find(|i| i.id == *id && i.status == Status::Queued) {
                     item.status = Status::Paused;
+                    stopped_waiting.push(*id);
                 }
+            }
+            // Session 8.2 (spec §3): pausing a download that never
+            // transferred is not a pause event — nothing was paused. But it
+            // now counts as stopped, so its first transfer later reads as a
+            // resume, not a start. (An active one's pause notifies from
+            // finish(), where the real transition lands.)
+            for id in stopped_waiting {
+                g.events.observe(id, Status::Paused, None);
             }
         }
         self.changed();
@@ -740,9 +772,9 @@ impl DownloadManager {
 
     /// Starts queued downloads until `max_concurrent` are running.
     fn schedule(self: &Arc<Self>) {
-        let to_start: Vec<(u64, Request, Kind, Arc<Progress>, crate::media::Note, CancellationToken)> = {
+        let (to_start, fired): (Vec<(u64, Request, Kind, Arc<Progress>, crate::media::Note, CancellationToken)>, Vec<(u64, String, DownloadEvent)>) = {
             let mut g = self.inner.lock().unwrap();
-            let Inner { items, running, settings, restart, .. } = &mut *g;
+            let Inner { items, running, settings, restart, events, .. } = &mut *g;
             // A start time in the future holds the whole queue.
             let held = settings.start_at > now_ms() || !daily_window_open(&settings.daily_start, &settings.daily_end, chrono::Local::now().format("%H:%M").to_string().as_str());
             let free = if held { 0 } else { settings.max_concurrent.max(1).saturating_sub(running.len()) };
@@ -751,7 +783,8 @@ impl DownloadManager {
             for item in items.iter().filter(|i| i.status == Status::Downloading) {
                 *active.entry(item.queue.clone()).or_default() += 1;
             }
-            items
+            let mut fired: Vec<(u64, String, DownloadEvent)> = vec![];
+            let to_start = items
                 .iter_mut()
                 .filter(|i| {
                     if i.status != Status::Queued { return false; }
@@ -761,6 +794,14 @@ impl DownloadManager {
                 .map(|item| {
                     let id = item.id;
                     item.status = Status::Downloading;
+                    // Session 8.2 (NOTIFICATIONS-SPEC §3): the real start or
+                    // resume — a queued/waiting download actually enters
+                    // active transfer (creating the record, or showing the
+                    // New download dialog, is not one). Startup's drain of
+                    // the restored queue stays silent inside the gate.
+                    if let Some(ev) = events.observe(id, Status::Downloading, None) {
+                        fired.push((id, item.filename.clone(), ev));
+                    }
                     let req = Request {
                         url: item.url.clone(),
                         dest: item.path.clone(),
@@ -793,8 +834,12 @@ impl DownloadManager {
                     };
                     (id, req, kind, progress, note, cancel)
                 })
-                .collect()
+                .collect();
+            (to_start, fired)
         };
+        for (id, name, ev) in fired {
+            self.show_event(id, &name, ev);
+        }
         if to_start.is_empty() {
             return;
         }
@@ -851,15 +896,48 @@ impl DownloadManager {
         self.changed();
     }
 
+    /// Shows one download event as an OS notification (Session 8.2, spec
+    /// §4): the event phrase is the title and the file name the body; a
+    /// failure adds a safe, concise reason only when one is available —
+    /// never a URL, token, cookie or header value. The notification carries
+    /// the download's id, so clicking it opens the app at that download's
+    /// detail (main.rs's on_action). The desktop-notifications master
+    /// switch (notify_on_complete) gates it, like every OS notification
+    /// this app shows. The app's display name comes from the bundle.
+    fn show_event(&self, id: u64, filename: &str, event: DownloadEvent) {
+        if !self.settings().notify_on_complete {
+            return;
+        }
+        use tauri_plugin_notification::NotificationExt;
+        let (title, body) = match event {
+            DownloadEvent::Started => ("Download started", filename.to_string()),
+            DownloadEvent::Paused => ("Download paused", filename.to_string()),
+            DownloadEvent::Resumed => ("Download resumed", filename.to_string()),
+            DownloadEvent::Completed => ("Download completed", filename.to_string()),
+            DownloadEvent::Failed(reason) => ("Download failed", match reason {
+                Some(r) => format!("{filename}: {r}"),
+                None => filename.to_string(),
+            }),
+        };
+        let _ = self.app.notification().builder()
+            .id(i32::try_from(id).unwrap_or(0))
+            .title(title)
+            .body(body)
+            .show();
+    }
+
     fn finish(self: &Arc<Self>, id: u64, result: Result<Outcome>) {
-        let mut notify = None;
+        let mut fired: Vec<(u64, String, DownloadEvent)> = vec![];
         let mut completed = false;
         let mut unpack: Option<PathBuf> = None;
         {
             let mut g = self.inner.lock().unwrap();
             let running = g.running.remove(&id);
-            let notify_enabled = g.settings.notify_on_complete;
             let extract_enabled = g.settings.extract_archives;
+            // The transition the task's end means, noted while the item is
+            // borrowed; observed just below (spec §3: one authoritative
+            // transition per task end, deduped by the gate).
+            let mut transition: Option<(Status, Option<String>, String)> = None;
             match g.items.iter_mut().find(|i| i.id == id) {
                 None => {
                     // Removed while running: drop what it left behind.
@@ -893,38 +971,54 @@ impl DownloadManager {
                             item.downloaded = item.size.unwrap_or(item.downloaded);
                             item.headers.clear();
                             item.remaining.clear();
-                            if notify_enabled {
-                                notify = Some(item.filename.clone());
-                            }
+                            transition = Some((Status::Completed, None, item.filename.clone()));
                         }
-                        Ok(Outcome::Paused) => item.status = Status::Paused,
+                        Ok(Outcome::Paused) => {
+                            item.status = Status::Paused;
+                            transition = Some((Status::Paused, None, item.filename.clone()));
+                        }
                         Err(e) => {
                             item.status = Status::Error;
                             let plain = item.format.is_none() && item.torrent_files.is_none();
                             item.error = Some(explain_error(&format!("{e:#}"), plain && item.downloaded > 0));
                             crate::log::line(&format!("download {} failed ({}): {e:#}", item.filename, item.url));
+                            // Spec §4: only the safe, curated phrase — the
+                            // raw error (URLs, headers, tokens) never
+                            // becomes notification text.
+                            transition = Some((Status::Error, safe_reason(&format!("{e:#}")), item.filename.clone()));
                         }
                     }
                 }
             }
+            if let Some((status, reason, name)) = transition {
+                if let Some(ev) = g.events.observe(id, status, reason) {
+                    fired.push((id, name, ev));
+                }
+            }
         }
-        if let Some(name) = notify {
-            use tauri_plugin_notification::NotificationExt;
-            let _ = self.app.notification().builder().title("Download complete").body(name).show();
+        for (id, name, ev) in fired {
+            self.show_event(id, &name, ev);
         }
         if let Some(path) = unpack {
             let app = self.app.clone();
+            // Session 8.2 (spec §1): the desktop-notifications master
+            // switch gates every OS notification this app shows.
+            let notify = self.settings().notify_on_complete;
             std::thread::spawn(move || {
                 use tauri_plugin_notification::NotificationExt;
                 let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
                 match crate::extract::unpack(&path) {
                     Ok(dir) => {
                         crate::log::line(&format!("unpacked {name} into {}", dir.display()));
-                        let _ = app.notification().builder().title("Unpacked").body(format!("{name} is in {}", dir.display())).show();
+                        if notify {
+                            let _ = app.notification().builder().title("Unpacked").body(format!("{name} is in {}", dir.display())).show();
+                        }
                     }
                     Err(e) => {
                         crate::log::line(&format!("couldn't unpack {name}: {e:#}"));
-                        let _ = app.notification().builder().title("Couldn't unpack").body(format!("{name}: {e}")).show();
+                        if notify {
+                            let _ = app.notification().builder().title("Couldn't unpack").body(format!("{name}: {e}")).show();
+                        }
                     }
                 }
             });
@@ -1017,8 +1111,13 @@ impl DownloadManager {
             return false;
         }
         crate::log::line(&format!("continued {name} with a new link"));
-        use tauri_plugin_notification::NotificationExt;
-        let _ = self.app.notification().builder().title("Continuing with the new link").body(format!("{name} picks up where it stopped.")).show();
+        // Session 8.2 (spec §1): the desktop-notifications master switch
+        // gates this pre-existing notice too (all working capability kept;
+        // with the switch on it behaves exactly as before).
+        if self.settings().notify_on_complete {
+            use tauri_plugin_notification::NotificationExt;
+            let _ = self.app.notification().builder().title("Continuing with the new link").body(format!("{name} picks up where it stopped.")).show();
+        }
         true
     }
 
@@ -1055,7 +1154,11 @@ impl DownloadManager {
             return;
         }
         let body = if kind == "sleep" { "Going to sleep in a few seconds." } else { "Shutting down in 60 seconds. To cancel, run: shutdown /a" };
-        let _ = self.app.notification().builder().title("Downloads finished").body(body).show();
+        // Session 8.2 (spec §1): the desktop-notifications master switch
+        // gates this pre-existing notice too.
+        if self.settings().notify_on_complete {
+            let _ = self.app.notification().builder().title("Downloads finished").body(body).show();
+        }
         let kind = kind.to_string();
         std::thread::spawn(move || {
             std::thread::sleep(Duration::from_secs(5));
@@ -1310,6 +1413,190 @@ fn claim_queue_slot(active: &mut HashMap<String, usize>, limits: &std::collectio
     true
 }
 
+// ---------- Session 8.2: download events (NOTIFICATIONS-SPEC §3/§4) ----------
+
+/// A download lifecycle event (NOTIFICATIONS-SPEC §2/§3). The manager
+/// observes the authoritative state transitions and shows these as OS
+/// notifications (spec §4); event identity is the download id plus the
+/// episode (below), never the display filename alone.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub enum DownloadEvent {
+    /// A queued/waiting download actually entered active transfer for the
+    /// first time (creating the record or showing the dialog is not one).
+    Started,
+    /// An active transfer was intentionally paused by the user.
+    Paused,
+    /// A stopped download actually returned to active transfer (after a
+    /// pause, a failure retried, or a restart from zero).
+    Resumed,
+    /// The transfer finished — once per completion episode.
+    Completed,
+    /// The transfer failed; the payload is a safe, concise reason only
+    /// when one exists (see `safe_reason`). A retried download that fails
+    /// again is a new episode and notifies again.
+    Failed(Option<String>),
+}
+
+/// One download's event history. Episode identity is the download id plus
+/// which activation (Queued -> Downloading transition) the event belongs
+/// to, so re-reports of a state the gate has already seen never re-fire an
+/// episode, while a retry (a new activation) genuinely can (spec §3).
+#[derive(Default)]
+struct ItemGate {
+    /// The last status the gate observed for this download.
+    status: Option<Status>,
+    /// How many times this download entered active transfer.
+    activations: u32,
+    /// The activation whose start/resume was already notified (0 = never).
+    started_at: u32,
+    /// The activation whose intentional pause was already notified.
+    paused_at: u32,
+    /// The activation whose completion was already notified.
+    completed_at: u32,
+    /// The activation whose failure was already notified.
+    failed_at: u32,
+    /// The download has held a user-visible stopped state (paused or
+    /// failed), so its first active transfer reads as a resume.
+    stopped: bool,
+    /// Restored from the previous run while queued: its first activation
+    /// is the startup drain, not news (spec §3 — startup restoration
+    /// must not notify).
+    restored: bool,
+}
+
+/// Transition truth and dedup for the five download events (spec §3).
+/// Pure logic — no OS notification in here: the manager observes a state
+/// transition under its lock, the gate says which event that transition
+/// means (if any), and the manager shows the notification itself.
+#[derive(Default)]
+pub struct EventGate {
+    items: HashMap<u64, ItemGate>,
+}
+
+impl EventGate {
+    fn gate(&mut self, id: u64) -> &mut ItemGate {
+        self.items.entry(id).or_default()
+    }
+
+    /// A download was created. `paused` marks "Download later": born
+    /// stopped, so its first active transfer later is a resume.
+    fn born(&mut self, id: u64, paused: bool) {
+        let g = self.gate(id);
+        if g.status.is_none() {
+            g.status = Some(if paused { Status::Paused } else { Status::Queued });
+            g.stopped = paused;
+        }
+    }
+
+    /// A download was loaded back in this state at launch. Restoring a
+    /// state is a baseline, not a transition: nothing notifies, but a
+    /// restored stopped download resumes (never "starts") when it
+    /// transfers again, and a restored queued one drains silently.
+    fn restored_as(&mut self, id: u64, status: Status) {
+        let g = self.gate(id);
+        if g.status.is_none() {
+            g.status = Some(status);
+            match status {
+                Status::Paused | Status::Error => g.stopped = true,
+                Status::Queued => g.restored = true,
+                _ => {}
+            }
+        }
+    }
+
+    /// Observes a status the manager just set. Only a real transition
+    /// means anything — the same state reported twice (a duplicate backend
+    /// notification, a remount, a hydration pass) is nothing at all, which
+    /// is the §3 dedup rule; episode counters then keep each event to one
+    /// notification per activation.
+    fn observe(&mut self, id: u64, now: Status, reason: Option<String>) -> Option<DownloadEvent> {
+        let g = self.gate(id);
+        if g.status == Some(now) {
+            return None; // not a transition — already seen
+        }
+        let was = g.status;
+        g.status = Some(now);
+        match now {
+            // A queued/waiting download actually entered active transfer.
+            Status::Downloading => {
+                g.activations += 1;
+                if g.started_at == g.activations {
+                    return None; // the same activation reported twice
+                }
+                g.started_at = g.activations;
+                let restored = std::mem::take(&mut g.restored);
+                let first = g.activations == 1 && !g.stopped;
+                (!restored).then(|| if first { DownloadEvent::Started } else { DownloadEvent::Resumed })
+            }
+            // An active transfer intentionally paused (the engine pauses
+            // only through the cancel token, which only a user pause
+            // triggers). A download that never transferred has nothing
+            // to pause-notify — but it now counts as stopped.
+            Status::Paused => {
+                g.stopped = true;
+                g.restored = false;
+                if was == Some(Status::Downloading) && g.paused_at != g.activations {
+                    g.paused_at = g.activations;
+                    return Some(DownloadEvent::Paused);
+                }
+                None
+            }
+            // A new failure episode — unless this activation's failure was
+            // already notified (retry-then-fail passes: a new activation
+            // makes it a genuinely new episode).
+            Status::Error => {
+                g.stopped = true;
+                if was == Some(Status::Downloading) && g.failed_at != g.activations {
+                    g.failed_at = g.activations;
+                    return Some(DownloadEvent::Failed(reason));
+                }
+                None
+            }
+            // Once per completion episode.
+            Status::Completed => {
+                if was == Some(Status::Downloading) && g.completed_at != g.activations {
+                    g.completed_at = g.activations;
+                    return Some(DownloadEvent::Completed);
+                }
+                None
+            }
+            // (Re)queueing is not a transfer; the event fires when the
+            // queued download actually starts.
+            Status::Queued => None,
+        }
+    }
+}
+
+/// A safe, concise failure reason for a notification (spec §4): a fixed
+/// phrase chosen from what the error says. The raw error never becomes
+/// notification text, so no URL, token, cookie or header value can leak;
+/// an error that maps to nothing carries no reason at all.
+fn safe_reason(msg: &str) -> Option<String> {
+    let m = msg.to_lowercase();
+    let phrase = if m.contains("403") || m.contains("forbidden") {
+        "The site refused the download (403)."
+    } else if m.contains("401") || m.contains("unauthorized") {
+        "The site asked to sign in (401)."
+    } else if m.contains("404") || m.contains("not found") {
+        "The file wasn't found (404)."
+    } else if m.contains("410") {
+        "The file is no longer there (410)."
+    } else if m.contains("no space") || (m.contains("disk") && (m.contains("full") || m.contains("space"))) {
+        "No space left on the disk."
+    } else if m.contains("dns") || m.contains("resolve") || m.contains("name or service not known") {
+        "Couldn't find the server."
+    } else if m.contains("refused") || m.contains("timed out") || m.contains("timeout") || m.contains("reset") || m.contains("unreachable") {
+        "Couldn't reach the server."
+    } else if m.contains("certificate") || m.contains("tls") {
+        "The connection couldn't be secured."
+    } else if m.contains("sha-256") || m.contains("doesn't match") {
+        "The file's checksum didn't match."
+    } else {
+        return None;
+    };
+    Some(phrase.to_string())
+}
+
 #[cfg(test)]
 mod queue_tests {
     use super::*;
@@ -1545,5 +1832,115 @@ mod link_refresh_tests {
         assert!(e.starts_with("The link may have expired"), "{e}");
         assert_eq!(super::explain_error("server returned 403 Forbidden", false), "server returned 403 Forbidden", "nothing saved yet: nothing to continue");
         assert_eq!(super::explain_error("server returned 404 Not Found", true), "server returned 404 Not Found");
+    }
+}
+
+/// Session 8.2 (NOTIFICATIONS-SPEC §3/§4): transition truth, episode
+/// dedup, startup silence and content safety for the five events —
+/// exactly what the manager's observation sites rely on.
+#[cfg(test)]
+mod event_gate_tests {
+    use super::*;
+
+    fn one(g: &mut EventGate, id: u64, status: Status, reason: Option<String>) -> Option<DownloadEvent> {
+        g.observe(id, status, reason)
+    }
+
+    #[test]
+    fn a_fresh_download_starts_and_completes_once() {
+        let mut g = EventGate::default();
+        g.born(1, false);
+        assert_eq!(one(&mut g, 1, Status::Queued, None), None, "queueing is not a transfer");
+        assert_eq!(one(&mut g, 1, Status::Downloading, None), Some(DownloadEvent::Started));
+        assert_eq!(one(&mut g, 1, Status::Downloading, None), None, "a re-reported status is not a transition");
+        assert_eq!(one(&mut g, 1, Status::Completed, None), Some(DownloadEvent::Completed));
+        assert_eq!(one(&mut g, 1, Status::Completed, None), None, "a duplicate completion report stays one event");
+    }
+
+    #[test]
+    fn intentional_pause_and_resume_read_as_their_real_transitions() {
+        let mut g = EventGate::default();
+        g.born(2, false);
+        assert_eq!(one(&mut g, 2, Status::Downloading, None), Some(DownloadEvent::Started));
+        assert_eq!(one(&mut g, 2, Status::Paused, None), Some(DownloadEvent::Paused));
+        assert_eq!(one(&mut g, 2, Status::Paused, None), None, "the same pause reported twice stays one event");
+        assert_eq!(one(&mut g, 2, Status::Queued, None), None, "resume() re-queues quietly");
+        assert_eq!(one(&mut g, 2, Status::Downloading, None), Some(DownloadEvent::Resumed), "a paused download actually returning to transfer is a resume");
+    }
+
+    #[test]
+    fn pausing_a_download_that_never_transferred_emits_nothing() {
+        let mut g = EventGate::default();
+        // "Download later": born paused, resumed by the user.
+        g.born(3, true);
+        assert_eq!(one(&mut g, 3, Status::Queued, None), None);
+        assert_eq!(one(&mut g, 3, Status::Downloading, None), Some(DownloadEvent::Resumed), "un-pausing it is a resume");
+        // A queued download paused before it ever transferred: nothing was
+        // paused — but it counts as stopped, so its first transfer reads as
+        // a resume, not a start.
+        g.born(4, false);
+        assert_eq!(one(&mut g, 4, Status::Queued, None), None);
+        assert_eq!(one(&mut g, 4, Status::Paused, None), None);
+        assert_eq!(one(&mut g, 4, Status::Queued, None), None);
+        assert_eq!(one(&mut g, 4, Status::Downloading, None), Some(DownloadEvent::Resumed));
+    }
+
+    #[test]
+    fn startup_restoration_stays_silent() {
+        let mut g = EventGate::default();
+        // A queued download restored from the previous run: the startup
+        // drain is not news, but its completion still is.
+        g.restored_as(5, Status::Queued);
+        assert_eq!(one(&mut g, 5, Status::Downloading, None), None, "the startup queue drain must not notify");
+        assert_eq!(one(&mut g, 5, Status::Completed, None), Some(DownloadEvent::Completed));
+        // A paused download restored at launch (nothing fires at load):
+        // resuming it later is a resume, not a start.
+        g.restored_as(6, Status::Paused);
+        assert_eq!(one(&mut g, 6, Status::Queued, None), None);
+        assert_eq!(one(&mut g, 6, Status::Downloading, None), Some(DownloadEvent::Resumed));
+        // A failed download restored at launch: retrying is a resume.
+        g.restored_as(7, Status::Error);
+        assert_eq!(one(&mut g, 7, Status::Queued, None), None);
+        assert_eq!(one(&mut g, 7, Status::Downloading, None), Some(DownloadEvent::Resumed));
+        // Restoring a completed or failed record fires nothing by itself.
+        g.restored_as(8, Status::Completed);
+        g.restored_as(9, Status::Error);
+        assert_eq!(one(&mut g, 8, Status::Completed, None), None);
+        assert_eq!(one(&mut g, 9, Status::Error, None), None);
+    }
+
+    #[test]
+    fn a_retry_after_a_failure_is_a_new_failure_episode() {
+        let mut g = EventGate::default();
+        g.born(10, false);
+        assert_eq!(one(&mut g, 10, Status::Downloading, None), Some(DownloadEvent::Started));
+        let first = one(&mut g, 10, Status::Error, safe_reason("download big.iso (https://cdn.example.com/f?sig=x): server returned 403 Forbidden"));
+        assert_eq!(first, Some(DownloadEvent::Failed(Some("The site refused the download (403).".into()))));
+        assert_eq!(one(&mut g, 10, Status::Error, None), None, "the same failure reported twice stays one event");
+        // Retry: a new active transfer, then a genuinely new failure.
+        assert_eq!(one(&mut g, 10, Status::Queued, None), None);
+        assert_eq!(one(&mut g, 10, Status::Downloading, None), Some(DownloadEvent::Resumed));
+        assert_eq!(one(&mut g, 10, Status::Error, safe_reason("something entirely novel")), Some(DownloadEvent::Failed(None)), "an unmappable error gives no reason, not a leaky one");
+    }
+
+    #[test]
+    fn safe_reasons_never_carry_raw_material() {
+        for raw in [
+            "download big.iso (https://user:token@cdn.example.net/file?sig=abc): server returned 403 Forbidden",
+            "Cookie: SESSIONID=deadbeef; the connection was reset by peer",
+            "https://example.org/a - name or service not known",
+            "Authorization: Bearer eyJhbGciOi... certificate verify failed",
+            "GET https://a.example.io/x timed out",
+        ] {
+            if let Some(r) = safe_reason(raw) {
+                for leak in ["http", "://", "token", "Cookie", "Bearer", "SESSIONID", "eyJ", "example", "user:", "sig="] {
+                    assert!(!r.contains(leak), "the safe reason {r:?} must not leak {leak:?}");
+                }
+            }
+        }
+        assert_eq!(safe_reason("something entirely novel went wrong"), None, "an unmappable error carries no reason at all");
+        assert_eq!(safe_reason("the disk is full"), Some("No space left on the disk.".into()));
+        assert_eq!(safe_reason("dns: name or service not known"), Some("Couldn't find the server.".into()));
+        assert_eq!(safe_reason("The file's SHA-256 doesn't match. Expected a, got b."), Some("The file's checksum didn't match.".into()));
     }
 }
