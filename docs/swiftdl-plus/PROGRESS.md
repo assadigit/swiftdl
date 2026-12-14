@@ -113,6 +113,21 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   (2.1→8.1), 4 PIL-verified captures + VLM two rounds 0 Critical/0
   Major confirmed (every claim refuted with pixels/computed styles/
   precedents); details in the Session 8.2 log below.
+- **Session 10.1 (2026-12-15):** the cross-feature regression sweep
+  (MASTER-PLAN Phase 10.1) — the full lifecycle journey
+  (composer → queued → promotion via context-menu pause → row-action
+  pause → context-menu resume → real-time progress → completion),
+  search/category/detail journeys, the destructive cancel flow, the
+  8.1 toggle combos walked WHILE downloads actively progressed, the
+  network limit engaged under live transfer (converging to 253 ≤ 256
+  KB/s), the palette/menu keyboard paths via REAL key events, and the
+  engine/extension review — ALL GREEN, **no genuine cross-feature
+  defect found, no code changed**; the PHASE 0 restoration of the
+  9.2 checkpoint (lost exports → re-integrated from the delivered
+  Bundle B per the lost-commit precedent, pushed as `ad180f6`)
+  happened first (DECISIONS #32). 11 PIL-verified captures + a
+  two-round VLM review — 0 Critical / 0 Major confirmed (every
+  finding refuted with live evidence; details below).
 - **Session 9.2 integration (2026-12-14, restored 2026-12-15):** the
   final five sounds DELIVERED and integrated as delivered — Bundle B
   validated strictly per ASSET-HANDOFF §3 / NOTIFICATIONS-SPEC §7
@@ -255,8 +270,92 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 8 Notifications | 8.2 Event routing & dedup | **Complete** (this session) |
 | 9 Sounds | 9.1 Sound playback infrastructure | **Complete** (mock/test adapter until Bundle B — 9.2 integrates the real files) |
 | 9 Sounds | 9.2 Integrate final five sounds | **Complete** (Bundle B delivered and integrated as delivered — restored 2026-12-15 after the lost-export push failure; DECISIONS #32) |
-| 10 Final QA | 10.1/10.2/10.3 | Not started |
+| 10 Final QA | 10.1/10.2/10.3 | 10.1 **Complete** (this session — regression green, no defects; 10.2/10.3 pending) |
 
+
+## Session 10.1 — Cross-feature regression sweep (2026-12-15)
+
+**Routing:** the pasted brief was the 10.1 prompt with a PHASE 0
+preamble — publish the pending 9.2 checkpoint. The publication could
+not run as planned: the exported bundle + format-patch were LOST with
+the sandbox recycle; the defect was confirmed live (origin/main =
+`12cc5cf`, `1df8369` unreachable), so per the lost-commit precedent
+the session re-integrated the 9.2 work from the delivered Bundle B and
+pushed it as `ad180f6` (the restoration's complete record: the "Session
+9.2 integration" section below + DECISIONS #32). 10.1 then ran on top
+of `ad180f6`, its baseline battery carried by the restoration run
+(build 526 ms; 7 contract groups incl. §15 + §16 with the integrated
+walk; extension exit 0; cargo 110/0/11; `cargo build --bin` links).
+
+**The sweep (all live, mock backend, 1120×700, both themes, every
+expectation derived from get_state at audit time; no console errors in
+any session):**
+
+1. **The full lifecycle journey (light):** a real composer add with
+   probe lands queued (3 slots busy; the Queued group count exact); a
+   context-menu Pause on ubuntu frees a slot and the new item PROMOTES
+   to downloading within 2.5 s; row-action Pause → paused;
+   context-menu Resume → downloading; a second driven add ran the same
+   paths to a genuine completed state (5% → 32% → 59% → 85% → 100%
+   live polls), the row moving to the Completed group with the bar
+   gone and the detail surface showing Size / Finished.
+2. **Search + category + detail (light):** "blender" → visible ==
+   model expectation (1==1); Programs filter → 2 == model; the address
+   disclosure revealed with the copy affordance at opacity 1.
+3. **Keyboard paths (light, REAL key events):** Ctrl+K opens the
+   palette with the input focused; arrows + Enter navigate views; the
+   item menu's first ENABLED entry focused on open, arrows walk, Esc
+   closes and focus returns to the invoker. (A first attempt with
+   synthetic keyboard events hit the documented synthetic-focus
+   harness artifact and was re-run with real events — recorded in
+   TEST-RESULTS.)
+4. **Destructive flow (dark):** a live download cancelled through the
+   real path — the state-matched dialog ("Cancel this download?" /
+   ok "Cancel download", the delete-files row hidden for live items),
+   the invoke spy recording `remove {deleteFiles:false}`, the model
+   counts reconciled (downloading 3→2, total 9→8).
+5. **The 8.1 combos WHILE EVENTS FIRE (dark):** all four combos
+   persisted exactly while two downloads actively progressed (live
+   speeds 9–12 MB/s observed across the walk; both independence
+   directions mid-download; exactly two switches throughout).
+6. **The network limit under live transfer (dark):** "No limit" @
+   22.9 MB/s → 256 KB/s engaged → the smoothed aggregate converges
+   under the cap (live: 367 KB/s at 5 s decaying, then a steady
+   **253 ≤ 256 KB/s** at every read) → reset. The VLM round-1
+   "contradiction" claim was refuted with these live measurements.
+7. **Engine + browser integration (objective check d):** the extension
+   contract exit 0; the engine's 14 tests green (mirrors, resume,
+   ranges, rebase, SOCKS, probe, segment, state) with the sounds
+   assets in the tree — the engine crate untouched, §16 pinning no
+   other audio anywhere.
+8. **The 9.2 assets side:** §15 + §16 green; the five WAVs at both
+   pinned locations byte-identical; the sounds toggle's surface
+   rendering exactly two switches in every theme walk.
+
+**VLM:** 11 PIL-verified captures in qa/session-10-1/ + two rounds —
+round 1 raised 0 Critical / 4 Major / 6 Minor; every finding refuted
+with objective evidence (the composer's resumability chip is the §6
+surface pinned by the source contract; the limit converges under the
+cap; the scrim + shadow are the shipped 1.1 tokens; the segmented
+inspector bar is the frozen 3.2 connection map; the watermark is
+mock-only; the live dot is one token; ISO→Compressed is the existing
+mapping + frozen owner asset), round 2 independently confirming all
+10 REFUTED — **0 Critical / 0 Major confirmed** (VLM-RESULTS Session
+10.1).
+
+**Verdict: no genuine cross-feature defect found; no code changed.**
+The frozen surfaces hold together across features, themes and flows;
+the download engine, browser integration and persistence are
+unaffected; the five delivered sounds resolve in the tree exactly as
+9.2 shipped them.
+
+**Files (docs + evidence only, no code):** docs/swiftdl-plus/
+TEST-RESULTS.md, VLM-RESULTS.md, DECISIONS.md (#32 records the PHASE 0
+restoration + publication; no separate 10.1 decision — nothing
+changed), PROGRESS.md (this record + the 9.2 push-status correction),
+NEXT-SESSION.md (the 10.2 prompt), and qa/session-10-1/** (11 captures
++ vlm/ transcripts). Commit: "test(regression): cross-feature
+regression sweep (Session 10.1)".
 
 ## Session 9.2 integration — the final five sounds (2026-12-14, restored 2026-12-15)
 

@@ -1,3 +1,50 @@
+## Session 10.1 — Cross-feature regression review (2026-12-15)
+
+Scope note: the regression sweep's journey captures — the full
+lifecycle (composer → queued → promotion → pause → resume → complete)
+in light, search/category/detail in light, the destructive cancel in
+dark, the 8.1 toggle panel in dark, the network limit in dark, plus
+plain list frames in both themes. 11 PIL-verified captures in
+qa/session-10-1/ (both themes verified by pixel fractions); references
+dashboard-light-dark-approved-direction.png + full-ui-concept-board.png.
+Two rounds (transcripts in vlm/: round1-full.json,
+round2-evidence.json). Triage per the established discipline — live
+DOM, shipped source, live model reads, prior-cleared precedents.
+
+| ID | Severity | Round/region | Claim | Triage / Action | Rechecked |
+|---|---|---|---|---|---|
+| 10.1-V1 | Major→**refuted (shipped §6 surface + source contract)** | composer, resumability | "No resumable indication in the New Download dialog" | The connections chip IS the resumability surface: the resumable case renders the green bolt chip "Up to 8 connections" and the non-resumable case the warn chip "Single connection, no resume" (source renderChips) — both in the always-visible chips row, exactly where spec §6 requires (not in Advanced); the per-download window's dialog shows "Resumable · up to 8 connections" / "Can't resume · 1 connection" in its size row, pinned by the §6 source contract | Yes — round 2 |
+| 10.1-V2 | Major→**refuted (live steady-state measurement)** | network widget, limit | "Value 359 KB/s contradicts the ≤ 256 KB/s cap" | The widget displays the exponentially smoothed aggregate (0.6×prev + 0.4×instant per 500 ms tick). Live reads after engaging the cap: 367 KB/s at 5 s (decaying from the un-limited ~23 MB/s), then a **steady 253 KB/s ≤ 256 KB/s at every subsequent read** — the capture caught the convergence transient; the steady state agrees with the cap | Yes — round 2 |
+| 10.1-V3 | Major→**refuted (shipped tokens, the standing precedent)** | dialogs, layering | "No scrim / no elevation shadow" | The shipped `.modal::backdrop` IS rgba(34,36,33,.35) light / rgba(0,0,0,.55) dark and `.modal` carries `box-shadow: var(--shadow-pop)` — the 1.1 tokens; the identical claim was refuted in 8.1/8.2/9.1/9.2 gate + 9.2 integration reviews (the reviewer's own proposed dark value IS the shipped value) | Yes — round 2 |
+| 10.1-V4 | Major→**refuted (frozen 3.2 design, documented)** | inspector, progress bar | "Segmented inspector bar inconsistent with the solid row bar" | Deliberate: the source comment reads "Segmentation stays in the inspector's connection map … the row bar keeps a single fill, because per-part hairlines read as texture at row scale" — the segmented inspector bar IS the 3.2 connection map (util.ts segBar), shipped and cleared by the 3.2/5.1/5.2/9.1/9.2 reviews | Yes — round 2 |
+| 10.1-V5 | Minor→**refuted (native input affordance)** | composer, URL field | "URL clipped mid-glyph without ellipsis" | A native text input cuts at the caret edge and scrolls on caret movement — the standard input affordance, frozen 4.1 | Yes — round 2 |
+| 10.1-V6 | Minor→**refuted (mock-only artifact)** | footer | "Watermark overlaps footer actions" | The "Preview · simulated downloads" banner is injected by the MOCK ONLY (mock.ts) — it does not ship; the 9.2i-V10 precedent verbatim | Yes — round 2 |
+| 10.1-V7 | Minor→**refuted (frozen 3.2 layout)** | detail disclosure | "Disclosure pattern inconsistent collapsed vs expanded" | The shipped 3.2 layout (label left / toggle right; expanded: URL + copy below) — frozen, cleared by five prior reviews of the same layout; round 2 itself found images 2 and 4's revealed states identical | Yes — round 2 |
+| 10.1-V8 | Minor→**refuted (single token)** | sidebar, live dot | "Dot blue in one frame, green in others" | `.ni-live` is a single token — `background: var(--accent)` (the green) in both themes; no per-theme variance exists. The "blue" read in the composer frame is the light scrim + adjacent chromatic elements; round 2 confirmed the dot reads green in the dark frame | Yes — round 2 |
+| 10.1-V9 | Minor→**refuted (frozen 4.1 design)** | composer, connections chip | "Connections chip lacks an editing affordance" | The chip is informational by design (the connections setting lives in Settings → General and is reflected here); a stepper redesign would restyle the frozen 4.1 surface | Yes — round 2 |
+| 10.1-V10 | Minor→**refuted (existing mapping + frozen owner asset)** | ISO row | "ISO uses the archive icon — taxonomy muddied" | `.iso → Compressed` is the app's existing file-type config and the icon family is 5.1's owner-delivered frozen bundle; a new disc glyph would require a new owner asset (the asset lane) | Yes — round 2 |
+| 10.1-N1 | Polish→**logged (10.2 color notes)** | dark, paused heading | "Amber heading brighter than the row it introduces" | The 2.1/3.1 frozen header treatment; the same color family is already logged in the 10.2 notes | Logged 10.2 |
+| 10.1-N2 | Polish→**logged (10.2 contrast notes)** | notifications note text | "Explanatory paragraph near contrast floor" | The existing 10.2 contrast log (light --muted 4.2:1 family) | Logged 10.2 |
+
+Round 2 (the same captures + the triage evidence embedded): **all 10
+findings REFUTED — "no blocking findings remain"** — every verdict
+independently confirmed against the evidence. Its three informational
+notes triaged: (1) the inspector actions near the mock-only watermark —
+no product impact (the watermark does not ship); (2) the rows summing
+to the widget value — both smoothed, consistent, and the steady-state
+verification covers the cap; (3) the hover-revealed action pills
+visible in the dark frame — the 2.2 hover behavior (opacity 0 → 1 on
+focus-within, battery-verified), with the touch-discoverability note
+belonging to 10.2's interaction polish.
+
+**0 Critical / 0 Major confirmed.** The reviewer's own pass list: group
+headings quieter than rows, completed entries legible, active bars wide
+and alive but not neon, the graphite dark palette neutral (confirmed
+this round by the reviewer itself), exactly two notification toggles,
+the destructive wording state-matched, the detail URL hidden until
+disclosed. No code changed (nothing to re-capture — the journey frames
+stand as the regression record).
+
 ## Session 9.2 integration review (2026-12-14, restored 2026-12-15)
 
 Scope note: the restored 9.2 integration run. The integration adds no

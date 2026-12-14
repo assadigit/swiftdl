@@ -1,3 +1,95 @@
+## Session 10.1 — Cross-feature regression sweep (2026-12-15)
+
+**Routing:** the pasted brief was the Session 10.1 prompt with a PHASE 0
+preamble — publish the pending 9.2 checkpoint. PHASE 0 ran first: the
+exports were confirmed lost (both the bundle and the format-patch gone
+with the sandbox recycle; `1df8369` absent from origin), the defect was
+confirmed live, and the 9.2 integration was RESTORED from the delivered
+Bundle B per the lost-commit precedent (DECISIONS #32; the restoration's
+own full record — validation, battery, 16-check mock regression,
+captures, two-round VLM — is the "Session 9.2 integration" section
+immediately below; its battery IS this session's baseline). The restored
+checkpoint (`ad180f6`) was pushed to origin — the 9.2 push status is
+corrected to PUBLISHED in PROGRESS/DECISIONS #32. The session then ran
+10.1 proper on top of `ad180f6`: **no code changed** (no genuine
+cross-feature defect was found; every candidate finding was refuted
+with objective evidence), so the baseline battery plus the journeys
+carry the record per the brief's check (f).
+
+### Baseline battery (the restored 9.2 integration tree, HEAD ad180f6)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 526 ms |
+| `npm run check` | **PASS** — 7 contract groups incl. §15 + §16 (the integrated five-asset walk + the resources pin) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 (18 fixture rows + connection/fallback/file-type-gate/sync checks) |
+| `cargo test --workspace` | **PASS** — **110 passed / 0 failed / 11 ignored** Windows-only (app 96 incl. 12 `sounds::tests` + engine 14) |
+| `cargo build --bin swiftdl-app` | **PASS** — full app links (pre-existing warnings only, untouched files) |
+
+### Objective check (d) — the engine + browser-integration review
+
+The extension contract passes (exit 0 above). The engine's 14 tests all
+green with the sounds assets in the tree: mirror sharing + cover
+(`mirrors_share_the_download_and_cover_for_a_failing_one`), resume
+(`resumes_saved_bytes_and_preserves_mismatched_progress`,
+`completion_does_not_overwrite_an_existing_file`), exact range requests
+(`requires_the_exact_requested_range_and_total`), link rebase
+(`a_refreshed_link_keeps_its_progress`,
+`tells_whether_a_new_link_is_the_same_file`), SOCKS5 proxy
+(`downloads_through_a_socks5_proxy`), probe (disposition/sanitize/drive
+links), segment split (initial + halving), state validators
+(missing/changed validators, invalid/overlapping ranges). The sounds
+assets live in the app crate + assets/ only — the engine crate is
+untouched by 9.2, and the §16 walk pins that no other audio exists
+anywhere. The download engine, browser integration and persistence are
+unaffected.
+
+### The cross-feature journeys (live, mock backend, 1120×700, both themes)
+
+Every expectation derived from `get_state` at audit time. No console
+errors in ANY journey session.
+
+| Journey | Evidence | Result |
+|---|---|---|
+| **J1 lifecycle (light):** composer add → queued → context-menu pause → promotion → row-action pause → context-menu resume → real-time progress → completion | A real composer add with probe (`journey-A-cross-feature-tiny-archive.zip`; probe waited out ~2.2 s) lands **queued** (3 slots busy; Queued group count 1 == header 1); context-menu Pause on ubuntu → slot frees → the new item **promotes to downloading within 2.5 s** (11.1 MB/s); row-action Pause → **paused**; context-menu Resume → **downloading** (12.1 MB/s); the J1r re-run drove a second add (`journey-finish-me-now.exe`, 356 MB) through the same paths to a genuine **completed** state (polls: 5% → 32% → 59% → 85% → 100% over ~40 s), the row moving to the **Completed group, bar gone, detail showing Size 340 MB / Finished Just now** | PASS |
+| **J2 search + category + detail (light):** | search "blender" → visible rows == model expectation exactly (1==1); category Programs (real nav click) → 2 rows == model expectation (blender + VSCode); detail selected → address disclosure revealed (URL + copy button computed opacity 1); view reset clean | PASS |
+| **J5 keyboard paths (light):** | REAL Ctrl+K → palette opens with the input focused; typed query + ArrowDown/ArrowUp walk + Enter → navigates to the Completed view, palette closed; the item menu via the More button → first ENABLED entry focused ("Open" on a completed row), ArrowDown walks ("Show in folder"), **Esc closes + focus returns to the live invoker** | PASS |
+| **B2 destructive (dark):** | a LIVE download cancelled through the real path (context menu → "Cancel download…" → the dialog titled "Cancel this download?" with ok "Cancel download" and the delete-files row correctly hidden for live items) → invoke spy records `remove {ids:[2], deleteFiles:false}` → the item gone from the model, counts reconciled (downloading 3→2, total 9→8) | PASS |
+| **B3 the 8.1 combos WHILE EVENTS FIRE (dark):** | all four combos walked (on/off, off/off, off/on, on/on) while 2 downloads actively progressed — every save persisted exactly through get_state with live speeds (9–12 MB/s) observed across the walk, both independence directions verified mid-download, the panel exactly two switches throughout | PASS |
+| **B4 widget limit while downloading (dark):** | before: "No limit" with a live 22.9 MB/s aggregate; 256 KB/s limit engaged via the real menu → chip "≤ 256 KB/s" (on); the smoothed aggregate converges under the cap (live reads: 367 KB/s at 5 s while decaying from the un-limited rate, then a steady **253 KB/s ≤ 256 KB/s** at every subsequent read — the capture caught the decay transient, verified honestly); reset → "No limit" (off) | PASS |
+| **B5 dark surfaces:** | the detail address disclosure in dark (URL + copy opacity 1); the error row's menu in dark — the full error-state matrix (Retry/Start over/Download in browser/Replace link enabled, Download next disabled) | PASS |
+| **9.2 assets side (both):** | §15 + §16 green in the baseline run; the five delivered WAVs at both pinned locations byte-identical (Rust-pinned + §16-pinned); the sounds toggle's surface (the 8.1 panel) rendered exactly two switches in every theme walk; no other audio anywhere | PASS |
+
+### Captures (qa/session-10-1/) and VLM
+
+11 PIL-verified captures (1120×700; both themes verified by dark/light
+pixel fractions): journey-composer-light, journey-lifecycle-
+downloading-light, journey-lifecycle-complete-light, journey-category-
+filter-light, journey-search-detail-light, journey-list-light,
+journey-list-dark, journey-destructive-dark, journey-toggles-dark,
+journey-widget-limit-dark, journey-detail-menu-dark + vlm/ transcripts
+(round1-full.json, round2-evidence.json). VLM two rounds per
+VLM-VERIFICATION-PROTOCOL: round 1 raised **0 Critical / 4 Major /
+6 Minor** — every one refuted with objective evidence (the composer's
+resumability chip is the shipped §6 surface on both dialog surfaces,
+pinned by the source contract; the limit widget's value converges under
+the cap with live steady-state reads 253 ≤ 256 KB/s; the scrim +
+elevation shadow are the shipped 1.1 tokens `rgba(34,36,33,.35)` /
+`rgba(0,0,0,.55)` + `--shadow-pop`; the segmented inspector bar is the
+frozen 3.2 connection map the source documents; the watermark is
+mock-only; the live dot is a single `--accent` token; ISO→Compressed is
+the existing file-type mapping + 5.1's frozen owner-delivered family),
+and round 2 independently confirmed **all 10 findings REFUTED —
+0 Critical / 0 Major confirmed**, its three informational notes
+triaged to mock-only artifacts / the smoothed-aggregate consistency /
+the 2.2 hover affordance (interaction polish = 10.2 scope).
+
+**Verdict: no genuine cross-feature defect found; nothing changed.**
+The frozen surfaces all hold together: themes, row states, filters,
+dialog flows, detail views, notifications and menus interact cleanly,
+the download engine and browser integration are unaffected, and the
+five delivered sounds resolve in the tree exactly as 9.2 shipped them.
+
 ## Session 9.2 integration — the final five sounds, delivered and integrated (2026-12-14, restored 2026-12-15)
 
 **Restoration record (the lost-commit precedent, d40a157/d1cc273):** the

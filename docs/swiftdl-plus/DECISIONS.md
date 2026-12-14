@@ -900,6 +900,41 @@ at the repo root).
       earlier push failure and the lost exports are recorded here, not
       papered over.
 
+33. **Session 10.1 — the cross-feature regression verdict: no defect,
+    nothing changed; the triage-critical refutations pinned.** The
+    sweep ran the full lifecycle journey (composer add → queued →
+    context-menu-pause-driven promotion → row-action pause →
+    context-menu resume → live progress → genuine completion), the
+    search/category/detail journeys, the destructive cancel, the 8.1
+    combos WHILE downloads actively progressed, the network limit under
+    live transfer, the REAL-keyboard paths, and the engine/extension
+    review — everything green, no console errors, **no code changed**
+    (a regression session fixes only what it finds broken; it found
+    nothing broken). Two triage results worth pinning for future
+    reviews:
+    - **The limit widget's transient above-cap reading is honest
+      smoothing, not a broken cap.** The widget displays the
+      exponentially smoothed aggregate (0.6×prev + 0.4×instant per
+      500 ms tick); after engaging a 256 KB/s cap from an un-limited
+      ~23 MB/s, live reads show the decay transient (367 KB/s at 5 s)
+      converging to a steady **253 ≤ 256 KB/s** at every subsequent
+      read. A VLM round-1 "self-contradictory state" claim was refuted
+      with these measurements (VLM-RESULTS 10.1-V2) — future reviews
+      of limit captures must compare against the steady state, not the
+      convergence window.
+    - **The composer's resumability surface is the connections chip.**
+      The resumable case renders the green bolt chip "Up to N
+      connections"; the non-resumable case the warn chip "Single
+      connection, no resume" — in the always-visible chips row, per
+      spec §6's "do not move … resumability … into Advanced options";
+      the per-download window pins "Resumable · up to N connections" /
+      "Can't resume · 1 connection" in its §6 source contract. A
+      round-1 "resumability not surfaced" claim was refuted from the
+      source + contract (VLM-RESULTS 10.1-V1).
+    The publication status after this session: 9.2 (restored, `ad180f6`)
+    and 10.1 both pushed to origin; the next session is 10.2 —
+    Accessibility, performance and polish (asset-independent).
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no
