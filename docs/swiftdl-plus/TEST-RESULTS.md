@@ -1,3 +1,178 @@
+## Session 9.1 — Sound playback infrastructure (2026-12-14)
+
+Session 9.1, asset-independent by design (NOTIFICATIONS-SPEC §2: test
+doubles until the real files arrive). The pasted brief's baseline matched
+the live origin/main HEAD exactly (d87678c — not stale), so the session
+ran the governing NEXT-SESSION.md's next session directly: 9.1. Sandbox
+recycled — re-cloned origin/main at d87678c (all fourteen checkpoints in
+history verified: 7dcacd1 … e247ace+docs … ee06468/5c654da …
+5b5e086/d10de06 … a647650/d87678c, qa/session-8-2/ 4+vlm/, DECISIONS
+#29, the TEST/VLM 8.2 sections live, clean tree) and rebuilt the
+environment per SETUP-RUST-ENV.md (rustc 1.100.1 clean install; 82-deb
+sysroot incl. ALSA, gtk OK/webkit OK/alsa OK; npm ci; agent-browser +
+z-ai vision). Operational discovery this session: the sandbox's
+node_modules does not survive between tool calls (an eviction that does
+not touch any other directory — tracked or source files persist fine),
+so every npm step runs `npm ci && <command>` inside one call; and a
+plain `cargo build --bin` fails on the BASELINE too with
+`sd_listen_fds`/`sd_is_socket` undefined — a sysroot artifact (the
+static `libdbus-1.a` from libdbus-1-dev references libsystemd;
+no prior session ever linked the plain bin, only `cargo test`'s test
+binary). Fixed in the sysroot by extracting the libdbus-1-3 runtime and
+removing the static archive (documented in SETUP-RUST-ENV.md §2). Not a
+repository defect: the baseline bin build failed identically before any
+9.1 change.
+
+### Baseline (pre-change, HEAD d87678c)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 486 ms |
+| `npm run check` | **PASS** — 6 contract groups (incl. §15 notification routing) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — 98/0/11 (84 + 14 passed, 11 ignored Windows-only) — identical to the 8.2 record |
+
+### Final (post-change)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 485 ms |
+| `npm run check` | **PASS** — 7 contract groups: §15 with its closing honest-boundary line revised to the 9.1 truth (the sound service now attaches through sounds.rs — see §16; every §15 semantic assertion above it is byte-identical and still passing) + the NEW §16 sound-playback source contract |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — 106/0/11 (92 + 14; +8 new `sounds::tests`) |
+| `cargo build --bin swiftdl-app` | **PASS** (sysroot fixed as above) — the full app incl. the native audio backend links and compiles |
+
+### 9.1a — Event-to-asset mapping (objective check a)
+
+`asset_for` (sounds.rs) maps the five gate-fired events to exactly the
+five NOTIFICATIONS-SPEC §7 asset names — started/paused/resumed/
+completed → `download-{started,paused,resumed,completed}.wav`, failed
+(with or without a safe reason — the same cue) → `download-failed.wav`.
+Unit-tested in `the_five_events_name_exactly_the_five_assets` (set
+equality: no sixth sound exists) and pinned by §16 (the set of
+`download-*.wav` names in the module is exactly the five; each of the
+five `DownloadEvent` variants reaches the sound layer).
+
+### 9.1b — The toggle gates playback globally (objective check b)
+
+The single gate is the 8.1 "Notification sounds" preference
+(`notify_sounds`), kept in step by the manager at launch
+(`mgr.sounds.set_enabled(sounds_on)` in `new()`) and on every save
+(`set_settings`). The service drops events outright when off, and its
+worker re-checks the gate before EACH play, so even a pending queue
+goes silent when the user turns sounds off mid-drain. Unit-tested:
+`the_sounds_off_gate_means_no_event_sound_ever` (off → the backend is
+never called, ever) and `disabling_mid_queue_stops_the_rest` (off
+mid-queue → at most the in-flight sound finishes, later events play
+nothing).
+
+### 9.1c — Independence from the desktop-notifications master (objective check c)
+
+Structural + pinned: the `sounds.play(&ev)` call sites ride the two
+authoritative fired-loops in `schedule()`/`finish()` OUTSIDE
+`show_event` (which keeps its own `notify_on_complete` early-return,
+byte-identical — §15 still pins it), so the cue plays whether or not
+the OS notification shows. §16 additionally pins that sounds.rs never
+reads `notify_on_complete` at all. The four-combo walk (desktop
+on/off × sounds on/off) re-verified live through `get_state` in BOTH
+themes below (9.1h) — each preference persists its own value.
+
+### 9.1d — No stacking chaos (objective check d)
+
+The `SoundQueue` (pure logic, unit-tested like the 8.2 EventGate):
+serial playback only (the worker blocks to the end of each sound —
+`sleep_until_end`; the backend holds the device lock through playback
+so even accidental concurrent callers serialize); same-key coalescing
+(a burst of three starts is one cue); priority — completion/failure
+(High) insert before waiting transient cues and, when the queue is
+full (depth 3), displace the OLDEST waiting Low one, never the reverse
+(a failure is never drowned out by a just-fired start — verified in
+`completion_and_failure_outrank_the_transient_cues`); Low events drop
+when the queue is full of news (`lows_never_take_a_slot_from_high_news`).
+End-to-end through the real worker thread:
+`the_service_plays_events_serially_under_the_queue_policy` (started,
+failed, paused pushed in a poor order → the backend records exactly
+`[failed, started, paused]`, never overlapping). Never re-derived: the
+service subscribes to the 8.2 gate's events and calls no `observe()` —
+§15/§16 both pin it.
+
+### 9.1e — No network fetch (objective check e)
+
+§16: sounds.rs contains no `reqwest`/`ureq`/`fetch(`/`TcpStream`/URL
+literals; the production backend resolves through
+`resource_dir()`/local paths only (`asset_path`: bundled resources
+first, then the source tree beside the app crate for dev runs).
+
+### 9.1f — The honest adapter boundary (objective check f)
+
+§16: the `RecordingBackend` test double records what WOULD play and
+lives inside `mod tests` only; the module contains no tone generation
+(`SineWave`/`write_wav`/`wav_to_file` absent); and a repo walk asserts
+**zero audio files exist in the tree** (`.wav/.mp3/.ogg/.flac/.m4a/
+.aac`) — Bundle B (9.2) has not been delivered and nothing is
+fabricated. The production `NativeBackend` resolves the asset, finds
+no file, logs once ("no bundled asset named … yet (Session 9.2, Bundle
+B); nothing plays — no audio is fabricated") and no-ops; a machine
+with no usable audio device logs once and stays quiet forever. Real
+audible verification is 9.2's scope with the real files — recorded as
+the boundary, not faked.
+
+### 9.1g — The 8.2 EventGate semantics unchanged (objective check g)
+
+No change to manager.rs's EventGate, `observe`/`born`/`restored_as`,
+the four observation sites, `safe_reason`, `show_event`, or the
+click-through chain (§15's assertions — except its closing
+"no sound attached yet" boundary line, revised to the 9.1 truth that
+the service now attaches without touching any semantic above it; all
+other §15 assertions byte-identical and passing). The six 8.2
+event-gate tests still pass (inside the 106/0/11). Startup restoration
+still emits nothing — the gate seeds before the service can see any
+event, and the service's own enabled flag starts at the loaded
+preference, never a transition.
+
+### 9.1h — Regression re-runs (live, mock backend, all green — 16/16)
+
+| Prior checkpoint | Evidence |
+|---|---|
+| 2.1 grouping | A queued item re-seeded through the backend add path (`add_download` with `{req:{start:true}}`, looped until one stays queued); all FIVE groups live (Downloading 3 / Queued 1 / Paused 1 / Failed 1 / Completed 4 + the seeded), header `.gc` counts == rows under each header, rows-under-correct-header **misplaced 0** (status-stable-across-two-reads derivation) |
+| 2.2 action matrix + hover pills | First pill per state: downloading→pause, queued→pause, paused→resume, error→Retry, completed→Open; pill container opacity **0 at rest → 1 on focus-within** (measured after the transition) |
+| 3.1 bar fills | DOM fill width == model fraction on every downloading row (**delta 0.000** ×3) and — added this session for the VLM M3 triage — on the paused and failed rows too (paused 35.627/35.627, failed 32.093/32.093, **delta 0**) |
+| 3.2 disclosure + revealed copy | Address hidden by default (aria-expanded false, `#ins-addr` hidden) → reveal: fresh aria-expanded true, `#ins-addr` visible, copy button computed opacity **1** |
+| 4.1 dialog contract | Composer with a probed URL (debounce + mock probe waited out): filename tiles through (`audacity-9.1.exe`), Programs tint on the live tile (#4F91E8), Advanced collapsed (`hidden`, aria-expanded false) holding ONLY Mirrors + SHA-256 (exactly `["add-mirrors","add-sum"]`), typed values persist across collapse/expand, Download later present, dialog closes |
+| 5.2 search truthfulness | "doc" → visible rows == live-model expectation (Documents category match, 1==1, sets equal); "zzz-qa-no-match" → the dedicated No-results state + 0 rows + Clear search offered; clearing restores all rows |
+| 6.1 network widget | Live: 37.3 MB/s with 3 active; limit chip set live → **"≤ …/s" (on)** → reset → **"No limit" (off)** |
+| 5.1 category checks | Sidebar 7 tints exact (#9B78E8/#D96AA8/#4F91E8/#D9A441/#43B99A/#E58A55/#9299A3); row tiles 10/10 inline `--c` tints |
+| 6.2 empty states | Images (live-derived empty category): "No Images downloads" + the file-type explanation + New download action offered, through the real nav click |
+| 7.1 menu matrix | Per-state entries verified (downloading/queued/paused/error/completed): Open enabled only completed, Pause on active incl. queued, Resume/Retry per matrix, Pause absent for completed/error (the ternary in source), View details + Show in folder + Copy link present, destructive label per state (Remove… vs Cancel download…) — **bad []** |
+| 7.1 keyboard | First ENABLED entry focused on open, arrows walk, **Esc closes and focus returns to the invoker** (all four true) |
+| 7.1 destructive semantics | Invoke spy: completed unchecked → `remove {ids:[6], deleteFiles:false}`; checked → `{ids:[7], deleteFiles:true}`; both through the real menu → dialog → confirm |
+| 7.1 multi gating | Heterogeneous selection (active+halted): Pause 2 AND Resume 2 both enabled |
+| 8.1 toggles | The four-combo walk re-run in BOTH themes flipping exactly one field per save (light 4/4, dark 5/5 incl. the theme switch itself, restore-back true — **9 saves all persisted through get_state**); the Notifications panel renders exactly two switches with the 8.1 labels — the visible surface of 9.1's gating, unchanged |
+| 8.2 routing + transition | §15 re-run green (above); mock-visible spot check: pause → the row's first action flips to Resume and get_state reports paused; resume → requeued/downloading again |
+
+### 9.1i — Capture matrix (qa/session-9-1/) and the honest mock boundary
+
+4 PIL-verified captures (1120×700): list-light, list-dark (regression
+frames of the surface the five events describe; list-dark re-captured
+after the VLM round-1 toast observation — see VLM-RESULTS) and
+notifications-light / notifications-dark (the unchanged 8.1 Settings →
+Notifications section with the dialog OPEN — the sounds toggle is the
+visible surface of this session's gating; captured through the full
+theme QA path: segment → Save → re-open). Pairwise: notifications
+light-vs-dark RMS 179, list light-vs-dark RMS 198 (themes fully
+applied — the 8.1/8.2 baseline values), list-vs-modal RMS 56/30 (the
+dialog really is in the frame), non-modal fraction 0.629 light (the
+settings-dialog signature). **The mock/browser preview cannot play the
+native sound or exercise the OS audio stack** — nothing was faked:
+what the mock exercises is the UI it can honestly drive (the battery
+above); the playback route's truth is carried by the Rust unit tests
+(the service, gate, queue policy and worker through the real thread),
+the §16 source contract and DECISIONS #30's platform analysis.
+Real-audible verification on each OS is 9.2 with the delivered files.
+VLM two rounds — 0 Critical / 0 Major confirmed, every claim triaged
+against live measurement / geometry / precedents (VLM-RESULTS Session
+9.1).
+
 ## Session 8.2 — Notification event routing and dedup (2026-12-14)
 
 Session 8.2, asset-independent. The pasted brief's baseline matched the

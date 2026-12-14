@@ -696,6 +696,89 @@ at the repo root).
       never faked — the §15 source contract + the 7.1 live menu
       matrix cover the wiring and the select path).
 
+30. **Session 9.1 — the sound playback route and its platform honesty
+    (NOTIFICATIONS-SPEC §5/§6 / MASTER-PLAN Phase 9.1):**
+    - **The route is NATIVE, owned by the Rust process, never the
+      WebView.** `sounds.rs` (app/src-tauri) ships a `SoundService`
+      backed by `rodio` 0.23 over CPAL — WASAPI on Windows, CoreAudio
+      on macOS, ALSA on Linux (`rodio = { default-features = false,
+      features = ["playback", "wav"] }` — the WAV codec stack only,
+      nothing else). The choice follows the spec's §5 rule: SwiftDL+
+      lives in the tray by design (downloads finish while the main
+      window is hidden), and WebView-bound audio is not reliable
+      there — WebView2 blocks programmatic playback without a user
+      gesture unless a browser flag forces it (tauri#9968, fixed in
+      wry by force-enabling autoplay — flag-level behavior, not a
+      platform promise), WKWebView media stops when the app is
+      backgrounded/hidden (WebKit bug 203293 — web audio lacks the
+      background entitlement Safari has), and a WebView2 host may
+      suspend the webview entirely (media stops; documented behavior
+      of CoreWebView2.TrySuspend). A Rust-side stream through the OS
+      audio stack changes nothing with window visibility, takes the
+      OS's own volume/mute for free (§5), and needs no permission
+      (§6). No new Tauri plugin: the community `*-audio` plugins wrap
+      the same stack with less control; the direct dependency keeps
+      the service manager-owned, testable with a plain trait, and
+      free of mobile-oriented surface.
+    - **Subscription, never re-derivation (§5's architecture rule):**
+      the service's single entry `play(&DownloadEvent)` is called at
+      the manager's two authoritative fired-loops — `schedule()` and
+      `finish()`, right beside (and independent of) `show_event` — so
+      it rides the 8.2 EventGate's deduped, transition-true stream.
+      It observes nothing itself: a remount, a hydration pass or a
+      reopened page cannot replay a sound because none of them can
+      fire an event there (§15/§16 both pin the no-`observe` rule).
+      Startup stays silent by construction (the gate seeds first).
+    - **The gate is `notify_sounds` alone (spec §1):** off = the
+      service drops events outright and its worker re-checks the flag
+      before EACH play, so even a queue that was already draining goes
+      silent mid-drain; on = events route to the backend. The manager
+      keeps the flag in step at launch and on every settings save —
+      no new settings UI, no new backend command, no OS permission
+      (the 8.1 surface is frozen; the toggle's copy already described
+      this end state). Desktop notifications off + sounds on still
+      plays sounds (the call site sits outside show_event's master-
+      switch early-return; sounds.rs never reads notify_on_complete —
+      pinned by §16).
+    - **The anti-stacking policy (§5):** a `SoundQueue` of pure logic
+      (the EventGate pattern applied again) in front of a single
+      worker thread that plays one asset at a time to completion
+      (rodio's Player serializes; the backend also holds the device
+      lock through playback, so even an accidental concurrent caller
+      cannot overlap). Same-key coalescing (a burst of starts is one
+      cue); priority: completion/failure (High) insert ahead of
+      waiting transient cues and, at the depth-3 cap, displace the
+      OLDEST waiting Low cue — never the reverse; a full house of
+      High news drops further High events (the queue already holds
+      the news — with today's five keys coalescing caps pending High
+      at two, so that branch is defensive for future keys). Unit
+      tests cover every rule plus the end-to-end worker ordering.
+    - **The honest 9.1→9.2 boundary:** the mapping names the five
+      §7 assets, and NOTHING ELSE has a sound. Bundle B has not been
+      delivered, so the production `NativeBackend` resolves a
+      missing file, logs once, and plays nothing — no synthesized
+      tone, no committed placeholder, no fake "final" audio (the
+      §16 contract walks the repo asserting zero audio files exist;
+      the `RecordingBackend` double lives inside the tests and
+      records rather than emits). The device opens lazily — only when
+      a sound actually resolves — so the pre-9.2 tree touches no
+      audio device at all; a headless/no-driver machine is logged
+      once and stays quiet forever (§6: document, don't fake).
+      Resolution order: bundled resources first (the release
+      layout), then the source tree beside the app crate (dev runs)
+      — 9.2 decides the final bundle mapping when the real files
+      land and then verifies actual audibility per platform, which a
+      headless sandbox honestly cannot.
+    - **Platform honesty recorded:** what 9.1 verified is everything
+      up to the speaker — compile/link on Linux (ALSA in the
+      sysroot), the service/gate/queue semantics under unit tests,
+      the wiring by source contract, and the regression battery. What
+      it could NOT verify from this sandbox: real audibility on
+      Windows/macOS/Linux, hidden-window playback on each OS, and OS
+      volume/mute interplay — those are 9.2's acceptance checks with
+      the delivered files (TESTING-AND-ACCEPTANCE §4's sound-while-
+      hidden row). Nothing was simulated as if verified.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

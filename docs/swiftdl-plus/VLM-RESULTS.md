@@ -1,3 +1,56 @@
+## Session 9.1 — Sound playback infrastructure review (2026-12-14)
+
+Scope note: Session 9.1 is a backend sound service — the event-to-asset
+mapping, the notify_sounds-only gate, the serial priority queue and
+the native playback route (rodio/CPAL through the Rust process —
+DECISIONS #30). **No visible UI was added** (the settings surface is
+frozen at 8.1), so per the brief the captures are regression frames of
+what the gating touches: the unchanged 8.1 Settings → Notifications
+section (the sounds toggle IS the visible surface of this session's
+gate) in light AND dark, plus the main list in both themes. Captures:
+qa/session-9-1/ (4 files, PIL-verified non-blank, 1120×700; pairwise
+notifications light-vs-dark RMS 179, list light-vs-dark RMS 198,
+list-vs-modal RMS 56/30, non-modal fraction 0.629 — the 8.1/8.2
+signatures); reference dashboard-light-dark-approved-direction.png +
+the written §5/§6 contract. Two rounds (transcripts in vlm/:
+round1-full.json, round2-listdark.json): round 1 sent the reference
+plus all four captures; round 2 re-reviewed the fresh list-dark
+re-capture with the round-1 measurements embedded. Triage per the
+established discipline — live DOM measurement, geometry, source,
+precedents.
+
+| ID | Severity | Round/region | Claim | Triage / Action | Rechecked |
+|---|---|---|---|---|---|
+| 9.1-V1 | Critical→**refuted (capture procedure, re-captured)** | dark list, bottom-right | "Two identical 'Settings saved' toasts stacked with a visible offset seam" | Two real, distinct consecutive saves (the theme save + the dialog-close save of the capture script) each earned their own toast — the app's pre-existing toast behavior, not a duplicate bug; the capture script simply did not wait out the 2.8 s toast between them. Re-captured list-dark with every toast waited out (toasts container 0, toast-zone elevated pixels 0.71% — no toast) — round 2 confirmed "Resolved: no toasts present" | Yes — fresh capture |
+| 9.1-V2 | Major→**refuted (frozen 3.1 + precedent)** | both lists, active bars | "Active fills are flat solid green with a hard edge; the reference shows a luminous leading cap" | The 3.1 shipped hybrid treatment — an ANIMATED travelling sheen + glow that cannot appear in a still frame; the identical claim was refuted in the 8.1-V7/8.1-DV3 and 8.2-DV9 precedents (3.1 is frozen; a design change is the owner lane). Round 2's non-issues list confirmed bars/counts reconcile | Yes — precedent |
+| 9.1-V3 | Major→**refuted (frozen 3.1 + measured)** | both lists, all bars | "Progress track runs past content into the row gutter" | Measured live: the bar is inset 18 px on each side inside its row (barLeft 254 vs rowLeft 236, barRight 1094 vs rowRight 1112) — 95.9% of row width, the approved wide-bar treatment ("use the available horizontal space as the dominant progress element", MASTER-PLAN Phase 3.1; the frozen 3.1 geometry). The reference's in-card margins are the conceptual layout, not a pixel contract (kit §2 rule) | Yes — geometry |
+| 9.1-V4 | Major→**refuted (live measurement)** | paused row | "Amber fill terminates near ~50% while the label says 33% — fill-width bug" | Measured live in the DOM: the paused row's fill width is **35.627%** and its model fraction is **35.627% (delta 0)**; the failed row **32.093 vs 32.093 (delta 0)** (the downloading rows measured delta 0.000 ×3 in the battery). The VLM misread the compressed still; round 2 confirmed "Resolved — fill measures 35.627%, matching the model exactly" | Yes — measurement |
+| 9.1-V5 | Minor→**refuted (frozen 2.1 design)** | sidebar | "Active nav item lacks the reference's green accent bar" | The flat neutral pill is the app's established active-state design since 2.1 (frozen; the reference is direction, not a requirement — kit §2). Unchanged by 9.1, which touches no UI | Yes — precedent |
+| 9.1-V6 | Minor→**refuted (8.1 precedent verbatim)** | settings nav | "Stuck focus ring on General while Notifications is selected" | The 8.1-V3/8.2-DV3 precedent verbatim: the ring on General is the showModal default focus wearing the established 1.1 focus-visible token (a transient state frozen in a static frame); selection is single and correct (re-verified live this session: Notifications `.on`=true, General `.on`=false). Logged with the prior sessions for the 10.2 consider-focusing-active-tab note | Yes — computed + precedent |
+| 9.1-V7 | Minor→**refuted (pre-existing idiom)** | sidebar counts | "In-progress count shows a green dot + number; siblings show plain counts" | The activity dot on the In-progress count is the pre-existing sidebar idiom (2.1), unchanged by 9.1. Not a regression; logged for 10.2 polish alongside the prior sessions' sidebar notes | Logged 10.2 |
+| 9.1-V8 | Polish→**refuted (affordance exists)** | failed row | "Error text truncated with no affordance" | The 8.2-V8 precedent verbatim: the `.r-err` element carries a `title` attribute with the full error text — the hover affordance exists; the truncation is the frozen 2.2 subordination (S3-6) | Yes — precedent + source |
+| 9.1-V9 | Polish→**refuted (pre-existing)** | Completed group header | "'261 MB' and 'Clear' sit on the heading baseline" | The frozen 2.1 group-header design (right-aligned aggregate + Clear on completed headers), unchanged by 9.1. Logged for 10.2 | Logged 10.2 |
+| 9.1-R2-1/R2-2 | Minor→**refuted (cross-session mock randomness)** | round 2, paused/failed labels | "Label says 33% but the measured fill is 35.627% / failed 33% vs 32.093% — rounding mismatch" | The reviewer compared the ROUND-1 capture's labels with the ROUND-2 session's measurements: the mock re-seeds each page load with randomized per-segment rates around frac 0.34 (mock.ts makeSegs), so each session's paused item sits at a slightly different true fraction — 33.x% in the round-1 session, 35.6% in the round-2 session. WITHIN a session, label and fill share the same model (label = Math.floor(model), fill = model — both verified live at delta 0; the battery's 3.1 rows confirm end-to-end). No divergence exists in any single render | Yes — source + measurement |
+| 9.1-R2-3 | Minor→**refuted (mock chrome)** | round 2, bottom row | "Last row clipped under the 'Preview — simulated downloads' caption" | The preview watermark is mock-only chrome (mock.ts appends it outside Tauri — the 6.2-V4 / 7.1-V5 / 8.2-V9 precedent); the clipped last row is an ordinary scroll state of the 700 px viewport. Neither surface exists in the real app | Yes — precedent |
+| 9.1-R2-4 | Polish→**refuted (affordance exists, frozen 2.2)** | round 2, failed row | "Hard-truncated error text, add a tooltip" | Same as 9.1-V8: the `title` tooltip with the full error text exists (source + live DOM); the treatment is the frozen 2.2 design | Yes — precedent |
+| 9.1-R2-5 | Polish→**refuted (coincidental data)** | round 2, adjacent rows | "Paused and Failed both read ~33% — near-identical adjacent fills" | Coincidental mock data in this seeded session (paused ≈ 34% seed, failed ≈ 31% seed with different random draws); the state colors (amber vs red) carry the distinction, which is the 3.1 design. Round 2 itself listed it under "acceptable" | Yes — data |
+
+Round summary: **0 Critical and 0 Major confirmed defects** — the
+Critical and all three Majors were refuted with objective evidence
+(a fresh re-capture with the toasts waited out, the frozen 3.1
+precedent twice, and live fill measurements at delta 0), and round 2
+independently confirmed all three resolutions. The round-2 new items
+are cross-session mock randomness, mock-only chrome, and pre-existing
+frozen treatments — all triaged above. Independently confirmed
+compliant: the graphite dark palette hue-neutral (palette check passed
+both rounds), the two Notification toggles read clearly as two
+independent switches in both themes, group headings quieter than rows,
+completed entries legible, bars wide with fills at exactly the model
+fraction. Session 9.1 itself added no visible UI — the regression
+battery (TEST-RESULTS 9.1h) carries the functional truth, and the
+playback route's platform honesty is documented in DECISIONS #30.
+Verdict: **SHIP**.
+
 ## Session 8.2 — Notification event routing review (2026-12-14)
 
 Scope note: Session 8.2 is a backend routing change — the five download

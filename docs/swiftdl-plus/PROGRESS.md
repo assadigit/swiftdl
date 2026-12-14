@@ -12,23 +12,19 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 - **Branch:** `main` (repository has no feature-branch/PR convention; the
   owner's commits push directly to `main`. SwiftDL+ work also goes to
   `main` to match that convention — see DECISIONS.md #1.)
-- **HEAD at session start:** `72fb682` (the Session 6.2 docs record on
-  top of the 6.2 implementation `e247ace`, the 5.1 re-verification
-  `34ca1b4`, 5.1 `1cbd386`/`1456cb8`, the owner's Bundle A upload
-  `16ac34a`, 6.1 `be2e590`, restored 5.2 `7dcacd1`). Routing note: the
-  owner's pasted prompt was the STALE 5.1 prompt for the THIRD time (its
-  baseline named `be2e590`); 5.1 was complete AND re-verified and 6.2 was
-  complete on origin/main, so per the no-restart rule and the twice-
-  documented stale-prompt protocol the session verified the published
-  checkpoints (all 8 commits in history, qa/session-6-2/ 18+2,
-  qa/session-5-1/reverify/ 18+6, DECISIONS #25/#26, Bundle A 47 files
-  CRC-clean, clean tree) and ran the governing NEXT-SESSION.md's actual
-  next session (7.1). Sandbox recycled again — re-cloned `origin`
-  (assadigit/swiftdl) at `72fb682` and rebuilt the environment per
-  SETUP-RUST-ENV.md (rustc 1.100.1 clean install; 80-deb sysroot, gtk OK/
-  webkit OK; npm ci; agent-browser + z-ai VLM). The GitHub access token in
-  this session's brief authenticated as the owner and the clone succeeded
-  — resolving the previous attempt's documented hard stop.
+- **HEAD at session start:** `d87678c` (the Session 8.2 docs record on
+  top of the 8.2 implementation `a647650`, the 8.1 pair
+  `5b5e086`/`d10de06`, the 7.1 pair `ee06468`/`5c654da`, the 6.2 pair
+  `e247ace`+docs, the 5.1 re-verification `34ca1b4`, 5.1
+  `1cbd386`/`1456cb8`, the owner's Bundle A upload `16ac34a`, 6.1
+  `be2e590`, restored 5.2 `7dcacd1`). Routing note: the pasted brief
+  was the governing 9.1 prompt and its baseline matched the live
+  origin/main HEAD exactly — not stale; 8.2 was complete on origin, so
+  the session ran 9.1 directly. Sandbox recycled again — re-cloned
+  `origin` (assadigit/swiftdl) at `d87678c` and rebuilt the
+  environment per SETUP-RUST-ENV.md (rustc 1.100.1 clean install;
+  82-deb sysroot incl. ALSA, gtk OK/webkit OK/alsa OK; npm ci;
+  agent-browser + z-ai vision).
 - **Session 5.1 (2026-12-13):** Bundle A validated (47
   files, no path traversal, CRCs OK, manifest/SVG/colors/geometry all
   verified; two owner-feedback observations recorded, none blocking) and
@@ -92,7 +88,7 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   + pairwise pixel verification, the full regression battery re-run
   green, VLM two rounds 0 Critical/0 Major confirmed; details in the
   Session 8.1 log below.
-- **Session 8.2 (2026-12-14, this session):** the notification event
+- **Session 8.2 (2026-12-14):** the notification event
   routing and deduplication shipped (spec §3/§4 / MASTER-PLAN Phase 8):
   the five events (started/paused/resumed/completed/failed) fire as OS
   notifications from the authoritative Rust manager on REAL state
@@ -113,11 +109,34 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   (2.1→8.1), 4 PIL-verified captures + VLM two rounds 0 Critical/0
   Major confirmed (every claim refuted with pixels/computed styles/
   precedents); details in the Session 8.2 log below.
-- **Next session:** 9.1 — Sound playback infrastructure
-  (asset-independent: the playback service ships with mock/test
-  adapters until the real files arrive), per the master plan's Phase 9
-  sequencing; Bundle B (notification sounds) is needed only for 9.2 —
-  not yet.
+- **Session 9.1 (2026-12-14, this session):** the sound playback
+  infrastructure shipped (spec §5/§6 / MASTER-PLAN Phase 9.1):
+  a native `SoundService` (sounds.rs) — rodio 0.23/CPAL through the
+  Rust process, WASAPI/CoreAudio/ALSA, never the WebView (DECISIONS
+  #30: WebView audio is not reliable tray-hidden — autoplay policies
+  on WebView2, WKWebView media suspension when hidden, webview
+  suspension) — subscribing to the 8.2 EventGate's fired events at
+  the manager's two authoritative fired-loops, gated by the 8.1
+  `notify_sounds` toggle ALONE (off = never plays, mid-queue
+  included; independent of the desktop master), with a serial
+  priority/coalescing queue (completed/failed outrank the transient
+  cues; a burst of the same key plays once; depth 3; never overlap),
+  mapping exactly the five §7 assets, and an honest adapter boundary:
+  Bundle B is not delivered, so the production backend resolves a
+  missing asset and plays nothing — no fabricated audio anywhere
+  (§16 walks the repo asserting zero audio files; the test double
+  records and lives inside the tests). Full battery green (build
+  485 ms, 7 contract groups — §15's boundary line revised + the NEW
+  §16 sounds contract, extension exit 0, cargo 106/0/11 with 8 new
+  sounds tests), the full regression battery re-run green (16/16,
+  2.1→8.2), 4 PIL-verified captures + VLM two rounds 0 Critical/0
+  Major confirmed (paused/failed fill claims refuted with live
+  delta-0 measurements); details in the Session 9.1 log below.
+- **Next session:** 9.2 — Integrate the final five sounds,
+  ASSET-GATED on Bundle B (SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip,
+  five final .wav files per NOTIFICATIONS-SPEC §7; validate before
+  work; if absent, verify 9.1's infrastructure end-to-end and stop
+  there rather than fabricating audio).
 - **3.2 re-verify restoration (2026-12-13, the Session 4.1 run):** defect confirmed
   live on origin/main (revealed copy button opacity 0 without hover — 0 glyph
   pixels in its rect; own line below the URL block, 0.125px past the panel
@@ -196,10 +215,135 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 7 Context menus | 7.1 Context menu & hover actions | **Complete** (this session) |
 | 8 Notifications | 8.1 Settings & system integration | **Complete** (this session) |
 | 8 Notifications | 8.2 Event routing & dedup | **Complete** (this session) |
-| 9 Sounds | 9.1 Sound playback infrastructure | Not started — playback ships with mock/test adapters (asset-independent) |
+| 9 Sounds | 9.1 Sound playback infrastructure | **Complete** (this session; mock/test adapter until Bundle B — 9.2 integrates the real files) |
 | 9 Sounds | 9.2 Integrate final five sounds | Not started — asset-gated (Bundle B) |
 | 10 Final QA | 10.1/10.2/10.3 | Not started |
 
+
+## Session 9.1 — Sound playback infrastructure (2026-12-14)
+
+**Routing:** the pasted brief's baseline (d87678c) matched the live
+origin/main HEAD exactly — not stale; 8.2 was complete on origin, so
+the session ran the governing NEXT-SESSION.md's next session directly:
+9.1 (asset-independent by design). Sandbox recycled — re-cloned origin
+(assadigit/swiftdl) at d87678c, verified all fourteen checkpoints in
+history (7dcacd1 … e247ace + the 6.2 docs commit … ee06468/5c654da …
+5b5e086 + the 8.1 docs record d10de06 … a647650 + the 8.2 docs record
+d87678c), qa/session-8-2/ (4 captures + vlm/), DECISIONS #29, the
+TEST/VLM 8.2 sections live, the clean tree, and rebuilt the
+environment per SETUP-RUST-ENV.md (rustc 1.100.1 clean install; 82-deb
+sysroot incl. ALSA — gtk OK/webkit OK/alsa OK; npm ci; agent-browser +
+z-ai vision).
+
+**Scope:** per MASTER-PLAN Phase 9.1 / NOTIFICATIONS-SPEC §5/§6 — a
+small sound service/API with the event-to-asset mapping for the five
+events, riding the 8.2 EventGate's authoritative stream; gated by the
+existing 8.1 "Notification sounds" toggle alone (independent of the
+desktop-notifications master); local bundled assets only, resolved
+through an honest adapter boundary until Bundle B arrives; a
+background/tray-safe playback route chosen after inspecting the
+Tauri/plugin dependencies; an anti-stacking queue with priority and
+coalescing; no new settings UI, no OS permission, no new backend
+commands.
+
+**Shipped:**
+
+1. **The route decision (DECISIONS #30):** NATIVE playback through the
+   Rust process — `rodio` 0.23 (playback + wav features only) over
+   CPAL: WASAPI/CoreAudio/ALSA. The WebView route was rejected on
+   evidence: WebView2 blocks programmatic audio without a user gesture
+   (tauri#9968, wry works around it with a forced autoplay flag),
+   WKWebView media stops when the app is hidden/backgrounded (WebKit
+   bug 203293), and a suspended WebView2 stops media entirely — while
+   SwiftDL+ lives in the tray by design, so a WebView-bound sound
+   would die exactly when a download finishes hidden. A process-owned
+   stream ignores window visibility, inherits OS volume/mute (§5), and
+   needs no permission (§6).
+2. **The `SoundService` + `SoundQueue` (sounds.rs):** the service's
+   single `play(&DownloadEvent)` entry is called at the manager's two
+   authoritative fired-loops (`schedule()`/`finish()`), outside
+   `show_event`, so the cue rides the gate's deduped stream without
+   re-deriving a single transition (sounds.rs never calls `observe` —
+   pinned by §15/§16). The pure `SoundQueue` enforces the anti-
+   stacking policy: serial playback only (one worker thread, blocking
+   to each sound's end; the backend also serializes through the
+   device lock), same-key coalescing, High (completed/failed) priority
+   over Low (started/paused/resumed) with oldest-Low displacement at
+   the depth-3 cap and never the reverse — a failure is never drowned
+   out by a just-fired start. Eight unit tests cover the mapping, the
+   coalescing, both priority rules, the displacement cap, the off-
+   gate (never plays, mid-queue disable stops the rest) and the
+   end-to-end worker ordering ([failed, started, paused]).
+3. **The gate wiring:** `notify_sounds` alone. The manager syncs the
+   service's enable cell at launch and on every `set_settings`; the
+   service drops events outright when off and its worker re-checks
+   the flag before EACH play (off silences even a pending queue).
+   Desktop off + sounds on still plays — the call site sits outside
+   show_event's master-switch return, and sounds.rs never reads
+   `notify_on_complete` (pinned). No settings-UI change, no new
+   commands, no permission request — the 8.1 surface is frozen and
+   re-verified unchanged.
+4. **The honest adapter boundary:** the mapping names exactly the
+   five §7 assets. Bundle B is not delivered, so the production
+   `NativeBackend` resolves a missing file, logs once, and plays
+   NOTHING — no synthesized tone, no placeholder file, no fake
+   "final" audio (§16 walks the repo asserting zero audio files
+   exist; the `RecordingBackend` test double records rather than
+   emits and lives inside `mod tests`). The audio device opens
+   lazily — only when a sound actually resolves — so the pre-9.2 tree
+   touches no audio device; a headless/no-driver machine logs once
+   and stays quiet forever.
+5. **A §16 source contract** (tools/test_download_dialog.cjs):
+   five-asset mapping, both authoritative subscription sites,
+   outside-show_event independence, the notify_sounds gate wiring,
+   off-never-plays at both boundaries, the queue policy (depth-3,
+   priority, coalescing, no overlap), the exact rodio dependency, the
+   no-network rule, the test-double boundary, and the zero-audio-in-
+   tree walk. §15's closing boundary line was revised to the 9.1
+   truth (the service now attaches; every semantic assertion above it
+   is byte-identical).
+
+**Verification:** baseline and final both green — build 486→485 ms;
+`npm run check` 6→7 contract groups; extension exit 0; cargo
+92→106/0/11 (+8 sounds tests; the app crate 84→92). The full
+regression battery re-run live on the mock: 16/16 PASS — 2.1 grouping
+(queued item re-seeded, five groups, misplaced 0, counts exact), 2.2
+matrix + pills (0→1 on focus-within), 3.1 fills (delta 0.000 on
+downloading rows AND — for the VLM triage — paused 35.627/35.627 and
+failed 32.093/32.093), 3.2 disclosure + copy paint (opacity 1), 4.1
+composer contract (probed URL, Programs tile, Advanced holding only
+Mirrors+SHA-256, values persisting), 5.2 search (live-derived
+expectations + the No-results state), 6.1 widget (37.3 MB/s; chip on
+→"No limit" off), 5.1 tints (7 sidebar exact + 10/10 tiles), 6.2
+empty states (Images), 7.1 per-state menu matrix + keyboard +
+destructive `deleteFiles:false/true` through the invoke spy + multi
+gating, 8.1 toggles (the four-combo walk in BOTH themes, 9 saves all
+persisted, two switches exactly), 8.2 (§15 green + a mock-visible
+transition spot check) — TEST-RESULTS 9.1a–9.1i. 4 PIL-verified
+captures in qa/session-9-1/ (list light+dark — the surface the events
+describe, list-dark re-captured with every toast waited out after the
+round-1 observation; notifications light+dark with the dialog open —
+the sounds toggle is the visible surface of this session's gating);
+VLM two rounds — 0 Critical/0 Major confirmed (every claim refuted
+with a fresh capture, live fill measurements at delta 0, geometry,
+precedents; the paused/failed bar claim drew the new paused+failed
+fill audit). Operational discoveries recorded: the sandbox's
+node_modules does not survive between tool calls (npm steps now chain
+`npm ci && <cmd>` in one call), and a plain `cargo build --bin` fails
+on the BASELINE in this sandbox with `sd_listen_fds` undefined — a
+sysroot artifact (static libdbus-1.a from libdbus-1-dev references
+libsystemd); fixed by extracting the libdbus-1-3 runtime and removing
+the static archive (SETUP-RUST-ENV.md §2 updated; not a repo defect —
+the baseline failed identically).
+
+**Files:** app/src-tauri/src/sounds.rs (new),
+app/src-tauri/src/manager.rs (the sounds field + two fired-loop call
+sites + the launch/save gate sync), app/src-tauri/src/main.rs (mod
+sounds), app/src-tauri/Cargo.toml (+rodio),
+tools/test_download_dialog.cjs (§15 boundary revision + §16),
+docs/swiftdl-plus/SETUP-RUST-ENV.md (the libdbus sysroot note),
+CHANGELOG.md, docs/swiftdl-plus/qa/session-9-1/**, + the five docs
+records (this session's docs commit).
 
 ## Session 8.2 — Notification event routing and dedup (2026-12-14)
 
