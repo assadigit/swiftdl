@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-15
+
 ### Added
 - The per-download window's progress bar is now a living bar (the
   owner-approved concept direction, Session 11.1): a recessed graphite
@@ -21,6 +23,22 @@ uses [Semantic Versioning](https://semver.org/).
   its green. Both themes, and the motion layers park (with the fill's
   depth retained) under reduced motion. The main list and inspector
   bars keep their own frozen scale and treatment.
+
+### Changed
+- Per-file-format icons are neutral now (the owner's dark-mode review,
+  Session 11.2): dark mode had them orange and the owner asked for "a
+  muted color, like lighter grey on the dark background" — neutral and
+  lowkey, not orange or any other colour. Every per-format mark now
+  renders its surface's own muted token — the sidebar Types glyphs,
+  the list-row tiles, the per-download window's header glyph, the
+  inspector glyph, the composer tile, Settings → File types rows and
+  Settings → Categories, where the colour dot became the category's own
+  glyph so both Settings sections read one language. The category
+  colour system itself is retired (DECISIONS #39) — the Cat model drops
+  color/tone and the tint plumbing is deleted app-wide — while the
+  glyph shapes, the engine, the progress bars and all state colours are
+  untouched, and an active sidebar category steps up to the regular
+  text colour like every other nav item.
 
 ## [0.9.1] - 2026-12-15
 
@@ -686,7 +704,8 @@ uses [Semantic Versioning](https://semver.org/).
 - GitHub Actions for CI and tagged releases (Windows, macOS, Linux and the
   extension zip).
 
-[Unreleased]: https://github.com/assadigit/swiftdl/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/assadigit/swiftdl/compare/v0.9.2...HEAD
+[0.9.2]: https://github.com/assadigit/swiftdl/compare/v0.9.1...v0.9.2
 [0.9.1]: https://github.com/assadigit/swiftdl/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/assadigit/swiftdl/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/harshsinghsv/swiftdl/compare/v0.7.0...v0.8.0
