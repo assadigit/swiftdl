@@ -43,8 +43,16 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 
 /* progress: amount and percent above the bar, speed and time below */
 .p-top { display: flex; align-items: baseline; justify-content: space-between; margin: 20px 0 8px; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
-.p-pct { font-size: 13px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.p-pct { font-size: 15px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
 .p-meta { margin-top: 8px; min-height: 16px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: pre; }
+/* The owner's v0.9.0 real-machine acceptance pass found the 6px hairline
+   (the shared .segbar base in styles.css) too slight for the window whose
+   whole job is showing one download's progress: this surface doubles it to
+   a chunky, IDM-style bar and the percent reads larger to match (above).
+   The list and inspector bars (.rbar/.ins-bar in styles.css) keep their
+   own finer scale — this override lives in the window's own sheet, which
+   only download.html loads. */
+.segbar { height: 12px; border-radius: 6px; }
 
 /* read-only label/value rows (the progress and complete views) */
 .kv { display: grid; grid-template-columns: 92px minmax(0, 1fr); row-gap: 2px; margin-top: 16px; font-size: 12.5px; }
