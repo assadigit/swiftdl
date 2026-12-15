@@ -1084,6 +1084,16 @@ at the repo root).
     publishes when satisfied — the workflow's own designed step. The
     per-OS acceptance checks (TESTING-AND-ACCEPTANCE §4) remain the
     owner's lane, now with built installers in hand.
+    *Amended same day (release infrastructure):* the first dispatch
+    failed the Linux build — 9.1's rodio/alsa-sys needs ALSA's pkg-config
+    file and the workflows' Linux dep list predated the sounds work
+    (SETUP-RUST-ENV.md knew; the workflows were never updated — CI
+    never runs on this fork, push events don't trigger workflows here).
+    Fixed libasound2-dev into BOTH release.yml and ci.yml (pushed to
+    main after the tag — the dispatch mechanism runs the workflow
+    definition from main while the jobs build the tag's code), the
+    failed run cancelled, its draft deleted, and the workflow
+    re-dispatched clean for v0.9.0.
 
 
 ## Architecture map (Session 0.1 audit)
