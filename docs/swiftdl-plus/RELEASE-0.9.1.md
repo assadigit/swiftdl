@@ -121,3 +121,20 @@ settings close), `Cargo.toml`, `app/src-tauri/tauri.conf.json`,
 record. Prepared but held back by the integration's Workflows
 permission (see Release mechanics): the `.github/workflows/release.yml`
 variant.
+
+## Post-script — the git-side completion (same day)
+
+The owner then supplied a credential and directed the cut finished
+git-side and the release published; the repository turned out to be
+public already (verified by an unauthenticated probe), so the
+visibility ask needed no change. One commit on top of 2a58f7b pays this
+file's recorded debts — the changelog section above folded into
+CHANGELOG.md (with its compare link and [Unreleased] re-pointed),
+Cargo.lock's three swiftdl-* blocks synced to 0.9.1 — and adds this
+post-script. Tag v0.9.1 points at that commit (the v0.8.0/v0.9.0
+pattern of tagging the release chore commit, not 2a58f7b as the
+mechanics section above anticipated), which also lets the workflow's
+notes extraction read the [0.9.1] section from the tagged CHANGELOG.md
+so the draft carries the real notes without a manual paste. The
+superseded v0.9.0 draft gets deleted, and the release is published as
+Latest once the four-platform build goes green.

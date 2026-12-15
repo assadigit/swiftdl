@@ -6,6 +6,22 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-15
+
+### Fixed
+- The per-download progress window's bar is now a chunky, IDM-style bar
+  (12px, up from the 6px hairline the shared bar style used) with the
+  percent reading larger above it — the owner's real-machine pass on the
+  v0.9.0 build found the thin bar undersized for the window whose whole
+  job is showing one download's progress. The main list and inspector
+  bars keep their own finer scale.
+- Settings now always has a visible way to close it: an X on every tab,
+  and the tabs with nothing to save (About; Browser before the store
+  listing) swap Cancel/Save for a footer Close button instead of hiding
+  the footer entirely — the v0.9.0 pass found those tabs left Escape as
+  the only way out. The X and Close behave exactly like Cancel: unsaved
+  edits and the unsaved theme preview are discarded.
+
 ## [0.9.0] - 2026-12-15
 
 ### Added
@@ -654,7 +670,8 @@ uses [Semantic Versioning](https://semver.org/).
 - GitHub Actions for CI and tagged releases (Windows, macOS, Linux and the
   extension zip).
 
-[Unreleased]: https://github.com/assadigit/swiftdl/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/assadigit/swiftdl/compare/v0.9.1...HEAD
+[0.9.1]: https://github.com/assadigit/swiftdl/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/assadigit/swiftdl/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/harshsinghsv/swiftdl/compare/v0.7.0...v0.8.0
 [0.4.2]: https://github.com/harshsinghsv/swiftdl/compare/v0.4.1...v0.4.2
