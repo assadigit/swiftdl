@@ -1058,6 +1058,33 @@ at the repo root).
       sessions resume from the pushed HEAD for post-SwiftDL+ work or
       the owner's design decisions, never restarting completed work.
 
+36. **Release 0.9.0 (2026-12-15) — the owner directed the cut, reversing
+    #35's owner-run-release boundary by the owner's own instruction; the
+    v0.8.0 release recipe (9385883) followed verbatim.** The owner's
+    "release the final version so i can test" supersedes the 10.3
+    handoff's no-release boundary. The cut: CHANGELOG [Unreleased] →
+    [0.9.0] - 2026-12-15 (semver minor — the section is Added + Changed,
+    nothing breaking; a fresh empty [Unreleased] above it; the two new
+    compare links point at this repository, where the tags verifiably
+    live); version strings bumped in the workspace Cargo.toml + the
+    three swiftdl-* blocks in Cargo.lock + tauri.conf.json +
+    extension/manifest.json (hand-edited strings — no Rust source, no
+    code, no identifier changed; bit-set/bit-vec's own 0.8.0 in the lock
+    deliberately untouched). QA at the release state follows the 0.8.0
+    precedent: the Node battery re-run green (npm run build, npm run
+    check with the contract groups, tools/test_extension.cjs exit 0);
+    cargo NOT re-run — the cut changes no Rust source and the
+    10.3-handoff record stands (110/0/11), the same way 9385883 cited
+    its session-2 record per the owner's 2026-12-11 decision. Tag
+    v0.9.0 pushed on the cut commit; release.yml builds the draft
+    release (Windows x64 + the experimental ARM64, macOS universal,
+    Linux AppImage/deb/rpm, the extension zip/xpi, SHA256SUMS) with
+    notes extracted from the [0.9.0] changelog section. The owner tests
+    from the draft (drafts and their assets are owner-visible) and
+    publishes when satisfied — the workflow's own designed step. The
+    per-OS acceptance checks (TESTING-AND-ACCEPTANCE §4) remain the
+    owner's lane, now with built installers in hand.
+
 
 ## Architecture map (Session 0.1 audit)
 

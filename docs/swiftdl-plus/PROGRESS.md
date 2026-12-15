@@ -223,6 +223,15 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   state, the owner's remaining per-OS acceptance checks, the
   known-issues design notes, and the standing next-steps for
   post-SwiftDL+ work).
+- **Release 0.9.0 (2026-12-15):** the owner-directed release cut
+  (DECISIONS #36) — CHANGELOG [Unreleased] → [0.9.0] - 2026-12-15,
+  version strings bumped (workspace Cargo.toml, the three swiftdl-*
+  Cargo.lock blocks, tauri.conf.json, extension/manifest.json; strings
+  only, no code changed), the Node battery green at the release state,
+  Rust green on record from the 10.3 handoff (110/0/11, the v0.8.0
+  cut's precedent), tag v0.9.0 pushed — release.yml builds the draft
+  release (Windows x64 + ARM64, macOS universal, Linux, the extension,
+  checksums); the owner tests from the draft and publishes.
 - **3.2 re-verify restoration (2026-12-13, the Session 4.1 run):** defect confirmed
   live on origin/main (revealed copy button opacity 0 without hover — 0 glyph
   pixels in its rect; own line below the URL block, 0.125px past the panel
