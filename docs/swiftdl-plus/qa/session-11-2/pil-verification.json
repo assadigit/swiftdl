@@ -1,0 +1,2192 @@
+{
+ "before": {
+  "dark:main": [
+   {
+    "label": "dark:main[0]",
+    "strokePx": 286,
+    "strokeMean": [
+     121.6,
+     96.4,
+     176.8
+    ],
+    "strokeSpread": 80,
+    "coreMean": [
+     127.2,
+     100.3,
+     186.0
+    ],
+    "coreSpread": 48,
+    "coreLift": 99,
+    "coreDevFromMuted": 52,
+    "tileBg": [
+     38,
+     38,
+     38
+    ],
+    "tileBgSpread": 0,
+    "neutral": false
+   },
+   {
+    "label": "dark:main[1]",
+    "strokePx": 273,
+    "strokeMean": [
+     179.2,
+     91.3,
+     140.4
+    ],
+    "strokeSpread": 87,
+    "coreMean": [
+     185.9,
+     93.8,
+     145.2
+    ],
+    "coreSpread": 47,
+    "coreLift": 103,
+    "coreDevFromMuted": 59,
+    "tileBg": [
+     38,
+     38,
+     38
+    ],
+    "tileBgSpread": 0,
+    "neutral": false
+   },
+   {
+    "label": "dark:main[2]",
+    "strokePx": 371,
+    "strokeMean": [
+     65.7,
+     110.9,
+     170.3
+    ],
+    "strokeSpread": 104,
+    "coreMean": [
+     73.5,
+     131.3,
+     207.1
+    ],
+    "coreSpread": 69,
+    "coreLift": 99,
+    "coreDevFromMuted": 79,
+    "tileBg": [
+     38,
+     38,
+     38
+    ],
+    "tileBgSpread": 0,
+    "neutral": false
+   },
+   {
+    "label": "dark:main[3]",
+    "strokePx": 350,
+    "strokeMean": [
+     162.5,
+     125.4,
+     56.4
+    ],
+    "strokeSpread": 106,
+    "coreMean": [
+     180.8,
+     138.3,
+     59.2
+    ],
+    "coreSpread": 66,
+    "coreLift": 88,
+    "coreDevFromMuted": 93,
+    "tileBg": [
+     38,
+     38,
+     38
+    ],
+    "tileBgSpread": 0,
+    "neutral": false
+   },
+   {
+    "label": "dark:main[4]",
+    "strokePx": 377,
+    "strokeMean": [
+     59.2,
+     146.4,
+     123.7
+    ],
+    "strokeSpread": 87,
+    "coreMean": [
+     65.0,
+     175.8,
+     146.7
+    ],
+    "coreSpread": 64,
+    "coreLift": 91,
+    "coreDevFromMuted": 88,
+    "tileBg": [
+     38,
+     38,
+     38
+    ],
+    "tileBgSpread": 0,
+    "neutral": false
+   },
+   {
+    "label": "dark:main[5]",
+    "strokePx": 407,
+    "strokeMean": [
+     179.8,
+     112.1,
+     72.6
+    ],
+    "strokeSpread": 107,
+    "coreMean": [
+     218.9,
+     132.6,
+     82.4
+    ],
+    "coreSpread": 74,
+    "coreLift": 106,
+    "coreDevFromMuted": 70,
+    "tileBg": [
+     38,
+     38,
+     38
+    ],
+    "tileBgSpread": 0,
+    "neutral": false
+   },
+   {
+    "label": "dark:main[6]",
+    "strokePx": 337,
+    "strokeMean": [
+     118.1,
+     123.1,
+     130.6
+    ],
+    "strokeSpread": 12,
+    "coreMean": [
+     131.5,
+     137.4,
+     146.1
+    ],
+    "coreSpread": 7,
+    "coreLift": 100,
+    "coreDevFromMuted": 21,
+    "tileBg": [
+     38,
+     38,
+     38
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   }
+  ],
+  "dark:rowType": [
+   {
+    "label": "dark:rowType[0]",
+    "strokePx": 492,
+    "strokeMean": [
+     174.6,
+     134.4,
+     59.0
+    ],
+    "strokeSpread": 115,
+    "coreMean": [
+     185.5,
+     141.7,
+     59.7
+    ],
+    "coreSpread": 69,
+    "coreLift": 91,
+    "coreDevFromMuted": 93,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": false
+   },
+   {
+    "label": "dark:rowType[1]",
+    "strokePx": 451,
+    "strokeMean": [
+     124.3,
+     98.7,
+     180.7
+    ],
+    "strokeSpread": 81,
+    "coreMean": [
+     128.6,
+     101.4,
+     188.6
+    ],
+    "coreSpread": 49,
+    "coreLift": 102,
+    "coreDevFromMuted": 51,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": false
+   },
+   {
+    "label": "dark:rowType[2]",
+    "strokePx": 545,
+    "strokeMean": [
+     68.7,
+     118.0,
+     182.6
+    ],
+    "strokeSpread": 113,
+    "coreMean": [
+     71.7,
+     127.1,
+     199.6
+    ],
+    "coreSpread": 66,
+    "coreLift": 95,
+    "coreDevFromMuted": 81,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": false
+   },
+   {
+    "label": "dark:rowType[3]",
+    "strokePx": 416,
+    "strokeMean": [
+     181.7,
+     92.9,
+     142.5
+    ],
+    "strokeSpread": 88,
+    "coreMean": [
+     186.3,
+     94.7,
+     145.8
+    ],
+    "coreSpread": 47,
+    "coreLift": 105,
+    "coreDevFromMuted": 58,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": false
+   },
+   {
+    "label": "dark:rowType[4]",
+    "strokePx": 492,
+    "strokeMean": [
+     174.8,
+     134.4,
+     59.0
+    ],
+    "strokeSpread": 115,
+    "coreMean": [
+     185.6,
+     141.7,
+     59.7
+    ],
+    "coreSpread": 69,
+    "coreLift": 92,
+    "coreDevFromMuted": 93,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": false
+   },
+   {
+    "label": "dark:rowType[5]",
+    "strokePx": 571,
+    "strokeMean": [
+     60.4,
+     151.1,
+     127.2
+    ],
+    "strokeSpread": 90,
+    "coreMean": [
+     61.0,
+     157.4,
+     132.0
+    ],
+    "coreSpread": 55,
+    "coreLift": 79,
+    "coreDevFromMuted": 91,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": false
+   },
+   {
+    "label": "dark:rowType[6]",
+    "strokePx": 488,
+    "strokeMean": [
+     175.8,
+     135.0,
+     58.9
+    ],
+    "strokeSpread": 116,
+    "coreMean": [
+     185.7,
+     141.7,
+     59.7
+    ],
+    "coreSpread": 69,
+    "coreLift": 92,
+    "coreDevFromMuted": 93,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": false
+   },
+   {
+    "label": "dark:rowType[7]",
+    "strokePx": 545,
+    "strokeMean": [
+     68.7,
+     118.0,
+     182.6
+    ],
+    "strokeSpread": 113,
+    "coreMean": [
+     71.7,
+     127.1,
+     199.6
+    ],
+    "coreSpread": 66,
+    "coreLift": 95,
+    "coreDevFromMuted": 81,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": false
+   },
+   {
+    "label": "dark:rowType[8]",
+    "strokePx": 416,
+    "strokeMean": [
+     181.7,
+     92.9,
+     142.5
+    ],
+    "strokeSpread": 88,
+    "coreMean": [
+     186.3,
+     94.7,
+     145.8
+    ],
+    "coreSpread": 47,
+    "coreLift": 105,
+    "coreDevFromMuted": 58,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": false
+   }
+  ],
+  "light:main": [
+   {
+    "label": "light:main[0]",
+    "strokePx": 232,
+    "strokeMean": [
+     168.4,
+     138.9,
+     231.3
+    ],
+    "strokeSpread": 92,
+    "coreMean": [
+     168.4,
+     138.9,
+     231.3
+    ],
+    "coreSpread": 51,
+    "coreLift": 55,
+    "coreDevFromMuted": 131,
+    "tileBg": [
+     236,
+     235,
+     228
+    ],
+    "tileBgSpread": 8,
+    "neutral": false
+   },
+   {
+    "label": "light:main[1]",
+    "strokePx": 256,
+    "strokeMean": [
+     220.2,
+     128.1,
+     178.2
+    ],
+    "strokeSpread": 92,
+    "coreMean": [
+     220.2,
+     128.1,
+     178.2
+    ],
+    "coreSpread": 47,
+    "coreLift": 57,
+    "coreDevFromMuted": 121,
+    "tileBg": [
+     236,
+     235,
+     228
+    ],
+    "tileBgSpread": 8,
+    "neutral": false
+   },
+   {
+    "label": "light:main[2]",
+    "strokePx": 323,
+    "strokeMean": [
+     117.5,
+     167.0,
+     231.0
+    ],
+    "strokeSpread": 113,
+    "coreMean": [
+     98.9,
+     156.4,
+     231.5
+    ],
+    "coreSpread": 69,
+    "coreLift": 73,
+    "coreDevFromMuted": 131,
+    "tileBg": [
+     236,
+     235,
+     228
+    ],
+    "tileBgSpread": 8,
+    "neutral": false
+   },
+   {
+    "label": "light:main[3]",
+    "strokePx": 291,
+    "strokeMean": [
+     221.0,
+     178.4,
+     98.1
+    ],
+    "strokeSpread": 122,
+    "coreMean": [
+     221.0,
+     178.4,
+     98.1
+    ],
+    "coreSpread": 67,
+    "coreLift": 67,
+    "coreDevFromMuted": 122,
+    "tileBg": [
+     236,
+     235,
+     228
+    ],
+    "tileBgSpread": 8,
+    "neutral": false
+   },
+   {
+    "label": "light:main[4]",
+    "strokePx": 401,
+    "strokeMean": [
+     116.3,
+     199.5,
+     175.7
+    ],
+    "strokeSpread": 83,
+    "coreMean": [
+     77.3,
+     188.1,
+     158.5
+    ],
+    "coreSpread": 63,
+    "coreLift": 91,
+    "coreDevFromMuted": 81,
+    "tileBg": [
+     236,
+     235,
+     228
+    ],
+    "tileBgSpread": 8,
+    "neutral": false
+   },
+   {
+    "label": "light:main[5]",
+    "strokePx": 351,
+    "strokeMean": [
+     230.2,
+     154.4,
+     109.2
+    ],
+    "strokeSpread": 121,
+    "coreMean": [
+     229.4,
+     143.2,
+     92.8
+    ],
+    "coreSpread": 74,
+    "coreLift": 77,
+    "coreDevFromMuted": 130,
+    "tileBg": [
+     236,
+     235,
+     228
+    ],
+    "tileBgSpread": 8,
+    "neutral": false
+   },
+   {
+    "label": "light:main[6]",
+    "strokePx": 289,
+    "strokeMean": [
+     161.7,
+     167.2,
+     174.2
+    ],
+    "strokeSpread": 12,
+    "coreMean": [
+     158.0,
+     163.8,
+     171.5
+    ],
+    "coreSpread": 7,
+    "coreLift": 68,
+    "coreDevFromMuted": 71,
+    "tileBg": [
+     236,
+     235,
+     228
+    ],
+    "tileBgSpread": 8,
+    "neutral": false
+   }
+  ],
+  "light:rowType": [
+   {
+    "label": "light:rowType[0]",
+    "strokePx": 467,
+    "strokeMean": [
+     221.6,
+     179.1,
+     98.4
+    ],
+    "strokeSpread": 123,
+    "coreMean": [
+     221.0,
+     177.1,
+     94.0
+    ],
+    "coreSpread": 70,
+    "coreLift": 72,
+    "coreDevFromMuted": 122,
+    "tileBg": [
+     240,
+     239,
+     232
+    ],
+    "tileBgSpread": 8,
+    "neutral": false
+   },
+   {
+    "label": "light:rowType[1]",
+    "strokePx": 378,
+    "strokeMean": [
+     168.6,
+     138.8,
+     232.0
+    ],
+    "strokeSpread": 93,
+    "coreMean": [
+     168.6,
+     138.8,
+     232.0
+    ],
+    "coreSpread": 52,
+    "coreLift": 57,
+    "coreDevFromMuted": 131,
+    "tileBg": [
+     240,
+     239,
+     232
+    ],
+    "tileBgSpread": 8,
+    "neutral": false
+   },
+   {
+    "label": "light:rowType[2]",
+    "strokePx": 524,
+    "strokeMean": [
+     115.6,
+     166.3,
+     232.0
+    ],
+    "strokeSpread": 116,
+    "coreMean": [
+     105.4,
+     160.5,
+     232.0
+    ],
+    "coreSpread": 66,
+    "coreLift": 71,
+    "coreDevFromMuted": 131,
+    "tileBg": [
+     240,
+     239,
+     232
+    ],
+    "tileBgSpread": 8,
+    "neutral": false
+   },
+   {
+    "label": "light:rowType[3]",
+    "strokePx": 370,
+    "strokeMean": [
+     219.7,
+     121.5,
+     175.4
+    ],
+    "strokeSpread": 98,
+    "coreMean": [
+     219.7,
+     121.5,
+     175.4
+    ],
+    "coreSpread": 50,
+    "coreLift": 64,
+    "coreDevFromMuted": 120,
+    "tileBg": [
+     240,
+     239,
+     232
+    ],
+    "tileBgSpread": 8,
+    "neutral": false
+   },
+   {
+    "label": "light:rowType[4]",
+    "strokePx": 467,
+    "strokeMean": [
+     221.8,
+     178.9,
+     98.4
+    ],
+    "strokeSpread": 123,
+    "coreMean": [
+     221.2,
+     176.9,
+     94.0
+    ],
+    "coreSpread": 70,
+    "coreLift": 72,
+    "coreDevFromMuted": 122,
+    "tileBg": [
+     240,
+     239,
+     232
+    ],
+    "tileBgSpread": 8,
+    "neutral": false
+   },
+   {
+    "label": "light:rowType[5]",
+    "strokePx": 555,
+    "strokeMean": [
+     103.3,
+     196.4,
+     170.4
+    ],
+    "strokeSpread": 93,
+    "coreMean": [
+     99.1,
+     195.1,
+     168.5
+    ],
+    "coreSpread": 55,
+    "coreLift": 82,
+    "coreDevFromMuted": 88,
+    "tileBg": [
+     240,
+     239,
+     232
+    ],
+    "tileBgSpread": 8,
+    "neutral": false
+   },
+   {
+    "label": "light:rowType[6]",
+    "strokePx": 468,
+    "strokeMean": [
+     221.8,
+     179.0,
+     98.6
+    ],
+    "strokeSpread": 123,
+    "coreMean": [
+     221.2,
+     176.9,
+     94.0
+    ],
+    "coreSpread": 70,
+    "coreLift": 72,
+    "coreDevFromMuted": 122,
+    "tileBg": [
+     240,
+     239,
+     232
+    ],
+    "tileBgSpread": 8,
+    "neutral": false
+   },
+   {
+    "label": "light:rowType[7]",
+    "strokePx": 524,
+    "strokeMean": [
+     115.6,
+     166.3,
+     232.0
+    ],
+    "strokeSpread": 116,
+    "coreMean": [
+     105.4,
+     160.5,
+     232.0
+    ],
+    "coreSpread": 66,
+    "coreLift": 71,
+    "coreDevFromMuted": 131,
+    "tileBg": [
+     240,
+     239,
+     232
+    ],
+    "tileBgSpread": 8,
+    "neutral": false
+   },
+   {
+    "label": "light:rowType[8]",
+    "strokePx": 370,
+    "strokeMean": [
+     219.7,
+     121.5,
+     175.4
+    ],
+    "strokeSpread": 98,
+    "coreMean": [
+     219.7,
+     121.5,
+     175.4
+    ],
+    "coreSpread": 50,
+    "coreLift": 64,
+    "coreDevFromMuted": 120,
+    "tileBg": [
+     240,
+     239,
+     232
+    ],
+    "tileBgSpread": 8,
+    "neutral": false
+   }
+  ],
+  "dark:insGlyph": [
+   {
+    "label": "dark:insGlyph[0]",
+    "strokePx": 591,
+    "strokeMean": [
+     201.6,
+     153.2,
+     62.9
+    ],
+    "strokeSpread": 138,
+    "coreMean": [
+     201.6,
+     153.2,
+     62.9
+    ],
+    "coreSpread": 76,
+    "coreLift": 96,
+    "coreDevFromMuted": 90,
+    "tileBg": [
+     43,
+     43,
+     43
+    ],
+    "tileBgSpread": 0,
+    "neutral": false
+   }
+  ],
+  "dark:catName": [],
+  "dark:ftIc": [
+   {
+    "label": "dark:ftIc[0]",
+    "strokePx": 286,
+    "strokeMean": [
+     121.3,
+     96.1,
+     176.5
+    ],
+    "strokeSpread": 80,
+    "coreMean": [
+     127.0,
+     100.1,
+     185.8
+    ],
+    "coreSpread": 48,
+    "coreLift": 100,
+    "coreDevFromMuted": 52,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": false
+   },
+   {
+    "label": "dark:ftIc[1]",
+    "strokePx": 377,
+    "strokeMean": [
+     58.9,
+     146.1,
+     123.4
+    ],
+    "strokeSpread": 87,
+    "coreMean": [
+     64.9,
+     175.7,
+     146.7
+    ],
+    "coreSpread": 64,
+    "coreLift": 92,
+    "coreDevFromMuted": 88,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": false
+   },
+   {
+    "label": "dark:ftIc[2]",
+    "strokePx": 351,
+    "strokeMean": [
+     161.8,
+     124.8,
+     56.0
+    ],
+    "strokeSpread": 105,
+    "coreMean": [
+     180.5,
+     138.0,
+     58.9
+    ],
+    "coreSpread": 66,
+    "coreLift": 88,
+    "coreDevFromMuted": 94,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": false
+   },
+   {
+    "label": "dark:ftIc[3]",
+    "strokePx": 407,
+    "strokeMean": [
+     179.5,
+     111.8,
+     72.3
+    ],
+    "strokeSpread": 107,
+    "coreMean": [
+     218.9,
+     132.6,
+     82.4
+    ],
+    "coreSpread": 74,
+    "coreLift": 107,
+    "coreDevFromMuted": 70,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": false
+   },
+   {
+    "label": "dark:ftIc[4]",
+    "strokePx": 337,
+    "strokeMean": [
+     117.8,
+     122.9,
+     130.3
+    ],
+    "strokeSpread": 12,
+    "coreMean": [
+     131.4,
+     137.3,
+     146.0
+    ],
+    "coreSpread": 7,
+    "coreLift": 101,
+    "coreDevFromMuted": 21,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   }
+  ],
+  "dark:winGlyph": [
+   {
+    "label": "dark:winGlyph[0]",
+    "strokePx": 1045,
+    "strokeMean": [
+     192.6,
+     146.7,
+     61.0
+    ],
+    "strokeSpread": 131,
+    "coreMean": [
+     201.9,
+     153.3,
+     62.4
+    ],
+    "coreSpread": 76,
+    "coreLift": 102,
+    "coreDevFromMuted": 90,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": false
+   }
+  ],
+  "light:winGlyph": [
+   {
+    "label": "light:winGlyph[0]",
+    "strokePx": 1042,
+    "strokeMean": [
+     220.1,
+     173.9,
+     87.0
+    ],
+    "strokeSpread": 133,
+    "coreMean": [
+     218.9,
+     170.2,
+     78.8
+    ],
+    "coreSpread": 77,
+    "coreLift": 81,
+    "coreDevFromMuted": 119,
+    "tileBg": [
+     240,
+     239,
+     232
+    ],
+    "tileBgSpread": 8,
+    "neutral": false
+   }
+  ]
+ },
+ "after": {
+  "dark:main": [
+   {
+    "label": "dark:main[0]",
+    "strokePx": 282,
+    "strokeMean": [
+     121.1,
+     121.1,
+     121.1
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     121.1,
+     121.1,
+     121.1
+    ],
+    "coreSpread": 0,
+    "coreLift": 83,
+    "coreDevFromMuted": 31,
+    "tileBg": [
+     38,
+     38,
+     38
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   },
+   {
+    "label": "dark:main[1]",
+    "strokePx": 272,
+    "strokeMean": [
+     128.7,
+     128.7,
+     128.7
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     132.8,
+     132.8,
+     132.8
+    ],
+    "coreSpread": 0,
+    "coreLift": 94,
+    "coreDevFromMuted": 20,
+    "tileBg": [
+     38,
+     38,
+     38
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   },
+   {
+    "label": "dark:main[2]",
+    "strokePx": 371,
+    "strokeMean": [
+     116.3,
+     116.3,
+     116.3
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     138.3,
+     138.3,
+     138.3
+    ],
+    "coreSpread": 0,
+    "coreLift": 100,
+    "coreDevFromMuted": 14,
+    "tileBg": [
+     38,
+     38,
+     38
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   },
+   {
+    "label": "dark:main[3]",
+    "strokePx": 351,
+    "strokeMean": [
+     117.5,
+     117.5,
+     117.5
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     129.2,
+     129.2,
+     129.2
+    ],
+    "coreSpread": 0,
+    "coreLift": 91,
+    "coreDevFromMuted": 23,
+    "tileBg": [
+     38,
+     38,
+     38
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   },
+   {
+    "label": "dark:main[4]",
+    "strokePx": 426,
+    "strokeMean": [
+     115.6,
+     115.6,
+     115.6
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     145.6,
+     145.6,
+     145.6
+    ],
+    "coreSpread": 0,
+    "coreLift": 107,
+    "coreDevFromMuted": 7,
+    "tileBg": [
+     38,
+     38,
+     38
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   },
+   {
+    "label": "dark:main[5]",
+    "strokePx": 407,
+    "strokeMean": [
+     123.3,
+     123.3,
+     123.3
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     146.8,
+     146.8,
+     146.8
+    ],
+    "coreSpread": 0,
+    "coreLift": 108,
+    "coreDevFromMuted": 6,
+    "tileBg": [
+     38,
+     38,
+     38
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   },
+   {
+    "label": "dark:main[6]",
+    "strokePx": 337,
+    "strokeMean": [
+     123.1,
+     123.1,
+     123.1
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     137.3,
+     137.3,
+     137.3
+    ],
+    "coreSpread": 0,
+    "coreLift": 99,
+    "coreDevFromMuted": 15,
+    "tileBg": [
+     38,
+     38,
+     38
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   }
+  ],
+  "dark:rowType": [
+   {
+    "label": "dark:rowType[0]",
+    "strokePx": 492,
+    "strokeMean": [
+     126.0,
+     126.0,
+     126.0
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     132.6,
+     132.6,
+     132.6
+    ],
+    "coreSpread": 0,
+    "coreLift": 95,
+    "coreDevFromMuted": 20,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   },
+   {
+    "label": "dark:rowType[1]",
+    "strokePx": 446,
+    "strokeMean": [
+     123.6,
+     123.6,
+     123.6
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     125.3,
+     125.3,
+     125.3
+    ],
+    "coreSpread": 0,
+    "coreLift": 88,
+    "coreDevFromMuted": 27,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   },
+   {
+    "label": "dark:rowType[2]",
+    "strokePx": 545,
+    "strokeMean": [
+     123.9,
+     123.9,
+     123.9
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     133.8,
+     133.8,
+     133.8
+    ],
+    "coreSpread": 0,
+    "coreLift": 96,
+    "coreDevFromMuted": 19,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   },
+   {
+    "label": "dark:rowType[3]",
+    "strokePx": 401,
+    "strokeMean": [
+     133.2,
+     133.2,
+     133.2
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     133.2,
+     133.2,
+     133.2
+    ],
+    "coreSpread": 0,
+    "coreLift": 96,
+    "coreDevFromMuted": 19,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   },
+   {
+    "label": "dark:rowType[4]",
+    "strokePx": 492,
+    "strokeMean": [
+     126.1,
+     126.1,
+     126.1
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     132.7,
+     132.7,
+     132.7
+    ],
+    "coreSpread": 0,
+    "coreLift": 95,
+    "coreDevFromMuted": 20,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   },
+   {
+    "label": "dark:rowType[5]",
+    "strokePx": 572,
+    "strokeMean": [
+     126.5,
+     126.5,
+     126.5
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     131.4,
+     131.4,
+     131.4
+    ],
+    "coreSpread": 0,
+    "coreLift": 94,
+    "coreDevFromMuted": 21,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   },
+   {
+    "label": "dark:rowType[6]",
+    "strokePx": 488,
+    "strokeMean": [
+     126.7,
+     126.7,
+     126.7
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     132.8,
+     132.8,
+     132.8
+    ],
+    "coreSpread": 0,
+    "coreLift": 95,
+    "coreDevFromMuted": 20,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   },
+   {
+    "label": "dark:rowType[7]",
+    "strokePx": 545,
+    "strokeMean": [
+     123.9,
+     123.9,
+     123.9
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     133.8,
+     133.8,
+     133.8
+    ],
+    "coreSpread": 0,
+    "coreLift": 96,
+    "coreDevFromMuted": 19,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   },
+   {
+    "label": "dark:rowType[8]",
+    "strokePx": 401,
+    "strokeMean": [
+     133.2,
+     133.2,
+     133.2
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     133.2,
+     133.2,
+     133.2
+    ],
+    "coreSpread": 0,
+    "coreLift": 96,
+    "coreDevFromMuted": 19,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   }
+  ],
+  "light:main": [
+   {
+    "label": "light:main[0]",
+    "strokePx": 287,
+    "strokeMean": [
+     137.9,
+     143.3,
+     136.4
+    ],
+    "strokeSpread": 6,
+    "coreMean": [
+     131.1,
+     136.9,
+     130.1
+    ],
+    "coreSpread": 4,
+    "coreLift": 100,
+    "coreDevFromMuted": 32,
+    "tileBg": [
+     236,
+     235,
+     228
+    ],
+    "tileBgSpread": 8,
+    "neutral": true
+   },
+   {
+    "label": "light:main[1]",
+    "strokePx": 274,
+    "strokeMean": [
+     127.8,
+     134.0,
+     126.9
+    ],
+    "strokeSpread": 7,
+    "coreMean": [
+     122.4,
+     128.9,
+     121.9
+    ],
+    "coreSpread": 4,
+    "coreLift": 108,
+    "coreDevFromMuted": 23,
+    "tileBg": [
+     236,
+     235,
+     228
+    ],
+    "tileBgSpread": 8,
+    "neutral": true
+   },
+   {
+    "label": "light:main[2]",
+    "strokePx": 374,
+    "strokeMean": [
+     142.9,
+     147.9,
+     141.0
+    ],
+    "strokeSpread": 6,
+    "coreMean": [
+     116.3,
+     123.0,
+     116.2
+    ],
+    "coreSpread": 4,
+    "coreLift": 114,
+    "coreDevFromMuted": 17,
+    "tileBg": [
+     236,
+     235,
+     228
+    ],
+    "tileBgSpread": 8,
+    "neutral": true
+   },
+   {
+    "label": "light:main[3]",
+    "strokePx": 352,
+    "strokeMean": [
+     140.9,
+     146.2,
+     139.1
+    ],
+    "strokeSpread": 7,
+    "coreMean": [
+     126.8,
+     133.0,
+     126.0
+    ],
+    "coreSpread": 4,
+    "coreLift": 104,
+    "coreDevFromMuted": 27,
+    "tileBg": [
+     236,
+     235,
+     228
+    ],
+    "tileBgSpread": 8,
+    "neutral": true
+   },
+   {
+    "label": "light:main[4]",
+    "strokePx": 426,
+    "strokeMean": [
+     143.1,
+     148.2,
+     141.1
+    ],
+    "strokeSpread": 7,
+    "coreMean": [
+     107.3,
+     114.8,
+     107.8
+    ],
+    "coreSpread": 4,
+    "coreLift": 123,
+    "coreDevFromMuted": 8,
+    "tileBg": [
+     236,
+     235,
+     228
+    ],
+    "tileBgSpread": 8,
+    "neutral": true
+   },
+   {
+    "label": "light:main[5]",
+    "strokePx": 414,
+    "strokeMean": [
+     135.3,
+     140.8,
+     133.9
+    ],
+    "strokeSpread": 6,
+    "coreMean": [
+     106.1,
+     113.5,
+     106.6
+    ],
+    "coreSpread": 4,
+    "coreLift": 124,
+    "coreDevFromMuted": 7,
+    "tileBg": [
+     236,
+     235,
+     228
+    ],
+    "tileBgSpread": 8,
+    "neutral": true
+   },
+   {
+    "label": "light:main[6]",
+    "strokePx": 338,
+    "strokeMean": [
+     134.2,
+     139.9,
+     133.0
+    ],
+    "strokeSpread": 6,
+    "coreMean": [
+     117.0,
+     123.9,
+     116.9
+    ],
+    "coreSpread": 4,
+    "coreLift": 113,
+    "coreDevFromMuted": 17,
+    "tileBg": [
+     236,
+     235,
+     228
+    ],
+    "tileBgSpread": 8,
+    "neutral": true
+   }
+  ],
+  "light:rowType": [
+   {
+    "label": "light:rowType[0]",
+    "strokePx": 497,
+    "strokeMean": [
+     132.6,
+     138.4,
+     131.5
+    ],
+    "strokeSpread": 6,
+    "coreMean": [
+     123.4,
+     129.9,
+     123.0
+    ],
+    "coreSpread": 4,
+    "coreLift": 111,
+    "coreDevFromMuted": 24,
+    "tileBg": [
+     240,
+     239,
+     232
+    ],
+    "tileBgSpread": 8,
+    "neutral": true
+   },
+   {
+    "label": "light:rowType[1]",
+    "strokePx": 431,
+    "strokeMean": [
+     131.9,
+     137.6,
+     130.8
+    ],
+    "strokeSpread": 6,
+    "coreMean": [
+     130.1,
+     135.9,
+     129.1
+    ],
+    "coreSpread": 4,
+    "coreLift": 105,
+    "coreDevFromMuted": 31,
+    "tileBg": [
+     240,
+     239,
+     232
+    ],
+    "tileBgSpread": 8,
+    "neutral": true
+   },
+   {
+    "label": "light:rowType[2]",
+    "strokePx": 530,
+    "strokeMean": [
+     131.9,
+     137.7,
+     130.9
+    ],
+    "strokeSpread": 6,
+    "coreMean": [
+     122.1,
+     128.4,
+     121.8
+    ],
+    "coreSpread": 4,
+    "coreLift": 112,
+    "coreDevFromMuted": 23,
+    "tileBg": [
+     240,
+     239,
+     232
+    ],
+    "tileBgSpread": 8,
+    "neutral": true
+   },
+   {
+    "label": "light:rowType[3]",
+    "strokePx": 417,
+    "strokeMean": [
+     126.5,
+     132.7,
+     125.7
+    ],
+    "strokeSpread": 7,
+    "coreMean": [
+     123.2,
+     129.6,
+     122.5
+    ],
+    "coreSpread": 4,
+    "coreLift": 111,
+    "coreDevFromMuted": 24,
+    "tileBg": [
+     240,
+     239,
+     232
+    ],
+    "tileBgSpread": 8,
+    "neutral": true
+   },
+   {
+    "label": "light:rowType[4]",
+    "strokePx": 497,
+    "strokeMean": [
+     132.5,
+     138.2,
+     131.5
+    ],
+    "strokeSpread": 6,
+    "coreMean": [
+     123.3,
+     129.6,
+     122.9
+    ],
+    "coreSpread": 4,
+    "coreLift": 111,
+    "coreDevFromMuted": 24,
+    "tileBg": [
+     240,
+     239,
+     232
+    ],
+    "tileBgSpread": 8,
+    "neutral": true
+   },
+   {
+    "label": "light:rowType[5]",
+    "strokePx": 582,
+    "strokeMean": [
+     132.6,
+     138.3,
+     131.6
+    ],
+    "strokeSpread": 6,
+    "coreMean": [
+     125.0,
+     131.2,
+     124.5
+    ],
+    "coreSpread": 4,
+    "coreLift": 110,
+    "coreDevFromMuted": 26,
+    "tileBg": [
+     240,
+     239,
+     232
+    ],
+    "tileBgSpread": 8,
+    "neutral": true
+   },
+   {
+    "label": "light:rowType[6]",
+    "strokePx": 498,
+    "strokeMean": [
+     132.6,
+     138.3,
+     131.6
+    ],
+    "strokeSpread": 6,
+    "coreMean": [
+     123.3,
+     129.6,
+     122.9
+    ],
+    "coreSpread": 4,
+    "coreLift": 111,
+    "coreDevFromMuted": 24,
+    "tileBg": [
+     240,
+     239,
+     232
+    ],
+    "tileBgSpread": 8,
+    "neutral": true
+   },
+   {
+    "label": "light:rowType[7]",
+    "strokePx": 530,
+    "strokeMean": [
+     131.9,
+     137.7,
+     130.9
+    ],
+    "strokeSpread": 6,
+    "coreMean": [
+     122.1,
+     128.4,
+     121.8
+    ],
+    "coreSpread": 4,
+    "coreLift": 112,
+    "coreDevFromMuted": 23,
+    "tileBg": [
+     240,
+     239,
+     232
+    ],
+    "tileBgSpread": 8,
+    "neutral": true
+   },
+   {
+    "label": "light:rowType[8]",
+    "strokePx": 417,
+    "strokeMean": [
+     126.5,
+     132.7,
+     125.7
+    ],
+    "strokeSpread": 7,
+    "coreMean": [
+     123.2,
+     129.6,
+     122.5
+    ],
+    "coreSpread": 4,
+    "coreLift": 111,
+    "coreDevFromMuted": 24,
+    "tileBg": [
+     240,
+     239,
+     232
+    ],
+    "tileBgSpread": 8,
+    "neutral": true
+   }
+  ],
+  "dark:insGlyph": [
+   {
+    "label": "dark:insGlyph[0]",
+    "strokePx": 594,
+    "strokeMean": [
+     142.8,
+     142.8,
+     142.8
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     142.8,
+     142.8,
+     142.8
+    ],
+    "coreSpread": 0,
+    "coreLift": 99,
+    "coreDevFromMuted": 10,
+    "tileBg": [
+     43,
+     43,
+     43
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   }
+  ],
+  "dark:catName": [
+   {
+    "label": "dark:catName[0]",
+    "strokePx": 246,
+    "strokeMean": [
+     127.3,
+     127.3,
+     127.3
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     132.2,
+     132.2,
+     132.2
+    ],
+    "coreSpread": 0,
+    "coreLift": 84,
+    "coreDevFromMuted": 20,
+    "tileBg": [
+     48,
+     48,
+     48
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   },
+   {
+    "label": "dark:catName[1]",
+    "strokePx": 227,
+    "strokeMean": [
+     132.5,
+     132.5,
+     132.5
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     132.5,
+     132.5,
+     132.5
+    ],
+    "coreSpread": 0,
+    "coreLift": 84,
+    "coreDevFromMuted": 20,
+    "tileBg": [
+     48,
+     48,
+     48
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   },
+   {
+    "label": "dark:catName[2]",
+    "strokePx": 295,
+    "strokeMean": [
+     128.5,
+     128.5,
+     128.5
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     142.4,
+     142.4,
+     142.4
+    ],
+    "coreSpread": 0,
+    "coreLift": 94,
+    "coreDevFromMuted": 10,
+    "tileBg": [
+     48,
+     48,
+     48
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   },
+   {
+    "label": "dark:catName[3]",
+    "strokePx": 272,
+    "strokeMean": [
+     129.3,
+     129.3,
+     129.3
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     135.9,
+     135.9,
+     135.9
+    ],
+    "coreSpread": 0,
+    "coreLift": 87,
+    "coreDevFromMuted": 17,
+    "tileBg": [
+     48,
+     48,
+     48
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   },
+   {
+    "label": "dark:catName[4]",
+    "strokePx": 329,
+    "strokeMean": [
+     127.3,
+     127.3,
+     127.3
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     140.7,
+     140.7,
+     140.7
+    ],
+    "coreSpread": 0,
+    "coreLift": 92,
+    "coreDevFromMuted": 12,
+    "tileBg": [
+     48,
+     48,
+     48
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   },
+   {
+    "label": "dark:catName[5]",
+    "strokePx": 344,
+    "strokeMean": [
+     130.4,
+     130.4,
+     130.4
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     150.4,
+     150.4,
+     150.4
+    ],
+    "coreSpread": 0,
+    "coreLift": 102,
+    "coreDevFromMuted": 2,
+    "tileBg": [
+     48,
+     48,
+     48
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   }
+  ],
+  "dark:ftIc": [
+   {
+    "label": "dark:ftIc[0]",
+    "strokePx": 282,
+    "strokeMean": [
+     120.8,
+     120.8,
+     120.8
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     120.8,
+     120.8,
+     120.8
+    ],
+    "coreSpread": 0,
+    "coreLift": 83,
+    "coreDevFromMuted": 32,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   },
+   {
+    "label": "dark:ftIc[1]",
+    "strokePx": 426,
+    "strokeMean": [
+     115.2,
+     115.2,
+     115.2
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     145.7,
+     145.7,
+     145.7
+    ],
+    "coreSpread": 0,
+    "coreLift": 108,
+    "coreDevFromMuted": 7,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   },
+   {
+    "label": "dark:ftIc[2]",
+    "strokePx": 351,
+    "strokeMean": [
+     117.2,
+     117.2,
+     117.2
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     129.0,
+     129.0,
+     129.0
+    ],
+    "coreSpread": 0,
+    "coreLift": 91,
+    "coreDevFromMuted": 24,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   },
+   {
+    "label": "dark:ftIc[3]",
+    "strokePx": 407,
+    "strokeMean": [
+     123.0,
+     123.0,
+     123.0
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     146.8,
+     146.8,
+     146.8
+    ],
+    "coreSpread": 0,
+    "coreLift": 109,
+    "coreDevFromMuted": 6,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   },
+   {
+    "label": "dark:ftIc[4]",
+    "strokePx": 337,
+    "strokeMean": [
+     122.9,
+     122.9,
+     122.9
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     137.3,
+     137.3,
+     137.3
+    ],
+    "coreSpread": 0,
+    "coreLift": 100,
+    "coreDevFromMuted": 15,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   }
+  ],
+  "dark:winGlyph": [
+   {
+    "label": "dark:winGlyph[0]",
+    "strokePx": 1046,
+    "strokeMean": [
+     137.2,
+     137.2,
+     137.2
+    ],
+    "strokeSpread": 0,
+    "coreMean": [
+     143.2,
+     143.2,
+     143.2
+    ],
+    "coreSpread": 0,
+    "coreLift": 106,
+    "coreDevFromMuted": 9,
+    "tileBg": [
+     37,
+     37,
+     37
+    ],
+    "tileBgSpread": 0,
+    "neutral": true
+   }
+  ],
+  "light:winGlyph": [
+   {
+    "label": "light:winGlyph[0]",
+    "strokePx": 1059,
+    "strokeMean": [
+     119.2,
+     125.9,
+     118.9
+    ],
+    "strokeSpread": 7,
+    "coreMean": [
+     110.7,
+     117.9,
+     110.9
+    ],
+    "coreSpread": 4,
+    "coreLift": 123,
+    "coreDevFromMuted": 11,
+    "tileBg": [
+     240,
+     239,
+     232
+    ],
+    "tileBgSpread": 8,
+    "neutral": true
+   }
+  ]
+ },
+ "afterFails": []
+}

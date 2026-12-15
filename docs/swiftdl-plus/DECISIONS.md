@@ -1147,6 +1147,44 @@ at the repo root).
     remaining finding refuted with measurements or logged; final
     verdict SHIP, 0 Critical / 0 Major (VLM-RESULTS Session 11.1).
 
+39. **Session 11.2 — per-format glyphs go neutral (owner direction,
+    2026-12-15): the Session 5.1 per-category colour tint is retired
+    across the app.** The owner, reviewing the dark instance: the icons
+    per file format "are orange… make them a muted color, like lighter
+    grey on the dark background… I want it to be neutral and lowkey,
+    not orange or any other color." Scope = every mark that identifies
+    a file format by its category: the sidebar Types glyphs, the
+    list-row tiles, the per-download window header glyph, the inspector
+    glyph, the composer/add-dialog tile, the Settings → File types
+    rows — and the Settings → Categories colour dot, which carried no
+    meaning once the tint was retired and became the category's own
+    glyph (the .ft-ic idiom), so both Settings sections read one
+    language. Implementation: the Cat model loses `color`/`tone` (the
+    Bundle A GLYPH set is untouched — the shapes were never the
+    complaint), the `--c`/`.fam` plumbing is deleted from all six
+    sites, and every glyph now reads its surface's own `--muted`
+    token (#999999 dark — literally a lighter grey on the dark
+    background — / #636B64 light), the same quiet-grey idiom as
+    .ni-icon/.h-icon/.empty-icon; an active sidebar category steps up
+    to --text like every other nav item. The .ftile drops its
+    colour-mix tinted background/ring for the .r-tile/.tile neutral
+    idiom (group surface + border ring), so nothing anywhere carries
+    a per-category hue; state colours (green progress/actions, amber
+    paused, red error) are untouched. QA (qa/session-11-2/):
+    before/after captures of every site in both themes, each rect
+    recorded inside the screenshot's own page state; PIL neutrality
+    verification 45/45 glyph sites (dark stroke means spread 0 — pure
+    neutral; light 6–8 = the muted token's own warm grey; the retired
+    tints measured spreads 80–131, the flagged .iso archive glyph
+    (192.6, 146.7, 61.0)); VLM two rounds SHIP 0 Critical / 0 Major
+    (3 non-blocking Minors triaged: the archive/doc glyph similarity
+    is the untouched Bundle A design — the zipper-dash spine is
+    distinct; the faint 3x tile border and the two tile-scale reads
+    are the frozen pre-existing tile idiom, the same token on both
+    surfaces). §8 of the dialog contract test now pins the neutral
+    treatment (the family glyph set + no --c plumbing + the muted
+    rules).
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

@@ -43,10 +43,10 @@ const P: Record<string, string> = {
   // (SWIFTDL-PLUS-BRANDING-ASSETS-v1, Session 5.1; sources preserved at
   // assets/swiftdl-plus/branding-v1/categories/). One 24×24 glyph per
   // category at the designed 1.8 stroke — the inner <g> pins it so the
-  // per-site svg.ic stroke overrides thin only the non-family icons. Every
-  // family site tints the glyph with the category colour through the --c
-  // custom property (see CATS), and one design serves all sizes:
-  // icon(name, true) simply falls back to it.
+  // per-site svg.ic stroke overrides thin only the non-family icons. The
+  // glyphs render in the neutral muted grey of their site (owner decision,
+  // DECISIONS.md #39 — the per-category colour tint was retired), and one
+  // design serves all sizes: icon(name, true) simply falls back to it.
   catVideo: '<g stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9v6l5-3z" fill="currentColor" stroke="none"/></g>',
   catDoc: '<g stroke-width="1.8"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 12h7M9 15h7M9 18h5"/></g>',
   catArchive: '<g stroke-width="1.8"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M12 9v2m0 2v2m0 2v2"/></g>',
@@ -69,17 +69,19 @@ export const icon = (n: IconName, small = false): string => {
   return `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${P[key] || P[n] || P.file}</svg>`;
 };
 
-export interface Cat { color: string; icon: string; /** The production family (Bundle A, Session 5.1): every family
-  *  site tints its glyph with the category colour through --c. */
-  tone?: "family" }
+export interface Cat { icon: string }
+// Every glyph renders in its site's neutral muted grey (owner decision,
+// 2026-12-15: per-format marks must be neutral and lowkey — never orange
+// or any other colour; see DECISIONS.md #39, which retires the Session 5.1
+// per-category tint and its --c plumbing).
 export const CATS: Record<string, Cat> = {
-  Video: { color: "#9B78E8", icon: "catVideo", tone: "family" },
-  Music: { color: "#D96AA8", icon: "catMusic", tone: "family" },
-  Programs: { color: "#4F91E8", icon: "catPrograms", tone: "family" },
-  Compressed: { color: "#D9A441", icon: "catArchive", tone: "family" },
-  Documents: { color: "#43B99A", icon: "catDoc", tone: "family" },
-  Images: { color: "#E58A55", icon: "catPicture", tone: "family" },
-  Other: { color: "#9299A3", icon: "catOther", tone: "family" },
+  Video: { icon: "catVideo" },
+  Music: { icon: "catMusic" },
+  Programs: { icon: "catPrograms" },
+  Compressed: { icon: "catArchive" },
+  Documents: { icon: "catDoc" },
+  Images: { icon: "catPicture" },
+  Other: { icon: "catOther" },
 };
 export const catInfo = (name: string | null | undefined): Cat => CATS[name ?? ""] || CATS.Other;
 

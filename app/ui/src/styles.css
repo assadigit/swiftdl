@@ -114,9 +114,9 @@ input, button { font: inherit; color: inherit; letter-spacing: inherit; }
 button { cursor: default; background: none; border: 0; padding: 0; }
 [hidden] { display: none !important; }
 svg.ic { width: 16px; height: 16px; flex: none; }
-/* The production category family (Bundle A, Session 5.1) carries its own
-   colour through each site's --c custom property; the sage .acc detail of
-   the previous two-tone family is gone with it. */
+/* The production category family (Bundle A, Session 5.1) keeps its glyph
+   set; the per-category colour tint was retired (DECISIONS.md #39) — the
+   glyphs read each site's --muted, like every other neutral icon. */
 :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 1px; border-radius: 6px; }
 .grow { flex: 1; }
 .muted { color: var(--muted); }
@@ -156,9 +156,15 @@ kbd {
 .ni-icon { width: 16px; height: 16px; display: grid; place-items: center; color: var(--muted); flex: none; }
 .nav-item.on .ni-icon { color: var(--text); }
 .ni-dot { width: 9px; height: 9px; border-radius: 3px; }
-.ni-type { display: grid; place-items: center; color: var(--c); }
-/* The production family (Bundle A, Session 5.1): the glyph takes the
-   category colour from each site's --c. */
+/* The production category family (Bundle A, Session 5.1) keeps its glyph
+   set, but the glyphs render neutral: every site colours them with its own
+   --muted token (owner decision, DECISIONS.md #39 — the per-category
+   colour tint and its --c plumbing were retired; format marks read neutral
+   and lowkey, never orange or any other colour). */
+.ni-type { display: grid; place-items: center; color: var(--muted); }
+/* The category glyphs follow the .ni-icon idiom: muted at rest, the
+   primary text ramp when their nav item is on. */
+.nav-item.on .ni-type { color: var(--text); }
 .ni-type svg.ic { width: 16px; height: 16px; }
 .ni-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ni-count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -292,9 +298,9 @@ kbd {
    the row. The live status glyph sits on its corner on a small backdrop so
    it stays legible over the family strokes. */
 .r-tile { position: relative; width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--group); box-shadow: inset 0 0 0 1px var(--border); grid-area: 1 / 1; }
-/* The family glyph tints with the category colour (--c from updateRow);
+/* The family glyph renders in the neutral muted grey (DECISIONS.md #39);
    the tile stays neutral. */
-.r-tile .r-type { color: var(--c, var(--text-2)); }
+.r-tile .r-type { color: var(--muted); }
 .r-tile .r-type svg.ic { width: 20px; height: 20px; }
 .r-status { position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); box-shadow: inset 0 0 0 1px var(--border); }
 .r-status .status { width: 13px; height: 13px; }
@@ -448,7 +454,6 @@ button.chip:hover { background: var(--hover); color: var(--text); }
 .chip.warn { color: var(--amber); }
 
 .ins-glyph { width: 32px; height: 32px; display: grid; place-items: center; flex: none; color: var(--muted); }
-.ins-glyph.fam { color: var(--c); }
 .ins-glyph svg.ic { width: 28px; height: 28px; }
 .ins-head { flex: 1; min-width: 0; }
 .ins-meta { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; }
@@ -600,11 +605,11 @@ button.chip:hover { background: var(--hover); color: var(--text); }
 .cf-sub { margin-top: 2px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ftile {
   width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; flex: none;
-  color: var(--c); background: color-mix(in srgb, var(--c) 13%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 20%, transparent);
+  color: var(--muted); background: var(--group);
+  box-shadow: inset 0 0 0 1px var(--border);
 }
-/* The production family (Bundle A, Session 5.1) restores the tinted tile:
-   the category colour comes in through each site's --c. */
+/* The family glyph on a plain neutral tile (DECISIONS.md #39): the same
+   .r-tile/.tile idiom — quiet grey glyph on the group surface. */
 .ftile svg.ic { width: 19px; height: 19px; }
 .ftile.lg { width: 44px; height: 44px; border-radius: 11px; }
 .ftile.lg svg.ic { width: 22px; height: 22px; }
@@ -830,7 +835,9 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 .cats-head { font-size: 11.5px; color: var(--muted); padding: 0 2px; }
 .cat-row { min-height: 34px; }
 .cat-name { display: flex; align-items: center; gap: 8px; font-weight: 550; min-width: 0; }
-.cat-name i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+/* The row's lead mark is the category glyph in the quiet grey — the same
+   neutral treatment as the File types rows beside it (DECISIONS.md #39). */
+.cat-name svg.ic { width: 15px; height: 15px; color: var(--muted); flex: none; }
 .cat-folder { display: flex; gap: 4px; min-width: 0; }
 .set-row .cat-row input.txt { width: 100%; min-width: 0; }
 .cat-folder .sq-btn { flex: none; width: 28px; height: 28px; }
@@ -844,7 +851,7 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 .ft-group.dim .ft-head { opacity: .55; }
 .ft-head { display: flex; align-items: center; gap: 10px; min-height: 40px; }
 .ft-head .sr-text { flex: 1; min-width: 0; }
-.ft-ic { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 8px; background: var(--btn-bg); color: var(--c, var(--text-2)); }
+.ft-ic { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 8px; background: var(--btn-bg); color: var(--muted); }
 .ft-ic .ic { width: 16px; height: 16px; }
 .ft-edit { flex: none; height: 26px; padding: 0 8px; border-radius: 6px; color: var(--accent-text); font-weight: 550; }
 .ft-edit:hover { background: var(--accent-soft); }

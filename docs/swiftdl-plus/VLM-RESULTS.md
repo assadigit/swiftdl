@@ -1,3 +1,31 @@
+## Session 11.2 — Neutral glyph review (2026-12-15)
+
+Scope note: the owner-directed neutral per-format glyphs (DECISIONS
+#39; PIL-verified 45/45 neutral before the review — this VLM pass is
+the visual cross-check). Two rounds over the qa/session-11-2/
+captures: round 1 = the dark before/after pairs (the flagged .iso
+download window, the sidebar Types crop, the row-tiles crop, Settings
+File types, Settings Categories, the inspector — 9 images); round 2 =
+the light theme + the full windows + the win-tile crop (5 images).
+
+Round 1 — verdict **SHIP, 0 Critical / 0 Major / 0 Minor**: (a) the
+header glyph neutral, no amber residue; (b) all 7 sidebar glyphs one
+consistent muted grey; (c) row tiles neutral, clearly distinct from
+the intentional state badges ("what the file is" vs "state"); (d)
+Settings + inspector all neutral — "no exceptions found"; (e)
+scannability preserved — "category differentiation by colour is lost
+by design, but that is the stated intent"; (f) nothing broken,
+misaligned or missing; "only the tint changed."
+
+Round 2 — verdict **SHIP, 0 Critical / 0 Major**, 3 Minor (all
+triaged, none blocking, none regressions of this change):
+
+| ID | Severity | Claim | Triage |
+|---|---|---|---|
+| m1 | Minor | The same "document with spine" glyph serves ISO/GZ/ZIP; suggest distinct glyphs now that colour is gone | Disputed: the Bundle A set IS distinct — catArchive carries the zipper-dash spine, catDoc the text-line spine (P.catArchive vs P.catDoc differ); the similarity read is the untouched 5.1 glyph design, out of this change's scope (polish-backlog idea at most) |
+| m2 | Minor | The tile's border edge is very faint at 3x, border and fill nearly merge on dark | Pre-existing frozen tile idiom (the --border ring on the group surface, unchanged by this session); "acceptable at 1x" per the VLM itself |
+| m3 | Minor | The light download-window header tile grey reads a touch darker than the list-row tiles | Same token on both surfaces (.tile/.r-tile both read --group + --border; PIL tileBg verified identical); the perceived delta is the 46px-vs-34px tile scale, not the colour |
+
 ## Session 11.1 — The living progress bar review (2026-12-15)
 
 Scope note: the owner-directed living progress bar

@@ -26,8 +26,9 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 .d-head { display: flex; align-items: center; gap: 14px; }
 .tile { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--group); box-shadow: inset 0 0 0 1px var(--border); }
 .glyph { width: 32px; height: 32px; display: grid; place-items: center; flex: none; color: var(--muted); }
-/* The family glyph tints with the category colour (--c from glyph()). */
-.glyph.fam { color: var(--c); }
+/* The family glyph keeps its muted neutral grey (owner decision,
+   DECISIONS.md #39 — the per-category colour tint and its --c plumbing
+   were retired; the mark reads neutral and lowkey in both themes). */
 .glyph svg.ic { width: 28px; height: 28px; }
 .tile .glyph { width: 100%; height: 100%; }
 .tile .glyph svg.ic { width: 31px; height: 31px; }

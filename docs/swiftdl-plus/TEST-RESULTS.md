@@ -1,3 +1,42 @@
+## Session 11.2 — Neutral-glyph battery (2026-12-15)
+
+**Scope:** the owner-directed neutral per-format glyphs (DECISIONS
+#39): six code files — util.ts (the Cat model), main.ts, download.ts,
+styles.css, download.css, and tools/test_download_dialog.cjs §8. No
+Rust, no engine, no progress bars, no state colours changed.
+
+| Command | Result |
+|---|---|
+| `npm run build` | PASS — 466 ms (tsc --noEmit + vite build) |
+| `npm run check` | PASS — 7 contract groups (tsc, filetypes, download dialog incl. the rewritten §8: the seven family glyphs keep their Bundle A mapping; the Cat model carries no colour; every icon rule reads var(--muted); no --c/.fam plumbing anywhere in the app sources) |
+| `node tools/test_extension.cjs` | PASS — exit 0 |
+| `node tools/test_filetypes.cjs` | PASS (inside `npm run check`) |
+| `cargo test --workspace` | not re-run (no Rust source changed; the 110/0/11 record at the 0.9.1 HEAD stands — the 0.9.0-cut precedent, also followed by 11.1) |
+
+**Objective evidence** (qa/session-11-2/, each rect recorded inside
+the screenshot's own page state, settings rows scrolled into view):
+
+- PIL neutrality 45/45 glyph sites across the nine surfaces (sidebar
+  Types ×2 themes, row tiles ×2, inspector, Settings Categories,
+  Settings File types, the download-window glyph ×2 themes): dark
+  stroke means are pure neutral greys (channel spread 0 — row tiles
+  (126, 126, 126), sidebar (121, 121, 121), win glyph core
+  (143, 143, 143)); light spreads 6–8 = the light --muted #636B64
+  token's own warm-grey character; core lift ≥ 25 above every tile
+  background (no missing glyph); every tile background itself neutral
+  (spread ≤ 10). Full data in pil-verification.json.
+- The before set on the same rects: saturated per-category tints —
+  spreads 80–131 — including the flagged .iso header glyph
+  (192.6, 146.7, 61.0) (amber/orange), sidebar purple
+  (121.6, 96.4, 176.8), pink (179.2, 91.3, 140.4), blue
+  (65.7, 110.9, 170.3).
+- Theme pins verified from pixels: main-window corner #262626 dark /
+  #ECEBE4 light in both before and after sets (the capture pins the
+  target theme after the mock's "system" boot confirmation — the
+  gap that had light-rendered 11.1's main-list spot-check shots).
+- VLM: two rounds over the same captures, final verdict SHIP
+  0 Critical / 0 Major (details in VLM-RESULTS Session 11.2).
+
 ## Session 11.1 — The living progress bar battery (2026-12-15)
 
 **Scope:** the owner-directed living progress bar

@@ -66,12 +66,24 @@ assert.ok(/--primary-bg: #287C4D/.test(light), "the light primary button backgro
 assert.ok(/--accent: #287C4D/.test(light) && /--green: #287C4D/.test(light), "the light greens sit on the kit primary green (readable split; #36A765 fails AA on light surfaces)");
 assert.ok(/--bg: #F2F1EB/.test(light) && /--panel: #FAF9F4/.test(light), "the light surfaces must be the kit warm stone palette");
 
-// 8. Category icons: all seven categories use the generated two-tone family
-//    (Music/Programs extended with owner approval on 2026-12-11, spec §5).
+// 8. Category icons: all seven categories keep the generated family glyph set
+//    (Music/Programs extended with owner approval on 2026-12-11, spec §5),
+//    and every per-format mark renders neutral muted grey — the per-category
+//    colour tint and its --c plumbing were retired by the owner on 2026-12-15
+//    ("neutral and lowkey, not orange or any other colour"; DECISIONS.md #39).
 const util = fs.readFileSync(path.join(root, "app", "ui", "src", "util.ts"), "utf8");
 for (const [cat, ic] of [["Video", "catVideo"], ["Music", "catMusic"], ["Programs", "catPrograms"], ["Compressed", "catArchive"], ["Documents", "catDoc"], ["Images", "catPicture"], ["Other", "catOther"]]) {
-  assert.ok(new RegExp(`${cat}: \\{ color: "[^"]+", icon: "${ic}", tone: "family" \\}`).test(util), `${cat} must use the generated family icon ${ic}`);
+  assert.ok(new RegExp(`${cat}: \\{ icon: "${ic}" \\}`).test(util), `${cat} must use the generated family icon ${ic}`);
 }
+assert.ok(!/color|"family"/.test(util.slice(util.indexOf("export interface Cat"), util.indexOf("export const catInfo"))), "the Cat model must not carry category colours or the retired family tone");
+const mainSrc = fs.readFileSync(path.join(root, "app", "ui", "src", "main.ts"), "utf8");
+for (const [site, rule] of [["ni-type", ".ni-type { display: grid; place-items: center; color: var(--muted); }"], ["row tile", ".r-tile .r-type { color: var(--muted); }"], ["file tile", "color: var(--muted); background: var(--group);"], ["types row", "color: var(--muted); }"], ["categories row", ".cat-name svg.ic { width: 15px; height: 15px; color: var(--muted); flex: none; }"]]) {
+  assert.ok(css.includes(rule), `the ${site} glyph must read the neutral muted token (DECISIONS.md #39)`);
+}
+assert.ok(css.includes(".nav-item.on .ni-type { color: var(--text); }"), "an active category nav item must step its glyph up to the text ramp, like .ni-icon");
+assert.ok(!css.includes("var(--c)") && !/\.fam\b/.test(css), "no icon site may still read the retired --c tint or the .fam hook");
+assert.ok(!/--c:/.test(mainSrc) && !/--c:/.test(src), "no --c inline tint may remain in main.ts or download.ts");
+assert.ok(!/\.fam\b/.test(fs.readFileSync(path.join(root, "app", "ui", "src", "download.css"), "utf8")), "the download window glyph must rely on its base muted colour");
 
 // 9. The main-window composer (index.html + main.ts) must satisfy the same
 //    §6 visibility contract as the per-download window (Session 4.1; the

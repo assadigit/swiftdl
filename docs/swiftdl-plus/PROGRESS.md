@@ -313,8 +313,49 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 9 Sounds | 9.1 Sound playback infrastructure | **Complete** (mock/test adapter until Bundle B — 9.2 integrates the real files) |
 | 9 Sounds | 9.2 Integrate final five sounds | **Complete** (Bundle B delivered and integrated as delivered — restored 2026-12-15 after the lost-export push failure; DECISIONS #32) |
 | 10 Final QA | 10.1/10.2/10.3 | 10.1, 10.2, 10.3 **Complete** (10.3 this session — the final visual audit and handoff: the full 16-state matrix, 35 PIL-verified captures, VLM two rounds 0C/0M confirmed, no code changed; the plan is complete) |
-| Post-plan owner-directed | 11.1 Living progress bar | **Complete** (this commit — the owner's approved Aqua-wave direction on the per-download window's bar; CSS-only, VLM SHIP 0C/0M) |
+| Post-plan owner-directed | 11.1 Living progress bar | **Complete** (the owner's approved Aqua-wave direction on the per-download window's bar; CSS-only, VLM SHIP 0C/0M) |
+| Post-plan owner-directed | 11.2 Neutral per-format glyphs | **Complete** (this commit — the owner's dark-instance review fix: every per-file-format mark renders muted neutral grey, the 5.1 per-category tint retired app-wide; PIL 45/45, VLM SHIP 0C/0M) |
 
+
+## Session 11.2 — Neutral per-format glyphs (2026-12-15)
+
+The owner's second post-plan directed fix, issued while reviewing the
+dark instance after 11.1: the per-file-format icons were orange (the
+.iso archive glyph on the download window and the amber/orange
+category tints); they must be "a muted color, like lighter grey on the
+dark background… neutral and lowkey, not orange or any other color."
+
+**What shipped** (rationale in DECISIONS #39): every per-format mark
+— the sidebar Types glyphs, the list-row tiles, the download-window
+header glyph, the inspector glyph, the composer tile, the Settings →
+File types rows, and the Settings → Categories dot (now the category's
+own glyph, the .ft-ic idiom) — renders in its surface's --muted
+token (#999999 dark / #636B64 light); the .ftile adopts the neutral
+.r-tile/.tile idiom; the Cat model drops color/tone and the --c/.fam
+plumbing is deleted app-wide. Six code files (util/main/download ts +
+both sheets) + the §8 contract test; the Bundle A glyph shapes, the
+engine, the progress bars and all state colours untouched.
+
+**QA** (qa/session-11-2/): before/after captures of all glyph sites in
+both themes, every rect recorded inside the screenshot's own page
+state (the Settings rows scrolled into view first — the fold had
+hidden rows 2–6 from the first rect pass); PIL verification 45/45
+glyph sites neutral (dark stroke spreads 0 — pure neutral; light
+6–8 = the muted token's own warm grey; the retired tints measured
+spreads 80–131, including the flagged (192.6, 146.7, 61.0) archive
+glyph); VLM two rounds — round 1 the dark before/after pairs, round 2
+the light theme + full views — final verdict **SHIP, 0 Critical /
+0 Major**; the three Minor notes triaged (VLM-RESULTS Session 11.2).
+Battery green at the final state (build 466 ms, `npm run check` all
+7 contract groups incl. the rewritten §8, extension exit 0, filetypes
+green; cargo not re-run — no Rust source changed, the 110/0/11 record
+stands, the 0.9.0-cut precedent). For the record: this session also
+found that 11.1's main-list captures were both light-rendered (the
+mock's "system" theme + headless Chromium's system-light — 11.1's
+conclusions never rested on those shots; the download-window captures
+were correctly themed through their own setTheme). This session's
+captures pin the target theme after boot, verified from pixels
+(corner #262626 dark / #ECEBE4 light).
 
 ## Session 11.1 — The living progress bar (2026-12-15)
 

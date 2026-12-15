@@ -28,7 +28,14 @@ Session 11.1 (2026-12-15) delivered the LIVING PROGRESS BAR
 on the per-download window's bar; CSS-only in download.css, truthfulness
 structural, VLM SHIP 0C/0M after a round-1 fix wave; DECISIONS #38, the
 QA evidence in qa/session-11-1/, and the #37 DECISIONS fold from the
-0.9.1 cut paid in the same commit).
+0.9.1 cut paid in the same commit). Session 11.2 (2026-12-15, same
+day) delivered the NEUTRAL PER-FORMAT GLYPHS (the owner's dark-mode
+review fix: "a muted color, like lighter grey on the dark background…
+neutral and lowkey, not orange or any other color" — every per-file-
+format mark renders its surface's muted grey, the Session 5.1
+per-category tint and its --c/.fam plumbing retired app-wide; DECISIONS
+#39, the QA evidence in qa/session-11-2/, PIL 45/45 neutral, VLM two
+rounds SHIP 0C/0M).
 
 ## Repository state
 

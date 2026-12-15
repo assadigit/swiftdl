@@ -11,9 +11,10 @@ import { icon, CATS, catOf, catDir, bytes, speed, dur, when, esc, host, catInfo,
 
 const win = currentWindow();
 
-// The category glyph in the window header: the family glyph tints with the
-// category colour through --c (Bundle A, Session 5.1).
-const glyph = (name: string, _n = "") => { const c = catInfo(name); return `<span class="glyph fam" style="--c:${c.color}">${icon(c.icon)}</span>`; };
+// The category glyph in the window header: the family glyph renders in the
+// tile's neutral muted grey (owner decision, DECISIONS.md #39 — the
+// per-category colour tint and its --c plumbing were retired).
+const glyph = (name: string, _n = "") => { const c = catInfo(name); return `<span class="glyph">${icon(c.icon)}</span>`; };
 // Download windows show the full date for anything older than an hour.
 const whenFull = (ms: number | null) => {
   if (!ms) return "";
