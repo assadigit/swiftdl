@@ -315,7 +315,82 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 10 Final QA | 10.1/10.2/10.3 | 10.1, 10.2, 10.3 **Complete** (10.3 this session — the final visual audit and handoff: the full 16-state matrix, 35 PIL-verified captures, VLM two rounds 0C/0M confirmed, no code changed; the plan is complete) |
 | Post-plan owner-directed | 11.1 Living progress bar | **Complete** (the owner's approved Aqua-wave direction on the per-download window's bar; CSS-only, VLM SHIP 0C/0M) |
 | Post-plan owner-directed | 11.2 Neutral per-format glyphs | **Complete** (this commit — the owner's dark-instance review fix: every per-file-format mark renders muted neutral grey, the 5.1 per-category tint retired app-wide; PIL 45/45, VLM SHIP 0C/0M) |
+| Post-plan owner-directed | 11.3 Living progress bar v2 | **Complete** (this commit — the v2 pack: saturated emerald, visible flowing wave at 3.6s, moving reflection, restrained glow, queued-neutral; CSS + a queued-class line in download.ts + the new §17 contract; VLM SHIP 0C/0M) |
 
+
+## Session 11.3 — The living progress bar v2 (2026-12-15)
+
+The owner's third post-plan directed feature (the v2 sprint pack
+SWIFTDL-PLUS-LIVING-PROGRESS-BAR-V2-PACK.zip in the repo root, with the
+approved concept and the before screenshot inside): the 11.1 bar was
+wide but still read as a static bevel/emboss strip — upgrade it to the
+approved direction: a more saturated emerald fill, a clearly visible
+organic flowing wave, a soft moving reflection, a real but narrow glow,
+a controlled mint leading edge, and motion that runs continuously while
+the real state is `downloading`. **The change is CSS plus one line in
+download.ts** (the queued state class): the engine, the model, the
+list/inspector bars (.rbar/.ins-bar), styles.css and every identifier
+are untouched — plus the new §17 contract group in
+tools/test_download_dialog.cjs and the QA evidence.
+
+**What shipped** (the full parameters in DECISIONS #40): the spec's
+token family — saturated emerald base #20B765 with #2BC978 and the
+#43D487 upper light confined to a narrow top rim (the fill reads
+emerald first, mint second — retuned twice through the VLM rounds),
+the mint #A1F0C1 wave tile and reflection, and the graphite #383838
+track with the #4A4A4A hairline edge in BOTH themes (the light card
+gains the same recessed graphite well the concept shows); a NEW filled
+480px wave tile — a translucent mint band anchored to the top rim whose
+lower boundary undulates 2.7-8.0px of the 12px bar (three integer
+harmonics + a slow amplitude swell, crest gaps 28-68px, seamless by
+construction), a softer crest line with alpha swells, and a deep
+emerald counter-wave near the floor — translated exactly one tile per
+3.6s loop (the spec's 2.8-4.0s range; 11.1's 14s loop was the "reads
+static" culprit); a 3.0s soft reflection sweep (spec 2.4-3.8s); the
+spec's restrained 3px/7px glow (measured green excess +15-17 at 1px
+decaying to +4-5 at 3px, run state only) with a mint inset leading
+edge and no white-hot flare (measured edgeMax <= bodyMax at every
+percentage); and the v2 state table — queued now carries its own
+neutral grey treatment (download.ts emits the class; qa shows it at
+0% and 34%), paused amber/error red/done green keep their approved
+static treatments, the indeterminate band keeps the frozen clean-band
+idiom, and reduced motion parks the wave with the depth retained.
+
+Truthfulness is unchanged from 11.1 and re-verified structurally: fill
+widths measured exact at every pinned value (15/31/50/97/99.2/3/1.2%,
+0.0pp error), the stalled pair (two captures 1.5s apart, state
+`downloading`, speed 0) shows identical widths and numbers while the
+wave moved (70/147 fill columns changed >15 green units), and the
+reduced-motion frame pair is pixel-identical (max channel delta 0) with
+`animation: none` computed — versus 137px/s of measured tile travel in
+normal mode. Stale animation cannot survive a state change or unmount:
+the wave/reflection are pseudo-elements of the run-state fill.
+
+**QA** (qa/session-11-3/): 27 state captures + 27 3x bar crops + the
+animation GIF (8fps) + the reduced-motion frame-pair evidence — the
+spec §8 matrix (1.2/3/15/31/50/97/99.2%, both themes, queued at 0% and
+34%, paused/failed/completed both themes, indeterminate, the stalled
+pair, reduced-motion both themes, narrow 360px both themes); PIL
+verification on every capture (fill-width exactness, body saturation
+0.70-0.78 vs the before screenshot's measured 0.348, crest-zone lift
+median ~40 luminance units, glow green-excess decay, endpoint
+edgeMax <= bodyMax, track #383838 exact) plus computed-style evidence
+per state; a seven-pass VLM review (reference reads, round 1a/1b,
+round 2a recheck, round 3, round 4 sign-off SHIP with 0 remaining
+defects, round 5 state matrix) — the two round-3 "defects" (a wave
+"seam" and a "Pause button regression") were both refuted with
+measurement: no tile boundary exists inside a visible fill (the first
+wrap falls beyond the 465.6px fill at 97%), and the before screenshot's
+footer has no green button (pixel scan; the diff touches no button
+CSS). Final verdicts: bar treatment SHIP (round 4), state colors and
+motion semantics all correct (round 5). The one remaining VLM
+observation — the 360px footer button clipping — was verified
+PRE-EXISTING (identical geometry with the working tree stashed) and is
+out of this sprint's scope (no broad dialog redesign; the window is
+spec'd at 560px); logged for the owner. Battery green before and after
+(build 439/452 ms, `npm run check` now 8 contract groups incl. the new
+§17, extension exit 0; cargo not re-run — no Rust source changed, the
+110/0/11 record at the 0.9.2 HEAD stands, the 11.1/11.2 precedent).
 
 ## Session 11.2 — Neutral per-format glyphs (2026-12-15)
 

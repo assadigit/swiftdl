@@ -371,7 +371,10 @@ function render() {
   $("p-right").textContent = state === "run" && !finishing && !preparing ? [speed(it.speed), `${dur(eta)} left`, conns].filter(Boolean).join("   ·   ")
     : state === "done" ? `Finished ${whenFull(it.completedAt)}` : "";
   const bar = $("p-bar");
-  bar.className = `segbar ${state} ${!it.size && state === "run" ? "indet" : ""}`;
+  // `queued` rides along `paused` (the window's state machine has no queued
+  // card): download.css gives it the neutral waiting treatment the spec's
+  // state table asks for, instead of paused amber.
+  bar.className = ["segbar", state, it.status === "queued" ? "queued" : "", !it.size && state === "run" ? "indet" : ""].filter(Boolean).join(" ");
   segBar(bar, null, undefined, pct);
   const row = (k: string, v: string, cls = "") => `<span class="k">${k}</span><span class="v"><span class="${cls}" title="${esc(v)}">${esc(v)}</span></span>`;
   const kv = row("Location", dir, "path") +

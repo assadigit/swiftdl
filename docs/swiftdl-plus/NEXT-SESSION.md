@@ -35,7 +35,16 @@ neutral and lowkey, not orange or any other color" — every per-file-
 format mark renders its surface's muted grey, the Session 5.1
 per-category tint and its --c/.fam plumbing retired app-wide; DECISIONS
 #39, the QA evidence in qa/session-11-2/, PIL 45/45 neutral, VLM two
-rounds SHIP 0C/0M).
+rounds SHIP 0C/0M). Session 11.3 (2026-12-15, same day) delivered the
+LIVING PROGRESS BAR V2 (the owner's v2 pack: the saturated emerald /
+flowing wave / moving reflection / restrained glow upgrade of the
+per-download window's bar — the 14s tile crawl became a 3.6s loop, the
+mint confined to the top rim so the fill reads emerald first, the
+graphite #383838 track in both themes, and a queued download's own
+neutral grey treatment; DECISIONS #40, the QA evidence in
+qa/session-11-3/ incl. the pixel-identical reduced-motion frame pair,
+VLM round-4 bar SHIP with 0 remaining defects + round-5 state matrix
+correct).
 
 ## Repository state
 
@@ -67,9 +76,9 @@ rounds SHIP 0C/0M).
    SETUP-RUST-ENV.md when compiling, and re-run the battery before
    touching anything: `cd app && npm run build && npm run check`;
    `node tools/test_extension.cjs` (from the repo root);
-   `cargo test --workspace`. The recorded green counts at the 10.3
-   handoff: build ~0.5 s, 7 contract groups incl. §15 + §16, extension
-   exit 0, cargo 110 passed / 0 failed / 11 ignored. Operational
+   `cargo test --workspace`. The recorded green counts at the 11.3
+   checkpoint: build ~0.45 s, 8 contract groups incl. §15 + §16 + §17,
+   extension exit 0, cargo 110 passed / 0 failed / 11 ignored. Operational
    traps are recorded in the prior session prompts and TEST-RESULTS
    (the mock keeps downloading in real time; node_modules eviction;
    /tmp is ephemeral; the settings dialog re-applies the app theme on

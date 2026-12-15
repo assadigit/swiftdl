@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "## Progress Bar Description\n\n**Fill color:** A medium mint/sage green, roughly **#4CAF7D–#5BBF8A** at the bright end, but noticeably muted toward the top edge (~#3E8F63). The saturation is moderate — it's a soft, slightly desaturated green rather than a vivid neon green.\n\n**Gradient direction:** Horizontal, left to right — a lighter green on the left fading to a slightly darker green near the right edge, with a faint vertical darkening at the very top of the fill (simulating a curved/highlighted sheen).\n\n**Leading edge:** A subtle rounded cap on the right end of the fill, slightly darker/softened, but with **no glow, shine, or animated sheen stripe** crossing it. It just stops.\n\n**Track:** Nearly the same tone as the dark background — a very dark charcoal (~#2A2A2A) with maybe a 1px darker inset border. Contrast between track and fill is good, but the track itself has almost no visual presence (flat, no inner shadow depth).\n\n**Height & proportion:** Slim — roughly **8–10px tall**, full dialog width (~450px), fully rounded pill ends. The thinness plus the low fill amount (15%) makes it read as a thin line rather than a substantial element.\n\n**Static/lifeless qualities:**\n- The fill looks like a single painted gradient snapshot — the classic Windows-Vista-style \"glossy pill\" bevel (light top highlight, darker bottom) with **no moving shine/pulse stripe**, which was the telltale animation of that era.\n- No glow, shimmer, or breathing at the leading edge.\n- Zero texture (no stripes/segments) and no easing or motion of any kind implied.\n- The top highlight reads as a baked-in emboss rather than light — it makes the bar look like a static bitmap, not a live indicator.\n\nIn short: it's a flat, one-frame Vista-era glossy bar — nice gradient, but no animation, pulse, or edge activity to suggest anything is actually happening.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797349201,
+  "id": "20261215233951bf07baf0096d4e61",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261215233951bf07baf0096d4e61",
+  "usage": {
+    "completion_tokens": 436,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 405,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 841
+  }
+}

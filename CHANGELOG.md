@@ -5,6 +5,22 @@ All notable changes to SwiftDL are documented here. The format follows
 uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Changed
+- The per-download window's progress bar is now the living bar v2
+  (the owner's approved v2 concept, Session 11.3): a more saturated
+  emerald fill — the mint gloss confined to a narrow top rim, the
+  body reading emerald first — with a clearly visible organic wave
+  flowing through the filled region (the 14s crawl of the first
+  living bar became a 3.6s loop, so it finally reads as motion), a
+  soft travelling reflection, a real but narrow glow and a controlled
+  mint leading edge. The track is the same recessed graphite in both
+  themes. A download waiting in the queue now shows its own neutral
+  grey bar instead of paused amber. As before, the fill width and the
+  percent come from the download engine alone — the wave, reflection
+  and glow are clipped inside the real filled region and never imply
+  extra progress; a stalled download keeps its numbers while the light
+  keeps moving; paused amber and failed red stay static, and the
+  motion layers park under reduced motion.
 
 ## [0.9.2] - 2026-12-15
 

@@ -1,0 +1,262 @@
+{
+  "run-15-dark": {
+    "name": "run-15-dark",
+    "size": [
+      560,
+      480
+    ],
+    "barTop": 16,
+    "found": true,
+    "barH": 12,
+    "fillEndX": null
+  },
+  "run-31-dark": {
+    "name": "run-31-dark",
+    "size": [
+      560,
+      480
+    ],
+    "barTop": 16,
+    "found": true,
+    "barH": 20,
+    "fillEndX": null
+  },
+  "run-31-light": {
+    "name": "run-31-light",
+    "size": [
+      560,
+      480
+    ],
+    "barTop": 151,
+    "found": true,
+    "barH": 11,
+    "fillEndX": 188
+  },
+  "run-50-dark": {
+    "name": "run-50-dark",
+    "size": [
+      560,
+      480
+    ],
+    "barTop": 16,
+    "found": true,
+    "barH": 12,
+    "fillEndX": null
+  },
+  "run-97-dark": {
+    "name": "run-97-dark",
+    "size": [
+      560,
+      480
+    ],
+    "barTop": 16,
+    "found": true,
+    "barH": 12,
+    "fillEndX": null
+  },
+  "run-97-light": {
+    "name": "run-97-light",
+    "size": [
+      560,
+      480
+    ],
+    "barTop": null,
+    "found": false
+  },
+  "run-99-dark": {
+    "name": "run-99-dark",
+    "size": [
+      560,
+      480
+    ],
+    "barTop": 16,
+    "found": true,
+    "barH": 12,
+    "fillEndX": null
+  },
+  "run-3-dark": {
+    "name": "run-3-dark",
+    "size": [
+      560,
+      480
+    ],
+    "barTop": 16,
+    "found": true,
+    "barH": 17,
+    "fillEndX": null
+  },
+  "run-1-dark": {
+    "name": "run-1-dark",
+    "size": [
+      560,
+      480
+    ],
+    "barTop": 16,
+    "found": true,
+    "barH": 17,
+    "fillEndX": null
+  },
+  "queued-0-dark": {
+    "name": "queued-0-dark",
+    "size": [
+      560,
+      480
+    ],
+    "barTop": 16,
+    "found": true,
+    "barH": 17,
+    "fillEndX": null
+  },
+  "queued-0-light": {
+    "name": "queued-0-light",
+    "size": [
+      560,
+      480
+    ],
+    "barTop": 151,
+    "found": true,
+    "barH": 11,
+    "fillEndX": null
+  },
+  "paused-dark": {
+    "name": "paused-dark",
+    "size": [
+      560,
+      480
+    ],
+    "barTop": 16,
+    "found": true,
+    "barH": 20,
+    "fillEndX": null
+  },
+  "paused-light": {
+    "name": "paused-light",
+    "size": [
+      560,
+      480
+    ],
+    "barTop": 151,
+    "found": true,
+    "barH": 11,
+    "fillEndX": null
+  },
+  "failed-dark": {
+    "name": "failed-dark",
+    "size": [
+      560,
+      480
+    ],
+    "barTop": 16,
+    "found": true,
+    "barH": 14,
+    "fillEndX": null
+  },
+  "failed-light": {
+    "name": "failed-light",
+    "size": [
+      560,
+      480
+    ],
+    "barTop": 151,
+    "found": true,
+    "barH": 11,
+    "fillEndX": null
+  },
+  "completed-dark": {
+    "name": "completed-dark",
+    "size": [
+      560,
+      480
+    ],
+    "barTop": 16,
+    "found": true,
+    "barH": 14,
+    "fillEndX": null
+  },
+  "completed-light": {
+    "name": "completed-light",
+    "size": [
+      560,
+      480
+    ],
+    "barTop": null,
+    "found": false
+  },
+  "indet-dark": {
+    "name": "indet-dark",
+    "size": [
+      560,
+      480
+    ],
+    "barTop": 16,
+    "found": true,
+    "barH": 17,
+    "fillEndX": null
+  },
+  "reduced-motion-dark": {
+    "name": "reduced-motion-dark",
+    "size": [
+      560,
+      480
+    ],
+    "barTop": 16,
+    "found": true,
+    "barH": 20,
+    "fillEndX": null
+  },
+  "reduced-motion-light": {
+    "name": "reduced-motion-light",
+    "size": [
+      560,
+      480
+    ],
+    "barTop": 151,
+    "found": true,
+    "barH": 11,
+    "fillEndX": 188
+  },
+  "narrow-360-dark": {
+    "name": "narrow-360-dark",
+    "size": [
+      360,
+      560
+    ],
+    "barTop": 16,
+    "found": true,
+    "barH": 20,
+    "fillEndX": null
+  },
+  "stalled-a-dark": {
+    "name": "stalled-a-dark",
+    "size": [
+      560,
+      480
+    ],
+    "barTop": 16,
+    "found": true,
+    "barH": 12,
+    "fillEndX": null
+  },
+  "stalled-b-dark": {
+    "name": "stalled-b-dark",
+    "size": [
+      560,
+      480
+    ],
+    "barTop": 16,
+    "found": true,
+    "barH": 12,
+    "fillEndX": null
+  },
+  "run-15-light": {
+    "name": "run-15-light",
+    "size": [
+      560,
+      480
+    ],
+    "barTop": 151,
+    "found": true,
+    "barH": 11,
+    "fillEndX": 111
+  }
+}

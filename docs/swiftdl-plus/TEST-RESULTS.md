@@ -1,3 +1,76 @@
+## Session 11.3 — The living progress bar v2 battery (2026-12-15)
+
+**Scope:** the owner-directed v2 sprint
+(SWIFTDL-PLUS-LIVING-PROGRESS-BAR-V2-PACK.zip / SWIFTDL-PLUS-LIVING-
+PROGRESS-BAR-SPEC.md §4-5) on the per-download window's bar: the
+saturated-emerald/wave/reflection/glow upgrade, the graphite track
+tokens, the queued-neutral state class and the reduced-motion guard.
+**Files:** `app/ui/src/download.css` (the bar's whole treatment, the
+sheet only download.html loads), one className line + comment in
+`app/ui/src/download.ts` (the queued state class), and the NEW §17
+contract group in `tools/test_download_dialog.cjs`. No Rust, no
+engine, no model, no list/inspector bar, no identifier touched.
+
+| Command | Before | After |
+|---|---|---|
+| `npm run build` | PASS — 439 ms | PASS — 452 ms (final tune state) |
+| `npm run check` | PASS — 7 contract groups | PASS — 8 contract groups (the new §17: v2 token family incl. the URL-encoded mint tile, wave 2.8-4.0s and reflection 2.4-3.8s in range, one-tile-per-loop seamless translation, the 3px/7px glow shape, decorative layers scoped to `.run` and clipped inside the fill, no CSS width animation on the fill, the queued class emitted + neutral rule present, the reduced-motion guard) |
+| `node tools/test_extension.cjs` | PASS — exit 0 | PASS — exit 0 |
+| `node tools/test_filetypes.cjs` | PASS (inside `npm run check`) | PASS |
+| `cargo test --workspace` | not re-run (no Rust source changed; the 110/0/11 record at the 0.9.2 HEAD `e08cd86` stands — the 11.1/11.2 precedent) | same |
+
+**Truthfulness and treatment evidence** (qa/session-11-3/,
+computed-evidence.json + pil-verification.json + reduced-motion-
+evidence.json):
+
+- Fill widths measured from the DOM at every pinned value — 1.2/3/15/
+  31/50/97/99.2% and the state checks at 34/42%: fillW 72.0/148.8/
+  240/465.6 of trackW 480 etc., **0.0pp error**, and the visible
+  percent text matches (e.g. "15%"/"31%"/"42%"); the fill's computed
+  `animationName` is `none` everywhere (width never CSS-animated; it
+  moves only when the model moves it).
+- The stalled pair (state `downloading`, speed 0, two captures 1.5s
+  apart at 42%): fill width and every number identical; the wave moved
+  — 70 of 147 fill columns changed >15 green units between frames, and
+  the live `::before` transform advances ~137px/s. Motion is
+  decorative and continues while stalled, exactly as the spec's §5.1
+  requires.
+- Reduced motion: frame pair 1.2s apart is **pixel-identical** (max
+  channel delta 0, no diff bbox) with computed `animation: none` on
+  the wave and `content: none` on the reflection; the emerald fill,
+  its layering and the mint endpoint stay. Normal mode in the same
+  probe: the wave transform advances -353 -> -189 in 1.2s.
+- Saturation: fill body measured HSV 0.70-0.78 / hue ~147 vs the
+  before screenshot's measured body mean saturation **0.348** (pale
+  mint (138,211,167)) — the spec's "visibly more saturated emerald".
+- Wave: crest-zone lift (crest row vs body row, inside the fill)
+  median 38.6-45 luminance units across every run capture; the tile's
+  crest gaps 28-68px with a 33% median adjacent difference (organic);
+  seamless by construction (integer harmonics over 480px; seam
+  mismatch measured 0.0000px).
+- Glow: green excess (g-r above the panel reference) +15/+7/+4 at 1/2/
+  3px above the fill in BOTH themes for run states, 0 for paused/
+  failed/completed/queued/reduced-motion — present, perceptible,
+  narrow and decaying.
+- Endpoint: edgeMax <= bodyMax at every percentage (e.g. 97% dark:
+  202.4 vs 220.9) — no white-hot flare.
+- Track: #383838 measured exactly in both themes (the light card
+  gains the recessed graphite well); queued fill neutral grey (channel
+  spread 7) at both 0% and 34%.
+- VLM: seven passes (reference reads, 1a/1b, 2a, 3, round-4 sign-off
+  SHIP with 0 remaining defects, round-5 state matrix — all state
+  colors and motion semantics correct); the two round-3 "defects"
+  refuted with measurement (no tile boundary can exist inside a
+  visible fill at 97%; the before screenshot's footer has no green
+  button — pixel scan, and the diff touches no button CSS). Details
+  in VLM-RESULTS Session 11.3.
+- Known pre-existing (out of scope, owner log): at a manually-narrowed
+  360px window the footer's Pause button overflows the card's right
+  edge (pauseRight 348.0 vs footRight 320.0) — verified identical with
+  the working tree stashed, i.e. present before this sprint; the
+  window is spec'd at 560px and this sprint may not redesign the
+  dialog (spec §3 non-goals).
+
 ## Session 11.2 — Neutral-glyph battery (2026-12-15)
 
 **Scope:** the owner-directed neutral per-format glyphs (DECISIONS

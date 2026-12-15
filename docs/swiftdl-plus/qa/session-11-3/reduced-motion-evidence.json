@@ -1,0 +1,14 @@
+{
+  "normal": {
+    "a": "matrix(1, 0, 0, 1, -353.331, 0)",
+    "b": "matrix(1, 0, 0, 1, -188.902, 0)"
+  },
+  "reduced": {
+    "computed": {
+      "wave": "none/0s",
+      "sheenContent": "none",
+      "glow": "rgba(161, 240, 193, 0.5) -3px 0px 4px -2px inset"
+    },
+    "maxChannelDelta": 0
+  }
+}

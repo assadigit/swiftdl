@@ -391,4 +391,47 @@ assert.ok(/"sounds\/"\s*:\s*"sounds\/"/.test(tauriConf16), "the bundle must map 
 
 console.log("Sound playback contract holds (spec §5/§6: five-asset mapping, notify_sounds-only gate, serial priority queue, local native playback, the five delivered assets integrated at their two pinned locations)");
 
+// 17. The living progress bar v2 (SWIFTDL-PLUS-LIVING-PROGRESS-BAR-V2-PACK,
+//     spec §4-5 — the owner-approved direction, 2026-12-15): the per-download
+//     window's bar upgrades from the 11.1 static-bevel read to a saturated
+//     emerald fill with a clearly visible flowing organic wave, a moving
+//     reflection and a real but restrained glow. Truthfulness stays
+//     structural: the fill width comes from the download model alone and
+//     decorative layers are clipped inside the fill, so motion can never
+//     read as progress; the animations run only while the state class is
+//     `run`, so no stale animation survives a state change or unmount.
+{
+  const dcss17 = fs.readFileSync(path.join(root, "app", "ui", "src", "download.css"), "utf8");
+  const ts17 = fs.readFileSync(path.join(root, "app", "ui", "src", "download.ts"), "utf8");
+  // the v2 palette family: saturated emerald base/secondary/upper-light,
+  // the graphite track tokens, and the mint wave (#A1F0C1 rides inside the
+  // URL-encoded SVG tile as %23A1F0C1)
+  for (const tok of ["#20B765", "#2BC978", "#43D487", "#383838", "#4A4A4A"]) {
+    assert.ok(dcss17.includes(tok), `the v2 bar must carry its spec token ${tok} (spec §4.2)`);
+  }
+  assert.ok(dcss17.includes("%23A1F0C1"), "the wave tile must carry the spec's mint wave token #A1F0C1 (spec §4.2, URL-encoded in the data URI)");
+  // motion within the spec's tuning ranges (wave 2.8-4.0s, reflection 2.4-3.8s)
+  const waveDur = parseFloat((dcss17.match(/lpb-wave\s+([\d.]+)s/) || [])[1]);
+  const sheenDur = parseFloat((dcss17.match(/lpb-sheen\s+([\d.]+)s/) || [])[1]);
+  assert.ok(waveDur >= 2.8 && waveDur <= 4.0, `the wave cycle must sit in the spec's 2.8-4.0s range (found ${waveDur}s)`);
+  assert.ok(sheenDur >= 2.4 && sheenDur <= 3.8, `the reflection sweep must sit in the spec's 2.4-3.8s range (found ${sheenDur}s)`);
+  // the wave translates exactly one tile per loop (seamless), transform-only
+  const tile = 480;
+  assert.ok(dcss17.includes(`width: calc(100% + ${tile}px)`), "the wave layer must span the fill plus exactly one tile");
+  assert.ok(new RegExp(`from \\{ transform: translateX\\(-${tile}px\\); \\} to \\{ transform: translateX\\(0\\); \\}`).test(dcss17), "the wave must translate exactly one tile per loop — a seamless cycle");
+  // the glow: restrained (the spec's starting radii), never a broad halo
+  assert.ok(/0 0 3px rgba\(32, 183, 101, \.[0-9]+\)/.test(dcss17) && /0 0 7px rgba\(32, 183, 101, \.[0-9]+\)/.test(dcss17), "the glow must keep the spec's narrow 3px/7px shape");
+  // decorative layers live only on the run state and are clipped inside the fill
+  assert.ok(/\.dlw \.segbar\.run i::before/.test(dcss17) && /\.dlw \.segbar\.run i::after/.test(dcss17), "the wave and reflection must be scoped to the run state alone");
+  assert.ok(/\.dlw \.segbar i \{ border-radius: 999px; overflow: hidden; \}/.test(dcss17), "the fill must clip every decorative layer to the real filled region");
+  assert.ok(!/\.dlw \.segbar\.run i \{[^}]*animation/.test(dcss17) && !/\.dlw \.segbar[^{]*i \{[^}]*transition: width/.test(dcss17), "the fill's own width is never animated in CSS — it moves only when the model moves it");
+  // queued: the window's bar carries the neutral waiting treatment
+  assert.ok(/\.dlw \.segbar\.queued i \{/.test(dcss17), "the v2 state table's neutral queued treatment must exist");
+  assert.ok(ts17.includes('it.status === "queued" ? "queued" : ""'), "the window must emit the queued state class when the item is waiting in queue");
+  // reduced motion: the wave parks, the reflection goes, the glow comes off
+  const rm17 = dcss17.slice(dcss17.indexOf("@media (prefers-reduced-motion: reduce)"));
+  assert.ok(/\.dlw \.segbar\.run i::before \{ animation: none; \}/.test(rm17) && /\.dlw \.segbar\.run i::after \{ content: none; \}/.test(rm17), "reduced motion must park the wave and drop the travelling reflection");
+}
+console.log("Living progress bar v2 contract holds (spec §4-5: saturated emerald family, 480px organic wave tile inside 2.8-4.0s, reflection inside 2.4-3.8s, restrained 3px/7px glow, model-owned width, queued-neutral, reduced-motion guard)");
+
 console.log("New download dialog visibility contract holds (spec §3/§4; composer parity per §6)");

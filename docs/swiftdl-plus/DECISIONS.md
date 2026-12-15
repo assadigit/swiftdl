@@ -1185,6 +1185,46 @@ at the repo root).
     treatment (the family glyph set + no --c plumbing + the muted
     rules).
 
+40. **Session 11.3 — the living progress bar v2: movement creates
+    life; brightness does not.** The owner's v2 pack (the approved
+    concept + before screenshot): the 11.1 bar read as a static
+    bevel/emboss strip — the 14s tile loop was too slow to read as
+    motion, the fill too pale, and the wave's bright zone too broad
+    (mint first, emerald second — the opposite of the spec's §4.2
+    order). v2 parameters (all in download.css + one queued-class
+    line in download.ts): the spec token family anchored on base
+    #20B765 (body, 50% station), #2BC978 (12%) and #43D487 (0%) with
+    the mint confined to a narrow top rim; a NEW filled 480px wave
+    tile — translucent #A1F0C1 band anchored to the top rim, lower
+    boundary undulating 2.7-8.0px of the 12px bar (three integer
+    harmonics + amplitude swell: crest gaps 28-68px, 33% median
+    adjacent difference, seamless by construction), a softened crest
+    line, a deep-emerald counter-wave — translated one tile per
+    **3.6s** loop (spec 2.8-4.0s; the seamlessness rule unchanged:
+    exactly one tile per loop); a 3.0s reflection sweep at .21 peak;
+    the spec's 3px/7px glow (measured green excess +15-17 at 1px
+    decaying to +4-5 at 3px, run state only); the graphite #383838
+    track with the #4A4A4A hairline in BOTH themes — the light card
+    gains the recessed graphite well the concept shows. The v2 state
+    table adds queued-neutral: download.ts emits `queued` alongside
+    `paused` (the window's state machine has no queued card; the
+    status line keeps "Waiting in queue") and download.css takes it
+    to the quiet grey read the list rows already use — placed AFTER
+    the paused rule so it wins. §17 of the dialog contract pins the
+    treatment (tokens incl. the URL-encoded tile mint, timing ranges,
+    one-tile seamless translation, glow shape, run-scoped clipped
+    decorative layers, no CSS width animation, queued class + rule,
+    reduced-motion guard). Truthfulness re-verified structurally:
+    exact fill widths at every pinned value, the stalled pair moves
+    the wave with identical numbers, the reduced-motion frame pair is
+    pixel-identical. The VLM's round-3 "seam" and "Pause button
+    regression" both refuted with measurement (no tile boundary can
+    exist inside a visible fill; the before footer never had a green
+    button). The 360px footer overflow is pre-existing and out of
+    scope (verified with the tree stashed; the window is spec'd at
+    560px). VLM round-4 bar sign-off SHIP 0 defects + round-5 state
+    matrix correct (VLM-RESULTS Session 11.3).
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

@@ -1,3 +1,85 @@
+## Session 11.3 — The living progress bar v2 review (2026-12-15)
+
+Seven VLM passes over qa/session-11-3/ (prompts and full outputs in
+qa/session-11-3/vlm/), per the pack's VLM-REVIEW-CHECKLIST and the
+spec §8 comparison protocol (implementation vs
+`approved-living-progress-concept.png` vs
+`current-implementation-before.png`, bar treatment only).
+
+**Reference reads** (`reference-concept-read.json`,
+`reference-before-read.json`): the concept — saturated emerald body
+with bright mint crest zone confined to the top ~30-40%, an organic
+undulating band, soft glow with tight falloff, graphite recessed
+track; the before — "a flat, one-frame Vista-era glossy pill" with
+measured body saturation 0.348 (pale mint), no motion, no glow.
+
+**Round 1a** (downloading 15/31/50/97 dark + 31 light vs both
+references): confirmed defects — the mint zone read FIRST (gloss span
+the top ~22% + the wave band over half the height), wave legibility
+weak at 15% in stills; the fill-width claims (15% "reads 20-25%",
+light-vs-dark mismatch) were REFUTED by measurement (fills exact to
+0.0pp; identical both themes) — the VLM misread downscaled stills.
+Glow/endpoint/track PASS.
+
+**Round 1b** (state matrix): paused amber static, failed red static,
+completed calm green, queued neutral grey, stalled keeps the emerald
+treatment — all PASS. The "indeterminate detached blob" was REFUTED as
+a still-frame artifact (the band's keyframes sweep -100%->340%, live
+transform advancing); the reduced-motion check was inconclusive from
+still mislabeling (re-proven by frame pairs, below).
+
+**Fix wave 1** (from 1a): emerald-first retune — mint gloss narrowed
+to the top ~12%, body deepened, wave band top alpha 0.42->0.38.
+**Round 2a** (recheck): body still read mint-forward (the band's
+bright zone spanned the top ~6/12 rows vs the concept's ~4/12);
+objective profiling confirmed the VLM's read (crest zone too broad).
+The GIF (first cut) judged too compressed to verify motion.
+
+**Fix wave 2**: wave band brighter at the top but fading much faster
+(alpha .48 -> .26 -> .10 -> .03 across the boundary), crest stroke
+softened (alpha swells .22-.62), band midline up 0.25px; row-profile
+then matched the concept's structure (bright top ~30%, transition,
+emerald body). GIF re-recorded at 2x/8fps/128 colors.
+
+**Round 3** (recheck): all bar-treatment items PASS (two-tone PASS
+borderline, wave organic + top-anchored PASS, GIF motion PASS, glow
+PASS, 97% endpoint PASS, themes PASS); two "confirmed defects" raised:
+(1) a wave-tile "seam" ~1/3 from the left at 97% — REFUTED: the
+measured jump is a natural steep crest trough of the organic tile, and
+no tile boundary can exist inside a visible fill (the first wrap falls
+at 480px, beyond the 465.6px fill at 97%); the tile is seamless by
+construction (integer harmonics, seam mismatch 0.0000px, alpha-stop
+wrap .22->.22). (2) a "Pause button lost its green fill" regression —
+REFUTED: the before screenshot's footer contains no saturated green
+(pixel scan; Cancel/Pause are secondary gray in both states) and the
+diff touches no button CSS. Accepted the subjective items: reflection
+peak .17->.21, light-theme endpoint kiss .45->.5, body floor deepened.
+
+**Round 4** (sign-off, after the final tune): all seven items PASS —
+emerald-first two-tone, organic top-anchored wave, GIF motion
+(continuous flow + visible travelling reflection, no stutter),
+restrained glow, no white-hot edge at 97%, theme consistency, and
+"the bar now clearly reads as a living, Aqua-inspired emerald bar…
+the fill went from a passive pill to something that appears to be
+moving even in a still frame." **0 remaining confirmed defects.
+Verdict: SHIP.** Subjective non-blocking notes: reflection could lag
+~15% for "liquid drag" (cosmetic).
+
+**Round 5** (state matrix, correctly labeled): images 1-6 and 8 all
+correct (amber/red/green/neutral-grey/static, stalled keeps the full
+emerald treatment, indeterminate clean band). Two flags: (a) the 360px
+footer button clipping — real but PRE-EXISTING (identical geometry
+with the working tree stashed; the window is spec'd at 560px and the
+sprint may not redesign the dialog; logged for the owner); (b)
+reduced-motion unverifiable from a still — answered with the
+frame-pair evidence (pixel-identical 1.2s apart, `animation: none`
+computed, vs 137px/s travel in normal mode).
+
+**Final disposition: SHIP, 0 Critical / 0 Major confirmed** — the
+bar treatment (round 4) and the state handling (round 5) both signed
+off; every refuted claim carries its measurement in TEST-RESULTS
+Session 11.3.
+
 ## Session 11.2 — Neutral glyph review (2026-12-15)
 
 Scope note: the owner-directed neutral per-format glyphs (DECISIONS
