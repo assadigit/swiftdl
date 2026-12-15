@@ -31,10 +31,11 @@ commit.
 ```
 
 With the link lines `[Unreleased]: …/compare/v0.9.1...HEAD` and
-`[0.9.1]: …/compare/v0.9.0...v0.9.1` (this repository). release.yml
-reads this file as the draft's notes until the section lands in
-CHANGELOG.md (the awk falls back to `docs/swiftdl-plus/RELEASE-<version>.md`
-when the changelog has no section for the version).
+`[0.9.1]: …/compare/v0.9.0...v0.9.1` (this repository). In the shipped
+workflow the draft's notes come from CHANGELOG.md only — until the
+[0.9.1] section reaches it, the draft carries just the Install section;
+paste the section above into the draft before publishing if you want it
+on the release page.
 
 ## Decision #37 — post-release acceptance fixes
 
@@ -66,17 +67,23 @@ both fixed and re-cut as 0.9.1.
 
 **Release mechanics.** The v0.9.0 tag stays where it was cut (immutable,
 no force-push — its draft is superseded by 0.9.1; delete the draft,
-never publish it). release.yml gains a version-branch trigger
-(`branches: ["v[0-9]*.[0-9]*"]`) and pins the draft's target_commitish
-to the pushed SHA: **pushing a branch named like the version (v0.9.1)
-cuts the release** — creating the draft release makes GitHub set the
-tag at the branch head, and the build jobs check out the same commit
-through the branch. This replaces the manual workflow_dispatch that
-needed a pre-pushed tag. Known repo debts from this cut, for the next
-git-side commit: fold the changelog section above into CHANGELOG.md;
-Cargo.lock's three swiftdl-* blocks still read 0.9.0 in-repo (the API
-file-write path will not byte-risk the 180 KB lockfile; cargo re-syncs
-it on its next invocation and no workflow builds with --locked).
+never publish it). v0.9.1 builds the standard way: push tag v0.9.1
+pointing at this commit, which the workflow's existing tag trigger
+picks up — from a machine with git:
+`git clone https://github.com/assadigit/swiftdl && cd swiftdl &&
+git tag v0.9.1 origin/main && git push origin v0.9.1`.
+A prepared release.yml variant that would also let a version-named
+branch push cut the release (plus a notes fallback to this file)
+could NOT land in this cut: the connected GitHub integration's token
+cannot modify `.github/workflows/**` (403 Resource not accessible by
+integration — the Workflows permission), which is also why its pushes
+don't trigger workflow runs on this fork. The variant is archived
+with the handoff for a future git-side commit if the owner wants it.
+Known repo debts from this cut, for the next git-side commit: fold the
+changelog section above into CHANGELOG.md; Cargo.lock's three
+swiftdl-* blocks still read 0.9.0 in-repo (the API file-write path
+will not byte-risk the 180 KB lockfile; cargo re-syncs it on its next
+invocation and no workflow builds with --locked).
 
 ## Battery at the release state
 
@@ -110,7 +117,7 @@ Files changed on main for 0.9.1: `app/ui/src/download.css` (the bar),
 `app/ui/index.html` (the one-line module loader only), the new
 `app/ui/src/settings-close.ts` + `app/ui/src/settings-close.css` (the
 settings close), `Cargo.toml`, `app/src-tauri/tauri.conf.json`,
-`extension/manifest.json` (version strings 0.9.0 → 0.9.1),
-`.github/workflows/release.yml` (the version-branch trigger, the
-target_commitish pin, and the release-notes fallback to this file),
-and this record.
+`extension/manifest.json` (version strings 0.9.0 → 0.9.1), and this
+record. Prepared but held back by the integration's Workflows
+permission (see Release mechanics): the `.github/workflows/release.yml`
+variant.
