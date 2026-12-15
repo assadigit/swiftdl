@@ -6,6 +6,22 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- The per-download window's progress bar is now a living bar (the
+  owner-approved concept direction, Session 11.1): a recessed graphite
+  track, a layered emerald fill — bright mint rim, rich body, glass floor —
+  with a smooth organic wave and a soft reflection continuously moving
+  inside the filled region while a download runs, and a restrained green
+  glow hugging the fill. Classic macOS Aqua life with modern SwiftDL+
+  restraint: the wave stays clipped to the real filled region and the
+  fill width keeps coming from the download engine alone, so the motion
+  never implies extra progress; a stalled download keeps its numbers
+  while the light keeps moving. Paused holds a static, softly shaded
+  amber fill and failed a static red, both motionless; completed keeps
+  its green. Both themes, and the motion layers park (with the fill's
+  depth retained) under reduced motion. The main list and inspector
+  bars keep their own frozen scale and treatment.
+
 ## [0.9.1] - 2026-12-15
 
 ### Fixed

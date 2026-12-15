@@ -1094,7 +1094,58 @@ at the repo root).
     definition from main while the jobs build the tag's code), the
     failed run cancelled, its draft deleted, and the workflow
     re-dispatched clean for v0.9.0.
-
+37. **Release 0.9.1 (2026-12-15) — post-release acceptance fixes, folded
+    here from RELEASE-0.9.1.md at the next git-side commit (this entry)
+    as that record directed; the record file remains the full 0.9.1
+    carrier.** The owner's real-machine pass on the v0.9.0 build found
+    two UI gaps, both fixed and cut as 0.9.1: the per-download window's
+    bar doubled to a chunky 12px IDM-style bar (the shared 6px hairline
+    was too slight for the surface whose whole job is one download's
+    progress; the list and inspector bars keep their finer scale), and
+    Settings always carries a visible close (an X on every tab, the
+    no-save tabs swapping Cancel/Save for a footer Close — delivered as
+    the piggyback settings-close.ts module rather than editing the
+    70 KB main.ts through the whole-file API path). The cut rode the
+    GitHub API file-write path, which cannot byte-safely edit the large
+    in-place docs, so its decision/changelog/lock debts were recorded in
+    RELEASE-0.9.1.md and paid at the next git-side commit (ff81ac2 —
+    which folded the changelog section and synced Cargo.lock; this #37
+    fold completes the record). Tag v0.9.1 points at the git-side
+    completion, matching the v0.8.0/v0.9.0 tag-the-chore pattern.
+38. **Session 11.1 — the living progress bar is a layered-light design,
+    not a glow design, and its truthfulness is structural.** The owner
+    approved a focused direction (SWIFTDL-PLUS-LIVING-PROGRESS-BAR-SPEC
+    .zip, in the repo root): the first concept's organic, flowing
+    Aqua wave with the later concept's brightness restraint — never a
+    flat green rectangle, never a neon tube. Implementation (all in
+    download.css, the window's own sheet — download.ts, the engine,
+    the list/inspector bars and every identifier untouched): a recessed
+    graphite track (#1D1D1D dark / warm #E8E6DC light, inset top shadow);
+    a layered emerald fill (bright mint rim, rich body, glass floor —
+    per-theme gradients anchored on the frozen accent tokens); an
+    organic wave as one 420px SVG tile (crest gaps 24–132px, median
+    adjacent difference 51% — deliberately irregular after VLM round 2
+    rejected both a fixed sine and a jittered phase as stamped-looking)
+    with alpha swells, translated exactly one tile per 14s loop
+    (seamless, compositor-only transform); a soft reflection band
+    (the .rbar sheen idiom, slowed to 3.4s and softened to .20 alpha)
+    and a restrained glow (0 0 4px/10px at .22/.10 dark — matching the
+    reference's measured 2px-above delta of ~15 with decay inside ~12px)
+    with a mint inset endpoint highlight instead of a white hotspot.
+    Truthfulness is structural: the fill <i> keeps its imperative width
+    from the model alone; every decorative layer is clipped INSIDE the
+    fill (overflow: hidden), so motion can never read as progress —
+    the stalled-pair evidence shows the wave moving with every number
+    pixel-identical. Paused amber / error red are static and softly
+    shaded; done keeps flat --green; the indeterminate band keeps the
+    frozen 3.1 clean-band idiom (the wave deliberately does not ride
+    it — it reads as a determinate fill's surface) with no glow;
+    reduced motion parks the wave (static depth retained), drops the
+    reflection and the outer glow through the window's own guard at the
+    end of its sheet. Two-round VLM review (plus a focused 2b re-check
+    after the tile rework): round 1's confirmed items fixed, every
+    remaining finding refuted with measurements or logged; final
+    verdict SHIP, 0 Critical / 0 Major (VLM-RESULTS Session 11.1).
 
 ## Architecture map (Session 0.1 audit)
 

@@ -45,14 +45,114 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 .p-top { display: flex; align-items: baseline; justify-content: space-between; margin: 20px 0 8px; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .p-pct { font-size: 15px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
 .p-meta { margin-top: 8px; min-height: 16px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: pre; }
-/* The owner's v0.9.0 real-machine acceptance pass found the 6px hairline
-   (the shared .segbar base in styles.css) too slight for the window whose
-   whole job is showing one download's progress: this surface doubles it to
-   a chunky, IDM-style bar and the percent reads larger to match (above).
-   The list and inspector bars (.rbar/.ins-bar in styles.css) keep their
-   own finer scale — this override lives in the window's own sheet, which
-   only download.html loads. */
-.segbar { height: 12px; border-radius: 6px; }
+/* The living progress bar (SWIFTDL-PLUS-LIVING-PROGRESS-BAR-SPEC.md — the
+   owner-approved direction): the first concept's organic, flowing Aqua
+   wave with the later concept's brightness restraint; layered light and
+   continuous motion make it feel alive, never a bigger glow. This sheet
+   only download.html loads, so every rule scopes to the window's own
+   bar; the list and inspector bars (.rbar/.ins-bar in styles.css) keep
+   their frozen 3.1 geometry and treatment. The 12px chunky scale stays
+   from the owner's v0.9.0 real-machine pass (3f15c80).
+
+   Truthfulness is structural: the fill <i> keeps its imperative width
+   from the download model alone (segBar in util.ts); every layer below
+   is decorative and clipped INSIDE the fill (overflow: hidden), so
+   motion can never read as extra progress. The wave is a repeating 420px
+   SVG tile translated by exactly one tile per loop — seamless,
+   transform-only, no per-frame JavaScript. Paused amber, error red and
+   done green are static and softly shaded, never animated. */
+.dlw .segbar {
+  height: 12px; border-radius: 999px; overflow: visible;
+  background: #E8E6DC;
+  box-shadow: inset 0 1px 2px rgba(46, 52, 47, .16), inset 0 0 0 1px rgba(46, 52, 47, .06);
+}
+/* the recessed graphite well the reference shows: clearly deeper than the card */
+:root[data-theme="dark"] .dlw .segbar {
+  background: #1D1D1D;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(0, 0, 0, .16);
+}
+/* the travelling indeterminate band must stay clipped to the track */
+.dlw .segbar.indet { overflow: hidden; }
+/* the fill: a pill too, clipping its decorative layers to the real
+   filled region; the width keeps coming from the model (styles.css) */
+.dlw .segbar i { border-radius: 999px; overflow: hidden; }
+
+/* downloading: layered emerald — bright mint rim, rich body, glass floor */
+.dlw .segbar.run i {
+  background:
+    linear-gradient(0deg, rgba(216, 255, 234, .34), rgba(216, 255, 234, 0) 3px),
+    linear-gradient(180deg, #A9EBC5, #6FCF97 8%, #2E9458 22%, #287C4D 60%, #227347 88%, #1D6A3E);
+  box-shadow:
+    inset -4px 0 5px -2px rgba(216, 255, 234, .50),
+    0 0 4px rgba(52, 172, 105, .18),
+    0 0 10px rgba(52, 172, 105, .09);
+}
+:root[data-theme="dark"] .dlw .segbar.run i {
+  background:
+    linear-gradient(0deg, rgba(214, 255, 233, .34), rgba(214, 255, 233, 0) 3px),
+    linear-gradient(180deg, #B6F0D2, #7CDCA5 7%, #3BAE6C 20%, #2E975A 58%, #23804C 86%, #1E6E42);
+  box-shadow:
+    inset -4px 0 5px -2px rgba(214, 255, 233, .55),
+    0 0 4px rgba(56, 178, 106, .22),
+    0 0 10px rgba(56, 178, 106, .10);
+}
+/* the flowing wave: one organic 420px swell tile — crest and trough
+   extremes placed at UNEVEN intervals (crest gaps 24–132px) with varied
+   amplitudes and alpha swells, joined by half-cosine S-curves (smooth
+   crest tops, no overshoot, seamless at the seam) — a mint crest over a
+   darker counter-wave and a thin echo ripple, translated by exactly one
+   tile width per loop, so the loop lands on identical pixels; 420px over
+   14s keeps the crest pace gentle (one wavelength passing roughly every
+   3.3s, inside the spec's 3-4.5s) */
+.dlw .segbar.run i::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0;
+  width: calc(100% + 420px);
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='420'%20height='12'%20viewBox='0%200%20420%2012'%3E%3Cdefs%3E%3Cfilter%20id='w'%20x='-2%25'%20y='-150%25'%20width='104%25'%20height='400%25'%3E%3CfeGaussianBlur%20stdDeviation='0.55'/%3E%3C/filter%3E%3ClinearGradient%20id='mg'%20gradientUnits='userSpaceOnUse'%20x1='0'%20y1='0'%20x2='420'%20y2='0'%3E%3Cstop%20offset='0'%20stop-color='%23D9FFE7'%20stop-opacity='0.46'/%3E%3Cstop%20offset='0.13'%20stop-color='%23D9FFE7'%20stop-opacity='0.74'/%3E%3Cstop%20offset='0.29'%20stop-color='%23D9FFE7'%20stop-opacity='0.5'/%3E%3Cstop%20offset='0.47'%20stop-color='%23D9FFE7'%20stop-opacity='0.88'/%3E%3Cstop%20offset='0.63'%20stop-color='%23D9FFE7'%20stop-opacity='0.56'/%3E%3Cstop%20offset='0.81'%20stop-color='%23D9FFE7'%20stop-opacity='0.7'/%3E%3Cstop%20offset='1'%20stop-color='%23D9FFE7'%20stop-opacity='0.46'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='eg'%20gradientUnits='userSpaceOnUse'%20x1='0'%20y1='0'%20x2='420'%20y2='0'%3E%3Cstop%20offset='0'%20stop-color='%23C7F7DA'%20stop-opacity='0.22'/%3E%3Cstop%20offset='0.22'%20stop-color='%23C7F7DA'%20stop-opacity='0.4'/%3E%3Cstop%20offset='0.48'%20stop-color='%23C7F7DA'%20stop-opacity='0.18'/%3E%3Cstop%20offset='0.7'%20stop-color='%23C7F7DA'%20stop-opacity='0.33'/%3E%3Cstop%20offset='1'%20stop-color='%23C7F7DA'%20stop-opacity='0.22'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d='M0.0%207.4%20L3.0%207.4%20L6.0%207.4%20L9.0%207.2%20L12.0%207.1%20L15.0%206.9%20L18.0%206.7%20L21.0%206.5%20L24.0%206.3%20L27.0%206.1%20L30.0%205.9%20L33.0%205.7%20L36.0%205.5%20L39.0%205.3%20L42.0%205.2%20L45.0%205.2%20L48.0%205.1%20L51.0%205.2%20L54.0%205.2%20L57.0%205.3%20L60.0%205.5%20L63.0%205.6%20L66.0%205.8%20L69.0%206.0%20L72.0%206.3%20L75.0%206.5%20L78.0%206.7%20L81.0%206.9%20L84.0%207.0%20L87.0%207.2%20L90.0%207.3%20L93.0%207.3%20L96.0%207.4%20L99.0%207.3%20L102.0%207.2%20L105.0%207.0%20L108.0%206.8%20L111.0%206.5%20L114.0%206.2%20L117.0%205.9%20L120.0%205.6%20L123.0%205.3%20L126.0%205.1%20L129.0%205.0%20L132.0%205.0%20L135.0%205.0%20L138.0%205.0%20L141.0%205.1%20L144.0%205.1%20L147.0%205.2%20L150.0%205.3%20L153.0%205.4%20L156.0%205.5%20L159.0%205.7%20L162.0%205.8%20L165.0%205.9%20L168.0%206.1%20L171.0%206.2%20L174.0%206.4%20L177.0%206.5%20L180.0%206.6%20L183.0%206.7%20L186.0%206.8%20L189.0%206.9%20L192.0%207.0%20L195.0%207.1%20L198.0%207.1%20L201.0%207.1%20L204.0%207.2%20L207.0%207.1%20L210.0%207.0%20L213.0%206.8%20L216.0%206.5%20L219.0%206.2%20L222.0%205.9%20L225.0%205.6%20L228.0%205.3%20L231.0%205.0%20L234.0%204.9%20L237.0%204.7%20L240.0%204.7%20L243.0%204.7%20L246.0%204.8%20L249.0%204.9%20L252.0%205.1%20L255.0%205.3%20L258.0%205.6%20L261.0%205.8%20L264.0%206.1%20L267.0%206.4%20L270.0%206.6%20L273.0%206.9%20L276.0%207.1%20L279.0%207.3%20L282.0%207.4%20L285.0%207.5%20L288.0%207.5%20L291.0%207.5%20L294.0%207.4%20L297.0%207.2%20L300.0%206.9%20L303.0%206.7%20L306.0%206.3%20L309.0%206.0%20L312.0%205.8%20L315.0%205.5%20L318.0%205.3%20L321.0%205.2%20L324.0%205.2%20L327.0%205.2%20L330.0%205.2%20L333.0%205.3%20L336.0%205.3%20L339.0%205.4%20L342.0%205.5%20L345.0%205.6%20L348.0%205.7%20L351.0%205.8%20L354.0%205.9%20L357.0%206.1%20L360.0%206.2%20L363.0%206.3%20L366.0%206.5%20L369.0%206.6%20L372.0%206.7%20L375.0%206.8%20L378.0%206.9%20L381.0%207.0%20L384.0%207.1%20L387.0%207.2%20L390.0%207.2%20L393.0%207.2%20L396.0%207.2%20L399.0%207.3%20L402.0%207.3%20L405.0%207.3%20L408.0%207.3%20L411.0%207.4%20L414.0%207.4%20L417.0%207.4%20L420%207.4'%20fill='none'%20stroke='%230D4A2C'%20stroke-width='2.2'%20opacity='.32'%20filter='url(%23w)'/%3E%3Cpath%20d='M0.0%206.7%20L3.0%206.7%20L6.0%206.7%20L9.0%206.6%20L12.0%206.5%20L15.0%206.4%20L18.0%206.2%20L21.0%206.1%20L24.0%205.9%20L27.0%205.7%20L30.0%205.5%20L33.0%205.3%20L36.0%205.1%20L39.0%205.0%20L42.0%204.8%20L45.0%204.7%20L48.0%204.5%20L51.0%204.4%20L54.0%204.4%20L57.0%204.3%20L60.0%204.3%20L63.0%204.3%20L66.0%204.5%20L69.0%204.6%20L72.0%204.9%20L75.0%205.2%20L78.0%205.5%20L81.0%205.8%20L84.0%206.0%20L87.0%206.3%20L90.0%206.5%20L93.0%206.6%20L96.0%206.6%20L99.0%206.6%20L102.0%206.5%20L105.0%206.4%20L108.0%206.2%20L111.0%206.0%20L114.0%205.8%20L117.0%205.5%20L120.0%205.3%20L123.0%205.1%20L126.0%205.0%20L129.0%204.9%20L132.0%204.9%20L135.0%204.9%20L138.0%204.9%20L141.0%205.0%20L144.0%205.0%20L147.0%205.1%20L150.0%205.2%20L153.0%205.3%20L156.0%205.4%20L159.0%205.5%20L162.0%205.6%20L165.0%205.7%20L168.0%205.8%20L171.0%205.9%20L174.0%206.1%20L177.0%206.2%20L180.0%206.3%20L183.0%206.4%20L186.0%206.5%20L189.0%206.6%20L192.0%206.6%20L195.0%206.7%20L198.0%206.7%20L201.0%206.7%20L204.0%206.7%20L207.0%206.7%20L210.0%206.7%20L213.0%206.5%20L216.0%206.4%20L219.0%206.2%20L222.0%205.9%20L225.0%205.7%20L228.0%205.4%20L231.0%205.2%20L234.0%204.9%20L237.0%204.7%20L240.0%204.5%20L243.0%204.4%20L246.0%204.2%20L249.0%204.2%20L252.0%204.1%20L255.0%204.2%20L258.0%204.3%20L261.0%204.5%20L264.0%204.7%20L267.0%205.0%20L270.0%205.2%20L273.0%205.5%20L276.0%205.8%20L279.0%206.0%20L282.0%206.2%20L285.0%206.3%20L288.0%206.3%20L291.0%206.3%20L294.0%206.3%20L297.0%206.2%20L300.0%206.1%20L303.0%205.9%20L306.0%205.8%20L309.0%205.6%20L312.0%205.4%20L315.0%205.3%20L318.0%205.1%20L321.0%204.9%20L324.0%204.8%20L327.0%204.7%20L330.0%204.6%20L333.0%204.5%20L336.0%204.5%20L339.0%204.5%20L342.0%204.6%20L345.0%204.6%20L348.0%204.7%20L351.0%204.8%20L354.0%204.9%20L357.0%205.0%20L360.0%205.1%20L363.0%205.2%20L366.0%205.4%20L369.0%205.5%20L372.0%205.7%20L375.0%205.8%20L378.0%206.0%20L381.0%206.1%20L384.0%206.3%20L387.0%206.4%20L390.0%206.5%20L393.0%206.6%20L396.0%206.7%20L399.0%206.7%20L402.0%206.8%20L405.0%206.8%20L408.0%206.8%20L411.0%206.8%20L414.0%206.8%20L417.0%206.8%20L420%206.7'%20fill='none'%20stroke='url(%23eg)'%20stroke-width='1.6'%20filter='url(%23w)'/%3E%3Cpath%20d='M0.0%207.4%20L3.0%207.4%20L6.0%207.2%20L9.0%207.0%20L12.0%206.7%20L15.0%206.3%20L18.0%206.0%20L21.0%205.6%20L24.0%205.2%20L27.0%204.9%20L30.0%204.7%20L33.0%204.5%20L36.0%204.5%20L39.0%204.5%20L42.0%204.6%20L45.0%204.7%20L48.0%204.8%20L51.0%204.9%20L54.0%205.1%20L57.0%205.3%20L60.0%205.5%20L63.0%205.7%20L66.0%205.9%20L69.0%206.1%20L72.0%206.3%20L75.0%206.5%20L78.0%206.7%20L81.0%206.9%20L84.0%207.0%20L87.0%207.1%20L90.0%207.2%20L93.0%207.3%20L96.0%207.3%20L99.0%207.2%20L102.0%207.1%20L105.0%206.8%20L108.0%206.5%20L111.0%206.1%20L114.0%205.8%20L117.0%205.4%20L120.0%205.0%20L123.0%204.7%20L126.0%204.4%20L129.0%204.3%20L132.0%204.2%20L135.0%204.3%20L138.0%204.5%20L141.0%204.7%20L144.0%205.1%20L147.0%205.5%20L150.0%206.0%20L153.0%206.4%20L156.0%206.8%20L159.0%207.2%20L162.0%207.5%20L165.0%207.7%20L168.0%207.7%20L171.0%207.7%20L174.0%207.6%20L177.0%207.4%20L180.0%207.1%20L183.0%206.8%20L186.0%206.5%20L189.0%206.1%20L192.0%205.7%20L195.0%205.3%20L198.0%205.0%20L201.0%204.6%20L204.0%204.3%20L207.0%204.1%20L210.0%203.9%20L213.0%203.8%20L216.0%203.7%20L219.0%203.8%20L222.0%203.8%20L225.0%203.9%20L228.0%204.0%20L231.0%204.1%20L234.0%204.3%20L237.0%204.4%20L240.0%204.6%20L243.0%204.8%20L246.0%205.1%20L249.0%205.3%20L252.0%205.6%20L255.0%205.8%20L258.0%206.1%20L261.0%206.3%20L264.0%206.6%20L267.0%206.9%20L270.0%207.1%20L273.0%207.3%20L276.0%207.5%20L279.0%207.7%20L282.0%207.9%20L285.0%208.1%20L288.0%208.2%20L291.0%208.3%20L294.0%208.4%20L297.0%208.4%20L300.0%208.4%20L303.0%208.3%20L306.0%208.1%20L309.0%207.7%20L312.0%207.2%20L315.0%206.6%20L318.0%205.9%20L321.0%205.3%20L324.0%204.6%20L327.0%204.1%20L330.0%203.7%20L333.0%203.5%20L336.0%203.4%20L339.0%203.4%20L342.0%203.5%20L345.0%203.6%20L348.0%203.8%20L351.0%204.0%20L354.0%204.2%20L357.0%204.5%20L360.0%204.8%20L363.0%205.1%20L366.0%205.4%20L369.0%205.8%20L372.0%206.1%20L375.0%206.4%20L378.0%206.7%20L381.0%206.9%20L384.0%207.1%20L387.0%207.3%20L390.0%207.4%20L393.0%207.5%20L396.0%207.5%20L399.0%207.5%20L402.0%207.5%20L405.0%207.5%20L408.0%207.5%20L411.0%207.4%20L414.0%207.4%20L417.0%207.4%20L420%207.4'%20fill='none'%20stroke='url(%23mg)'%20stroke-width='2.6'%20filter='url(%23w)'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 420px 100%;
+  animation: lpb-wave 14s linear infinite;
+}
+@keyframes lpb-wave { from { transform: translateX(-420px); } to { transform: translateX(0); } }
+/* the moving reflection: a soft diagonal band, less bright than the
+   fill's core, sweeping the filled region (the .rbar sheen idiom,
+   slowed and softened); fully clear of the fill at both ends, so the
+   restart never shows */
+.dlw .segbar.run i::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 60%;
+  background: linear-gradient(100deg, rgba(233, 255, 242, 0), rgba(233, 255, 242, .20) 50%, rgba(233, 255, 242, 0));
+  animation: lpb-sheen 3.4s ease-in-out infinite;
+}
+@keyframes lpb-sheen { from { transform: translateX(0); } to { transform: translateX(300%); } }
+/* the indeterminate band keeps the frozen 3.1 clean-band idiom (the
+   travelling band IS the signal; the wave texture reads as a determinate
+   fill's surface, so it does not ride the band), and never a glow */
+.dlw .segbar.indet i { box-shadow: none; }
+.dlw .segbar.run.indet i::before,
+.dlw .segbar.run.indet i::after { content: none; }
+
+/* paused: amber, static, softly shaded */
+.dlw .segbar.paused i {
+  background:
+    linear-gradient(0deg, rgba(255, 243, 220, .22), rgba(255, 243, 220, 0) 2.5px),
+    linear-gradient(180deg, #EFCA92, #B4770E 34%, #8F6209 78%, #7A5408);
+}
+:root[data-theme="dark"] .dlw .segbar.paused i {
+  background:
+    linear-gradient(0deg, rgba(255, 236, 200, .26), rgba(255, 236, 200, 0) 2.5px),
+    linear-gradient(180deg, #F4CD86, #E9A13A 45%, #C8862C);
+}
+/* error: red, static, softly shaded */
+.dlw .segbar.error i {
+  background:
+    linear-gradient(0deg, rgba(255, 226, 221, .22), rgba(255, 226, 221, 0) 2.5px),
+    linear-gradient(180deg, #E5887F, #C23B36 45%, #A32F2B);
+}
+:root[data-theme="dark"] .dlw .segbar.error i {
+  background:
+    linear-gradient(0deg, rgba(255, 214, 208, .24), rgba(255, 214, 208, 0) 2.5px),
+    linear-gradient(180deg, #F49087, #F0736E 45%, #D75A55);
+}
+/* done keeps the existing completed treatment (flat --green, styles.css) */
 
 /* read-only label/value rows (the progress and complete views) */
 .kv { display: grid; grid-template-columns: 92px minmax(0, 1fr); row-gap: 2px; margin-top: 16px; font-size: 12.5px; }
@@ -138,3 +238,16 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 /* Solid: the small window has text right under it. */
 .dd-menu { min-width: 160px; overflow-y: auto; background: var(--elev); border: 1px solid var(--border); backdrop-filter: none; }
 .dd-menu button.on { color: var(--text); background: var(--active); }
+
+/* Reduced motion (the 3.1/10.2 guard, this surface's share): the wave
+   parks — its static undulation keeps the fill's depth — the travelling
+   reflection is motion-only and goes, and the outer glow comes off; the
+   fill, its layering and the endpoint highlight stay, so state and
+   progress remain fully visible. The styles.css guard already parks the
+   indeterminate band (full-track, dim). */
+@media (prefers-reduced-motion: reduce) {
+  .dlw .segbar.run i::before { animation: none; }
+  .dlw .segbar.run i::after { content: none; }
+  .dlw .segbar.run i { box-shadow: inset -4px 0 5px -2px rgba(216, 255, 234, .50); }
+  :root[data-theme="dark"] .dlw .segbar.run i { box-shadow: inset -4px 0 5px -2px rgba(214, 255, 233, .55); }
+}

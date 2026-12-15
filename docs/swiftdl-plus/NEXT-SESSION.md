@@ -22,6 +22,14 @@ visual audit + handoff — DECISIONS #35: the full 16-state matrix, 35
 PIL-verified captures, VLM two rounds 0 Critical / 0 Major confirmed,
 no code changed) are all done and green.
 
+Post-plan owner-directed work has begun on top of that record:
+Session 11.1 (2026-12-15) delivered the LIVING PROGRESS BAR
+(SWIFTDL-PLUS-LIVING-PROGRESS-BAR-SPEC.zip — the Aqua-wave direction
+on the per-download window's bar; CSS-only in download.css, truthfulness
+structural, VLM SHIP 0C/0M after a round-1 fix wave; DECISIONS #38, the
+QA evidence in qa/session-11-1/, and the #37 DECISIONS fold from the
+0.9.1 cut paid in the same commit).
+
 ## Repository state
 
 - Branch `main`, direct commits, no force-push (DECISIONS #1). The

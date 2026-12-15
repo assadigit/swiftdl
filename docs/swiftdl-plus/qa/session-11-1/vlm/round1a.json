@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "## Review: SwiftDL+ Progress Bar vs. Approved Reference\n\n### Critical\n\nNone — no correctness failures. Fill widths track the stated percentages accurately across img2/img3 (30–31%), img4 (82%), img5 (97%), img7 (3%), and the wave is properly clipped inside the fill.\n\n### Major\n\n1. **(b) Wave is mechanical, not organic — img3, img4, img5 (fill body, center).** The highlight inside the fill is an obvious tiled motif: the same S-curve + dash segment repeats at a fixed period, clearly visible as ~5 identical copies in img4 and ~6 in img5. The reference (img1) shows a single continuous, irregular wave that swells and fades. This is the biggest gap from the approved concept — it reads as a stamped pattern rather than flowing water. Replace the tiled segment with one long, non-periodic wave (vary amplitude/phase along its length).\n\n2. **(h) Indeterminate band is ambiguous — img8 (right third of track).** The travelling band is visually identical to a determinate fill (same green, same wave texture, same rounded ends). A user catching a glance could read this as \"≈70% complete, stalled.\" It needs a distinct treatment: lower alpha / more translucent body, softer or absent endpoint glow, or a visibly narrower band.\n\n### Minor\n\n3. **(f) Missing vertical depth layering — img3, img6 (fill body).** The reference has a bright top rim, rich mid-body, and darker glass floor (aqua depth without chrome gloss). The implementation is essentially a flat mid-green pill with a single horizontal highlight streak; no top rim, no darkened floor. Add a subtle vertical gradient (lighter cap line at top, ~20–25% darker bottom third).\n\n4. **(d) Endpoint glow slightly hot at high fill — img4, img5 (leading edge).** The leading-edge bloom is brighter and wider than the reference's restrained tip, and in img5 it merges with the full-length top-edge halo so the whole bar glows. Reduce tip bloom intensity/radius ~30% and keep the halo to the leading edge only.\n\n5. **(g) Light theme loses the glow character — img6 (fill, left ~30%).** Adaptation is competent (correct darker green for contrast on light track, wave present), but the outer glow is almost entirely suppressed, so it reads flatter and less \"alive\" than the dark theme. A faint, warm-tinted outer glow at low alpha would restore parity.\n\n### Polish\n\n6. **(a) Width/prominence — img2 (bar row):** Good. Full-content width, comfortable height (~10–12px), clearly the visual anchor between the header and the stats row. Matches reference proportions. No action.\n\n7. **(c) Aliveness/noise balance — img3–img5:** No strobing, no barber-pole, no neon halo — restraint goal is met; the noise concern is only the tiled repetition (item 1). Animation speed appears plausible from the stills.\n\n8. **(e) Fill as source of truth — img3–img8:** Fill end always aligns with the true percentage and the wave never bulges past the fill boundary or visually extends progress. At 3% (img7) the fill collapses to a rounded nub with a modest glow — readable and honest. Good.\n\n9. **(d) Low-% endpoint glow — img7 (leading edge):** Well-balanced, arguably the best-calibrated capture; use it as the tuning target for items 4/5.\n\n### Answers summary\n- (a) Yes — wide, prominent, correct placement.\n- (b) No — tiled repeat reads mechanical (Major 1).\n- (c) Mostly yes — restrained, no strobe; repetition is the only noise risk.\n- (d) Close — slightly hot at high %; good at low %.\n- (e) Yes — fill is unambiguously the truth.\n- (f) Partially — depth layering missing (Minor 3).\n- (g) Yes with a caveat — correct adaptation, glow too suppressed.\n- (h) Not yet — band indistinguishable from determinate fill (Major 2).\n\n**Verdict: FIX** — blocking items: Major 1 (mechanical tiled wave) and Major 2 (indeterminate band ambiguity).",
+        "reasoning_content": "Write review. Key observations: implemented wave is mechanical/tiled — identical repeating S-shaped highlight segment (img3, img4, img5 clearly show a repeated motif), unlike reference's organic wave. Endpoint glow: img3 shows a bright hotspot at the leading edge but modest; img4/5 glow reasonable. Light theme (img6): fill darker green, less glow, acceptable but flatter. Img7 3%: fill collapsed to a round blob — glow still visible, fine. Img8 indeterminate: band travels, but band looks identical to determinate fill — ambiguous, could read as ~70% progress; needs distinct treatment. Also glow slightly clipped at edges? Also img2 vs reference: reference has glow bloom outside fill; implementation contained. Bar width/prominence fine. Layered depth: implementation lacks top rim highlight / darker floor — fairly flat single-tone with highlight streak; reference has vertical gradient depth. Major: tiled repeating wave reads mechanical (blocks b, f). Minor: at high % glow slightly bright along whole top edge (img4/5 halo along top edge uniform). Critical? Indeterminate ambiguity arguably Major/Critical — I'd call it Major since it risks misreading progress. Also img8 band's left edge squared? It has rounded left. Fine.\n\nVerdict: FIX.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797340388,
+  "id": "20261215211238cf900a7bf2b3473a",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261215211238cf900a7bf2b3473a",
+  "usage": {
+    "completion_tokens": 1196,
+    "completion_tokens_details": {
+      "reasoning_tokens": 268
+    },
+    "prompt_tokens": 13229,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 14425
+  }
+}

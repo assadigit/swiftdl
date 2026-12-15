@@ -1,3 +1,47 @@
+## Session 11.1 — The living progress bar battery (2026-12-15)
+
+**Scope:** the owner-directed living progress bar
+(SWIFTDL-PLUS-LIVING-PROGRESS-BAR-SPEC.md, from the ZIP in the repo
+root) on the per-download window's bar. **CSS-only change** — one file,
+`app/ui/src/download.css` (the sheet only download.html loads); no
+TypeScript, no Rust, no engine, no identifier touched. The battery ran
+at the 0.9.1 git-side HEAD (22b4ca7) BEFORE the work and at the final
+state AFTER; counts identical.
+
+| Command | Before | After |
+|---|---|---|
+| `npm run build` | PASS — 492 ms | PASS — 507 ms |
+| `npm run check` | PASS — 7 contract groups (tsc, filetypes, download dialog) | PASS — same 7 groups |
+| `node tools/test_extension.cjs` | PASS — exit 0 | PASS — exit 0 |
+| `cargo test --workspace` | not re-run (no Rust source changed; the 110/0/11 record at ff81ac2 stands — the 0.9.0-cut precedent) | same |
+
+**Truthfulness evidence** (the spec's central contract — animation
+independent of progress, progress values exact), recorded in
+qa/session-11-1/computed-evidence.json + pil-verification.json:
+
+- Fill width equals the model value exactly, measured from rendered
+  pixels at every pinned state: 0 / 2.92 (pinned 3) / 31.04 / 33.96
+  (34) / 50.00 / 82.08 (82) / 97.08 (97)% — each within 0.1pp of the
+  pinned model value (a rounding artifact of pinning 30.9999…%, the
+  app's own Math.floor label reads 30%).
+- The stalled pair (state downloading, numbers frozen by the mock's
+  video mode): the two frames 1.2s apart differ ONLY inside the bar
+  (mean absdiff 7–8 in the bar band) with every pixel outside the bar
+  band identical (absdiff 0) — the wave moves, nothing else does; the
+  fill width measured 148.8px in both frames.
+- Animation on/off by state, from getComputedStyle: `lpb-wave`/`lpb-sheen`
+  run only with the `run` class; paused/error/done report none; with
+  `prefers-reduced-motion: reduce` the wave reports `none` and the
+  reflection pseudo is removed (content none), while the layered fill
+  and endpoint highlight remain.
+- The indeterminate band: `animation: indet` on the fill (the frozen
+  travelling-band idiom), no wave texture (interior green-channel std
+  0.8–1.3 along x, vs ~77 with the wave), no glow.
+- The frozen main-window surfaces untouched: `git diff` touches only
+  download.css; the main-list captures (both themes) and the 360px
+  old-CSS comparison (footer pixel-identical, only the bar band
+  differs) are in the QA folder.
+
 ## Session 10.3 — Final visual audit and handoff (2026-12-15)
 
 **Scope:** MASTER-PLAN Phase 10.3 (asset-independent) — the FULL

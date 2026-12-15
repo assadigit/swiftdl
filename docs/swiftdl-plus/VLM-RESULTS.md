@@ -1,3 +1,44 @@
+## Session 11.1 — The living progress bar review (2026-12-15)
+
+Scope note: the owner-directed living progress bar
+(SWIFTDL-PLUS-LIVING-PROGRESS-BAR-SPEC.md — reference
+`references/approved-progress-bar-concept.png` inside the ZIP in the
+repo root; objective pixel analysis of the reference first: fill top
+rim ~250 green-channel decaying to a ~110–150 body with a bright bottom
+rim, wave oscillation ~60→250 along the fill, tip modest white with a
+glow decaying inside ~12px — transcript vlm/reference-read.json). 37
+captures in qa/session-11-1/ (the spec §9 matrix both themes + 0/3/31/
+50/82/97% + motion pairs + the frozen main-list check, plus 3x bar
+crops); 21 through the PIL loop. FOUR review passes: round 1a
+(downloading states vs the reference), round 1b (state matrix), round
+2 (fix verification), round 2b (focused tile re-check — the prior
+captures were re-taken after each fix wave, so earlier transcripts
+describe superseded tiles; round 2b reviewed the final files).
+Triage per the established discipline — measurements, computed styles,
+pixel diffs, frozen precedents.
+
+| ID | Severity | Round/region | Claim | Triage / Action | Rechecked |
+|---|---|---|---|---|---|
+| 11.1-M1 | Major→**fixed (round 2b confirmed)** | wave character | "The highlight is an obviously tiled motif — identical S-curves at a fixed period, most visible at 82%/97%" | Confirmed on the first tile (a single 84px sine). Fixed twice: a 336px varied tile still read near-regular (round 2 PARTIAL — crest spacing was uniform by construction), then an explicitly-irregular tile (crest gaps 24–132px, median adjacent difference 51%, per-crest amplitude, alpha swells). Round 2b: "reads as flowing water… No periodic stamping pattern emerges at long fill lengths" | Yes — round 2b |
+| 11.1-M2 | Major→**fixed (actionable half) + refuted (design half)** | indeterminate band | "The travelling band is visually identical to a determinate fill (same green, same wave texture) — reads as ~70% complete" | Half confirmed: the band had MY wave/reflection additions — stripped back to the frozen 3.1 clean-band idiom (no wave texture, no glow; interior green-channel std 0.8–1.3 along x vs ~77 with the wave). The rest is the frozen 3.1 design: the band travels on a 1.3s loop (the motion pair indet-dark/indet-b-dark shows the travel; a still frame cannot) and no percentage exists anywhere for unknown-size downloads — "never an invented value" is the pinned 3.1 contract | Yes — round 2 (img 7: "clean, flat travelling green band… no wave texture, no glow bleed") |
+| 11.1-m3 | Minor→**fixed (round 2 confirmed)** | fill depth | "Essentially a flat mid-green pill — no top rim, no darkened floor" | Confirmed. The vertical gradient deepened (wider mint rim #B6F0D2→body→darker floor + a stronger glass bottom line) in both themes; PIL vprof then read 235→144→159 (top rim, body, floor) | Yes — round 2 |
+| 11.1-m4 | Minor→**measured, then softened** | endpoint at high % | "The leading-edge bloom is brighter and wider than the reference; at 97% the whole bar glows" | The glow itself matches the reference's measured profile exactly (2px above the fill: 58 vs card 43 — a delta of 15, the reference's own number at its fill; decayed to baseline inside ~12px). The "hot" impression came from the reflection band crossing the tip at capture moments — its alpha softened .24→.20. Round 2b: "the leading edge stays a soft rounded cap with mild glow… no hot blob" | Yes — round 2b |
+| 11.1-m5 | Minor→**fixed (round 2 confirmed)** | light theme glow | "The outer glow is almost entirely suppressed on light — reads flatter" | Confirmed. Lifted .15/.07→.18/.09; round 2: "a soft, visible outer mint halo… without looking neon" | Yes — round 2 |
+| 11.1-C1 | Critical→**refuted (pre-existing + outside the production envelope)** | 360px narrow window | "The Pause button is clipped/overflows the 360px window" | Not the living bar's defect: the capture is a browser stress test below the real envelope — the download window is FIXED at 560 logical px, `.resizable(false)` (windows.rs:82-83), so 360px cannot occur in production; and the old-CSS comparison (narrow-360-old-css-dark.png, captured with the pre-change stylesheet) is pixel-identical in the footer region (diff 0 px; only the bar band differs). The bar itself at 360px: 280px wide, 31% truthful, no overflow — the spec's narrow-window item passes on the bar. Logged as a pre-existing extreme-narrow note in the owner's lane | Yes — round 2 (dismissed as non-blocking with this evidence) |
+| 11.1-M3 | Major→**refuted (the reference image itself)** | "8 connecóns" | "The word 'connections' renders garbled — a text-integrity bug" | The garbled word is IN the owner's approved reference concept PNG (its own typo); every app capture renders "8 connections" correctly — the reviewer itself confirmed imgs 9/10 correct and round 2 confirmed "(a) CONFIRMED — appears only in image 1, the approved reference" | Yes — round 2 |
+| 11.1-M4 | Major→**refuted (crop boundary, not the app)** | failed close-ups | "No status text in the failed state — colour is the only indicator" | The 3x bar crops span the bar ±26px by design; the failure text lives in the header sub-line ("Server returned 403 Forbidden…" + the red window title "Download failed") — visible in the full-window capture failed-dark.png, which round 2 reviewed (img 8: "error status line / title-bar 'Download failed' text… consistent") | Yes — round 2 |
+| 11.1-m6 | Minor→**refuted (frozen 1.1 tokens)** | failed red per theme | "Dark salmon vs light brick — two different reds; unify" | The per-theme reds are the frozen Session 1.1 tokens (#f0736e dark / #c23b36 light — the 10.2 contrast pass recorded them); the living bar derives its gradients from them per theme, exactly as every other red surface does (the 10.3-M6 precedent for the greens) | Yes — round 2 |
+| 11.1-m7 | Minor→**refuted (app convention)** | percent label | "Label reads 30% but the fill is 31% — off-by-one" | The pinned value IS 30.9999…% (rounding the mock's pin): the label floors (Math.floor — the app's pinned convention), the fill renders the same 30.9999% of 480px = 148.8px. Both are truthful to the same model value; the label reads LOWER, never exaggerating progress. Pre-existing download.ts logic, deliberately untouched | — |
+| 11.1-m8 | Minor→**refuted (measured)** | glow bleed | "The glow spills above/below the track more than the reference" | Measured: 2px above the fill the delta is 15 (58 vs 43 card) — the reference's own measured delta (58 vs 43-46 card) at its fill; decayed to baseline by ~12px, matching the reference's ~12px. The impression is a 3x-magnification artefact | — |
+| 11.1-p1 | Polish→**refuted (spec-mandated clipping)** | wave at the fill's left cap | "The first crest is truncated by the left cap — add an amplitude ramp" | The truncation is the spec's own rule ("The wave must stay clipped to the actual filled area"; "Let the animated layer spill outside the filled region" is a Do-not) — the reference's fill edge cuts its wave mid-undulation the same way; the cut phase varies continuously with the loop | — |
+| 11.1-p2 | Polish→**confirmed good** | width, honesty, restraint | "Bar sufficiently wide and prominent; fill end always aligns with the true percentage; no strobing, no barber-pole, no neon halo; the 3% nub readable and honest" | The round-1a answers (a)(c)(e) and the round-1b (e)(f) checks all passed from the first implementation; the frozen list bars verified intact both themes (no contamination) | — |
+
+**Round 2 verdict:** M2/m3/m4/m5 FIXED, M1 PARTIAL → the tile
+regenerated with explicit crest-spacing irregularity; **round 2b
+(focused re-check at 82%/97%): "reads as flowing water… No periodic
+stamping pattern emerges at long fill lengths… No Critical or Major
+issues remain. SHIP."** — 0 Critical / 0 Major confirmed.
+
 ## Session 10.3 — Final visual audit and handoff review (2026-12-15)
 
 Scope note: the FINAL full matrix — 35 PIL-verified captures in

@@ -313,7 +313,52 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | 9 Sounds | 9.1 Sound playback infrastructure | **Complete** (mock/test adapter until Bundle B — 9.2 integrates the real files) |
 | 9 Sounds | 9.2 Integrate final five sounds | **Complete** (Bundle B delivered and integrated as delivered — restored 2026-12-15 after the lost-export push failure; DECISIONS #32) |
 | 10 Final QA | 10.1/10.2/10.3 | 10.1, 10.2, 10.3 **Complete** (10.3 this session — the final visual audit and handoff: the full 16-state matrix, 35 PIL-verified captures, VLM two rounds 0C/0M confirmed, no code changed; the plan is complete) |
+| Post-plan owner-directed | 11.1 Living progress bar | **Complete** (this commit — the owner's approved Aqua-wave direction on the per-download window's bar; CSS-only, VLM SHIP 0C/0M) |
 
+
+## Session 11.1 — The living progress bar (2026-12-15)
+
+The owner's first post-plan directed feature (the spec delivered as
+SWIFTDL-PLUS-LIVING-PROGRESS-BAR-SPEC.zip in the repo root, with the
+approved concept reference inside): replace the per-download window's
+plain 12px bar with the approved living direction — the first concept's
+organic, flowing Aqua wave with the later concept's brightness
+restraint. **The change is CSS-only** (`app/ui/src/download.css`, the
+sheet only download.html loads): download.ts, the engine, the
+list/inspector bars (.rbar/.ins-bar), styles.css and every identifier
+are untouched — the diff is one file plus the QA evidence.
+
+**What shipped** (the full parameters in DECISIONS #38): a recessed
+graphite track; a layered emerald fill (mint rim, rich body, glass
+floor); an organic 420px wave tile (irregular crest gaps 24–132px with
+alpha swells) translated one tile per 14s seamless loop inside the
+fill; a 3.4s soft reflection sweep; a restrained 4px/10px glow with a
+mint inset endpoint (no white hotspot). Truthfulness is structural —
+the fill width keeps coming from the model alone and every decorative
+layer is clipped inside the fill, verified by the stalled-pair capture
+(wave moving, every number pixel-identical) and by PIL fill-width
+checks at 0/3/31/34/50/82/97% (each within 0.1% of the pinned model
+value). Paused amber / error red static and shaded; done keeps flat
+--green; the indeterminate band keeps the frozen clean-band idiom;
+reduced motion parks the wave with depth retained.
+
+**QA** (qa/session-11-1/): 37 captures — the spec §9 matrix (0/3/31/50/
+82/97% dark, 31% light, paused/failed both themes, completed,
+reduced-motion both themes, narrow, indeterminate, the stalled and
+indeterminate motion pairs, the main-list unchanged check, plus 14 3x
+bar crops and the old-CSS narrow triage shot); 21 of them through the
+PIL verification loop (fill-width accuracy within 0.1% at every pinned
+value, non-blank, wave/glow/endpoint measurements), plus computed-style
+evidence (animation on/off per state, the reduced-motion guard) and a
+four-pass VLM review (reference read, round 1a downloading states,
+round 1b state matrix, round 2 fix verification, round 2b focused tile
+re-check) — final verdict **SHIP, 0 Critical / 0 Major**; every
+unaddressed finding triaged with measurements or pixel evidence
+(VLM-RESULTS Session 11.1). Battery green before and
+after at identical counts (build 492/507 ms, `npm run check` all 7
+contract groups, extension exit 0; cargo not re-run — no Rust source
+changed, the 110/0/11 record stands, the 0.9.0-cut precedent).
+Also paid: the DECISIONS #37 fold left by the API-path 0.9.1 cut.
 
 ## Session 10.3 — Final visual audit and handoff (2026-12-15)
 

@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "## State-Matrix Review — SwiftDL+ Download Window\n\n### Critical\n- **[9] Bottom action row, right edge:** the **Pause button is clipped/overflowing** the 360px window — it runs past the card's right padding and its right rounded corner is cut off. Cancel+Pause+Show details do not fit at this width. Blocker.\n\n### Major\n- **[1] Speed row, \"8 connec\\u00e7ns\":** the word \"connections\" renders garbled (\"connecı\\u0302ns\"-style glyph corruption). Text legend broken in the shipped window frame. **[9/10]** show \"8 connections\" correctly, so it's localized to this render — still a text-integrity bug.\n- **[5][6] Failed close-ups:** no status text present in the visible row (size + percent only; the speed row is absent). Colour is currently the only failed indicator in these crops — the status word (\"Failed\" / error text) must appear near the bar, as it does elsewhere. Verify the full-window failed state carries the text, not just the crop.\n\n### Minor\n- **[5] vs [6] failed red mismatch:** dark failed fill is a light salmon/coral red; light failed fill is a deeper brick red. Two different reds for the same state across themes — unify the palette token.\n- **[2] Percent-vs-fill:** \"30%\" label but fill reads ~31% of track width (image 1 shows 31% at similar fill). Off-by-one rounding between label and bar geometry — cosmetic but visible in close-up.\n- **[2] Glow bleed:** the mint fill's glow spills slightly above/below the track more than in the approved reference (1), where glow is contained. Restrain outer bloom at close-up sizes.\n\n### Polish\n- **[3][4] Paused amber:** static, softly shaded, no wave/reflection/glow — correct; dark and light shades read well. Good.\n- **[7] Completed:** flat green, no active layers, \"Finished 2m ago\" text — correct.\n- **[8] Reduced motion:** static wave depth and progress retained, no motion cues — exactly per spec. Good.\n- **[10] Whole window:** percent aligned right of bar, comfortable gap to speed/ETA row, no collisions — passes.\n- **[11][12] Frozen list bars:** thin 4px bars with restrained sheen intact; green/amber/red states consistent with the frozen design; not contaminated by the living-bar wave. Intact — no action.\n\n### Answers\n(a) Yes for paused/failed/completed + status text in full window; failed close-ups lack text (Major). (b) Yes — no active layers in 3/4/5/6/7. (c) Yes — [8] keeps depth + progress. (d) No — Pause clipped at 360px (Critical). (e) Yes — [10] passes. (f) Yes — intact.\n\n**Verdict: FIX** — blockers: Pause button clipped in the 360px window (9); garbled \"connections\" text (1); failed-state status text missing in close-up rows (5/6).",
+        "reasoning_content": "Key issues: Image 9 narrow window — Pause button clipped at right edge (window too narrow, overflow). Image 1/9 Pause button green vs Cancel — in narrow, Pause button cut off. Image 10 (full dark window) looks fine. Image 1 shows \"8 connecâns\" garbled text? Image 1 shows \"8 connecêns\" — garbled \"connections\" text (image 1 bottom row shows \"8 connec­ns\"). Also image 2 close-up percent is 30% but fill ~31%? minor. Image 2 close-up ETA \"41m 3s left\" vs image 1 \"24s left\" — different sims, fine.\n\nImage 5/6 failed: red fill — image 5 dark failed fill looks salmon/coral red, image 6 darker red — inconsistent shade between dark and light? Could flag as minor. Also failed close-ups show no status text \"Failed\" in close-up row (speed row missing in 5/6 — just size and percent, no \"Failed\" text). Actually 5 and 6 lack the speed row entirely — no status text; but that's a close-up; still, colour-only indicator issue → but image 1 has \"Downloading from...\" text. Close-ups 2,5,6 lack explicit status word. Note as Minor.\n\nImage 9: Pause button clipped off right edge — Critical. Also \"Downlo… from downloads.exa…\" truncated fine.\n\nImage 1: glow restraint ok, wave ok. Percent 31% matches.\n\nImage 8 reduced motion: static wave, depth retained, good.\n\nImage 7 completed: flat green, no layers, good.\n\nFrozen list bars 11/12: thin bars, sheen, intact, amber/red/green consistent.\n\nVerdict: FIX (blocker: narrow window Pause clipped).",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797340658,
+  "id": "20261215211711a9ced4dd9d704dd9",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261215211711a9ced4dd9d704dd9",
+  "usage": {
+    "completion_tokens": 1061,
+    "completion_tokens_details": {
+      "reasoning_tokens": 384
+    },
+    "prompt_tokens": 26480,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 27541
+  }
+}
