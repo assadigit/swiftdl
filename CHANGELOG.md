@@ -5,6 +5,9 @@ All notable changes to SwiftDL are documented here. The format follows
 uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.9.3] - 2026-12-16
+
 ### Changed
 - The per-download window's progress bar is now the living bar v2
   (the owner's approved v2 concept, Session 11.3): a more saturated
@@ -21,6 +24,19 @@ uses [Semantic Versioning](https://semver.org/).
   extra progress; a stalled download keeps its numbers while the light
   keeps moving; paused amber and failed red stay static, and the
   motion layers park under reduced motion.
+
+### Fixed
+- The per-download window can no longer be squeezed into a broken
+  layout: it now carries a 520px minimum width (and a 360px minimum
+  height), so on desktops where a window manager resizes windows even
+  against the no-resize setting, every footer button stays inside the
+  card. The floor sits below the window's normal 560px width, so
+  nothing changes in normal use. (The 11.3 QA pass had caught the
+  progress footer's Pause button overflowing the card's edge when the
+  window was manually narrowed to 360px; the window's widest footer —
+  the New download dialog's "Download later / Cancel / Start
+  download" row — needs 491px, which the new floor covers with
+  cross-platform font margin.)
 
 ## [0.9.2] - 2026-12-15
 

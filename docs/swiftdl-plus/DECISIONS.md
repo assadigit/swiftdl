@@ -1258,6 +1258,28 @@ at the repo root).
     own window.setTheme), round 2 confirmed all 8 captures correct —
     footers contained at both widths, themes genuine, layouts intact.
 
+42. **Release 0.9.3 (2026-12-16) — the owner-directed release cut.**
+    The first git-path release since 0.9.2 (the 0.9.1 API-path
+    boundary is retired; the fresh-token push path verified before the
+    battery). Contents since 0.9.2: the living progress bar v2
+    (Session 11.3, be41940) and the per-download window's size floor
+    (Session 11.4). Version strings bumped — workspace Cargo.toml
+    (the single version source; the three members ride
+    version.workspace), the three swiftdl-* Cargo.lock blocks,
+    tauri.conf.json, extension/manifest.json — CHANGELOG [Unreleased]
+    → [0.9.3] with the v2 bar entry (written at 11.3) plus the floor
+    entry. Full battery green at the release state: build 468 ms,
+    npm run check 9 contract groups (the new §18), extension exit 0
+    (one transient EXIT=1 in the first pass with its output discarded —
+    the test is a deterministic in-process VM, so the flake was
+    environmental; re-verified 6/6 green including a captured full
+    run), cargo test --workspace 110/0/11. Tag v0.9.3 points at this
+    release commit (the v0.8.0/v0.9.0/v0.9.1 tag-the-chore pattern);
+    release.yml dispatched on the tag (push events don't trigger
+    workflows on this fork — the dispatch mechanism runs the workflow
+    definition from main while the jobs build the tag's code); the
+    owner tests from the draft and publishes.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no
