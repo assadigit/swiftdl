@@ -545,6 +545,28 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 
 **Risks / blockers:** none.
 
+## Session 12.2 — Resume re-verification (2026-12-17)
+
+The standing handoff prompt re-issued with no new directed work (its four
+candidate next steps — the real-machine acceptance of the striped bar, the
+barber-pole backlog option, the compact-row geometry decision, the next
+release cut — all in the owner's court); per the no-restart rule and the
+3.1/5.1/11.3 re-verification precedents, the published 12.1 checkpoint was
+re-verified end-to-end instead of restarting anything. Re-cloned origin at
+`96e3833` (tree clean; the required pre-work reads done — this file,
+DECISIONS #1–#44, TEST-RESULTS, VLM-RESULTS), environment rebuilt from
+scratch per SETUP-RUST-ENV.md (`npm ci`; rustup/rustc 1.100.1; 83-deb
+sysroot, `gtk OK`/`webkit OK`/`alsa OK`), the full battery re-run green at
+identical counts (build 482 ms, 9 contract groups incl. §17 the striped
+bar, extension exit 0, cargo 110/0/11 with `CARGO_PROFILE_DEV_DEBUG=0`),
+and the qa/session-12-1 evidence independently re-verified (all 53 PNGs
+non-blank via PIL, both GIFs intact, the verification JSONs re-parsed:
+25 captures / 23 truthful / the RM pair identical / the five VLM round
+transcripts present). **No code changes** — the only diff is the docs
+record (TEST-RESULTS "Session 12.2"). Published through the git push path
+with the post-push blob-hash verification. The owner's four candidate next
+steps stand unchanged, as listed in TEST-RESULTS "Session 12.2".
+
 ## Session 12.1 — The classic striped progress bar (2026-12-16)
 
 The owner's striped sprint pack (SWIFTDL-PLUS-STRIPED-PROGRESS-BAR-PACK.zip

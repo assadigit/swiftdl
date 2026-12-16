@@ -1,3 +1,62 @@
+## Session 12.2 — resume re-verification (2026-12-17)
+
+The standing handoff prompt re-issued with no new directed work (its four
+candidate next steps — the real-machine acceptance of the striped bar, the
+barber-pole backlog option, the compact-row geometry decision, the next
+release cut — all explicitly in the owner's court); per the no-restart rule
+and the 3.1/5.1/11.3 re-verification precedents, this run re-verified the
+published 12.1 checkpoint end-to-end instead of touching anything. **No
+code changes** — this section plus the PROGRESS note is the only repo diff.
+
+Session-start verification: re-cloned origin (public URL) at `96e3833`
+(= origin/main: the Session 12.1 checkpoint on the owner's striped-pack
+upload `d311bf0`, on top of the 0.9.4 release commit `a48b808`), tree
+clean; the required pre-work reads done (PROGRESS.md, DECISIONS.md
+#1–#44, TEST-RESULTS.md, VLM-RESULTS.md). Environment rebuilt from
+scratch per SETUP-RUST-ENV.md (`npm ci` in app/; rustup/rustc 1.100.1;
+83-deb sysroot, `gtk OK`/`webkit OK`/`alsa OK`, the static libdbus-1.a
+removed per the 9.1 note).
+
+### Battery re-run (identical counts to the 12.1 record)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 482 ms; tsc clean; vite 7 assets (download-BzbL0Q8i.css 9.29 kB — the same hashed asset the 12.1 record names) |
+| `npm run check` | **PASS** — 9 contract groups (panel/popup a11y, filetype gate 18 rows, context menu, notifications settings, event routing, sound playback, §17 the striped bar, dialog visibility, size floor) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0; fixture truth table 18 rows, connection/fallback/gate/sync checks |
+| `cargo test --workspace` | **PASS** — 110/0/11 (96 app + 14 engine; 11 ignored Windows-only), compiled with `CARGO_PROFILE_DEV_DEBUG=0` per SETUP §5 — the counts identical to the 0.9.4 record |
+
+The tree stayed clean through the whole battery (`git status --porcelain`
+empty; dist/ and target/ ignored).
+
+### qa/session-12-1 evidence independently re-verified
+
+- All 53 PNGs re-verified non-blank via PIL (non-white ratios 0.84–1.0),
+  both motion GIFs intact (crawl-31-dark.gif 14 frames,
+  indet-travel-dark.gif 8 — matching the 12.1 record).
+- `pil-verification.json` re-parsed: all 25 capture entries non-blank,
+  all 23 determinate entries truthful (rendered == model), the RM frozen
+  frame pair identical (max_delta 0), the loop-proof record present
+  (t+250ms shift 17 dev px / t+1000ms residual 4 dev px — both readings
+  resolving to exactly 30 css px/s, one period per cycle).
+- `computed-evidence.json` re-parsed: 25 captures, 23 probes; all five
+  VLM round transcripts present (round1-concept-comparison,
+  round1-states, round1-motion-rm-narrow, round2-final, round3-verdict).
+
+Standing owner backlog unchanged (nothing new directed this session):
+(a) the real-machine acceptance of the striped bar on Windows/macOS/
+Linux incl. reduced-motion machines (the sandbox reproduces both themes
+and forced RM through Chromium; the WebView2/WKWebView read is the
+owner's), (b) the barber-pole indeterminate band — a two-line change,
+flat by DECISIONS #40/#44, (c) extending stripes to the compact
+list/inspector rows — needs a geometry decision (4px is below stripe
+legibility; DECISIONS #44), (d) cutting the next release from CHANGELOG
+[Unreleased] when the owner is ready.
+
+Publication: through the git push path; post-push `git fetch` plus
+blob-hash verification (`git rev-parse origin/main:<path>` ==
+`git hash-object <path>` for both changed docs) per the standing rule.
+
 ## Session 12.1 — The classic striped progress bar (2026-12-16)
 
 **Scope:** the owner's striped sprint pack
