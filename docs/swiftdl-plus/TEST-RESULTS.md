@@ -1,3 +1,64 @@
+## Session 11.3 checkpoint re-verification (2026-12-16, fresh-sandbox run)
+
+The standing handoff prompt re-issued with no new directed work (the
+owner backlog — the 360px footer overflow decision, the per-OS
+real-machine acceptance checks, the cosmetic bar notes — all pending);
+per the no-restart rule and the 3.1/5.1 re-verification precedents,
+this run re-verified the published 11.3 checkpoint end-to-end instead
+of touching anything. **No code changes** — this section plus the
+PROGRESS note is the only repo diff. Fresh sandbox: re-cloned origin
+(assadigit/swiftdl) at `be41940` (= origin/main, tree clean, parent
+`e08cd86` the 0.9.2 upload), environment rebuilt per SETUP-RUST-ENV.md
+(rustup 1.100.1 / rustc 1.100.1; 82-deb sysroot, `gtk OK`/`webkit OK`/
+`alsa OK`, the static libdbus-1.a removed per the 9.1 note; `npm
+install` in app/).
+
+### Baseline re-run (identical counts to the 11.3 record; cargo actually run this time)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 516 ms |
+| `npm run check` | **PASS** — 8 contract groups (a11y markup, filetype gate 18 fixture rows, dialog visibility, §13 context menu, §14 notifications settings, §15 event routing, §16 sounds, §17 living progress bar v2) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — 110/0/11 (96 app + 14 engine; 11 ignored Windows-only live tests), **no Rust file changed** |
+
+The 11.3 session had not re-run cargo (no Rust source changed; the
+110/0/11 record at the 0.9.2 HEAD `e08cd86` stood on the 11.1/11.2
+precedent) — this run closes that loop with an actual
+`cargo test --workspace` at `be41940`: identical counts. The tree
+stayed clean through the whole battery (`git status --porcelain`
+empty; dist/ and target/ are ignored).
+
+Standing owner backlog unchanged (nothing new directed this session):
+(a) the pre-existing 360px footer overflow in the per-download window
+(needs an owner decision; the window is spec'd at 560px — spec §3
+non-goals bar this sprint from redesigning the dialog), (b) the
+per-OS real-machine acceptance checks (TESTING-AND-ACCEPTANCE §4 —
+real machines, real speakers, OS notification permission flows; beyond
+the sandbox), (c) the cosmetic bar notes (reflection could lag ~15%
+for "liquid drag"; the indeterminate band's perception in stills).
+
+**Publication record (API-path drift, found and fixed):** the token in
+this session's brief is dead (HTTP 401 on the API; the public clone
+still works), so this record went to origin through the GitHub API
+path rather than git push. The first API-path commit (`12884e6`)
+landed with ~13 textual drifts inside PROGRESS.md's historical
+sections — five "0 Critical/0 Major" spacings, a rustc→rustup
+substitution, a 2.1→2.2 baseline-count reference, a
+sheen+glow→sheen/glow substitution, four line-wrap moves, and a fully
+paraphrased Session-10.3 review paragraph that never existed in the
+file's history (`git log -S` confirms). Root cause: the plugin's
+file-read layer regenerates large content instead of returning the
+raw blob, and that regenerated text was the basis of the push (the
+write path itself is faithful — this session's novel 10-line
+insertion landed byte-exact inside the same commit). Caught by
+blob-hash comparison (local `git hash-object` 1749f8b8 vs the pushed
+59eabace), corrected in this commit — both files byte-identical to
+the intended record afterward. Standing rule for future sessions:
+never base a write on a plugin-read of a large file, and after any
+API-path push, `git fetch` and verify `git rev-parse <ref>:<path>`
+equals `git hash-object <path>`.
+
 ## Session 11.3 — The living progress bar v2 battery (2026-12-15)
 
 **Scope:** the owner-directed v2 sprint
