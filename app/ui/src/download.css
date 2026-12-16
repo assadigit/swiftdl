@@ -279,15 +279,18 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 .dd-menu { min-width: 160px; overflow-y: auto; background: var(--elev); border: 1px solid var(--border); backdrop-filter: none; }
 .dd-menu button.on { color: var(--text); background: var(--active); }
 
-/* Reduced motion (the 3.1/10.2 guard, this surface's share): the wave
-   parks — its static undulation keeps the fill's depth — the travelling
-   reflection is motion-only and goes, and the outer glow comes off; the
-   saturated fill, its layering and the mint endpoint highlight stay,
-   so state and progress remain fully visible. The styles.css guard
+/* Reduced motion (the 3.1/10.2 guard, this surface's share; refined by
+   the owner's 11.5 direction, DECISIONS #43): MOTION stops — the wave
+   parks (its static undulation keeps the fill's depth), the travelling
+   reflection is motion-only and goes — but the bar's static character
+   stays: the layered emerald fill, the mint endpoint and the glow are
+   lighting, not movement, so a machine with OS animations off still
+   shows the concept's character, frozen. (The 11.1-era guard also
+   stripped the glow, and the owner's own reduced-motion machine
+   rendered the 0.9.3 draft's bar as "the old look" — their report's
+   screenshots are the evidence, Session 11.5.) The styles.css guard
    already parks the indeterminate band (full-track, dim). */
 @media (prefers-reduced-motion: reduce) {
   .dlw .segbar.run i::before { animation: none; }
   .dlw .segbar.run i::after { content: none; }
-  .dlw .segbar.run i { box-shadow: inset -3px 0 4px -2px rgba(161, 240, 193, .5); }
-  :root[data-theme="dark"] .dlw .segbar.run i { box-shadow: inset -3px 0 4px -2px rgba(161, 240, 193, .5); }
 }

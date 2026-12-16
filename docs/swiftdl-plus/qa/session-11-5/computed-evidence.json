@@ -1,0 +1,82 @@
+{
+ "rm-run-dark.png": {
+  "rm": true,
+  "title": "38% · ubuntu-26.04-desktop-amd64.iso",
+  "barClass": "segbar run",
+  "fillBoxShadow": "rgba(161, 240, 193, 0.5) -3px 0px 4px -2px inset, rgba(32, 183, 101, 0.24) 0px 0px 3px 0px, rgba(32, 183, 101, 0.13) 0px 0px 7px 0px",
+  "waveAnim": "none 0s",
+  "sheenAnim": "lpb-sheen 3s",
+  "fillPct": 38.4,
+  "fill": {
+   "x": 40,
+   "y": 149.8,
+   "w": 184.2,
+   "h": 12
+  },
+  "track": {
+   "w": 480,
+   "h": 12
+  },
+  "pctText": "38%"
+ },
+ "rm-run-light.png": {
+  "rm": true,
+  "title": "37% · ubuntu-26.04-desktop-amd64.iso",
+  "barClass": "segbar run",
+  "fillBoxShadow": "rgba(161, 240, 193, 0.5) -3px 0px 4px -2px inset, rgba(32, 183, 101, 0.3) 0px 0px 3px 0px, rgba(32, 183, 101, 0.16) 0px 0px 7px 0px",
+  "waveAnim": "none 0s",
+  "sheenAnim": "lpb-sheen 3s",
+  "fillPct": 37.8,
+  "fill": {
+   "x": 40,
+   "y": 149.8,
+   "w": 181.4,
+   "h": 12
+  },
+  "track": {
+   "w": 480,
+   "h": 12
+  },
+  "pctText": "37%"
+ },
+ "rm-frozen-pair": {
+  "rm": true,
+  "title": "35% · ubuntu-26.04-desktop-amd64.iso",
+  "barClass": "segbar run",
+  "fillBoxShadow": "rgba(161, 240, 193, 0.5) -3px 0px 4px -2px inset, rgba(32, 183, 101, 0.24) 0px 0px 3px 0px, rgba(32, 183, 101, 0.13) 0px 0px 7px 0px",
+  "waveAnim": "none 0s",
+  "sheenAnim": "lpb-sheen 3s",
+  "fillPct": 35.3,
+  "fill": {
+   "x": 40,
+   "y": 149.8,
+   "w": 169.2,
+   "h": 12
+  },
+  "track": {
+   "w": 480,
+   "h": 12
+  },
+  "pctText": "35%"
+ },
+ "run-normal-dark.png": {
+  "rm": false,
+  "title": "36% · ubuntu-26.04-desktop-amd64.iso",
+  "barClass": "segbar run",
+  "fillBoxShadow": "rgba(161, 240, 193, 0.5) -3px 0px 4px -2px inset, rgba(32, 183, 101, 0.24) 0px 0px 3px 0px, rgba(32, 183, 101, 0.13) 0px 0px 7px 0px",
+  "waveAnim": "lpb-wave 3.6s",
+  "sheenAnim": "lpb-sheen 3s",
+  "fillPct": 36.9,
+  "fill": {
+   "x": 40,
+   "y": 149.8,
+   "w": 177,
+   "h": 12
+  },
+  "track": {
+   "w": 480,
+   "h": 12
+  },
+  "pctText": "36%"
+ }
+}

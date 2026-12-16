@@ -55,7 +55,19 @@ the new §18 contract group, VLM two rounds with round 1 catching the
 harness's dark-capture defect and round 2 confirming all 8 captures)
 and cut RELEASE 0.9.3 with it (DECISIONS #42: the 11.3 bar v2 + the
 floor; tag v0.9.3 on the release commit, release.yml dispatched on
-the tag — the owner tests from the draft and publishes).
+the tag — the owner tests from the draft and publishes). Session 11.5
+(2026-12-16) delivered the REDUCED-MOTION GLOW FIX (the owner's
+report after testing the 0.9.3 draft, "I still see the old progress
+bar look": their machine reports prefers-reduced-motion, so the
+guard's carried-over glow-stripping left even the v2 bar reading as
+the old flat pill — the guard now stops only motion, the wave parks
+with its texture visible and the reflection goes, while the glow and
+the layered fill stay as static lighting; DECISIONS #43, the QA
+evidence in qa/session-11-5/ incl. the pixel-identical frozen frame
+pair, VLM round-2 SHIP) and cut RELEASE 0.9.4 with it (the 0.9.3
+draft's macOS leg was lost to runner infrastructure and is
+superseded — the 0.9.4 draft carries the complete set; the owner
+tests from the draft and publishes).
 
 ## Repository state
 

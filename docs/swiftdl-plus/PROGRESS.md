@@ -479,6 +479,71 @@ extension/manifest.json), CHANGELOG [Unreleased] → [0.9.3] with the
 commit, release.yml dispatched on the tag; the owner tests from the
 draft and publishes.
 
+## Session 11.5 — Reduced motion keeps the glow (2026-12-16)
+
+**Scope:** the owner's report after testing the 0.9.3 draft — "I
+still see the old progress bar look, that the glowy concept we want
+to create" — with two attachments. Diagnosis before any change: the
+real-window attachment fingerprints exactly as the v2 bar with its
+motion layers parked and its glow stripped (track #383838, 12px,
+layered fill, glow ≈ 0 — the same computed output the harness
+reproduces at HEAD under forced reducedMotion); the concept
+attachment is byte-identical to the v2 pack's approved reference
+(RMS 0.0); the draft's asset log shows three downloads of the 0.9.3
+x64 installer. The owner WAS running 0.9.3 — on a machine that
+reports prefers-reduced-motion (their own 11.3 "before" screenshot
+shows the same stripped glow, so v1 "read as a static strip" there
+for the same reason). The 11.1-era guard stripped the outer glow
+under RM — a carried-over choice the v2 spec (§7) never asked for.
+
+**Completed:**
+
+1. **The fix (DECISIONS #43)** — download.css's RM block drops its
+   two glow-stripping box-shadow overrides: motion stops (the wave
+   parks with its texture visible, the travelling reflection goes)
+   but the glow, the layered emerald fill and the mint endpoint are
+   static lighting and stay — an RM machine now shows the concept's
+   full character, frozen. The §17 contract pin inverted to match
+   (the RM block must contain no box-shadow).
+2. **QA (qa/session-11-5/)** — before/after captures under forced
+   reducedMotion, both themes, with computed evidence (inset-only
+   box-shadow before, the full 3px/7px stack after, the normal-motion
+   control unchanged); a theme-agnostic tint-delta glow measure
+   (before ≈ 0.0; after +15.5 dark / +18.3 light at 1px outside the
+   fill — the normal control measures the identical +15.5 profile,
+   cross-checking the 11.3 QA's +15-17-at-1px record); a
+   clock-frozen frame pair pixel-identical (maxDelta 0 — nothing
+   moves under RM); VLM two rounds — round 1: the before bar "dead
+   and detached from the design language", the after bar matching
+   the control's glow character; round 2: SHIP, all five
+   confirmations, no defects, both themes (VLM-RESULTS Session 11.5).
+3. **Battery** — build 513 ms, npm run check 9 contract groups
+   (§17 revised), tools/test_extension.cjs exit 0; cargo not re-run —
+   no Rust source changed, the 110/0/11 record at the 0.9.3 cut
+   stands (the 0.9.2-cut precedent).
+4. **Release 0.9.4** — version strings bumped (workspace Cargo.toml,
+   the three swiftdl-* Cargo.lock blocks, tauri.conf.json,
+   extension/manifest.json), CHANGELOG [Unreleased] → [0.9.4] with
+   the fix entry (the 0.9.3 cut's missing compare link paid), tag
+   v0.9.4 on the release chore commit. The stale 0.9.3 draft (9 of
+   12 assets — the macOS job cancelled by runner infrastructure at
+   exactly 15:00, its log blob already purged, the checksums job
+   skipped behind it) is superseded by this cut and removed; the
+   0.9.4 build runs through the recorded dispatch mechanism (push
+   events do not trigger workflows on this fork), with the owner's
+   one-click fallback if the session credential lacks the Actions
+   permission — the owner tests from the complete draft and
+   publishes.
+
+**Known issues / honest boundaries:** the sandbox reproduces
+reduced-motion through Chromium's forced preference — the same signal
+WebView2/WKWebView honour — so the real-machine RM read remains the
+owner's acceptance check. The macOS leg of the release workflow stays
+infrastructure-sensitive (the 0.9.3 cancel was a runner event, not a
+code failure — the same tree shipped v0.9.2's macOS assets).
+
+**Risks / blockers:** none.
+
 ## Session 11.2 — Neutral per-format glyphs (2026-12-15)
 
 The owner's second post-plan directed fix, issued while reviewing the

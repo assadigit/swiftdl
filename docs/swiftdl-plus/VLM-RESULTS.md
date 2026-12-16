@@ -1,3 +1,32 @@
+## Session 11.5 — Reduced-motion glow review (2026-12-16)
+
+Two VLM rounds over qa/session-11-5/ (prompts and full outputs in
+qa/session-11-5/vlm/), reviewing the reduced-motion glow fix
+(DECISIONS #43) — the owner had reported the 0.9.3 draft's bar as
+"the old progress bar look" from a machine that parks animation.
+
+**Round 1** (before-RM dark, after-RM dark, after-RM light, the
+normal-motion dark control): the before bar read "dead and detached
+from the design language" of the control — "a fairly flat,
+single-tone green… no soft green glow bleeding above/below the fill"
+(the owner's complaint, reproduced in-sandbox); both after captures
+confirmed the glow present (dark clear, light "much subtler… the
+correct adaptive treatment" against the cream card), the layered
+mint-rim/emerald-body/darker-floor fill, and a static shimmer
+"frozen, consistent with reduced-motion"; images 2 vs 4 share the
+same glow character ("essentially… same radius and softness, no neon
+oversaturation in either"); the 1→2 delta: "glow added… layering
+added… shimmer texture rendered… nothing else changed" — geometry,
+fill width, track, text and buttons identical.
+
+**Round 2** (close crops, both themes): SHIP — all five
+confirmations (a soft outer glow hugging the fill, mint/emerald/dark
+layering, a frozen static wave texture with no motion streaks, clean
+pill clipping to the track, and no banding/misalignment/stray
+pixels). Verbatim verdict: "SHIP — both themes show the intended
+soft outer glow, layered mint/emerald/dark fill, frozen static
+shimmer, and clean pill clipping with no visible artifacts."
+
 ## Session 11.3 — The living progress bar v2 review (2026-12-15)
 
 Seven VLM passes over qa/session-11-3/ (prompts and full outputs in

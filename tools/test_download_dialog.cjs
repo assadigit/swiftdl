@@ -428,11 +428,17 @@ console.log("Sound playback contract holds (spec §5/§6: five-asset mapping, no
   // queued: the window's bar carries the neutral waiting treatment
   assert.ok(/\.dlw \.segbar\.queued i \{/.test(dcss17), "the v2 state table's neutral queued treatment must exist");
   assert.ok(ts17.includes('it.status === "queued" ? "queued" : ""'), "the window must emit the queued state class when the item is waiting in queue");
-  // reduced motion: the wave parks, the reflection goes, the glow comes off
+  // reduced motion (Session 11.5, DECISIONS #43): MOTION stops — the wave
+  // parks, the travelling reflection goes — but the glow is static
+  // lighting and STAYS, so a machine with OS animations off still shows
+  // the concept's character (the 11.1-era guard stripped the glow too,
+  // and the owner's own reduced-motion machine read the 0.9.3 draft's
+  // bar as "the old look")
   const rm17 = dcss17.slice(dcss17.indexOf("@media (prefers-reduced-motion: reduce)"));
   assert.ok(/\.dlw \.segbar\.run i::before \{ animation: none; \}/.test(rm17) && /\.dlw \.segbar\.run i::after \{ content: none; \}/.test(rm17), "reduced motion must park the wave and drop the travelling reflection");
+  assert.ok(!/box-shadow/.test(rm17), "reduced motion must keep the glow — static lighting, not motion (DECISIONS #43)");
 }
-console.log("Living progress bar v2 contract holds (spec §4-5: saturated emerald family, 480px organic wave tile inside 2.8-4.0s, reflection inside 2.4-3.8s, restrained 3px/7px glow, model-owned width, queued-neutral, reduced-motion guard)");
+console.log("Living progress bar v2 contract holds (spec §4-5: saturated emerald family, 480px organic wave tile inside 2.8-4.0s, reflection inside 2.4-3.8s, restrained 3px/7px glow, model-owned width, queued-neutral, reduced-motion guard parks motion and keeps the glow — DECISIONS #43)");
 
 console.log("New download dialog visibility contract holds (spec §3/§4; composer parity per §6)");
 

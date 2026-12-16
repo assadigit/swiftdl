@@ -1,3 +1,83 @@
+## Session 11.5 — Reduced motion keeps the glow (2026-12-16)
+
+**Scope:** the owner's report after testing the 0.9.3 draft — "I still
+see the old progress bar look, that the glowy concept we want to
+create" — with two attachments. **Files:** the two glow-stripping
+box-shadow overrides deleted from `app/ui/src/download.css`'s
+`@media (prefers-reduced-motion: reduce)` block (comment rewritten),
+the §17 pin inverted in `tools/test_download_dialog.cjs`, the QA
+evidence in qa/session-11-5/, then the 0.9.4 version/CHANGELOG bump.
+No Rust, no HTML, no engine, no identifier touched.
+
+**The diagnosis (evidence before any change):**
+
+- The real-window attachment (sdsd.png, 558×389, the live title
+  "58% · <filename>" that download.ts:364 emits) fingerprints exactly
+  as the v2 bar with the motion layers parked and the glow stripped:
+  track (56,56,56) = #383838, 12px bar, layered fill (top (109,225,162)
+  → floor (49,151,97)), glow tint delta ≈ 0, wave absent — the same
+  computed output this session's harness reproduces at HEAD under
+  forced reducedMotion (box-shadow carrying only the inset endpoint).
+- The concept attachment is byte-identical to the v2 pack's
+  references/approved-living-progress-concept.png (RMS 0.0, 1496×1051);
+  the second image (369.png) is the pack's
+  current-implementation-before.png (RMS 1.1) — the owner's own
+  machine also rendered v1 (0.9.2) without glow, so the 11.1 bar
+  "read as a static strip" there for the same reason.
+- The draft's asset log: three downloads of the 0.9.3 x64 installer,
+  zero of every other asset — the owner WAS running 0.9.3.
+- Conclusion: the machine reports prefers-reduced-motion (Windows
+  "Animation effects" off / an RDP session), and the 11.1-era guard
+  stripped the outer glow under RM — a carried-over choice the v2
+  spec never asked for (§7 stops the wave/reflection ANIMATION only).
+
+**The change (DECISIONS #43):** motion stops — the wave parks with
+its texture visible, the travelling reflection goes — but the glow,
+the layered emerald fill and the mint endpoint are static lighting
+and stay. Battery: `npm run build` 513 ms, `npm run check` 9 contract
+groups green (§17 revised: the RM block must contain no box-shadow),
+`tools/test_extension.cjs` exit 0; cargo not re-run — no Rust source
+changed, the 110/0/11 record at the 0.9.3 cut stands (the 0.9.2-cut
+precedent).
+
+**The QA evidence (qa/session-11-5/):**
+
+- computed-before / computed-evidence: under forced reducedMotion the
+  fill's computed box-shadow carried only the inset endpoint before
+  the fix; the full 3px/7px rgba(32,183,101) stack after; the wave
+  parked (`animationName none`) in both; the normal-motion control
+  unchanged (lpb-wave 3.6s, the same glow stack).
+- pil-verification: a theme-agnostic green-tint delta measured around
+  the fill (the raw green-excess metric inverts on the light card) —
+  before ≈ 0.0 (both themes); after +15.5 (dark) / +18.3 (light) at
+  1px outside the fill, decaying to +4.5/+5.3 at 3px and +0.5/+1.3 at
+  5px; the normal-motion control measures the identical +15.5 profile
+  (and the numbers cross-check the 11.3 QA's own +15-17-at-1px
+  record). The clock-frozen frame pair is pixel-identical (maxDelta
+  0, 800 ms apart) — nothing moves under RM.
+- vlm/round1 + round2: round 1 (before/after RM + the normal control)
+  — the before bar "dead and detached from the design language" of
+  the control, the after bar sharing its glow character ("same radius
+  and softness, no neon oversaturation"); round 2 on the close crops
+  — SHIP, all five confirmations (soft outer glow, layered
+  mint/emerald/floor fill, frozen static shimmer, clean pill clipping,
+  no defects) in both themes.
+
+**Release 0.9.4 (the companion cut):** version strings bumped
+(workspace Cargo.toml, the three swiftdl-* Cargo.lock blocks,
+tauri.conf.json, extension/manifest.json), CHANGELOG [Unreleased] →
+[0.9.4] (plus the 0.9.3 cut's missing [0.9.3] compare link paid),
+tag v0.9.4 on the release chore commit. The stale 0.9.3 draft (9 of
+12 assets — the macOS job was cancelled by runner infrastructure at
+exactly 15:00, its log blob already purged; the checksums job skipped
+behind it) is superseded by this cut and removed. The build runs
+through the recorded fork mechanism (release.yml dispatched on the
+tag — push events do not trigger workflows here); this session's
+rerun probe returned 404 (the token lacks the Actions permission), so
+the dispatch may need the owner's one click — Actions → Release → Run
+workflow → tag v0.9.4 — after which the owner tests from the complete
+draft and publishes.
+
 ## Session 11.4 — The per-download window's size floor + release 0.9.3 (2026-12-16)
 
 **Scope:** the owner's direction — option (B) from the 11.3 handoff

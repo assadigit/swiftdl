@@ -1280,6 +1280,45 @@ at the repo root).
     definition from main while the jobs build the tag's code); the
     owner tests from the draft and publishes.
 
+43. **Session 11.5 — reduced motion stops motion, not character: the
+    bar's glow stays when the OS parks animation (owner direction:
+    "I still see the old progress bar look, that the glowy concept we
+    want to create").** The owner's report arrived with two
+    attachments that fingerprinted the truth: their real window
+    (sdsd.png — the v2 track #383838, the layered fill, NO glow, no
+    wave; the live "58% · <filename>" title download.ts emits) and
+    the v2 pack's approved concept (byte-identical to
+    references/approved-living-progress-concept.png, RMS 0.0) — plus
+    the draft's asset log showing three downloads of the 0.9.3 x64
+    installer: the owner WAS running 0.9.3, on a machine that reports
+    prefers-reduced-motion (Windows "Animation effects" off / an RDP
+    session — their 11.3 "before" screenshot shows the same stripped
+    glow, so v1 had "read as a static strip" there for the same
+    reason). The 11.1-era guard had been stripping the outer glow
+    under RM — a carried-over choice; the v2 spec (§7) only requires
+    stopping the wave/reflection ANIMATION ("preserve a static
+    emerald gradient"). The fix is the deletion of the two
+    glow-stripping box-shadow overrides in download.css's RM block
+    (§17's pin inverted: the RM block must contain no box-shadow):
+    motion stops — the wave parks with its texture visible, the
+    reflection goes — but the glow, the layered fill and the mint
+    endpoint are static lighting and stay, so an RM machine shows the
+    concept's character frozen mid-wave; every animation still
+    honours the setting. QA (qa/session-11-5/): before/after captures
+    under forced reducedMotion in both themes (computed: the RM
+    box-shadow carried only the inset endpoint before, the full
+    3px/7px stack after; the normal-motion control unchanged), a
+    theme-agnostic tint-delta measure (before ≈ 0.0, after +15.5
+    dark / +18.3 light at 1px outside the fill decaying to +0.5/+1.3
+    at 5px — the normal control measures the identical +15.5
+    profile, and the numbers cross-check the 11.3 QA's own
+    +15-17-at-1px record), a clock-frozen frame pair pixel-identical
+    (maxDelta 0 — nothing moves under RM), and a two-round VLM review
+    (round 1: the before bar "dead and detached from the design
+    language", the after bar matching the normal control's glow
+    character; round 2: SHIP, all five confirmations, no defects,
+    both themes). Cut with RELEASE 0.9.4.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no
