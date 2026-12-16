@@ -393,42 +393,50 @@ console.log("Sound playback contract holds (spec §5/§6: five-asset mapping, no
 
 // 17. The classic striped progress bar (SWIFTDL-PLUS-STRIPED-PROGRESS-BAR-PACK,
 //     spec §4-5 — the owner-approved direction, 2026-12-16, superseding the
-//     11.1-11.5 wave/glow concept for this component): the per-download
-//     window's bar is a saturated emerald fill with clearly visible brighter
-//     diagonal stripes that crawl continuously while downloading — classic
-//     macOS barber-pole energy from the stripes themselves, with no glow, no
-//     wave and no travelling reflection. Truthfulness stays structural: the
+//     11.1-11.5 wave/glow concept for this component; palette revised
+//     2026-12-17 by the owner's 0.9.5 real-machine review — DECISIONS #46):
+//     the per-download window's bar is a saturated emerald fill whose
+//     surface carries exactly TWO shades of green — deep emerald and a
+//     quieter mid green, low contrast, subtle — in diagonal stripes that
+//     crawl continuously while downloading — classic macOS progress
+//     energy from the stripes themselves, with no glow, no wave and no
+//     travelling reflection. Truthfulness stays structural: the
 //     fill width comes from the download model alone (segBar in util.ts) and
-//     the stripes are the fill's OWN background clipped by the pill, so the
-//     moving pattern can never read as extra progress; the crawl runs only
+//     the stripes are the fill's OWN background clipped by the pill, so
+//     the moving pattern can never read as extra progress; the crawl runs only
 //     while the state class is `run`, so no stale animation survives a state
-//     change or unmount (DECISIONS #44).
+//     change or unmount (DECISIONS #44, palette per #46).
 {
   const dcss17 = fs.readFileSync(path.join(root, "app", "ui", "src", "download.css"), "utf8");
   const ts17 = fs.readFileSync(path.join(root, "app", "ui", "src", "download.ts"), "utf8");
-  // the striped palette family (spec §4.2): emerald base/bright/mid, the
+  // the striped palette family (spec §4.2, narrowed by DECISIONS #46 to
+  // the owner's two-shade direction): deep emerald + mid green, the
   // graphite track tokens
-  for (const tok of ["#168C50", "#35C879", "#239F5D", "#383838", "#4A4A4A"]) {
-    assert.ok(dcss17.includes(tok), `the striped bar must carry its spec token ${tok} (spec §4.2)`);
+  for (const tok of ["#168C50", "#239F5D", "#383838", "#4A4A4A"]) {
+    assert.ok(dcss17.includes(tok), `the striped bar must carry its palette token ${tok} (spec §4.2 as revised, DECISIONS #46)`);
   }
   // the superseded v2 layers are gone: no wave tile, no reflection sweep,
-  // no v2 emerald ramp
-  for (const gone of ["lpb-wave", "lpb-sheen", "%23A1F0C1", "#20B765", "#2BC978", "#43D487"]) {
-    assert.ok(!dcss17.includes(gone), `the superseded v2 token ${gone} must be gone`);
+  // no v2 emerald ramp — and the retired LOUD third band of the 12.1
+  // three-tone palette is gone too: mint #35C879 and the bright cream /
+  // pale red members of the old amber/red triples (DECISIONS #46)
+  for (const gone of ["lpb-wave", "lpb-sheen", "%23A1F0C1", "#20B765", "#2BC978", "#43D487", "#35C879", "#EFCA92", "#F4CD86", "#E5887F", "#F49087"]) {
+    assert.ok(!dcss17.includes(gone), `the superseded token ${gone} must be gone`);
   }
-  // the stripe pattern (spec §4.3): one repeating-linear-gradient at 135deg
-  // ("/" bands) in the three spec greens, equal band widths
-  const m = dcss17.match(/repeating-linear-gradient\(135deg, #168C50 0 ([\d.]+)px, #35C879 ([\d.]+)px ([\d.]+)px, #239F5D ([\d.]+)px ([\d.]+)px\)/);
-  assert.ok(m, "the run fill must draw its stripes with one 135deg repeating-linear-gradient in the spec's three greens");
-  const [band1, s2, e2, s3, e3] = [parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3]), parseFloat(m[4]), parseFloat(m[5])];
-  assert.ok(Math.abs(band1 - 7.07) < 0.02 && Math.abs(s2 - band1) < 0.02 && Math.abs(e2 - 2 * band1) < 0.02 && Math.abs(s3 - 2 * band1) < 0.02 && Math.abs(e3 - 3 * band1) < 0.02, "the three stripe bands must be equally sized (consistent geometry, spec §4.3)");
-  assert.ok(band1 >= 7 && band1 <= 9, `the stripe band width must sit in the spec's 7-9px window (found ${band1}px)`);
+  // the stripe pattern (spec §4.3, the 13.1 two-shade revision): one
+  // repeating-linear-gradient at 135deg ("/" bands) in the two family
+  // greens ALONE — deep emerald and mid — two equal bands filling the
+  // unchanged 21.21px perpendicular period
+  const m = dcss17.match(/repeating-linear-gradient\(135deg, #168C50 0 ([\d.]+)px, #239F5D ([\d.]+)px ([\d.]+)px\)/);
+  assert.ok(m, "the run fill must draw its stripes with one 135deg repeating-linear-gradient in the two family greens alone (DECISIONS #46)");
+  const [band1, s2, e2] = [parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3])];
+  assert.ok(Math.abs(s2 - band1) < 0.02 && Math.abs(e2 - 2 * band1) < 0.02, "the two stripe bands must be equally sized (consistent geometry, spec §4.3)");
+  assert.ok(Math.abs(band1 - 10.605) < 0.02, `the two-shade bands must each be half the unchanged 21.21px perpendicular period (found ${band1}px)`);
   // the crawl: background-position shifts the gradient phase by EXACTLY one
-  // horizontal period per loop (period 3×band perpendicular; horizontal
+  // horizontal period per loop (period 2×band perpendicular; horizontal
   // period = period × √2 at 45deg) — the mathematical seamlessness pin
   const kf = dcss17.match(/@keyframes lpb-stripes \{ from \{ background-position: 0 0; \} to \{ background-position: ([\d.]+)px 0; \} \}/);
   assert.ok(kf, "the crawl must be the lpb-stripes background-position keyframe (nothing else may animate)");
-  const travel = parseFloat(kf[1]), horizPeriod = 3 * band1 * Math.SQRT2;
+  const travel = parseFloat(kf[1]), horizPeriod = 2 * band1 * Math.SQRT2;
   assert.ok(Math.abs(travel - horizPeriod) < 0.05, `the crawl must translate exactly one horizontal stripe period per loop (travel ${travel}px vs period ${horizPeriod.toFixed(2)}px) — a seamless cycle`);
   // motion within the spec's tuning range (0.8-1.2s), linear
   const dur = parseFloat((dcss17.match(/lpb-stripes ([\d.]+)s linear infinite/) || [])[1]);
@@ -450,12 +458,13 @@ console.log("Sound playback contract holds (spec §5/§6: five-asset mapping, no
   assert.ok(/\.dlw \.segbar i \{ border-radius: 999px; overflow: hidden; \}/.test(dcss17), "the fill must clip every decorative layer to the real filled region");
   assert.ok(!/transition: width/.test(dcss17), "the window sheet must not add a width transition — the model owns the fill width");
   // state table (spec §5.4): paused amber static, error red static — the
-  // approved 11.1 families reorganised into the same frozen band geometry
+  // approved 11.1 families in the same frozen band geometry, reduced to
+  // their two quieter shades (DECISIONS #46 family consistency)
   const pausedRule = (dcss17.match(/\.dlw \.segbar\.paused i \{[^}]*\}/) || [""])[0];
-  assert.ok(/#8F6209/.test(pausedRule) && /#EFCA92/.test(pausedRule) && /#B4770E/.test(pausedRule), "paused must carry the amber stripe family");
+  assert.ok(/#8F6209/.test(pausedRule) && /#B4770E/.test(pausedRule), "paused must carry the two-shade amber family");
   assert.ok(!/animation/.test(pausedRule), "paused must be static — the stripes freeze, they never move");
   const errorRule = (dcss17.match(/\.dlw \.segbar\.error i \{[^}]*\}/) || [""])[0];
-  assert.ok(/#A32F2B/.test(errorRule) && /#E5887F/.test(errorRule) && /#C23B36/.test(errorRule), "error must carry the red stripe family");
+  assert.ok(/#A32F2B/.test(errorRule) && /#C23B36/.test(errorRule), "error must carry the two-shade red family");
   assert.ok(!/animation/.test(errorRule), "error must be static");
   // queued: the window's bar carries the neutral waiting treatment
   assert.ok(/\.dlw \.segbar\.queued i \{/.test(dcss17), "the state table's neutral queued treatment must exist");
@@ -468,7 +477,7 @@ console.log("Sound playback contract holds (spec §5/§6: five-asset mapping, no
   assert.ok(/\.dlw \.segbar\.run:not\(\.indet\) i \{ animation: none; \}/.test(rm17), "reduced motion must park the stripe crawl");
   assert.ok(!/background/.test(rm17) && !/content/.test(rm17), "reduced motion must keep the static striped fill and the sheen — static lighting, not motion");
 }
-console.log("Classic striped progress bar contract holds (spec §4-5: emerald #168C50/#35C879/#239F5D 135deg stripes, one exact horizontal period per 0.8-1.2s linear loop, no glow, model-owned width, indeterminate clean band, amber/red static, queued neutral, reduced motion parks the crawl and keeps the pattern — DECISIONS #44)");
+console.log("Classic striped progress bar contract holds (spec §4-5 with the 13.1 two-shade revision: emerald #168C50/#239F5D 135deg stripes, one exact horizontal period per 0.8-1.2s linear loop, no glow, model-owned width, indeterminate clean band, amber/red static two-shade families, queued neutral, reduced motion parks the crawl and keeps the pattern — DECISIONS #44/#46)");
 
 console.log("New download dialog visibility contract holds (spec §3/§4; composer parity per §6)");
 

@@ -6,6 +6,20 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The per-download window's striped progress bar now uses exactly two
+  shades of green with lower contrast (the owner's direction after
+  testing 0.9.5): the deep emerald #168C50 fill alternates with the
+  quieter mid green #239F5D — the brighter mint band of the previous
+  three-tone pattern is retired — so the bar reads as one calm
+  emerald with a subtle two-shade stripe surface. The stripe
+  geometry, the 1s crawl and the fill's truthfulness (its width from
+  the real download progress only) are unchanged. Paused and failed
+  bars carry the same two-shade reduction in amber and red, and
+  completed, queued and the indeterminate (unknown-size) band keep
+  their existing treatments. Machines with system animations off see
+  the same two-shade pattern as a static fill.
+
 ## [0.9.5] - 2026-12-17
 
 ### Changed

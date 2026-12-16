@@ -86,7 +86,23 @@ sandbox (full battery green at identical counts, the 12.1 evidence
 re-verified; no code changes). RELEASE 0.9.5 was cut the same day
 (DECISIONS #45, on the owner's real-machine acceptance "Version 9.4
 works and runs" — the striped bar ships in the 0.9.5 draft, which the
-owner tests on their machine and publishes).
+owner tests on their machine and publishes). Session 13.1 (2026-12-17)
+delivered the TWO-SHADE STRIPE PALETTE (the owner's 0.9.5 real-machine
+review with their own screenshot of the live three-tone bar: "It's
+striped, but I prefer a cleaner design, like only two shades of green
+with less contrast, more subtle. It's good enough, but it's not what I
+was looking for" — the run fill now alternates deep emerald #168C50
+with mid green #239F5D as two equal 10.605px bands in the unchanged
+21.21px period, so every geometry/motion/truthfulness pin of DECISIONS
+#44 carries over verbatim and only the palette narrows; the mint
+#35C879 band is retired, the paused amber and failed red families
+carry the same two-shade reduction, and the five retired bright tokens
+are pinned GONE by the rewritten §17; DECISIONS #46, the QA evidence
+in qa/session-13-1/ incl. the RM bit-identical pair and the
+real-speed crawl GIF, PIL 30/30-dev-px 1:1 cadence with the mint
+absent everywhere, VLM two rounds SHIP 0C/0M, the full before/after
+battery green — cargo 110/0/11 reproduced on the clean HEAD in the
+fresh sandbox, not re-run after (no Rust change, the 12.1 precedent)).
 
 ## Repository state
 

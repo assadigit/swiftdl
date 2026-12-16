@@ -545,6 +545,93 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 
 **Risks / blockers:** none.
 
+## Session 13.1 — The two-shade stripe palette (2026-12-17)
+
+The owner's 0.9.5 real-machine review arrived with their own screenshot
+of the live three-tone bar (the sampled top colours of the screenshot
+are exactly the shipped tokens — #35C879, #239F5D, #168C50): "It's
+striped, but I prefer a cleaner design, like only two shades of green
+with less contrast, more subtle. It's good enough, but it's not what I
+was looking for." Direction: the bar should read as one calm emerald
+first, with a subtle two-shade stripe as its surface.
+
+**Completed:**
+
+1. **The palette (DECISIONS #46)** — download.css's run fill now
+   alternates deep emerald #168C50 with mid green #239F5D as two equal
+   10.605px bands in the unchanged 21.21px perpendicular period. The
+   horizontal period stays exactly 30px, so the keyframe, the 1s
+   linear crawl and every §17 truthfulness pin of DECISIONS #44 carry
+   over verbatim — only the palette narrows: the mint #35C879 band
+   (ΔL* ≈ 22 above the base) is retired; the surviving pair's
+   separation is ≈ 7. Paused amber and failed red carry the same
+   reduction to their two quieter shades (their 11.1 hues and frozen
+   geometry kept, the bright cream/pale third bands retired); the
+   retired tokens are pinned GONE from the whole sheet, comments
+   included. Completed, queued, the indeterminate band and the
+   list/inspector bars are untouched.
+2. **§17 rewritten to the two-shade pins** — the gradient regex now
+   takes the two-family-greens form with two equal bands; the palette
+   token list drops the mint; the gone-list gains the five retired
+   brights (#35C879, #EFCA92, #F4CD86, #E5887F, #F49087); the
+   seamlessness pin becomes travel == 2 × band × √2 (the band itself
+   pinned to half the unchanged 21.21px period); the paused/error
+   family assertions take their two-shade forms; every other pin
+   (0.8-1.2s, :not(.indet) scoping, flat band, no-glow, no width
+   transition, queued neutral, RM parks the crawl and keeps the
+   pattern) is textually unchanged.
+3. **QA (qa/session-13-1/)** — 17 full-window 2x captures + 13 bar
+   crops + the real-speed crawl GIF (21 frames at their measured
+   inter-capture delays) over the state matrix: run both themes at
+   three fills (35/32/18% — the mock's live progress sets the actual
+   percent, recorded per capture in computed-evidence.json with the
+   rendered fill within 0.7pp of the floor label), paused/failed/
+   completed/queued both themes, the RM frozen pair, the loop frames
+   (t0/+513ms/+1013ms). Computed evidence: the two-green gradient
+   string live in-browser, crawl on run states only, fill width from
+   the model, no horizontal overflow. PIL verification: the two
+   greens present in near-equal pixel populations at every fill and
+   theme, the mint ABSENT everywhere, the full-band cadence exactly
+   30/30 dev px (1:1 — the designed equal bands; period 60 dev px),
+   stripes clipped at the fill edge with the graphite track beyond,
+   RM bar region bit-identical (the pair's full-image differences are
+   the mock model's live text ticks — RM parks the bar, not the
+   model), the loop phase advancing with residuals -4.2/-5.8 dev px
+   attributed to CLI screenshot overhead (the 12.1 record's own
+   residual was 4 dev px; the arithmetic crawl is pinned by the
+   keyframe itself).
+4. **VLM two rounds** — round 1 (the owner's own before-screenshot +
+   8 new crops): 8 PASS, 0 Critical, 0 Major, 2 Minor — the
+   light-theme "marginally higher stripe contrast" note refuted by
+   the computed evidence (the gradient string is byte-identical
+   across themes, spec §5.5; only the card differs) and the
+   "completed is solid" design question is the standing 12.1 record
+   (done keeps the flat --green). Round 2 (motion/RM/loop/queued):
+   SHIP, 0 Critical / 0 Major / 0 Minor confirmed — the crawl calm
+   and seamless, the RM pattern legible frozen, the RM pair's bar
+   pixel-identical, t0 vs t+1.013s the same phase (VLM-RESULTS
+   Session 13.1).
+5. **Battery** — before the change, on the clean HEAD in this fresh
+   sandbox: `npm run build` 503 ms (tsc + vite, 7 assets), `npm run
+   check` green (9 contract groups), `tools/test_extension.cjs` exit
+   0, and `cargo test --workspace` 110 passed / 0 failed / 11
+   ignored (96+14, the counts of the 12.2 record reproduced
+   identically) — a full 12.2-style resume verification. After the
+   change: build 514 ms, check green with the rewritten §17,
+   extension exit 0; cargo not re-run — no Rust source changed (the
+   diff is download.css + the §17 Node contract test + docs/QA; the
+   12.1 no-Rust-change precedent), the 110/0/11 above stands.
+
+**Known issues / honest boundaries:** the indeterminate band was not
+re-captured — its rule text is unchanged by this session and the 12.1
+indeterminate evidence (flat band, travel GIF, frame pair) stands;
+the loop residuals above are the CLI screenshot overhead, not the
+animation (which is arithmetically pinned); the real-machine read of
+the subtler palette (WebView2/WKWebView) remains the owner's
+acceptance check, as for every visual session.
+
+**Risks / blockers:** none.
+
 ## Session 12.3 — Release 0.9.5 cut on the owner's acceptance (2026-12-17)
 
 The owner reported back from real-machine testing: "Version 9.4 works and

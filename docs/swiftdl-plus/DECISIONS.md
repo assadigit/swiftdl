@@ -1392,6 +1392,53 @@ at the repo root).
     draft (on their animations-off machine the stripes park as a static
     pattern — the recorded DECISIONS #43/#44 principle) and publishes.
 
+46. **Session 13.1 — the two-shade stripe palette (the owner's 0.9.5
+    real-machine review, 2026-12-17): the loud third band is retired;
+    the geometry and the motion carry over verbatim.** The owner
+    installed the 0.9.5 draft and reported back with their own
+    screenshot of the live three-tone bar: "It's striped, but I
+    prefer a cleaner design, like only two shades of green with less
+    contrast, more subtle. It's good enough, but it's not what I was
+    looking for." Three calls made and recorded. **(a) The run fill is
+    exactly two greens.** Deep emerald #168C50 and mid green #239F5D —
+    two tokens already in the striped spec's §4.2 family — as two
+    equal 10.605px bands in the UNCHANGED 21.21px perpendicular
+    period: the horizontal period stays exactly 30px, so the 1s linear
+    crawl, the keyframe and every §17 truthfulness pin of DECISIONS
+    #44 carry over untouched — only the palette narrows. The retired
+    mint #35C879 sat ΔL* ≈ 22 above the base; the surviving pair's
+    separation is ≈ 7 — the owner's "less contrast, more subtle",
+    delivered by retiring a token rather than adding one. The two
+    10.605px bands sit wider than the spec sketch's 7-9px band
+    window — deliberate: fewer, wider, calmer bands IS the "cleaner"
+    the owner asked for, and the seamlessness math pins the period,
+    not the band width. **(b) The same reduction is carried to the
+    static paused amber (#8F6209/#B4770E, dark #A8740F/#C8862C) and
+    failed red (#A32F2B/#C23B36, dark #B23F3A/#D75A55) families.** A
+    subtle two-green run bar beside a loud cream-banded paused bar
+    would read as two design languages; the state colours keep their
+    11.1 hues and their frozen geometry, losing only their bright
+    third band. The retired tokens (#35C879, #EFCA92, #F4CD86,
+    #E5887F, #F49087) are pinned GONE from the whole sheet by the
+    rewritten §17 (comments included — the sheet carries no retired
+    token at all). **(c) The spec pack's three-green token list is
+    recorded as superseded by this owner direction.** The pack zip in
+    the repo root is preserved untouched (the owner's artifact); the
+    spec's own "preferred starting tokens" wording is the opening
+    this revision uses, and this DECISIONS entry is where the
+    supersession lives. The flat principles of #40/#44 stand: no
+    glow, no bevel, the one restrained static sheen. The
+    indeterminate band, the queued, the done and the list/inspector
+    bar treatments are untouched (their rules' text unchanged; the
+    12.1 indeterminate evidence stands). QA: 17 full-window 2x
+    captures + 13 bar crops + the real-speed crawl GIF over the state
+    matrix (run both themes at three fills, paused/failed/completed/
+    queued both themes, the RM frozen pair, the loop frames), PIL
+    30/30-dev-px equal-band cadence at every fill and theme with the
+    mint absent everywhere and the RM bar bit-identical, VLM two
+    rounds SHIP 0C/0M confirmed (VLM-RESULTS Session 13.1; the
+    evidence in qa/session-13-1/).
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

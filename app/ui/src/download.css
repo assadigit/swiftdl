@@ -49,13 +49,20 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 /* The classic striped progress bar (SWIFTDL-PLUS-STRIPED-PROGRESS-BAR-PACK /
    SWIFTDL-PLUS-STRIPED-PROGRESS-SPEC.md §4-5 — the owner-approved
    direction, 2026-12-16, deliberately superseding the 11.1-11.5
-   wave/glow concept for this component): a saturated emerald fill with
-   clearly visible brighter diagonal stripes that crawl continuously
-   while downloading — classic macOS barber-pole energy from the
-   stripes themselves, not from glow. No organic wave, no travelling
+   wave/glow concept for this component; palette revised 2026-12-17 by
+   the owner's 0.9.5 real-machine review, DECISIONS #46): a saturated
+   emerald fill whose surface carries exactly TWO shades of green —
+   deep emerald and a quieter mid green, low contrast, subtle — in
+   diagonal stripes that crawl continuously while downloading: the
+   bar reads as one calm emerald with a quiet stripe surface, classic
+   macOS progress energy from the stripes themselves, not from glow.
+   No organic wave, no travelling
    reflection, no endpoint flare, no heavy bevel: only a restrained
-   static sheen (spec §4.4). Palette (spec §4.2): base emerald #168C50,
-   bright band #35C879, mid green #239F5D, graphite track #383838 with
+   static sheen (spec §4.4). Palette (spec §4.2, as narrowed by
+   DECISIONS #46): deep emerald #168C50 and mid green #239F5D — the
+   loud mint band of the 12.1 three-tone read is retired (its token
+   is recorded by name in DECISIONS #46, never in this sheet) —
+   graphite track #383838 with
    the #4A4A4A edge. This sheet only download.html loads, so every
    rule scopes to the window's own bar; the list and inspector bars
    (.rbar/.ins-bar in styles.css) keep their frozen 3.1 geometry and
@@ -106,20 +113,24 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
    filled region; the width keeps coming from the model (styles.css) */
 .dlw .segbar i { border-radius: 999px; overflow: hidden; }
 
-/* downloading: the classic striped treatment (spec §4.2-4.3) — the
-   pattern IS the personality: one repeating-linear-gradient at 135deg
-   ("/" bands, the classic macOS lean) in the spec's three greens —
-   base #168C50, bright #35C879, mid #239F5D — each band 7.07px wide
-   perpendicular, period 21.21px; at 45 degrees the horizontal period
-   is exactly 30px (21.21 × √2), the pattern's cadence along the bar.
-   The crawl animates background-position by exactly that 30px per
-   loop — the cycle lands on identical pixels, seamless, linear,
-   left-to-right, one period per second (spec §5.1's 0.8-1.2s window).
-   The same emerald serves both themes (spec §5.5: light keeps the
-   same fill and stripe contrast; only the card around it differs). */
+/* downloading: the two-shade striped treatment (spec §4.2-4.3, the
+   13.1 palette revision) — the pattern IS the personality, now in
+   exactly two greens: one repeating-linear-gradient at 135deg
+   ("/" bands, the classic macOS lean) alternating deep emerald
+   #168C50 with mid green #239F5D — two equal 10.605px bands in the
+   UNCHANGED 21.21px perpendicular period, so at 45 degrees the
+   horizontal period stays exactly 30px (21.21 × √2) and the crawl's
+   one-period translation, its 1s cadence and its seamlessness math
+   carry over verbatim from 12.1 — only the palette narrows; the
+   geometry and the motion are untouched. The crawl animates
+   background-position by exactly that 30px per loop — the cycle
+   lands on identical pixels, seamless, linear, left-to-right, one
+   period per second (spec §5.1's 0.8-1.2s window). The same two
+   greens serve both themes (spec §5.5: light keeps the same fill
+   and stripe contrast; only the card around it differs). */
 .dlw .segbar.run:not(.indet) i {
   background-color: #168C50;
-  background-image: repeating-linear-gradient(135deg, #168C50 0 7.07px, #35C879 7.07px 14.14px, #239F5D 14.14px 21.21px);
+  background-image: repeating-linear-gradient(135deg, #168C50 0 10.605px, #239F5D 10.605px 21.21px);
   animation: lpb-stripes 1s linear infinite;
 }
 @keyframes lpb-stripes { from { background-position: 0 0; } to { background-position: 30px 0; } }
@@ -145,15 +156,17 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 
 /* paused: amber, static (spec §5.4: the stripes may stay as a static
    pattern for visual consistency, but they must not move) — the
-   approved 11.1 amber family reorganised into the same 135deg band
-   geometry, frozen: the state colour clearly overrides the emerald */
+   approved 11.1 amber family in the same 135deg band geometry,
+   reduced to its two quieter shades (13.1 family consistency: a loud
+   cream band would clash with the run bar's subtle two-green read),
+   frozen: the state colour clearly overrides the emerald */
 .dlw .segbar.paused i {
   background-color: #8F6209;
-  background-image: repeating-linear-gradient(135deg, #8F6209 0 7.07px, #EFCA92 7.07px 14.14px, #B4770E 14.14px 21.21px);
+  background-image: repeating-linear-gradient(135deg, #8F6209 0 10.605px, #B4770E 10.605px 21.21px);
 }
 :root[data-theme="dark"] .dlw .segbar.paused i {
   background-color: #A8740F;
-  background-image: repeating-linear-gradient(135deg, #A8740F 0 7.07px, #F4CD86 7.07px 14.14px, #C8862C 14.14px 21.21px);
+  background-image: repeating-linear-gradient(135deg, #A8740F 0 10.605px, #C8862C 10.605px 21.21px);
 }
 /* queued: neutral, static (v2 spec §5.3 — the download.ts adds the class
    alongside `paused`, and this rule — placed after the paused rule —
@@ -170,14 +183,14 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
     linear-gradient(180deg, #7D827B, #696E67 40%, #585C56);
 }
 /* error: red, static — the 11.1 red family in the same frozen band
-   geometry */
+   geometry, reduced to its two quieter shades (13.1) */
 .dlw .segbar.error i {
   background-color: #A32F2B;
-  background-image: repeating-linear-gradient(135deg, #A32F2B 0 7.07px, #E5887F 7.07px 14.14px, #C23B36 14.14px 21.21px);
+  background-image: repeating-linear-gradient(135deg, #A32F2B 0 10.605px, #C23B36 10.605px 21.21px);
 }
 :root[data-theme="dark"] .dlw .segbar.error i {
   background-color: #B23F3A;
-  background-image: repeating-linear-gradient(135deg, #B23F3A 0 7.07px, #F49087 7.07px 14.14px, #D75A55 14.14px 21.21px);
+  background-image: repeating-linear-gradient(135deg, #B23F3A 0 10.605px, #D75A55 10.605px 21.21px);
 }
 /* done keeps the existing completed treatment (flat --green, styles.css) */
 

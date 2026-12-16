@@ -1,3 +1,44 @@
+## Session 13.1 — The two-shade palette review (2026-12-17)
+
+Two VLM rounds over qa/session-13-1/ (prompts and full outputs in
+qa/session-13-1/vlm/round1-palette.json and round2-motion-verdict.json),
+reviewing the owner-directed palette revision of DECISIONS #46 — the
+run fill's two greens (#168C50/#239F5D), the retired mint, and the
+two-shade paused/failed families.
+
+**Round 1 — palette (the owner's own before-screenshot + 8 new crops:**
+run dark/light/short-fill, paused light/dark, failed light/dark,
+completed dark): 8 PASS, **0 Critical / 0 Major**, 2 Minor. The
+reviewer read the owner's screenshot's old bar exactly as intended
+("three-tone… bright saturated green, a mid green, and a pale
+mint/whitish highlight stripe… reads 'striped candy', not subtle")
+and each new state as "a strict two-tone fill… no mint/cream third
+shade… state colors reuse the exact same stripe geometry and subtlety
+as the green", no rendering artifacts. The two Minors, both triaged:
+(1) light-theme stripe contrast "marginally higher" — refuted by the
+computed evidence (the gradient string is byte-identical across
+themes, spec §5.5; only the card differs — the same triage family as
+12.1's queued-light note); (2) "completed is solid, confirm stripes
+should persist" — the standing 12.1 record (done keeps the flat
+--green), not a defect this session introduced.
+
+**Round 2 — motion / RM / loop / queued (the real-speed crawl GIF, the
+RM crop, the RM back-to-back pair, t0 vs t+1.013s frames, the queued
+track):** 5/5 answered in the affirmative and the **final verdict
+SHIP, 0 Critical / 0 Major / 0 Minor confirmed** — the crawl "smooth,
+calm left-to-right… even diagonal stripe spacing, no flicker, strobing,
+or visible seams at the loop point"; reduced motion keeps "the
+two-green diagonal pattern… still clearly legible… just frozen"; the
+RM pair's bar "pixel-identical" with the stats-line difference
+correctly attributed to live data ("not bar rendering"); t0 vs
+t+1.013s "visually identical — one period later, the pattern has
+returned to the same alignment… the 1.3% drift is imperceptible"; the
+queued track "neutral dark-grey, no green tint, no residual stripes".
+
+**Net:** the revision ships clean; nothing left to fix. The
+real-machine read (WebView2/WKWebView) remains the owner's
+acceptance check.
+
 ## Session 12.1 — The classic striped bar review (2026-12-16)
 
 Three VLM rounds over qa/session-12-1/ (prompts and full outputs in

@@ -1,3 +1,70 @@
+## Session 13.1 — the two-shade palette battery (2026-12-17)
+
+Fresh sandbox (the local clone was gone; re-cloned origin at
+`5306787` = origin/main = the 12.3 docs commit on the 0.9.5 release
+`ce20eed`). Environment rebuilt per SETUP-RUST-ENV.md (npm install in
+app/; rustup/rustc 1.100.1; 82-deb sysroot, `gtk OK`/`webkit OK`/
+`alsa OK`, the static libdbus-1.a removed per the 9.1 note). The
+owner's 0.9.5 real-machine review drove this session (their words and
+their screenshot's sampled tokens in DECISIONS #46); the diff:
+download.css, the §17 contract in tools/test_download_dialog.cjs,
+CHANGELOG [Unreleased], the docs you are reading, and
+qa/session-13-1/.
+
+### Battery — BEFORE the change (clean HEAD, the resume verification)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 503 ms; tsc clean; vite 7 assets (download-BzbL0Q8i.css 9.29 kB, the same hashed asset the 12.2 record names) |
+| `npm run check` | **PASS** — 9 contract groups (incl. §17 with the 12.1 three-tone pins still green) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — 110 passed / 0 failed / 11 ignored (app 96 + engine 14), the 12.2 counts reproduced identically in this sandbox |
+
+### Battery — AFTER the change
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 514 ms; tsc clean; vite 7 assets (download css rehashed) |
+| `npm run check` | **PASS** — 9 contract groups; §17 now the two-shade contract: "Classic striped progress bar contract holds (spec §4-5 with the 13.1 two-shade revision: emerald #168C50/#239F5D 135deg stripes, one exact horizontal period per 0.8-1.2s linear loop, no glow, model-owned width, indeterminate clean band, amber/red static two-shade families, queued neutral, reduced motion parks the crawl and keeps the pattern — DECISIONS #44/#46)" |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | not re-run — no Rust source changed (the 12.1 no-Rust-change precedent; the 110/0/11 clean-HEAD run above stands) |
+
+### QA evidence (qa/session-13-1/)
+
+17 full-window 2x captures (1120×840) + 13 bar crops + the real-speed
+crawl GIF + computed-evidence.json + pil-verification.json + vlm/:
+
+- **Computed (agent-browser eval)**: every state's computed
+  background-image is the new two-green repeating gradient
+  (rgb(22,140,80) 10.605px / rgb(35,159,93) 10.605px / 21.21px
+  period); crawl `lpb-stripes 1s linear infinite` on run states only
+  (paused/failed/completed/queued all `none`); RM run state `none`;
+  fill width from the model with rendered pct within 0.7pp of the
+  floor-convention label; no horizontal overflow (docScrollW ==
+  innerW == 560).
+- **PIL**: the two greens present in near-equal pixel populations
+  (1:1 coverage) at every captured fill and theme; the mint #35C879
+  absent everywhere (tol 1); full-band cadence exactly 30/30 dev px
+  (median runs; period 60 dev px = 30 css px) at 35/32/18% and both
+  themes; stripes clipped (no green past the fill edge; graphite
+  #383838 track beyond); paused two-amber and failed two-red families
+  present with the retired cream/pale tokens absent; completed flat
+  --green; RM frozen pair bar region bit-identical (extrema 0,0,0 —
+  the full-image nonzero extrema are the mock model's live text);
+  loop stripe-boundary phase advance t0→+513ms = 26.6 dev px vs
+  30.8 expected and t0→+1013s = 55.0 vs 60.8 mod 60 (residuals
+  -4.2/-5.8 dev px of CLI screenshot overhead — the 12.1 record's
+  own residual was 4 dev px; the crawl speed itself is arithmetically
+  pinned by the 0→30px/1s linear keyframe).
+- **GIF**: crawl-35-dark.gif — 21 frames played at their measured
+  inter-capture delays (~85 ms), i.e. the crawl at true speed.
+- **Honest boundaries**: the indeterminate band was not re-captured
+  (its rule text unchanged; the 12.1 indet evidence stands); the run
+  captures' percents are the mock's live values at capture time
+  (35/32/18%), recorded per capture rather than the nominal 12.1
+  names; the queued state was captured by racing the mock's first
+  500 ms scheduler tick (`segbar paused queued`, 0% fill).
+
 ## Session 12.3 / Release 0.9.5 — the battery at the release state (2026-12-17)
 
 The owner's real-machine acceptance of 0.9.4 arrived — "Version
