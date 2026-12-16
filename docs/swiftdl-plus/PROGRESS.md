@@ -1034,7 +1034,7 @@ captures in qa/session-9-1/ (list light+dark — the surface the events
 describe, list-dark re-captured with every toast waited out after the
 round-1 observation; notifications light+dark with the dialog open —
 the sounds toggle is the visible surface of this session's gating);
-VLM two rounds — 0 Critical / 0 Major confirmed (every claim refuted
+VLM two rounds — 0 Critical/0 Major confirmed (every claim refuted
 with a fresh capture, live fill measurements at delta 0, geometry,
 precedents; the paused/failed bar claim drew the new paused+failed
 fill audit). Operational discoveries recorded: the sandbox's
@@ -2049,7 +2049,7 @@ occlusion (10.2, capture workflow already waits out auto-dismiss).
 leaving all internal identifiers, paths, contracts and attribution
 untouched. Part B (production icon): asset-gated on Bundle A
 (`SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip`), which was NOT present in the
-repo root → stopped after Part A per ASSET-HANDOFF-AND-GATES.md §2; no
+repo root → stopped after Part Part A per ASSET-HANDOFF-AND-GATES.md §2; no
 icon was fabricated or substituted.
 
 **Completed (Part A):**
