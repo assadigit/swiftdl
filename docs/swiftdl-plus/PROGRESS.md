@@ -123,7 +123,7 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   scaling scope. Full battery green before AND after (build 502 ms,
   7 contract groups incl. §15+§16, extension exit 0, cargo 110/0/11
   at identical counts), 16 PIL-verified captures, VLM two rounds 0
-  Critical/0 Major confirmed after triage (details in the Session
+  Critical / 0 Major confirmed after triage (details in the Session
   10.2 log below; DECISIONS #34).
 - **Session 10.1 (2026-12-15):** the cross-feature regression sweep
   (MASTER-PLAN Phase 10.1) — the full lifecycle journey
@@ -152,7 +152,7 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   the production rodio::Decoder, §16's walk revised to the five-file
   truth, +4 sounds::tests (cargo 110/0/11), the full 16-check
   battery green, fresh captures + a two-round VLM review at 0
-  Critical/0 Major confirmed, per-OS audibility recorded as the
+  Critical / 0 Major confirmed, per-OS audibility recorded as the
   owner's acceptance check (the sandbox has no audio device).
   Restored and re-verified per the lost-commit precedent after the
   original run's push failure + lost exports (DECISIONS #32).
@@ -169,7 +169,7 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   model+DOM; the 8.1 four-combo walk in both themes — 9 saves, both
   independence directions, restore-back), 4 PIL-verified captures in
   qa/session-9-2/ (non-modal 0.629 signature on the notifications
-  frames) and a two-round VLM review — 0 Critical/0 Major confirmed,
+  frames) and a two-round VLM review — 0 Critical / 0 Major confirmed,
   every finding refuted with computed styles/source/precedents and
   round 2 independently confirming. **No code changed** (details in
   the Session 9.2 log below; DECISIONS #31).
@@ -696,7 +696,7 @@ C1's "occlusion" is a scroll fold, M1 the logged 2.1 icon item, M2/M3
 the shipped 2.2 idioms, M5 the pinned #33 decision, m2 the WCAG
 inactive-component exemption, m3 the mock-only banner); round 2
 confirmed every triage, the C2 fix in both themes, the off-state
-switches, and found **no new Critical or major defects** —
+switches, and found **no new Critical or Major defects** —
 recommended disposition: ship.
 
 Full battery green before AND after the changes (build 538→502 ms,
@@ -1020,31 +1020,31 @@ regression battery re-run live on the mock: 16/16 PASS — 2.1 grouping
 (queued item re-seeded, five groups, misplaced 0, counts exact), 2.2
 matrix + pills (0→1 on focus-within), 3.1 fills (delta 0.000 on
 downloading rows AND — for the VLM triage — paused 35.627/35.627 and
-failed 32.093/32.093), 3.2 disclosure
-+ copy paint (opacity 1), 4.1 composer contract (probed URL, Programs
-tile, Advanced holding only Mirrors+SHA-256, values persisting), 5.2
-search (live-derived expectations + the No-results state), 6.1 widget
-(37.3 MB/s; chip on →"No limit" off), 5.1 tints (7 sidebar exact +
-10/10 tiles), 6.2 empty states (Images), 7.1 per-state menu matrix +
-keyboard + destructive `deleteFiles:false/true` through the invoke spy
-+ multi gating, 8.1 toggles (the four-combo walk in BOTH themes, 9
-saves all persisted, two switches exactly), 8.2 (§15 green + a
-mock-visible transition spot check) — TEST-RESULTS 9.1a–9.1i. 4
-PIL-verified captures in qa/session-9-1/ (list light+dark — the
-surface the events describe, list-dark re-captured with every toast
-waited out after the round-1 observation; notifications light+dark
-with the dialog open — the sounds toggle is the visible surface of
-this session's gating); VLM two rounds — 0 Critical/0 Major confirmed
-(every claim refuted with a fresh capture, live fill measurements at
-delta 0, geometry, precedents; the paused/failed bar claim drew the
-new paused+failed fill audit). Operational discoveries recorded: the
-sandbox's node_modules does not survive between tool calls (npm steps
-now chain `npm ci && <cmd>` in one call), and a plain `cargo build
---bin` fails on the BASELINE in this sandbox with `sd_listen_fds`
-undefined — a sysroot artifact (static libdbus-1.a from libdbus-1-dev
-references libsystemd); fixed by extracting the libdbus-1-3 runtime
-and removing the static archive (SETUP-RUST-ENV.md §2 updated; not a
-repo defect — the baseline failed identically).
+failed 32.093/32.093), 3.2 disclosure + copy paint (opacity 1), 4.1
+composer contract (probed URL, Programs tile, Advanced holding only
+Mirrors+SHA-256, values persisting), 5.2 search (live-derived
+expectations + the No-results state), 6.1 widget (37.3 MB/s; chip on
+→"No limit" off), 5.1 tints (7 sidebar exact + 10/10 tiles), 6.2
+empty states (Images), 7.1 per-state menu matrix + keyboard +
+destructive `deleteFiles:false/true` through the invoke spy + multi
+gating, 8.1 toggles (the four-combo walk in BOTH themes, 9 saves all
+persisted, two switches exactly), 8.2 (§15 green + a mock-visible
+transition spot check) — TEST-RESULTS 9.1a–9.1i. 4 PIL-verified
+captures in qa/session-9-1/ (list light+dark — the surface the events
+describe, list-dark re-captured with every toast waited out after the
+round-1 observation; notifications light+dark with the dialog open —
+the sounds toggle is the visible surface of this session's gating);
+VLM two rounds — 0 Critical / 0 Major confirmed (every claim refuted
+with a fresh capture, live fill measurements at delta 0, geometry,
+precedents; the paused/failed bar claim drew the new paused+failed
+fill audit). Operational discoveries recorded: the sandbox's
+node_modules does not survive between tool calls (npm steps now chain
+`npm ci && <cmd>` in one call), and a plain `cargo build --bin` fails
+on the BASELINE in this sandbox with `sd_listen_fds` undefined — a
+sysroot artifact (static libdbus-1.a from libdbus-1-dev references
+libsystemd); fixed by extracting the libdbus-1-3 runtime and removing
+the static archive (SETUP-RUST-ENV.md §2 updated; not a repo defect —
+the baseline failed identically).
 
 **Files:** app/src-tauri/src/sounds.rs (new),
 app/src-tauri/src/manager.rs (the sounds field + two fired-loop call
@@ -1375,7 +1375,7 @@ surfaces, 5.1 category tints (sidebar 7/7, rows 9/9, composer re-tint
 live), 6.1 idle/limit (0 B/s, Idle, 0 green-chroma pixels in the graph
 band both themes, chip set/remove exact). 18 PIL-verified captures in
 qa/session-6-2/ (6 empty states + no-results + transition + net-idle +
-revealed-copy × light/dark). VLM two rounds: 0 Critical/0 Major
+revealed-copy × light/dark). VLM two rounds: 0 Critical / 0 Major
 confirmed — four Majors refuted with objective evidence (the
 sidebar-count misread vs the blank-at-zero 2.1 idiom; the transition
 bar's 1000px full-width track with its real 15.291% fill; the
@@ -2115,8 +2115,7 @@ identifiers, row layout, progress bar) untouched.
 2. **Source contract**: every literal hex now lives inside the two token
    blocks. The only exceptions (documented in DECISIONS.md #10): the native
    window-close hover (`#e5484d`/`#fff` platform convention), the
-   always-white
-   switch knob, and the select-chevron glyph inside a data-URI
+   always-white switch knob, and the select-chevron glyph inside a data-URI
    (mid-gray both themes). `.btn.danger`/`.btn.armed` labels tokenized to
    `--on-accent`.
 3. **One VLM-driven in-scope fix**: the search field boundary moved from
