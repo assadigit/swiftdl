@@ -1,0 +1,170 @@
+{
+ "floor-520-confirm-dark.png": {
+  "dims_ok": true,
+  "edge_ok": true,
+  "expectedCardRightPx": 1008,
+  "fits": true,
+  "footerBandLeakPx": 0,
+  "nonblank": true,
+  "rects": {
+   "cardRight": 504,
+   "footClientW": 440,
+   "footRight": 480,
+   "footScrollW": 440,
+   "lastBtnRight": 480,
+   "overflowX": 0,
+   "vh": 446,
+   "vw": 520
+  },
+  "refBandMax": 714,
+  "ringCol": 1008,
+  "ring_val": 753
+ },
+ "floor-520-confirm-light.png": {
+  "dims_ok": true,
+  "edge_ok": true,
+  "expectedCardRightPx": 1008,
+  "fits": true,
+  "footerBandLeakPx": 0,
+  "nonblank": true,
+  "rects": {
+   "cardRight": 504,
+   "footClientW": 440,
+   "footRight": 480,
+   "footScrollW": 440,
+   "lastBtnRight": 480,
+   "overflowX": 0,
+   "vh": 446,
+   "vw": 520
+  },
+  "refBandMax": 21,
+  "ringCol": 1008,
+  "ring_val": 189
+ },
+ "floor-520-run-dark.png": {
+  "dims_ok": true,
+  "edge_ok": true,
+  "expectedCardRightPx": 1008,
+  "fits": true,
+  "footerBandLeakPx": 0,
+  "nonblank": true,
+  "rects": {
+   "cardRight": 504,
+   "footClientW": 440,
+   "footRight": 480,
+   "footScrollW": 440,
+   "lastBtnRight": 480,
+   "overflowX": 0,
+   "vh": 401,
+   "vw": 520
+  },
+  "refBandMax": 714,
+  "ringCol": 1008,
+  "ring_val": 753
+ },
+ "floor-520-run-light.png": {
+  "dims_ok": true,
+  "edge_ok": true,
+  "expectedCardRightPx": 1008,
+  "fits": true,
+  "footerBandLeakPx": 0,
+  "nonblank": true,
+  "rects": {
+   "cardRight": 504,
+   "footClientW": 440,
+   "footRight": 480,
+   "footScrollW": 440,
+   "lastBtnRight": 480,
+   "overflowX": 0,
+   "vh": 401,
+   "vw": 520
+  },
+  "refBandMax": 21,
+  "ringCol": 1008,
+  "ring_val": 189
+ },
+ "spec-560-confirm-dark.png": {
+  "dims_ok": true,
+  "edge_ok": true,
+  "expectedCardRightPx": 1088,
+  "fits": true,
+  "footerBandLeakPx": 0,
+  "nonblank": true,
+  "rects": {
+   "cardRight": 544,
+   "footClientW": 480,
+   "footRight": 520,
+   "footScrollW": 480,
+   "lastBtnRight": 520,
+   "overflowX": 0,
+   "vh": 446,
+   "vw": 560
+  },
+  "refBandMax": 714,
+  "ringCol": 1088,
+  "ring_val": 753
+ },
+ "spec-560-confirm-light.png": {
+  "dims_ok": true,
+  "edge_ok": true,
+  "expectedCardRightPx": 1088,
+  "fits": true,
+  "footerBandLeakPx": 0,
+  "nonblank": true,
+  "rects": {
+   "cardRight": 544,
+   "footClientW": 480,
+   "footRight": 520,
+   "footScrollW": 480,
+   "lastBtnRight": 520,
+   "overflowX": 0,
+   "vh": 446,
+   "vw": 560
+  },
+  "refBandMax": 21,
+  "ringCol": 1088,
+  "ring_val": 189
+ },
+ "spec-560-run-dark.png": {
+  "dims_ok": true,
+  "edge_ok": true,
+  "expectedCardRightPx": 1088,
+  "fits": true,
+  "footerBandLeakPx": 0,
+  "nonblank": true,
+  "rects": {
+   "cardRight": 544,
+   "footClientW": 480,
+   "footRight": 520,
+   "footScrollW": 480,
+   "lastBtnRight": 520,
+   "overflowX": 0,
+   "vh": 401,
+   "vw": 560
+  },
+  "refBandMax": 714,
+  "ringCol": 1088,
+  "ring_val": 753
+ },
+ "spec-560-run-light.png": {
+  "dims_ok": true,
+  "edge_ok": true,
+  "expectedCardRightPx": 1088,
+  "fits": true,
+  "footerBandLeakPx": 0,
+  "nonblank": true,
+  "rects": {
+   "cardRight": 544,
+   "footClientW": 480,
+   "footRight": 520,
+   "footScrollW": 480,
+   "lastBtnRight": 520,
+   "overflowX": 0,
+   "vh": 401,
+   "vw": 560
+  },
+  "refBandMax": 21,
+  "ringCol": 1088,
+  "ring_val": 189
+ }
+}

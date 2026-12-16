@@ -1,0 +1,218 @@
+{
+ "floor-520-confirm-light.png": {
+  "vw": 520,
+  "vh": 446,
+  "footRight": 480,
+  "footClientW": 440,
+  "footScrollW": 440,
+  "overflowX": 0,
+  "lastBtnRight": 480,
+  "cardRight": 504,
+  "btns": [
+   {
+    "t": "Download later",
+    "w": 147.1,
+    "right": 187.1
+   },
+   {
+    "t": "Cancel",
+    "w": 84.3,
+    "right": 316.1
+   },
+   {
+    "t": "Start download",
+    "w": 155.9,
+    "right": 480
+   }
+  ]
+ },
+ "spec-560-confirm-light.png": {
+  "vw": 560,
+  "vh": 446,
+  "footRight": 520,
+  "footClientW": 480,
+  "footScrollW": 480,
+  "overflowX": 0,
+  "lastBtnRight": 520,
+  "cardRight": 544,
+  "btns": [
+   {
+    "t": "Download later",
+    "w": 147.1,
+    "right": 187.1
+   },
+   {
+    "t": "Cancel",
+    "w": 84.3,
+    "right": 356.1
+   },
+   {
+    "t": "Start download",
+    "w": 155.9,
+    "right": 520
+   }
+  ]
+ },
+ "floor-520-confirm-dark.png": {
+  "vw": 520,
+  "vh": 446,
+  "footRight": 480,
+  "footClientW": 440,
+  "footScrollW": 440,
+  "overflowX": 0,
+  "lastBtnRight": 480,
+  "cardRight": 504,
+  "btns": [
+   {
+    "t": "Download later",
+    "w": 147.1,
+    "right": 187.1
+   },
+   {
+    "t": "Cancel",
+    "w": 84.3,
+    "right": 316.1
+   },
+   {
+    "t": "Start download",
+    "w": 155.9,
+    "right": 480
+   }
+  ]
+ },
+ "spec-560-confirm-dark.png": {
+  "vw": 560,
+  "vh": 446,
+  "footRight": 520,
+  "footClientW": 480,
+  "footScrollW": 480,
+  "overflowX": 0,
+  "lastBtnRight": 520,
+  "cardRight": 544,
+  "btns": [
+   {
+    "t": "Download later",
+    "w": 147.1,
+    "right": 187.1
+   },
+   {
+    "t": "Cancel",
+    "w": 84.3,
+    "right": 356.1
+   },
+   {
+    "t": "Start download",
+    "w": 155.9,
+    "right": 520
+   }
+  ]
+ },
+ "floor-520-run-light.png": {
+  "vw": 520,
+  "vh": 401,
+  "footRight": 480,
+  "footClientW": 440,
+  "footScrollW": 440,
+  "overflowX": 0,
+  "lastBtnRight": 480,
+  "cardRight": 504,
+  "btns": [
+   {
+    "t": "Show details",
+    "w": 120.1,
+    "right": 160.1
+   },
+   {
+    "t": "Cancel",
+    "w": 84.3,
+    "right": 392.4
+   },
+   {
+    "t": "Pause",
+    "w": 79.6,
+    "right": 480
+   }
+  ]
+ },
+ "spec-560-run-light.png": {
+  "vw": 560,
+  "vh": 401,
+  "footRight": 520,
+  "footClientW": 480,
+  "footScrollW": 480,
+  "overflowX": 0,
+  "lastBtnRight": 520,
+  "cardRight": 544,
+  "btns": [
+   {
+    "t": "Show details",
+    "w": 120.1,
+    "right": 160.1
+   },
+   {
+    "t": "Cancel",
+    "w": 84.3,
+    "right": 432.4
+   },
+   {
+    "t": "Pause",
+    "w": 79.6,
+    "right": 520
+   }
+  ]
+ },
+ "floor-520-run-dark.png": {
+  "vw": 520,
+  "vh": 401,
+  "footRight": 480,
+  "footClientW": 440,
+  "footScrollW": 440,
+  "overflowX": 0,
+  "lastBtnRight": 480,
+  "cardRight": 504,
+  "btns": [
+   {
+    "t": "Show details",
+    "w": 120.1,
+    "right": 160.1
+   },
+   {
+    "t": "Cancel",
+    "w": 84.3,
+    "right": 392.4
+   },
+   {
+    "t": "Pause",
+    "w": 79.6,
+    "right": 480
+   }
+  ]
+ },
+ "spec-560-run-dark.png": {
+  "vw": 560,
+  "vh": 401,
+  "footRight": 520,
+  "footClientW": 480,
+  "footScrollW": 480,
+  "overflowX": 0,
+  "lastBtnRight": 520,
+  "cardRight": 544,
+  "btns": [
+   {
+    "t": "Show details",
+    "w": 120.1,
+    "right": 160.1
+   },
+   {
+    "t": "Cancel",
+    "w": 84.3,
+    "right": 432.4
+   },
+   {
+    "t": "Pause",
+    "w": 79.6,
+    "right": 520
+   }
+  ]
+ }
+}

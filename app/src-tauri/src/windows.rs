@@ -33,6 +33,21 @@ pub fn polish(window: &WebviewWindow) {
 /// 528 + 32 = 560 px: the UI refresh spec's target width for the dialog.
 const WINDOW_WIDTH: f64 = 528.0 + 2.0 * 16.0;
 
+/// The floor that keeps every footer inside the card even when a window
+/// manager narrows the window despite `resizable(false)` (Session 11.4,
+/// the owner's option B after the 11.3 QA flagged the 360px footer
+/// overflow). The widest footer this window shows — the New download
+/// confirm's "Download later" + "Cancel" + "Start download" — needs
+/// 491 px (32 px root margin + 48 px card padding + 411 px of buttons
+/// at the widest sampled render, qa/session-11-4/), every progress
+/// state fits by 408 px, so 520 covers them all with cross-platform
+/// font margin while staying under the 560 spec width: nothing changes
+/// at spec sizes. The height floor sits below the shortest natural
+/// layout (the completed card, 373 px) — it only guards against
+/// degenerate squeezes.
+const MIN_WIDTH: f64 = 520.0;
+const MIN_HEIGHT: f64 = 360.0;
+
 /// Puts a window in front of whatever the user is doing, like IDM's dialogs.
 /// Windows only lets a background app flash its taskbar button, but a
 /// window that is briefly "always on top" still appears above everything;
@@ -80,6 +95,7 @@ pub fn open(app: &AppHandle, label: &str, query: &str, title: &str) -> tauri::Re
             // Tall enough for the New download window with every row and the
             // collapsed Advanced options; the page then shrinks it to fit.
             .inner_size(WINDOW_WIDTH, 500.0)
+            .min_inner_size(MIN_WIDTH, MIN_HEIGHT)
             .resizable(false)
             .maximizable(false)
             .decorations(false)

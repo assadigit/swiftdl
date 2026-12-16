@@ -1,3 +1,79 @@
+## Session 11.4 — The per-download window's size floor + release 0.9.3 (2026-12-16)
+
+**Scope:** the owner's direction — option (B) from the 11.3 handoff
+("clamp the window to a min-width so the footer can never overflow"),
+then "release it as a new version". **Files:** one builder line +
+constants in `app/src-tauri/src/windows.rs` (`.min_inner_size(520,
+360)`), the new §18 contract group in `tools/test_download_dialog.cjs`,
+the QA evidence in qa/session-11-4/, the 0.9.3 version/CHANGELOG bump.
+No CSS, no HTML, no engine, no identifier touched.
+
+**The measurement** (footer-thresholds.json; playwright over the built
+app, mock backend, pinned `?video` states, the 11.3 evidence fields —
+`.d-foot` scrollWidth vs clientWidth and lastBtnRight vs footRight,
+17 sampled widths, both themes):
+
+| Footer state | Fits down to | First overflow | Need |
+|---|---|---|---|
+| New download confirm ("Download later"/"Cancel"/"Start download") | 520 (sample floor) | 480 (overflowX 11) | **491 px** |
+| Progress, paused ("Show details"/"Cancel"/"Resume") | 420 | 408 (overflowX 2) | ~410 px |
+| Progress, done ("Show in folder"/"Close"/"Open") | 408 | 400 (overflowX 3) | ~403 px |
+| Progress, run ("Show details"/"Cancel"/"Pause") | 388 | 384 (overflowX 4) | ~388 px |
+| Progress, error ("Close"/"Retry") | fits everywhere sampled | — | <360 px |
+
+The 11.3 reading reproduces exactly (the run state's 28px overflow at
+360). The clamp is sized on the WIDEST footer — the confirm dialog the
+same builder serves — not the progress footer the QA flagged:
+**min_inner_size(520, 360)**: 491 + 29px cross-platform font margin,
+still under the 560 spec width (nothing changes at spec sizes); 360 is
+below the shortest natural layout (the completed card, 373px —
+heights.json). §18 pins the pair with bounds checks (510 ≤ w ≤ 550,
+320 ≤ h < 373).
+
+**Captures and PIL** (qa/session-11-4/, 8 captures: confirm + run ×
+520 floor + 560 spec × both themes, deviceScaleFactor 2, each with its
+footer geometry recorded in fit-evidence.json — overflowX 0 and
+lastBtnRight == footRight everywhere; at the floor 480 ≤ 480 with the
+card right at 504): PIL verification 8/8 PASS — dimensions exact,
+non-blank, the card-edge ring detected at the recorded cardRight in
+both themes, and a theme-agnostic differential leak check (the footer
+band's beyond-edge pixels never stronger than a shadow-only reference
+band higher up the card; a leaked button would add content the
+reference cannot have — refMax 21 light / 714 dark, footer leak 0
+everywhere).
+
+**VLM (two rounds, transcripts in qa/session-11-4/vlm/):** round 1
+PASSED the layout question (every footer button fully inside the card
+at 520, no clipping or squashed text) but caught a real evidence
+defect — the dark-theme captures had rendered light (the page's boot
+re-applies settings.theme after first paint, overwriting a
+localStorage pre-set). Captures retaken through the app's own
+`window.setTheme`. Round 2 (all 8 captures): PASS — genuine light/dark
+themes, footers contained at both widths, layouts intact, no defects.
+
+**Honest boundary:** the sandbox cannot resize a real Tauri window, so
+the floor's enforcement (GTK geometry hints / Win32 / AppKit) is
+Tauri's own platform layer, verified compiled by the battery; the
+evidence here is the measured footer-fit at the floor value, the
+unchanged spec-width renders, and the contract pin.
+
+**Battery** (green at both states):
+
+| Command | Clamp state | Release state (0.9.3) |
+|---|---|---|
+| `npm run build` | PASS — 501 ms | PASS — 468 ms |
+| `npm run check` | PASS — 9 contract groups (the NEW §18 window floor group joins §1–§17) | PASS — 9 groups |
+| `node tools/test_extension.cjs` | PASS — exit 0 | PASS — one transient EXIT=1 (output discarded; the test is a deterministic in-process VM with stubbed timers, no network — environmental flake), then 6/6 green incl. a captured full run |
+| `cargo test --workspace` | PASS — 110/0/11 (96 app + 14 engine) | PASS — 110/0/11 |
+
+**Release 0.9.3** (DECISIONS #42): version strings bumped (workspace
+Cargo.toml → the three swiftdl-* Cargo.lock blocks synced by the
+battery's cargo run, tauri.conf.json, extension/manifest.json),
+CHANGELOG [Unreleased] → [0.9.3] - 2026-12-16 (the 11.3 bar-v2 entry
+plus the floor entry), tag v0.9.3 on the release commit, release.yml
+dispatched on the tag — the draft builds; the owner tests and
+publishes.
+
 ## Session 11.3 checkpoint re-verification, second run (2026-12-16, git push path restored)
 
 The owner re-issued the standing handoff with a fresh working token

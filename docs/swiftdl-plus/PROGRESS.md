@@ -316,6 +316,7 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | Post-plan owner-directed | 11.1 Living progress bar | **Complete** (the owner's approved Aqua-wave direction on the per-download window's bar; CSS-only, VLM SHIP 0C/0M) |
 | Post-plan owner-directed | 11.2 Neutral per-format glyphs | **Complete** (this commit — the owner's dark-instance review fix: every per-file-format mark renders muted neutral grey, the 5.1 per-category tint retired app-wide; PIL 45/45, VLM SHIP 0C/0M) |
 | Post-plan owner-directed | 11.3 Living progress bar v2 | **Complete** (this commit — the v2 pack: saturated emerald, visible flowing wave at 3.6s, moving reflection, restrained glow, queued-neutral; CSS + a queued-class line in download.ts + the new §17 contract; VLM SHIP 0C/0M) |
+| Post-plan owner-directed | 11.4 Window size floor + 0.9.3 | **Complete** (this commit — the owner's option B: the per-download window's min_inner_size(520, 360) floor in windows.rs, the measured footer-fit evidence in qa/session-11-4/, the new §18 contract; cut as release 0.9.3 with the 11.3 bar v2) |
 
 
 ## Session 11.3 — The living progress bar v2 (2026-12-15)
@@ -416,6 +417,67 @@ the sandbox disk; SETUP §5 rewritten with the trap and the recipe).
 **No code changes**; published through the git push path this time.
 Details in TEST-RESULTS "Session 11.3 checkpoint re-verification,
 second run".
+
+## Session 11.4 — The per-download window's size floor + release 0.9.3 (2026-12-16)
+
+The owner's fourth post-plan directed change, picked from the 11.3
+handoff's option list: **(B) "clamp the window to a min-width so the
+footer can never overflow"**, then **"release it as a new version"**.
+No CSS, no HTML, no engine, no identifier touched — the whole fix is
+one builder line in `app/src-tauri/src/windows.rs` plus the new §18
+contract group and the QA evidence.
+
+**Measurement first** (qa/session-11-4/footer-thresholds.json): every
+footer this window can show, sampled at 17 widths in the QA harness
+(playwright over the built app, mock backend, pinned `?video` states,
+the 11.3 evidence fields — `.d-foot` scrollWidth vs clientWidth and
+lastBtnRight vs footRight). The progress states fit down to 388-410px
+(the 11.3 reading — the Pause button 28px past the card edge at 360 —
+reproduces exactly); the run floor 388, paused 410, done 403, error
+fits everywhere sampled. But the widest footer is the **New download
+confirm's** "Download later" + "Cancel" + "Start download" row at
+**491px** — and the same builder serves that window. Natural heights:
+373 (completed card) to 446 (confirm).
+
+**The fix:** `.min_inner_size(MIN_WIDTH, MIN_HEIGHT)` with
+`MIN_WIDTH = 520` — the confirm's 491px worst case plus 29px of
+cross-platform font margin, still below the 560px spec width so
+nothing changes at spec sizes (the window stays non-resizable; the
+floor only catches desktops whose window managers resize against the
+hint) — and `MIN_HEIGHT = 360`, below the shortest natural layout
+(373px; a pure degenerate-squeeze guard). §18 of the dialog contract
+pins the pair with bounds checks (510 ≤ w ≤ 550, 320 ≤ h < 373), not
+just string matches.
+
+**QA** (qa/session-11-4/): the threshold table + heights + 8 captures
+(confirm and run, 520 floor and 560 spec, both themes) with the
+per-capture footer geometry recorded (overflowX 0, lastBtnRight ==
+footRight at the floor: 480 ≤ 480, card right 504); PIL verification
+on every capture — dimensions exact at 2x, non-blank, the card edge
+ring detected at the recorded cardRight in both themes, and a
+theme-agnostic differential check (the footer band's beyond-edge
+pixels never stronger than a shadow-only reference band higher up the
+card — a leaked button would add content the reference cannot have):
+8/8 PASS. The VLM pair: round 1 PASSED the layout question but caught
+that the harness's dark captures had rendered light (the page's boot
+re-applies settings.theme after first paint, overwriting a
+localStorage pre-set — the captures retaken through the app's own
+window.setTheme); round 2 confirmed all 8 correct — genuine themes,
+footers contained at both widths, layouts intact. Honest boundary:
+the sandbox cannot resize a real Tauri window, so the enforcement
+itself is Tauri's platform layer (GTK geometry hints / Win32 /
+AppKit); the evidence is the measured fit at the floor, the unchanged
+spec renders, and the compiled builder. Battery green at both states
+(clamp: build 501 ms, 9 contract groups, extension exit 0, cargo
+110/0/11; release: build 468 ms, same counts, extension re-verified
+6/6 after one transient environmental EXIT=1).
+
+**Release 0.9.3 (DECISIONS #42):** version strings bumped (workspace
+Cargo.toml, the three swiftdl-* Cargo.lock blocks, tauri.conf.json,
+extension/manifest.json), CHANGELOG [Unreleased] → [0.9.3] with the
+11.3 bar-v2 entry plus the floor entry, tag v0.9.3 on the release
+commit, release.yml dispatched on the tag; the owner tests from the
+draft and publishes.
 
 ## Session 11.2 — Neutral per-format glyphs (2026-12-15)
 

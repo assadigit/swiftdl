@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**Image 1 (dialog, 520px, light):** Light theme correct — warm off-white card. Footer buttons (Download later, Cancel, Start download) all fully inside card; Start download's right edge has clear margin. Layout intact: truncated address, ellipsized save path, no squashing. PASS.\n\n**Image 2 (dialog, 520px, dark):** Genuine graphite dark card on dark surface. Buttons fully inside with margin. Layout identical to image 1, intact. PASS.\n\n**Image 3 (dialog, 560px, light):** Light correct. Buttons inside; full save path fits (\"C:\\Users\\...\"), address truncated cleanly. No defects. PASS.\n\n**Image 4 (dialog, 560px, dark):** Genuine dark. Buttons inside, layout intact. PASS.\n\n**Image 5 (progress, 520px, light):** Light correct. Cancel/Pause buttons fully inside with right margin. Progress bar, stats, details rows all intact; address truncated with ellipsis. Minor note: title bar says \"44%\" consistent with body — fine. PASS.\n\n**Image 6 (progress, 520px, dark):** Genuine dark graphite. Buttons inside. Intact. PASS.\n\n**Image 7 (progress, 560px, light):** Light correct. Buttons inside. Intact; longer address text shown, truncated cleanly. PASS.\n\n**Image 8 (progress, 560px, dark):** Genuine dark. Buttons inside. Intact. PASS.\n\n**Other-defect sweep:** All footers aligned consistently; divider above footer renders on both themes; progress bar fill percentages (44/33/34/37%) roughly match visual fill and byte counts; the em-dash \"— · — left\" speed/ETA placeholders look intentional. No clipping, overlap, or theme bleed-through detected in any capture.\n\n**Overall verdict: PASS** — themes verified correct per parity group, footer buttons fully contained at both widths, and 520px layouts hold up as well as 560px with no squashing, overlap, or visible defects.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797390112,
+  "id": "2026121611014092100bc061f547ce",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026121611014092100bc061f547ce",
+  "usage": {
+    "completion_tokens": 439,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 9836,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 10275
+  }
+}

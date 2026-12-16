@@ -1,0 +1,11 @@
+{
+ "method": "fit() height = root height + 32, measured per state at 560",
+ "heights": {
+  "confirm": 446,
+  "run": 401,
+  "paused": 399,
+  "done": 373,
+  "error": 399
+ },
+ "conclusion": "shortest natural layout is the completed card at 373px -> MIN_HEIGHT 360 sits below every natural height (a pure degenerate-squeeze guard)"
+}

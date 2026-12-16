@@ -1,0 +1,151 @@
+{
+ "method": "playwright chromium over the built app (mock backend, ?video pinned states), viewport narrowed in steps; footer fit = .d-foot scrollWidth <= clientWidth and lastBtnRight <= footRight (the 11.3 evidence fields)",
+ "chrome": "32px root margin (16x2) + 48px card padding (24x2)",
+ "sampled_widths": [
+  560,
+  520,
+  480,
+  460,
+  440,
+  420,
+  408,
+  400,
+  396,
+  392,
+  388,
+  384,
+  380,
+  376,
+  372,
+  368,
+  360
+ ],
+ "states": {
+  "confirm": {
+   "buttons": [
+    {
+     "t": "Download later",
+     "w": 147.1,
+     "right": 187.1
+    },
+    {
+     "t": "Cancel",
+     "w": 84.3,
+     "right": 356.1
+    },
+    {
+     "t": "Start download",
+     "w": 155.9,
+     "right": 520
+    }
+   ],
+   "needWidth": 491,
+   "fitsAt": [
+    520,
+    520,
+    560
+   ],
+   "overflowAt360": 131
+  },
+  "run": {
+   "buttons": [
+    {
+     "t": "Show details",
+     "w": 120.1,
+     "right": 160.1
+    },
+    {
+     "t": "Cancel",
+     "w": 84.3,
+     "right": 432.4
+    },
+    {
+     "t": "Pause",
+     "w": 79.6,
+     "right": 520
+    }
+   ],
+   "needWidth": 388,
+   "fitsAt": [
+    388,
+    388,
+    392
+   ],
+   "overflowAt360": 28
+  },
+  "paused": {
+   "buttons": [
+    {
+     "t": "Show details",
+     "w": 120.1,
+     "right": 160.1
+    },
+    {
+     "t": "Cancel",
+     "w": 84.3,
+     "right": 410
+    },
+    {
+     "t": "Resume",
+     "w": 102,
+     "right": 520
+    }
+   ],
+   "needWidth": 410,
+   "fitsAt": [
+    420,
+    420,
+    440
+   ],
+   "overflowAt360": 50
+  },
+  "done": {
+   "buttons": [
+    {
+     "t": "Show in folder",
+     "w": 141.4,
+     "right": 346.4
+    },
+    {
+     "t": "Close",
+     "w": 75.3,
+     "right": 429.7
+    },
+    {
+     "t": "Open",
+     "w": 82.3,
+     "right": 520
+    }
+   ],
+   "needWidth": 403,
+   "fitsAt": [
+    408,
+    408,
+    420
+   ],
+   "overflowAt360": 43
+  },
+  "error": {
+   "buttons": [
+    {
+     "t": "Close",
+     "w": 75.3,
+     "right": 428.3
+    },
+    {
+     "t": "Retry",
+     "w": 83.7,
+     "right": 520
+    }
+   ],
+   "needWidth": null,
+   "fitsAt": [
+    360,
+    360,
+    368
+   ],
+   "overflowAt360": 0
+  }
+ },
+ "conclusion": "the widest footer is the New download confirm (need ~491px); every progress state fits by 408px; the 360px overflow the 11.3 QA measured (28px, Pause) reproduces exactly -> the floor is 520: 29px of cross-platform font margin over the worst case, below the 560 spec width"
+}

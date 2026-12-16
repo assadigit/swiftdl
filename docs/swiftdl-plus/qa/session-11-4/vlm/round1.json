@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**Image 1 (New download, \"light\" theme):**\n1. Footer buttons (Download later, Cancel, Start download) all fully inside the card; Start download's right edge is clear of the card border with proper margin.\n2. No squashing or mid-glyph clipping. The Address path and Save-to path end in \"...\" — intentional ellipsis truncation, cleanly rendered.\n3. Layout intact: header row (icon, title, subtitle), Address/Size/Category/Save-to fields, Advanced options row, then footer.\n4. Defect: this image is identical to image 2 — both appear to be the **light theme**; the dark-theme capture seems to be missing/duplicated.\n\n**Image 2 (New download, dark theme):**\n1–3. Same as image 1: buttons contained, no clipping, layout intact.\n4. Same defect — this is a duplicate of the light-theme screenshot, not a dark-theme render. Content-wise nothing else wrong.\n\n**Image 3 (Progress, light theme):**\n1. Cancel and Pause fully inside the card, right margin clear.\n2. No text defects; the truncated address ends with a clean ellipsis; \"— · — left\" placeholder renders correctly.\n3. Layout intact: header, size/percent row, progress bar, ETA row, Location/Resume/Address fields, then footer with Show details + buttons.\n4. No visible defect.\n\n**Image 4 (Progress, dark theme):**\n1–3. Same as image 3 — but note this image also appears **light-themed**, identical to image 3 apart from the percentage (35% vs 36%) and downloaded size. So again the dark-theme variant is missing.\n4. No other defect.\n\n**Overall verdict: PASS** on the layout question being tested — all footer buttons sit fully within the card at the 520px minimum width, with no clipping, overflow, squashed/truncated-mid-glyph text, and the vertical structure (header → fields/progress → footer) is intact in every capture. The only issue is capture QA, not layout: both theme pairs look light-themed (images 1–2 are duplicates, and image 4 labeled dark is actually light), so dark-theme behavior at this width is not actually evidenced.",
+        "reasoning_content": "Note images 1&2 look identical (both light theme). Point that out. Buttons inside card, no clipping. Truncation with ellipsis is intentional, fine. Progress bar track touches card edges? It spans within margins. Verdict PASS.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797389967,
+  "id": "202612161059153cd652a81e1d4006",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612161059153cd652a81e1d4006",
+  "usage": {
+    "completion_tokens": 524,
+    "completion_tokens_details": {
+      "reasoning_tokens": 52
+    },
+    "prompt_tokens": 4869,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 5393
+  }
+}

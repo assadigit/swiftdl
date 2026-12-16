@@ -1225,6 +1225,39 @@ at the repo root).
     560px). VLM round-4 bar sign-off SHIP 0 defects + round-5 state
     matrix correct (VLM-RESULTS Session 11.3).
 
+41. **Session 11.4 — the per-download window gets a size floor
+    (owner direction: option B, "clamp the window to a min-width so
+    the footer can never overflow").** The 11.3 known-issue (the
+    footer's Pause button overflowing the card at a manually-narrowed
+    360px window, pauseRight 348.0 vs footRight 320.0) was re-measured
+    end-to-end to find where overflow actually begins: every footer
+    this window can show was sampled at 17 widths in the QA harness
+    (qa/session-11-4/footer-thresholds.json) — the progress states fit
+    down to 388-410px (the 11.3 28px@360 reading reproduces exactly),
+    but the widest footer is the New download confirm's "Download
+    later" + "Cancel" + "Start download" row at 491px, and the same
+    builder serves that window. The fix is one builder line in
+    windows.rs: `.min_inner_size(520.0, 360.0)` — 520 covers the
+    confirm's 491px worst case with 29px of cross-platform font
+    margin while staying below the 560px spec width (nothing changes
+    at spec sizes; the window stays non-resizable, the floor only
+    catches desktops whose window managers resize against the hint);
+    360 sits below the shortest natural layout (the completed card,
+    373px — a pure degenerate-squeeze guard). The height/width pair is
+    pinned by the new §18 contract group in tools/test_download_dialog
+    .cjs (bounds-checked, not just string-matched: 510 ≤ MIN_WIDTH ≤
+    550, 320 ≤ MIN_HEIGHT < 373). Honest boundary: the sandbox cannot
+    resize a real Tauri window, so the enforcement itself is Tauri's
+    own platform layer (GTK geometry hints / Win32 / AppKit); the
+    evidence is the measured footer-fit at 520 in both themes (8
+    PIL-verified captures, the differential footer-band check), the
+    unchanged 560 renders, and the compiled builder. The VLM pair:
+    round 1 caught the harness's dark-theme captures rendering light
+    (the page's boot re-applies settings.theme after first paint,
+    overwriting a localStorage pre-set — fixed by driving the app's
+    own window.setTheme), round 2 confirmed all 8 captures correct —
+    footers contained at both widths, themes genuine, layouts intact.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

@@ -435,3 +435,26 @@ console.log("Sound playback contract holds (spec §5/§6: five-asset mapping, no
 console.log("Living progress bar v2 contract holds (spec §4-5: saturated emerald family, 480px organic wave tile inside 2.8-4.0s, reflection inside 2.4-3.8s, restrained 3px/7px glow, model-owned width, queued-neutral, reduced-motion guard)");
 
 console.log("New download dialog visibility contract holds (spec §3/§4; composer parity per §6)");
+
+// §18 — the per-download window's size floor (Session 11.4, the owner's
+//       option B after the 11.3 QA flagged the 360px footer overflow).
+//       The window is non-resizable and opens at the 560px spec width,
+//       but resize hints are advisory on some desktops (a Linux WM can
+//       narrow it anyway) — and the first footer to overflow the card is
+//       the New download confirm's ("Download later" + "Cancel" +
+//       "Start download", 491px of need measured in qa/session-11-4/),
+//       with every progress state fitting by 408px. The builder clamps
+//       the window to a floor that covers the worst case with
+//       cross-platform font margin while staying below the spec width:
+//       nothing changes at spec sizes.
+{
+  const rs18 = fs.readFileSync(path.join(root, "app", "src-tauri", "src", "windows.rs"), "utf8");
+  const builder18 = rs18.slice(rs18.indexOf("WebviewWindowBuilder::new"), rs18.indexOf("match built"));
+  assert.ok(builder18.includes(".min_inner_size(MIN_WIDTH, MIN_HEIGHT)"), "the download window builder must carry the size floor (Session 11.4)");
+  assert.ok(builder18.indexOf(".min_inner_size") > builder18.indexOf(".inner_size"), "the floor rides the builder chain with the opening size");
+  const w18 = parseFloat((rs18.match(/const MIN_WIDTH: f64 = ([\d.]+);/) || [])[1]);
+  const h18 = parseFloat((rs18.match(/const MIN_HEIGHT: f64 = ([\d.]+);/) || [])[1]);
+  assert.ok(w18 >= 510 && w18 <= 550, `the width floor must cover the widest footer (the confirm's measured 491px need plus font margin) while staying under the 560 spec width (found ${w18})`);
+  assert.ok(h18 >= 320 && h18 < 373, `the height floor must guard degenerate squeezes without binding the shortest natural layout, the completed card at 373px (found ${h18})`);
+}
+console.log("Per-download window size floor holds (Session 11.4: min 520×360 covers every footer's measured fit — the confirm's 491px worst case — below the 560 spec width)");

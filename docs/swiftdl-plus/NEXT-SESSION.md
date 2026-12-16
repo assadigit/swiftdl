@@ -44,7 +44,18 @@ graphite #383838 track in both themes, and a queued download's own
 neutral grey treatment; DECISIONS #40, the QA evidence in
 qa/session-11-3/ incl. the pixel-identical reduced-motion frame pair,
 VLM round-4 bar SHIP with 0 remaining defects + round-5 state matrix
-correct).
+correct). Session 11.4 (2026-12-16) delivered the PER-DOWNLOAD
+WINDOW'S SIZE FLOOR (the owner's option B from the 11.3 handoff after
+the QA flagged the 360px footer overflow: every footer this window
+shows was measured to its fit threshold — the New download confirm's
+row is the widest at 491px — and the builder now carries
+min_inner_size(520, 360), below the 560 spec width so nothing changes
+at spec sizes; DECISIONS #41, the QA evidence in qa/session-11-4/,
+the new §18 contract group, VLM two rounds with round 1 catching the
+harness's dark-capture defect and round 2 confirming all 8 captures)
+and cut RELEASE 0.9.3 with it (DECISIONS #42: the 11.3 bar v2 + the
+floor; tag v0.9.3 on the release commit, release.yml dispatched on
+the tag — the owner tests from the draft and publishes).
 
 ## Repository state
 
