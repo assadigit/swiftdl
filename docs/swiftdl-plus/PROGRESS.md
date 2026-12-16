@@ -83,7 +83,7 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   contract groups incl. a NEW §14 notifications contract, extension
   exit 0, cargo 92/0/11 with one new serde test), 8 PIL-verified captures
   + pairwise pixel verification, the full regression battery re-run
-  green, VLM two rounds 0 Critical/0 Major confirmed; details in the
+  green, VLM two rounds 0 Critical / 0 Major confirmed; details in the
   Session 8.1 log below.
 - **Session 8.2 (2026-12-14):** the notification event
   routing and deduplication shipped (spec §3/§4 / MASTER-PLAN Phase 8):
@@ -103,7 +103,7 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   Full battery green (build 615 ms, 6 contract groups incl. a NEW §15
   routing source contract, extension exit 0, cargo 98/0/11 with 6 new
   event-gate tests), the full regression battery re-run green
-  (2.1→8.1), 4 PIL-verified captures + VLM two rounds 0 Critical/0
+  (2.1→8.1), 4 PIL-verified captures + VLM two rounds 0 Critical / 0
   Major confirmed (every claim refuted with pixels/computed styles/
   precedents); details in the Session 8.2 log below.
 - **Session 10.2 (2026-12-15):** the accessibility, performance and
@@ -193,7 +193,7 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   485 ms, 7 contract groups — §15's boundary line revised + the NEW
   §16 sounds contract, extension exit 0, cargo 106/0/11 with 8 new
   sounds tests), the full regression battery re-run green (16/16,
-  2.1→8.2), 4 PIL-verified captures + VLM two rounds 0 Critical/0
+  2.1→8.2), 4 PIL-verified captures + VLM two rounds 0 Critical / 0
   Major confirmed (paused/failed fill claims refuted with live
   delta-0 measurements); details in the Session 9.1 log below.
 - **Session 10.3 (2026-12-15):** the final visual audit and handoff
@@ -207,17 +207,30 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   150% uiScale); the desktop-notification state honestly not captured
   (the browser preview cannot surface Rust-side OS notifications — the
   standing boundary). The VLM review: round 1 in two batches (1
-  Critical + 7 Major + 12 Minor + 9 Polish raised), every one refuted
-  or logged with objective evidence (pinned decisions, written specs,
-  live computed styles, live canvas pixel scans, source reads), round 2
-  agreeing with every triage and confirming **0 Critical / 0 Major** —
-  disposition SHIP. **No code changed** (10.1's precedent — nothing
-  broken found; the only evidence-side redo was the two empty-dashboard
-  frames retaken at the settled steady state). The changelog debt
-  paid (10.2's user-facing polish entry added to CHANGELOG.md at
-  handoff), the final implementation report written (below), the full
-  battery green before and after at identical counts. The plan is
-  COMPLETE — NEXT-SESSION.md is now the final handoff statement.
+  Critical + 7 Major + 12 Minor + 9 Polish raised in total). Every
+  finding was triaged against objective evidence and every
+  Critical/Major REFUTED: the resumability claim died on DECISIONS #33
+  (the connections chip, verbatim again); the dialog-footer claim on
+  PRODUCT-UX-SPEC §6's own "preserve the app's existing actions" (the
+  concept board's footer text is mockup content and written specs win);
+  the button-texture claim on the source (one flat fill + the spec's
+  soft 1-2px shadow; no gradient rule exists); the inspector-bar claim
+  on the 3.2 design (one continuous fill with the per-connection hairline
+  map); the idle-sparkline claim on measurement (0 green pixels in the
+  idle capture AND in a live 16-second steady-state canvas scan — the
+  first empty-dashboard frames had caught only the documented sub-second
+  truthful decay); the theme-green claim on the frozen 1.1 tokens (the
+  kit documents both greens + its light tuning clause); the
+  empty-state-button claim on live computed styles (every .btn.primary =
+  rgb(40,124,77)). Round 2 verified every triage against the evidence
+  captures, found no new Critical or Major, and returned **SHIP —
+  0 Critical / 0 Major confirmed**; its two new Minors were refuted with
+  source (the 3.1 `min-width: 3px` 0% state cue; the green-vs-amber
+  state difference). **No code changed** — 10.1's precedent (a QA
+  session fixes only what it finds broken; the matrix found nothing
+  broken). The known-issues list — every owner-lane design note from the
+  whole project with its evidence — is grouped in VLM-RESULTS
+  "Session 10.3".
 - **Next session:** none — the SwiftDL+ implementation plan is complete.
   NEXT-SESSION.md carries the final handoff statement (the repository
   state, the owner's remaining per-OS acceptance checks, the
@@ -391,6 +404,16 @@ spec'd at 560px); logged for the owner. Battery green before and after
 (build 439/452 ms, `npm run check` now 8 contract groups incl. the new
 §17, extension exit 0; cargo not re-run — no Rust source changed, the
 110/0/11 record at the 0.9.2 HEAD stands, the 11.1/11.2 precedent).
+
+**Re-verified 2026-12-16 (fresh-sandbox run):** the standing handoff
+prompt re-issued with no new directed work, so per the no-restart rule
+the checkpoint was re-verified end-to-end — re-cloned origin at
+`be41940` (tree clean), environment rebuilt per SETUP-RUST-ENV.md
+(rustup 1.100.1, 82-deb sysroot), the full battery re-run green at
+identical counts (build 516 ms, 8 contract groups incl. §17, extension
+exit 0, and cargo actually run this time: 110/0/11 — the one leg the
+11.3 session had carried on the 0.9.2 record). **No code changes**;
+details in TEST-RESULTS "Session 11.3 checkpoint re-verification".
 
 ## Session 11.2 — Neutral per-format glyphs (2026-12-15)
 
@@ -573,7 +596,7 @@ Bundle A) the production app icon through the full Tauri pipeline; 2.1
 understated group headers with live grouping/counts; 2.2 the row file
 tile + status badge + hover/focus action pills (the quieter completed
 rows); 3.1 the wide two-line row with the state-aware progress bar
-(true fill, sheen+glow only while downloading, amber/red static, the
+(true fill, sheen/glow only while downloading, amber/red static, the
 first reduced-motion guard); 3.2 true metrics with fallbacks + the
 detail page with the address hidden until disclosed; 4.1 the New
 Download dialog visibility contract (only Mirrors+SHA-256 behind the
@@ -1130,8 +1153,8 @@ literals, master-switch gating of every site, click-through wiring,
 no sounds); extension exit 0; cargo 92→98/0/11 (+6 event-gate tests).
 The full regression battery re-run live: 2.1 grouping (queued item
 re-seeded, all five groups, misplaced 0, counts exact), 2.2 matrix +
-pills (0→1 on focus-within), 3.1 fills (delta 0.000), 3.2 disclosure
-+ copy paint (opacity 1), 4.1 composer contract (probed URL, Advanced
+pills (0→1 on focus-within), 3.1 fills (delta 0.000), 3.2 disclosure +
+copy paint (opacity 1), 4.1 composer contract (probed URL, Advanced
 holding only Mirrors+SHA-256, values persisting), 5.2 search
 (live-derived expectations + the No-results state), 6.1 widget (33.8
 MB/s live; chip "≤ 256 KB/s" on → "No limit" off), 5.1 tints (7/7
@@ -1144,7 +1167,7 @@ captures in qa/session-8-2/ (list light+dark — the surface the events
 describe; the unchanged 8.1 notifications section light+dark with the
 dialog open — the master switch that gates the routing; first
 attempt closed-dialog frames caught by the pairwise pixel check and
-re-captured); VLM two rounds — 0 Critical/0 Major confirmed, every
+re-captured); VLM two rounds — 0 Critical / 0 Major confirmed, every
 claim refuted with pixel sampling (the graphite palette sampled
 perfectly hue-neutral), computed styles, live DOM and precedents
 (VLM-RESULTS Session 8.2). Operational notes for future sessions:
@@ -1168,7 +1191,7 @@ directly: 8.1 (asset-independent). Sandbox recycled — re-cloned origin
 (assadigit/swiftdl) at 5c654da, verified all nine checkpoints in
 history plus qa/session-7-1/ (22 captures + vlm/), DECISIONS #27 and
 the TEST/VLM 7.1 sections live, and rebuilt the environment per
-SETUP-RUST-ENV.md (rustc 1.100.1; 80-deb sysroot, gtk OK/webkit OK;
+SETUP-RUST-ENV.md (rustup 1.100.1; 80-deb sysroot, gtk OK/webkit OK;
 npm ci; agent-browser + z-ai vision; the GitHub token authenticated as
 the owner for fetch/push).
 
@@ -1291,7 +1314,7 @@ contract with a probed URL, 5.2 search truthfulness, 6.1 idle
 0-green-px + limit chip, 5.1 tints + tile re-tint, 6.2 empty states +
 25/502 ms clear latency) — all green (TEST-RESULTS 7.1a–7.1d). 22 new
 PIL-verified captures in qa/session-7-1/ (menus × 6 states + hover pills
-× 5 states, light and dark); VLM two rounds — 0 Critical/0 Major
+× 5 states, light and dark); VLM two rounds — 0 Critical / 0 Major
 confirmed, every Major refuted with computed styles / live geometry /
 the audit matrix / mock source / git history (VLM-RESULTS). Operational
 note: the seeded queued item is promoted by the mock's scheduler within
@@ -1922,7 +1945,7 @@ is reused), no detail page (3.2), no context-menu behavior changes
    transcripts and the kit ZIP present, then rebuilt the env per
    SETUP-RUST-ENV.md (npm ci; rustup stable; 80-deb sysroot, `gtk
    OK`/`webkit OK`). Baseline re-run fully green — identical counts to
-   2.1 (TEST-RESULTS.md).
+   2.2 (TEST-RESULTS.md).
 2. **Row layout** (rationale and final values in DECISIONS.md #14): every
    row now leads with a 34×34 file-identity tile (existing `.fam`
    category glyph, existing tile idiom — B-2 without new art) with the
@@ -1947,8 +1970,8 @@ is reused), no detail page (3.2), no context-menu behavior changes
    without widening the row.
 4. **Verification:** `npm run build` ✓ (final 544 ms), `npm run check` ✓
    (3 contract tests), `tools/test_extension.cjs` ✓, `cargo test
-   --workspace` ✓ twice — 91 passed / 0 failed / 11 ignored, identical to
-   baseline; **no Rust file changed**. Objective checks: the 2.1
+   --workspace` ✓ twice — 91 passed / 0 failed / 11 ignored, identical
+   to baseline; **no Rust file changed**. Objective checks: the 2.1
    grouping-audit pattern re-run at every capture (0 issues — grouping
    green after the row change), row-state × action matrix (all rows
    exact, no impossible action), keyboard access (focus reveal, Space,
@@ -2064,8 +2087,8 @@ icon was fabricated or substituted.
    manager.rs notification titles carry no brand (OS supplies the app
    display name from the bundle).
 3. **Verification:** `npm run build` ✓ (432 ms), `npm run check` ✓,
-   `tools/test_extension.cjs` ✓, `cargo test --workspace` ✓ — 91 passed /
-   0 failed / 11 ignored (identical to baseline; Rust files changed).
+   `tools/test_extension.cjs` ✓, `cargo test --workspace` ✓ — 91 passed
+   / 0 failed / 11 ignored (identical to baseline; Rust files changed).
    Live-DOM exact-string checks on every converted surface; 12
    PIL-verified screenshots (light+dark × main/composer/Settings
    General/Settings About/palette/download-window); VLM review of all 10
@@ -2104,8 +2127,8 @@ identifiers, row layout, progress bar) untouched.
    theme stays warm stone — verified.
 2. **Source contract**: every literal hex now lives inside the two token
    blocks. The only exceptions (documented in DECISIONS.md #10): the native
-   window-close hover (`#e5484d`/`#fff` platform convention), the
-   always-white switch knob, and the select-chevron glyph inside a data-URI
+   window-close hover (`#e5484d`/`#fff` platform convention), the always-white
+   switch knob, and the select-chevron glyph inside a data-URI
    (mid-gray both themes). `.btn.danger`/`.btn.armed` labels tokenized to
    `--on-accent`.
 3. **One VLM-driven in-scope fix**: the search field boundary moved from
