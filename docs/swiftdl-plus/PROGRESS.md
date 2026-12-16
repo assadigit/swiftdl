@@ -545,6 +545,43 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 
 **Risks / blockers:** none.
 
+## Session 12.3 — Release 0.9.5 cut on the owner's acceptance (2026-12-17)
+
+The owner reported back from real-machine testing: "Version 9.4 works and
+runs (with previous look of progress bar which was a failed glowing)" —
+the 0.9.4 draft's mechanics accepted on their real machine (the 11.5 fix
+verified there: the v2 bar reads as its wave/glow self, no dead pill), and
+the parenthetical confirms 0.9.4 predates the striped bar by design: the
+striped bar (Session 12.1) sits after the 0.9.4 cut in [Unreleased], so
+the "failed glowing" look they see IS the superseded v2 treatment the
+striped pack replaced. Their report is therefore the 0.9.4 real-machine
+acceptance AND the direction to ship the striped bar in an installable
+build: **Release 0.9.5** (DECISIONS #45).
+
+**The cut (commit `ce20eed`, tag `v0.9.5`):** version strings bumped
+(workspace Cargo.toml, the three swiftdl-* Cargo.lock blocks — the
+core-foundation 0.9.4 dependency entry deliberately untouched,
+tauri.conf.json, extension/manifest.json), CHANGELOG [Unreleased] →
+[0.9.5] - 2026-12-17 (the striped-bar entry written at 12.1) with the
+[0.9.5] compare link and [Unreleased] re-pointed to v0.9.5...HEAD — the
+0.9.4-cut pattern, five files. Full battery green at the release state:
+build 484 ms, `npm run check` 9 contract groups, extension exit 0,
+cargo test --workspace 110/0/11 — run this cut (the version bump touches
+Cargo.toml/Cargo.lock; the 0.9.3-cut precedent, not 0.9.4's no-Rust
+shortcut). Tag pushed; release.yml dispatched with tag v0.9.5 through
+the recorded mechanism (push events do not trigger workflows on this
+fork) — the dispatch accepted (HTTP 204), the run observed queued
+(run 49880079982). The owner tests the striped read from the 0.9.5 draft
+on their machine (animations-off expectation: the stripes park as a
+static pattern) and publishes.
+
+**Known issues / honest boundaries:** the macOS leg stays
+infrastructure-sensitive (the 0.9.3 runner cancel — the same tree has
+shipped macOS assets since v0.9.2); if the draft is incomplete when the
+owner checks, the re-run path is the workflow's own tag re-dispatch.
+
+**Risks / blockers:** none.
+
 ## Session 12.2 — Resume re-verification (2026-12-17)
 
 The standing handoff prompt re-issued with no new directed work (its four

@@ -1,3 +1,33 @@
+## Session 12.3 / Release 0.9.5 — the battery at the release state (2026-12-17)
+
+The owner's real-machine acceptance of 0.9.4 arrived — "Version
+9.4 works and runs (with previous look of progress bar which was a failed
+glowing)" — 0.9.4's mechanics accepted, the bar look confirming 0.9.4
+predates the striped bar; the release carrying it was cut the same day
+(commit `ce20eed`, tag `v0.9.5`; DECISIONS #45). **Files:** the five
+version spots (workspace Cargo.toml; the three swiftdl-* Cargo.lock
+blocks — the coincidental core-foundation 0.9.4 dependency entry
+untouched; tauri.conf.json; extension/manifest.json) + CHANGELOG.md
+([Unreleased] → [0.9.5] - 2026-12-17, the [0.9.5] compare link,
+[Unreleased] re-pointed). No app/UI/Rust source beyond the version
+strings; the striped CSS is the shipped 12.1 file, byte for byte.
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 484 ms; tsc clean; vite 7 assets |
+| `npm run check` | **PASS** — 9 contract groups (a11y markup, filetype gate 18 fixture rows, context menu, notifications settings, event routing, sound playback, §17 the striped bar, dialog visibility, size floor) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — 110/0/11 (96 app + 14 engine; 11 ignored Windows-only), compiled with `CARGO_PROFILE_DEV_DEBUG=0` — run this cut because the version bump touches Cargo.toml/Cargo.lock (the 0.9.3-cut precedent) |
+
+Tag v0.9.5 pushed on the release commit; release.yml dispatched with
+tag v0.9.5 (dispatch accepted HTTP 204, the run observed queued,
+run 49880079982). The owner tests the striped bar from the 0.9.5 draft
+and publishes. Honest boundaries: the macOS leg remains
+runner-infrastructure-sensitive (the 0.9.3 cancel; the same tree has
+shipped macOS assets since v0.9.2 — if the draft is incomplete, the
+re-run is the workflow's own tag re-dispatch); on the owner's
+animations-off machine the stripes park as a static pattern by design.
+
 ## Session 12.2 — resume re-verification (2026-12-17)
 
 The standing handoff prompt re-issued with no new directed work (its four

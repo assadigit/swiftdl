@@ -1366,6 +1366,32 @@ at the repo root).
     parks the crawl and keeps the pattern+sheen as static lighting
     (DECISIONS #43 carried forward).
 
+45. **Release 0.9.5 (2026-12-17) — the owner-directed release cut,
+    issued on the owner's 0.9.4 real-machine acceptance.** The owner's
+    report — "Version 9.4 works and runs (with previous look of
+    progress bar which was a failed glowing)" — closes the 0.9.4 loop
+    twice over: the build's mechanics are accepted on a real machine
+    (the 11.5 reduced-motion fix doing its job — the v2 bar reads as
+    its wave/glow character there, not the old dead pill), and the
+    parenthetical is the expected reading of 0.9.4, which predates the
+    striped bar: the "failed glowing" look it shows IS the superseded
+    v2 treatment, sitting in [Unreleased] behind the 0.9.4 cut waiting
+    for exactly this release. Contents since 0.9.4: the classic striped
+    progress bar (Session 12.1, DECISIONS #44). The cut follows the
+    0.9.3/0.9.4 pattern: version strings bumped in the five places
+    (workspace Cargo.toml as the single version source, the three
+    swiftdl-* Cargo.lock blocks — the coincidental core-foundation
+    "0.9.4" dependency entry left alone — tauri.conf.json,
+    extension/manifest.json), CHANGELOG [Unreleased] → [0.9.5] -
+    2026-12-17 with the compare-link pair, cargo test --workspace
+    actually run (the version bump touches Rust-side version files;
+    110/0/11), tag v0.9.5 on the chore commit, and release.yml
+    dispatched with the tag input through the recorded mechanism (push
+    events do not trigger workflows on this fork) — dispatch accepted,
+    run observed queued. The owner tests the striped read from the
+    draft (on their animations-off machine the stripes park as a static
+    pattern — the recorded DECISIONS #43/#44 principle) and publishes.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

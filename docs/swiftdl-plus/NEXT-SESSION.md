@@ -80,7 +80,13 @@ indeterminate band kept the clean flat idiom, reduced motion parks
 the crawl and keeps the pattern; CSS + the §17 contract rewrite,
 25 PIL-verified matrix captures with computed truthfulness
 evidence, VLM three rounds SHIP 0C/0M confirmed after triage;
-DECISIONS #44, the QA evidence in qa/session-12-1/).
+DECISIONS #44, the QA evidence in qa/session-12-1/). Session 12.2
+(2026-12-17) re-verified the 12.1 checkpoint end-to-end in a fresh
+sandbox (full battery green at identical counts, the 12.1 evidence
+re-verified; no code changes). RELEASE 0.9.5 was cut the same day
+(DECISIONS #45, on the owner's real-machine acceptance "Version 9.4
+works and runs" — the striped bar ships in the 0.9.5 draft, which the
+owner tests on their machine and publishes).
 
 ## Repository state
 
