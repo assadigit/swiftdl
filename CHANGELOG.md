@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.5] - 2026-12-17
+
 ### Changed
 - The per-download window's progress bar is now the classic striped
   bar (the owner's approved striped concept, Session 12.1): a
@@ -769,7 +771,8 @@ uses [Semantic Versioning](https://semver.org/).
 - GitHub Actions for CI and tagged releases (Windows, macOS, Linux and the
   extension zip).
 
-[Unreleased]: https://github.com/assadigit/swiftdl/compare/v0.9.4...HEAD
+[Unreleased]: https://github.com/assadigit/swiftdl/compare/v0.9.5...HEAD
+[0.9.5]: https://github.com/assadigit/swiftdl/compare/v0.9.4...v0.9.5
 [0.9.4]: https://github.com/assadigit/swiftdl/compare/v0.9.3...v0.9.4
 [0.9.3]: https://github.com/assadigit/swiftdl/compare/v0.9.2...v0.9.3
 [0.9.2]: https://github.com/assadigit/swiftdl/compare/v0.9.1...v0.9.2
