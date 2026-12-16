@@ -2049,7 +2049,7 @@ occlusion (10.2, capture workflow already waits out auto-dismiss).
 leaving all internal identifiers, paths, contracts and attribution
 untouched. Part B (production icon): asset-gated on Bundle A
 (`SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip`), which was NOT present in the
-repo root → stopped after Part Part A per ASSET-HANDOFF-AND-GATES.md §2; no
+repo root → stopped after Part A per ASSET-HANDOFF-AND-GATES.md §2; no
 icon was fabricated or substituted.
 
 **Completed (Part A):**
