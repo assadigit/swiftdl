@@ -1,3 +1,57 @@
+## Session 11.3 checkpoint re-verification, second run (2026-12-16, git push path restored)
+
+The owner re-issued the standing handoff with a fresh working token
+(the prior brief's token had died HTTP 401 — see the publication record
+in the first re-verification below), still with no new directed work;
+per the no-restart rule this second fresh-sandbox run re-verified the
+published checkpoint end-to-end. **No code changes** — this section
+plus the PROGRESS note and the SETUP §5 rewrite is the only repo diff,
+and this record was published through the git push path (the fresh
+token verified admin+push on the repo before the battery started; the
+API path that caused the `12884e6` drift is retired).
+
+Session-start verification: re-cloned origin (public URL) at `b90d57a`
+(= origin/main: the 11.3 checkpoint `be41940` plus the first
+re-verification's two docs commits), tree clean; the first
+re-verification's corrected-record blob hashes independently
+re-verified (`git rev-parse origin/main:<path>` == `git hash-object
+<path>`: PROGRESS `1749f8b8`, TEST-RESULTS `954ead25`, both
+byte-identical on origin). Environment rebuilt per SETUP-RUST-ENV.md
+(rustup/rustc 1.100.1; 82-deb sysroot, `gtk OK`/`webkit OK`/`alsa OK`,
+static libdbus-1.a removed; `npm install` in app/).
+
+### Baseline re-run (identical counts to the 11.3 record and the first re-verification)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 475 ms |
+| `npm run check` | **PASS** — 8 contract groups (a11y markup, filetype gate 18 fixture rows, dialog visibility, §13 context menu, §14 notifications settings, §15 event routing, §16 sounds, §17 living progress bar v2) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — 110/0/11 (96 app + 14 engine; 11 ignored Windows-only live tests) |
+
+The tree stayed clean through the whole battery (`git status
+--porcelain` empty; dist/ and target/ ignored).
+
+**Disk-pressure adaptation, recorded honestly (SETUP §5 rewritten):**
+cargo 1.100's new target layout places unit artifacts in
+`target/debug/build/<pkg>/<hash>/out/` instead of `deps/` (verified
+with a clean control project), so the §5 remedy `rm -rf
+target/debug/build` now deletes ALL compiled progress — and the
+full-debug workspace graph (libgtk alone an 83 MB rlib; 2.8 GB spent
+at ~70% of the graph) exceeds the ~10 GB sandbox disk outright. This
+run compiled with `CARGO_PROFILE_DEV_DEBUG=0`: whole graph plus the 3
+test binaries in one pass (3m 34s on 2 cores, 946 MB still free).
+Debuginfo does not affect test outcomes; the counts above are
+identical to the full-debug records at this HEAD.
+
+Standing owner backlog unchanged (still nothing directed this session):
+(a) the pre-existing 360px footer overflow in the per-download window
+(needs an owner decision; the window is spec'd at 560px — spec §3
+non-goals bar redesigning the dialog), (b) the per-OS real-machine
+acceptance checks (TESTING-AND-ACCEPTANCE §4 — beyond the sandbox), (c)
+the cosmetic bar notes (reflection could lag ~15% for "liquid drag";
+the indeterminate band's perception in stills).
+
 ## Session 11.3 checkpoint re-verification (2026-12-16, fresh-sandbox run)
 
 The standing handoff prompt re-issued with no new directed work (the

@@ -90,13 +90,26 @@ cargo test --workspace
 
 ## 5. Disk pressure
 
-The sandbox disk (~10 GB) fills during full app builds. Between heavy
-runs, or on "No space left on device":
+The sandbox disk (~10 GB) fills during full app builds.
+
+**Cargo 1.100 layout change (found 2026-12-16, second 11.3
+re-verification):** unit artifacts now land in
+`target/debug/build/<pkg>/<hash>/out/`, not `target/debug/deps/`
+(verified with a clean control project). The old remedy
+`rm -rf target/debug/build` therefore deletes ALL compiled progress
+and must NOT be used mid-build — and with the new layout the
+full-debug workspace graph exceeds the disk outright (libgtk alone is
+an 83 MB rlib; a full-debug run spent 2.8 GB at ~70% of the graph
+before "No space left on device").
+
+The working recipe: export `CARGO_PROFILE_DEV_DEBUG=0` before
+`cargo test --workspace`. Debuginfo does not affect test counts
+(110/0/11 identical), the whole graph plus the 3 test binaries
+compile in one pass (3m 34s on 2 cores) inside the budget, ~1 GB
+still free.
 
 ```bash
-rm -rf target/debug/build target/debug/incremental
+export CARGO_PROFILE_DEV_DEBUG=0
+cargo test --workspace
 df -h /
 ```
-
-(Keep `target/debug/deps` when possible to avoid full rebuilds; delete it
-only when more space is needed.)

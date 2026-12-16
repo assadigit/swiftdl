@@ -402,6 +402,21 @@ exit 0, and cargo actually run this time: 110/0/11 — the one leg the
 11.3 session had carried on the 0.9.2 record). **No code changes**;
 details in TEST-RESULTS "Session 11.3 checkpoint re-verification".
 
+**Re-verified again 2026-12-16 (second fresh-sandbox run, git push
+path restored):** the owner re-issued the standing handoff with a
+fresh working token, still with no new directed work — re-cloned
+origin at `b90d57a` (the checkpoint plus the first re-verification's
+two docs commits), that run's corrected-record blob hashes
+independently re-verified (PROGRESS `1749f8b8`, TEST-RESULTS
+`954ead25`, byte-identical on origin), environment rebuilt, battery
+green at identical counts (build 475 ms, 8 contract groups, extension
+exit 0, cargo 110/0/11 — compiled with `CARGO_PROFILE_DEV_DEBUG=0`
+after cargo 1.100's new target layout made the full-debug graph exceed
+the sandbox disk; SETUP §5 rewritten with the trap and the recipe).
+**No code changes**; published through the git push path this time.
+Details in TEST-RESULTS "Session 11.3 checkpoint re-verification,
+second run".
+
 ## Session 11.2 — Neutral per-format glyphs (2026-12-15)
 
 The owner's second post-plan directed fix, issued while reviewing the
