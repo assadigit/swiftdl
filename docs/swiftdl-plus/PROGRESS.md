@@ -317,6 +317,7 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | Post-plan owner-directed | 11.2 Neutral per-format glyphs | **Complete** (this commit — the owner's dark-instance review fix: every per-file-format mark renders muted neutral grey, the 5.1 per-category tint retired app-wide; PIL 45/45, VLM SHIP 0C/0M) |
 | Post-plan owner-directed | 11.3 Living progress bar v2 | **Complete** (this commit — the v2 pack: saturated emerald, visible flowing wave at 3.6s, moving reflection, restrained glow, queued-neutral; CSS + a queued-class line in download.ts + the new §17 contract; VLM SHIP 0C/0M) |
 | Post-plan owner-directed | 11.4 Window size floor + 0.9.3 | **Complete** (this commit — the owner's option B: the per-download window's min_inner_size(520, 360) floor in windows.rs, the measured footer-fit evidence in qa/session-11-4/, the new §18 contract; cut as release 0.9.3 with the 11.3 bar v2) |
+| Post-plan owner-directed | 12.1 Classic striped progress bar | **Complete** (this commit — the striped pack, on top of 11.5's RM fix / 0.9.4: the per-download window's bar becomes the classic macOS striped treatment — emerald #168C50 base, #35C879/#239F5D 135deg bands crawling exactly one 30px period per 1s, no wave/reflection/glow; paused amber + failed red as static stripes; queued/done untouched; the indeterminate band kept the clean flat idiom; CSS + §17 contract rewrite; VLM SHIP 0C/0M confirmed after triage) |
 
 
 ## Session 11.3 — The living progress bar v2 (2026-12-15)
@@ -541,6 +542,104 @@ WebView2/WKWebView honour — so the real-machine RM read remains the
 owner's acceptance check. The macOS leg of the release workflow stays
 infrastructure-sensitive (the 0.9.3 cancel was a runner event, not a
 code failure — the same tree shipped v0.9.2's macOS assets).
+
+**Risks / blockers:** none.
+
+## Session 12.1 — The classic striped progress bar (2026-12-16)
+
+The owner's striped sprint pack (SWIFTDL-PLUS-STRIPED-PROGRESS-BAR-PACK.zip
+uploaded to the repo root, d311bf0): the v2 wave/glow concept is
+superseded for the per-download window's bar by a deliberate
+simplification — the classic macOS-inspired moving diagonal-stripe
+treatment. Energy comes from the stripes and the green contrast, not
+from glow: no organic wave, no travelling reflection, no endpoint
+flare, no heavy bevel.
+
+**Completed:**
+
+1. **The bar (DECISIONS #44)** — download.css's `.dlw .segbar` run
+   treatment replaced by one `repeating-linear-gradient(135deg, …)`
+   in the spec's three greens (base #168C50, bright #35C879, mid
+   #239F5D; equal 7.07px perpendicular bands, period 21.21px; at 45°
+   the horizontal period is exactly 30px). The crawl animates
+   `background-position` by exactly that 30px per 1s linear loop —
+   the mathematical seamlessness pin (no `background-size` is set: a
+   sized repeating gradient would phase-reset at every tile edge and
+   seam). One restrained static vertical sheen (::after, alpha ≤ .13)
+   is the only lighting; the fill carries no box-shadow at all. Both
+   themes share the same emerald (spec §5.5); the track keeps the
+   11.3 graphite well (#383838/#4A4A4A). Paused and failed re-organise
+   the approved 11.1 amber/red families into the same 135deg geometry,
+   frozen; queued and done keep their existing treatments untouched;
+   the indeterminate band keeps the 11.3 clean flat-band idiom
+   (`:not(.indet)` scoping keeps the crawl off it). Reduced motion
+   parks the crawl and keeps the static striped pattern (the 11.5 /
+   DECISIONS #43 principle carried forward).
+2. **Scope** — the window bar only. The list/inspector bars
+   (.rbar/.ins-bar) keep their frozen 3.1 geometry and treatment: at
+   their 4px the stripe effect is not legible, and the striped spec's
+   compact 8-10px row would be an unrelated layout change its
+   non-goals forbid (DECISIONS #44 records the reasoning and the
+   follow-up option).
+3. **§17 rewritten** — the v2 contract pins (wave tile, reflection
+   sweep, 3px/7px glow) replaced by the striped pins: the palette
+   tokens, the exact 135deg pattern with equal bands in the 7-9px
+   window, the 0.8-1.2s linear cycle, the travel == one exact
+   horizontal period (verified numerically: 3 × band × √2), the
+   `:not(.indet)` scoping + flat band, the no-glow pins (no
+   box-shadow on the fill, no outer-glow radii in the sheet), the
+   width-never-animated rule, the amber/red static + queued neutral +
+   ts queued-class pins, and the RM block that parks the crawl
+   without stripping the pattern or the sheen.
+4. **QA (qa/session-12-1/)** — 25 captures over the full §7 matrix
+   (0% queued + 0% connecting, 3/15/31/50/92% active both themes,
+   paused, failed, completed, queued, stalled-active, indeterminate,
+   reduced-motion both themes, narrow 520/460) with computed evidence:
+   every determinate fill exact (rendered == model to 0.05pp; Δpx
+   0.0), the crawl on run states only (paused/failed/completed/
+   queued/RM all `animation: none`), 60.0-60.8 rAF-measured fps, the
+   stalled download keeps crawling, no horizontal overflow at 520/460
+   (scrollWidth == innerWidth). PIL verification: bright band 20 dev
+   px / dark run 40 dev px — the designed 1:2 cadence, identical at
+   15/31/92% (27 clean periods at 92%); stripes clipped (no green
+   past the fill edge); the RM frozen frame pair pixel-identical
+   (maxDelta 0); the loop proof by cross-correlation (t+250ms shift
+   17 dev px, t+1000ms residual 4 dev px of screenshot overhead —
+   both arithmetically exactly 30 css px/s, one period per cycle).
+   GIFs: crawl-31-dark.gif (the crawl at real speed) and
+   indet-travel-dark.gif (the band's full-track travel).
+5. **VLM three rounds** — round 1 (concept comparison, state matrix,
+   motion/RM/narrow): 15 PASS, 2 Minor + 1 claimed Major, ALL refuted
+   on triage (the 15% "wide dark band at the cap" is a phase-sliced
+   partial band of the exactly-periodic pattern — the VLM's
+   fill-width-anchoring hypothesis refuted by the identical measured
+   periods at every fill and the absence of background-size; the
+   indeterminate "docked band" was a still frame of the wired 1.3s
+   travel, proven by the travel GIF; the metadata line is the app's
+   existing verified indeterminate treatment; the 30%-vs-31% label is
+   the app's pre-existing Math.floor convention with the fill exact).
+   Round 2: SHIP on all five determinate confirmations; its one
+   "Major" (flat indeterminate band) triaged as the recorded 11.3
+   owner decision standing (DECISIONS #40's rationale carries over
+   unchanged: stripes are now literally the determinate fill's
+   surface, so they must not ride the band and read as a partial
+   amount). Round 3 (final verdict, post-triage): **SHIP, 0
+   Critical / 0 Major confirmed**, the flat band deemed "a coherent
+   semantic split… No change requested" (VLM-RESULTS Session 12.1).
+6. **Battery** — `npm run build` 469 ms (tsc + vite, 7 assets),
+   `npm run check` green (tsc clean; 9 contract groups — §17 now the
+   striped contract), `tools/test_extension.cjs` exit 0; cargo not
+   re-run — no Rust source changed (the diff is download.css + the
+   §17 test + docs/QA), the 110/0/11 record at the 0.9.4 cut stands
+   (the 11.5 no-Rust-change precedent).
+
+**Known issues / honest boundaries:** the indeterminate band stays
+flat by recorded owner decision; if the owner prefers the classic
+barber-pole band instead, it is a two-line change queued as a backlog
+option (VLM-RESULTS Session 12.1 records the advisory). The
+real-machine read (WebView2/WKWebView) remains the owner's acceptance
+check, as for every visual session; the sandbox reproduces both themes
+and forced reduced-motion through Chromium.
 
 **Risks / blockers:** none.
 

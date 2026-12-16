@@ -391,54 +391,84 @@ assert.ok(/"sounds\/"\s*:\s*"sounds\/"/.test(tauriConf16), "the bundle must map 
 
 console.log("Sound playback contract holds (spec §5/§6: five-asset mapping, notify_sounds-only gate, serial priority queue, local native playback, the five delivered assets integrated at their two pinned locations)");
 
-// 17. The living progress bar v2 (SWIFTDL-PLUS-LIVING-PROGRESS-BAR-V2-PACK,
-//     spec §4-5 — the owner-approved direction, 2026-12-15): the per-download
-//     window's bar upgrades from the 11.1 static-bevel read to a saturated
-//     emerald fill with a clearly visible flowing organic wave, a moving
-//     reflection and a real but restrained glow. Truthfulness stays
-//     structural: the fill width comes from the download model alone and
-//     decorative layers are clipped inside the fill, so motion can never
-//     read as progress; the animations run only while the state class is
-//     `run`, so no stale animation survives a state change or unmount.
+// 17. The classic striped progress bar (SWIFTDL-PLUS-STRIPED-PROGRESS-BAR-PACK,
+//     spec §4-5 — the owner-approved direction, 2026-12-16, superseding the
+//     11.1-11.5 wave/glow concept for this component): the per-download
+//     window's bar is a saturated emerald fill with clearly visible brighter
+//     diagonal stripes that crawl continuously while downloading — classic
+//     macOS barber-pole energy from the stripes themselves, with no glow, no
+//     wave and no travelling reflection. Truthfulness stays structural: the
+//     fill width comes from the download model alone (segBar in util.ts) and
+//     the stripes are the fill's OWN background clipped by the pill, so the
+//     moving pattern can never read as extra progress; the crawl runs only
+//     while the state class is `run`, so no stale animation survives a state
+//     change or unmount (DECISIONS #44).
 {
   const dcss17 = fs.readFileSync(path.join(root, "app", "ui", "src", "download.css"), "utf8");
   const ts17 = fs.readFileSync(path.join(root, "app", "ui", "src", "download.ts"), "utf8");
-  // the v2 palette family: saturated emerald base/secondary/upper-light,
-  // the graphite track tokens, and the mint wave (#A1F0C1 rides inside the
-  // URL-encoded SVG tile as %23A1F0C1)
-  for (const tok of ["#20B765", "#2BC978", "#43D487", "#383838", "#4A4A4A"]) {
-    assert.ok(dcss17.includes(tok), `the v2 bar must carry its spec token ${tok} (spec §4.2)`);
+  // the striped palette family (spec §4.2): emerald base/bright/mid, the
+  // graphite track tokens
+  for (const tok of ["#168C50", "#35C879", "#239F5D", "#383838", "#4A4A4A"]) {
+    assert.ok(dcss17.includes(tok), `the striped bar must carry its spec token ${tok} (spec §4.2)`);
   }
-  assert.ok(dcss17.includes("%23A1F0C1"), "the wave tile must carry the spec's mint wave token #A1F0C1 (spec §4.2, URL-encoded in the data URI)");
-  // motion within the spec's tuning ranges (wave 2.8-4.0s, reflection 2.4-3.8s)
-  const waveDur = parseFloat((dcss17.match(/lpb-wave\s+([\d.]+)s/) || [])[1]);
-  const sheenDur = parseFloat((dcss17.match(/lpb-sheen\s+([\d.]+)s/) || [])[1]);
-  assert.ok(waveDur >= 2.8 && waveDur <= 4.0, `the wave cycle must sit in the spec's 2.8-4.0s range (found ${waveDur}s)`);
-  assert.ok(sheenDur >= 2.4 && sheenDur <= 3.8, `the reflection sweep must sit in the spec's 2.4-3.8s range (found ${sheenDur}s)`);
-  // the wave translates exactly one tile per loop (seamless), transform-only
-  const tile = 480;
-  assert.ok(dcss17.includes(`width: calc(100% + ${tile}px)`), "the wave layer must span the fill plus exactly one tile");
-  assert.ok(new RegExp(`from \\{ transform: translateX\\(-${tile}px\\); \\} to \\{ transform: translateX\\(0\\); \\}`).test(dcss17), "the wave must translate exactly one tile per loop — a seamless cycle");
-  // the glow: restrained (the spec's starting radii), never a broad halo
-  assert.ok(/0 0 3px rgba\(32, 183, 101, \.[0-9]+\)/.test(dcss17) && /0 0 7px rgba\(32, 183, 101, \.[0-9]+\)/.test(dcss17), "the glow must keep the spec's narrow 3px/7px shape");
-  // decorative layers live only on the run state and are clipped inside the fill
-  assert.ok(/\.dlw \.segbar\.run i::before/.test(dcss17) && /\.dlw \.segbar\.run i::after/.test(dcss17), "the wave and reflection must be scoped to the run state alone");
+  // the superseded v2 layers are gone: no wave tile, no reflection sweep,
+  // no v2 emerald ramp
+  for (const gone of ["lpb-wave", "lpb-sheen", "%23A1F0C1", "#20B765", "#2BC978", "#43D487"]) {
+    assert.ok(!dcss17.includes(gone), `the superseded v2 token ${gone} must be gone`);
+  }
+  // the stripe pattern (spec §4.3): one repeating-linear-gradient at 135deg
+  // ("/" bands) in the three spec greens, equal band widths
+  const m = dcss17.match(/repeating-linear-gradient\(135deg, #168C50 0 ([\d.]+)px, #35C879 ([\d.]+)px ([\d.]+)px, #239F5D ([\d.]+)px ([\d.]+)px\)/);
+  assert.ok(m, "the run fill must draw its stripes with one 135deg repeating-linear-gradient in the spec's three greens");
+  const [band1, s2, e2, s3, e3] = [parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3]), parseFloat(m[4]), parseFloat(m[5])];
+  assert.ok(Math.abs(band1 - 7.07) < 0.02 && Math.abs(s2 - band1) < 0.02 && Math.abs(e2 - 2 * band1) < 0.02 && Math.abs(s3 - 2 * band1) < 0.02 && Math.abs(e3 - 3 * band1) < 0.02, "the three stripe bands must be equally sized (consistent geometry, spec §4.3)");
+  assert.ok(band1 >= 7 && band1 <= 9, `the stripe band width must sit in the spec's 7-9px window (found ${band1}px)`);
+  // the crawl: background-position shifts the gradient phase by EXACTLY one
+  // horizontal period per loop (period 3×band perpendicular; horizontal
+  // period = period × √2 at 45deg) — the mathematical seamlessness pin
+  const kf = dcss17.match(/@keyframes lpb-stripes \{ from \{ background-position: 0 0; \} to \{ background-position: ([\d.]+)px 0; \} \}/);
+  assert.ok(kf, "the crawl must be the lpb-stripes background-position keyframe (nothing else may animate)");
+  const travel = parseFloat(kf[1]), horizPeriod = 3 * band1 * Math.SQRT2;
+  assert.ok(Math.abs(travel - horizPeriod) < 0.05, `the crawl must translate exactly one horizontal stripe period per loop (travel ${travel}px vs period ${horizPeriod.toFixed(2)}px) — a seamless cycle`);
+  // motion within the spec's tuning range (0.8-1.2s), linear
+  const dur = parseFloat((dcss17.match(/lpb-stripes ([\d.]+)s linear infinite/) || [])[1]);
+  assert.ok(dur >= 0.8 && dur <= 1.2, `the stripe cycle must sit in the spec's 0.8-1.2s range (found ${dur}s)`);
+  // the crawl is scoped to the downloading state and never rides the
+  // indeterminate band (the travelling band IS the signal — flat emerald)
+  assert.ok(/\.dlw \.segbar\.run:not\(\.indet\) i \{/.test(dcss17), "the crawl and stripes must be scoped to the determinate run state alone");
+  assert.ok(/\.dlw \.segbar\.run\.indet i \{ background: #168C50; \}/.test(dcss17), "the indeterminate band must stay the flat clean-band idiom (11.3 decision), never striped");
+  assert.ok(/\.dlw \.segbar\.run\.indet i::after \{ content: none; \}/.test(dcss17), "the sheen must not ride the indeterminate band either");
+  // no glow anywhere on the fill (spec §4.4: the stripes are the energy):
+  // the run fill rule must carry no box-shadow, and the sheet's bar rules
+  // must carry no outer glow radii
+  const runRule = (dcss17.match(/\.dlw \.segbar\.run:not\(\.indet\) i \{[^}]*\}/) || [""])[0];
+  assert.ok(!/box-shadow/.test(runRule), "the striped fill must carry no glow (spec §4.4: little to no glow)");
+  assert.ok(!/0 0 3px|0 0 7px|drop-shadow/.test(dcss17), "no outer glow/flare shape may remain anywhere in the sheet (the inset track well and its 0 0 0 1px edge ring are the graphite track, not a glow)");
+  // decorative layer clipped inside the fill; the fill's own width is never
+  // animated in CSS — it moves only when the model moves it (the stripes
+  // are the fill's own background, so the pattern cannot out-run the fill)
   assert.ok(/\.dlw \.segbar i \{ border-radius: 999px; overflow: hidden; \}/.test(dcss17), "the fill must clip every decorative layer to the real filled region");
-  assert.ok(!/\.dlw \.segbar\.run i \{[^}]*animation/.test(dcss17) && !/\.dlw \.segbar[^{]*i \{[^}]*transition: width/.test(dcss17), "the fill's own width is never animated in CSS — it moves only when the model moves it");
+  assert.ok(!/transition: width/.test(dcss17), "the window sheet must not add a width transition — the model owns the fill width");
+  // state table (spec §5.4): paused amber static, error red static — the
+  // approved 11.1 families reorganised into the same frozen band geometry
+  const pausedRule = (dcss17.match(/\.dlw \.segbar\.paused i \{[^}]*\}/) || [""])[0];
+  assert.ok(/#8F6209/.test(pausedRule) && /#EFCA92/.test(pausedRule) && /#B4770E/.test(pausedRule), "paused must carry the amber stripe family");
+  assert.ok(!/animation/.test(pausedRule), "paused must be static — the stripes freeze, they never move");
+  const errorRule = (dcss17.match(/\.dlw \.segbar\.error i \{[^}]*\}/) || [""])[0];
+  assert.ok(/#A32F2B/.test(errorRule) && /#E5887F/.test(errorRule) && /#C23B36/.test(errorRule), "error must carry the red stripe family");
+  assert.ok(!/animation/.test(errorRule), "error must be static");
   // queued: the window's bar carries the neutral waiting treatment
-  assert.ok(/\.dlw \.segbar\.queued i \{/.test(dcss17), "the v2 state table's neutral queued treatment must exist");
+  assert.ok(/\.dlw \.segbar\.queued i \{/.test(dcss17), "the state table's neutral queued treatment must exist");
   assert.ok(ts17.includes('it.status === "queued" ? "queued" : ""'), "the window must emit the queued state class when the item is waiting in queue");
-  // reduced motion (Session 11.5, DECISIONS #43): MOTION stops — the wave
-  // parks, the travelling reflection goes — but the glow is static
-  // lighting and STAYS, so a machine with OS animations off still shows
-  // the concept's character (the 11.1-era guard stripped the glow too,
-  // and the owner's own reduced-motion machine read the 0.9.3 draft's
-  // bar as "the old look")
+  // reduced motion (spec §6; the 11.5 principle, DECISIONS #43, carried
+  // forward): MOTION stops — the crawl parks — but the static character
+  // stays: the emerald striped fill and the restrained sheen are lighting,
+  // not movement, so the RM block must not strip them
   const rm17 = dcss17.slice(dcss17.indexOf("@media (prefers-reduced-motion: reduce)"));
-  assert.ok(/\.dlw \.segbar\.run i::before \{ animation: none; \}/.test(rm17) && /\.dlw \.segbar\.run i::after \{ content: none; \}/.test(rm17), "reduced motion must park the wave and drop the travelling reflection");
-  assert.ok(!/box-shadow/.test(rm17), "reduced motion must keep the glow — static lighting, not motion (DECISIONS #43)");
+  assert.ok(/\.dlw \.segbar\.run:not\(\.indet\) i \{ animation: none; \}/.test(rm17), "reduced motion must park the stripe crawl");
+  assert.ok(!/background/.test(rm17) && !/content/.test(rm17), "reduced motion must keep the static striped fill and the sheen — static lighting, not motion");
 }
-console.log("Living progress bar v2 contract holds (spec §4-5: saturated emerald family, 480px organic wave tile inside 2.8-4.0s, reflection inside 2.4-3.8s, restrained 3px/7px glow, model-owned width, queued-neutral, reduced-motion guard parks motion and keeps the glow — DECISIONS #43)");
+console.log("Classic striped progress bar contract holds (spec §4-5: emerald #168C50/#35C879/#239F5D 135deg stripes, one exact horizontal period per 0.8-1.2s linear loop, no glow, model-owned width, indeterminate clean band, amber/red static, queued neutral, reduced motion parks the crawl and keeps the pattern — DECISIONS #44)");
 
 console.log("New download dialog visibility contract holds (spec §3/§4; composer parity per §6)");
 

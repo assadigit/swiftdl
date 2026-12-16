@@ -1,3 +1,113 @@
+## Session 12.1 — The classic striped progress bar (2026-12-16)
+
+**Scope:** the owner's striped sprint pack
+(SWIFTDL-PLUS-STRIPED-PROGRESS-BAR-PACK.zip at the repo root, d311bf0)
+— the per-download window's bar becomes the classic macOS striped
+treatment, superseding the 11.1-11.5 wave/glow concept for this
+component. **Files:** `app/ui/src/download.css` (the `.dlw .segbar`
+run/paused/error treatments, the sheen, the indeterminate scoping, the
+RM block and the section comment — the track, queued, done and all
+non-bar rules untouched), `tools/test_download_dialog.cjs` (§17
+rewritten from the v2 pins to the striped pins), the QA evidence in
+`qa/session-12-1/`. No Rust, no HTML, no download.ts, no engine, no
+identifier touched — the fill width keeps coming from the download
+model through the existing segBar() path, byte for byte.
+
+**The change (DECISIONS #44):** one
+`repeating-linear-gradient(135deg, #168C50 0 7.07px, #35C879 7.07px
+14.14px, #239F5D 14.14px 21.21px)` as the fill's own background
+(equal 7.07px bands — the spec sketch's 0/7/14/21 geometry tuned so
+the horizontal period at 45° is exactly 30px), animated by
+`@keyframes lpb-stripes { from { background-position: 0 0 } to {
+background-position: 30px 0 } }` — 1s linear infinite, one exact
+period per loop. No `background-size` (a sized repeating gradient
+phase-resets at tile edges and would seam — the spec sketch's 40px
+tile would seam every 40px; unsized, the pattern is continuous and
+the keyframe shifts phase only). No box-shadow on the fill (no glow);
+one static ::after sheen (rgba ≤ .13) shared by run/paused/error.
+Paused/failed carry the 11.1 amber/red families as frozen stripes;
+queued/done untouched; the indeterminate band flat #168C50 under
+`:not(.indet)` scoping.
+
+**Battery (before and after the change, identical green):**
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 469 ms; tsc --noEmit clean; vite build 7 assets (download-BzbL0Q8i.css 9.29 kB) |
+| `npm run check` | **PASS** — tsc clean; 9 contract groups (panel/popup a11y, filetype gate 18 rows, context menu, notifications settings, event routing, sound playback, **§17 the striped bar — rewritten this session**, dialog visibility, size floor) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0; fixture truth table 18 rows, connection/fallback/gate/sync checks |
+| `cargo test --workspace` | **Not re-run — no Rust source changed** (the diff is download.css + the §17 Node contract + docs/QA); the 110/0/11 record at the 0.9.4 cut stands (the 11.5 precedent). CI runs it on the push. |
+
+**The §17 striped contract (new pins):** the palette tokens
+(#168C50/#35C879/#239F5D/#383838/#4A4A4A); the superseded v2 tokens
+absent (lpb-wave, lpb-sheen, %23A1F0C1, #20B765, #2BC978, #43D487);
+the exact 135deg pattern with numerically-equal bands in the 7-9px
+window; the crawl duration in 0.8-1.2s; **travel == one exact
+horizontal period** (asserted numerically: |travel − 3 × band × √2|
+< 0.05 — the mathematical seamlessness pin); the `:not(.indet)`
+scoping + the flat `#168C50` band + no sheen on it; no box-shadow on
+the run fill and no outer-glow radii anywhere in the sheet; no width
+transition in the window sheet; paused amber static / error red
+static / queued neutral + the ts queued-class emission; the RM block
+parks the crawl and touches no background (the pattern and sheen are
+static lighting — DECISIONS #43's principle carried forward).
+
+**The QA evidence (qa/session-12-1/):** the harness (Playwright over
+the built dist/ pages, mock backend in ?video mode, model states
+pinned through window.__video.set, DPR 2 at the 560px spec window)
+captured the full §7 verification matrix — 25 captures:
+
+- **Truthfulness (computed + PIL, every determinate capture):**
+  rendered fill width == model ratio to 0.05pp (Δpx 0.0 at DPR 2) at
+  0/3/15/31/34/47/50/92/100%; the label keeps the app's pre-existing
+  Math.floor convention (a 30.9999…% model value labels "30%" while
+  the bar renders the exact ratio — unchanged app behavior, the fill
+  is what the spec pins as truthful).
+- **Animation wiring (computed):** `lpb-stripes 1s linear infinite`
+  on run states only; `animation: none` on paused/failed/completed/
+  queued and under forced reduced-motion; the indeterminate band
+  carries styles.css's `indet 1.3s ease-in-out` travel and NOT the
+  crawl; background-position probes move on run (incl. the
+  zero-speed stalled download — a stall is not a pause) and are
+  constant on every static state.
+- **Performance:** 60.0-60.8 rAF-measured fps while the crawl runs
+  (background-position animation of a 12×≤480px element — no
+  measurable frame cost in the harness WebView).
+- **Stripe geometry (PIL):** bright band 20 dev px / dark run 40 dev
+  px at the fill midline — the designed 1:2 cadence (7.07px bright +
+  14.14px base+mid projected at 45°), identical at 15/31/92% fills
+  (27 clean periods at 92%); the pill clips the pattern (no green
+  past the fill's right edge; 12 css px bar height everywhere).
+- **Seamlessness (cross-correlation):** t0 vs t+250ms — best shift
+  17 dev px (≈ 30 css px/s + capture jitter); t0 vs t+1000ms — best
+  shift 4 dev px of screenshot-overhead drift with a clean minimum
+  (mean abs diff 0.96 at best vs 2.57 at zero shift): both readings
+  arithmetically resolve to exactly 30 css px/s — the phase returns
+  to zero every 1.000s cycle, one period per loop, seamless.
+- **Reduced motion:** the frozen frame pair (600 ms apart, forced RM)
+  is pixel-identical, maxDelta 0 — nothing moves; the striped pattern
+  and the sheen remain (static lighting, DECISIONS #43).
+- **Narrow windows:** no horizontal overflow at 520px (the 11.4
+  floor) or 460px (below it): scrollWidth == innerWidth, the track
+  resizes (480→440→380 css px), the fill stays exact (31.02/31.05%).
+- **Motion recordings:** `crawl-31-dark.gif` (14 frames at real
+  speed — the crawl) and `indet-travel-dark.gif` (8 frames — the
+  band's full-track travel; round 1's "docked band" still was a
+  mid-travel frame, refuted).
+
+**VLM:** three rounds (concept comparison / state matrix / motion-RM-
+narrow, then the round-2 recheck, then the round-3 final verdict) —
+**SHIP, 0 Critical / 0 Major confirmed**; every round-1/2 finding
+triaged and refuted with computed styles, pixel measurement and the
+recorded owner decisions (VLM-RESULTS Session 12.1).
+
+**Honest boundaries:** cargo not re-run (no Rust change — the 11.5
+precedent); the harness WebView is Chromium, so the real-machine
+WebView2/WKWebView read remains the owner's acceptance check; the
+indeterminate band stays flat by the recorded 11.3 decision
+(barber-pole band queued as a two-line backlog option if the owner
+prefers it).
+
 ## Session 11.5 — Reduced motion keeps the glow (2026-12-16)
 
 **Scope:** the owner's report after testing the 0.9.3 draft — "I still

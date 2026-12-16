@@ -46,33 +46,41 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 .p-top { display: flex; align-items: baseline; justify-content: space-between; margin: 20px 0 8px; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .p-pct { font-size: 15px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
 .p-meta { margin-top: 8px; min-height: 16px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: pre; }
-/* The living progress bar v2 (SWIFTDL-PLUS-LIVING-PROGRESS-BAR-V2-PACK /
-   SWIFTDL-PLUS-LIVING-PROGRESS-BAR-SPEC.md §4-5 — the owner-approved
-   direction, 2026-12-15): the 11.1 bar was wide but read as a static
-   bevel/emboss strip. v2 upgrades it to the approved concept's
-   character — movement creates life; brightness does not: a more
-   saturated emerald fill (base #20B765, secondary #2BC978, upper light
-   #43D487), a clearly visible organic wave that FLOWS through the
-   filled region, a soft travelling reflection, a real but narrow glow
-   (spec starting values 0 0 3px .22 / 0 0 7px .12) and a controlled
-   mint leading edge — never a white-hot flare, never a neon halo.
-   This sheet only download.html loads, so every rule scopes to the
-   window's own bar; the list and inspector bars (.rbar/.ins-bar in
-   styles.css) keep their frozen 3.1 geometry and treatment. The 12px
-   chunky scale stays from the owner's v0.9.0 real-machine pass (3f15c80).
+/* The classic striped progress bar (SWIFTDL-PLUS-STRIPED-PROGRESS-BAR-PACK /
+   SWIFTDL-PLUS-STRIPED-PROGRESS-SPEC.md §4-5 — the owner-approved
+   direction, 2026-12-16, deliberately superseding the 11.1-11.5
+   wave/glow concept for this component): a saturated emerald fill with
+   clearly visible brighter diagonal stripes that crawl continuously
+   while downloading — classic macOS barber-pole energy from the
+   stripes themselves, not from glow. No organic wave, no travelling
+   reflection, no endpoint flare, no heavy bevel: only a restrained
+   static sheen (spec §4.4). Palette (spec §4.2): base emerald #168C50,
+   bright band #35C879, mid green #239F5D, graphite track #383838 with
+   the #4A4A4A edge. This sheet only download.html loads, so every
+   rule scopes to the window's own bar; the list and inspector bars
+   (.rbar/.ins-bar in styles.css) keep their frozen 3.1 geometry and
+   treatment (DECISIONS #44: at their 4px the stripe effect is not
+   legible, and the striped spec's compact 8-10px scale would be an
+   unrelated layout change its non-goals forbid). The 12px chunky
+   scale stays from the owner's v0.9.0 real-machine pass (3f15c80).
 
    Truthfulness is structural (unchanged from 11.1): the fill <i> keeps
    its imperative width from the download model alone (segBar in
-   util.ts); every decorative layer below is clipped INSIDE the fill
-   (overflow: hidden), so motion can never read as extra progress, and
-   the wave/reflection animations run purely on transforms while the
-   state class is `run` — they continue while downloading even when the
-   model reports no new bytes, and stop dead on pause/fail/complete/
-   queued and on unmount (the layers are pseudo-elements of the fill;
-   removing or re-classing the element removes them). The wave is one
-   480px SVG tile translated exactly one tile per 3.6s loop — seamless,
-   compositor-only, no per-frame JavaScript; paused amber, error red,
-   queued neutral and done green are static and never animated. */
+   util.ts), and the stripes are the fill's OWN background, clipped by
+   the pill's own rounded overflow-hidden box — the pattern can never
+   read as extra progress. The crawl is a background-position keyframe
+   that shifts the repeating gradient's phase by EXACTLY one
+   horizontal period per cycle (30px), so the loop lands on identical
+   pixels; it runs purely in CSS while the state class is `run` (it
+   continues while downloading even when the model reports no new
+   bytes — a stall is not a pause — and stops dead on pause/fail/
+   complete/queued and on unmount, because it lives on the fill
+   element itself). No background-size tiling is used: a sized
+   repeating gradient restarts its phase at every tile edge and would
+   seam; unsized, the pattern is continuous across the whole fill and
+   the position keyframe shifts its phase only. Paused amber, error
+   red and queued neutral are static and never animated; done keeps
+   the flat --green (styles.css). */
 .dlw .segbar {
   height: 12px; border-radius: 999px; overflow: visible;
   background: #383838;
@@ -98,74 +106,54 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
    filled region; the width keeps coming from the model (styles.css) */
 .dlw .segbar i { border-radius: 999px; overflow: hidden; }
 
-/* downloading: saturated emerald — a narrow mint rim, emerald body, darker
-   floor (spec §4.2: the fill must read emerald first, mint second — the
-   mint gloss rides only the top ~12%, the crest line of the wave supplies
-   the rest of the light). */
-.dlw .segbar.run i {
-  background:
-    linear-gradient(0deg, rgba(224, 255, 240, .22), rgba(224, 255, 240, 0) 2.5px),
-    linear-gradient(180deg, #43D487 0%, #2BC978 12%, #20B765 50%, #1BA157 78%, #179050);
-  box-shadow:
-    inset -3px 0 4px -2px rgba(161, 240, 193, .5),
-    0 0 3px rgba(32, 183, 101, .30),
-    0 0 7px rgba(32, 183, 101, .16);
+/* downloading: the classic striped treatment (spec §4.2-4.3) — the
+   pattern IS the personality: one repeating-linear-gradient at 135deg
+   ("/" bands, the classic macOS lean) in the spec's three greens —
+   base #168C50, bright #35C879, mid #239F5D — each band 7.07px wide
+   perpendicular, period 21.21px; at 45 degrees the horizontal period
+   is exactly 30px (21.21 × √2), the pattern's cadence along the bar.
+   The crawl animates background-position by exactly that 30px per
+   loop — the cycle lands on identical pixels, seamless, linear,
+   left-to-right, one period per second (spec §5.1's 0.8-1.2s window).
+   The same emerald serves both themes (spec §5.5: light keeps the
+   same fill and stripe contrast; only the card around it differs). */
+.dlw .segbar.run:not(.indet) i {
+  background-color: #168C50;
+  background-image: repeating-linear-gradient(135deg, #168C50 0 7.07px, #35C879 7.07px 14.14px, #239F5D 14.14px 21.21px);
+  animation: lpb-stripes 1s linear infinite;
 }
-:root[data-theme="dark"] .dlw .segbar.run i {
-  background:
-    linear-gradient(0deg, rgba(224, 255, 240, .24), rgba(224, 255, 240, 0) 2.5px),
-    linear-gradient(180deg, #4EDD93 0%, #2FCE7A 12%, #22B867 50%, #1EA75D 78%, #1B8F50);
-  box-shadow:
-    inset -3px 0 4px -2px rgba(161, 240, 193, .5),
-    0 0 3px rgba(32, 183, 101, .24),
-    0 0 7px rgba(32, 183, 101, .13);
+@keyframes lpb-stripes { from { background-position: 0 0; } to { background-position: 30px 0; } }
+/* the subtle sheen (spec §4.4: "extremely restrained and secondary to
+   the stripe pattern"): one static vertical gloss shared by the
+   striped states — a whisper of light across the top third, a whisper
+   of shade at the floor. Pure lighting: never animated, never a glow,
+   clipped inside the fill by the pill's own overflow. */
+.dlw .segbar.run:not(.indet) i::after,
+.dlw .segbar.paused i::after,
+.dlw .segbar.error i::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(236, 255, 246, .13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72%, rgba(0, 0, 0, .12));
 }
-/* the flowing wave (the essential layer, spec §4.4): one organic 480px
-   tile — a translucent mint band whose lower boundary undulates
-   between 2.7px and 8.0px of the 12px bar (three incommensurate-looking
-   integer harmonics with a slow amplitude swell; crest gaps 28-68px,
-   median adjacent difference 33%), a brighter crest line with alpha
-   swells along x, and a deep-emerald counter-wave near the floor —
-   crest zones catch the light, the body stays saturated emerald, the
-   floor pools dark: the marbled Aqua read of the approved concept.
-   Translated exactly one tile per 3.6s loop (spec 2.8-4.0s), so the
-   loop lands on identical pixels and the wave visibly FLOWS. */
-.dlw .segbar.run i::before {
-  content: ""; position: absolute; top: 0; bottom: 0; left: 0;
-  width: calc(100% + 480px);
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27480%27%20height%3D%2712%27%20viewBox%3D%270%200%20480%2012%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27w%27%20x%3D%27-2%25%27%20y%3D%27-150%25%27%20width%3D%27104%25%27%20height%3D%27400%25%27%3E%3CfeGaussianBlur%20stdDeviation%3D%270.4%27%2F%3E%3C%2Ffilter%3E%3ClinearGradient%20id%3D%27bg%27%20gradientUnits%3D%27userSpaceOnUse%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%278.6%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23A1F0C1%27%20stop-opacity%3D%270.48%27%2F%3E%3Cstop%20offset%3D%270.30%27%20stop-color%3D%27%23A1F0C1%27%20stop-opacity%3D%270.26%27%2F%3E%3Cstop%20offset%3D%270.58%27%20stop-color%3D%27%23A1F0C1%27%20stop-opacity%3D%270.10%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23A1F0C1%27%20stop-opacity%3D%270.03%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27cg%27%20gradientUnits%3D%27userSpaceOnUse%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%27480%27%20y2%3D%270%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23C6F9D9%27%20stop-opacity%3D%270.34%27%2F%3E%3Cstop%20offset%3D%270.14%27%20stop-color%3D%27%23C6F9D9%27%20stop-opacity%3D%270.72%27%2F%3E%3Cstop%20offset%3D%270.33%27%20stop-color%3D%27%23C6F9D9%27%20stop-opacity%3D%270.42%27%2F%3E%3Cstop%20offset%3D%270.52%27%20stop-color%3D%27%23C6F9D9%27%20stop-opacity%3D%270.85%27%2F%3E%3Cstop%20offset%3D%270.68%27%20stop-color%3D%27%23C6F9D9%27%20stop-opacity%3D%270.46%27%2F%3E%3Cstop%20offset%3D%270.86%27%20stop-color%3D%27%23C6F9D9%27%20stop-opacity%3D%270.66%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23C6F9D9%27%20stop-opacity%3D%270.34%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27dg%27%20gradientUnits%3D%27userSpaceOnUse%27%20x1%3D%270%27%20y1%3D%2712%27%20x2%3D%270%27%20y2%3D%278.0%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%230E6B36%27%20stop-opacity%3D%270.40%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%230E6B36%27%20stop-opacity%3D%270.04%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%27M0%200%20L480%200%20L476%205.78%20L472%205.91%20L468%206.04%20L464%206.09%20L460%205.97%20L456%205.63%20L452%205.07%20L448%204.38%20L444%203.65%20L440%203.02%20L436%202.62%20L432%202.52%20L428%202.72%20L424%203.17%20L420%203.75%20L416%204.35%20L412%204.87%20L408%205.25%20L404%205.46%20L400%205.54%20L396%205.55%20L392%205.55%20L388%205.58%20L384%205.65%20L380%205.76%20L376%205.86%20L372%205.93%20L368%205.94%20L364%205.9%20L360%205.84%20L356%205.8%20L352%205.82%20L348%205.94%20L344%206.15%20L340%206.42%20L336%206.7%20L332%206.9%20L328%206.96%20L324%206.82%20L320%206.49%20L316%206%20L312%205.41%20L308%204.82%20L304%204.32%20L300%203.98%20L296%203.82%20L292%203.84%20L288%203.98%20L284%204.16%20L280%204.33%20L276%204.44%20L272%204.47%20L268%204.46%20L264%204.43%20L260%204.45%20L256%204.52%20L252%204.66%20L248%204.81%20L244%204.93%20L240%204.97%20L236%204.92%20L232%204.79%20L228%204.66%20L224%204.61%20L220%204.73%20L216%205.07%20L212%205.63%20L208%206.32%20L204%207.05%20L200%207.68%20L196%208.08%20L192%208.18%20L188%207.98%20L184%207.53%20L180%206.95%20L176%206.35%20L172%205.83%20L168%205.45%20L164%205.24%20L160%205.16%20L156%205.15%20L152%205.15%20L148%205.12%20L144%205.05%20L140%204.94%20L136%204.84%20L132%204.77%20L128%204.76%20L124%204.8%20L120%204.86%20L116%204.9%20L112%204.88%20L108%204.76%20L104%204.55%20L100%204.28%20L96%204%20L92%203.8%20L88%203.74%20L84%203.88%20L80%204.21%20L76%204.7%20L72%205.29%20L68%205.88%20L64%206.38%20L60%206.72%20L56%206.88%20L52%206.86%20L48%206.72%20L44%206.54%20L40%206.37%20L36%206.26%20L32%206.23%20L28%206.24%20L24%206.27%20L20%206.25%20L16%206.18%20L12%206.04%20L8%205.89%20L4%205.77%20L0%205.73%20Z%27%20fill%3D%27url%28%23bg%29%27%20filter%3D%27url%28%23w%29%27%2F%3E%3Cpath%20d%3D%27M0%205.73%20L4%205.77%20L8%205.89%20L12%206.04%20L16%206.18%20L20%206.25%20L24%206.27%20L28%206.24%20L32%206.23%20L36%206.26%20L40%206.37%20L44%206.54%20L48%206.72%20L52%206.86%20L56%206.88%20L60%206.72%20L64%206.38%20L68%205.88%20L72%205.29%20L76%204.7%20L80%204.21%20L84%203.88%20L88%203.74%20L92%203.8%20L96%204%20L100%204.28%20L104%204.55%20L108%204.76%20L112%204.88%20L116%204.9%20L120%204.86%20L124%204.8%20L128%204.76%20L132%204.77%20L136%204.84%20L140%204.94%20L144%205.05%20L148%205.12%20L152%205.15%20L156%205.15%20L160%205.16%20L164%205.24%20L168%205.45%20L172%205.83%20L176%206.35%20L180%206.95%20L184%207.53%20L188%207.98%20L192%208.18%20L196%208.08%20L200%207.68%20L204%207.05%20L208%206.32%20L212%205.63%20L216%205.07%20L220%204.73%20L224%204.61%20L228%204.66%20L232%204.79%20L236%204.92%20L240%204.97%20L244%204.93%20L248%204.81%20L252%204.66%20L256%204.52%20L260%204.45%20L264%204.43%20L268%204.46%20L272%204.47%20L276%204.44%20L280%204.33%20L284%204.16%20L288%203.98%20L292%203.84%20L296%203.82%20L300%203.98%20L304%204.32%20L308%204.82%20L312%205.41%20L316%206%20L320%206.49%20L324%206.82%20L328%206.96%20L332%206.9%20L336%206.7%20L340%206.42%20L344%206.15%20L348%205.94%20L352%205.82%20L356%205.8%20L360%205.84%20L364%205.9%20L368%205.94%20L372%205.93%20L376%205.86%20L380%205.76%20L384%205.65%20L388%205.58%20L392%205.55%20L396%205.55%20L400%205.54%20L404%205.46%20L408%205.25%20L412%204.87%20L416%204.35%20L420%203.75%20L424%203.17%20L428%202.72%20L432%202.52%20L436%202.62%20L440%203.02%20L444%203.65%20L448%204.38%20L452%205.07%20L456%205.63%20L460%205.97%20L464%206.09%20L468%206.04%20L472%205.91%20L476%205.78%27%20fill%3D%27none%27%20stroke%3D%27url%28%23cg%29%27%20stroke-width%3D%271.5%27%20filter%3D%27url%28%23w%29%27%2F%3E%3Cpath%20d%3D%27M0%2012%20L480%2012%20L476%2010.75%20L472%2010.95%20L468%2011.1%20L464%2011.14%20L460%2011.05%20L456%2010.79%20L452%2010.4%20L448%209.91%20L444%209.38%20L440%208.91%20L436%208.56%20L432%208.39%20L428%208.43%20L424%208.66%20L420%209.05%20L416%209.53%20L412%2010.03%20L408%2010.48%20L404%2010.81%20L400%2010.99%20L396%2011.03%20L392%2010.96%20L388%2010.81%20L384%2010.64%20L380%2010.49%20L376%2010.41%20L372%2010.4%20L368%2010.43%20L364%2010.48%20L360%2010.49%20L356%2010.43%20L352%2010.26%20L348%209.99%20L344%209.64%20L340%209.25%20L336%208.89%20L332%208.62%20L328%208.52%20L324%208.6%20L320%208.87%20L316%209.31%20L312%209.84%20L308%2010.4%20L304%2010.91%20L300%2011.29%20L296%2011.49%20L292%2011.51%20L288%2011.35%20L284%2011.07%20L280%2010.72%20L276%2010.37%20L272%2010.07%20L268%209.87%20L264%209.77%20L260%209.74%20L256%209.77%20L252%209.79%20L248%209.78%20L244%209.7%20L240%209.55%20L236%209.35%20L232%209.15%20L228%209%20L224%208.96%20L220%209.05%20L216%209.31%20L212%209.7%20L208%2010.19%20L204%2010.72%20L200%2011.19%20L196%2011.54%20L192%2011.71%20L188%2011.67%20L184%2011.44%20L180%2011.05%20L176%2010.57%20L172%2010.07%20L168%209.62%20L164%209.29%20L160%209.11%20L156%209.07%20L152%209.14%20L148%209.29%20L144%209.46%20L140%209.61%20L136%209.69%20L132%209.7%20L128%209.67%20L124%209.62%20L120%209.61%20L116%209.67%20L112%209.84%20L108%2010.11%20L104%2010.46%20L100%2010.85%20L96%2011.21%20L92%2011.48%20L88%2011.58%20L84%2011.5%20L80%2011.23%20L76%2010.79%20L72%2010.26%20L68%209.7%20L64%209.19%20L60%208.81%20L56%208.61%20L52%208.59%20L48%208.75%20L44%209.03%20L40%209.38%20L36%209.73%20L32%2010.03%20L28%2010.23%20L24%2010.33%20L20%2010.36%20L16%2010.33%20L12%2010.31%20L8%2010.32%20L4%2010.4%20L0%2010.55%20Z%27%20fill%3D%27url%28%23dg%29%27%20filter%3D%27url%28%23w%29%27%2F%3E%3C%2Fsvg%3E");
-  background-repeat: repeat-x;
-  background-size: 480px 100%;
-  animation: lpb-wave 3.6s linear infinite;
-}
-@keyframes lpb-wave { from { transform: translateX(-480px); } to { transform: translateX(0); } }
-/* the moving reflection (spec §4.5): a soft diagonal mint band, lower
-   brightness than the fill's core, sweeping the filled region (the
-   .rbar sheen idiom, slowed and softened); fully clear of the fill at
-   both ends, so the restart never shows */
-.dlw .segbar.run i::after {
-  content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 60%;
-  background: linear-gradient(100deg, rgba(220, 255, 240, 0), rgba(220, 255, 240, .21) 50%, rgba(220, 255, 240, 0));
-  animation: lpb-sheen 3s ease-in-out infinite;
-}
-@keyframes lpb-sheen { from { transform: translateX(0); } to { transform: translateX(300%); } }
-/* the indeterminate band keeps the frozen 3.1 clean-band idiom (the
-   travelling band IS the signal; the wave texture reads as a determinate
-   fill's surface, so it does not ride the band), and never a glow */
+/* the indeterminate band keeps the clean-band idiom (the travelling
+   band IS the signal; the stripes read as a determinate fill's
+   surface, so they do not ride the band — the 11.3 decision): flat
+   base emerald, styles.css's indet travel (the :not(.indet) scopes
+   above keep the crawl off it), never a glow */
 .dlw .segbar.indet i { box-shadow: none; }
-.dlw .segbar.run.indet i::before,
+.dlw .segbar.run.indet i { background: #168C50; }
 .dlw .segbar.run.indet i::after { content: none; }
 
-/* paused: amber, static, softly shaded (11.1's approved treatment) */
+/* paused: amber, static (spec §5.4: the stripes may stay as a static
+   pattern for visual consistency, but they must not move) — the
+   approved 11.1 amber family reorganised into the same 135deg band
+   geometry, frozen: the state colour clearly overrides the emerald */
 .dlw .segbar.paused i {
-  background:
-    linear-gradient(0deg, rgba(255, 243, 220, .22), rgba(255, 243, 220, 0) 2.5px),
-    linear-gradient(180deg, #EFCA92, #B4770E 34%, #8F6209 78%, #7A5408);
+  background-color: #8F6209;
+  background-image: repeating-linear-gradient(135deg, #8F6209 0 7.07px, #EFCA92 7.07px 14.14px, #B4770E 14.14px 21.21px);
 }
 :root[data-theme="dark"] .dlw .segbar.paused i {
-  background:
-    linear-gradient(0deg, rgba(255, 236, 200, .26), rgba(255, 236, 200, 0) 2.5px),
-    linear-gradient(180deg, #F4CD86, #E9A13A 45%, #C8862C);
+  background-color: #A8740F;
+  background-image: repeating-linear-gradient(135deg, #A8740F 0 7.07px, #F4CD86 7.07px 14.14px, #C8862C 14.14px 21.21px);
 }
 /* queued: neutral, static (v2 spec §5.3 — the download.ts adds the class
    alongside `paused`, and this rule — placed after the paused rule —
@@ -181,16 +169,15 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
     linear-gradient(0deg, rgba(235, 235, 231, .18), rgba(235, 235, 231, 0) 2.5px),
     linear-gradient(180deg, #7D827B, #696E67 40%, #585C56);
 }
-/* error: red, static, softly shaded (11.1's approved treatment) */
+/* error: red, static — the 11.1 red family in the same frozen band
+   geometry */
 .dlw .segbar.error i {
-  background:
-    linear-gradient(0deg, rgba(255, 226, 221, .22), rgba(255, 226, 221, 0) 2.5px),
-    linear-gradient(180deg, #E5887F, #C23B36 45%, #A32F2B);
+  background-color: #A32F2B;
+  background-image: repeating-linear-gradient(135deg, #A32F2B 0 7.07px, #E5887F 7.07px 14.14px, #C23B36 14.14px 21.21px);
 }
 :root[data-theme="dark"] .dlw .segbar.error i {
-  background:
-    linear-gradient(0deg, rgba(255, 214, 208, .24), rgba(255, 214, 208, 0) 2.5px),
-    linear-gradient(180deg, #F49087, #F0736E 45%, #D75A55);
+  background-color: #B23F3A;
+  background-image: repeating-linear-gradient(135deg, #B23F3A 0 7.07px, #F49087 7.07px 14.14px, #D75A55 14.14px 21.21px);
 }
 /* done keeps the existing completed treatment (flat --green, styles.css) */
 
@@ -279,18 +266,14 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 .dd-menu { min-width: 160px; overflow-y: auto; background: var(--elev); border: 1px solid var(--border); backdrop-filter: none; }
 .dd-menu button.on { color: var(--text); background: var(--active); }
 
-/* Reduced motion (the 3.1/10.2 guard, this surface's share; refined by
-   the owner's 11.5 direction, DECISIONS #43): MOTION stops — the wave
-   parks (its static undulation keeps the fill's depth), the travelling
-   reflection is motion-only and goes — but the bar's static character
-   stays: the layered emerald fill, the mint endpoint and the glow are
-   lighting, not movement, so a machine with OS animations off still
-   shows the concept's character, frozen. (The 11.1-era guard also
-   stripped the glow, and the owner's own reduced-motion machine
-   rendered the 0.9.3 draft's bar as "the old look" — their report's
-   screenshots are the evidence, Session 11.5.) The styles.css guard
-   already parks the indeterminate band (full-track, dim). */
+/* Reduced motion (the 3.1/10.2 guard, this surface's share; the 11.5
+   principle, DECISIONS #43, carried to the striped bar): MOTION stops —
+   the stripe crawl parks — but the bar's static character stays: the
+   emerald striped fill and the restrained sheen are lighting, not
+   movement, so a machine with OS animations off still shows the
+   concept's character, frozen (spec §6: the same emerald striped fill
+   as a static pattern). The styles.css guard already parks the
+   indeterminate band (full-track, dim). */
 @media (prefers-reduced-motion: reduce) {
-  .dlw .segbar.run i::before { animation: none; }
-  .dlw .segbar.run i::after { content: none; }
+  .dlw .segbar.run:not(.indet) i { animation: none; }
 }

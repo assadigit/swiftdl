@@ -1,3 +1,92 @@
+## Session 12.1 — The classic striped bar review (2026-12-16)
+
+Three VLM rounds over qa/session-12-1/ (prompts and full outputs in
+qa/session-12-1/vlm/), per the striped pack's VLM-REVIEW-CHECKLIST
+and spec §8: the implementation vs
+`references/approved-striped-progress-concept.png` vs
+`references/current-progress-before.webp`, the progress bar only.
+
+**Reference reads** (before implementation): the concept — a dark
+graphite dialog, green fill with clear "/" diagonal stripes (base
+≈ #058940-#2EAD4B family, bright ≈ #1CCB65-#3FCF63), ~7-8 bright
+bands across the 15% fill (≈ 30px horizontal cadence), rounded caps,
+recessed graphite groove, a subtle gloss with no large glow, ~15-17%
+fill; the before — "essentially static and utilitarian… no stripes,
+no texture, no glow", the flat embossed strip the sprint replaces.
+
+**Round 1a — concept comparison** (dark/light 31%, dark 15%, dark
+92%, vs both references): dark 31% PASS, light 31% PASS, dark 92%
+PASS — "dramatic improvement over the before bar", saturated emerald
+base, plainly visible even "/" bands, distinct graphite track, clean
+rounded clipping, no glow/bloom/hotspot. Dark 15% NEEDS WORK with
+two **Minor** flags: a "noticeably wider dark-green band after the
+left cap" (hypothesised as the pattern being "sized/anchored to fill
+width") and "marginally steeper" stripes at short fills.
+**Triage — both refuted:** the CSS sets no `background-size`
+(the pattern cannot scale with width), the computed background-image
+string is identical at every fill, and pixel measurement shows the
+pattern exactly periodic — bright band 20 dev px / dark run 40 dev
+px, identical at 15/31/92% (27 clean periods at 92%). The observed
+"wide dark band" is the fill's left cap slicing a dark run mid-way at
+that animation phase — a phase coincidence of the moving fixed-period
+pattern (the designed 1:2 bright:dark cadence is the spec sketch's
+own 7/7/7 geometry), and the round-3 reviewer accepted it as such.
+
+**Round 1b — state matrix** (paused/failed/completed/queued both
+themes, indeterminate, stalled): 8 PASS + 1 NEEDS WORK. The paused
+amber, failed red, completed flat green and queued empty track all
+PASS in both themes; stalled keeps the emerald striped treatment at
+zero speed, PASS. The **claimed Major**: the indeterminate still
+"anchored to the right end rather than travelling" + "active-download
+metadata shown". **Triage — refuted:** the computed style carries
+`indet 1.3s ease-in-out infinite` (the band was mid-travel at
+capture); the indet-travel-dark.gif shows the full-track sweep; the
+metadata line (speed · "— left" · connections) is the app's existing,
+10.3-verified indeterminate treatment, out of this sprint's scope.
+The queued-light "near-black track" **Minor** is the 11.3
+owner-approved both-themes graphite well (#383838), spec-conformant.
+
+**Round 1c — motion / RM / narrow** (the crawl GIF, the indeterminate
+GIF, RM crops both themes, narrow 520): 5/5 PASS — the crawl reads
+left-to-right, "continuous, no flashing… calm and readable"; the band
+flat and travelling; RM "pattern clearly present but frozen" in both
+themes; narrow "correctly clipped… no overflow or spill". Two
+non-blocking notes: the 30%-label/31%-fill question (the app's
+pre-existing Math.floor label convention with the fill exact — the
+spec pins the fill, not the label) and the loop seam "not verifiable
+from stills" — covered by the cross-correlation loop proof in
+TEST-RESULTS (one exact period per cycle).
+
+**Round 2 — recheck** (concept + dark 31% + dark 15% + the
+indeterminate GIF + the full light window): four of five
+confirmations clean — treatment match "Yes", glow/bevel/hotspot
+"None", stripe visibility both themes "Yes", the 15% phase behaviour
+"reads correctly". The one **Major**: the indeterminate band is flat,
+"missing diagonal stripes — inconsistent with determinate fill",
+with the VLM's own caveat "if the indeterminate band was specced as
+striped (or even if not…)". Its Minor colour claim (band "brighter/
+purer than the fill's emerald base") is refuted by computed style:
+the band is exactly rgb(22,140,80) = #168C50, the base token. **The
+flat band triaged as NOT a defect:** the striped spec is silent on
+the indeterminate band, and the recorded owner decision (11.3,
+DECISIONS #40) keeps the band clean — "the travelling band IS the
+signal; the fill's surface texture reads as a determinate fill's
+surface, so it does not ride the band". The rationale carries over
+unchanged, strengthened: stripes are now literally the determinate
+fill's surface, so striping a 30%-width travelling band would make
+an unknown-size download read as a partial amount of progress (and
+moving stripes inside a moving band would double the motion against
+§5.1's restraint). Recorded as a backlog option for the owner.
+
+**Round 3 — final verdict (post-triage):** **SHIP — "Confirmed
+Critical/Major defects in specced scope: None"** — striping
+consistent across themes and fills, state colors correct and
+distinguishable, track legible at 92%, no banding/haloing, no
+confusable states. Advisory only: the 91%-label/92%-fill floor
+convention (pre-existing), a sub-pixel sliver at the cap edge
+(antialiasing), and on the flat indeterminate band: **"Acceptable…
+a coherent semantic split… No change requested."**
+
 ## Session 11.5 — Reduced-motion glow review (2026-12-16)
 
 Two VLM rounds over qa/session-11-5/ (prompts and full outputs in

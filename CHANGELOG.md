@@ -6,6 +6,23 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The per-download window's progress bar is now the classic striped
+  bar (the owner's approved striped concept, Session 12.1): a
+  saturated emerald fill with clearly visible brighter diagonal
+  stripes that crawl continuously while a download is active —
+  classic macOS progress energy from the stripes themselves. The
+  previous living-bar treatment (the organic wave, the travelling
+  reflection and the glow) is retired for this component: the fill
+  carries no glow at all, only a restrained static sheen. Paused
+  downloads show the same stripe pattern frozen in amber, failed
+  ones in red; completed and queued keep their existing treatments,
+  and the indeterminate (unknown-size) band keeps its clean flat
+  travelling-band idiom. The fill width remains bound exclusively
+  to the real download progress — only the stripe pattern moves —
+  and machines with system animations off see the same striped fill
+  as a static pattern.
+
 ## [0.9.4] - 2026-12-16
 
 ### Fixed

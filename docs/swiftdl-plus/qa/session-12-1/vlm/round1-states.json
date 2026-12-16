@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "# SwiftDL+ Progress-Bar State Review\n\n## Per-Image Results\n\n**Image 1 — Paused, dark theme: PASS**\nCorrect amber/orange striped fill on dark track. Stripes present (alternating amber tones); stills can't prove motion but the treatment reads as static-appropriate. Percentage and byte counts intact.\n\n**Image 2 — Paused, light theme: PASS**\nSame amber striped treatment on light background, correct contrast, track outline visible. Consistent with image 1.\n\n**Image 3 — Failed, dark theme: PASS**\nRed striped fill as required; stripes present, static-looking. Red is clearly distinct from paused amber and active emerald.\n\n**Image 4 — Failed, light theme: PASS**\nRed striped bar, correct treatment on light track. Matches image 3.\n\n**Image 5 — Completed, dark theme: PASS**\nFlat solid green fill, full width, no stripe texture. \"Finished 1m ago\" reinforces terminal state. Looks appropriately static.\n\n**Image 6 — Completed, light theme: PASS**\nSame flat green, full-width, static treatment. Consistent with image 5. (Note: the brief listed 9 states but 10 images were supplied — this is the completed/light variant.)\n\n**Image 7 — Queued, dark theme: PASS**\nEmpty neutral track at 0%, no fill, no stripes, no animation texture. Correct.\n\n**Image 8 — Queued, light theme: PASS (with minor note)**\n0% queued, empty track — correct. However, the track appears as a very dark near-black pill on a light background; it reads fine but is noticeably darker than the queued track in image 7's counterpart styling. Not a defect, just a theme-inversion nuance to verify in code.\n\n**Image 9 — Indeterminate, dark theme: NEEDS WORK**\n- The band **is** flat (no stripe texture) — good.\n- But it is anchored to the **right end** of the track rather than travelling the full track, and the metadata line shows \"819 KB/s · — left · 4 connections\" — that's active-download metadata, not indeterminate state. An indeterminate download should show no speed/ETA/percentage. This looks like either the wrong state rendered, or the indeterminate band is stuck/offset instead of animating across the full track.\n\n**Image 10 — Active but stalled, dark theme: PASS**\nEmerald striped fill at 46%, speed shows \"—\" (zero), yet the striped emerald treatment is retained as required. Correct per spec.\n\n## Confirmed Defects\n\n| # | Severity | Defect |\n|---|----------|--------|\n| 1 | **Major** | Image 9 (indeterminate): flat band is docked at the right end rather than travelling the full track, and active-download metadata (819 KB/s, connections, \"— left\") is shown. Indeterminate state should have no speed/ETA and a band animating across the track — or it's the wrong state template entirely. |\n| 2 | **Minor** | Image 8 (queued/light): track fill is near-black, visually heavier than expected for a \"neutral grey, empty\" track on light theme. Cosmetic inconsistency vs. the dark-theme track. |\n\n## Confusing-Similarity Check\n\n- **Paused amber vs. active emerald vs. failed red:** clearly distinguishable in both themes. ✔\n- **Completed flat green vs. stalled/active striped emerald:** the flat-vs-striped distinction is good, but both are green-family; a colorblind user may rely solely on stripe texture to distinguish \"done\" from \"still going.\" Consider a checkmark label or slightly different hue for completion. (Minor observation, not a defect against spec.)\n- **Queued (empty track) vs. a very early active download at ~1–2%:** at tiny fills, the thin emerald sliver could be missed; acceptable, but a \"Queued\" text label (already implied by 0% / 0 B) helps. No action required.\n\n**Summary: 8 PASS / 1 NEEDS WORK / 1 minor theme note.** The only real fix needed is the indeterminate state (image 9).",
+        "reasoning_content": "Ten images listed but spec says 9 states. Actually 10 images. Map: 1 paused dark, 2 paused light, 3 failed dark, 4 failed light, 5 completed dark, 6 completed light?, wait spec lists 9 states but 10 images. Images: 1 amber dark, 2 amber light, 3 red dark, 4 red light, 5 green flat 100% \"Finished\" dark, 6 green flat light, 7 0% dark empty, 8 0% light dark-track?, 9 indeterminate dark? image 9 shows emerald band right portion with \"819 KB/s · — left · 4 connections\" — hmm that's actually active? Image 9: flat green band on right side ~25%, 819 KB/s, \"— left\", 4 connections. That's not indeterminate flat band traveling — it's positioned right, and shows speed. Image 10: striped emerald 46% with \"— · — left · 4 connections\" — stalled (zero speed). So there are 10 images; the missing one is \"queued light\". The provided list seems to have 10 items. I'll report per image 1–10, noting mapping ambiguity: image 9 indeterminate fails (band is flat but anchored to right end, has speed text showing active download, not indeterminate; likely misplaced band / wrong state). Image 10 stalled passes.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797432075,
+  "id": "202612162240501597fd8764604fb9",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612162240501597fd8764604fb9",
+  "usage": {
+    "completion_tokens": 1185,
+    "completion_tokens_details": {
+      "reasoning_tokens": 303
+    },
+    "prompt_tokens": 2069,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 3254
+  }
+}

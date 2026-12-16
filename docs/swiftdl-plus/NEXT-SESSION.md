@@ -67,7 +67,20 @@ evidence in qa/session-11-5/ incl. the pixel-identical frozen frame
 pair, VLM round-2 SHIP) and cut RELEASE 0.9.4 with it (the 0.9.3
 draft's macOS leg was lost to runner infrastructure and is
 superseded — the 0.9.4 draft carries the complete set; the owner
-tests from the draft and publishes).
+tests from the draft and publishes). Session 12.1 (2026-12-16)
+delivered the CLASSIC STRIPED PROGRESS BAR (the owner's striped
+sprint pack SWIFTDL-PLUS-STRIPED-PROGRESS-BAR-PACK.zip — a
+deliberate simplification superseding the wave/glow direction for
+the per-download window's bar: a saturated emerald #168C50 fill
+with brighter #35C879/#239F5D diagonal bands crawling exactly one
+30px horizontal period per 1s linear loop, no wave, no reflection,
+no glow, one restrained static sheen; paused amber and failed red
+as the same frozen stripe geometry, queued/done untouched, the
+indeterminate band kept the clean flat idiom, reduced motion parks
+the crawl and keeps the pattern; CSS + the §17 contract rewrite,
+25 PIL-verified matrix captures with computed truthfulness
+evidence, VLM three rounds SHIP 0C/0M confirmed after triage;
+DECISIONS #44, the QA evidence in qa/session-12-1/).
 
 ## Repository state
 

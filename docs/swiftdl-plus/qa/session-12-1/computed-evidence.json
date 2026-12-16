@@ -1,0 +1,919 @@
+{
+ "captures": {
+  "run-03-dark": {
+   "theme": "dark",
+   "barClass": "segbar run",
+   "title": "3% · ubuntu-26.04-desktop-amd64.iso",
+   "statusLine": "Downloadingfrom downloads.example.com",
+   "pctText": "3%",
+   "animation": "lpb-stripes 1s linear infinite",
+   "backgroundImage": "repeating-linear-gradient(135deg, rgb(22, 140, 80) 0px, rgb(22, 140, 80) 7.07px, rgb(53, 200, 121) 7.07px, rgb(53, 200, 121) 14.14px, rgb(35",
+   "backgroundColor": "rgb(22, 140, 80)",
+   "boxShadow": "none",
+   "afterContent": "\"\"",
+   "afterBackground": "linear-gradient(rgba(236, 255, 246, 0.13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72",
+   "bgPos": "21.9991px 0px",
+   "track": {
+    "x": 40,
+    "y": 149.8,
+    "w": 480,
+    "h": 12
+   },
+   "fill": {
+    "x": 40,
+    "y": 149.8,
+    "w": 14.4,
+    "h": 12
+   },
+   "renderedPct": 3,
+   "docScrollW": 560,
+   "innerW": 560,
+   "modelPct": 3
+  },
+  "run-15-dark": {
+   "theme": "dark",
+   "barClass": "segbar run",
+   "title": "15% · ubuntu-26.04-desktop-amd64.iso",
+   "statusLine": "Downloadingfrom downloads.example.com",
+   "pctText": "15%",
+   "animation": "lpb-stripes 1s linear infinite",
+   "backgroundImage": "repeating-linear-gradient(135deg, rgb(22, 140, 80) 0px, rgb(22, 140, 80) 7.07px, rgb(53, 200, 121) 7.07px, rgb(53, 200, 121) 14.14px, rgb(35",
+   "backgroundColor": "rgb(22, 140, 80)",
+   "boxShadow": "none",
+   "afterContent": "\"\"",
+   "afterBackground": "linear-gradient(rgba(236, 255, 246, 0.13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72",
+   "bgPos": "22.5px 0px",
+   "track": {
+    "x": 40,
+    "y": 149.8,
+    "w": 480,
+    "h": 12
+   },
+   "fill": {
+    "x": 40,
+    "y": 149.8,
+    "w": 72,
+    "h": 12
+   },
+   "renderedPct": 15,
+   "docScrollW": 560,
+   "innerW": 560,
+   "modelPct": 15
+  },
+  "run-31-dark": {
+   "theme": "dark",
+   "barClass": "segbar run",
+   "title": "30% · ubuntu-26.04-desktop-amd64.iso",
+   "statusLine": "Downloadingfrom downloads.example.com",
+   "pctText": "30%",
+   "animation": "lpb-stripes 1s linear infinite",
+   "backgroundImage": "repeating-linear-gradient(135deg, rgb(22, 140, 80) 0px, rgb(22, 140, 80) 7.07px, rgb(53, 200, 121) 7.07px, rgb(53, 200, 121) 14.14px, rgb(35",
+   "backgroundColor": "rgb(22, 140, 80)",
+   "boxShadow": "none",
+   "afterContent": "\"\"",
+   "afterBackground": "linear-gradient(rgba(236, 255, 246, 0.13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72",
+   "bgPos": "22.5px 0px",
+   "track": {
+    "x": 40,
+    "y": 149.8,
+    "w": 480,
+    "h": 12
+   },
+   "fill": {
+    "x": 40,
+    "y": 149.8,
+    "w": 148.8,
+    "h": 12
+   },
+   "renderedPct": 31,
+   "docScrollW": 560,
+   "innerW": 560,
+   "modelPct": 31
+  },
+  "run-50-dark": {
+   "theme": "dark",
+   "barClass": "segbar run",
+   "title": "49% · ubuntu-26.04-desktop-amd64.iso",
+   "statusLine": "Downloadingfrom downloads.example.com",
+   "pctText": "49%",
+   "animation": "lpb-stripes 1s linear infinite",
+   "backgroundImage": "repeating-linear-gradient(135deg, rgb(22, 140, 80) 0px, rgb(22, 140, 80) 7.07px, rgb(53, 200, 121) 7.07px, rgb(53, 200, 121) 14.14px, rgb(35",
+   "backgroundColor": "rgb(22, 140, 80)",
+   "boxShadow": "none",
+   "afterContent": "\"\"",
+   "afterBackground": "linear-gradient(rgba(236, 255, 246, 0.13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72",
+   "bgPos": "21.997px 0px",
+   "track": {
+    "x": 40,
+    "y": 149.8,
+    "w": 480,
+    "h": 12
+   },
+   "fill": {
+    "x": 40,
+    "y": 149.8,
+    "w": 240,
+    "h": 12
+   },
+   "renderedPct": 50,
+   "docScrollW": 560,
+   "innerW": 560,
+   "modelPct": 50
+  },
+  "run-92-dark": {
+   "theme": "dark",
+   "barClass": "segbar run",
+   "title": "91% · ubuntu-26.04-desktop-amd64.iso",
+   "statusLine": "Downloadingfrom downloads.example.com",
+   "pctText": "91%",
+   "animation": "lpb-stripes 1s linear infinite",
+   "backgroundImage": "repeating-linear-gradient(135deg, rgb(22, 140, 80) 0px, rgb(22, 140, 80) 7.07px, rgb(53, 200, 121) 7.07px, rgb(53, 200, 121) 14.14px, rgb(35",
+   "backgroundColor": "rgb(22, 140, 80)",
+   "boxShadow": "none",
+   "afterContent": "\"\"",
+   "afterBackground": "linear-gradient(rgba(236, 255, 246, 0.13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72",
+   "bgPos": "21.998px 0px",
+   "track": {
+    "x": 40,
+    "y": 149.8,
+    "w": 480,
+    "h": 12
+   },
+   "fill": {
+    "x": 40,
+    "y": 149.8,
+    "w": 441.6,
+    "h": 12
+   },
+   "renderedPct": 92,
+   "docScrollW": 560,
+   "innerW": 560,
+   "modelPct": 92
+  },
+  "run-03-light": {
+   "theme": "light",
+   "barClass": "segbar run",
+   "title": "3% · ubuntu-26.04-desktop-amd64.iso",
+   "statusLine": "Downloadingfrom downloads.example.com",
+   "pctText": "3%",
+   "animation": "lpb-stripes 1s linear infinite",
+   "backgroundImage": "repeating-linear-gradient(135deg, rgb(22, 140, 80) 0px, rgb(22, 140, 80) 7.07px, rgb(53, 200, 121) 7.07px, rgb(53, 200, 121) 14.14px, rgb(35",
+   "backgroundColor": "rgb(22, 140, 80)",
+   "boxShadow": "none",
+   "afterContent": "\"\"",
+   "afterBackground": "linear-gradient(rgba(236, 255, 246, 0.13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72",
+   "bgPos": "22.499px 0px",
+   "track": {
+    "x": 40,
+    "y": 149.8,
+    "w": 480,
+    "h": 12
+   },
+   "fill": {
+    "x": 40,
+    "y": 149.8,
+    "w": 14.4,
+    "h": 12
+   },
+   "renderedPct": 3,
+   "docScrollW": 560,
+   "innerW": 560,
+   "modelPct": 3
+  },
+  "run-15-light": {
+   "theme": "light",
+   "barClass": "segbar run",
+   "title": "15% · ubuntu-26.04-desktop-amd64.iso",
+   "statusLine": "Downloadingfrom downloads.example.com",
+   "pctText": "15%",
+   "animation": "lpb-stripes 1s linear infinite",
+   "backgroundImage": "repeating-linear-gradient(135deg, rgb(22, 140, 80) 0px, rgb(22, 140, 80) 7.07px, rgb(53, 200, 121) 7.07px, rgb(53, 200, 121) 14.14px, rgb(35",
+   "backgroundColor": "rgb(22, 140, 80)",
+   "boxShadow": "none",
+   "afterContent": "\"\"",
+   "afterBackground": "linear-gradient(rgba(236, 255, 246, 0.13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72",
+   "bgPos": "22.5px 0px",
+   "track": {
+    "x": 40,
+    "y": 149.8,
+    "w": 480,
+    "h": 12
+   },
+   "fill": {
+    "x": 40,
+    "y": 149.8,
+    "w": 72,
+    "h": 12
+   },
+   "renderedPct": 15,
+   "docScrollW": 560,
+   "innerW": 560,
+   "modelPct": 15
+  },
+  "run-31-light": {
+   "theme": "light",
+   "barClass": "segbar run",
+   "title": "30% · ubuntu-26.04-desktop-amd64.iso",
+   "statusLine": "Downloadingfrom downloads.example.com",
+   "pctText": "30%",
+   "animation": "lpb-stripes 1s linear infinite",
+   "backgroundImage": "repeating-linear-gradient(135deg, rgb(22, 140, 80) 0px, rgb(22, 140, 80) 7.07px, rgb(53, 200, 121) 7.07px, rgb(53, 200, 121) 14.14px, rgb(35",
+   "backgroundColor": "rgb(22, 140, 80)",
+   "boxShadow": "none",
+   "afterContent": "\"\"",
+   "afterBackground": "linear-gradient(rgba(236, 255, 246, 0.13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72",
+   "bgPos": "21.996px 0px",
+   "track": {
+    "x": 40,
+    "y": 149.8,
+    "w": 480,
+    "h": 12
+   },
+   "fill": {
+    "x": 40,
+    "y": 149.8,
+    "w": 148.8,
+    "h": 12
+   },
+   "renderedPct": 31,
+   "docScrollW": 560,
+   "innerW": 560,
+   "modelPct": 31
+  },
+  "run-92-light": {
+   "theme": "light",
+   "barClass": "segbar run",
+   "title": "91% · ubuntu-26.04-desktop-amd64.iso",
+   "statusLine": "Downloadingfrom downloads.example.com",
+   "pctText": "91%",
+   "animation": "lpb-stripes 1s linear infinite",
+   "backgroundImage": "repeating-linear-gradient(135deg, rgb(22, 140, 80) 0px, rgb(22, 140, 80) 7.07px, rgb(53, 200, 121) 7.07px, rgb(53, 200, 121) 14.14px, rgb(35",
+   "backgroundColor": "rgb(22, 140, 80)",
+   "boxShadow": "none",
+   "afterContent": "\"\"",
+   "afterBackground": "linear-gradient(rgba(236, 255, 246, 0.13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72",
+   "bgPos": "21.999px 0px",
+   "track": {
+    "x": 40,
+    "y": 149.8,
+    "w": 480,
+    "h": 12
+   },
+   "fill": {
+    "x": 40,
+    "y": 149.8,
+    "w": 441.6,
+    "h": 12
+   },
+   "renderedPct": 92,
+   "docScrollW": 560,
+   "innerW": 560,
+   "modelPct": 92
+  },
+  "queued-00-dark": {
+   "theme": "dark",
+   "barClass": "segbar paused queued",
+   "title": "0% · ubuntu-26.04-desktop-amd64.iso",
+   "statusLine": "Waiting in queuefrom downloads.example.com",
+   "pctText": "0%",
+   "animation": "none 0s ease 1",
+   "backgroundImage": "linear-gradient(0deg, rgba(235, 235, 231, 0.18), rgba(235, 235, 231, 0) 2.5px), linear-gradient(rgb(125, 130, 123), rgb(105, 110, 103) 40%, ",
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "boxShadow": "none",
+   "afterContent": "\"\"",
+   "afterBackground": "linear-gradient(rgba(236, 255, 246, 0.13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72",
+   "bgPos": "0% 0%, 0% 0%",
+   "track": {
+    "x": 40,
+    "y": 149.8,
+    "w": 480,
+    "h": 12
+   },
+   "fill": {
+    "x": 40,
+    "y": 149.8,
+    "w": 0,
+    "h": 12
+   },
+   "renderedPct": 0,
+   "docScrollW": 560,
+   "innerW": 560,
+   "modelPct": 0
+  },
+  "queued-00-light": {
+   "theme": "light",
+   "barClass": "segbar paused queued",
+   "title": "0% · ubuntu-26.04-desktop-amd64.iso",
+   "statusLine": "Waiting in queuefrom downloads.example.com",
+   "pctText": "0%",
+   "animation": "none 0s ease 1",
+   "backgroundImage": "linear-gradient(0deg, rgba(240, 240, 236, 0.2), rgba(240, 240, 236, 0) 2.5px), linear-gradient(rgb(166, 171, 163), rgb(130, 134, 127) 40%, r",
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "boxShadow": "none",
+   "afterContent": "\"\"",
+   "afterBackground": "linear-gradient(rgba(236, 255, 246, 0.13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72",
+   "bgPos": "0% 0%, 0% 0%",
+   "track": {
+    "x": 40,
+    "y": 149.8,
+    "w": 480,
+    "h": 12
+   },
+   "fill": {
+    "x": 40,
+    "y": 149.8,
+    "w": 0,
+    "h": 12
+   },
+   "renderedPct": 0,
+   "docScrollW": 560,
+   "innerW": 560,
+   "modelPct": 0
+  },
+  "run-00-connecting-dark": {
+   "theme": "dark",
+   "barClass": "segbar run",
+   "title": "0% · ubuntu-26.04-desktop-amd64.iso",
+   "statusLine": "Connecting…from downloads.example.com",
+   "pctText": "0%",
+   "animation": "lpb-stripes 1s linear infinite",
+   "backgroundImage": "repeating-linear-gradient(135deg, rgb(22, 140, 80) 0px, rgb(22, 140, 80) 7.07px, rgb(53, 200, 121) 7.07px, rgb(53, 200, 121) 14.14px, rgb(35",
+   "backgroundColor": "rgb(22, 140, 80)",
+   "boxShadow": "none",
+   "afterContent": "\"\"",
+   "afterBackground": "linear-gradient(rgba(236, 255, 246, 0.13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72",
+   "bgPos": "21.999px 0px",
+   "track": {
+    "x": 40,
+    "y": 149.8,
+    "w": 480,
+    "h": 12
+   },
+   "fill": {
+    "x": 40,
+    "y": 149.8,
+    "w": 0,
+    "h": 12
+   },
+   "renderedPct": 0,
+   "docScrollW": 560,
+   "innerW": 560,
+   "modelPct": 0
+  },
+  "paused-34-dark": {
+   "theme": "dark",
+   "barClass": "segbar paused",
+   "title": "34% · ubuntu-26.04-desktop-amd64.iso",
+   "statusLine": "Pausedfrom downloads.example.com",
+   "pctText": "34%",
+   "animation": "none 0s ease 1",
+   "backgroundImage": "repeating-linear-gradient(135deg, rgb(168, 116, 15) 0px, rgb(168, 116, 15) 7.07px, rgb(244, 205, 134) 7.07px, rgb(244, 205, 134) 14.14px, rg",
+   "backgroundColor": "rgb(168, 116, 15)",
+   "boxShadow": "none",
+   "afterContent": "\"\"",
+   "afterBackground": "linear-gradient(rgba(236, 255, 246, 0.13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72",
+   "bgPos": "0% 0%",
+   "track": {
+    "x": 40,
+    "y": 149.8,
+    "w": 480,
+    "h": 12
+   },
+   "fill": {
+    "x": 40,
+    "y": 149.8,
+    "w": 163.2,
+    "h": 12
+   },
+   "renderedPct": 34,
+   "docScrollW": 560,
+   "innerW": 560,
+   "modelPct": 34
+  },
+  "paused-34-light": {
+   "theme": "light",
+   "barClass": "segbar paused",
+   "title": "34% · ubuntu-26.04-desktop-amd64.iso",
+   "statusLine": "Pausedfrom downloads.example.com",
+   "pctText": "34%",
+   "animation": "none 0s ease 1",
+   "backgroundImage": "repeating-linear-gradient(135deg, rgb(143, 98, 9) 0px, rgb(143, 98, 9) 7.07px, rgb(239, 202, 146) 7.07px, rgb(239, 202, 146) 14.14px, rgb(18",
+   "backgroundColor": "rgb(143, 98, 9)",
+   "boxShadow": "none",
+   "afterContent": "\"\"",
+   "afterBackground": "linear-gradient(rgba(236, 255, 246, 0.13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72",
+   "bgPos": "0% 0%",
+   "track": {
+    "x": 40,
+    "y": 149.8,
+    "w": 480,
+    "h": 12
+   },
+   "fill": {
+    "x": 40,
+    "y": 149.8,
+    "w": 163.2,
+    "h": 12
+   },
+   "renderedPct": 34,
+   "docScrollW": 560,
+   "innerW": 560,
+   "modelPct": 34
+  },
+  "failed-31-dark": {
+   "theme": "dark",
+   "barClass": "segbar error",
+   "title": "Download failed",
+   "statusLine": "Server returned 403 Forbidden (link may have expired)from downloads.example.com",
+   "pctText": "30%",
+   "animation": "none 0s ease 1",
+   "backgroundImage": "repeating-linear-gradient(135deg, rgb(178, 63, 58) 0px, rgb(178, 63, 58) 7.07px, rgb(244, 144, 135) 7.07px, rgb(244, 144, 135) 14.14px, rgb(",
+   "backgroundColor": "rgb(178, 63, 58)",
+   "boxShadow": "none",
+   "afterContent": "\"\"",
+   "afterBackground": "linear-gradient(rgba(236, 255, 246, 0.13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72",
+   "bgPos": "0% 0%",
+   "track": {
+    "x": 40,
+    "y": 149.8,
+    "w": 480,
+    "h": 12
+   },
+   "fill": {
+    "x": 40,
+    "y": 149.8,
+    "w": 148.8,
+    "h": 12
+   },
+   "renderedPct": 31,
+   "docScrollW": 560,
+   "innerW": 560,
+   "modelPct": 31
+  },
+  "failed-31-light": {
+   "theme": "light",
+   "barClass": "segbar error",
+   "title": "Download failed",
+   "statusLine": "Server returned 403 Forbidden (link may have expired)from downloads.example.com",
+   "pctText": "30%",
+   "animation": "none 0s ease 1",
+   "backgroundImage": "repeating-linear-gradient(135deg, rgb(163, 47, 43) 0px, rgb(163, 47, 43) 7.07px, rgb(229, 136, 127) 7.07px, rgb(229, 136, 127) 14.14px, rgb(",
+   "backgroundColor": "rgb(163, 47, 43)",
+   "boxShadow": "none",
+   "afterContent": "\"\"",
+   "afterBackground": "linear-gradient(rgba(236, 255, 246, 0.13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72",
+   "bgPos": "0% 0%",
+   "track": {
+    "x": 40,
+    "y": 149.8,
+    "w": 480,
+    "h": 12
+   },
+   "fill": {
+    "x": 40,
+    "y": 149.8,
+    "w": 148.8,
+    "h": 12
+   },
+   "renderedPct": 31,
+   "docScrollW": 560,
+   "innerW": 560,
+   "modelPct": 31
+  },
+  "completed-dark": {
+   "theme": "dark",
+   "barClass": "segbar done",
+   "title": "Download complete",
+   "statusLine": "Completedfrom downloads.example.com",
+   "pctText": "100%",
+   "animation": "none 0s ease 1",
+   "backgroundImage": "none",
+   "backgroundColor": "rgb(54, 167, 101)",
+   "boxShadow": "none",
+   "afterContent": "none",
+   "afterBackground": "none",
+   "bgPos": "0% 0%",
+   "track": {
+    "x": 40,
+    "y": 149.8,
+    "w": 480,
+    "h": 12
+   },
+   "fill": {
+    "x": 40,
+    "y": 149.8,
+    "w": 480,
+    "h": 12
+   },
+   "renderedPct": 100,
+   "docScrollW": 560,
+   "innerW": 560,
+   "modelPct": 100
+  },
+  "completed-light": {
+   "theme": "light",
+   "barClass": "segbar done",
+   "title": "Download complete",
+   "statusLine": "Completedfrom downloads.example.com",
+   "pctText": "100%",
+   "animation": "none 0s ease 1",
+   "backgroundImage": "none",
+   "backgroundColor": "rgb(40, 124, 77)",
+   "boxShadow": "none",
+   "afterContent": "none",
+   "afterBackground": "none",
+   "bgPos": "0% 0%",
+   "track": {
+    "x": 40,
+    "y": 149.8,
+    "w": 480,
+    "h": 12
+   },
+   "fill": {
+    "x": 40,
+    "y": 149.8,
+    "w": 480,
+    "h": 12
+   },
+   "renderedPct": 100,
+   "docScrollW": 560,
+   "innerW": 560,
+   "modelPct": 100
+  },
+  "stalled-47-dark": {
+   "theme": "dark",
+   "barClass": "segbar run",
+   "title": "46% · ubuntu-26.04-desktop-amd64.iso",
+   "statusLine": "Downloadingfrom downloads.example.com",
+   "pctText": "46%",
+   "animation": "lpb-stripes 1s linear infinite",
+   "backgroundImage": "repeating-linear-gradient(135deg, rgb(22, 140, 80) 0px, rgb(22, 140, 80) 7.07px, rgb(53, 200, 121) 7.07px, rgb(53, 200, 121) 14.14px, rgb(35",
+   "backgroundColor": "rgb(22, 140, 80)",
+   "boxShadow": "none",
+   "afterContent": "\"\"",
+   "afterBackground": "linear-gradient(rgba(236, 255, 246, 0.13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72",
+   "bgPos": "21.996px 0px",
+   "track": {
+    "x": 40,
+    "y": 149.8,
+    "w": 480,
+    "h": 12
+   },
+   "fill": {
+    "x": 40,
+    "y": 149.8,
+    "w": 225.6,
+    "h": 12
+   },
+   "renderedPct": 47,
+   "docScrollW": 560,
+   "innerW": 560,
+   "modelPct": 47
+  },
+  "indet-dark": {
+   "theme": "dark",
+   "barClass": "segbar run indet",
+   "title": "0% · ubuntu-26.04-desktop-amd64.iso",
+   "statusLine": "Downloadingfrom downloads.example.com",
+   "pctText": "",
+   "animation": "indet 1.3s ease-in-out infinite",
+   "backgroundImage": "none",
+   "backgroundColor": "rgb(22, 140, 80)",
+   "boxShadow": "none",
+   "afterContent": "none",
+   "afterBackground": "none",
+   "bgPos": "0% 0%",
+   "track": {
+    "x": 40,
+    "y": 146.8,
+    "w": 480,
+    "h": 12
+   },
+   "fill": {
+    "x": 382.7,
+    "y": 146.8,
+    "w": 144,
+    "h": 12
+   },
+   "renderedPct": 30,
+   "docScrollW": 560,
+   "innerW": 560,
+   "modelPct": null
+  },
+  "indet-light": {
+   "theme": "light",
+   "barClass": "segbar run indet",
+   "title": "0% · ubuntu-26.04-desktop-amd64.iso",
+   "statusLine": "Downloadingfrom downloads.example.com",
+   "pctText": "",
+   "animation": "indet 1.3s ease-in-out infinite",
+   "backgroundImage": "none",
+   "backgroundColor": "rgb(22, 140, 80)",
+   "boxShadow": "none",
+   "afterContent": "none",
+   "afterBackground": "none",
+   "bgPos": "0% 0%",
+   "track": {
+    "x": 40,
+    "y": 146.8,
+    "w": 480,
+    "h": 12
+   },
+   "fill": {
+    "x": 393.9,
+    "y": 146.8,
+    "w": 144,
+    "h": 12
+   },
+   "renderedPct": 30,
+   "docScrollW": 560,
+   "innerW": 560,
+   "modelPct": null
+  },
+  "rm-run-31-dark": {
+   "theme": "dark",
+   "barClass": "segbar run",
+   "title": "30% · ubuntu-26.04-desktop-amd64.iso",
+   "statusLine": "Downloadingfrom downloads.example.com",
+   "pctText": "30%",
+   "animation": "none 0s ease 1",
+   "backgroundImage": "repeating-linear-gradient(135deg, rgb(22, 140, 80) 0px, rgb(22, 140, 80) 7.07px, rgb(53, 200, 121) 7.07px, rgb(53, 200, 121) 14.14px, rgb(35",
+   "backgroundColor": "rgb(22, 140, 80)",
+   "boxShadow": "none",
+   "afterContent": "\"\"",
+   "afterBackground": "linear-gradient(rgba(236, 255, 246, 0.13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72",
+   "bgPos": "0% 0%",
+   "track": {
+    "x": 40,
+    "y": 149.8,
+    "w": 480,
+    "h": 12
+   },
+   "fill": {
+    "x": 40,
+    "y": 149.8,
+    "w": 148.8,
+    "h": 12
+   },
+   "renderedPct": 31,
+   "docScrollW": 560,
+   "innerW": 560,
+   "modelPct": 31
+  },
+  "rm-run-31-light": {
+   "theme": "light",
+   "barClass": "segbar run",
+   "title": "30% · ubuntu-26.04-desktop-amd64.iso",
+   "statusLine": "Downloadingfrom downloads.example.com",
+   "pctText": "30%",
+   "animation": "none 0s ease 1",
+   "backgroundImage": "repeating-linear-gradient(135deg, rgb(22, 140, 80) 0px, rgb(22, 140, 80) 7.07px, rgb(53, 200, 121) 7.07px, rgb(53, 200, 121) 14.14px, rgb(35",
+   "backgroundColor": "rgb(22, 140, 80)",
+   "boxShadow": "none",
+   "afterContent": "\"\"",
+   "afterBackground": "linear-gradient(rgba(236, 255, 246, 0.13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72",
+   "bgPos": "0% 0%",
+   "track": {
+    "x": 40,
+    "y": 149.8,
+    "w": 480,
+    "h": 12
+   },
+   "fill": {
+    "x": 40,
+    "y": 149.8,
+    "w": 148.8,
+    "h": 12
+   },
+   "renderedPct": 31,
+   "docScrollW": 560,
+   "innerW": 560,
+   "modelPct": 31
+  },
+  "narrow-520-dark": {
+   "theme": "dark",
+   "barClass": "segbar run",
+   "title": "30% · ubuntu-26.04-desktop-amd64.iso",
+   "statusLine": "Downloadingfrom downloads.example.com",
+   "pctText": "30%",
+   "animation": "lpb-stripes 1s linear infinite",
+   "backgroundImage": "repeating-linear-gradient(135deg, rgb(22, 140, 80) 0px, rgb(22, 140, 80) 7.07px, rgb(53, 200, 121) 7.07px, rgb(53, 200, 121) 14.14px, rgb(35",
+   "backgroundColor": "rgb(22, 140, 80)",
+   "boxShadow": "none",
+   "afterContent": "\"\"",
+   "afterBackground": "linear-gradient(rgba(236, 255, 246, 0.13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72",
+   "bgPos": "22px 0px",
+   "track": {
+    "x": 40,
+    "y": 149.8,
+    "w": 440,
+    "h": 12
+   },
+   "fill": {
+    "x": 40,
+    "y": 149.8,
+    "w": 136.4,
+    "h": 12
+   },
+   "renderedPct": 31,
+   "docScrollW": 520,
+   "innerW": 520,
+   "modelPct": 31
+  },
+  "narrow-460-dark": {
+   "theme": "dark",
+   "barClass": "segbar run",
+   "title": "30% · ubuntu-26.04-desktop-amd64.iso",
+   "statusLine": "Downloadingfrom downloads.example.com",
+   "pctText": "30%",
+   "animation": "lpb-stripes 1s linear infinite",
+   "backgroundImage": "repeating-linear-gradient(135deg, rgb(22, 140, 80) 0px, rgb(22, 140, 80) 7.07px, rgb(53, 200, 121) 7.07px, rgb(53, 200, 121) 14.14px, rgb(35",
+   "backgroundColor": "rgb(22, 140, 80)",
+   "boxShadow": "none",
+   "afterContent": "\"\"",
+   "afterBackground": "linear-gradient(rgba(236, 255, 246, 0.13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72",
+   "bgPos": "21.999px 0px",
+   "track": {
+    "x": 40,
+    "y": 149.8,
+    "w": 380,
+    "h": 12
+   },
+   "fill": {
+    "x": 40,
+    "y": 149.8,
+    "w": 117.8,
+    "h": 12
+   },
+   "renderedPct": 31,
+   "docScrollW": 460,
+   "innerW": 460,
+   "modelPct": 31
+  }
+ },
+ "probes": {
+  "run-3-dark": {
+   "motion": {
+    "p1": "24.5011px 0px",
+    "p2": "3.49806px 0px",
+    "moving": true
+   },
+   "fps": 60
+  },
+  "run-15-dark": {
+   "motion": {
+    "p1": "24.999px 0px",
+    "p2": "4.002px 0px",
+    "moving": true
+   },
+   "fps": 60.6
+  },
+  "run-31-dark": {
+   "motion": {
+    "p1": "24.501px 0px",
+    "p2": "3.99798px 0px",
+    "moving": true
+   },
+   "fps": 60.1
+  },
+  "run-50-dark": {
+   "motion": {
+    "p1": "23.998px 0px",
+    "p2": "2.99802px 0px",
+    "moving": true
+   },
+   "fps": 60.8
+  },
+  "run-92-dark": {
+   "motion": {
+    "p1": "24.5px 0px",
+    "p2": "3.50004px 0px",
+    "moving": true
+   },
+   "fps": 60.8
+  },
+  "run-3-light": {
+   "motion": {
+    "p1": "24.498px 0px",
+    "p2": "3.99798px 0px",
+    "moving": true
+   }
+  },
+  "run-15-light": {
+   "motion": {
+    "p1": "24.999px 0px",
+    "p2": "3.999px 0px",
+    "moving": true
+   }
+  },
+  "run-31-light": {
+   "motion": {
+    "p1": "24.495px 0px",
+    "p2": "3.498px 0px",
+    "moving": true
+   }
+  },
+  "run-92-light": {
+   "motion": {
+    "p1": "24.497px 0px",
+    "p2": "3.498px 0px",
+    "moving": true
+   }
+  },
+  "queued-00-dark": {
+   "motion": {
+    "p1": "0% 0%, 0% 0%",
+    "p2": "0% 0%, 0% 0%",
+    "moving": false
+   }
+  },
+  "queued-00-light": {
+   "motion": {
+    "p1": "0% 0%, 0% 0%",
+    "p2": "0% 0%, 0% 0%",
+    "moving": false
+   }
+  },
+  "paused-dark": {
+   "motion": {
+    "p1": "0% 0%",
+    "p2": "0% 0%",
+    "moving": false
+   }
+  },
+  "paused-light": {
+   "motion": {
+    "p1": "0% 0%",
+    "p2": "0% 0%",
+    "moving": false
+   }
+  },
+  "failed-dark": {
+   "motion": {
+    "p1": "0% 0%",
+    "p2": "0% 0%",
+    "moving": false
+   }
+  },
+  "failed-light": {
+   "motion": {
+    "p1": "0% 0%",
+    "p2": "0% 0%",
+    "moving": false
+   }
+  },
+  "completed-dark": {
+   "motion": {
+    "p1": "0% 0%",
+    "p2": "0% 0%",
+    "moving": false
+   }
+  },
+  "completed-light": {
+   "motion": {
+    "p1": "0% 0%",
+    "p2": "0% 0%",
+    "moving": false
+   }
+  },
+  "stalled-47-dark": {
+   "motion": {
+    "p1": "24.501px 0px",
+    "p2": "6.495px 0px",
+    "moving": true
+   },
+   "fps": 60.1
+  },
+  "indet-dark": {
+   "motion": {
+    "p1": "0% 0%",
+    "p2": "0% 0%",
+    "moving": false
+   }
+  },
+  "indet-light": {
+   "motion": {
+    "p1": "0% 0%",
+    "p2": "0% 0%",
+    "moving": false
+   }
+  },
+  "rm-run-31-dark": {
+   "motion": {
+    "p1": "0% 0%",
+    "p2": "0% 0%",
+    "moving": false
+   }
+  },
+  "rm-run-31-light": {
+   "motion": {
+    "p1": "0% 0%",
+    "p2": "0% 0%",
+    "moving": false
+   }
+  },
+  "loop": {
+   "note": "t0 vs t+250ms proves motion (~15 device px at DPR2); t0 vs t+1000ms proves the seamless one-period return"
+  }
+ }
+}

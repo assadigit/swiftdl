@@ -1319,6 +1319,53 @@ at the repo root).
     character; round 2: SHIP, all five confirmations, no defects,
     both themes). Cut with RELEASE 0.9.4.
 
+44. **Session 12.1 — the classic striped bar: stripes are the energy,
+    the pattern is the fill's own background, and the scope stops at
+    the window (SWIFTDL-PLUS-STRIPED-PROGRESS-SPEC.md — the owner's
+    2026-12-16 pack, superseding the 11.1-11.5 wave/glow direction
+    for the per-download window's bar).** Three calls made and
+    recorded: **(a) The crawl is a background-position keyframe on an
+    UNSIZED repeating-linear-gradient.** The spec's own sketch pairs
+    the gradient with `background-size: 40px 100%` — but a sized
+    repeating gradient restarts its phase at every tile edge, and 40
+    is not a multiple of the pattern's horizontal period, so the
+    sketch as written would seam every 40px. Unsized, the pattern is
+    continuous across the whole fill and the keyframe shifts its
+    phase only; the bands are 7.07px (not 7) so the horizontal period
+    is exactly 30px (21.21 × √2) and the 30px travel per 1s loop is
+    mathematically seamless — §17 now pins travel == 3 × band × √2
+    numerically. The stripes are the fill's OWN background (not an
+    overlay), so the pattern can never out-run the fill or read as
+    extra progress; the fill carries no box-shadow at all (the spec's
+    "little to no glow" resolved to none — the one ::after sheen at
+    alpha ≤ .13 is the "extremely restrained" allowance), and both
+    themes share the same emerald per §5.5. **(b) The indeterminate
+    band stays FLAT.** DECISIONS #40's rationale ("the travelling
+    band IS the signal; the fill's surface texture reads as a
+    determinate fill's surface, so it does not ride the band") carries
+    over unchanged and is strengthened: stripes are now literally the
+    determinate fill's surface, so a striped 30%-width travelling
+    band would make an unknown-size download read as a partial
+    amount; `:not(.indet)` scoping keeps the crawl off the band. The
+    round-2 VLM flagged the flat band as a Major on consistency
+    grounds; triaged NOT a defect (the striped spec is silent on
+    indeterminate; the standing owner decision governs) — if the
+    owner prefers the classic barber-pole band, it is a two-line
+    change kept as a backlog option. **(c) The scope is the window
+    bar only.** The spec's in-scope item 2 ("compact active-download
+    rows that reuse the same progress component, where the effect
+    remains legible") excludes the list/inspector bars in practice:
+    .rbar/.ins-bar do not reuse the window bar's component, at their
+    frozen 4px the 30px-period pattern is not legible, and growing
+    them to the spec table's 8-10px would be exactly the unrelated
+    layout change the pack's non-goals forbid — they keep the frozen
+    3.1 treatment (re-verified untouched this session). Paused/failed
+    re-organise the approved 11.1 amber/red families into the same
+    frozen 135deg geometry (the spec allows static stripes for visual
+    consistency); queued and done keep their existing treatments; RM
+    parks the crawl and keeps the pattern+sheen as static lighting
+    (DECISIONS #43 carried forward).
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no
