@@ -6,6 +6,22 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.4] - 2026-12-16
+
+### Fixed
+- On machines with system animations turned off (for example Windows
+  "Animation effects" disabled, or some remote-desktop sessions), the
+  per-download window's progress bar lost its glow along with its
+  motion and read as a flat, lifeless pill — the very "old progress
+  bar look" reported from a real machine running v0.9.3. The
+  reduced-motion guard now stops only what actually moves: the wave
+  still parks (its organic texture stays, frozen) and the travelling
+  reflection still goes, while the glow, the layered emerald fill and
+  the mint endpoint remain — they are lighting, not movement. A
+  machine with animations off now shows the full character of the
+  living bar, frozen mid-wave; every animation still honours the
+  system setting.
+
 ## [0.9.3] - 2026-12-16
 
 ### Changed
@@ -736,7 +752,9 @@ uses [Semantic Versioning](https://semver.org/).
 - GitHub Actions for CI and tagged releases (Windows, macOS, Linux and the
   extension zip).
 
-[Unreleased]: https://github.com/assadigit/swiftdl/compare/v0.9.2...HEAD
+[Unreleased]: https://github.com/assadigit/swiftdl/compare/v0.9.4...HEAD
+[0.9.4]: https://github.com/assadigit/swiftdl/compare/v0.9.3...v0.9.4
+[0.9.3]: https://github.com/assadigit/swiftdl/compare/v0.9.2...v0.9.3
 [0.9.2]: https://github.com/assadigit/swiftdl/compare/v0.9.1...v0.9.2
 [0.9.1]: https://github.com/assadigit/swiftdl/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/assadigit/swiftdl/compare/v0.8.0...v0.9.0
