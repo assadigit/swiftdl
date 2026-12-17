@@ -1505,6 +1505,12 @@ at the repo root).
     overhead-free eval-sampled backgroundPosition proof (loop-precise;
     the screenshot-based phase reads low exactly as the recorded 13.1
     phenomenon); VLM two rounds SHIP 0C/0M (VLM-RESULTS Session 14.1).
+    The 0.9.6 cut followed the same day on the owner's "I think we're
+    good to go": tag v0.9.6 on the chore commit `2d60992`, release.yml
+    dispatched on the tag (run 49943893297, completed success) with
+    the complete 12-asset draft, and the stale incomplete 9-of-12
+    v0.9.5 draft removed as superseded (the 0.9.4-cut precedent);
+    the owner tests from the draft and publishes.
 
 ## Architecture map (Session 0.1 audit)
 

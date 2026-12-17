@@ -1,3 +1,27 @@
+## Session 14.2 / Release 0.9.6 — the battery at the release state (2026-12-17)
+
+The cut ran the full battery at the bumped version (the 0.9.5-cut
+precedent: the version bump touches Cargo.toml/Cargo.lock):
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 533 ms; tsc clean; vite 7 assets |
+| `npm run check` | **PASS** — 10 contract groups (§17 recalibrated + the new §19) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — 110 passed / 0 failed / 11 ignored (app 96 + engine 14), run at the bumped 0.9.6 workspace |
+
+The release ran through the recorded dispatch mechanism (release.yml
+workflow_dispatch with the tag input; push events do not trigger
+workflows on this fork): run 49943893297 completed **success**, and
+the v0.9.6 draft carries the complete 12-asset set (Windows x64
+setup/msi + arm64 installer/msi, macOS universal dmg + app.tar.gz,
+Linux deb/rpm/AppImage, the extension zip + firefox xpi, SHA256SUMS).
+The stale incomplete v0.9.5 draft (9 of 12 assets — its macOS leg
+and the checksums job behind it never landed) is superseded by this
+cut and removed (the 0.9.4-cut precedent for a 9-of-12 draft). The
+v0.9.4 draft is left for the owner's own call. The owner tests from
+the v0.9.6 draft and publishes.
+
 ## Session 14.1 — the broad shallow calibration battery (2026-12-17)
 
 Fresh sandbox again (the local clone was gone; re-cloned origin at

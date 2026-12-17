@@ -622,6 +622,28 @@ and publishes). The sandbox's headless Chromium forced
 prefers-reduced-motion the same way as the prior sessions' harness —
 the real-machine RM read remains the owner's acceptance check.
 
+## Session 14.2 — Release 0.9.6 cut on the owner's good-to-go (2026-12-17)
+
+The owner's "fix this. and I think we're good to go" closed the
+calibration round, so the cut was issued the same day. Contents since
+0.9.5: the 13.1 two-shade palette (superseded in its final form by
+the calibration) and Session 14.1's broad shallow calibration
+(DECISIONS #47 — the 15-degree broad bands in the eased two greens,
+the per-theme neutral tracks, the standard vibrant #DC2626 armed
+cancel, the pause glyph). Version strings bumped (workspace
+Cargo.toml, the three swiftdl-* Cargo.lock blocks, tauri.conf.json,
+extension/manifest.json); CHANGELOG [Unreleased] → [0.9.6] -
+2026-12-17 with the compare link pair. Battery green at the release
+state: build 533 ms, check 10 contract groups, extension exit 0,
+cargo 110/0/11 run at the cut (TEST-RESULTS "Session 14.2 / Release
+0.9.6"). Tag v0.9.6 on the chore commit `2d60992`; the release ran
+through the recorded dispatch mechanism (release.yml workflow_dispatch
+on the tag — run 49943893297 completed success) and the v0.9.6 draft
+carries the complete 12-asset set; the stale incomplete 9-of-12
+v0.9.5 draft is superseded and removed (the 0.9.4-cut precedent);
+the v0.9.4 draft is left for the owner's own call. The owner tests
+from the draft and publishes.
+
 ## Session 13.1 — The two-shade stripe palette (2026-12-17)
 
 The owner's 0.9.5 real-machine review arrived with their own screenshot
