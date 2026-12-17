@@ -1,3 +1,55 @@
+## Session 16.1 — The green pair pushed apart review (2026-12-17)
+
+Two VLM rounds over qa/session-16-1/ (full outputs in
+qa/session-16-1/vlm/round1-state-matrix.json and
+round2-close-crops.json), reviewing the owner-directed palette push
+of DECISIONS #49 — the two run greens pushed apart (deep emerald
+#0B5A33 / bright mint #4CE892, 5.25:1) in the unchanged 15.1
+geometry, everything else held.
+
+**Round 1 — the state matrix (8 full-window captures: run dark at two
+fills, run light at two fills, paused dark, failed dark, completed
+light, queued dark).** Findings: Critical — none. Major — none ("the
+design goal of this cut — strong dark-vs-bright green separation
+while remaining one emerald family — is met in all four downloading
+captures, in both themes"). Minor — (1) the clipped leading wedge at
+partial fills on the four run captures; (2) the amber pair's lower
+contrast than the green pair on the paused capture; (3) the failed
+card's double-truncated error text; (4) the queued card's faint empty
+track on dark. Verdict: SHIP.
+
+**The triage (against the recorded decisions and evidence):**
+
+1. The leading wedge is the phase-dependent partial band at the
+   rounded left cap — inherent to a crawling striped pill, identical
+   in kind to every shipped stripe release (the 15.1 round-1 triage
+   stands).
+2. The amber (and red) pairs' quieter contrast is the recorded 13.1
+   two-shade family decision (DECISIONS #46 family consistency); the
+   owner's 16.1 text scopes the contrast call to the greens. The
+   amber/red spread backlog option stays open.
+3. The double-truncated error text is the mock model's pre-existing
+   status-line truncation — not part of the progress-bar surface this
+   session touched.
+4. The faint empty track on dark is the recorded 14.1 low-key rail
+   level (DECISIONS #47: #505050, the owner's "softer grey, more
+   visible" calibration).
+
+**Round 2 — the close-crop verdict (7 bar crops with the triage
+context: run dark at two fills, run light at two fills, paused dark,
+failed dark, RM frozen).** All contract points confirmed: "Bright is
+unambiguously lighter; dark is unambiguously darker"; both tones "sit
+in the same emerald family — no drift toward teal, lime, or
+gray-green"; two equal bands with crisp boundaries, no bleeding or
+gradient mush, ~30° rise, no glow; the static amber/red/RM states
+keep the geometry; clipping clean to the pill in every crop. The
+single Minor is an audit note — the dark band "reads marginally
+denser" in the light theme than the dark theme — refuted by
+construction: one gradient string serves both themes (the computed
+evidence records the identical backgroundImage for every striped
+capture in either theme); the read is surround perception, not a
+per-theme value. **SHIP — 0 Critical / 0 Major.**
+
 ## Session 15.1 — The classic 30-degree recalibration review (2026-12-17)
 
 Two VLM rounds over qa/session-15-1/ (full outputs in

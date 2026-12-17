@@ -545,6 +545,63 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 
 **Risks / blockers:** none.
 
+## Session 16.1 — The green pair pushed apart (2026-12-17)
+
+The owner's second contrast review arrived with a reference picture
+of a browser download dialog's green bar (44.png): "The stripe need
+more contrast. the bright green become brighter and dark green become
+darker." Direction: the two greens of the striped run fill pushed
+apart — each shade one decided step further from the middle — with
+everything else held.
+
+**Completed:**
+
+1. **The palette (DECISIONS #49a)** — the run fill's two greens are
+   deep emerald #0B5A33 and bright mint #4CE892: the dark band
+   darkened from 27% to 20% lightness, the bright brightened from
+   50% to 60%, both hue-locked to the family's ~147-151 degrees, so
+   the fill still reads as ONE clearly striped emerald (the fill's
+   sRGB average #2BA162 sits on the approved 13.1 family read). The
+   pair's WCAG contrast is 5.25:1 — more than double the retired
+   15.1 pair's 2.49:1 (the retired tokens #117A44/#35C879 recorded
+   in DECISIONS, pinned GONE from the sheet and the run crops). The
+   15.1 geometry and motion carry over verbatim: one 150deg
+   repeating gradient, two equal 10px bands, the exact 40px-per-1s
+   seamless crawl.
+2. **Held (DECISIONS #49b)** — the amber/red state pairs' recorded
+   quieter contrast, the 14.1 per-theme neutral track rails, the
+   flat #168C50 indeterminate band, the queued/done treatments, the
+   restrained sheen, the no-glow pins, the engineering layer and
+   every identifier untouched; §17 rewritten to the pushed-apart
+   pins (the retired 15.1 hexes added to the GONE list).
+3. **QA (qa/session-16-1/)** — 16 state captures + 14 bar crops +
+   the real-speed crawl GIF + the overhead-free animation-clock loop
+   proof (loop-eval.json: 40.02 css px/s, seamless): computed
+   evidence — the pushed-apart two-green 150deg gradient string live
+   in-browser on every striped capture with the retired rgb values
+   absent, tracks exact, pause glyph live, armed rgb(220,38,38)
+   exact, fills truthful; PIL — the stripe boundary rising at exactly
+   30.0 degrees on all four run crops, equal-band cadence at 39/39
+   dev px medians (period 78 — the AA transition band between the
+   wider-apart shades costs the token scan ~1px per period; the
+   geometry pins unchanged), retired shades absent, stripes clipped,
+   the RM bar bit-identical; VLM two rounds SHIP 0C/0M — round 1's
+   Minors triaged against the record, round 2's single audit note
+   (dark band "reads denser" in light theme) refuted by
+   construction: one gradient string serves both themes (VLM-RESULTS
+   Session 16.1).
+4. **Battery** — build 504 ms, npm run check 10 contract groups (§17
+   now the 16.1 pushed-apart contract), extension exit 0; cargo not
+   run — no Rust toolchain in this recycled sandbox and no Rust
+   source changed (the 12.1/13.1/15.1 precedent; the 110/0/11 record
+   at the 0.9.6 cut stands).
+
+**Risks / blockers:** none. The change is palette + contract comments
+only; the owner tests from the next cut's draft. The sandbox's
+headless Chromium forced prefers-reduced-motion the same way as the
+prior sessions' harness — the real-machine RM read remains the
+owner's acceptance check.
+
 ## Session 15.1 — The classic 30-degree recalibration (2026-12-17)
 
 The owner's 0.9.6 real-machine review arrived with their live window

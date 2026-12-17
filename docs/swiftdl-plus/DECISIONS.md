@@ -1586,6 +1586,66 @@ at the repo root).
     CHANGELOG [Unreleased] carries the entry for the owner's next
     cut.
 
+49. **Session 16.1 — the green pair pushed apart on the owner's
+    second contrast review (2026-12-17): the bright band brighter,
+    the dark band darker — one owner call, one palette change, every
+    other pin carried.** The owner reviewed the 15.1 calibration with
+    a reference picture of a browser download dialog's green bar
+    (44.png) and wrote: "The stripe need more contrast. the bright
+    green become brighter and dark green become darker." One call
+    made and recorded. **(a) The run fill's two greens are pushed
+    apart in place: deep emerald #0B5A33 alternating with bright mint
+    #4CE892** — the 15.1 geometry and motion carry over verbatim (one
+    150deg repeating-linear-gradient, two equal 10px perpendicular
+    bands in the 20px period, the exact 40px-per-1s seamless crawl —
+    every #48 pin stands; only the palette moves). The owner's two
+    directions taken literally and symmetrically: the dark band
+    darkened from 27% to 20% lightness, the bright brightened from
+    50% to 60%, both hue-locked to the family's ~147-151 degrees, so
+    the fill still reads as ONE clearly striped emerald (the fill's
+    sRGB average, #2BA162, sits on the approved 13.1 family read).
+    The pair's WCAG contrast more than doubles: 5.25:1, up from the
+    retired 15.1 pair's 2.49:1 (2.1×). The retired 15.1 tokens are
+    recorded here by name — deep #117A44, mint #35C879 — pinned GONE
+    from the sheet and from the run crops (PIL: zero pixels within
+    tolerance on all four run captures). **(b) Everything else holds:
+    the amber/red state pairs' deliberately quieter contrast, the
+    14.1 per-theme neutral track rails, the flat #168C50
+    indeterminate band, the queued/done treatments, the restrained
+    sheen, the no-glow pins, the engineering layer and every
+    identifier untouched** — the owner's text scopes the contrast
+    call to the greens (the 15.1 scoping precedent; the amber/red
+    spread backlog option stays open). §17 rewritten to the new pins
+    (the pushed-apart token pair, the retired 15.1 hexes added to the
+    GONE list). QA (qa/session-16-1/): 16 state captures + 14 bar
+    crops + the real-speed crawl GIF + the overhead-free
+    animation-clock loop proof (loop-eval.json: 40.02 css px/s,
+    seamless); computed evidence — the pushed-apart two-green 150deg
+    gradient string live in-browser on every striped capture with
+    the retired rgb values absent, tracks rgb(217,217,217)/
+    rgb(80,80,80) exact, pause icon live, armed rgb(220,38,38)
+    exact, fills truthful, RM parked + striped; PIL — the stripe
+    boundary rising at exactly 30.0 degrees measured on all four run
+    crops, equal-band cadence at 39/39 dev px medians (period 78 —
+    the AA transition band between the now-wider-apart shades costs
+    the token scan ~1px per period; the geometry pins are unchanged:
+    10px bands, the 40px horizontal period), the retired 15.1/14.1/
+    13.1 shades and the 14.1 base absent, stripes clipped, the RM bar
+    bit-identical; VLM two rounds SHIP 0C/0M — round 1's Minors all
+    triaged against the record (the inherent leading wedge, the
+    recorded quieter amber/red families, the mock's pre-existing
+    truncated error text, the 14.1 low-key dark rail) and round 2's
+    single audit note (the dark band "reads denser" in light theme)
+    refuted by construction: one gradient string serves both themes
+    (computed evidence) — a surround-perception read, not a
+    per-theme value. Battery: build 504 ms, npm run check 10
+    contract groups (§17 now the 16.1 pushed-apart contract),
+    extension exit 0; cargo not run this session — no Rust toolchain
+    in this recycled sandbox and no Rust source changed (the
+    12.1/13.1/15.1 precedent; the 110/0/11 record at the 0.9.6 cut
+    stands). CHANGELOG [Unreleased] carries the entry for the owner's
+    next cut.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

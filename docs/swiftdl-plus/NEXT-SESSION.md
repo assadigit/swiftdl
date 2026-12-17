@@ -141,7 +141,24 @@ the overhead-free 40.02 css px/s animation-clock loop proof, VLM
 round 1 triaged + round 2 SHIP 0C/0M, battery green — cargo not run,
 no Rust toolchain in this recycled sandbox and no Rust source
 changed). CHANGELOG [Unreleased] carries the entry for the owner's
-next cut.
+next cut. Session 16.1 (2026-12-17) delivered the GREEN PAIR PUSHED
+APART (the owner's second contrast review with a browser download
+dialog reference: "The stripe need more contrast. the bright green
+become brighter and dark green become darker." — the run fill's two
+greens moved to deep emerald #0B5A33 alternating with bright mint
+#4CE892: the dark band down from 27% to 20% lightness, the bright up
+from 50% to 60%, both hue-locked to the emerald family, the pair at
+5.25:1 — more than double the retired 15.1 pair's 2.49:1 — while
+every 15.1 geometry/motion pin carries verbatim; the retired 15.1
+tokens pinned GONE; the amber/red families, tracks, indeterminate
+band, queued/done treatments and every identifier untouched;
+DECISIONS #49, the QA evidence in qa/session-16-1/ incl. the exact
+30.0-degree boundary measurement on all four run crops and the
+overhead-free 40.02 css px/s animation-clock loop proof, VLM two
+rounds SHIP 0C/0M with all round-1 Minors triaged against the record,
+battery green — cargo not run, no Rust toolchain in this recycled
+sandbox and no Rust source changed, the 15.1 precedent). CHANGELOG
+[Unreleased] carries the entry for the owner's next cut.
 
 ## Repository state
 

@@ -1,3 +1,21 @@
+## Session 16.1 — the green pair pushed apart battery (2026-12-17)
+
+Working tree of `main` at `650aa53` (the 15.1 recalibration state),
+environment carried in this sandbox (node 24.23.0, npm 11.21.3,
+agent-browser 0.45.0, PIL). Honest boundary: no Rust toolchain is
+available in this recycled sandbox — cargo not run; no Rust source
+changed (the 12.1/13.1/15.1 precedent; the 110/0/11 record at the
+0.9.6 cut stands).
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 504 ms; tsc clean; vite 7 assets (download.css carries the pushed-apart striped pair) |
+| `npm run check` | **PASS** — 10 contract groups; §17 now the 16.1 pushed-apart contract ("…the pushed-apart emerald pair #0B5A33/#4CE892 (5.25:1 — the bright brighter, the dark darker) in the 15.1 150deg stripes at 30deg from horizontal, 20px bands, one exact 40px horizontal period per 0.8-1.2s linear loop, no glow, model-owned width, the neutral light/dark grey track, indeterminate clean band, amber/red static two-shade families, queued neutral, reduced motion parks the crawl and keeps the pattern — DECISIONS #44/#46/#47/#48/#49)"); §19 and the rest unchanged |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| QA captures (qa/session-16-1/) | **16 state captures + 14 bar crops + the real-speed crawl GIF + loop-eval.json** — computed evidence all green: every fill truthful, the pushed-apart two-green 150deg gradient string live in-browser (rgb(11,90,51)/rgb(76,232,146)) with the retired 15.1 rgb values absent, tracks rgb(217,217,217)/rgb(80,80,80) exact, pause glyph live, armed rgb(220,38,38) exact, crawl on run states only, RM parked + striped |
+| PIL (pil-verification.json) | **all green** — the stripe boundary rising at exactly 30.0 degrees from horizontal measured on all four run crops; equal-band cadence at 39/39 dev px medians (period 78 — the AA transition band between the wider-apart shades costs the token scan ~1px per period; the geometry pins unchanged: 10px bands, the 40px horizontal period); the retired 15.1 pair and the earlier retired 14.1/13.1 shades and the 14.1 base absent from run crops; stripes clipped; the RM bar bit-identical; the crawl pinned at 40.02 css px/s by the overhead-free Web Animations clock proof (the screenshot-based phase reads low exactly as the recorded 13.1/14.1/15.1 phenomenon) |
+| VLM (vlm/) | two rounds — round 1 (8 full-window state matrix) SHIP 0C/0M with Minors triaged against the record, round 2 (7 close crops with triage context) **SHIP 0 Critical / 0 Major** (VLM-RESULTS Session 16.1) |
+
 ## Session 15.1 — the classic 30-degree recalibration battery (2026-12-17)
 
 Fresh clone of `main` at `e0fa6d6` (the 0.9.6 release state + the

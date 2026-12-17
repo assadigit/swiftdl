@@ -1,0 +1,380 @@
+{
+ "run-35-dark": {
+  "capture": "run-35-dark",
+  "size": [
+   976,
+   40
+  ],
+  "fill_w_dev": 336,
+  "dark_px": 1692,
+  "bright_px": 1406,
+  "old15_dark_px": 0,
+  "old15_bright_px": 0,
+  "old14_mid_px": 0,
+  "old13_mid_px": 0,
+  "base14_px": 0,
+  "retired_shades_absent": true,
+  "two_shades_present": true,
+  "dark_full_runs": [
+   55,
+   39,
+   39,
+   39,
+   55,
+   39,
+   39,
+   39,
+   55,
+   39
+  ],
+  "bright_full_runs": [
+   39,
+   39,
+   39,
+   31,
+   39,
+   39,
+   39,
+   33,
+   39,
+   39
+  ],
+  "median_dark_run": 39,
+  "median_bright_run": 39,
+  "cadence_1_to_1": true,
+  "period_dev_px": 78,
+  "boundary_slope_dx_dy": -1.734,
+  "stripe_angle_from_horizontal_deg": 30.0,
+  "angle_points": 12,
+  "angle_30deg": true,
+  "green_last_col": 343,
+  "clipped": true,
+  "track_pixel": [
+   80,
+   80,
+   80
+  ],
+  "track_live": true,
+  "graphite_px_in_flat_track": 0,
+  "graphite_absent": true,
+  "graphite_note": "the flat rail only \u2014 the rounded caps AA-blend track->ring->card through mid-greys by construction",
+  "dark_bright_px_ratio": 1.2,
+  "pair_separation_note": "the two shades at 5.25:1 WCAG (up from the retired 15.1 pair's 2.49:1) and both present in force \u2014 the owner's brighter-bright / darker-dark read"
+ },
+ "run-20-dark": {
+  "capture": "run-20-dark",
+  "size": [
+   976,
+   40
+  ],
+  "fill_w_dev": 195,
+  "dark_px": 906,
+  "bright_px": 867,
+  "old15_dark_px": 0,
+  "old15_bright_px": 0,
+  "old14_mid_px": 0,
+  "old13_mid_px": 0,
+  "base14_px": 0,
+  "retired_shades_absent": true,
+  "two_shades_present": true,
+  "dark_full_runs": [
+   39,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39
+  ],
+  "bright_full_runs": [
+   39,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39
+  ],
+  "median_dark_run": 39,
+  "median_bright_run": 39,
+  "cadence_1_to_1": true,
+  "period_dev_px": 78,
+  "boundary_slope_dx_dy": -1.734,
+  "stripe_angle_from_horizontal_deg": 30.0,
+  "angle_points": 12,
+  "angle_30deg": true,
+  "green_last_col": 203,
+  "clipped": true,
+  "track_pixel": [
+   80,
+   80,
+   80
+  ],
+  "track_live": true,
+  "graphite_px_in_flat_track": 0,
+  "graphite_absent": true,
+  "graphite_note": "the flat rail only \u2014 the rounded caps AA-blend track->ring->card through mid-greys by construction",
+  "dark_bright_px_ratio": 1.04,
+  "pair_separation_note": "the two shades at 5.25:1 WCAG (up from the retired 15.1 pair's 2.49:1) and both present in force \u2014 the owner's brighter-bright / darker-dark read"
+ },
+ "run-32-light": {
+  "capture": "run-32-light",
+  "size": [
+   976,
+   40
+  ],
+  "fill_w_dev": 310,
+  "dark_px": 1460,
+  "bright_px": 1384,
+  "old15_dark_px": 0,
+  "old15_bright_px": 0,
+  "old14_mid_px": 0,
+  "old13_mid_px": 0,
+  "base14_px": 0,
+  "retired_shades_absent": true,
+  "two_shades_present": true,
+  "dark_full_runs": [
+   39,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39
+  ],
+  "bright_full_runs": [
+   30,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39
+  ],
+  "median_dark_run": 39,
+  "median_bright_run": 39,
+  "cadence_1_to_1": true,
+  "period_dev_px": 78,
+  "boundary_slope_dx_dy": -1.734,
+  "stripe_angle_from_horizontal_deg": 30.0,
+  "angle_points": 12,
+  "angle_30deg": true,
+  "green_last_col": 317,
+  "clipped": true,
+  "track_pixel": [
+   217,
+   217,
+   217
+  ],
+  "track_live": true,
+  "graphite_px_in_flat_track": 0,
+  "graphite_absent": true,
+  "graphite_note": "the flat rail only \u2014 the rounded caps AA-blend track->ring->card through mid-greys by construction",
+  "dark_bright_px_ratio": 1.05,
+  "pair_separation_note": "the two shades at 5.25:1 WCAG (up from the retired 15.1 pair's 2.49:1) and both present in force \u2014 the owner's brighter-bright / darker-dark read"
+ },
+ "run-18-light": {
+  "capture": "run-18-light",
+  "size": [
+   976,
+   40
+  ],
+  "fill_w_dev": 178,
+  "dark_px": 899,
+  "bright_px": 717,
+  "old15_dark_px": 0,
+  "old15_bright_px": 0,
+  "old14_mid_px": 0,
+  "old13_mid_px": 0,
+  "base14_px": 0,
+  "retired_shades_absent": true,
+  "two_shades_present": true,
+  "dark_full_runs": [
+   57,
+   39,
+   57,
+   39,
+   56,
+   39,
+   54,
+   39,
+   35,
+   39
+  ],
+  "bright_full_runs": [
+   39,
+   35,
+   39,
+   37,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39
+  ],
+  "median_dark_run": 39,
+  "median_bright_run": 39,
+  "cadence_1_to_1": true,
+  "period_dev_px": 78,
+  "boundary_slope_dx_dy": -1.734,
+  "stripe_angle_from_horizontal_deg": 30.0,
+  "angle_points": 12,
+  "angle_30deg": true,
+  "green_last_col": 185,
+  "clipped": true,
+  "track_pixel": [
+   217,
+   217,
+   217
+  ],
+  "track_live": true,
+  "graphite_px_in_flat_track": 0,
+  "graphite_absent": true,
+  "graphite_note": "the flat rail only \u2014 the rounded caps AA-blend track->ring->card through mid-greys by construction",
+  "dark_bright_px_ratio": 1.25,
+  "pair_separation_note": "the two shades at 5.25:1 WCAG (up from the retired 15.1 pair's 2.49:1) and both present in force \u2014 the owner's brighter-bright / darker-dark read"
+ },
+ "paused-34-light": {
+  "capture": "paused-34-light",
+  "size": [
+   976,
+   40
+  ],
+  "shadeA_px": 1492,
+  "shadeB_px": 1440,
+  "retired_bright_px": 0,
+  "two_shades_present": true,
+  "retired_absent": true
+ },
+ "paused-28-dark": {
+  "capture": "paused-28-dark",
+  "size": [
+   976,
+   40
+  ],
+  "shadeA_px": 1220,
+  "shadeB_px": 1190,
+  "retired_bright_px": 0,
+  "two_shades_present": true,
+  "retired_absent": true
+ },
+ "failed-29-light": {
+  "capture": "failed-29-light",
+  "size": [
+   976,
+   40
+  ],
+  "shadeA_px": 1220,
+  "shadeB_px": 1352,
+  "retired_bright_px": 0,
+  "two_shades_present": true,
+  "retired_absent": true
+ },
+ "failed-30-dark": {
+  "capture": "failed-30-dark",
+  "size": [
+   976,
+   40
+  ],
+  "shadeA_px": 1220,
+  "shadeB_px": 1370,
+  "retired_bright_px": 0,
+  "two_shades_present": true,
+  "retired_absent": true
+ },
+ "completed-light": {
+  "green_px": 22871,
+  "flat_green_dominant": true,
+  "size": [
+   976,
+   40
+  ]
+ },
+ "completed-dark": {
+  "green_px": 22870,
+  "flat_green_dominant": true,
+  "size": [
+   976,
+   40
+  ]
+ },
+ "queued-00-dark": {
+  "size": [
+   976,
+   40
+  ],
+  "nonblank": true,
+  "track_dark_live": true
+ },
+ "rm-frozen-pair": {
+  "rm_animation": "none (eval-verified before capture)",
+  "bar_region": "bit-identical",
+  "bar_extrema": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "full_image_extrema": [
+   [
+    0,
+    122
+   ],
+   [
+    0,
+    122
+   ],
+   [
+    0,
+    122
+   ]
+  ],
+  "note": "full-image nonzero extrema are the mock model live text (speed/eta/percent ticks) \u2014 reduced motion parks the bar, not the model"
+ },
+ "loop": {
+  "method": "stripe-boundary phase tracking on overlay-free rows, mod the 80 dev px horizontal period (40 css px)",
+  "phase_t0": 55.5,
+  "phase_t500": 12.3,
+  "phase_t1000": 49.5,
+  "dt500_ms": 522,
+  "dt1000_ms": 1021,
+  "phase_advance500_dev_px": 36.8,
+  "expected500_dev_px": 41.8,
+  "residual500_dev_px": -5.0,
+  "phase_advance1000_dev_px": 74.0,
+  "expected1000_mod_period": 1.7,
+  "residual1000_dev_px": -7.7,
+  "speed500_css_px_s": 35.2,
+  "speed1000_css_px_s": 36.2,
+  "bgPos_t0": "16.664px 0px",
+  "bgPos_tN": "7.328px 0px",
+  "note": "screenshot-based phase reads low exactly as the 13.1/14.1/15.1 recorded phenomenon (capture overhead); the overhead-free animation-clock proof in loop-eval.json resolves exactly 40.02 css px/s \u2014 one 40px period per 1s cycle"
+ },
+ "armed-dark-red": {
+  "armed_red_px": 23672,
+  "armed_red_live": true
+ },
+ "armed-light-red": {
+  "armed_red_px": 23672,
+  "armed_red_live": true
+ }
+}

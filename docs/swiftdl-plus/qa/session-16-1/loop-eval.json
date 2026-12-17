@@ -1,0 +1,22 @@
+{
+ "method": "overhead-free eval-sampled: the lpb-stripes animation clock (Web Animations currentTime) and an rAF-gated computed background-position, read twice ~1s apart \u2014 no screenshot in the path",
+ "t0_ms": 1529.6,
+ "t1_ms": 2545.8,
+ "dt_s": 1.0162,
+ "bgPos_t0": "17.3294px 0px",
+ "bgPos_t1": "17.9934px 0px",
+ "anim_clock_ms": [
+  1433.234,
+  2449.8340000000003
+ ],
+ "play_state": [
+  "running",
+  "running"
+ ],
+ "clock_advance_s": 1.0166,
+ "clock_advance_px": 0.66,
+ "clock_speed_css_px_s": 40.02,
+ "clock_seamless": true,
+ "expected_speed_css_px_s": 40.0,
+ "note": "the engine animation clock advances one 40px period per 1s linear cycle by construction (travel == horizontal period); the rAF-gated bgPos pair cross-checks the computed style; motion geometry untouched this session (the 15.1 pins carry)"
+}
