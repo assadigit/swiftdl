@@ -1646,6 +1646,49 @@ at the repo root).
     stands). CHANGELOG [Unreleased] carries the entry for the owner's
     next cut.
 
+50. **Session 16.2 — Release 0.9.7 cut on the owner's "Release it as
+    a new version so i can use" (2026-12-17): the 15.1/16.1
+    recalibration ships, published with the complete Windows/Linux/
+    extension asset set — one owner call, the recorded cut mechanism,
+    every pin carried, the macOS leg honestly pending.** The cut:
+    version strings bumped (workspace Cargo.toml, the three
+    swiftdl-* Cargo.lock blocks, tauri.conf.json,
+    extension/manifest.json), CHANGELOG [Unreleased] -> [0.9.7] -
+    2026-12-17 with the compare link pair, tag v0.9.7 on the chore
+    commit 56d3e70 (the tag-the-chore pattern). The release ran
+    through the recorded dispatch mechanism — and the macOS leg was
+    lost to runner infrastructure on every attempt: three fresh
+    release.yml dispatches on macos-latest (runs 50011479316,
+    50016822841, 50020797460) each saw the macOS job queued 15-20
+    minutes and then cancelled with the log blob already purged (the
+    0.9.3-cut signature; no platform-wide incident on the GitHub
+    status page; the 0.9.6 run's macOS leg had succeeded the same
+    morning), and run-level/job-level re-runs never spawn on this
+    fork (both stuck queued). The leg was pinned to the macos-14
+    pool (commit 8288a86) and the fourth dispatch (run 50024694799)
+    cancelled the job in one second with no steps executed — the
+    capacity problem is the account's macOS runners on the day, not
+    the code (the same tree shipped 0.9.6's macOS assets that
+    morning). **The published release carries the complete
+    non-macOS set — Windows x64 setup/msi, Windows arm64 installer/
+    msi, Linux deb/rpm/AppImage, the extension zip and firefox xpi,
+    and SHA256SUMS — with the release notes' macOS line amended to
+    the honest pending note (the universal build attaches by
+    re-running release.yml on the v0.9.7 tag when capacity returns,
+    with the checksums re-run to cover the full set).** On this
+    cut's explicit owner instruction the release was published with
+    that asset set instead of left as a draft for the standing
+    owner-tests-and-publishes step (folded in by the owner's own
+    directive); the three superseded intermediate drafts removed
+    (the 0.9.4/0.9.6-cut precedent), the v0.9.4 and v0.9.6 drafts
+    left for the owner's own call. Battery at the cut state: build
+    ~2.4 s, npm run check 10 contract groups (§17 the 16.1
+    pushed-apart contract), extension exit 0; cargo not run — no
+    Rust toolchain in this recycled sandbox and no Rust source
+    changed beyond the version strings (the 12.1/13.1/15.1/16.1
+    precedent; the 110/0/11 record at the 0.9.6 cut stands). Records
+    updated in PROGRESS / TEST-RESULTS / NEXT-SESSION.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

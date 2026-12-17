@@ -545,6 +545,39 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 
 **Risks / blockers:** none.
 
+## Session 16.2 — Release 0.9.7 cut on the owner's use-it directive (2026-12-17)
+
+The owner's "Release it as a new version so i can use" closed the
+15.1/16.1 recalibration rounds, so the cut was issued the same day.
+Contents since 0.9.6: Session 15.1's classic 30-degree recalibration
+and Session 16.1's green pair pushed apart (DECISIONS #48/#49 — the
+30-degree 20px bands in #117A44/#35C879 superseded in their final
+form by the pushed-apart #0B5A33/#4CE892 pair at 5.25:1). Version
+strings bumped (workspace Cargo.toml, the three swiftdl-* Cargo.lock
+blocks, tauri.conf.json, extension/manifest.json); CHANGELOG
+[Unreleased] -> [0.9.7] - 2026-12-17 with the compare link pair;
+battery green at the release state (build ~2.4 s, check 10 contract
+groups, extension exit 0; cargo not run — the 16.1 precedent, no Rust
+toolchain in this recycled sandbox and no Rust source changed beyond
+the version strings). Tag v0.9.7 on the chore commit `56d3e70`.
+
+The release ran through the recorded dispatch mechanism — and the
+macOS leg was lost to runner infrastructure on every attempt (three
+macos-latest dispatches queued 15-20 minutes then cancelled with
+purged logs, the 0.9.3-cut signature; the macos-14 pin commit
+`8288a86`; a fourth dispatch that cancelled the job in one second;
+run-level and job-level re-runs never spawn on this fork). The
+published release carries the complete Windows (x64 + arm64), Linux
+(deb/rpm/AppImage) and extension set with SHA256SUMS assembled by
+replicating the checksums job exactly, the notes' macOS line amended
+to the honest pending note, and the three superseded intermediate
+drafts removed. On the owner's explicit directive the release was
+published with that asset set (the standing owner-tests-and-publishes
+step folded in); the macOS universal build attaches later by
+re-running release.yml on the v0.9.7 tag, with the checksums job
+re-run to cover the full set. The v0.9.4 and v0.9.6 drafts are left
+for the owner's own call.
+
 ## Session 16.1 — The green pair pushed apart (2026-12-17)
 
 The owner's second contrast review arrived with a reference picture

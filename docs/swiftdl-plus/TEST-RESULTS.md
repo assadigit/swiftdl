@@ -1,3 +1,43 @@
+## Session 16.2 / Release 0.9.7 — the battery at the release state (2026-12-17)
+
+The cut ran the battery at the bumped version, environment carried
+in this sandbox (node 24.23.0, npm 11.21.3). Honest boundary: no
+Rust toolchain available in this recycled sandbox — cargo not run;
+no Rust source changed beyond the version strings (the
+12.1/13.1/15.1/16.1 precedent; the 110/0/11 record at the 0.9.6 cut
+stands — the 0.9.6 cut re-ran cargo in a sandbox that had the
+toolchain; this recycled container lacks it and the bump is
+string-level only).
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — ~2.4 s; tsc clean; vite 7 assets |
+| `npm run check` | **PASS** — 10 contract groups (§17 the 16.1 pushed-apart contract) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+
+The release ran through the recorded dispatch mechanism (release.yml
+workflow_dispatch with the tag input). Honest boundary on the macOS
+leg: it was lost to runner infrastructure on every attempt — three
+macos-latest dispatches (runs 50011479316, 50016822841, 50020797460)
+each queued 15-20 minutes then cancelled with the log blob already
+purged (the 0.9.3-cut signature; no platform-wide incident; the
+0.9.6 run's macOS leg succeeded the same morning), and after the
+macos-14 pin (commit 8288a86) the fourth dispatch (run 50024694799)
+cancelled the job in one second with no steps executed. Run-level
+and job-level re-runs never spawn on this fork (both stuck queued).
+The published v0.9.7 release therefore carries the complete
+non-macOS set — Windows x64 setup/msi + arm64 installer/msi, Linux
+deb/rpm/AppImage, the extension zip + firefox xpi — plus
+SHA256SUMS.txt assembled by replicating the checksums job exactly
+(the two extension zips consolidated onto the final draft; LC_ALL=C
+sha256sum over the asset set; every digest verified against the
+API's per-asset digests). The release notes' macOS line carries the
+pending note; re-running release.yml on the v0.9.7 tag attaches the
+universal build and refreshed checksums when capacity returns. The
+three superseded intermediate drafts were removed (the
+0.9.4/0.9.6-cut precedent); the v0.9.4 and v0.9.6 drafts are left
+for the owner's own call.
+
 ## Session 16.1 — the green pair pushed apart battery (2026-12-17)
 
 Working tree of `main` at `650aa53` (the 15.1 recalibration state),

@@ -158,7 +158,16 @@ overhead-free 40.02 css px/s animation-clock loop proof, VLM two
 rounds SHIP 0C/0M with all round-1 Minors triaged against the record,
 battery green — cargo not run, no Rust toolchain in this recycled
 sandbox and no Rust source changed, the 15.1 precedent). CHANGELOG
-[Unreleased] carries the entry for the owner's next cut.
+[Unreleased] carries the entry for the owner's next cut. Session 16.2
+(2026-12-17) cut RELEASE 0.9.7 on the owner's "Release it as a new
+version so i can use" (DECISIONS #50 — the 15.1/16.1 recalibration
+ships; tag v0.9.7 on the release chore commit 56d3e70, release.yml
+dispatched; the macOS leg lost to a same-day runner-capacity wall
+across four attempts and honestly pending — the published release
+carries the complete Windows/Linux/extension set with SHA256SUMS and
+a pending macOS note, published on the owner's explicit directive;
+re-running release.yml on the v0.9.7 tag attaches the universal
+build when capacity returns).
 
 ## Repository state
 
