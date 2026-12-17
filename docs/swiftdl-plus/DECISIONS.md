@@ -1763,6 +1763,43 @@ at the repo root).
     cut stands). CHANGELOG [Unreleased] carries the entry for the
     owner's next cut.
 
+
+52. **Session 17.2 — Release 0.9.8 cut on the owner's standing use-it
+    directive (2026-12-17): the softened recalibration ships, published
+    with the complete Windows/Linux/extension asset set — one owner
+    call (the standing "Release it as a new version so i can use"),
+    the recorded cut mechanism, every pin carried, the macOS leg
+    honestly pending (the second consecutive cut).** The cut: version
+    strings bumped (workspace Cargo.toml, the three swiftdl-*
+    Cargo.lock blocks, tauri.conf.json, extension/manifest.json),
+    CHANGELOG [Unreleased] -> [0.9.8] - 2026-12-17 with the compare
+    link pair ([Unreleased] re-pointed to v0.9.8...HEAD), tag v0.9.8
+    on the chore commit ddbde12 (the tag-the-chore pattern). The
+    release ran through the recorded dispatch mechanism — run
+    50065731942: create-release, extension and all three non-macOS
+    app legs (windows-latest, ubuntu-22.04, windows-11-arm) green;
+    the macOS leg cancelled early on the same day's runner-capacity
+    wall as the 0.9.7 cut (the macos-14 pin from 8288a86 rides in
+    the tag's tree — the capacity problem is the account's macOS
+    runners, not the code), and with the app aggregate cancelled the
+    checksums job was skipped. **On the standing owner directive the
+    release is published with the complete non-macOS set — Windows
+    x64 setup/msi + arm64 installer/msi, Linux deb/rpm/AppImage, the
+    extension zip and firefox xpi — plus SHA256SUMS.txt assembled by
+    replicating the checksums job exactly (download every asset,
+    LC_ALL=C sha256sum -- *, upload), and the notes' macOS line
+    amended to the honest pending note (re-running release.yml on
+    the v0.9.8 tag attaches the universal build and refreshed
+    checksums when capacity returns).** No superseded 0.9.8 drafts
+    (a single dispatch); the v0.9.4 and v0.9.6 drafts are left for
+    the owner's own call (the standing precedent). Battery at the
+    cut state: build 519 ms, npm run check 10 contract groups (§17
+    the 17.1 softened contract), extension exit 0; cargo not run —
+    no Rust toolchain in this recycled sandbox and no Rust source
+    changed beyond the version strings (the 12.1/13.1/15.1/16.1/16.2
+    precedent; the 110/0/11 record at the 0.9.6 cut stands). Records
+    updated in PROGRESS / TEST-RESULTS / NEXT-SESSION.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

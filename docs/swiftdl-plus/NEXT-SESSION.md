@@ -189,6 +189,16 @@ cargo not run, no Rust toolchain in this recycled sandbox and no Rust
 source changed, the 15.1/16.1 precedent). CHANGELOG [Unreleased]
 carries the entry for the owner's next cut.
 
+Session 17.2 (2026-12-17) cut RELEASE 0.9.8 on the
+owner's standing use-it directive (DECISIONS #52 — the softened
+recalibration ships; tag v0.9.8 on the release chore commit ddbde12,
+release.yml dispatched (run 50065731942); the macOS leg lost to the
+same-day runner-capacity wall as the 0.9.7 cut and honestly pending —
+the published release carries the complete Windows/Linux/extension
+set with SHA256SUMS assembled by replicating the checksums job and a
+pending macOS note; re-running release.yml on the v0.9.8 tag attaches
+the universal build when capacity returns).
+
 ## Repository state
 
 - Branch `main`, direct commits, no force-push (DECISIONS #1). The

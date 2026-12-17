@@ -17,6 +17,23 @@ precedent; the 110/0/11 record at the 0.9.6 cut stands).
 | PIL (pil-verification.json) | **all green — the round's headline pins** — the softness: every regular boundary's blend-fraction span measures 11-12 dev px (a hard-stop edge spans ~1), and the max adjacent-pixel step along the regular region is 7-15 units (the retired hard edge jumped ~106 in one pixel); the boundary rising at 29.4 degrees from horizontal over 65 per-boundary tracks; equal-band cadence at 28/29 dev px medians (period 80); the retired 16.1 extremes absent as rendered colors and the retired mid greens never forming a >=6px solid band (the soft ramp traverses them only in its dither); the RM interior bit-identical across the frozen pair; the phase-dependent leading wedge reconfirmed on the 16.1 crop (X8 B6 A56 — the recorded 15.1 phenomenon, unchanged, recorded not failed) |
 | VLM (vlm/) | one round (7 close crops) **SHIP 0 Critical / 0 Major** — "the band boundaries read as smooth, blended transitions ... the old jagged sawtooth edges are gone"; the two Minors informational (small-fill band count) (VLM-RESULTS Session 17.1) |
 
+
+## Session 17.2 / Release 0.9.8 — the battery at the release state (2026-12-17)
+
+The 0.9.8 cut battery (the softened recalibration + the version
+bumps; DECISIONS #51/#52). Environment: Node 24.23.0; no Rust
+toolchain in this recycled sandbox — cargo not run, no Rust source
+changed beyond the version strings (the recorded precedent; the
+110/0/11 record at the 0.9.6 cut stands).
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 519 ms |
+| `npm run check` | **PASS** — 10 contract groups (§17 the 17.1 softened contract) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| Release workflow | run 50065731942 — create-release / extension / windows-latest / ubuntu-22.04 / windows-11-arm all green; macOS leg cancelled on the day's runner capacity (the 0.9.7-cut signature); checksums job skipped with it, SHA256SUMS.txt assembled by replicating the job exactly |
+| Published release | **v0.9.8 live** — 10 assets (9 platform binaries + SHA256SUMS), the notes' macOS line honestly pending, published on the standing owner directive |
+
 ## Session 16.2 / Release 0.9.7 — the battery at the release state (2026-12-17)
 
 The cut ran the battery at the bumped version, environment carried

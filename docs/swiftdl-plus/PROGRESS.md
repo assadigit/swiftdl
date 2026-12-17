@@ -571,6 +571,23 @@ not run, no Rust toolchain in this recycled sandbox and no Rust
 source changed (the 15.1/16.1 precedent). CHANGELOG [Unreleased]
 carries the entry for the owner's next cut.
 
+
+## Session 17.2 — Release 0.9.8 cut on the owner's use-it directive (2026-12-17)
+
+The owner-directed cut on their standing "Release it as a new
+version so i can use" — the softened recalibration (Session 17.1,
+DECISIONS #51) ships. Tag v0.9.8 on the release chore commit ddbde12;
+the release.yml dispatch (run 50065731942) lost the macOS leg to the
+same day's runner-capacity wall (the 0.9.7-cut signature; the
+macos-14 pin rides in the tag's tree) and the checksums job skipped
+with it; the release published on the standing directive with the
+complete non-macOS set (Windows x64 setup/msi + arm64 installer/msi,
+Linux deb/rpm/AppImage, the extension zip + firefox xpi) plus
+SHA256SUMS.txt assembled by replicating the checksums job exactly,
+and the notes' macOS line carrying the honest pending note (re-run
+release.yml on the v0.9.8 tag when capacity returns). Records in
+DECISIONS #52; the QA evidence in qa/session-17-1/.
+
 ## Session 16.2 — Release 0.9.7 cut on the owner's use-it directive (2026-12-17)
 
 The owner's "Release it as a new version so i can use" closed the
