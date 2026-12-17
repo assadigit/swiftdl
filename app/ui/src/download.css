@@ -79,7 +79,7 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
    the pill's own rounded overflow-hidden box — the pattern can never
    read as extra progress. The crawl is a background-position keyframe
    that shifts the repeating gradient's phase by EXACTLY one
-   horizontal period per cycle (30px), so the loop lands on identical
+   horizontal period per cycle (32px), so the loop lands on identical
    pixels; it runs purely in CSS while the state class is `run` (it
    continues while downloading even when the model reports no new
    bytes — a stall is not a pause — and stops dead on pause/fail/
