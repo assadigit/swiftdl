@@ -399,38 +399,44 @@ console.log("Sound playback contract holds (spec §5/§6: five-asset mapping, no
 //     reference picture — DECISIONS #47; contrast, band width and angle
 //     recalibrated the same day by the owner's 0.9.6 real-machine review —
 //     DECISIONS #48; the green pair pushed apart the same day by the
-//     owner's second contrast review — DECISIONS #49): the per-download
+//     owner's second contrast review — DECISIONS #49; drawn back together
+//     with soft stripe edges the same day by the owner's 0.9.7 real-machine
+//     review — DECISIONS #51): the per-download
 //     window's bar is a saturated
 //     emerald fill whose surface carries exactly TWO shades of green — a
-//     deep emerald and a bright mint, clearly contrasted — in CLASSIC
+//     deep emerald and a bright mint, quietly contrasted — in CLASSIC
 //     moderate diagonal stripes (150deg bands rising at 30 degrees from
-//     horizontal, 20px of band along the bar) that crawl continuously
+//     horizontal, 20px of band along the bar) whose boundaries cross as
+//     SOFT gradient ramps (never hard stops), crawling continuously
 //     while downloading — classic progress energy from the stripes and
-//     their contrast, with no glow, no wave and no travelling reflection.
+//     their calm contrast, with no glow, no wave and no travelling
+//     reflection.
 //     Truthfulness stays structural: the fill width comes from the
 //     download model alone (segBar in util.ts) and the stripes are the
 //     fill's OWN background clipped by the pill, so the moving pattern
 //     can never read as extra progress; the crawl runs only while the
 //     state class is `run`, so no stale animation survives a state
-//     change or unmount (DECISIONS #44, palette per #46/#48/#49,
-//     geometry/track per #47).
+//     change or unmount (DECISIONS #44, palette per #46/#48/#49/#51,
+//     geometry/track per #47, soft edges per #51).
 {
   const dcss17 = fs.readFileSync(path.join(root, "app", "ui", "src", "download.css"), "utf8");
   const ts17 = fs.readFileSync(path.join(root, "app", "ui", "src", "download.ts"), "utf8");
   // the striped palette family (spec §4.2, narrowed by DECISIONS #46,
-  // eased by #47, contrasted by #48 and pushed apart by #49): the deep
-  // emerald + the brighter mint, the flat indeterminate emerald, and the
-  // 14.1 neutral track tokens (light #D9D9D9, dark #505050)
-  for (const tok of ["#0B5A33", "#4CE892", "#168C50", "#D9D9D9", "#505050"]) {
-    assert.ok(dcss17.includes(tok), `the striped bar must carry its palette token ${tok} (spec §4.2 as revised, DECISIONS #46/#47/#48/#49)`);
+  // eased by #47, contrasted by #48, pushed apart by #49 and drawn back
+  // together by #51): the deep emerald + the closer bright mint, the flat
+  // indeterminate emerald, and the 14.1 neutral track tokens (light
+  // #D9D9D9, dark #505050)
+  for (const tok of ["#156F3F", "#36D982", "#168C50", "#D9D9D9", "#505050"]) {
+    assert.ok(dcss17.includes(tok), `the striped bar must carry its palette token ${tok} (spec §4.2 as revised, DECISIONS #46/#47/#48/#49/#51)`);
   }
   // the superseded v2 layers are gone: no wave tile, no reflection sweep,
-  // no v2 emerald ramp — and the retired 15.1 green pair is gone (pushed
-  // apart to the 16.1 deeper emerald and brighter mint, DECISIONS #49) —
-  // as are the retired 14.1 close second green, the retired 13.1 second
-  // green, the loud bright tokens of the old amber/red triples, and the
-  // retired graphite track pair (DECISIONS #46/#47/#48/#49)
-  for (const gone of ["#117A44", "#35C879", "lpb-wave", "lpb-sheen", "%23A1F0C1", "#20B765", "#2BC978", "#43D487", "#1F9959", "#EFCA92", "#F4CD86", "#E5887F", "#F49087", "#239F5D", "#383838", "#4A4A4A"]) {
+  // no v2 emerald ramp — and the retired 16.1 pushed-apart pair is gone
+  // (drawn back together to the 17.1 closer emerald pair, DECISIONS #51) —
+  // as are the retired 15.1 green pair, the retired 14.1 close second
+  // green, the retired 13.1 second green, the loud bright tokens of the
+  // old amber/red triples, and the retired graphite track pair
+  // (DECISIONS #46/#47/#48/#49/#51)
+  for (const gone of ["#0B5A33", "#4CE892", "#117A44", "#35C879", "lpb-wave", "lpb-sheen", "%23A1F0C1", "#20B765", "#2BC978", "#43D487", "#1F9959", "#EFCA92", "#F4CD86", "#E5887F", "#F49087", "#239F5D", "#383838", "#4A4A4A"]) {
     assert.ok(!dcss17.includes(gone), `the superseded token ${gone} must be gone`);
   }
   // the 14.1 track: a neutral low-key rail per theme (the owner's
@@ -439,25 +445,33 @@ console.log("Sound playback contract holds (spec §5/§6: five-asset mapping, no
   assert.ok(/background: #D9D9D9;/.test(trackRule), "the light track must be the neutral #D9D9D9 rail (DECISIONS #47: neutral, low-key, not the retired dark well)");
   const trackDark = (dcss17.match(/:root\[data-theme="dark"\] \.dlw \.segbar \{[^}]*\}/) || [""])[0];
   assert.ok(/background: #505050;/.test(trackDark), "the dark track must be the soft clearly-visible #505050 grey (DECISIONS #47)");
-  // the stripe pattern (spec §4.3, the 15.1 geometry with the 16.1 pair):
-  // one repeating-linear-gradient at 150deg ("/" bands rising at a
-  // moderate 30 degrees from horizontal — the owner's "like 30 degree") in
-  // the two family greens ALONE — the pushed-apart deep emerald and bright
-  // mint — two equal bands filling the 20px perpendicular period (20px of
-  // horizontal band each; the retired steep 45deg and shallow 15deg
-  // geometries are gone)
-  const m = dcss17.match(/repeating-linear-gradient\(150deg, #0B5A33 0 ([\d.]+)px, #4CE892 ([\d.]+)px ([\d.]+)px\)/);
-  assert.ok(m, "the run fill must draw its stripes with one 150deg repeating-linear-gradient in the two family greens alone (DECISIONS #46/#48/#49)");
-  const [band1, s2, e2] = [parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3])];
-  assert.ok(Math.abs(s2 - band1) < 0.02 && Math.abs(e2 - 2 * band1) < 0.02, "the two stripe bands must be equally sized (consistent geometry, spec §4.3)");
-  assert.ok(Math.abs(band1 - 10) < 0.02, `the two-shade bands must each be half the 20px perpendicular period (found ${band1}px — the classic moderate read, 20px of band along the bar, spanning the bar height at 30 degrees)`);
+  // the stripe pattern (spec §4.3, the 15.1 geometry with the 17.1
+  // softened pair and soft edges): one repeating-linear-gradient at
+  // 150deg ("/" bands rising at a moderate 30 degrees from horizontal —
+  // the owner's "like 30 degree") in the two family greens ALONE — the
+  // closer deep emerald and bright mint — two equal 10px bands filling
+  // the 20px perpendicular period (20px of horizontal band each), with
+  // each band boundary drawn as a 4px perpendicular SOFT ramp
+  // (6px solid, 4px ramp, 6px solid, 4px ramp) so the diagonal stripe
+  // lines render smooth and dithered instead of aliased stair-steps
+  // (the owner's "the lines are looking jagged and not smooth and soft",
+  // DECISIONS #51)
+  const m = dcss17.match(/repeating-linear-gradient\(150deg, #156F3F 0 ([\d.]+)px, #36D982 ([\d.]+)px, #36D982 ([\d.]+)px, #156F3F ([\d.]+)px\)/);
+  assert.ok(m, "the run fill must draw its stripes with one 150deg repeating-linear-gradient in the two family greens alone, with soft-stop boundaries (DECISIONS #46/#48/#49/#51)");
+  const [darkSolid, bStart, brightEnd, period] = [parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3]), parseFloat(m[4])];
+  const brightSolid = brightEnd - bStart;
+  const ramp = bStart - darkSolid, ramp2 = period - brightEnd;
+  assert.ok(Math.abs(darkSolid - brightSolid) < 0.02, "the two stripe bands must be equally sized (consistent geometry, spec §4.3)");
+  assert.ok(Math.abs(ramp - ramp2) < 0.02, `the two boundary ramps must be equally soft (${ramp}px and ${ramp2}px — symmetric bands)`);
+  assert.ok(ramp >= 3 && ramp <= 5, `the stripe boundary must be a 3-5px perpendicular soft ramp, never a hard stop (found ${ramp}px — the smooth anti-jag edge, DECISIONS #51)`);
+  assert.ok(Math.abs(bStart - period / 2) < 0.02, `the two-shade bands must each be half the ${period}px perpendicular period (found ${bStart}px — the classic moderate read, 20px of band along the bar, spanning the bar height at 30 degrees)`);
   assert.ok(!dcss17.includes("135deg") && !dcss17.includes("165deg"), "the retired steep 45deg and shallow 15deg stripe geometries must be gone (the 15.1 classic 30-degree direction)");
   // the crawl: background-position shifts the gradient phase by EXACTLY one
-  // horizontal period per loop (period 2×band perpendicular; at 150deg the
+  // horizontal period per loop (the 20px perpendicular period; at 150deg the
   // horizontal period = period / sin(30deg)) — the mathematical seamlessness pin
   const kf = dcss17.match(/@keyframes lpb-stripes \{ from \{ background-position: 0 0; \} to \{ background-position: ([\d.]+)px 0; \} \}/);
   assert.ok(kf, "the crawl must be the lpb-stripes background-position keyframe (nothing else may animate)");
-  const travel = parseFloat(kf[1]), horizPeriod = 2 * band1 / Math.sin(Math.PI / 6);
+  const travel = parseFloat(kf[1]), horizPeriod = period / Math.sin(Math.PI / 6);
   assert.ok(Math.abs(travel - horizPeriod) < 0.05, `the crawl must translate exactly one horizontal stripe period per loop (travel ${travel}px vs period ${horizPeriod.toFixed(2)}px) — a seamless cycle`);
   // motion within the spec's tuning range (0.8-1.2s), linear
   const dur = parseFloat((dcss17.match(/lpb-stripes ([\d.]+)s linear infinite/) || [])[1]);
@@ -499,7 +513,7 @@ console.log("Sound playback contract holds (spec §5/§6: five-asset mapping, no
   assert.ok(/\.dlw \.segbar\.run:not\(\.indet\) i \{ animation: none; \}/.test(rm17), "reduced motion must park the stripe crawl");
   assert.ok(!/background/.test(rm17) && !/content/.test(rm17), "reduced motion must keep the static striped fill and the sheen — static lighting, not motion");
 }
-console.log("Classic striped progress bar contract holds (spec §4-5 with the 16.1 calibration: the pushed-apart emerald pair #0B5A33/#4CE892 (5.25:1 — the bright brighter, the dark darker) in the 15.1 150deg stripes at 30deg from horizontal, 20px bands, one exact 40px horizontal period per 0.8-1.2s linear loop, no glow, model-owned width, the neutral light/dark grey track, indeterminate clean band, amber/red static two-shade families, queued neutral, reduced motion parks the crawl and keeps the pattern — DECISIONS #44/#46/#47/#48/#49)");
+console.log("Classic striped progress bar contract holds (spec §4-5 with the 17.1 softened calibration: the closer emerald pair #156F3F/#36D982 (3.38:1 — less contrast, drawn back from the 16.1 extremes) in the 15.1 150deg stripes at 30deg from horizontal, 20px bands crossed by 4px perpendicular soft ramps so the lines render smooth — never hard stops — one exact 40px horizontal period per 0.8-1.2s linear loop, no glow, model-owned width, the neutral light/dark grey track, indeterminate clean band, amber/red static two-shade families, queued neutral, reduced motion parks the crawl and keeps the pattern — DECISIONS #44/#46/#47/#48/#49/#51)");
 
 console.log("New download dialog visibility contract holds (spec §3/§4; composer parity per §6)");
 

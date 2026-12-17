@@ -1,3 +1,22 @@
+
+## Session 17.1 — the softened recalibration battery (2026-12-17)
+
+Battery for the softened recalibration (DECISIONS #51): the
+drawn-back pair #156F3F/#36D982 with the 4px soft ramps. Environment:
+Node 24.23.0, agent-browser (Chrome 158 headless, DPR 2), PIL. Honest
+boundary: no Rust toolchain is available in this recycled sandbox —
+cargo not run; no Rust source changed (the 12.1/13.1/15.1/16.1
+precedent; the 110/0/11 record at the 0.9.6 cut stands).
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 519 ms; tsc clean; vite 7 assets (download.css carries the softened soft-stop striped pair) |
+| `npm run check` | **PASS** — 10 contract groups; §17 now the 17.1 softened contract ("…the closer emerald pair #156F3F/#36D982 (3.38:1 — less contrast, drawn back from the 16.1 extremes) in the 15.1 150deg stripes at 30deg from horizontal, 20px bands crossed by 4px perpendicular soft ramps so the lines render smooth — never hard stops — one exact 40px horizontal period per 0.8-1.2s linear loop, no glow, model-owned width, the neutral light/dark grey track, indeterminate clean band, amber/red static two-shade families, queued neutral, reduced motion parks the crawl and keeps the pattern — DECISIONS #44/#46/#47/#48/#49/#51"); §19 and the rest unchanged |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| QA captures (qa/session-17-1/) | **16 state captures + bar crops + the real-speed crawl GIF + loop-eval.json** — computed evidence all green: every fill truthful, the softened soft-stop two-green 150deg gradient string live in-browser (rgb(21,111,63)/rgb(54,217,130) with the 6/10/16/20px stop series) with the retired 16.1 rgb values absent, tracks rgb(217,217,217)/rgb(80,80,80) exact, pause icon live, armed rgb(220,38,38) exact, crawl on run states only, RM parked + striped |
+| PIL (pil-verification.json) | **all green — the round's headline pins** — the softness: every regular boundary's blend-fraction span measures 11-12 dev px (a hard-stop edge spans ~1), and the max adjacent-pixel step along the regular region is 7-15 units (the retired hard edge jumped ~106 in one pixel); the boundary rising at 29.4 degrees from horizontal over 65 per-boundary tracks; equal-band cadence at 28/29 dev px medians (period 80); the retired 16.1 extremes absent as rendered colors and the retired mid greens never forming a >=6px solid band (the soft ramp traverses them only in its dither); the RM interior bit-identical across the frozen pair; the phase-dependent leading wedge reconfirmed on the 16.1 crop (X8 B6 A56 — the recorded 15.1 phenomenon, unchanged, recorded not failed) |
+| VLM (vlm/) | one round (7 close crops) **SHIP 0 Critical / 0 Major** — "the band boundaries read as smooth, blended transitions ... the old jagged sawtooth edges are gone"; the two Minors informational (small-fill band count) (VLM-RESULTS Session 17.1) |
+
 ## Session 16.2 / Release 0.9.7 — the battery at the release state (2026-12-17)
 
 The cut ran the battery at the bumped version, environment carried

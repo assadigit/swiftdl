@@ -1,3 +1,29 @@
+
+## Session 17.1 — the softened recalibration review (2026-12-17)
+
+One VLM round over qa/session-17-1/ (full output in
+qa/session-17-1/vlm/round1-close-crops.json), reviewing the
+owner-directed softening of DECISIONS #51 — the drawn-back pair
+(#156F3F/#36D982, 3.38:1) with the 4px soft ramps in the unchanged
+15.1 geometry.
+
+**Round 1 — 7 close crops (run dark x2, run light x2, paused dark,
+failed dark, RM frozen).** Findings: Critical — none. Major — none.
+Section verdicts: (a) "one emerald family, calmer contrast, still
+legible — the banding is still clearly legible in both dark and
+light themes, and the stripe rhythm is comfortable to look at"
+(neither washed-out nor harsh); (b) "the band boundaries read as
+smooth, blended transitions ... there are no hard aliased
+stair-steps anywhere; the old jagged sawtooth edges are gone"
+(~30 degrees consistent, no moire, no mush — "the two greens remain
+distinct through the blend"); (c) the amber/red static states carry
+"the same soft-ramp stripe geometry," frozen; (d) clipping clean, no
+glow. Minor — (1) the mint band's amplitude near the quiet floor at
+1x DPR on low-quality displays (an audit note; the pair is
+deliberately calmer this round by the owner's own call); (2) the
+shortest fill shows one mint crest (cosmetic/informational — a fill
+percentage, not a defect). Verdict: **SHIP 0C/0M**.
+
 ## Session 16.1 — The green pair pushed apart review (2026-12-17)
 
 Two VLM rounds over qa/session-16-1/ (full outputs in

@@ -1,0 +1,319 @@
+{
+ "crops": {
+  "completed-dark": {
+   "row_spread": 0
+  },
+  "completed-light": {
+   "row_spread": 0
+  },
+  "failed-29-light": {
+   "red_bright": true,
+   "red_dark": true,
+   "softness_widths_devpx": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "failed-32-dark": {
+   "red_bright": true,
+   "red_dark": true,
+   "softness_widths_devpx": [
+    12,
+    11,
+    12,
+    11,
+    12,
+    11,
+    11
+   ]
+  },
+  "paused-34-light": {
+   "amber_bright": true,
+   "amber_dark": true,
+   "softness_widths_devpx": [
+    12,
+    11,
+    12,
+    11,
+    12,
+    11,
+    11
+   ]
+  },
+  "paused-37-dark": {
+   "amber_bright": true,
+   "amber_dark": true,
+   "softness_widths_devpx": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "run-17-dark": {
+   "bgPos": "16.664px 0px",
+   "boundary_slopes": [
+    -1.726,
+    -1.726,
+    -1.786,
+    -1.786,
+    -1.771,
+    -1.771,
+    -1.8,
+    -1.8,
+    -2.0,
+    -2.0
+   ],
+   "bright_solid_devpx": [
+    28,
+    28
+   ],
+   "dark_solid_devpx": [
+    29,
+    29
+   ],
+   "has_bright": true,
+   "has_dark": true,
+   "leading_wedge_gap_devpx": null,
+   "max_adjacent_step_regular": 15,
+   "mid_band_hits": 0,
+   "periods_devpx": [
+    80
+   ],
+   "retired_out_of_range_hits": 0,
+   "softness_widths_devpx": [
+    21,
+    11,
+    11
+   ],
+   "step_spikes_excluded": [
+    31
+   ]
+  },
+  "run-17-light": {
+   "bgPos": "16.6614px 0px",
+   "boundary_slopes": [
+    -1.726,
+    -1.726,
+    -1.786,
+    -1.786,
+    -1.771,
+    -1.771,
+    -1.8,
+    -1.8,
+    -2.0,
+    -2.0
+   ],
+   "bright_solid_devpx": [
+    28,
+    28
+   ],
+   "dark_solid_devpx": [
+    29,
+    29
+   ],
+   "has_bright": true,
+   "has_dark": true,
+   "leading_wedge_gap_devpx": null,
+   "max_adjacent_step_regular": 12,
+   "mid_band_hits": 0,
+   "periods_devpx": [
+    80
+   ],
+   "retired_out_of_range_hits": 0,
+   "softness_widths_devpx": [
+    17,
+    11,
+    11
+   ],
+   "step_spikes_excluded": []
+  },
+  "run-35-light": {
+   "bgPos": "16.664px 0px",
+   "boundary_slopes": [
+    -1.726,
+    -1.726,
+    -1.726,
+    -1.726,
+    -1.786,
+    -1.786,
+    -1.786,
+    -1.786,
+    -1.771,
+    -1.771,
+    -1.771,
+    -1.771,
+    -1.8,
+    -1.8,
+    -1.8,
+    -1.8,
+    -2.0,
+    -2.0,
+    -2.0,
+    -2.0
+   ],
+   "bright_solid_devpx": [
+    28,
+    28,
+    28,
+    28
+   ],
+   "dark_solid_devpx": [
+    20,
+    29,
+    29,
+    29
+   ],
+   "has_bright": true,
+   "has_dark": true,
+   "leading_wedge_gap_devpx": null,
+   "max_adjacent_step_regular": 8,
+   "mid_band_hits": 0,
+   "periods_devpx": [
+    80,
+    80,
+    80
+   ],
+   "retired_out_of_range_hits": 0,
+   "softness_widths_devpx": [
+    31,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "step_spikes_excluded": [
+    33,
+    73
+   ]
+  },
+  "run-35-light-track": {
+   "rail_visible": true
+  },
+  "run-38-dark": {
+   "bgPos": "17.3294px 0px",
+   "boundary_slopes": [
+    -1.738,
+    -1.738,
+    -1.738,
+    -1.738,
+    -1.738,
+    -1.714,
+    -1.714,
+    -1.714,
+    -1.714,
+    -1.714,
+    -1.714,
+    -1.714,
+    -1.714,
+    -1.714,
+    -1.714,
+    -1.8,
+    -1.8,
+    -1.8,
+    -1.8,
+    -1.8,
+    -1.7,
+    -1.7,
+    -1.7,
+    -1.7,
+    -1.7
+   ],
+   "bright_solid_devpx": [
+    28,
+    28,
+    28,
+    28
+   ],
+   "dark_solid_devpx": [
+    28,
+    28,
+    28,
+    28
+   ],
+   "has_bright": true,
+   "has_dark": true,
+   "leading_wedge_gap_devpx": 46,
+   "max_adjacent_step_regular": 7,
+   "mid_band_hits": 0,
+   "periods_devpx": [
+    80,
+    80,
+    80
+   ],
+   "retired_out_of_range_hits": 0,
+   "softness_widths_devpx": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "step_spikes_excluded": [
+    33,
+    56
+   ]
+  },
+  "run-38-dark-track": {
+   "rail_visible": true
+  }
+ },
+ "rm_interior_diff_bbox": "None",
+ "summary": {
+  "boundary_angle_deg": 29.4,
+  "boundary_slope_dx_per_dy": -1.771,
+  "bright_solid_median_devpx": 28,
+  "dark_solid_median_devpx": 29,
+  "leading_wedge": {
+   "run-38-dark": {
+    "bgPos_css": "17.3294px 0px",
+    "gap_devpx": 46
+   }
+  },
+  "leading_wedge_note": "the phase-dependent shortened first band at the fill head \u2014 the 15.1-recorded \"partial leading wedge inherent to every crawling striped pill\", reconfirmed present in the 16.1 crop (X8 B6 A56 ...) and unchanged by the soft ramps",
+  "n_boundary_tracks": 65,
+  "n_transitions": 20,
+  "period_median_devpx": 80,
+  "softness_width_median_devpx": 12,
+  "softness_width_min_devpx": 11
+ },
+ "verdicts": {
+  "both 17.1 greens live in every run crop": true,
+  "bright solid cores present (~24-28 dev px)": true,
+  "completed fill flat (completed-dark, spread 0)": true,
+  "completed fill flat (completed-light, spread 0)": true,
+  "dark solid cores present (~24-28 dev px)": true,
+  "equal two-band cadence": true,
+  "failed red boundaries soft (failed-29-light)": true,
+  "failed red boundaries soft (failed-32-dark)": true,
+  "failed red family live (failed-29-light)": true,
+  "failed red family live (failed-32-dark)": true,
+  "max adjacent-pixel RGB step in the regular region <= 20 (a smooth dithered ramp; measured 7-15; a hard edge jumps ~106)": true,
+  "neutral track rail visible beyond the fill (run-35-light)": true,
+  "neutral track rail visible beyond the fill (run-38-dark)": true,
+  "only the recorded phase-dependent wedge/fill-edge spikes exceed a 20-unit step (isolated, ~2 per capture)": true,
+  "paused amber boundaries soft (paused-34-light)": true,
+  "paused amber boundaries soft (paused-37-dark)": true,
+  "paused amber family live (paused-34-light)": true,
+  "paused amber family live (paused-37-dark)": true,
+  "period ~80 dev px (40 css px)": true,
+  "queued neutral (no green stripes)": true,
+  "reduced-motion: the striped fill interior is bit-identical across the pair (crawl parked; only the model-owned edge/text tick moves)": true,
+  "retired 16.1 extremes + 15.1 dark + indet base absent as rendered colors (tol 2)": true,
+  "retired mid greens (15.1 bright/14.1/13.1) never form a >=6px solid band (the soft ramp traverses them only in its dither)": true,
+  "soft boundaries: every regular transition spans >= 9 dev px in blend fraction (a 16px ramp; a hard edge spans ~1)": true,
+  "stripe boundaries rise at ~30 degrees from horizontal": true
+ }
+}

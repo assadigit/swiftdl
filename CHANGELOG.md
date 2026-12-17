@@ -6,6 +6,17 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The per-download window's striped progress bar is softened to the
+  owner's 0.9.7 real-machine review: the two greens are drawn back
+  together — a calmer contrast between the deep emerald and the
+  bright mint, roughly midway between the previous two calibration
+  steps — and each stripe boundary is now drawn as a short soft
+  gradient ramp instead of a hard edge, so the diagonal lines render
+  smooth and gently blended rather than jagged. The stripe angle,
+  width, crawl speed and every state treatment (paused amber,
+  failed red, queued, completed, indeterminate) are unchanged.
+
 ## [0.9.7] - 2026-12-17
 
 ### Changed

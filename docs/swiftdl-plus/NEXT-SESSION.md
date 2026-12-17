@@ -169,6 +169,26 @@ a pending macOS note, published on the owner's explicit directive;
 re-running release.yml on the v0.9.7 tag attaches the universal
 build when capacity returns).
 
+Session 17.1 (2026-12-17) delivered THE SOFTENED
+RECALIBRATION (the owner's third contrast review with a Motrix-style
+smooth-bar reference picture: "The contrast between hues is too much.
+I want less contrast. also the lines are looking jagged and not
+smooth and soft." — the run fill's two greens drawn back together to
+deep emerald #156F3F alternating with bright mint #36D982, 3.38:1,
+between the retired 15.1 and 16.1 pairs, both hue-locked, the
+average still reading the approved family; and the stripe boundaries
+redrawn as 4px perpendicular soft ramps (6px solid / 4px ramp / 6px
+solid / 4px ramp) so the diagonal lines render smooth and dithered
+instead of aliased stairs; the amber/red families carry the same
+soft geometry; every 15.1 geometry/motion pin carried verbatim; the
+retired 16.1 tokens pinned GONE; DECISIONS #51, the QA evidence in
+qa/session-17-1/ incl. the 11-12-dev-px softness spans and the
+29.4-degree boundary measurement over 65 tracks, the overhead-free
+40.01 css px/s loop proof, VLM one round SHIP 0C/0M, battery green —
+cargo not run, no Rust toolchain in this recycled sandbox and no Rust
+source changed, the 15.1/16.1 precedent). CHANGELOG [Unreleased]
+carries the entry for the owner's next cut.
+
 ## Repository state
 
 - Branch `main`, direct commits, no force-push (DECISIONS #1). The

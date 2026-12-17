@@ -545,6 +545,32 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 
 **Risks / blockers:** none.
 
+
+## Session 17.1 — the softened recalibration (2026-12-17)
+
+The owner's third contrast review, with a Motrix-style smooth-bar
+reference picture (44444.png): "The contrast between hues is too
+much. I want less contrast. also the lines are looking jagged and not
+smooth and soft." Two calls, two changes (DECISIONS #51): the run
+fill's two greens drawn back together — deep emerald #156F3F
+alternating with bright mint #36D982 (3.38:1, between the retired
+15.1 pair's 2.49:1 and the retired 16.1 pair's 5.25:1, both
+hue-locked to the family, the average still reading the approved
+emerald) — and the stripe boundaries redrawn as 4px perpendicular
+soft ramps (6px solid / 4px ramp / 6px solid / 4px ramp) so the
+diagonal lines render smooth and dithered instead of aliased stairs;
+the amber/red families carry the same soft geometry; every 15.1
+geometry/motion pin carries verbatim. §17 rewritten to the softened
+pins; QA in qa/session-17-1/ (16 captures + crops + the crawl GIF +
+loop-eval 40.01 css px/s; PIL: softness 11-12 dev px on every
+regular boundary, the boundary rising at 29.4 degrees over 65
+tracks, period 80, cadence equal, the retired 16.1 hexes absent, the
+RM interior bit-identical; the leading wedge reconfirmed pre-existing
+on the 16.1 crop; VLM one round SHIP 0C/0M), battery green — cargo
+not run, no Rust toolchain in this recycled sandbox and no Rust
+source changed (the 15.1/16.1 precedent). CHANGELOG [Unreleased]
+carries the entry for the owner's next cut.
+
 ## Session 16.2 — Release 0.9.7 cut on the owner's use-it directive (2026-12-17)
 
 The owner's "Release it as a new version so i can use" closed the

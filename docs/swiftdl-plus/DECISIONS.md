@@ -1689,6 +1689,80 @@ at the repo root).
     precedent; the 110/0/11 record at the 0.9.6 cut stands). Records
     updated in PROGRESS / TEST-RESULTS / NEXT-SESSION.
 
+
+51. **Session 17.1 — the softened recalibration on the owner's third
+    contrast review (2026-12-17): the pair drawn back together and the
+    stripe boundaries softened — two owner calls, two changes, every
+    other pin carried.** The owner reviewed the 0.9.7 state with a
+    Motrix-style smooth-bar reference picture (44444.png) and wrote:
+    "The contrast between hues is too much. I want less contrast. also
+    the lines are looking jagged and not smooth and soft." Two calls
+    made and recorded. **(a) The run fill's two greens are drawn back
+    together in place: deep emerald #156F3F alternating with bright
+    mint #36D982** — both shades pulled back toward the middle from
+    the retired 16.1 extremes (the dark up from 20% to 26% lightness,
+    the bright down from 60% to 53%), both hue-locked to the
+    emerald family's 148 degrees, the pair at 3.38:1 — between the
+    retired 15.1 pair's 2.49:1 and the retired 16.1 pair's 5.25:1 —
+    so the fill reads as one softly striped emerald (the fill's sRGB
+    average, #25A460, sits on the approved 13.1 family read). The
+    retired 16.1 tokens are recorded here by name — deep #0B5A33,
+    mint #4CE892 — pinned GONE from the sheet and from the run crops
+    (PIL: zero pixels within tolerance on all four run captures; the
+    retired mid greens of 15.1/14.1/13.1 now sit inside the soft
+    ramp's own color span, so their pin is "never a solid band," and
+    PIL confirms no >=6px run within tolerance on any run crop).
+    **(b) The stripe boundaries are drawn as soft ramps instead of
+    hard stops: the gradient's stops now read 6px solid, 4px ramp,
+    6px solid, 4px ramp in the 20px perpendicular period** — the
+    owner's "the lines are looking jagged and not smooth and soft"
+    taken at the rendering root: a hard-stop diagonal edge aliases
+    into a staircase on the 12px pill, while a 4px perpendicular
+    gradient ramp renders smooth and dithered (PIL: every regular
+    boundary's blend-fraction span measures 11-12 dev px where a hard
+    edge spans ~1; the max adjacent-pixel step along the regular
+    region is 7-15 units where the retired hard edge jumped ~106 in
+    one pixel). The geometry and motion pins carry verbatim (one
+    150deg repeating-linear-gradient, two equal 10px bands in the
+    20px period, the exact 40px-per-1s seamless crawl — every #48
+    pin stands; only the stops' interior changes). The paused amber
+    and failed red families carry the same soft-stop geometry with
+    their recorded quieter pairs. **(c) Everything else holds: the
+    14.1 per-theme neutral track rails, the flat #168C50
+    indeterminate band, the queued/done treatments, the restrained
+    sheen, the no-glow pins, the engineering layer and every
+    identifier untouched** — the owner's text scopes the contrast and
+    softness calls to the striped fill's own rendering. §17 rewritten
+    to the new pins (the drawn-together token pair, the soft-stop
+    regex with the 3-5px ramp width pin, the retired 16.1 hexes added
+    to the GONE list). QA (qa/session-17-1/): 16 state captures +
+    bar crops + the real-speed crawl GIF + the overhead-free
+    animation-clock loop proof (loop-eval.json: 40.01 css px/s,
+    seamless); computed evidence — the softened soft-stop two-green
+    150deg gradient string live in-browser on every striped capture
+    (rgb(21,111,63)/rgb(54,217,130)) with the retired 16.1 rgb
+    values absent, tracks rgb(217,217,217)/rgb(80,80,80) exact, fills
+    truthful, RM parked + striped; PIL — the boundary rising at 29.4
+    degrees from horizontal measured over 65 per-boundary tracks, the
+    equal-band cadence at 28/29 dev px medians (period 80), the
+    softness spans 11-12 dev px on every regular boundary of every
+    state family (green, amber, red), the retired out-of-range hexes
+    absent, the RM interior bit-identical across the frozen pair (the
+    crawl parked; only the model-owned fill-edge/text tick moves);
+    the phase-dependent leading wedge at the fill head reconfirmed on
+    the 16.1 crop (X8 B6 A56) — the recorded 15.1 phenomenon inherent
+    to every crawling striped pill, unchanged by the soft ramps and
+    recorded, not failed. VLM one round (7 close crops) SHIP 0C/0M —
+    "the band boundaries read as smooth, blended transitions ... the
+    old jagged sawtooth edges are gone," the two Minors informational
+    (small-fill band count). Battery: build 519 ms, npm run check 10
+    contract groups (§17 now the 17.1 softened contract), extension
+    exit 0; cargo not run this session — no Rust toolchain in this
+    recycled sandbox and no Rust source changed (the
+    12.1/13.1/15.1/16.1 precedent; the 110/0/11 record at the 0.9.6
+    cut stands). CHANGELOG [Unreleased] carries the entry for the
+    owner's next cut.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no
