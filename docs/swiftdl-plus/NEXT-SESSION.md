@@ -103,6 +103,26 @@ real-speed crawl GIF, PIL 30/30-dev-px 1:1 cadence with the mint
 absent everywhere, VLM two rounds SHIP 0C/0M, the full before/after
 battery green — cargo 110/0/11 reproduced on the clean HEAD in the
 fresh sandbox, not re-run after (no Rust change, the 12.1 precedent)).
+Session 14.1 (2026-12-17) delivered the BROAD SHALLOW CALIBRATION
+(the owner's reference-picture round: "I want a little broader stripes.
+with just very slightly less contrast between shades… you can see
+it's different from yours" — the reference bar's stripes measured at
+~15° from horizontal in bands of ~one bar-height, so the run fill
+went to one 165deg repeating gradient of two equal 4.141px bands
+(each ~16px along the bar) with the second green eased to #1F9959
+(1.175:1); the track retired the graphite well for the per-theme
+neutral rail — light #D9D9D9, dark #505050, the owner's "neutral and
+low-key" light / "softer grey, more visible" dark; the armed cancel
+took the dedicated standard vibrant #DC2626; the run card's Pause
+button carries the pause glyph — DECISIONS #47, the recalibrated §17
+plus the new §19, the QA evidence in qa/session-14-1/ incl. the
+overhead-free loop-precise crawl proof at 32.05 css px/s, VLM two
+rounds SHIP 0C/0M, full battery green — cargo 110/0/11 reproduced on
+the clean HEAD before the CSS-only edits, not re-run after) and cut
+RELEASE 0.9.6 with it on the owner's "I think we're good to go"
+(DECISIONS #47; tag v0.9.6 on the release chore commit, release.yml
+dispatched on the tag — the owner tests from the draft and
+publishes).
 
 ## Repository state
 

@@ -50,26 +50,28 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
    SWIFTDL-PLUS-STRIPED-PROGRESS-SPEC.md §4-5 — the owner-approved
    direction, 2026-12-16, deliberately superseding the 11.1-11.5
    wave/glow concept for this component; palette revised 2026-12-17 by
-   the owner's 0.9.5 real-machine review, DECISIONS #46): a saturated
-   emerald fill whose surface carries exactly TWO shades of green —
-   deep emerald and a quieter mid green, low contrast, subtle — in
-   diagonal stripes that crawl continuously while downloading: the
-   bar reads as one calm emerald with a quiet stripe surface, classic
-   macOS progress energy from the stripes themselves, not from glow.
-   No organic wave, no travelling
+   the owner's 0.9.5 real-machine review, DECISIONS #46; geometry and
+   track recalibrated 2026-12-17 against the owner's reference picture,
+   DECISIONS #47): a saturated emerald fill whose surface carries exactly
+   TWO shades of green — deep emerald and a quieter mid green, low
+   contrast, subtle — in BROAD SHALLOW diagonal stripes that crawl
+   continuously while downloading: the bar reads as one calm emerald
+   with a quiet stripe surface, classic progress energy from the
+   stripes themselves, not from glow. No organic wave, no travelling
    reflection, no endpoint flare, no heavy bevel: only a restrained
    static sheen (spec §4.4). Palette (spec §4.2, as narrowed by
-   DECISIONS #46): deep emerald #168C50 and mid green #239F5D — the
-   loud mint band of the 12.1 three-tone read is retired (its token
-   is recorded by name in DECISIONS #46, never in this sheet) —
-   graphite track #383838 with
-   the #4A4A4A edge. This sheet only download.html loads, so every
-   rule scopes to the window's own bar; the list and inspector bars
-   (.rbar/.ins-bar in styles.css) keep their frozen 3.1 geometry and
-   treatment (DECISIONS #44: at their 4px the stripe effect is not
-   legible, and the striped spec's compact 8-10px scale would be an
-   unrelated layout change its non-goals forbid). The 12px chunky
-   scale stays from the owner's v0.9.0 real-machine pass (3f15c80).
+   DECISIONS #46 and eased again by #47): deep emerald #168C50 and
+   mid green #1F9959 — the retired tokens (the 12.1 three-tone's
+   loud mint, the 13.1 second green, the graphite track pair) are
+   recorded by name in DECISIONS #46/#47, never in this sheet — and
+   the track is the 14.1 neutral grey rail below. This sheet only
+   download.html loads, so every rule scopes to the window's own bar;
+   the list and inspector bars (.rbar/.ins-bar in styles.css) keep
+   their frozen 3.1 geometry and treatment (DECISIONS #44: at their
+   4px the stripe effect is not legible, and the striped spec's
+   compact 8-10px scale would be an unrelated layout change its
+   non-goals forbid). The 12px chunky scale stays from the owner's
+   v0.9.0 real-machine pass (3f15c80).
 
    Truthfulness is structural (unchanged from 11.1): the fill <i> keeps
    its imperative width from the download model alone (segBar in
@@ -90,22 +92,26 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
    the flat --green (styles.css). */
 .dlw .segbar {
   height: 12px; border-radius: 999px; overflow: visible;
-  background: #383838;
+  background: #D9D9D9;
   box-shadow:
-    inset 0 1px 2px rgba(0, 0, 0, .45),
-    inset 0 0 0 1px rgba(0, 0, 0, .22),
-    0 0 0 1px rgba(74, 74, 74, .45);
+    inset 0 1px 2px rgba(0, 0, 0, .07),
+    inset 0 0 0 1px rgba(0, 0, 0, .05),
+    0 0 0 1px rgba(0, 0, 0, .10);
 }
-/* the recessed graphite well the concept shows (spec tokens: track
-   #383838, edge #4A4A4A): one graphite read in BOTH themes — the warm
-   light card gains the same dark recess, so the emerald always sits in
-   a well that is clearly deeper than its card */
+/* the track (Session 14.1, DECISIONS #47 — the owner's calibration):
+   neutral and low-key per theme, retiring the single dark graphite well
+   that read too dark and too contrasty on the warm light card and all
+   but vanished against the dark one. Light: a neutral #D9D9D9 rail
+   (1.34:1 on the card — visible, quiet). Dark: the reference's soft
+   #505050 grey (1.76:1 — clearly visible, gentler than the retired
+   near-black). The recess stays as a whisper: faint insets and a
+   hairline ring, never a dark well. */
 :root[data-theme="dark"] .dlw .segbar {
-  background: #383838;
+  background: #505050;
   box-shadow:
-    inset 0 1px 2px rgba(0, 0, 0, .5),
-    inset 0 0 0 1px rgba(0, 0, 0, .24),
-    0 0 0 1px rgba(74, 74, 74, .5);
+    inset 0 1px 2px rgba(0, 0, 0, .35),
+    inset 0 0 0 1px rgba(0, 0, 0, .18),
+    0 0 0 1px rgba(0, 0, 0, .45);
 }
 /* the travelling indeterminate band must stay clipped to the track */
 .dlw .segbar.indet { overflow: hidden; }
@@ -113,27 +119,30 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
    filled region; the width keeps coming from the model (styles.css) */
 .dlw .segbar i { border-radius: 999px; overflow: hidden; }
 
-/* downloading: the two-shade striped treatment (spec §4.2-4.3, the
-   13.1 palette revision) — the pattern IS the personality, now in
-   exactly two greens: one repeating-linear-gradient at 135deg
-   ("/" bands, the classic macOS lean) alternating deep emerald
-   #168C50 with mid green #239F5D — two equal 10.605px bands in the
-   UNCHANGED 21.21px perpendicular period, so at 45 degrees the
-   horizontal period stays exactly 30px (21.21 × √2) and the crawl's
-   one-period translation, its 1s cadence and its seamlessness math
-   carry over verbatim from 12.1 — only the palette narrows; the
-   geometry and the motion are untouched. The crawl animates
-   background-position by exactly that 30px per loop — the cycle
-   lands on identical pixels, seamless, linear, left-to-right, one
-   period per second (spec §5.1's 0.8-1.2s window). The same two
-   greens serve both themes (spec §5.5: light keeps the same fill
-   and stripe contrast; only the card around it differs). */
+/* downloading: the two-shade striped treatment (spec §4.2-4.3, the 14.1
+   broad-shallow calibration against the owner's reference picture —
+   DECISIONS #47) — the pattern IS the personality, in exactly two
+   greens: one repeating-linear-gradient at 165deg ("/" bands rising at
+   a shallow 15 degrees from horizontal — the owner's reference kind:
+   BROAD shallow diagonal stripes, not the retired steep 45-degree
+   slivers) alternating deep emerald #168C50 with mid green #1F9959 —
+   two equal 4.141px bands in the 8.282px perpendicular period, so each
+   band reads ~16px wide along the bar (a third broader than the retired
+   45-degree geometry's horizontal footprint) and the two shades sit a
+   touch closer than the 13.1 pair (1.175:1, down from 1.263:1 — the
+   owner's "very slightly less contrast"). The crawl animates
+   background-position by exactly one horizontal period per loop —
+   8.282 / sin(15deg) = 32.00px — so the cycle lands on identical
+   pixels, seamless, linear, left-to-right, one period per second
+   (spec §5.1's 0.8-1.2s window). The same two greens serve both
+   themes (spec §5.5: light keeps the same fill and stripe contrast;
+   only the card around it differs). */
 .dlw .segbar.run:not(.indet) i {
   background-color: #168C50;
-  background-image: repeating-linear-gradient(135deg, #168C50 0 10.605px, #239F5D 10.605px 21.21px);
+  background-image: repeating-linear-gradient(165deg, #168C50 0 4.141px, #1F9959 4.141px 8.282px);
   animation: lpb-stripes 1s linear infinite;
 }
-@keyframes lpb-stripes { from { background-position: 0 0; } to { background-position: 30px 0; } }
+@keyframes lpb-stripes { from { background-position: 0 0; } to { background-position: 32px 0; } }
 /* the subtle sheen (spec §4.4: "extremely restrained and secondary to
    the stripe pattern"): one static vertical gloss shared by the
    striped states — a whisper of light across the top third, a whisper
@@ -156,17 +165,17 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 
 /* paused: amber, static (spec §5.4: the stripes may stay as a static
    pattern for visual consistency, but they must not move) — the
-   approved 11.1 amber family in the same 135deg band geometry,
-   reduced to its two quieter shades (13.1 family consistency: a loud
-   cream band would clash with the run bar's subtle two-green read),
-   frozen: the state colour clearly overrides the emerald */
+   approved 11.1 amber family in the same broad shallow 165deg band
+   geometry, reduced to its two quieter shades (13.1 family consistency:
+   a loud cream band would clash with the run bar's subtle two-green
+   read), frozen: the state colour clearly overrides the emerald */
 .dlw .segbar.paused i {
   background-color: #8F6209;
-  background-image: repeating-linear-gradient(135deg, #8F6209 0 10.605px, #B4770E 10.605px 21.21px);
+  background-image: repeating-linear-gradient(165deg, #8F6209 0 4.141px, #B4770E 4.141px 8.282px);
 }
 :root[data-theme="dark"] .dlw .segbar.paused i {
   background-color: #A8740F;
-  background-image: repeating-linear-gradient(135deg, #A8740F 0 10.605px, #C8862C 10.605px 21.21px);
+  background-image: repeating-linear-gradient(165deg, #A8740F 0 4.141px, #C8862C 4.141px 8.282px);
 }
 /* queued: neutral, static (v2 spec §5.3 — the download.ts adds the class
    alongside `paused`, and this rule — placed after the paused rule —
@@ -182,15 +191,15 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
     linear-gradient(0deg, rgba(235, 235, 231, .18), rgba(235, 235, 231, 0) 2.5px),
     linear-gradient(180deg, #7D827B, #696E67 40%, #585C56);
 }
-/* error: red, static — the 11.1 red family in the same frozen band
-   geometry, reduced to its two quieter shades (13.1) */
+/* error: red, static — the 11.1 red family in the same frozen broad
+   shallow band geometry, reduced to its two quieter shades (13.1) */
 .dlw .segbar.error i {
   background-color: #A32F2B;
-  background-image: repeating-linear-gradient(135deg, #A32F2B 0 10.605px, #C23B36 10.605px 21.21px);
+  background-image: repeating-linear-gradient(165deg, #A32F2B 0 4.141px, #C23B36 4.141px 8.282px);
 }
 :root[data-theme="dark"] .dlw .segbar.error i {
   background-color: #B23F3A;
-  background-image: repeating-linear-gradient(135deg, #B23F3A 0 10.605px, #D75A55 10.605px 21.21px);
+  background-image: repeating-linear-gradient(165deg, #B23F3A 0 4.141px, #D75A55 4.141px 8.282px);
 }
 /* done keeps the existing completed treatment (flat --green, styles.css) */
 
@@ -255,7 +264,12 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 .d-foot { display: flex; align-items: center; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
 .d-foot .btn { height: 40px; padding: 0 18px; border-radius: 9px; }
 .d-foot .btn.primary { padding: 0 22px; font-weight: 600; box-shadow: 0 1px 2px color-mix(in srgb, var(--primary-bg) 45%, transparent); }
-.d-foot .btn.armed { background: var(--red); color: var(--on-accent); }
+/* Session 14.1 (DECISIONS #47): the armed cancel confirms in the
+   standard vibrant red the owner asked for — #DC2626, one token in both
+   themes (white label 4.83:1) — instead of the muted brick/salmon
+   members of the text-grade --red family, which stay reserved for
+   quiet text and the bar's static failed treatment. */
+.d-foot .btn.armed { background: #DC2626; color: var(--on-accent); }
 .note { margin: 14px 0 0; font-size: 12px; }
 
 /* Torrent file picker */

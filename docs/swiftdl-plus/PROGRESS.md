@@ -545,6 +545,83 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 
 **Risks / blockers:** none.
 
+## Session 14.1 — The broad shallow calibration + 0.9.6 (2026-12-17)
+
+The owner's calibration round arrived with a reference picture and
+their own real-machine screenshot: "I want a little broader stripes.
+with just very slightly less contrast between shades. Also the Black
+bar(behind progress bar) is too dark in light mode (it can be a
+neutral and low-key, it's too contrasty. and too dark in darkmode,
+it should be more visible (the line behind progress bar) like a
+softer grey. fix this. and I think we're good to go. Also I dont
+like the red you used for cancel download, use a more vibrant and
+standard red color. also add a pause icon next to pause button. I
+send you a picture to see exactly what kind of stripped bar i want,
+you can see it's different from yours." The reference picture's own
+striped bar was measured pixel-precisely (boundary drift 3.6 px per
+row + an independent VLM read of an upscaled crop agreeing): broad
+bands of ~one bar-height each rising at ~15° from horizontal — the
+"kind" the owner meant, structurally different from the shipped
+45° slivers (DECISIONS #47).
+
+**Completed:**
+
+1. **The broad shallow geometry (DECISIONS #47a)** — download.css's
+   run fill is now one repeating-linear-gradient at 165deg ("/"
+   bands rising 15° from horizontal): two equal 4.141px perpendicular
+   bands in the 8.282px period, each reading ~16px along the bar (a
+   third broader than the retired geometry's horizontal footprint).
+   The crawl's seamlessness math generalises — travel == perpendicular
+   period / sin(15°) = 32.00px — so the keyframe translates exactly
+   one horizontal period per 1s linear loop and the cycle lands on
+   identical pixels; the paused amber and failed red families carry
+   the same geometry frozen; the indeterminate band, queued, done and
+   the list/inspector bars are untouched.
+2. **The palette eased one more step (DECISIONS #47b)** — #168C50
+   alternating with #1F9959 (contrast 1.175:1, from 1.263:1), the
+   owner's "very slightly less contrast" read against the delivered
+   13.1 pair (the reference's own pair sits at 2.4:1, which the
+   owner's text declines). The retired 13.1 second green is pinned
+   GONE from the sheet by the rewritten §17.
+3. **The per-theme neutral track (DECISIONS #47c)** — light #D9D9D9
+   (1.34:1 on the warm card — the retired well read at 10.5:1, the
+   "too dark, too contrasty" of the owner's note), dark #505050
+   (1.76:1, the reference's own grey — the retired well sat at
+   1.09:1 and vanished). The recess survives as faint insets and a
+   hairline ring.
+4. **The footer action row (DECISIONS #47d/e + the new §19)** — the
+   armed cancel confirms in the standard vibrant #DC2626 (one token
+   in both themes, white label 4.83:1; the text-grade --red family
+   stays reserved for quiet text and the bar's static failed
+   treatment), and the run card's Pause button carries the icon
+   set's own pause glyph beside its label. The §19 contract group
+   pins both.
+5. **QA (qa/session-14-1/)** — 16 full-window 2x captures + 14 bar
+   crops + the real-speed crawl GIF + loop-precise.txt over the state
+   matrix: computed evidence — the 165deg two-green gradient string
+   live in-browser, tracks rgb(217,217,217)/rgb(80,80,80) exact,
+   pause glyph live, armed rgb(220,38,38) exact, crawl on run states
+   only, fills truthful within 0.7pp; PIL — equal-band cadence
+   exactly 32/32 dev px (period 64) at every fill and theme, retired
+   shades/graphite absent from the flat rail, stripes clipped, RM
+   bar bit-identical, and the crawl pinned at 32.05 css px/s by the
+   overhead-free eval-sampled loop-precise proof (the screenshot
+   phase reads low exactly as the recorded 13.1 phenomenon); VLM two
+   rounds SHIP 0C/0M (VLM-RESULTS Session 14.1).
+6. **Battery** — before the change, on the clean HEAD `c9961f7` in
+   this fresh sandbox: `npm run build` 554 ms, `npm run check` 9
+   contract groups, `node tools/test_extension.cjs` exit 0, `cargo
+   test --workspace` 110/0/11 (app 96 + engine 14) — the recorded
+   counts reproduced. After: build 802 ms, check 10 groups (§17
+   recalibrated + the new §19), extension exit 0; cargo not re-run —
+   no Rust source changed (the 12.1/13.1 precedent).
+
+**Risks / blockers:** none. The 0.9.6 release cut follows as the
+companion chore commit (DECISIONS #47; the owner tests from the draft
+and publishes). The sandbox's headless Chromium forced
+prefers-reduced-motion the same way as the prior sessions' harness —
+the real-machine RM read remains the owner's acceptance check.
+
 ## Session 13.1 — The two-shade stripe palette (2026-12-17)
 
 The owner's 0.9.5 real-machine review arrived with their own screenshot

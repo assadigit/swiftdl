@@ -1,0 +1,6 @@
+# Precise crawl-speed proof (eval-sampled backgroundPositionX, no screenshot overhead)
+# open download.html?id=1 dark, run state; animation: lpb-stripes 1s linear infinite (travel 32px)
+{"t": 1635.8, "pos": 17.5979}
+{"t": 2040.6, "pos": 30.3947}
+{"t": 2445.9, "pos": 11.7291}
+{"t": 2850.4, "pos": 24.5291}

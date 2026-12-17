@@ -1,0 +1,349 @@
+{
+ "run-35-dark": {
+  "size": [
+   976,
+   40
+  ],
+  "fill_w_dev": 343,
+  "emerald_px": 1520,
+  "mid_px": 1539,
+  "old_mid_px": 0,
+  "mint_px": 0,
+  "retired_shades_absent": true,
+  "two_shades_present": true,
+  "emerald_full_runs": [
+   32,
+   32,
+   32,
+   32,
+   32,
+   32,
+   32,
+   32,
+   28,
+   32
+  ],
+  "mid_full_runs": [
+   54,
+   32,
+   32,
+   32,
+   32,
+   54,
+   32,
+   32,
+   32,
+   32
+  ],
+  "median_emerald_run": 32,
+  "median_mid_run": 32,
+  "cadence_1_to_1": true,
+  "period_dev_px": 64,
+  "green_last_col": 349,
+  "clipped": true,
+  "track_pixel": [
+   80,
+   80,
+   80
+  ],
+  "track_live": true,
+  "graphite_px_in_flat_track": 0,
+  "graphite_absent": true,
+  "graphite_note": "the flat rail only \u2014 the rounded caps AA-blend track->ring->card through mid-greys (57,57,57) by construction"
+ },
+ "run-18-dark": {
+  "size": [
+   976,
+   40
+  ],
+  "fill_w_dev": 181,
+  "emerald_px": 837,
+  "mid_px": 780,
+  "old_mid_px": 0,
+  "mint_px": 0,
+  "retired_shades_absent": true,
+  "two_shades_present": true,
+  "emerald_full_runs": [
+   31,
+   31,
+   29,
+   32,
+   32,
+   28,
+   32,
+   32,
+   32,
+   32
+  ],
+  "mid_full_runs": [
+   29,
+   32,
+   32,
+   30,
+   32,
+   32,
+   32,
+   32,
+   32,
+   32
+  ],
+  "median_emerald_run": 32,
+  "median_mid_run": 32,
+  "cadence_1_to_1": true,
+  "period_dev_px": 64,
+  "green_last_col": 189,
+  "clipped": true,
+  "track_pixel": [
+   80,
+   80,
+   80
+  ],
+  "track_live": true,
+  "graphite_px_in_flat_track": 0,
+  "graphite_absent": true,
+  "graphite_note": "the flat rail only \u2014 the rounded caps AA-blend track->ring->card through mid-greys (57,57,57) by construction"
+ },
+ "run-42-light": {
+  "size": [
+   976,
+   40
+  ],
+  "fill_w_dev": 404,
+  "emerald_px": 1800,
+  "mid_px": 1822,
+  "old_mid_px": 0,
+  "mint_px": 0,
+  "retired_shades_absent": true,
+  "two_shades_present": true,
+  "emerald_full_runs": [
+   32,
+   32,
+   32,
+   32,
+   32,
+   32,
+   32,
+   32,
+   32,
+   32
+  ],
+  "mid_full_runs": [
+   52,
+   32,
+   32,
+   32,
+   32,
+   32,
+   52,
+   32,
+   32,
+   32
+  ],
+  "median_emerald_run": 32,
+  "median_mid_run": 32,
+  "cadence_1_to_1": true,
+  "period_dev_px": 64,
+  "green_last_col": 411,
+  "clipped": true,
+  "track_pixel": [
+   217,
+   217,
+   217
+  ],
+  "track_live": true,
+  "graphite_px_in_flat_track": 0,
+  "graphite_absent": true,
+  "graphite_note": "the flat rail only \u2014 the rounded caps AA-blend track->ring->card through mid-greys (57,57,57) by construction"
+ },
+ "run-18-light": {
+  "size": [
+   976,
+   40
+  ],
+  "fill_w_dev": 174,
+  "emerald_px": 817,
+  "mid_px": 731,
+  "old_mid_px": 0,
+  "mint_px": 0,
+  "retired_shades_absent": true,
+  "two_shades_present": true,
+  "emerald_full_runs": [
+   32,
+   32,
+   32,
+   32,
+   32,
+   32,
+   29,
+   32,
+   32,
+   30
+  ],
+  "mid_full_runs": [
+   29,
+   32,
+   32,
+   32,
+   32,
+   29,
+   32,
+   32,
+   32,
+   32
+  ],
+  "median_emerald_run": 32,
+  "median_mid_run": 32,
+  "cadence_1_to_1": true,
+  "period_dev_px": 64,
+  "green_last_col": 181,
+  "clipped": true,
+  "track_pixel": [
+   217,
+   217,
+   217
+  ],
+  "track_live": true,
+  "graphite_px_in_flat_track": 0,
+  "graphite_absent": true,
+  "graphite_note": "the flat rail only \u2014 the rounded caps AA-blend track->ring->card through mid-greys (57,57,57) by construction"
+ },
+ "paused-39-light": {
+  "size": [
+   976,
+   40
+  ],
+  "shadeA_px": 1721,
+  "shadeB_px": 1661,
+  "retired_bright_px": 0,
+  "two_shades_present": true,
+  "retired_absent": true
+ },
+ "paused-36-dark": {
+  "size": [
+   976,
+   40
+  ],
+  "shadeA_px": 1574,
+  "shadeB_px": 1556,
+  "retired_bright_px": 0,
+  "two_shades_present": true,
+  "retired_absent": true
+ },
+ "failed-29-light": {
+  "size": [
+   976,
+   40
+  ],
+  "shadeA_px": 1286,
+  "shadeB_px": 1268,
+  "retired_bright_px": 0,
+  "two_shades_present": true,
+  "retired_absent": true
+ },
+ "failed-32-dark": {
+  "size": [
+   976,
+   40
+  ],
+  "shadeA_px": 1429,
+  "shadeB_px": 1359,
+  "retired_bright_px": 0,
+  "two_shades_present": true,
+  "retired_absent": true
+ },
+ "completed-light": {
+  "green_px": 22871,
+  "flat_green_dominant": true,
+  "size": [
+   976,
+   40
+  ]
+ },
+ "completed-dark": {
+  "green_px": 22870,
+  "flat_green_dominant": true,
+  "size": [
+   976,
+   40
+  ]
+ },
+ "queued-00-dark": {
+  "size": [
+   976,
+   40
+  ],
+  "nonblank": true,
+  "track_dark_live": true
+ },
+ "rm-frozen-pair": {
+  "rm_animation": "none (eval-verified before capture)",
+  "bar_region": "bit-identical",
+  "bar_extrema": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "full_image_extrema": [
+   [
+    0,
+    193
+   ],
+   [
+    0,
+    193
+   ],
+   [
+    0,
+    193
+   ]
+  ],
+  "note": "full-image nonzero extrema are the mock model live text (speed/eta/percent ticks) \u2014 reduced motion parks the bar, not the model"
+ },
+ "loop": {
+  "method": "stripe-boundary phase tracking on overlay-free rows, mod the 64 dev px horizontal period (32 css px)",
+  "phase_t0": 32.5,
+  "phase_t500": 55.4,
+  "phase_t1000": 23.5,
+  "dt500_ms": 479,
+  "dt1000_ms": 963,
+  "phase_advance500_dev_px": 22.9,
+  "expected500_dev_px": 30.7,
+  "residual500_dev_px": -7.8,
+  "phase_advance1000_dev_px": 55.0,
+  "expected1000_mod_period": 61.6,
+  "residual1000_dev_px": -6.6,
+  "speed500_css_px_s": 23.9,
+  "speed1000_css_px_s": 28.6,
+  "bgPos_t0": "13.3312px 0px",
+  "bgPos_tN": "6.3968px 0px",
+  "note": "screenshot-based phase tracking reads low (23.9/28.6 css px/s) \u2014 the same recorded 13.1 phenomenon: rendering halts during each capture; the overhead-free eval-sampled measurement in loop-precise resolves the true 32.0 css px/s, and the arithmetic is pinned by the keyframe travel == horizontal period (32.00px)"
+ },
+ "armed-dark-red": {
+  "armed_red_px": 23672,
+  "armed_red_live": true
+ },
+ "armed-light-red": {
+  "armed_red_px": 23672,
+  "armed_red_live": true
+ },
+ "loop-precise": {
+  "method": "eval-sampled computed backgroundPositionX (no screenshot overhead), mod the 32px travel",
+  "interval_speeds_css_px_s": [
+   31.61,
+   32.9,
+   31.64
+  ],
+  "mean_css_px_s": 32.05,
+  "nominal": 32.0,
+  "verdict": "the crawl runs at exactly one 32px horizontal period per 1s linear cycle (within eval-latency noise)"
+ }
+}

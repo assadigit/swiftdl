@@ -1,3 +1,80 @@
+## Session 14.1 — the broad shallow calibration battery (2026-12-17)
+
+Fresh sandbox again (the local clone was gone; re-cloned origin at
+`c9961f7` = origin/main = the 13.1 two-shade palette commit on the
+12.3 docs commit `5306787` on the 0.9.5 release `ce20eed`).
+Environment rebuilt per SETUP-RUST-ENV.md (npm install in app/;
+rustup/rustc 1.100.1; 83-deb sysroot, the static libdbus-1.a removed
+per the 9.1 note). The owner's calibration drove this session (their
+words, the reference picture and the measurements in DECISIONS #47);
+the diff: download.css, download.ts (the pause glyph on the run
+card's Pause button), the §17 contract + the new §19 group in
+tools/test_download_dialog.cjs, CHANGELOG [Unreleased], the docs you
+are reading, and qa/session-14-1/.
+
+### Battery — BEFORE the change (clean HEAD)
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 554 ms; tsc clean; vite 7 assets |
+| `npm run check` | **PASS** — 9 contract groups (§17 with the 13.1 two-shade pins still green) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | **PASS** — 110 passed / 0 failed / 11 ignored (app 96 + engine 14), the recorded counts reproduced in this sandbox |
+
+### Battery — AFTER the change
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 802 ms; tsc clean; vite 7 assets (download css rehashed) |
+| `npm run check` | **PASS** — 10 contract groups; §17 now the broad-shallow contract ("…emerald #168C50/#1F9959 165deg stripes at 15deg from horizontal, ~16px bands, one exact 32px horizontal period per 0.8-1.2s linear loop, no glow, model-owned width, the neutral light/dark grey track…") plus the NEW §19 group: "Per-download footer action row holds (Session 14.1: the run card's Pause button carries the pause icon, the armed cancel confirms in the standard vibrant #DC2626 red)" |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `cargo test --workspace` | not re-run after — no Rust source changed (the 12.1/13.1 no-Rust-change precedent; the 110/0/11 clean-HEAD run above stands) |
+
+### QA evidence (qa/session-14-1/)
+
+16 full-window 2x captures (1120×840) + 14 bar crops + the real-speed
+crawl GIF + loop-precise.txt + computed-evidence.json +
+pil-verification.json:
+
+- **Computed (agent-browser eval)**: every striped state's computed
+  background-image is the broad-shallow two-green repeating gradient
+  at 165deg (rgb(22,140,80) 4.141px / rgb(31,153,89) 4.141px /
+  8.282px period) with the 13.1 second green absent from the string;
+  crawl `lpb-stripes 1s linear infinite` on run states only
+  (paused/failed/completed/queued all `none`); RM run state `none`;
+  the track's computed background exactly rgb(217,217,217) light /
+  rgb(80,80,80) dark; the run cards carry the pause glyph
+  (`svg.ic` present, label "Pause"); the armed cancel's computed
+  background exactly rgb(220,38,38) with label "Cancel download?";
+  fill width from the model with rendered pct within 0.7pp of the
+  floor-convention label; no horizontal overflow.
+- **PIL**: the two greens present in near-equal pixel populations at
+  every captured fill and theme; the retired 13.1 second green
+  #239F5D and the mint #35C879 absent everywhere (tol 1); full-band
+  cadence exactly 32/32 dev px (median runs; period 64 dev px = 32
+  css px) at 35/42/18% and both themes; stripes clipped (no green
+  past the fill edge); the flat rail reads exactly #D9D9D9 light /
+  #505050 dark with the retired graphite absent from the flat rail
+  (the rounded caps AA-blend track→ring→card through mid-greys by
+  construction — scoped and noted); paused two-amber and failed
+  two-red families present in the same frozen broad-shallow
+  geometry with the retired cream/pale tokens absent; completed
+  flat --green; RM frozen pair bar region bit-identical; loop
+  stripe-boundary phase reads low (23.9/28.6 css px/s) exactly as
+  the recorded 13.1 phenomenon (CLI screenshot halts rendering) —
+  and the overhead-free **loop-precise** proof settles it:
+  eval-sampled computed backgroundPositionX over ~405 ms intervals
+  measures 31.61 / 32.90 / 31.64 css px/s (mean 32.05) — the crawl
+  runs at exactly one 32px horizontal period per 1s linear cycle.
+- **GIF**: crawl-36-dark.gif — 21 frames played at their measured
+  inter-capture delays, i.e. the crawl at true speed.
+- **Honest boundaries**: the indeterminate band was not re-captured
+  (its rule text unchanged; the 12.1 indet evidence stands); the run
+  captures' percents are the mock's live values at capture time
+  (35/42/18%), recorded per capture; the queued state was captured
+  by racing the mock's first 500 ms scheduler tick (`segbar paused
+  queued`, 0% fill).
+
 ## Session 13.1 — the two-shade palette battery (2026-12-17)
 
 Fresh sandbox (the local clone was gone; re-cloned origin at

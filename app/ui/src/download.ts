@@ -334,7 +334,7 @@ function render() {
   if (layout !== key) {
     layout = key;
     const buttons = {
-      run: `<button class="btn" data-a="cancel">Cancel</button><button class="btn" data-a="pause">Pause</button>`,
+      run: `<button class="btn" data-a="cancel">Cancel</button><button class="btn" data-a="pause">${icon("pause")}Pause</button>`,
       paused: `<button class="btn" data-a="cancel">Cancel</button><button class="btn primary" data-a="resume">Resume</button>`,
       done: `<button class="btn" data-a="folder">Show in folder</button><button class="btn" data-a="close">Close</button><button class="btn primary" data-a="open">Open</button>`,
       error: `<button class="btn" data-a="close">Close</button><button class="btn primary" data-a="resume">Retry</button>`,

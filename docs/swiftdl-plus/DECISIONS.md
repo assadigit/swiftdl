@@ -1439,6 +1439,73 @@ at the repo root).
     rounds SHIP 0C/0M confirmed (VLM-RESULTS Session 13.1; the
     evidence in qa/session-13-1/).
 
+47. **Session 14.1 — the broad shallow calibration against the owner's
+    reference picture (2026-12-17): geometry, track, cancel red and the
+    pause glyph; the palette eased one more step.** The owner sent the
+    calibration with two attachments: "I want a little broader stripes.
+    with just very slightly less contrast between shades. Also the Black
+    bar(behind progress bar) is too dark in light mode (it can be a
+    neutral and low-key, it's too contrasty. and too dark in darkmode,
+    it should be more visible (the line behind progress bar) like a
+    softer grey. fix this. and I think we're good to go. Also I dont
+    like the red you used for cancel download, use a more vibrant and
+    standard red color. also add a pause icon next to pause button. I
+    send you a picture to see exactly what kind of stripped bar i want,
+    you can see it's different from yours." Pixel measurement of the
+    reference picture's own striped bar (independent two-source
+    confirmation: boundary drift 3.6 px/px of row + a VLM read of an
+    upscaled crop) settled the "kind" question: its stripes are
+    BROAD and SHALLOW — bands of about one bar-height each in width,
+    rising at ~15 degrees from horizontal, lower-left to upper-right —
+    not the 45-degree slivers of the shipped bar. Five calls made and
+    recorded. **(a) The stripe geometry goes broad-shallow: one
+    repeating-linear-gradient at 165deg** ("/" bands rising at 15
+    degrees from horizontal) — two equal 4.141px perpendicular bands in
+    the 8.282px perpendicular period, so each band reads ~16px wide
+    along the bar (a third broader than the retired 45-degree
+    geometry's horizontal footprint) and the horizontal period is
+    8.282 / sin(15deg) = 32.00px: the crawl keyframe translates by
+    exactly that 32px per 1s linear loop — the seamlessness math
+    generalises (travel == perpendicular period / sin(tilt)) and the
+    cycle still lands on identical pixels. The 135deg geometry and
+    the 13.1 second green are retired and pinned GONE. **(b) The two
+    greens sit one more small step closer:** #168C50 alternating with
+    #1F9959 (contrast 1.175:1, down from the 13.1 pair's 1.263:1) —
+    the owner's "very slightly less contrast", read against the
+    delivered 13.1 shades (the reference picture's own pair sits far
+    higher at 2.4:1, which the owner's text explicitly declines);
+    the same new geometry is carried frozen to the static paused
+    amber and failed red families. **(c) The track retires the
+    graphite well for a per-theme grey rail:** light #D9D9D9 (1.34:1
+    on the warm card — neutral, low-key, the owner's words) and dark
+    #505050 (1.76:1 — the reference track's own grey level, clearly
+    visible against the dark card where the retired well sat at
+    1.09:1 and vanished). The recess survives as a whisper: faint
+    insets and a hairline ring. **(d) The armed cancel's dedicated
+    standard red: #DC2626, one token in both themes** (white label
+    4.83:1) — separate from the text-grade --red family (the muted
+    brick #C23B36 / salmon #F0736E the owner rejected), which stays
+    reserved for quiet text and the bar's static failed treatment.
+    **(e) The run card's Pause button carries the pause glyph** (the
+    util.ts icon set's own `pause` mark, two rounded bars, 15px in
+    the 40px footer button). Scope held: the queued, completed and
+    indeterminate treatments, the list/inspector bars, the
+    engineering layer and every identifier untouched; §17 rewritten
+    to the new pins (tokens, 165deg regex, 4.141/8.282 bands,
+    travel == period / sin(15deg), per-theme track colours) plus the
+    new §19 footer-action-row group (the pause glyph + the #DC2626
+    armed pin). QA (qa/session-14-1/): 16 state captures + 14 bar
+    crops + the real-speed crawl GIF; computed evidence — every fill
+    truthful (within 0.7pp), the two-green 165deg gradient string
+    live, tracks #D9D9D9/#505050 exact, pause icon live, armed
+    #DC2626 exact, RM parked + striped; PIL — equal-band cadence
+    exactly 32/32 dev px (period 64) at every fill and theme, retired
+    shades/graphite absent from the flat rail, stripes clipped, RM
+    bar bit-identical, the crawl pinned at 32.05 css px/s by an
+    overhead-free eval-sampled backgroundPosition proof (loop-precise;
+    the screenshot-based phase reads low exactly as the recorded 13.1
+    phenomenon); VLM two rounds SHIP 0C/0M (VLM-RESULTS Session 14.1).
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

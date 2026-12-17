@@ -7,18 +7,27 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
-- The per-download window's striped progress bar now uses exactly two
-  shades of green with lower contrast (the owner's direction after
-  testing 0.9.5): the deep emerald #168C50 fill alternates with the
-  quieter mid green #239F5D — the brighter mint band of the previous
-  three-tone pattern is retired — so the bar reads as one calm
-  emerald with a subtle two-shade stripe surface. The stripe
-  geometry, the 1s crawl and the fill's truthfulness (its width from
-  the real download progress only) are unchanged. Paused and failed
-  bars carry the same two-shade reduction in amber and red, and
-  completed, queued and the indeterminate (unknown-size) band keep
-  their existing treatments. Machines with system animations off see
-  the same two-shade pattern as a static fill.
+- The per-download window's striped progress bar is calibrated to the
+  owner's reference picture (Session 14.1): the stripes are now broad and
+  shallow — wide diagonal bands rising at a gentle 15 degrees, each
+  reading about 16px along the bar (up from the steep 45-degree slivers)
+  — and the two greens sit one more small step closer in contrast (the
+  deep emerald #168C50 fill alternating with the quieter mid green
+  #1F9959), so the bar reads as one calm emerald with a broad, subtle
+  stripe surface crawling seamlessly one 32px period per second. The
+  track behind the bar is now a neutral, low-key grey rail in both
+  themes instead of the single dark graphite well: light mode gets a
+  quiet neutral grey (the old bar read too dark and too contrasty on
+  the light card) and dark mode a clearly visible softer grey.
+  Paused amber and failed red carry the same broad shallow geometry,
+  frozen; completed, queued and the indeterminate (unknown-size) band
+  keep their existing treatments. The fill width stays bound to the
+  real download progress alone, and machines with system animations
+  off see the broad stripe pattern as a static fill.
+- The per-download window's Cancel download confirmation now shows a
+  standard vibrant red (#DC2626, the same token in both themes) instead
+  of the muted brick/salmon tone, and the Pause button carries a pause
+  icon beside its label (Session 14.1).
 
 ## [0.9.5] - 2026-12-17
 

@@ -1,3 +1,55 @@
+## Session 14.1 — The broad shallow calibration review (2026-12-17)
+
+Two VLM rounds over qa/session-14-1/ (prompts and full outputs in
+qa/session-14-1/vlm/round1-state-matrix.json and
+round2-close-motion.json), reviewing the owner-directed calibration
+of DECISIONS #47 — the broad shallow 165deg stripes, the eased two
+greens, the neutral per-theme tracks, the armed cancel's standard
+red and the pause glyph.
+
+**Round 1 — the state matrix (run dark/light at live fills, paused
+dark, failed light, the armed cancel dark, queued dark):** verdict
+**SHIP, 0 Critical / 0 Major**, 2 Minor. The reviewer read the
+geometry exactly as designed — "broad, shallow-angle diagonal
+stripes (gently sloped, wide bands) — not steep 45° slivers… the two
+green shades are close in value, reading as a subtle, low-contrast
+texture"; the tracks exactly as the owner asked ("light: soft
+neutral light grey, clearly visible but not dark or harsh against
+the cream card… dark: a soft mid-grey track that stays visible —
+not swallowed"); the footer exactly ("the Pause button shows the
+two-vertical-bars pause icon beside its 'Pause' label", the armed
+cancel "a clean, vibrant standard red — not salmon, brick, or
+pink", "without pushing the Pause button out of place"); stripes
+end cleanly at the fill edge, no banding, no overflow anywhere. The
+two Minors, both triaged as pre-existing (not regressions this
+session): (1) the failed state's subtitle double-truncation (the
+error text and the source host both ellipsize in one line — the
+long-standing .d-sub pattern, logged to the owner's polish
+backlog); (2) Address-row truncation tightness on narrow values
+(the same ellipsis class).
+
+**Round 2 — close crops + motion + the light armed footer:** verdict
+**SHIP, 0 Critical / 0 Major**, 1 procedural Minor. The close crops:
+"band rhythm is regular at roughly the expected ~16px-per-band
+spacing, consistent across the full fill width in both themes…
+stripe angle is shallow… no seams, no band-edge doubling, no Moiré";
+the tracks "a clean flat grey… no dark 'well' and no harsh inner
+shadow"; paused/failed "retain the same shallow stripe rhythm,
+correctly frozen"; the armed light footer "a vibrant, saturated
+standard red with white bold text, high contrast… the Pause button
+shows its two-bar glyph alongside the label… correctly rendered and
+vertically centered". The one Minor is procedural, not visual:
+from still frames alone a one-period translation is formally
+indistinguishable from an N-period one — answered by evidence, not
+argument: loop-precise.txt's overhead-free eval samples measure
+31.61/32.90/31.64 css px/s across ~405 ms intervals (an N=2 crawl
+would read ~64 css px/s), and the real-speed GIF shows the same
+crawl the owner will see.
+
+**Net:** the calibration ships clean; nothing left to fix. The
+real-machine read (WebView2/WKWebView) remains the owner's
+acceptance check.
+
 ## Session 13.1 — The two-shade palette review (2026-12-17)
 
 Two VLM rounds over qa/session-13-1/ (prompts and full outputs in
