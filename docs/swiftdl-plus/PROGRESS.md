@@ -545,6 +545,58 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 
 **Risks / blockers:** none.
 
+## Session 15.1 — The classic 30-degree recalibration (2026-12-17)
+
+The owner's 0.9.6 real-machine review arrived with their live window
+screenshot (333.png — the shipped bar measured live at a 15.9-degree
+rise, the 14.1 geometry, with the two greens so close they classify
+as one shade): "Now the contrast is too low. wider stripes. less
+degree of diagonalit, like 30 degree. with more contrast between dark
+and bright hue of green." Direction: the stripes should read as
+clearly separated dark and bright green bands, wider, at a classic
+moderate 30-degree diagonal.
+
+**Completed:**
+
+1. **The geometry (DECISIONS #48a)** — the run fill is now one
+   repeating-linear-gradient at 150deg ("/" bands rising 30 degrees
+   from horizontal): two equal 10px perpendicular bands in the 20px
+   period, each reading 20px wide along the bar (up from 16px) and
+   spanning the bar's full height at 30 degrees; the crawl translates
+   exactly one 40.00px horizontal period per 1s linear loop
+   (20 / sin(30deg)), seamless by the carried generalised math. The
+   165deg geometry retired and pinned GONE.
+2. **The palette (DECISIONS #48b)** — deep emerald #117A44
+   alternating with the returned bright mint #35C879 (2.49:1, up from
+   1.175:1 — the reference picture's own pair, the owner's "more
+   contrast between dark and bright hue of green"); the fill's
+   average reads the approved 13.1 emerald; the amber/red families
+   carry the new geometry frozen with their recorded quieter pairs.
+3. **QA (qa/session-15-1/)** — 16 full-window 2x captures + 14 bar
+   crops + the real-speed crawl GIF + the overhead-free animation-clock
+   loop proof: computed evidence — the two-green 150deg gradient
+   string live in-browser, tracks rgb(217,217,217)/rgb(80,80,80)
+   exact, pause glyph live, armed rgb(220,38,38) exact, crawl on run
+   states only, fills truthful; PIL — the stripe boundary rising at
+   29.9 degrees measured on all four run crops (slope 1.742 dev
+   px/px), equal-band cadence exactly 40/40 dev px (period 80) at
+   every fill and theme, retired shades absent, stripes clipped, the
+   RM bar bit-identical, and the crawl pinned at 40.02 css px/s by the
+   overhead-free Web Animations clock proof (loop-eval.json); VLM two
+   rounds — round 1's findings triaged with pixel evidence, round 2
+   SHIP 0C/0M (VLM-RESULTS Session 15.1).
+4. **Battery** — build 529 ms, npm run check 10 contract groups (§17
+   the classic-30deg contract), extension exit 0; cargo not run — no
+   Rust toolchain in this recycled sandbox and no Rust source changed
+   (the 12.1/13.1 precedent; the 110/0/11 record at the 0.9.6 cut
+   stands).
+
+**Risks / blockers:** none. The change is CSS + contract only; the
+owner tests from the next cut's draft. The sandbox's headless
+Chromium forced prefers-reduced-motion the same way as the prior
+sessions' harness — the real-machine RM read remains the owner's
+acceptance check.
+
 ## Session 14.1 — The broad shallow calibration + 0.9.6 (2026-12-17)
 
 The owner's calibration round arrived with a reference picture and

@@ -1,0 +1,364 @@
+{
+ "run-34-dark": {
+  "capture": "run-34-dark",
+  "size": [
+   976,
+   40
+  ],
+  "fill_w_dev": 333,
+  "dark_px": 1624,
+  "bright_px": 1423,
+  "old14_mid_px": 0,
+  "old13_mid_px": 0,
+  "base14_px": 0,
+  "retired_shades_absent": true,
+  "two_shades_present": true,
+  "dark_full_runs": [
+   51,
+   39,
+   39,
+   39,
+   52,
+   40,
+   40,
+   40,
+   52,
+   40
+  ],
+  "bright_full_runs": [
+   40,
+   40,
+   40,
+   40,
+   40,
+   40,
+   40,
+   40,
+   40,
+   40
+  ],
+  "median_dark_run": 40,
+  "median_bright_run": 40,
+  "cadence_1_to_1": true,
+  "period_dev_px": 80,
+  "boundary_slope_dx_dy": -1.742,
+  "stripe_angle_from_horizontal_deg": 29.9,
+  "angle_points": 13,
+  "angle_30deg": true,
+  "green_last_col": 339,
+  "clipped": true,
+  "track_pixel": [
+   80,
+   80,
+   80
+  ],
+  "track_live": true,
+  "graphite_px_in_flat_track": 0,
+  "graphite_absent": true,
+  "graphite_note": "the flat rail only \u2014 the rounded caps AA-blend track->ring->card through mid-greys by construction"
+ },
+ "run-20-dark": {
+  "capture": "run-20-dark",
+  "size": [
+   976,
+   40
+  ],
+  "fill_w_dev": 196,
+  "dark_px": 864,
+  "bright_px": 885,
+  "old14_mid_px": 0,
+  "old13_mid_px": 0,
+  "base14_px": 0,
+  "retired_shades_absent": true,
+  "two_shades_present": true,
+  "dark_full_runs": [
+   39,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39
+  ],
+  "bright_full_runs": [
+   39,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39
+  ],
+  "median_dark_run": 39,
+  "median_bright_run": 39,
+  "cadence_1_to_1": true,
+  "period_dev_px": 78,
+  "boundary_slope_dx_dy": -1.742,
+  "stripe_angle_from_horizontal_deg": 29.9,
+  "angle_points": 13,
+  "angle_30deg": true,
+  "green_last_col": 205,
+  "clipped": true,
+  "track_pixel": [
+   80,
+   80,
+   80
+  ],
+  "track_live": true,
+  "graphite_px_in_flat_track": 0,
+  "graphite_absent": true,
+  "graphite_note": "the flat rail only \u2014 the rounded caps AA-blend track->ring->card through mid-greys by construction"
+ },
+ "run-41-light": {
+  "capture": "run-41-light",
+  "size": [
+   976,
+   40
+  ],
+  "fill_w_dev": 397,
+  "dark_px": 1831,
+  "bright_px": 1735,
+  "old14_mid_px": 0,
+  "old13_mid_px": 0,
+  "base14_px": 0,
+  "retired_shades_absent": true,
+  "two_shades_present": true,
+  "dark_full_runs": [
+   37,
+   39,
+   39,
+   39,
+   39,
+   37,
+   39,
+   39,
+   39,
+   39
+  ],
+  "bright_full_runs": [
+   39,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39
+  ],
+  "median_dark_run": 39,
+  "median_bright_run": 39,
+  "cadence_1_to_1": true,
+  "period_dev_px": 78,
+  "boundary_slope_dx_dy": -1.742,
+  "stripe_angle_from_horizontal_deg": 29.9,
+  "angle_points": 13,
+  "angle_30deg": true,
+  "green_last_col": 405,
+  "clipped": true,
+  "track_pixel": [
+   217,
+   217,
+   217
+  ],
+  "track_live": true,
+  "graphite_px_in_flat_track": 0,
+  "graphite_absent": true,
+  "graphite_note": "the flat rail only \u2014 the rounded caps AA-blend track->ring->card through mid-greys by construction"
+ },
+ "run-18-light": {
+  "capture": "run-18-light",
+  "size": [
+   976,
+   40
+  ],
+  "fill_w_dev": 177,
+  "dark_px": 858,
+  "bright_px": 717,
+  "old14_mid_px": 0,
+  "old13_mid_px": 0,
+  "base14_px": 0,
+  "retired_shades_absent": true,
+  "two_shades_present": true,
+  "dark_full_runs": [
+   57,
+   39,
+   57,
+   39,
+   56,
+   39,
+   54,
+   39,
+   35,
+   39
+  ],
+  "bright_full_runs": [
+   39,
+   35,
+   39,
+   37,
+   39,
+   39,
+   39,
+   39,
+   39,
+   39
+  ],
+  "median_dark_run": 39,
+  "median_bright_run": 39,
+  "cadence_1_to_1": true,
+  "period_dev_px": 78,
+  "boundary_slope_dx_dy": -1.742,
+  "stripe_angle_from_horizontal_deg": 29.9,
+  "angle_points": 13,
+  "angle_30deg": true,
+  "green_last_col": 185,
+  "clipped": true,
+  "track_pixel": [
+   217,
+   217,
+   217
+  ],
+  "track_live": true,
+  "graphite_px_in_flat_track": 0,
+  "graphite_absent": true,
+  "graphite_note": "the flat rail only \u2014 the rounded caps AA-blend track->ring->card through mid-greys by construction"
+ },
+ "paused-39-light": {
+  "capture": "paused-34-light",
+  "size": [
+   976,
+   40
+  ],
+  "shadeA_px": 1474,
+  "shadeB_px": 1440,
+  "retired_bright_px": 0,
+  "two_shades_present": true,
+  "retired_absent": true
+ },
+ "paused-36-dark": {
+  "capture": "paused-33-dark",
+  "size": [
+   976,
+   40
+  ],
+  "shadeA_px": 1420,
+  "shadeB_px": 1440,
+  "retired_bright_px": 0,
+  "two_shades_present": true,
+  "retired_absent": true
+ },
+ "failed-29-light": {
+  "capture": "failed-27-light",
+  "size": [
+   976,
+   40
+  ],
+  "shadeA_px": 1216,
+  "shadeB_px": 1122,
+  "retired_bright_px": 0,
+  "two_shades_present": true,
+  "retired_absent": true
+ },
+ "failed-32-dark": {
+  "capture": "failed-30-dark",
+  "size": [
+   976,
+   40
+  ],
+  "shadeA_px": 1220,
+  "shadeB_px": 1388,
+  "retired_bright_px": 0,
+  "two_shades_present": true,
+  "retired_absent": true
+ },
+ "completed-light": {
+  "green_px": 22871,
+  "flat_green_dominant": true,
+  "size": [
+   976,
+   40
+  ]
+ },
+ "completed-dark": {
+  "green_px": 22870,
+  "flat_green_dominant": true,
+  "size": [
+   976,
+   40
+  ]
+ },
+ "queued-00-dark": {
+  "size": [
+   976,
+   40
+  ],
+  "nonblank": true,
+  "track_dark_live": true
+ },
+ "rm-frozen-pair": {
+  "rm_animation": "none (eval-verified before capture)",
+  "bar_region": "bit-identical",
+  "bar_extrema": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "full_image_extrema": [
+   [
+    0,
+    110
+   ],
+   [
+    0,
+    110
+   ],
+   [
+    0,
+    110
+   ]
+  ],
+  "note": "full-image nonzero extrema are the mock model live text (speed/eta/percent ticks) \u2014 reduced motion parks the bar, not the model"
+ },
+ "loop": {
+  "method": "stripe-boundary phase tracking on overlay-free rows, mod the 80 dev px horizontal period (40 css px)",
+  "phase_t0": 54.8,
+  "phase_t500": 8.5,
+  "phase_t1000": 49.2,
+  "dt500_ms": 508,
+  "dt1000_ms": 1026,
+  "phase_advance500_dev_px": 33.7,
+  "expected500_dev_px": 40.6,
+  "residual500_dev_px": -6.9,
+  "phase_advance1000_dev_px": 74.4,
+  "expected1000_mod_period": 2.1,
+  "residual1000_dev_px": -7.7,
+  "speed500_css_px_s": 33.2,
+  "speed1000_css_px_s": 36.3,
+  "bgPos_t0": "16.6654px 0px",
+  "bgPos_tN": "7.32936px 0px",
+  "note": "one exact horizontal period per 1s linear cycle, arithmetic pinned by the keyframe (travel 40px); residuals are screenshot overhead"
+ },
+ "armed-dark-red": {
+  "armed_red_px": 23672,
+  "armed_red_live": true
+ },
+ "armed-light-red": {
+  "armed_red_px": 23672,
+  "armed_red_live": true
+ }
+}

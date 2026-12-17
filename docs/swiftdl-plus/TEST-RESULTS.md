@@ -1,3 +1,21 @@
+## Session 15.1 — the classic 30-degree recalibration battery (2026-12-17)
+
+Fresh clone of `main` at `e0fa6d6` (the 0.9.6 release state + the
+14.1 follow-up comment fix), environment rebuilt (node 24.23.0, npm
+11.21.3, agent-browser, PIL 11.3.0). Honest boundary: no Rust
+toolchain is available in this recycled sandbox — cargo not run; no
+Rust source changed (the 12.1/13.1 precedent; the 110/0/11 record at
+the 0.9.6 cut stands).
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 529 ms; tsc clean; vite 7 assets (download.css carries the recalibrated striped bar) |
+| `npm run check` | **PASS** — 10 contract groups; §17 now the classic-30deg contract ("…emerald #117A44/#35C879 150deg stripes at 30deg from horizontal, 20px bands, one exact 40px horizontal period per 0.8-1.2s linear loop, no glow, model-owned width, the neutral light/dark grey track, indeterminate clean band, amber/red static two-shade families, queued neutral, reduced motion parks the crawl and keeps the pattern — DECISIONS #44/#46/#47/#48"); §19 and the rest unchanged |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| QA captures (qa/session-15-1/) | **16 state captures + 14 bar crops + the real-speed crawl GIF + loop-eval.json** — computed evidence all green: every fill truthful, the 150deg two-green gradient string live in-browser, tracks rgb(217,217,217)/rgb(80,80,80) exact, pause glyph live, armed rgb(220,38,38) exact, crawl on run states only, RM parked + striped |
+| PIL (pil-verification.json) | **all green** — the stripe boundary rising at 29.9 degrees from horizontal measured on all four run crops (slope 1.742 dev px/px); equal-band cadence exactly 40/40 dev px (period 80) at every fill and theme; the retired 14.1/13.1 second greens and the 14.1 base absent from run crops; stripes clipped; the RM bar bit-identical; the crawl pinned at 40.02 css px/s by the overhead-free Web Animations clock proof (the screenshot-based phase reads low exactly as the recorded 13.1/14.1 phenomenon) |
+| VLM (vlm/) | two rounds — round 1's findings triaged with pixel evidence (the phase-dependent partial leading wedge, the recorded 13.1 red/amber families, the perceptual angle read), round 2 **SHIP 0 Critical / 0 Major / 0 Minor** (VLM-RESULTS Session 15.1) |
+
 ## Session 14.2 / Release 0.9.6 — the battery at the release state (2026-12-17)
 
 The cut ran the full battery at the bumped version (the 0.9.5-cut

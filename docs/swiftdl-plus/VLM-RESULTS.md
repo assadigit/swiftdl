@@ -1,3 +1,61 @@
+## Session 15.1 — The classic 30-degree recalibration review (2026-12-17)
+
+Two VLM rounds over qa/session-15-1/ (full outputs in
+qa/session-15-1/vlm/round1-state-matrix.json and
+round2-close-crops.json), reviewing the owner-directed recalibration
+of DECISIONS #48 — the 150deg classic 30-degree stripes in the
+two-contrast greens (#117A44/#35C879), everything else held from 14.1.
+
+**Round 1 — the state matrix (8 full-window captures: run dark/light,
+paused dark, failed light, completed light, queued dark, RM dark,
+armed dark).** Findings: Major — (1) a "chevron/arrow-shaped
+dark-green notch at the left edge of the fill" on the dark-theme
+run/RM/armed captures; (2) the failed-red pair reads "muddy", below
+the "clearly contrasted" bar. Minor — the dark-theme angle reads
+"steeper than ~30°"; the dark-green band reads "thinner than bar
+height"; a "Resume" primary button on the queued card. Verdict: DO
+NOT SHIP pending triage.
+
+**The triage (pixel evidence, qa/session-15-1/):**
+
+1. The "notch" is the phase-dependent partial band at the rounded
+   left cap: the crawl continuously rephases the pattern, so the
+   fill's leading edge always starts mid-band — bright in
+   run-34-dark and run-41-light, dark in run-20-dark (the row-map
+   dumps confirm each; the light-theme capture with the identical
+   structure was read as fine in the same round). The pattern is
+   uniform — period exactly 80 dev px, boundary slope a constant
+   -1.742 through the fill — so there is no seam; the partial
+   leading wedge is inherent to a crawling striped pill and
+   identical in kind to every shipped stripe release (the 12.1 QA
+   recorded "stripes clipped" as the expected check). REFUTED as a
+   defect.
+2. The failed-red pair (#A32F2B/#C23B36 light, 1.325:1; #B23F3A/
+   #D75A55 dark, 1.496:1) is the recorded 13.1 two-shade family,
+   deliberately quieter than the run bar (DECISIONS #46 family
+   consistency); the owner's 15.1 text scopes the contrast call to
+   the greens. Kept as a two-line backlog option (raise the red/
+   amber spread if the owner ever wants family-wide boldness). NOT a
+   15.1 regression.
+3. The angle: measured 29.9 degrees from horizontal on all four run
+   crops, the same CSS serving both themes (the light crop read
+   "30-40°" in the same round) — the dark-theme "steeper" read is
+   perceptual. REFUTED with measurement.
+4. The band's vertical span: 20·tan(30deg) = 11.5px on the 12px bar
+   — by arithmetic, not a defect.
+5. The queued card's Resume: the intended paused-layout reuse
+   (download.ts — queued rides the paused footer: Cancel + Resume),
+   unchanged this session.
+
+**Round 2 — the close-crop verdict (7 bar crops with the triage
+context: run dark 34/20, run light 41/18, paused dark, failed dark,
+RM frozen).** All checks confirmed: classic ~30-degree stripes with
+clearly visible dark/bright green contrast in both themes; the
+partial leading wedge acceptable as a normal striped-bar edge, not a
+seam or rendering artifact; paused amber and failed red static with
+the same geometry; no seams, no misalignment, no glow, no clipping
+beyond the pill. **SHIP — 0 Critical / 0 Major / 0 Minor.**
+
 ## Session 14.1 — The broad shallow calibration review (2026-12-17)
 
 Two VLM rounds over qa/session-14-1/ (prompts and full outputs in

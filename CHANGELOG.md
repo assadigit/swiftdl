@@ -6,6 +6,20 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The per-download window's striped progress bar is recalibrated to
+  the owner's 0.9.6 real-machine review (Session 15.1): the stripes
+  are wider and more classic — moderate diagonal bands rising at 30
+  degrees from horizontal (up from the very shallow 15 degrees), each
+  about 20px wide along the bar and spanning the bar's full height —
+  and the two greens are clearly contrasted again: a deeper emerald
+  alternating with a bright mint green (the quiet low-contrast pairing
+  of the previous cut is retired), so the bar reads as a clearly
+  striped emerald fill crawling seamlessly one 40px period per
+  second. Paused amber and failed red carry the same recalibrated
+  geometry, frozen; the track, the completed, queued and indeterminate
+  treatments, and the reduced-motion behavior are unchanged.
+
 ## [0.9.6] - 2026-12-17
 
 ### Changed

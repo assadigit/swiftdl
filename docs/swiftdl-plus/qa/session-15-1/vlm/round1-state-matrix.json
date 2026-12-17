@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "## QA Review — Per-Download Progress Bars\n\n### (a) Downloading green striped bar, both themes\n- **Image 2 (light, downloading):** Reads well. Diagonal bands at roughly 30–40°, alternating deep green and mint, each band wide enough to span the bar height. Strong contrast, crisp edges. ✅\n- **Image 1 (dark, downloading):** Striping is visible but degraded. The dark green bands are narrower than the bar height in places, and the angle looks steeper than ~30° (closer to 45–50°), reading more like chevrons than the intended wide diagonal bands. There is also a distinct dark-green **arrow/chevron-shaped notch** near the left end of the fill that isn't part of the stripe pattern. ⚠️\n- **Images 7 & 8 (dark variants):** The same arrow/notch artifact at the left edge is present, confirming it's a rendering bug, not a one-off.\n\n### (b) Paused amber / failed red striping\n- **Image 3 (paused amber):** Stripes present, geometry matches the green bar, static (no crawl/blur artifacts). Contrast between the two ambers is moderate but acceptable. ✅\n- **Image 4 (failed red, light):** Striping is present but **muddy** — the two reds are very close in value; bands are hard to distinguish and edges are soft. Contrast is below the \"clearly contrasted\" requirement. ⚠️\n\n### (c) Completed / queued states\n- **Image 5 (completed):** Flat solid green, no stripes, full width. ✅\n- **Image 6 (queued):** Neutral grey track at 0%, no fill. ✅ (Minor: \"Resume\" primary button shown while queued — check intended state machine.)\n\n### (d) Visual defects\n- Banding seams: none observed.\n- Stripe edges crossing outside the bar / overflow: none — all stripes clip correctly within the rounded fill.\n- Glow: none.\n- Misalignment: fill aligns with track; percentage matches fill fraction in all states.\n\n## Findings\n\n**Critical**\n- None.\n\n**Major**\n- Img 1, 7, 8 (dark theme): chevron/arrow-shaped dark-green notch artifact at the left edge of the fill — non-uniform stripe pattern, reproducible across dark-theme runs.\n- Img 4 (failed red): stripe contrast too low; the two reds are muddy and bands are barely distinguishable.\n\n**Minor**\n- Img 1, 7, 8: stripe angle reads steeper than the ~30° spec on dark theme; dark-green band width thinner than bar height.\n- Img 6: \"Resume\" primary button on a queued item — verify this is intended.\n\n## Verdict: **DO NOT SHIP**\n\nFix the dark-theme notch/chevron artifact (affects 3 screens) and increase contrast on the failed red stripes; the light-theme green bar is shippable as-is.",
+        "reasoning_content": "Review against images. Notes:\n\n- Img 1: stripes appear as thin chevron/arrow-like bands, angle steeper than ~30°, and there's a visible notch/arrow artifact near left (dark green arrow shape). Stripes read more like small triangles; bands don't span full height cleanly? Actually stripes do span but contrast is decent. Potential defect: arrow-like notch at left edge.\n- Img 2 light: stripes clearly diagonal, good contrast, angle ~30-40°, good.\n- Img 3 amber: stripes visible, similar geometry, static.\n- Img 4 red: stripes very subtle/low contrast — muddy, hard to distinguish two reds; stripes faint.\n- Img 5 flat green, correct.\n- Img 6 neutral grey at 0%, correct; Resume button visible while queued (minor).\n- Img 7 reduced motion: bar frozen, but there's the arrow notch artifact again.\n- Img 8 armed cancel red — fine; stripe notch at left again.\n\nFindings: Major — dark-theme stripes (1,7,8) show a chevron/arrow-shaped dark green notch at left edge, stripes look narrower than bar height, angle steeper than spec (~45° vs 30°). Major — img 4 red stripes too low contrast/muddy. Minor — img 6 Resume button while queued. Verdict: conditional... pick SHIP or DO NOT SHIP. Given the notch artifact on dark theme and low contrast red, maybe DO NOT SHIP? The notch appears in multiple dark screenshots — call Major, verdict DO NOT SHIP.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797478329,
+  "id": "20261217113147579228cfbea542b3",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261217113147579228cfbea542b3",
+  "usage": {
+    "completion_tokens": 971,
+    "completion_tokens_details": {
+      "reasoning_tokens": 329
+    },
+    "prompt_tokens": 9941,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 10912
+  }
+}

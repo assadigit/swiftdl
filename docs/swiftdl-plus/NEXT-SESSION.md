@@ -122,7 +122,26 @@ the clean HEAD before the CSS-only edits, not re-run after) and cut
 RELEASE 0.9.6 with it on the owner's "I think we're good to go"
 (DECISIONS #47; tag v0.9.6 on the release chore commit, release.yml
 dispatched on the tag — the owner tests from the draft and
-publishes).
+publishes). Session 15.1 (2026-12-17) delivered the CLASSIC
+30-DEGREE RECALIBRATION (the owner's 0.9.6 real-machine review with
+their live window screenshot: "Now the contrast is too low. wider
+stripes. less degree of diagonalit, like 30 degree. with more
+contrast between dark and bright hue of green." — the run fill went
+to one 150deg repeating gradient of two equal 10px perpendicular
+bands, each reading 20px wide along the bar and spanning the bar's
+full height at 30 degrees from horizontal, with the greens opened to
+deep emerald #117A44 alternating with the returned bright mint
+#35C879 (2.49:1, the reference picture's own pair — the retired
+14.1 close pair's 1.175:1 gone), crawling seamlessly exactly one
+40px horizontal period per 1s linear loop; paused amber and failed
+red carry the same recalibrated geometry frozen with their recorded
+quieter pairs; DECISIONS #48, the QA evidence in qa/session-15-1/
+incl. the 29.9-degree boundary measurement on all four run crops and
+the overhead-free 40.02 css px/s animation-clock loop proof, VLM
+round 1 triaged + round 2 SHIP 0C/0M, battery green — cargo not run,
+no Rust toolchain in this recycled sandbox and no Rust source
+changed). CHANGELOG [Unreleased] carries the entry for the owner's
+next cut.
 
 ## Repository state
 

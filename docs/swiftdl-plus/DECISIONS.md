@@ -1512,6 +1512,80 @@ at the repo root).
     v0.9.5 draft removed as superseded (the 0.9.4-cut precedent);
     the owner tests from the draft and publishes.
 
+48. **Session 15.1 — the classic 30-degree recalibration on the owner's
+    0.9.6 real-machine review (2026-12-17): wider bands, a moderate
+    30-degree angle, and the green contrast opened to the reference
+    picture's own pair.** The owner's calibration arrived with their
+    live window screenshot (333.png — the shipped bar measured live at
+    a 15.9-degree rise, the 14.1 geometry, with the two greens so
+    close they classify as one shade): "Now the contrast is too low.
+    wider stripes. less degree of diagonalit, like 30 degree. with more
+    contrast between dark and bright hue of green." Three calls, three
+    changes. **(a) The geometry goes classic-moderate: one
+    repeating-linear-gradient at 150deg** ("/" bands rising at 30
+    degrees from horizontal — the owner's "like 30 degree", between
+    the retired steep 45-degree slivers of 12.1 and the retired 14.1
+    shallow wash) — two equal 10px perpendicular bands in the 20px
+    perpendicular period, so each band reads 20px wide along the bar
+    (wider than the 14.1 16px footprint — the owner's "wider
+    stripes") and at 30 degrees each band spans the bar's full
+    height (a band's vertical span is 20·tan(30deg) = 11.5px on the
+    12px bar — the classic full-stripe read); the horizontal period
+    is 20 / sin(30deg) = 40.00px: the crawl keyframe translates by
+    exactly that 40px per 1s linear loop — the seamlessness math
+    carries (travel == perpendicular period / sin(tilt), now exact
+    with sin(30deg)) and the crawl reads 40 css px/s (up from 32 — a
+    touch more energy with the bolder stripes). The 165deg geometry
+    and the 14.1 second green are retired and pinned GONE. **(b) The
+    two greens open to the reference picture's own contrast: deep
+    emerald #117A44 alternating with the returned bright mint
+    #35C879 (2.49:1, up from the retired 14.1 pair's 1.175:1)** —
+    the owner's "more contrast between dark and bright hue of green";
+    the fill's average (#23A15F) reads exactly the approved 13.1
+    emerald family, and the mint — retired by the 13.1 "cleaner,
+    subtler" review — returns as the bright band of an equal
+    two-tone pair (it was only ever retired as the LOUD third band
+    of the 12.1 three-tone cadence). The same new geometry is
+    carried frozen to the static paused amber and failed red
+    families; their recorded 13.1 two-shade pairs and their
+    deliberately quieter contrast (red 1.3-1.5:1, amber 1.3-1.4:1)
+    are untouched — the owner's 15.1 text scopes the contrast call
+    to the greens, and the VLM round-1 "muddy red" note is triaged
+    against the recorded #46 family-consistency decision and kept
+    as a two-line backlog option. **(c) Everything else holds: the
+    14.1 per-theme neutral track rails, the flat #168C50
+    indeterminate band, the queued/done treatments, the restrained
+    sheen, the no-glow pins, the engineering layer and every
+    identifier untouched.** §17 rewritten to the new pins (tokens
+    incl. the returned mint, the 150deg regex, the 10px/20px band
+    pin, travel == period / sin(30deg), both retired geometries
+    GONE). QA (qa/session-15-1/): 16 state captures + 14 bar crops +
+    the real-speed crawl GIF + the overhead-free animation-clock
+    loop proof (loop-eval.json); computed evidence — every fill
+    truthful, the two-green 150deg gradient string live, tracks
+    #D9D9D9/#505050 exact, pause icon live, armed #DC2626 exact, RM
+    parked + striped; PIL — the stripe boundary rising at 29.9
+    degrees from horizontal measured on all four run crops (slope
+    1.742 dev px/px), equal-band cadence exactly 40/40 dev px
+    (period 80) at every fill and theme, the retired 14.1/13.1
+    shades absent, stripes clipped, the RM bar bit-identical, and
+    the crawl pinned at 40.02 css px/s by the overhead-free Web
+    Animations clock proof (the screenshot-based phase reads low
+    exactly as the recorded 13.1/14.1 phenomenon); VLM round 1
+    findings (a phase-dependent partial band at the rounded left cap
+    read as a "chevron notch" on dark theme, the red pair's quiet
+    contrast, a perceptual angle read) each triaged with pixel
+    evidence — the partial leading wedge is inherent to a crawling
+    striped pill and identical in kind to every shipped stripe
+    release — and VLM round 2 SHIP 0C/0M (VLM-RESULTS Session
+    15.1). Battery: build 529 ms, npm run check 10 contract groups
+    (§17 now the classic-30deg contract), extension exit 0; cargo
+    not run this session — no Rust toolchain in this recycled
+    sandbox and no Rust source changed (the 12.1/13.1 no-Rust-change
+    precedent; the 110/0/11 record at the 0.9.6 cut stands).
+    CHANGELOG [Unreleased] carries the entry for the owner's next
+    cut.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no
