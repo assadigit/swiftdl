@@ -1,5 +1,14 @@
 # SwiftDL+ — Next Session Prompt (final handoff statement)
 
+> **Active plan (2026-12-19):** the UX refresh & upstream mirror —
+> Sessions 19 through 23 — is specified in
+> `docs/swiftdl-plus/UX-REFRESH-AND-UPSTREAM-MIRROR-SPEC.md`
+> (authored by Session 18.3 after Release 0.9.9; assets landed at
+> `assets/swiftdl-plus/empty-state-outline-v1/`). Work only the
+> current package per that spec's §0 contract, and take the
+> next-session prompt from its §8. Everything below is the pre-0.9.1
+> standing handoff, kept for context and history.
+
 The SwiftDL+ implementation plan is COMPLETE (Sessions 0.1 through
 10.3 all done, green and published to origin/main). This file is no
 longer a "next session" instruction — it is the standing handoff
