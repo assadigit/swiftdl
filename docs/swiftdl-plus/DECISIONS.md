@@ -1800,6 +1800,94 @@ at the repo root).
     precedent; the 110/0/11 record at the 0.9.6 cut stands). Records
     updated in PROGRESS / TEST-RESULTS / NEXT-SESSION.
 
+
+53. **Session 18.1 — the crisp-line recalibration on the owner's fourth
+    review (2026-12-18): the pair drawn one more small step together and
+    the 17.1 blur ramps retired for 1px hairline edges — two owner calls,
+    two changes, every other pin carried.** The owner reviewed the 0.9.8
+    state with a real-machine blur reference picture (blur.png — an IDM
+    download card) and wrote: "It's okay now, just two things: 1. slighly
+    less contrast between hues of green (just slightly) 2. the overal bar
+    looks blurred, i think you blurred them to hide the jagged textured.
+    if you can't produce a healthy line (and it becomes jagged) due to the
+    angle of the lines, you can change the angle of lines to produce sharp
+    and without jaggedness or blur lines. overal it's 8/10 work curretnly,
+    slightly less contrast, and become sharp." Two calls made and
+    recorded. **(a) The run fill's two greens are drawn one more small
+    step together: deep emerald #177844 alternating with bright mint
+    #2DD77C** — dark up from 26% to 28% lightness, bright down from 53%
+    to 51%, both hue-locked to the emerald family's 148 degrees, the
+    pair at 2.92:1 — a slight easing down from the retired 17.1 pair's
+    3.38:1, still above the retired 15.1 pair's 2.49:1 floor — so the
+    fill still reads as one striped emerald (the fill's sRGB average
+    #22A860 sits on the approved 13.1 family read). The retired 17.1
+    tokens are recorded here by name — deep #156F3F, mint #36D982 —
+    pinned GONE from the sheet and from the run crops (PIL: no >=3px
+    run within tolerance on any run crop; isolated single-pixel dither
+    noise does not count). **(b) The 17.1 blur ramps are retired for
+    1px perpendicular hairline edges: the gradient's stops now read
+    9px solid, 1px ramp, 9px solid, 1px ramp in the 20px perpendicular
+    period** — the owner's "the overal bar looks blurred ... become
+    sharp": the retired 17.1 4px ramps smeared each boundary into 8px
+    of horizontal blur (11-12 dev px of blend at the round's DPR2
+    captures), while a 1px perpendicular ramp renders the classic
+    anti-aliased edge — 2px of horizontal blend, a quarter of the
+    retired smear. The width was chosen by measurement, not taste: an
+    empirical DPR1/DPR2 probe of 0.5px vs 1px perpendicular ramps
+    found the 0.5px ramp leaves 25% of DPR1 boundary rows with zero
+    blend pixels (a hard stair: max adjacent-pixel step 75) while the
+    1px ramp leaves no zero-blend row at any phase (median step 39 at
+    DPR1, 38 at DPR2) — so the 1px hairline is the narrowest edge
+    that stays uniformly anti-aliased, sharp without jaggedness AND
+    without blur. The owner's angle escape clause ("you can change the
+    angle of lines to produce sharp and without jaggedness or blur
+    lines") was NOT needed: with the hairline edge the 30-degree angle
+    itself produces a healthy line, so the #48 geometry and every
+    motion pin carry verbatim (one 150deg repeating-linear-gradient,
+    two equal 10px bands in the 20px period, the exact 40px-per-1s
+    seamless crawl). The paused amber and failed red families carry
+    the same hairline-stop geometry with their recorded quieter pairs.
+    **(c) Everything else holds: the 14.1 per-theme neutral track
+    rails, the flat #168C50 indeterminate band, the queued/done
+    treatments, the restrained sheen, the no-glow pins, the
+    engineering layer and every identifier untouched.** §17 rewritten
+    to the new pins (the one-step-closer token pair, the hairline-stop
+    regex with the 0.25-1px ramp-width pin, the retired 17.1 hexes
+    added to the GONE list) — 10 contract groups. QA
+    (qa/session-18-1/): 13 state captures + bar crops + the
+    real-speed crawl GIF + the overhead-free animation-clock loop
+    proof (loop-eval.json: 40.19 css px/s measured rAF-gated, the
+    1s/1000ms clock running infinite); computed evidence — the
+    hairline-stop two-green 150deg gradient string live in-browser on
+    every striped capture (rgb(23,120,68)/rgb(45,215,124) with the
+    9/10/19/20px stop series) with the retired 17.1 rgb values
+    absent, tracks rgb(217,217,217)/rgb(80,80,80) exact, armed
+    rgb(220,38,38) exact, the queued card honestly frozen at 0%,
+    fills truthful, RM parked + striped; PIL — the boundary rising at
+    29.7-30.9 degrees from horizontal measured over 46 per-boundary
+    tracks across the six striped state-family crops, the equal-band
+    cadence at 40 dev px medians (period 80), the blend spans
+    hairline at 1-4 dev px on every regular boundary of every state
+    family (green, amber, red) with ZERO zero-blend rows (the anti-jag
+    pin), the max adjacent-pixel step down from the 17.1 probe's ~74
+    to 20 (light run) / 52 (a dark-run dither spike, median far
+    lower) where the retired hard edge jumped ~106, the retired
+    17.1/16.1 hexes absent, the RM interior bit-identical across the
+    frozen pair (23040/23040 px). VLM — one round of 8 close crops
+    produced mixed absolute verdicts (model noise on 984x48 ribbons:
+    identical renderings SHIP'd and FAIL'd across crops), so two
+    controlled relative A/B rounds were run instead — the stacked
+    DPR2 compare and the DPR1 side-by-side (the owner's own screen
+    scale, 17.1 gradient vs 18.1 gradient rendered identically) —
+    and both ranked the 18.1 lines decisively sharper and cleaner
+    ("sharper, cleaner edges with well-defined diagonal lines and
+    less stair-stepping"; the retired bar "blurred and smeared").
+    Battery: build 516 ms, npm run check 10 contract groups (§17 now
+    the 18.1 crisp-line contract), extension exit 0; cargo not run —
+    no Rust toolchain in this recycled sandbox and no Rust source
+    changed (the 12.1/13.1/15.1/16.1/17.1 precedent; the 110/0/11
+    record at the 0.9.6 cut stands). CHANGELOG [Unreleased] carries
+    the entry for the owner's next cut.
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

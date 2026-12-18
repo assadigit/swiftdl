@@ -546,6 +546,37 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 18.1 — the crisp-line recalibration (2026-12-18)
+
+The owner's fourth review, with a real-machine blur reference picture
+(blur.png): "slighly less contrast between hues of green (just
+slightly)" and "the overal bar looks blurred ... produce sharp and
+without jaggedness or blur lines" — an 8/10 with two calls, two
+changes (DECISIONS #53): the run fill's two greens drawn one more
+small step together — deep emerald #177844 alternating with bright
+mint #2DD77C (2.92:1, a slight easing down from the retired 17.1
+pair's 3.38:1, still above the 15.1 floor) — and the 17.1 4px blur
+ramps retired for 1px perpendicular hairline edges (9px solid / 1px
+ramp / 9px solid / 1px ramp) chosen by measurement: a 0.5px probe
+left 25% of DPR1 boundary rows with zero blend pixels (a hard
+stair), the 1px ramp leaves none at any phase, so the 30-degree
+angle itself produces a healthy line and needs no change (the
+owner's escape clause not exercised). The amber/red families carry
+the same hairline geometry; every 15.1 geometry/motion pin carries
+verbatim. §17 rewritten to the crisp-line pins; QA in
+qa/session-18-1/ (13 captures + crops + the crawl GIF + loop-eval
+40.19 css px/s; PIL: hairline blends 1-4 dev px with zero
+zero-blend rows on every state family, the boundary at 29.7-30.9
+degrees over 46 tracks, cadence equal at 40 dev px, the retired
+17.1/16.1 hexes absent, the RM interior bit-identical 23040/23040;
+two controlled VLM A/B rounds — DPR2 stacked and DPR1 side-by-side —
+both rank the 18.1 lines decisively sharper than the retired 17.1
+blur), battery green — cargo not run, no Rust toolchain in this
+recycled sandbox and no Rust source changed (the recorded
+precedent). CHANGELOG [Unreleased] carries the entry for the
+owner's next cut.
+
+
 ## Session 17.1 — the softened recalibration (2026-12-17)
 
 The owner's third contrast review, with a Motrix-style smooth-bar

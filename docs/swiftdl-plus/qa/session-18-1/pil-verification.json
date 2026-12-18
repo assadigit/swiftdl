@@ -1,0 +1,104 @@
+{
+ "run-light": {
+  "solid_dark_px": 1143,
+  "solid_bright_px": 1280,
+  "retired_run3_hits": {},
+  "blend_span_zero_frac": 0,
+  "blend_span_one_or_more_frac": 100,
+  "blend_span_dev_px_median": 3,
+  "blend_span_all": [
+   3,
+   4
+  ],
+  "max_adjacent_lum_step": 20.166399999999953,
+  "boundary_angle_deg_median": 60.28592840407443,
+  "boundary_tracks": 10,
+  "band_cadence_dev_px_median": 40.0
+ },
+ "run-dark": {
+  "solid_dark_px": 592,
+  "solid_bright_px": 753,
+  "retired_run3_hits": {},
+  "blend_span_zero_frac": 0,
+  "blend_span_one_or_more_frac": 100,
+  "blend_span_dev_px_median": 3,
+  "blend_span_all": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "max_adjacent_lum_step": 52.42060000000002,
+  "boundary_angle_deg_median": 60.28592840407443,
+  "boundary_tracks": 6,
+  "band_cadence_dev_px_median": 40.0
+ },
+ "paused-light": {
+  "solid_dark_px": 927,
+  "solid_bright_px": 1060,
+  "retired_run3_hits": {},
+  "blend_span_zero_frac": 0,
+  "blend_span_one_or_more_frac": 100,
+  "blend_span_dev_px_median": 2,
+  "blend_span_all": [
+   2,
+   3
+  ],
+  "max_adjacent_lum_step": 7.276800000000009,
+  "boundary_angle_deg_median": 60.10383273889326,
+  "boundary_tracks": 7,
+  "band_cadence_dev_px_median": 40.0
+ },
+ "paused-dark": {
+  "solid_dark_px": 918,
+  "solid_bright_px": 1054,
+  "retired_run3_hits": {},
+  "blend_span_zero_frac": 0,
+  "blend_span_one_or_more_frac": 100,
+  "blend_span_dev_px_median": 2,
+  "blend_span_all": [
+   2,
+   3
+  ],
+  "max_adjacent_lum_step": 7.986799999999988,
+  "boundary_angle_deg_median": 60.28592840407443,
+  "boundary_tracks": 8,
+  "band_cadence_dev_px_median": 40.0
+ },
+ "failed-light": {
+  "solid_dark_px": 949,
+  "solid_bright_px": 1070,
+  "retired_run3_hits": {},
+  "blend_span_zero_frac": 0,
+  "blend_span_one_or_more_frac": 100,
+  "blend_span_dev_px_median": 2,
+  "blend_span_all": [
+   1,
+   2
+  ],
+  "max_adjacent_lum_step": 5.063000000000002,
+  "boundary_angle_deg_median": 61.02927308010994,
+  "boundary_tracks": 8,
+  "band_cadence_dev_px_median": 40.0
+ },
+ "failed-dark": {
+  "solid_dark_px": 887,
+  "solid_bright_px": 1050,
+  "retired_run3_hits": {},
+  "blend_span_zero_frac": 0,
+  "blend_span_one_or_more_frac": 100,
+  "blend_span_dev_px_median": 2,
+  "blend_span_all": [
+   2,
+   3
+  ],
+  "max_adjacent_lum_step": 8.425200000000018,
+  "boundary_angle_deg_median": 60.28592840407443,
+  "boundary_tracks": 7,
+  "band_cadence_dev_px_median": 40.0
+ },
+ "rm-frozen-pair": {
+  "identical_px": 23040,
+  "differing_px": 0
+ }
+}

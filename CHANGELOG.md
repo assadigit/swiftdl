@@ -4,6 +4,21 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- The per-download window's striped progress bar is sharpened to the
+  owner's 0.9.8 real-machine review: the two greens sit one more small
+  step closer together (a slightly calmer contrast between the deep
+  emerald and the bright mint), and the soft blur ramps between the
+  stripes are retired for crisp anti-aliased hairline edges — each
+  stripe boundary now crosses as a sharp line (about 2px of blend)
+  rather than a smeared gradient band, with no jagged stair-stepping,
+  so the diagonal lines read clean and sharp at the unchanged 30
+  degree angle. The stripe geometry, crawl speed and every state
+  treatment (paused amber, failed red, queued, completed,
+  indeterminate) are unchanged.
+
 ## [0.9.8] - 2026-12-17
 
 ### Changed

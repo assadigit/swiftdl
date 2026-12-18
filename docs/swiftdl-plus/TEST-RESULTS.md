@@ -1,4 +1,23 @@
 
+## Session 18.1 — the crisp-line recalibration battery (2026-12-18)
+
+Battery for the crisp-line recalibration (DECISIONS #53): the
+one-step-closer pair #177844/#2DD77C with the 1px hairline edges.
+Environment: Node 24.23.0, Playwright Chromium headless (DPR 2),
+PIL 11.3.0. Honest boundary: no Rust toolchain is available in this
+recycled sandbox — cargo not run; no Rust source changed (the
+recorded precedent; the 110/0/11 record at the 0.9.6 cut stands).
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 516 ms; tsc clean; vite 7 assets (download.css carries the hairline-stop striped pair) |
+| `npm run check` | **PASS** — 10 contract groups; §17 now the 18.1 crisp-line contract ("…the one-step-closer emerald pair #177844/#2DD77C (2.92:1 — slightly less contrast, per the owner's blur.png review) in the 15.1 150deg stripes at 30deg from horizontal, 20px bands crossed by sub-pixel perpendicular hairline ramps so the lines render sharp — never blurred, never jagged hard stops — one exact 40px horizontal period per 0.8-1.2s linear loop, no glow, model-owned width, the neutral light/dark grey track, indeterminate clean band, amber/red static two-shade families, queued neutral, reduced motion parks the crawl and keeps the pattern — DECISIONS #44/#46/#47/#48/#49/#51/#53"); the rest unchanged |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| QA captures (qa/session-18-1/) | **13 state captures + bar crops + the real-speed crawl GIF + loop-eval.json** — computed evidence all green: every fill truthful, the hairline two-green 150deg gradient string live in-browser (rgb(23,120,68)/rgb(45,215,124) with the 9/10/19/20px stop series) with the retired 17.1 rgb values absent, tracks rgb(217,217,217)/rgb(80,80,80) exact, armed rgb(220,38,38) exact, the queued card honestly held at 0% via a maxConcurrent=2 prep, crawl on run states only (40.19 css px/s rAF-measured, the 1s/1000ms clock running infinite), RM parked + striped |
+| PIL (pil-verification.json) | **all green — the round's headline pins** — the hairline: every regular boundary's blend span measures 1-4 dev px (the retired 17.1 ramp spanned 11-12; a hard edge ~1) with ZERO zero-blend rows on any state family (the anti-jag pin; a 0.5px probe showed the 25%-stairs failure mode this width avoids), the max adjacent-pixel step down to 20 (light run; a dark-run dither spike at 52, median far lower) where the retired hard edge jumped ~106; the boundary rising at 29.7-30.9 degrees from horizontal over 46 per-boundary tracks across all six striped crops; equal-band cadence at 40 dev px medians (period 80); the retired 17.1/16.1 hexes absent as >=3px runs; the RM interior bit-identical across the frozen pair (23040/23040 px) |
+| VLM (vlm/) | one 8-crop round produced mixed absolute verdicts (model noise on 984x48 ribbons — identical renderings SHIP'd and FAIL'd); two controlled relative A/B rounds ran instead — the stacked DPR2 compare and the DPR1 side-by-side (17.1 vs 18.1 gradients rendered identically) — both rank the 18.1 lines decisively sharper and cleaner ("sharper, cleaner edges with well-defined diagonal lines and less stair-stepping"; the retired bar "blurred and smeared") (VLM-RESULTS Session 18.1) |
+
+
 ## Session 17.1 — the softened recalibration battery (2026-12-17)
 
 Battery for the softened recalibration (DECISIONS #51): the

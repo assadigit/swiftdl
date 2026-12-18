@@ -1,0 +1,29 @@
+{
+ "armed-light": {
+  "content": "1) Stripe boundaries read sharp and crisp. 2) No visible staircasing; diagonal edges are cleanly anti-aliased. 3) Two greens are close in tone\u2014calm, not harsh. 4) No smearing, banding, or clipping; rounded cap and gray track render cleanly.\n\nVERDICT: SHIP"
+ },
+ "cmp": {
+  "content": "**Top (new design):**\n1) Stripe boundaries are sharp and crisp \u2014 clean transitions between light and dark green.\n2) No visible jagged stair-stepping; diagonal edges are smooth.\n3) Overall much cleaner stripe definition.\n\n**Bottom (old design):**\n1) Stripe boundaries are blurred/smeared \u2014 soft, gradient-like transitions, likely from scaling artifacts.\n2) Slight fuzzy edge softness rather than hard aliasing, but edges look muddy rather than crisp.\n3) Stripe lines are noticeably softer and less defined.\n\n**Winner:** The top (new) design's stripes are cleaner overall \u2014 sharper boundaries, no smear or stepping."
+ },
+ "completed-light": {
+  "content": "1) No stripes present \u2014 a solid fill, so no stripe sharpness to judge. 2) No aliasing visible on edges. 3) Single-tone green; contrast is inherently calm, though no two-tone pattern exists. 4) Clean rendering; rounded caps smooth, uniform color, no smearing or artifacts.\n\nVERDICT: FAIL: no striped indeterminate progress pattern present"
+ },
+ "failed-dark": {
+  "content": "Stripes read soft/smeared \u2014 diagonal boundaries lack crispness, edges show mild blur and faint aliasing rather than clean lines. Contrast is calm and subtle, a plus. No major defects otherwise, but stripe softness fails the sharpness bar.\n\nVERDICT: FAIL: stripes blurred, not crisp"
+ },
+ "paused-dark": {
+  "content": "1) Stripes read fairly sharp, though slightly soft at edges. 2) Mild aliasing/staircase on diagonal stripe edges, especially against darker bands. 3) Two-tone amber contrast is calm and pleasant. 4) No major defects; slight blur on the fill's right edge and faint stripe softness only.\n\nVERDICT: SHIP"
+ },
+ "queued-00-dark": {
+  "content": "1) No diagonal stripes present \u2014 just an empty track, so nothing to judge for crispness. 2) No aliasing visible. 3) Yes \u2014 the dark track against darker background reads very calm and subtle. 4) No rendering defects; clean rounded track with soft inner shading.\n\nVERDICT: SHIP"
+ },
+ "rm-frozen-a-dark": {
+  "content": "Stripes are diagonal two-tone green, but boundaries show a soft gradient smear rather than crisp edges \u2014 slightly blurred transitions between light and dark bands. No visible staircase aliasing, though. Contrast is calm and pleasant. Bar ends, rounded caps, and track all render cleanly; no other defects.\n\nVERDICT: FAIL: stripe boundaries blurred/smeared, not sharp"
+ },
+ "run-dark": {
+  "content": "1) Stripe boundaries read soft and smeared, not sharp \u2014 the diagonal edges blur noticeably. 2) No jagged aliasing; instead the blur suggests over-smoothing/low-res scaling. 3) Two-tone green contrast is calm and subtle. 4) Defect: stripe pattern loses crispness; bar ends and track otherwise clean.\n\nVERDICT: FAIL: smeared, blurry stripe edges lacking crisp diagonal boundaries"
+ },
+ "run-light": {
+  "content": "The diagonal stripe edges appear soft and gradient-smeared rather than crisp \u2014 boundaries between light and dark green look airbrushed. No obvious stair-step aliasing, but the blur is the issue. Two-tone contrast reads calm and appropriately subtle. Track and rounded caps render cleanly, with a subtle shadow under the bar; no other defects.\n\nVERDICT: FAIL: stripe boundaries are blurred/smeared instead of sharp"
+ }
+}

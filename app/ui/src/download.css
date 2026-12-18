@@ -57,25 +57,30 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
    pair pushed apart 2026-12-17 by the owner's second contrast
    review, DECISIONS #49; drawn back together with the stripe edges
    softened 2026-12-17 by the owner's 0.9.7 real-machine review
-   (the smooth-bar reference picture 44444.png), DECISIONS #51): a
+   (the smooth-bar reference picture 44444.png), DECISIONS #51; the
+   pair drawn one more small step together and the 17.1 blur ramps
+   retired for crisp hairline edges 2026-12-18 by the owner's 0.9.8
+   real-machine review (the blur.png reference — "slighly less
+   contrast ... become sharp"), DECISIONS #53): a
    saturated emerald fill whose surface carries exactly TWO shades of
    green — a DEEP emerald and a BRIGHT mint, quietly contrasted — in
    CLASSIC moderate diagonal stripes rising at 30 degrees from
    horizontal that crawl continuously while downloading: the bar reads
-   as one softly striped emerald, classic progress energy from the
+   as one striped emerald, classic progress energy from the
    stripes and their calm contrast, not from glow. No organic wave, no
    travelling reflection, no endpoint flare, no heavy bevel: only a
    restrained static sheen (spec §4.4). Palette (spec §4.2, as drawn
-   back together by DECISIONS #51): deep emerald #156F3F and bright
-   mint #36D982 — the owner's "The contrast between hues is too much.
-   I want less contrast", both shades pulled back toward the middle
-   from the retired 16.1 extremes (dark up from 20% to 26% lightness,
-   bright down from 60% to 53%), the pair at 3.38:1 — between the
-   retired 15.1 pair's 2.49:1 and the retired 16.1 pair's 5.25:1 —
-   the fill's average still reading the approved 13.1 emerald family
-   (#25A460) — the retired tokens (the 16.1 pair, the 15.1 pair, the
+   one more small step together by DECISIONS #53): deep emerald #177844
+   and bright mint #2DD77C — the owner's "slighly less contrast between
+   hues of green (just slightly)", both shades moved one small step
+   together from the retired 17.1 pair (dark up from 26% to 28%
+   lightness, bright down from 53% to 51%), the pair at 2.92:1 — a
+   slight easing down from the retired 17.1 pair's 3.38:1, still
+   above the retired 15.1 pair's 2.49:1 floor — the fill's average
+   still reading the approved 13.1 emerald family (#22A860) — the
+   retired tokens (the 17.1 pair, the 16.1 pair, the 15.1 pair, the
    14.1 second green, the 13.1 second green, the graphite track pair)
-   are recorded by name in DECISIONS #46/#47/#48/#49/#51, never in
+   are recorded by name in DECISIONS #46/#47/#48/#49/#51/#53, never in
    this sheet — and the track is the 14.1 neutral grey rail below. This
    sheet only download.html loads, so every rule scopes to the
    window's own bar; the list and inspector bars (.rbar/.ins-bar in
@@ -132,28 +137,33 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 .dlw .segbar i { border-radius: 999px; overflow: hidden; }
 
 /* downloading: the two-shade striped treatment (spec §4.2-4.3, the
-   17.1 softened calibration on the owner's third contrast review —
-   DECISIONS #51; geometry per #48) — the pattern IS the personality,
+   18.1 crisp-line calibration on the owner's fourth review —
+   DECISIONS #53; geometry per #48) — the pattern IS the personality,
    in exactly two greens: one repeating-linear-gradient at 150deg ("/"
    bands rising at a moderate 30 degrees from horizontal — the owner's
    "like 30 degree": the classic diagonal read, neither the retired
    steep 45-degree slivers nor the 14.1 shallow wash) alternating deep
-   emerald #156F3F with bright mint #36D982 — the owner's "The
-   contrast between hues is too much. I want less contrast": the two
-   shades drawn back together (3.38:1, between the retired 15.1
-   pair's 2.49:1 and the retired 16.1 pair's 5.25:1 — dark at 26%
-   lightness, bright at 53%, both hue-locked to the emerald family's
-   ~147-151 degrees, so the fill still reads as one softly striped
-   emerald) — two equal 10px bands in the 20px perpendicular period,
-   so each band reads 20px wide along the bar (wider than the retired
-   14.1 16px footprint, and at 30 degrees each band spans the bar's
-   full height — the classic full-stripe read), with each band
-   boundary drawn as a 4px perpendicular soft ramp (6px solid, 4px
-   ramp, 6px solid, 4px ramp — the owner's "also the lines are
-   looking jagged and not smooth and soft": a hard-stop diagonal edge
-   aliases into a staircase on the 12px pill, while a gradient ramp
-   renders smooth and dithered, so every stripe line crosses as a
-   soft edge, never a stair).
+   emerald #177844 with bright mint #2DD77C — the owner's "slighly
+   less contrast between hues of green (just slightly)": the two
+   shades drawn one more small step together (2.92:1, a slight easing
+   down from the retired 17.1 pair's 3.38:1, still above the retired
+   15.1 pair's 2.49:1 floor — dark at 28% lightness, bright at 51%,
+   both hue-locked to the emerald family's ~147-151 degrees, so the
+   fill still reads as one striped emerald) — two equal 10px bands in
+   the 20px perpendicular period, so each band reads 20px wide along
+   the bar (wider than the retired 14.1 16px footprint, and at 30
+   degrees each band spans the bar's full height — the classic
+   full-stripe read), with each band boundary drawn as a 1px perpendicular
+   hairline ramp (9px solid, 1px ramp, 9px solid, 1px ramp —
+   the owner's "the overal bar looks blurred ... produce sharp and
+   without jaggedness or blur lines": the retired 17.1 4px ramps
+   smeared each boundary into a wide blur band (8px of horizontal
+   smear), while a 1px perpendicular ramp renders the classic
+   anti-aliased edge — 2px of horizontal blend, a quarter of the
+   retired smear, sharp to the eye, and measured to leave no
+   zero-blend stair row at any sub-pixel phase (DPR1 and DPR2),
+   neither stair nor smear — so the 30-degree angle itself
+   produces a healthy line and needs no change).
    The crawl animates background-position by exactly one horizontal
    period per loop — 20 / sin(30deg) = 40.00px — so the cycle lands on
    identical pixels, seamless, linear, left-to-right, one period per
@@ -161,8 +171,8 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
    both themes (spec §5.5: light keeps the same fill and stripe
    contrast; only the card around it differs). */
 .dlw .segbar.run:not(.indet) i {
-  background-color: #156F3F;
-  background-image: repeating-linear-gradient(150deg, #156F3F 0 6px, #36D982 10px, #36D982 16px, #156F3F 20px);
+  background-color: #177844;
+  background-image: repeating-linear-gradient(150deg, #177844 0 9px, #2DD77C 10px, #2DD77C 19px, #177844 20px);
   animation: lpb-stripes 1s linear infinite;
 }
 @keyframes lpb-stripes { from { background-position: 0 0; } to { background-position: 40px 0; } }
@@ -189,16 +199,16 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 /* paused: amber, static (spec §5.4: the stripes may stay as a static
    pattern for visual consistency, but they must not move) — the
    approved 11.1 amber family in the same 15.1 150deg band geometry
-   with the 17.1 soft ramps, reduced to its two quieter shades (13.1
+   with the 18.1 hairline edges, reduced to its two quieter shades (13.1
    family consistency: a loud cream band would clash with the run
    bar's striped read), frozen: the state colour clearly overrides the emerald */
 .dlw .segbar.paused i {
   background-color: #8F6209;
-  background-image: repeating-linear-gradient(150deg, #8F6209 0 6px, #B4770E 10px, #B4770E 16px, #8F6209 20px);
+  background-image: repeating-linear-gradient(150deg, #8F6209 0 9px, #B4770E 10px, #B4770E 19px, #8F6209 20px);
 }
 :root[data-theme="dark"] .dlw .segbar.paused i {
   background-color: #A8740F;
-  background-image: repeating-linear-gradient(150deg, #A8740F 0 6px, #C8862C 10px, #C8862C 16px, #A8740F 20px);
+  background-image: repeating-linear-gradient(150deg, #A8740F 0 9px, #C8862C 10px, #C8862C 19px, #A8740F 20px);
 }
 /* queued: neutral, static (v2 spec §5.3 — the download.ts adds the class
    alongside `paused`, and this rule — placed after the paused rule —
@@ -215,15 +225,15 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
     linear-gradient(180deg, #7D827B, #696E67 40%, #585C56);
 }
 /* error: red, static — the 11.1 red family in the same frozen 15.1
-   band geometry with the 17.1 soft ramps, reduced to its two quieter
+   band geometry with the 18.1 hairline edges, reduced to its two quieter
    shades (13.1) */
 .dlw .segbar.error i {
   background-color: #A32F2B;
-  background-image: repeating-linear-gradient(150deg, #A32F2B 0 6px, #C23B36 10px, #C23B36 16px, #A32F2B 20px);
+  background-image: repeating-linear-gradient(150deg, #A32F2B 0 9px, #C23B36 10px, #C23B36 19px, #A32F2B 20px);
 }
 :root[data-theme="dark"] .dlw .segbar.error i {
   background-color: #B23F3A;
-  background-image: repeating-linear-gradient(150deg, #B23F3A 0 6px, #D75A55 10px, #D75A55 16px, #B23F3A 20px);
+  background-image: repeating-linear-gradient(150deg, #B23F3A 0 9px, #D75A55 10px, #D75A55 19px, #B23F3A 20px);
 }
 /* done keeps the existing completed treatment (flat --green, styles.css) */
 

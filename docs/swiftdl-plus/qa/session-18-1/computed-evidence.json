@@ -1,0 +1,329 @@
+{
+ "run-light": {
+  "barClass": "segbar run",
+  "backgroundImage": "repeating-linear-gradient(150deg, rgb(23, 120, 68) 0px, rgb(23, 120, 68) 9px, rgb(45, 215, 124) 10px, rgb(45, 215, 124) 19px, rgb(23, 120, 68) 20px)",
+  "backgroundColor": "rgb(23, 120, 68)",
+  "animation": "lpb-stripes 1s",
+  "bgPos": "25.3347px",
+  "track": "rgb(217, 217, 217)",
+  "fill": {
+   "x": 40,
+   "y": 149.84375,
+   "w": 190.65625,
+   "h": 12
+  },
+  "trackRect": {
+   "x": 40,
+   "y": 149.84375,
+   "w": 480,
+   "h": 12
+  },
+  "pctText": "39%",
+  "theme": "light",
+  "dpr": 2,
+  "renderedPct": 39.72,
+  "innerW": 560
+ },
+ "run-dark": {
+  "barClass": "segbar run",
+  "backgroundImage": "repeating-linear-gradient(150deg, rgb(23, 120, 68) 0px, rgb(23, 120, 68) 9px, rgb(45, 215, 124) 10px, rgb(45, 215, 124) 19px, rgb(23, 120, 68) 20px)",
+  "backgroundColor": "rgb(23, 120, 68)",
+  "animation": "lpb-stripes 1s",
+  "bgPos": "25.9973px",
+  "track": "rgb(80, 80, 80)",
+  "fill": {
+   "x": 40,
+   "y": 149.84375,
+   "w": 105.328125,
+   "h": 12
+  },
+  "trackRect": {
+   "x": 40,
+   "y": 149.84375,
+   "w": 480,
+   "h": 12
+  },
+  "pctText": "22%",
+  "theme": "dark",
+  "dpr": 2,
+  "renderedPct": 21.94,
+  "innerW": 560
+ },
+ "paused-light": {
+  "barClass": "segbar paused",
+  "backgroundImage": "repeating-linear-gradient(150deg, rgb(143, 98, 9) 0px, rgb(143, 98, 9) 9px, rgb(180, 119, 14) 10px, rgb(180, 119, 14) 19px, rgb(143, 98, 9) 20px)",
+  "backgroundColor": "rgb(143, 98, 9)",
+  "animation": "none 0s",
+  "bgPos": "0%",
+  "track": "rgb(217, 217, 217)",
+  "fill": {
+   "x": 40,
+   "y": 149.84375,
+   "w": 150.859375,
+   "h": 12
+  },
+  "trackRect": {
+   "x": 40,
+   "y": 149.84375,
+   "w": 480,
+   "h": 12
+  },
+  "pctText": "31%",
+  "theme": "light",
+  "dpr": 2,
+  "renderedPct": 31.43,
+  "innerW": 560
+ },
+ "paused-dark": {
+  "barClass": "segbar paused",
+  "backgroundImage": "repeating-linear-gradient(150deg, rgb(168, 116, 15) 0px, rgb(168, 116, 15) 9px, rgb(200, 134, 44) 10px, rgb(200, 134, 44) 19px, rgb(168, 116, 15) 20px)",
+  "backgroundColor": "rgb(168, 116, 15)",
+  "animation": "none 0s",
+  "bgPos": "0%",
+  "track": "rgb(80, 80, 80)",
+  "fill": {
+   "x": 40,
+   "y": 149.84375,
+   "w": 150.984375,
+   "h": 12
+  },
+  "trackRect": {
+   "x": 40,
+   "y": 149.84375,
+   "w": 480,
+   "h": 12
+  },
+  "pctText": "31%",
+  "theme": "dark",
+  "dpr": 2,
+  "renderedPct": 31.46,
+  "innerW": 560
+ },
+ "failed-light": {
+  "barClass": "segbar error",
+  "backgroundImage": "repeating-linear-gradient(150deg, rgb(163, 47, 43) 0px, rgb(163, 47, 43) 9px, rgb(194, 59, 54) 10px, rgb(194, 59, 54) 19px, rgb(163, 47, 43) 20px)",
+  "backgroundColor": "rgb(163, 47, 43)",
+  "animation": "none 0s",
+  "bgPos": "0%",
+  "track": "rgb(217, 217, 217)",
+  "fill": {
+   "x": 40,
+   "y": 149.84375,
+   "w": 151.828125,
+   "h": 12
+  },
+  "trackRect": {
+   "x": 40,
+   "y": 149.84375,
+   "w": 480,
+   "h": 12
+  },
+  "pctText": "31%",
+  "theme": "light",
+  "dpr": 2,
+  "renderedPct": 31.63,
+  "innerW": 560
+ },
+ "failed-dark": {
+  "barClass": "segbar error",
+  "backgroundImage": "repeating-linear-gradient(150deg, rgb(178, 63, 58) 0px, rgb(178, 63, 58) 9px, rgb(215, 90, 85) 10px, rgb(215, 90, 85) 19px, rgb(178, 63, 58) 20px)",
+  "backgroundColor": "rgb(178, 63, 58)",
+  "animation": "none 0s",
+  "bgPos": "0%",
+  "track": "rgb(80, 80, 80)",
+  "fill": {
+   "x": 40,
+   "y": 149.84375,
+   "w": 148.171875,
+   "h": 12
+  },
+  "trackRect": {
+   "x": 40,
+   "y": 149.84375,
+   "w": 480,
+   "h": 12
+  },
+  "pctText": "30%",
+  "theme": "dark",
+  "dpr": 2,
+  "renderedPct": 30.87,
+  "innerW": 560
+ },
+ "completed-light": {
+  "barClass": "segbar done",
+  "backgroundImage": "none",
+  "backgroundColor": "rgb(40, 124, 77)",
+  "animation": "none 0s",
+  "bgPos": "0%",
+  "track": "rgb(217, 217, 217)",
+  "fill": {
+   "x": 40,
+   "y": 149.84375,
+   "w": 480,
+   "h": 12
+  },
+  "trackRect": {
+   "x": 40,
+   "y": 149.84375,
+   "w": 480,
+   "h": 12
+  },
+  "pctText": "100%",
+  "theme": "light",
+  "dpr": 2,
+  "renderedPct": 100.0,
+  "innerW": 560
+ },
+ "completed-dark": {
+  "barClass": "segbar done",
+  "backgroundImage": "none",
+  "backgroundColor": "rgb(54, 167, 101)",
+  "animation": "none 0s",
+  "bgPos": "0%",
+  "track": "rgb(80, 80, 80)",
+  "fill": {
+   "x": 40,
+   "y": 149.84375,
+   "w": 480,
+   "h": 12
+  },
+  "trackRect": {
+   "x": 40,
+   "y": 149.84375,
+   "w": 480,
+   "h": 12
+  },
+  "pctText": "100%",
+  "theme": "dark",
+  "dpr": 2,
+  "renderedPct": 100.0,
+  "innerW": 560
+ },
+ "armed-light": {
+  "barClass": "segbar run",
+  "backgroundImage": "repeating-linear-gradient(150deg, rgb(23, 120, 68) 0px, rgb(23, 120, 68) 9px, rgb(45, 215, 124) 10px, rgb(45, 215, 124) 19px, rgb(23, 120, 68) 20px)",
+  "backgroundColor": "rgb(23, 120, 68)",
+  "animation": "lpb-stripes 1s",
+  "bgPos": "20.6667px",
+  "track": "rgb(217, 217, 217)",
+  "fill": {
+   "x": 40,
+   "y": 149.84375,
+   "w": 156.796875,
+   "h": 12
+  },
+  "trackRect": {
+   "x": 40,
+   "y": 149.84375,
+   "w": 480,
+   "h": 12
+  },
+  "pctText": "32%",
+  "theme": "light",
+  "dpr": 2,
+  "cancelText": "Cancel download?",
+  "cancelBg": "rgb(220, 38, 38)",
+  "renderedPct": 32.67,
+  "innerW": 560
+ },
+ "queued-00-dark": {
+  "barClass": "segbar paused queued",
+  "backgroundImage": "linear-gradient(0deg, rgba(235, 235, 231, 0.18), rgba(235, 235, 231, 0) 2.5px), linear-gradient(rgb(125, 130, 123), rgb(105, 110, 103) 40%, rgb(88, 92, 86))",
+  "backgroundColor": "rgba(0, 0, 0, 0)",
+  "animation": "none 0s",
+  "bgPos": "0%, 0%",
+  "track": "rgb(80, 80, 80)",
+  "fill": {
+   "x": 40,
+   "y": 149.84375,
+   "w": 0,
+   "h": 12
+  },
+  "trackRect": {
+   "x": 40,
+   "y": 149.84375,
+   "w": 480,
+   "h": 12
+  },
+  "pctText": "0%",
+  "theme": "dark",
+  "dpr": 2,
+  "statusLine": "Waiting in queue",
+  "renderedPct": 0.0,
+  "innerW": 560
+ },
+ "rm-frozen-a-dark": {
+  "barClass": "segbar run",
+  "backgroundImage": "repeating-linear-gradient(150deg, rgb(23, 120, 68) 0px, rgb(23, 120, 68) 9px, rgb(45, 215, 124) 10px, rgb(45, 215, 124) 19px, rgb(23, 120, 68) 20px)",
+  "backgroundColor": "rgb(23, 120, 68)",
+  "animation": "none 0s",
+  "bgPos": "0%",
+  "track": "rgb(80, 80, 80)",
+  "fill": {
+   "x": 40,
+   "y": 149.84375,
+   "w": 183.171875,
+   "h": 12
+  },
+  "trackRect": {
+   "x": 40,
+   "y": 149.84375,
+   "w": 480,
+   "h": 12
+  },
+  "pctText": "38%",
+  "theme": "dark",
+  "dpr": 2,
+  "renderedPct": 38.16,
+  "innerW": 560
+ },
+ "rm-frozen-b-dark": {
+  "barClass": "segbar run",
+  "backgroundImage": "repeating-linear-gradient(150deg, rgb(23, 120, 68) 0px, rgb(23, 120, 68) 9px, rgb(45, 215, 124) 10px, rgb(45, 215, 124) 19px, rgb(23, 120, 68) 20px)",
+  "backgroundColor": "rgb(23, 120, 68)",
+  "animation": "none 0s",
+  "bgPos": "0%",
+  "track": "rgb(80, 80, 80)",
+  "fill": {
+   "x": 40,
+   "y": 149.84375,
+   "w": 183.171875,
+   "h": 12
+  },
+  "trackRect": {
+   "x": 40,
+   "y": 149.84375,
+   "w": 480,
+   "h": 12
+  },
+  "pctText": "38%",
+  "theme": "dark",
+  "dpr": 2,
+  "renderedPct": 38.16,
+  "innerW": 560
+ },
+ "loop-eval": {
+  "play_state": "running",
+  "anim_clock_ms": [
+   816.6899999999999,
+   1849.9920000000002
+  ],
+  "clock_advance_s": 1.0333020000000002,
+  "raf_pair": [
+   {
+    "t": 861.9000000001397,
+    "pos": "33.3342px"
+   },
+   {
+    "t": 878.4000000001397,
+    "pos": "33.9974px"
+   }
+  ],
+  "raf_span_ms": 16.5,
+  "raf_advance_px": 0.6631999999999962,
+  "duration_ms": 1000,
+  "iterations": Infinity,
+  "raf_speed_css_px_s": 40.19,
+  "expected_speed_css_px_s": 40.0
+ }
+}

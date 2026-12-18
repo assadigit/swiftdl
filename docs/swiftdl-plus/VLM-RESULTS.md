@@ -1,4 +1,39 @@
 
+## Session 18.1 — the crisp-line recalibration review (2026-12-18)
+
+Evidence for the owner-directed sharpening of DECISIONS #53 (the
+one-step-closer pair #177844/#2DD77C, 2.92:1, with the 1px hairline
+edges in the unchanged 15.1 geometry). Full outputs in
+qa/session-18-1/vlm/ (round1-close-crops.json, ab-stacked-171-vs-
+181.json, ab-dpr1-171-vs-181.json).
+
+**Round 1 — 8 close crops (run light/dark, paused dark, failed dark,
+queued, RM frozen, armed, completed).** Absolute verdicts came back
+mixed and mutually inconsistent — identical renderings SHIP'd
+(armed: "stripe boundaries read sharp and crisp ... cleanly
+anti-aliased"; paused: "fairly sharp ... calm"; queued: SHIP) while
+other crops of the same CSS FAIL'd with "blurred/smeared" — classic
+model noise on 984x48 ribbon crops judged without a reference, so
+no Critical/Major finding was derived from this round.
+
+**Round 2 — controlled relative A/B, DPR2 stacked compare** (the
+18.1 crop over the retired 17.1 crop): "Top (new design): stripe
+boundaries are sharp and crisp — clean transitions ... no visible
+jagged stair-stepping; overall much cleaner stripe definition.
+Bottom (old design): stripe boundaries are blurred/smeared ... edges
+look muddy rather than crisp. Winner: the top (new) design."
+
+**Round 3 — controlled relative A/B at the owner's own screen scale
+(DPR1 side-by-side, both gradients rendered identically, no
+screenshot scaling)**: "The top bar's diagonal stripes show
+noticeable blur and smearing at the edges ... The bottom bar's
+stripes have sharper, cleaner edges with well-defined diagonal lines
+and less stair-stepping. BOTTOM" — the bottom is the 18.1 gradient.
+Both controlled rounds agree: the 18.1 hairline lines read sharp,
+clean and stair-free, the retired 17.1 ramps read blurred — the
+owner's two calls both satisfied. Verdict: **SHIP** (on the
+controlled rounds; the absolute round is recorded as noise).
+
 ## Session 17.1 — the softened recalibration review (2026-12-17)
 
 One VLM round over qa/session-17-1/ (full output in

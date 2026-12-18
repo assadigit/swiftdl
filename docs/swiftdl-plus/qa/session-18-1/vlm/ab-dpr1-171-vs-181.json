@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "The top bar's diagonal stripes show noticeable blur and smearing at the edges, with soft transitions between the green and darker stripes. The bottom bar's stripes have sharper, cleaner edges with well-defined diagonal lines and less stair-stepping.\n\nBOTTOM",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797609307,
+  "id": "20261218235505d7948ace9bf641cb",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261218235505d7948ace9bf641cb",
+  "usage": {
+    "completion_tokens": 50,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 144,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 194
+  }
+}

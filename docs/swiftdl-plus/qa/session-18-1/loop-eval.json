@@ -1,0 +1,24 @@
+{
+ "play_state": "running",
+ "anim_clock_ms": [
+  816.6899999999999,
+  1849.9920000000002
+ ],
+ "clock_advance_s": 1.0333020000000002,
+ "raf_pair": [
+  {
+   "t": 861.9000000001397,
+   "pos": "33.3342px"
+  },
+  {
+   "t": 878.4000000001397,
+   "pos": "33.9974px"
+  }
+ ],
+ "raf_span_ms": 16.5,
+ "raf_advance_px": 0.6631999999999962,
+ "duration_ms": 1000,
+ "iterations": Infinity,
+ "raf_speed_css_px_s": 40.19,
+ "expected_speed_css_px_s": 40.0
+}
