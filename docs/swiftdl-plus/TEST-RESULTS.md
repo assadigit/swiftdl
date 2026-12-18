@@ -1,4 +1,20 @@
 
+## Session 18.2 / Release 0.9.9 — the battery at the release state (2026-12-18)
+
+The 0.9.9 cut battery (the crisp-line recalibration + the version
+bumps; DECISIONS #53/#54). Environment: Node 24.23.0, Rust 1.100.1
+(first in-sandbox cargo of the striped-bar sessions — a cross-compile
+of the real app), LLVM 20.1.7 (clang-cl/llvm-ar/llvm-rc), NSIS 3.08.
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 568 ms |
+| `npm run check` | **PASS** — 10 contract groups (§17 the 18.1 crisp-line contract) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| Local windows-latest leg | **PASS** — the cargo-xwin cross-compile green in 2m47s + the NSIS pass (the appindicator probe satisfied with stub pkg-config entries, the gst slice-bug avoided, Win includes fetched, makensis via NSIS_PATH/NSISDIR): SwiftDL_0.9.9_x64-setup.exe, 6,706,979 bytes, PE32 GUI, sha256 6aa63b5e...9c56362f, the embedded frontend carrying the exact 18.1 hairline gradient (repeating-linear-gradient(150deg,#177844 0 9px,#2dd77c 10px 19px,#177844 20px)) with the retired 17.1 hexes absent |
+| Published release | **v0.9.9 live** — 4 assets: SwiftDL_0.9.9_x64-setup.exe + swiftdl-extension.zip + swiftdl-firefox.xpi + SHA256SUMS.txt (assembled exactly as the checksums job would); the macOS/Linux installers honestly pending the Actions capacity wall with the re-run path recorded in the notes |
+
+
 ## Session 18.1 — the crisp-line recalibration battery (2026-12-18)
 
 Battery for the crisp-line recalibration (DECISIONS #53): the

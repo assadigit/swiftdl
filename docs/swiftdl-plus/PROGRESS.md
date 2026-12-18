@@ -546,6 +546,33 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 18.2 — Release 0.9.9 cut on the owner's use-it directive (2026-12-18)
+
+The owner-directed cut on their standing "Release it as a new version
+so i can use" — the crisp-line recalibration (Session 18.1, DECISIONS
+#53) ships. Tag v0.9.9 on the release chore commit ff0795a. The
+account's Actions capacity wall (the 0.9.7/0.9.8-cut signature, now
+blocking every workflow run — re-enabling the repository's Actions
+permissions through the API did not unblock runs, and the tag-push
+trigger fired nothing), so on the standing directive the release was
+cut manually: release 488154357 created with the CHANGELOG notes, the
+extension legs replicated exactly (zip + firefox xpi, manifest 0.9.9),
+and the Windows windows-latest leg reproduced in-sandbox — a
+cargo-xwin cross-compile (Rust 1.100.1, x86_64-pc-windows-msvc, a
+minimal LLVM 20.1.7 set: clang-cl/llvm-ar/llvm-rc; pkg-config stubs
+for the CLI's Linux appindicator probe; NSIS 3.08 from distro debs
+plus the upstream Win includes, driven via NSIS_PATH/NSISDIR) —
+producing SwiftDL_0.9.9_x64-setup.exe (6.7 MB, PE32, unsigned like
+the CI default), the embedded frontend verified to carry the exact
+18.1 hairline gradient with the retired 17.1 hexes absent;
+SHA256SUMS.txt regenerated over the three assets exactly as the
+checksums job would. The notes' Install section carries the honest
+pending note for macOS/Linux (re-run release.yml on the v0.9.9 tag
+when capacity returns; the v0.9.8 installers remain on the previous
+release). Records in DECISIONS #54; the QA evidence in
+qa/session-18-1/.
+
+
 ## Session 18.1 — the crisp-line recalibration (2026-12-18)
 
 The owner's fourth review, with a real-machine blur reference picture

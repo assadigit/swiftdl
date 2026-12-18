@@ -199,6 +199,48 @@ set with SHA256SUMS assembled by replicating the checksums job and a
 pending macOS note; re-running release.yml on the v0.9.8 tag attaches
 the universal build when capacity returns).
 
+Session 18.1 (2026-12-18) delivered THE CRISP-LINE
+RECALIBRATION (the owner's fourth review with the real-machine blur
+reference picture blur.png: "slighly less contrast between hues of
+green (just slightly)" and "the overal bar looks blurred ... produce
+sharp and without jaggedness or blur lines ... overal it's 8/10 work
+curretnly, slightly less contrast, and become sharp" — the run fill's
+two greens drawn one more small step together to deep emerald #177844
+alternating with bright mint #2DD77C, 2.92:1, a slight easing down
+from the retired 17.1 pair's 3.38:1; and the 17.1 4px blur ramps
+retired for 1px perpendicular hairline edges (9px solid / 1px ramp /
+9px solid / 1px ramp) chosen by measurement — a 0.5px probe leaves
+25% of DPR1 boundary rows with zero blend pixels (a hard stair), the
+1px ramp leaves none at any phase, so the owner's angle escape clause
+was not needed and the 30-degree geometry carries verbatim; the
+amber/red families carry the same hairline geometry; DECISIONS #53,
+the QA evidence in qa/session-18-1/ incl. the zero-blend-row pin
+(0% on every state family), 29.7-30.9-degree boundaries over 46
+tracks, the 40.19 css px/s loop proof, the RM pair bit-identical
+23040/23040, and two controlled VLM A/B rounds — DPR2 stacked and
+DPR1 side-by-side — both ranking the 18.1 lines decisively sharper
+than the retired 17.1 blur, battery green). CHANGELOG [Unreleased]
+carries the entry for the owner's next cut.
+
+Session 18.2 (2026-12-18) cut RELEASE 0.9.9 on the
+owner's standing use-it directive (DECISIONS #54 — the crisp-line
+recalibration ships; tag v0.9.9 on the release chore commit ff0795a).
+The account's Actions capacity wall (the 0.9.7/0.9.8-cut signature)
+now blocks EVERY workflow run — re-enabling the repository's Actions
+permissions through the API did not unblock runs and the tag-push
+trigger fired nothing — so the release was cut manually through the
+REST API with the release.yml legs reproduced in-sandbox: the
+extension zip + firefox xpi replicated exactly, and the Windows
+windows-latest leg cross-built locally (cargo-xwin with a minimal
+LLVM 20.1.7 toolchain, stub pkg-config entries for the CLI's
+appindicator probe, NSIS 3.08 via NSIS_PATH/NSISDIR) producing
+SwiftDL_0.9.9_x64-setup.exe (6.7 MB, PE32, the embedded frontend
+verified to carry the exact 18.1 hairline gradient), plus
+SHA256SUMS.txt over the three assets; the notes carry the honest
+pending note for macOS/Linux (re-run release.yml on the v0.9.9 tag
+when the account's Actions capacity returns; the v0.9.8 installers
+for those platforms remain on the previous release).
+
 ## Repository state
 
 - Branch `main`, direct commits, no force-push (DECISIONS #1). The

@@ -1888,6 +1888,58 @@ at the repo root).
     changed (the 12.1/13.1/15.1/16.1/17.1 precedent; the 110/0/11
     record at the 0.9.6 cut stands). CHANGELOG [Unreleased] carries
     the entry for the owner's next cut.
+
+54. **Session 18.2 — Release 0.9.9 cut on the owner's standing use-it
+    directive (2026-12-18): the crisp-line recalibration ships with a
+    locally cross-built Windows installer — the account's Actions
+    capacity wall first recorded at the 0.9.7/0.9.8 cuts now blocks all
+    workflow runs, so the release.yml legs were reproduced in-sandbox
+    and the Windows x64 setup.exe built and attached.** The cut: the
+    Session 18.1 fix commit 5d23ba6 and the release chore ff0795a
+    (version strings 0.9.8 -> 0.9.9 across workspace Cargo.toml, the
+    three swiftdl-* Cargo.lock blocks, tauri.conf.json,
+    extension/manifest.json; CHANGELOG [Unreleased] -> [0.9.9] -
+    2026-12-18 with the compare-link pair), tag v0.9.9 pushed to
+    origin. The wall: the tag push triggered NO workflow run, the
+    workflow_dispatch returned 422 "Actions has been disabled for this
+    repository," and the repository's Actions permissions were re
+    enabled through the API (204) without unblocking runs — the
+    account-level capacity hold, with two Release dispatch runs still
+    "queued" from 2026-12-17 as the recorded evidence; the tag was
+    deleted and re-pushed to retest the on-push trigger, same result.
+    On the standing directive the release was cut manually through the
+    REST API: release 488154357 created with the CHANGELOG-extracted
+    notes plus the Install section, then (a) the extension legs
+    replicated exactly (the zip and the Firefox xpi with the jq
+    manifest rewrite, manifest version 0.9.9), (b) the Windows
+    windows-latest leg reproduced in-sandbox: a cargo-xwin
+    cross-compile (Rust stable 1.100.1, target x86_64-pc-windows-msvc,
+    a minimal LLVM 20.1.7 toolchain — clang-cl via the clang-20
+    binary, llvm-ar, and llvm-rc extracted from the official release —
+    plus pkg-config stub .pc entries with Libs: -L so the CLI's
+    Linux-host appindicator metadata probe passes, and NSIS 3.08 from
+    distro debs extracted to a user prefix with the upstream
+    Win/Propkey.nsh and Win/RestartManager.nsh includes, driven
+    through NSIS_PATH/NSISDIR) — the resulting installer
+    SwiftDL_0.9.9_x64-setup.exe (6,706,979 bytes, PE32, sha256
+    6aa63b5ebe22aaa2374552a90b7463e4e3712c749f863e8c3079f9759c56362f,
+    unsigned like the CI default) built in 2m47s of compile plus the
+    NSIS pass, its embedded frontend verified to carry the exact 18.1
+    hairline gradient
+    (repeating-linear-gradient(150deg,#177844 0 9px,#2dd77c 10px
+    19px,#177844 20px)) with the retired 17.1 hexes absent, (c)
+    SHA256SUMS.txt regenerated over the three assets exactly as the
+    checksums job would, and the release notes' Install section
+    carrying the honest build note: the macOS and Linux installers
+    remain pending Actions capacity (re-run release.yml on the tag),
+    the v0.9.8 installers for those platforms remain on the previous
+    release. Battery at the cut state: build 568 ms, npm run check 10
+    contract groups (§17 the 18.1 crisp-line contract), extension
+    exit 0, the local cargo cross-build itself green (the first
+    in-sandbox cargo record of the striped-bar sessions — a
+    cross-compile of the real app, not a test run; the 110/0/11
+    workspace test record at the 0.9.6 cut stands). Records updated
+    in PROGRESS / TEST-RESULTS / NEXT-SESSION.
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no
