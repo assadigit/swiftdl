@@ -1940,6 +1940,50 @@ at the repo root).
     cross-compile of the real app, not a test run; the 110/0/11
     workspace test record at the 0.9.6 cut stands). Records updated
     in PROGRESS / TEST-RESULTS / NEXT-SESSION.
+55. **Session 19.1/19.2 — the rounder, more spacious button system +
+    Release 0.9.10 (2026-12-19): Package R1 of the UX refresh spec
+    (§3), the owner's "rounder buttons with a more spacious padding
+    (internal) … modern and polished" — one radius ladder (sm 9 /
+    md 10–11, window controls 8) with padding growing on size,
+    applied as a system across every button surface in both windows,
+    calibrated within §3's ranges against the §2 measured baseline:
+    .btn 30/12/r7 → 32/16/r10, .btn.sm 28/10 → 30/13/r9, .btn.icon
+    square at 32, .sq-btn r9 at its unchanged 28, .ghost-btn 30/11/r9,
+    .win-ctrls button r8 (size untouched), .d-foot .btn 40/18/9 →
+    42/20/11, .d-foot .btn.primary padding 24, .f-v .btn.sm 34/16,
+    .w-btn r8 (size untouched); the header search field pairs at r9
+    (+2, the spec's input clause) with its 22px inner clear control
+    at the system's proportion (r7); the exclusions (row-action
+    circles, chips, nav items, menu items, kbd, segmented internals,
+    window-control sizes) keep their geometry; focus rings follow
+    each button's own radius (every rule after :focus-visible's r6 —
+    pinned by contract §20's source-order lock); §10's primary locks
+    verbatim. §20 added to the contract suite. QA in qa/session-19-1/
+    (26 DPR-2 captures, 12 computed proofs, 11/11 PIL corner arcs +
+    the focus-ring measurement, three VLM rounds to 0C/0M with every
+    round-1 flag resolved by measurement — among them the guide
+    dialog's short-viewport overflow measured PRE-EXISTING at the old
+    scale, so it scrolled before this session and scrolls now; no
+    exemption taken). Release 0.9.10 cut per §7 on the standing §0.6
+    fallback: the Actions capacity wall re-tested (the v0.9.9 and
+    v0.9.10 workflow dispatches both 422 "Actions has been disabled
+    for this repository", the permissions PUT still 204s without
+    unblocking — runs 19/20 from 2026-12-17 still queued), the
+    v0.9.9 macOS/Linux pending item therefore CARRIED, the Windows
+    installer cross-built in-sandbox from the v0.9.10 tag source
+    (worktree; LLVM 20.1.8 from apt.llvm.org replacing the retired
+    20.1.7; aws-lc-sys under clang-cl taking clang's own intrinsic
+    headers and the MSVC-equivalent scalar hrss gate; CARGO_BUILD_JOBS=1;
+    the appindicator stub .pc entries; NSIS 3.08-3+deb12u1 + the
+    upstream Win/RestartManager.nsh via a merged NSIS prefix):
+    SwiftDL_0.9.10_x64-setup.exe 6,717,580 bytes PE32 GUI NSIS,
+    sha256 3c2ef41553f95d5124c55624a14479d8caec10afd271927141a250fb0
+    01b9390, unsigned like the CI default, its embedded frontend
+    verified to carry the exact §3 ladder with the retired 0.9.9
+    geometry absent; the extension legs replicated exactly; SHA256SUMS
+    from the re-downloaded assets; release 488612166 published live
+    with the honest pending-platforms note.**
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

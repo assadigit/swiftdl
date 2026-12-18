@@ -1,4 +1,26 @@
 
+## Session 19.1 / 19.2 — the battery at the release state (2026-12-19)
+
+The 0.9.10 cut battery (the button system + the version bumps;
+DECISIONS #55). Environment: Node 24.23.0, agent-browser (Chrome 158
+headless, DPR 2), PIL 11.3.0, Rust 1.101.0 (the release cross-compile
+only), LLVM 20.1.8, NSIS 3.08-3+deb12u1. Honest boundary: cargo test
+not run — no Rust source changed beyond the version strings (the
+18.1/18.2 precedent; the 110/0/11 workspace test record at the 0.9.6
+cut stands); the tag-source cross-compile itself ran green.
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 540 ms; tsc clean; vite 7 assets (the dist CSS carrying the §3 ladder) |
+| `npm run check` | **PASS** — 11 contract groups; §20 the new Session-19 button-system contract ("one radius ladder sm 9 / md 10-11 across both windows' button surfaces, spacious padding, square icons, §10 primary locks verbatim, exclusions untouched, focus rings follow the button radius"); §1–§19 unchanged and green |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| QA captures (qa/session-19-1/) | **26 state captures + 21 close crops + the armed-cancel and keyboard-focus evidence states** — computed evidence all green: 12 selector proofs against the §2 baseline exact (btn 32/16/r10, sm 30/13/r9, icon square 32, sq-btn r9@28, ghost 30/11/r9, win-ctrls r8 size untouched, d-foot 42/20/r11, d-foot primary pad 24, f-v sm 34/16, w-btn r8, h-search r9, inner clear r7@22); .win-ctrls hidden in the browser mock — computed-only, noted |
+| PIL (pil-verification.json) | **all green** — corner arcs solved by circle equation over rows dy 1.5–5.5 dev px: 11/11 pixel-measured radii on the pass band (hero green 10.87/10.87 vs 10; danger 9.81/9.81 vs 10; dlw primary 11.78/11.78 vs 11; composer 9.63/9.63 vs 10; hovered ghost 10.62/10.83 vs 9 — the weak 4.3%-alpha tint's coverage-threshold bias noted, rung discrimination unaffected; neutral dlw-run 11.16 vs 11; the dark neutral on computed evidence), 1 computed-evidence-only case; the focus ring wrapping the element radius (10.0/10.5, not the global r6); 50/50 non-blank; the 5 light/dark theme pairs honest |
+| VLM (qa/session-19-1/vlm/) | **three rounds to 0 Critical / 0 Major on all nine swept surfaces** (summary.json): round 2 SHIP 0C/0M on seven surfaces; the two round-2 majors resolved with evidence and re-reviewed SHIP 0C/0M in round 3 (the composer's keyboard focus ring renders on the URL input via Ctrl+N; the run-card Cancel is the §19 two-step armed #DC2626 confirm) |
+| Local windows-latest leg | **PASS** — the cargo-xwin cross-compile from the tag worktree green in 3m22s + the NSIS pass (clang's intrinsic headers + the scalar hrss gate for aws-lc-sys under clang-cl, CARGO_BUILD_JOBS=1 for the 4 GB sandbox, the appindicator stub .pc entries, NSIS via the merged NSIS_PATH/NSISDIR prefix): SwiftDL_0.9.10_x64-setup.exe, 6,717,580 bytes, PE32 GUI NSIS, sha256 3c2ef415...b001b9390, the embedded frontend carrying the exact 19.1 ladder (height:32px/padding 0 16px/radius 10px; the d-foot 42/20/11; the r9 rungs) with the retired 0.9.9 geometry absent |
+| Published release | **v0.9.10 live** — 4 assets: SwiftDL_0.9.10_x64-setup.exe + swiftdl-extension.zip + swiftdl-firefox.xpi + SHA256SUMS.txt (assembled exactly as the checksums job would, from the re-downloaded assets); the macOS/Linux installers honestly pending the Actions capacity wall (the v0.9.9 and v0.9.10 dispatches both 422) with the re-run path recorded in the notes |
+
+
 ## Session 18.2 / Release 0.9.9 — the battery at the release state (2026-12-18)
 
 The 0.9.9 cut battery (the crisp-line recalibration + the version

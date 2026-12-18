@@ -546,6 +546,89 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 19.2 — Release 0.9.10 cut per the UX refresh spec §7 (2026-12-19)
+
+The Session 19 release (the rounder, more spacious button system,
+DECISIONS #55) ships. Tag v0.9.10 on the release chore commit b39d341
+(version strings 0.9.9 -> 0.9.10 across workspace Cargo.toml, the three
+swiftdl-* Cargo.lock blocks, tauri.conf.json, extension/manifest.json;
+CHANGELOG [Unreleased] -> [0.9.10] - 2026-12-19 with the compare-link
+pair). The Actions capacity wall re-tested exactly as §7's carried item
+asks: the v0.9.9 completion dispatch AND the v0.9.10 dispatch both
+return the recorded 422 "Actions has been disabled for this repository"
+(the permissions PUT still 204s without unblocking runs — runs 19/20
+from 2026-12-17 still sit queued), so the v0.9.9 carried item stays
+pending. On the standing §0.6 fallback the release was cut manually
+through the REST API: release 488612166 created with the
+CHANGELOG-extracted notes plus the Install section carrying the honest
+pending-platforms note, the extension legs replicated exactly (the
+zip and the Firefox xpi with the jq manifest rewrite, manifest version
+0.9.10), the Windows windows-latest leg reproduced in-sandbox from the
+tag's exact source (git worktree at v0.9.10; npm run build for the
+frontend, then the cargo-xwin cross-compile — Rust stable 1.100.1,
+target x86_64-pc-windows-msvc, LLVM 20.1.8 from apt.llvm.org in place
+of the 0.9.9 session's 20.1.7, which is no longer published for this
+distro; CARGO_BUILD_JOBS=1 to fit the 4 GB sandbox; the aws-lc-sys C
+compiles take clang's own intrinsic headers ahead of the UCRT's and
+hrss.c's vector gate takes the MSVC-equivalent scalar path — the
+recorded 0.9.9-era workarounds for that crate under clang-cl; the
+appindicator probe satisfied with the stub pkg-config entries;
+NSIS 3.08-3+deb12u1 from Debian plus the upstream
+Win/RestartManager.nsh the 3.08 archive never shipped, makensis via a
+merged NSIS_PATH/NSISDIR prefix) — producing
+SwiftDL_0.9.10_x64-setup.exe (6,717,580 bytes, PE32 GUI NSIS,
+sha256 3c2ef41553f95d5124c55624a14479d8caec10afd271927141a250fb001b9390,
+unsigned like the CI default), the embedded frontend verified to carry
+the exact 19.1 button system (.btn height:32px/padding 0 16px/radius
+10px; .d-foot .btn 42/20/11; radius 9px rungs) with the retired 0.9.9
+geometry absent; SHA256SUMS.txt regenerated over the downloaded
+assets exactly as the checksums job would. Published as latest at
+https://github.com/assadigit/swiftdl/releases/tag/v0.9.10 (4 assets).
+Battery at the cut state: build 540 ms, npm run check 11 contract
+groups (§20 the Session-19 button-system contract), extension exit 0.
+Records in DECISIONS #55; the QA evidence in qa/session-19-1/.
+
+## Session 19.1 — the rounder, more spacious button system (2026-12-19)
+
+Package R1 of the UX refresh spec (§3), the owner's "rounder buttons
+with a more spacious padding (internal) … modern and polished": one
+radius ladder applied as a system across every button surface in both
+windows — .btn 30/12/r7 -> 32/16/r10, .btn.sm 28/10 -> 30/13/r9,
+.btn.icon square at 32, .sq-btn r9 at its unchanged 28px, .ghost-btn
+30/11/r9, .win-ctrls button r8 (size untouched), .d-foot .btn
+40/18/9 -> 42/20/11, .d-foot .btn.primary padding 24, .f-v .btn.sm
+34/16, .w-btn r8 (size untouched); the header search field pairs with
+the rounder header buttons at r9 (+2, the spec's input clause) and its
+22px inner clear control keeps the system's proportions (r7);
+exclusions (row-action circles, chips, nav items, menu items, kbd,
+segmented internals, window-control sizes) keep their geometry;
+§10's primary locks pass verbatim after the rounding. Contract §20
+added (the ladder measured off the source, §10 re-assertions,
+exclusion pins, the focus-ring source-order lock — focus rings follow
+each button's own radius, not :focus-visible's global r6). QA in
+qa/session-19-1/ — 26 DPR-2 light+dark state captures of every §3
+swept surface (main window, header hovers, New Download dialog,
+delete confirm, Settings General + a Browser row, the extension
+guide — re-captured at a viewport where the dialog fully fits after
+measuring its overflow pre-existing at short viewports — the
+per-download window's confirm/run/armed footers, the empty state and
+its focus ring), computed-evidence.json with 12 selector proofs
+against the §2 baseline (live computed geometry exact on every
+rung), pil-verification.json (circle-equation corner-arc radii from
+pixels: 11/11 measured green, 1 neutral on computed evidence; the
+focus ring wrapping the element radius ≈10 rather than the global 6;
+50/50 non-blank; themes honest), and three VLM rounds to 0 Critical /
+0 Major on all nine swept surfaces (VLM-RESULTS Session 19.1) — the
+round-1 flags all resolved with evidence (the guide overflow
+pre-existing and scrollable, the header "pill" refuted by the pixel
+arc ≈9.5, the settings scroll boundary by design, the composer
+keyboard focus ring on the URL input, the run-card Cancel the §19
+two-step armed confirm). Battery green: build 540 ms, npm run check
+11 contract groups, extension exit 0; cargo not run in-sandbox for
+tests — no Rust source changed (the 18.1 precedent; the release cut's
+cross-compile itself ran green). CHANGELOG [Unreleased] carries the
+entry for this cut.
+
 ## Session 18.2 — Release 0.9.9 cut on the owner's use-it directive (2026-12-18)
 
 The owner-directed cut on their standing "Release it as a new version

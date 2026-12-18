@@ -1,4 +1,45 @@
 
+## Session 19.1 — the button-system review (2026-12-19)
+
+Evidence for the rounder, more spacious button system (DECISIONS #55).
+Full outputs + the resolutions in qa/session-19-1/vlm/ (round1-*.json,
+round2-*.json, round3-composer-focus.json, summary.json).
+
+**Round 1 — nine surfaces, light+dark close crops, judged without
+design context.** Seven SHIP; the guide crop returned the round's one
+Critical ("no copy button, text clipped") and three Majors (the header
+"pill search field / mixed families", the settings row "clipped behind
+the footer"). Each investigated with measurement before any fix:
+the guide C/M were crop/viewport artifacts (the copy button renders —
+26×26 r9 — and the real issue, the guide DIALOG overflowing the 640px
+capture viewport, measured PRE-EXISTING at the old scale too:
+scrollH 728 old / 732 new vs 592 visible, the dialog scrolls by
+design; re-captured at 1000×820 where it fully fits); the header
+"pill" refuted by pixels (the field's corner arc solves to ≈9.5 CSS px
+where a pill at its 28px height would read ≈26 at row 1 — the at-rest
+ghost buttons are transparent, so the reviewer could not see their
+rounding); the settings "clip" is the section's normal scroll boundary
+(scrollH 1268 vs clientH 483, the footer never overlaps — flex column).
+
+**Round 2 — all nine surfaces re-reviewed with the corrected evidence
+and the app's design context stated (excluded idioms, scrollable
+settings, the keyboard focus ring, the search field's pairing).**
+Seven SHIP 0 Critical / 0 Major with minors only (recorded as design
+backlog observations: the dark secondary Cancel contrast, the ghost
+affordance at rest, the kbd contrast inside the primary). Two Majors:
+the composer's "keyboard focus ring not observable" (the round-2
+capture had opened the dialog by mouse — rings correctly absent for
+mouse opens) and the run-card "Cancel reads equal to Pause, inviting
+accidental clicks" (the app's shipped, §19-locked two-step design).
+
+**Round 3 — the two majors re-reviewed with the missing evidence**
+(the composer captured via Ctrl+N: matches(':focus-visible') true,
+the ring on the URL input — the app's intended keyboard focus target;
+the run card captured in its armed state: the first click turns
+Cancel into the red #DC2626 "Cancel download?" confirm before anything
+destructive happens). Both SHIP 0 Critical / 0 Major. Final state:
+all nine swept surfaces hold 0C/0M verdicts (summary.json).
+
 ## Session 18.1 — the crisp-line recalibration review (2026-12-18)
 
 Evidence for the owner-directed sharpening of DECISIONS #53 (the

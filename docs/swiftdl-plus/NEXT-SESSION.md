@@ -4,10 +4,17 @@
 > Sessions 19 through 23 — is specified in
 > `docs/swiftdl-plus/UX-REFRESH-AND-UPSTREAM-MIRROR-SPEC.md`
 > (authored by Session 18.3 after Release 0.9.9; assets landed at
-> `assets/swiftdl-plus/empty-state-outline-v1/`). Work only the
-> current package per that spec's §0 contract, and take the
-> next-session prompt from its §8. Everything below is the pre-0.9.1
-> standing handoff, kept for context and history.
+> `assets/swiftdl-plus/empty-state-outline-v1/`). **Session 19
+> (Package R1, the button system) is SHIPPED and released as
+> v0.9.10** (DECISIONS #55; the Actions capacity wall persists — the
+> v0.9.9 and v0.9.10 macOS/Linux installers stay pending a workflow
+> re-run when capacity returns). **The next package is Session 20
+> (R2 + R3: the empty-state redesign — the hero CTA, the text-button
+> pitch, the outline art, the connected-browser gate), §4 of the
+> spec, release v0.9.11.** Work only the current package per the
+> spec's §0 contract, and take the next-session prompt from its §8.
+> Everything below is the pre-0.9.1 standing handoff, kept for
+> context and history.
 
 The SwiftDL+ implementation plan is COMPLETE (Sessions 0.1 through
 10.3 all done, green and published to origin/main). This file is no
