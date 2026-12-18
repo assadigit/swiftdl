@@ -567,3 +567,82 @@ console.log("Per-download window size floor holds (Session 11.4: min 520×360 co
   assert.ok(run19.includes("data-a=\"cancel\">Cancel</button><button class=\"btn\" data-a=\"pause\">"), "the run card keeps its action order: Cancel then the glyphed Pause");
 }
 console.log("Per-download footer action row holds (Session 14.1: the run card's Pause button carries the pause icon, the armed cancel confirms in the standard vibrant #DC2626 red)");
+
+// §20 — the rounder, more spacious button system (Session 19,
+//       UX-REFRESH-AND-UPSTREAM-MIRROR-SPEC §3): one radius ladder
+//       (sm 9 / md 10–11) with padding growing on size, applied as a
+//       system across every button surface in both windows — while the
+//       excluded idioms (row-action pills/circles, chips, nav items,
+//       kbd, segmented internals, window-control SIZES) keep their own
+//       geometry and §10's primary locks (flat token green, the one
+//       soft 0 1px 2px shadow, no texture) pass verbatim after the
+//       rounding. Focus rings follow the button radius: every button
+//       rule sits after :focus-visible's r6 in source order (equal
+//       specificity, later wins), so a focused button keeps its own
+//       radius instead of the global ring's 6px.
+{
+  const css20 = fs.readFileSync(path.join(root, "app", "ui", "src", "styles.css"), "utf8");
+  const dcss20 = fs.readFileSync(path.join(root, "app", "ui", "src", "download.css"), "utf8");
+  const num = (r, prop) => Number(new RegExp(prop + "(\\d+)px").exec(r)?.[1] ?? NaN);
+  const rule = (sheet, sel) => {
+    const m = new RegExp("\\n" + sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + " \\{[^}]*\\}").exec(sheet);
+    assert.ok(m, `could not locate the ${sel} rule for the §20 button-system contract`);
+    return m[0];
+  };
+
+  // The ladder, measured off the source the way §2's baseline table did.
+  const btn = rule(css20, ".btn");
+  const btnR = num(btn, "border-radius: "), btnPad = num(btn, "padding: 0 "), btnH = num(btn, "height: ");
+  assert.ok(btnR >= 9 && btnR <= 12, `.btn radius must land on the rounder ladder (9–12px), found ${btnR}px (Session 19)`);
+  assert.ok(btnPad >= 15, `.btn horizontal padding must be spacious (≥15px), found ${btnPad}px (Session 19)`);
+  assert.ok(btnH >= 31, `.btn height must be ≥31px, found ${btnH}px (Session 19)`);
+  const sm = rule(css20, ".btn.sm");
+  const smR = num(sm, "border-radius: "), smPad = num(sm, "padding: 0 "), smH = num(sm, "height: ");
+  assert.ok(smR >= 9 && smR <= 12, `.btn.sm radius must sit on the ladder's sm rung (9–12px), found ${smR}px (Session 19)`);
+  assert.ok(smH >= 29 && smPad >= 13, `.btn.sm keeps its own size step (height ≥29, padding ≥13), found ${smH}/${smPad} (Session 19)`);
+  const icon = rule(css20, ".btn.icon");
+  assert.ok(num(icon, "width: ") === btnH, `.btn.icon must stay square at .btn's height (${btnH}px), found ${num(icon, "width: ")}px (Session 19)`);
+  const sq = rule(css20, ".sq-btn");
+  assert.ok(num(sq, "width: ") === 28 && num(sq, "height: ") === 28 && num(sq, "border-radius: ") >= 9, `.sq-btn keeps its 28px size and joins the ladder (r 9), found ${sq} (Session 19)`);
+  const ghost = rule(css20, ".ghost-btn");
+  assert.ok(num(ghost, "height: ") >= 29 && num(ghost, "padding: 0 ") >= 11 && num(ghost, "border-radius: ") >= 9, `.ghost-btn must ride the rounder, more spacious scale (h≥29/pad≥11/r≥9), found ${ghost} (Session 19)`);
+  const wctrl = rule(css20, ".win-ctrls button");
+  assert.ok(num(wctrl, "border-radius: ") >= 8, `window controls round up to r8 without changing size, found ${wctrl} (Session 19)`);
+  assert.ok(num(wctrl, "width: ") === 32 && num(wctrl, "height: ") === 28, "window controls' sizes stay untouched (Session 19 exclusion)");
+
+  // The per-download window's rungs.
+  const dfoot = rule(dcss20, ".d-foot .btn");
+  assert.ok(num(dfoot, "border-radius: ") >= 10, `.d-foot button radius must be ≥10px, found ${num(dfoot, "border-radius: ")}px (Session 19)`);
+  assert.ok(num(dfoot, "height: ") >= 41 && num(dfoot, "padding: 0 ") >= 19, `.d-foot buttons keep their size step above the dialogs (h≥41/pad≥19), found ${dfoot} (Session 19)`);
+  const dprim = rule(dcss20, ".d-foot .btn.primary");
+  assert.ok(num(dprim, "padding: 0 ") >= 22, `.d-foot .btn.primary padding must stay the most generous (≥22px), found ${dprim} (Session 19)`);
+  const fvsm = rule(dcss20, ".f-v .btn.sm");
+  assert.ok(num(fvsm, "height: ") >= 33 && num(fvsm, "padding: 0 ") >= 15, `.f-v .btn.sm rides the f-v rung (h≥33/pad≥15), found ${fvsm} (Session 19)`);
+  const wbtn = rule(dcss20, ".w-btn");
+  assert.ok(num(wbtn, "width: ") === 28 && num(wbtn, "height: ") === 24, "the window-bar buttons' size stays untouched (Session 19 exclusion)");
+  assert.ok(num(wbtn, "border-radius: ") >= 8, `.w-btn rounds to r8, found ${wbtn} (Session 19)`);
+
+  // §10's primary locks must hold verbatim after the rounding.
+  const btnCss20 = css20.slice(css20.indexOf(".btn.primary"), css20.indexOf(".btn.danger"));
+  assert.ok(/--primary-bg/.test(btnCss20), "the primary button background stays the flat token green after the Session 19 rounding");
+  assert.ok(!/gradient|url\(/i.test(btnCss20.replace(/\/\*[\s\S]*?\*\//g, "")), "the primary button still carries no texture/gradient after the Session 19 rounding");
+  assert.ok(/box-shadow: 0 1px 2px/.test(btnCss20), "the primary button keeps its one soft 0 1px 2px shadow after the Session 19 rounding");
+  assert.ok(/\.d-foot \.btn\.primary[^\n]*box-shadow: 0 1px 2px/.test(dcss20), "the confirm window's Start download keeps its subtle shadow after the Session 19 rounding");
+
+  // The exclusions keep their own geometry (the system is buttons-only).
+  for (const [sel, pin] of [
+    [".r-act", "border-radius: 999px"], [".r-act button", "border-radius: 50%"],
+    [".chip", "border-radius: 6px"], [".nav-item", "height: 30px; padding: 0 8px; border-radius: 7px"],
+    [".seg button", "border-radius: 6px"],
+  ]) {
+    assert.ok(css20.includes(`${sel} {`) ? rule(css20, sel).includes(pin) || css20.includes(pin) : css20.includes(pin), `${sel} keeps its excluded geometry (${pin}) — Session 19 does not touch it`);
+  }
+
+  // Focus rings wrap the buttons' own radius (source order, equal specificity).
+  const focusAt = css20.indexOf(":focus-visible");
+  for (const sel of [".btn", ".sq-btn", ".ghost-btn", ".win-ctrls button"]) {
+    assert.ok(focusAt >= 0 && focusAt < css20.indexOf("\n" + sel + " {"), `the ${sel} rule must sit after :focus-visible's r6 so its focus ring follows the button radius (Session 19)`);
+  }
+  assert.ok(dcss20.indexOf(".w-btn {") > 0, "the per-download window's button rules load after styles.css's :focus-visible (Session 19)");
+}
+console.log("Rounder, more spacious button system holds (Session 19: one radius ladder sm 9 / md 10-11 across both windows' button surfaces, spacious padding, square icons, §10 primary locks verbatim, exclusions untouched, focus rings follow the button radius)");

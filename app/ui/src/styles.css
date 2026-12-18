@@ -135,7 +135,9 @@ kbd {
 .sidebar { display: flex; flex-direction: column; min-height: 0; padding: 0 10px 10px; background: var(--sidebar); }
 .side-top { display: flex; align-items: center; gap: 4px; height: 52px; padding: 0 2px 0 6px; flex: none; }
 .brand { flex: 1; display: flex; align-items: center; gap: 9px; font: 600 14px/1 var(--font-display); letter-spacing: -.01em; }
-.sq-btn { width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; color: var(--muted); transition: background .1s, color .1s; }
+/* Session 19: the square tool buttons keep their 28px size and join the
+   rounder system (r 7 → 9, the ladder's sm rung). */
+.sq-btn { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; color: var(--muted); transition: background .1s, color .1s; }
 .sq-btn:hover { background: var(--hover); color: var(--text); }
 .sq-btn.bordered { box-shadow: inset 0 0 0 1px var(--border-2); background: var(--panel); color: var(--text-2); }
 .sq-btn.bordered:hover { color: var(--text); background: var(--panel); box-shadow: inset 0 0 0 1px var(--faint); }
@@ -200,7 +202,7 @@ kbd {
 .h-icon { display: grid; place-items: center; color: var(--muted); }
 .h-count { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
 .h-actions { display: flex; align-items: center; gap: 4px; }
-.ghost-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px; border-radius: 7px; color: var(--muted); font-weight: 500; white-space: nowrap; transition: background .08s, color .08s; }
+.ghost-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 9px; color: var(--muted); font-weight: 500; white-space: nowrap; transition: background .08s, color .08s; }
 .ghost-btn:hover { background: var(--hover); color: var(--text); }
 .ghost-btn svg.ic { width: 14px; height: 14px; }
 .search-btn {
@@ -214,9 +216,12 @@ kbd {
    other bordered fields (--border-2, the F-08 token decision), the
    search-btn's height/radius idiom so the header stays one family, and the
    clear affordance appears only with a query. */
+/* Session 19: the field pairs with the rounder header buttons (the
+   +2px alignment the spec's input clause allows) so the header stays one
+   family; the height/density is unchanged. */
 .h-search {
   display: inline-flex; align-items: center; gap: 6px; height: 28px; width: 210px;
-  padding: 0 4px 0 9px; margin-left: 4px; border-radius: 7px;
+  padding: 0 4px 0 9px; margin-left: 4px; border-radius: 9px;
   color: var(--faint); box-shadow: inset 0 0 0 1px var(--border-2); transition: box-shadow .1s, color .1s;
 }
 .h-search:focus-within { color: var(--muted); box-shadow: inset 0 0 0 1px var(--faint); }
@@ -227,10 +232,12 @@ kbd {
 }
 .h-search input::placeholder { color: var(--faint); }
 .h-search input::-webkit-search-cancel-button { display: none; }
-.h-search .sq-btn { width: 22px; height: 22px; border-radius: 5px; color: var(--muted); flex: none; }
+/* Session 19: the 22px inner control keeps the system's proportion
+   (9/28 ≈ 0.32 → 7/22) rather than the sm rung it cannot fit. */
+.h-search .sq-btn { width: 22px; height: 22px; border-radius: 7px; color: var(--muted); flex: none; }
 .h-search .sq-btn:hover { background: var(--hover); color: var(--text); }
 .win-ctrls { display: flex; margin-left: 8px; padding-left: 8px; border-left: 1px solid var(--border); }
-.win-ctrls button { width: 32px; height: 28px; border-radius: 6px; display: grid; place-items: center; color: var(--muted); }
+.win-ctrls button { width: 32px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: var(--muted); }
 .win-ctrls button:hover { background: var(--hover); color: var(--text); }
 .win-ctrls button.close:hover { background: #e5484d; color: #fff; }
 .win-ctrls svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; }
@@ -527,9 +534,18 @@ button.chip:hover { background: var(--hover); color: var(--text); }
 .ins-foot .btn:not(.icon) { flex: 1; }
 
 /* ============ Buttons ============ */
+/* Session 19 (UX-REFRESH-AND-UPSTREAM-MIRROR-SPEC §3): the rounder, more
+   spacious button system — one radius ladder (sm 9 / md 10–11), padding
+   growing with size, icon buttons square, every height even so the 8px
+   rhythm holds. Every .btn surface in both windows rides this scale
+   (dialogs, Settings rows, footer actions, empty state, onboarding);
+   the excluded idioms (row-action circles, chips, nav items, menu items,
+   kbd, segmented internals, window-control SIZES) keep their own
+   geometry. Focus rings follow automatically: every rule below sits
+   after :focus-visible's r6, so a focused button keeps its own radius. */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  height: 30px; padding: 0 12px; border-radius: 7px;
+  height: 32px; padding: 0 16px; border-radius: 10px;
   background: var(--btn-bg); color: var(--text); font-weight: 550; white-space: nowrap;
   transition: background .1s, opacity .1s;
 }
@@ -537,8 +553,8 @@ button.chip:hover { background: var(--hover); color: var(--text); }
 .btn:active:not(:disabled) { opacity: .85; }
 .btn:disabled { opacity: .4; }
 .btn svg.ic { width: 15px; height: 15px; }
-.btn.sm { height: 28px; padding: 0 10px; font-size: 12.5px; }
-.btn.icon { width: 30px; padding: 0; }
+.btn.sm { height: 30px; padding: 0 13px; border-radius: 9px; font-size: 12.5px; }
+.btn.icon { width: 32px; padding: 0; }
 .btn.primary { background: var(--primary-bg); color: var(--primary-text); }
 /* Green in both themes (spec §2); a distinct hover step, not just opacity,
    so the pressed state stays a solid, confident green. A subtle shadow only

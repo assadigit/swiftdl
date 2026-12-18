@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```json\n{\n  \"verdict\": \"SHIP\",\n  \"critical\": 0,\n  \"major\": 0,\n  \"minor\": 3,\n  \"issues\": [\n    \"m: Ghost 'Pause all'/'Resume all' buttons have no visible border or affordance at rest in the dark theme; discoverability relies entirely on hover — a subtle 1px hairline would improve scanability without breaking the ghost idiom\",\n    \"m: Hover surface on 'Pause all' (images 3-4) is visually good, but the hovered pill's radius reads slightly larger than the ~10px regular-button family — confirm it's on the same token and not an over-rounded pill\",\n    \"m: Header action cluster sits close to the search field; gap between 'Resume all' and search (~16px) is noticeably tighter than the padding rhythm of the new larger buttons, slightly crowding the right edge\"\n  ],\n  \"notes\": \"Button system reads modern and polished in both themes: consistent 9-11px family, generous padding, no clipped text or icons, hover states render cleanly with correct alignment. Search field radius (~9px) correctly pairs with the header buttons. Ghost-at-rest behavior and tighter-radius chips/links are intentional idioms and respected. No broken focus rings or overflow observed in the provided crops. Only polish-level spacing/affordance nits; safe to ship.\"\n}\n```",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797633422,
+  "id": "20261219063656831f3651357e4560",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261219063656831f3651357e4560",
+  "usage": {
+    "completion_tokens": 295,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 2646,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2941
+  }
+}

@@ -16,7 +16,9 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 
 .w-bar { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 6px 0 14px; flex: none; }
 .w-title { flex: 1; min-width: 0; font-size: 12px; font-weight: 500; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.w-btn { width: 28px; height: 24px; border-radius: 6px; display: grid; place-items: center; color: var(--faint); }
+/* Session 19: the window-bar buttons keep their compact 28×24 size and
+   join the rounder system (r 6 → 8, matching the win-ctrls rung). */
+.w-btn { width: 28px; height: 24px; border-radius: 8px; display: grid; place-items: center; color: var(--faint); }
 .w-btn:hover { background: var(--btn-hover); color: var(--text); }
 .w-btn svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; }
 
@@ -271,7 +273,9 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 .f-v input:focus { outline: none; box-shadow: inset 0 0 0 1px var(--accent-text); }
 .f-v input::placeholder { color: var(--faint); }
 .f-v input.bad { box-shadow: inset 0 0 0 1px var(--red); }
-.f-v .btn.sm { height: 32px; padding: 0 14px; flex: none; }
+/* Session 19: the form-row buttons ride the new scale at their own rung
+   (34px, padding 16 — one step up from the main window's sm 30). */
+.f-v .btn.sm { height: 34px; padding: 0 16px; flex: none; }
 
 /* Advanced options — the only disclosure, collapsed by default, holding only
    Mirrors and SHA-256 (spec §4). Everything above stays visible without it. */
@@ -294,10 +298,13 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 
 /* Footer: separated by a hairline; the green Start download is the only
    primary action (spec §2). Subtle shadow only (spec §6): one soft drop in
-   the button's own green — no gradient, texture or glow. */
+   the button's own green — no gradient, texture or glow.
+   Session 19: the footer actions ride the system's md rung (42px tall,
+   padding 20, radius 11 — one step rounder and more generous than the
+   dialog buttons, keeping this window's larger type rhythm). */
 .d-foot { display: flex; align-items: center; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
-.d-foot .btn { height: 40px; padding: 0 18px; border-radius: 9px; }
-.d-foot .btn.primary { padding: 0 22px; font-weight: 600; box-shadow: 0 1px 2px color-mix(in srgb, var(--primary-bg) 45%, transparent); }
+.d-foot .btn { height: 42px; padding: 0 20px; border-radius: 11px; }
+.d-foot .btn.primary { padding: 0 24px; font-weight: 600; box-shadow: 0 1px 2px color-mix(in srgb, var(--primary-bg) 45%, transparent); }
 /* Session 14.1 (DECISIONS #47): the armed cancel confirms in the
    standard vibrant red the owner asked for — #DC2626, one token in both
    themes (white label 4.83:1) — instead of the muted brick/salmon

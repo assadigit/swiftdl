@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```json\n{\n  \"verdict\": \"SHIP\",\n  \"critical\": 0,\n  \"major\": 0,\n  \"minor\": 3,\n  \"issues\": [\n    \"m: The destructive button reads 'Cancel download' while the dialog copy says the download 'will stop and its partial data will be deleted' — the label is softer than the actual behavior; 'Remove'/'Delete' wording (per spec) would better signal the destructive action\",\n    \"m: Focus ring on Cancel sits outside the button bounds with a visible gap; in dark mode the green ring against the dimmed dark backdrop reads slightly as a second 'selected' state rather than focus — consider a subtler ring offset so it doesn't compete with the red button's visual weight\",\n    \"m: Footer buttons are center-right floating with generous empty space to the right of the red button; aligning the group to the dialog's right padding edge (standard dialog idiom) would make the footer feel more anchored\"\n  ],\n  \"notes\": \"Button system itself is clean: both footer buttons share the same height, ~10-11px rounding family, matching vertical padding, and vertically centered labels with no clipping, overflow, or baseline drift in either light or dark theme. The green outline on Cancel is the keyboard focus ring and behaves correctly. Rounded corners show no artifacts; dark-mode contrast on the red button is adequate. The flagged items are copy/alignment refinements, not defects in the rounding system.\"\n}\n```",
+        "reasoning_content": "Buttons look consistent, text fine, focus ring fine. Minor: dialog footer buttons left-aligned/centered oddly? They appear centered but not aligned with dialog right edge — buttons float center-right, fine. Minor: label says \"Remove\" in prompt but button is \"Cancel download\" — outside button system. Minor: focus ring on Cancel is green (given). Verdict SHIP.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797633441,
+  "id": "20261219063713c5277ed9ef754279",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261219063713c5277ed9ef754279",
+  "usage": {
+    "completion_tokens": 387,
+    "completion_tokens_details": {
+      "reasoning_tokens": 79
+    },
+    "prompt_tokens": 2229,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2616
+  }
+}

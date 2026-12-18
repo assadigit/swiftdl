@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```json\n{\n  \"verdict\": \"SHIP\",\n  \"critical\": 0,\n  \"major\": 0,\n  \"minor\": 2,\n  \"issues\": [\n    \"[m] Download later ghost button's corner radius appears slightly larger than the Download primary button's (pill-ish vs ~10px), a small inconsistency within the same footer\",\n    \"[m] GZ/PDF badge chips outside the dialog retain a tighter old-style radius (~5px), visually straying from the new rounding family in the same crop\"\n  ],\n  \"notes\": \"Both themes render cleanly: buttons are modern and spacious, primary Download with the Ctrl+kbd chip is well balanced, no clipped text, no broken focus rings, no overflow or misalignment with adjacent controls. Theme parity is exact. Issues are cosmetic only.\"\n}\n```",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797633139,
+  "id": "20261219063215fd72ccde30634dcd",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261219063215fd72ccde30634dcd",
+  "usage": {
+    "completion_tokens": 172,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 2047,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2219
+  }
+}

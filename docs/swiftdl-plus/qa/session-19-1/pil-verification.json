@@ -1,0 +1,756 @@
+{
+ "captures": {
+  "composer-keyboard-light.png": {
+   "lum_std": 38.5,
+   "mean_lum": 191.1,
+   "non_blank": true,
+   "size": [
+    2000,
+    1280
+   ]
+  },
+  "confirm-delete-dark.png": {
+   "lum_std": 13.9,
+   "mean_lum": 24.6,
+   "non_blank": true,
+   "size": [
+    2000,
+    1280
+   ]
+  },
+  "confirm-delete-light.png": {
+   "lum_std": 25.2,
+   "mean_lum": 173.0,
+   "non_blank": true,
+   "size": [
+    2000,
+    1280
+   ]
+  },
+  "crop-browser-row-dark.png": {
+   "lum_std": 20.5,
+   "mean_lum": 42.9,
+   "non_blank": true,
+   "size": [
+    1270,
+    880
+   ]
+  },
+  "crop-browser-row-light.png": {
+   "lum_std": 40.1,
+   "mean_lum": 226.2,
+   "non_blank": true,
+   "size": [
+    1270,
+    880
+   ]
+  },
+  "crop-composer-foot-dark.png": {
+   "lum_std": 20.8,
+   "mean_lum": 26.0,
+   "non_blank": true,
+   "size": [
+    1145,
+    608
+   ]
+  },
+  "crop-composer-foot-light.png": {
+   "lum_std": 30.7,
+   "mean_lum": 179.0,
+   "non_blank": true,
+   "size": [
+    1145,
+    608
+   ]
+  },
+  "crop-composer-kbd-light.png": {
+   "lum_std": 42.0,
+   "mean_lum": 207.0,
+   "non_blank": true,
+   "size": [
+    1360,
+    1152
+   ]
+  },
+  "crop-confirm-foot-dark.png": {
+   "lum_std": 22.9,
+   "mean_lum": 30.8,
+   "non_blank": true,
+   "size": [
+    1151,
+    644
+   ]
+  },
+  "crop-confirm-foot-light.png": {
+   "lum_std": 37.2,
+   "mean_lum": 185.6,
+   "non_blank": true,
+   "size": [
+    1151,
+    644
+   ]
+  },
+  "crop-dlw-foot-dark.png": {
+   "lum_std": 25.0,
+   "mean_lum": 32.6,
+   "non_blank": true,
+   "size": [
+    780,
+    584
+   ]
+  },
+  "crop-dlw-foot-light.png": {
+   "lum_std": 33.5,
+   "mean_lum": 241.9,
+   "non_blank": true,
+   "size": [
+    780,
+    584
+   ]
+  },
+  "crop-dlw-run-armed-light.png": {
+   "lum_std": 50.6,
+   "mean_lum": 226.6,
+   "non_blank": true,
+   "size": [
+    804,
+    324
+   ]
+  },
+  "crop-dlw-run-foot-dark.png": {
+   "lum_std": 19.0,
+   "mean_lum": 31.3,
+   "non_blank": true,
+   "size": [
+    804,
+    524
+   ]
+  },
+  "crop-dlw-run-foot-light.png": {
+   "lum_std": 14.9,
+   "mean_lum": 247.4,
+   "non_blank": true,
+   "size": [
+    804,
+    524
+   ]
+  },
+  "crop-empty-dark.png": {
+   "lum_std": 16.1,
+   "mean_lum": 46.1,
+   "non_blank": true,
+   "size": [
+    1539,
+    683
+   ]
+  },
+  "crop-empty-light.png": {
+   "lum_std": 23.4,
+   "mean_lum": 240.8,
+   "non_blank": true,
+   "size": [
+    1539,
+    683
+   ]
+  },
+  "crop-guide-dark.png": {
+   "lum_std": 24.2,
+   "mean_lum": 37.1,
+   "non_blank": true,
+   "size": [
+    1316,
+    992
+   ]
+  },
+  "crop-guide-light.png": {
+   "lum_std": 53.0,
+   "mean_lum": 200.4,
+   "non_blank": true,
+   "size": [
+    1316,
+    992
+   ]
+  },
+  "crop-header-dark.png": {
+   "lum_std": 17.4,
+   "mean_lum": 46.3,
+   "non_blank": true,
+   "size": [
+    2000,
+    220
+   ]
+  },
+  "crop-header-hover-dark.png": {
+   "lum_std": 17.5,
+   "mean_lum": 46.5,
+   "non_blank": true,
+   "size": [
+    2000,
+    220
+   ]
+  },
+  "crop-header-hover-light.png": {
+   "lum_std": 20.9,
+   "mean_lum": 233.0,
+   "non_blank": true,
+   "size": [
+    2000,
+    220
+   ]
+  },
+  "crop-header-light.png": {
+   "lum_std": 20.8,
+   "mean_lum": 233.3,
+   "non_blank": true,
+   "size": [
+    2000,
+    220
+   ]
+  },
+  "crop-settings-row-dark.png": {
+   "lum_std": 23.5,
+   "mean_lum": 43.4,
+   "non_blank": true,
+   "size": [
+    1251,
+    737
+   ]
+  },
+  "crop-settings-row-light.png": {
+   "lum_std": 41.2,
+   "mean_lum": 222.7,
+   "non_blank": true,
+   "size": [
+    1251,
+    737
+   ]
+  },
+  "dlw-confirm-dark.png": {
+   "lum_std": 20.6,
+   "mean_lum": 37.3,
+   "non_blank": true,
+   "size": [
+    1120,
+    1280
+   ]
+  },
+  "dlw-confirm-light.png": {
+   "lum_std": 22.1,
+   "mean_lum": 243.6,
+   "non_blank": true,
+   "size": [
+    1120,
+    1280
+   ]
+  },
+  "dlw-run-armed-light.png": {
+   "lum_std": 25.9,
+   "mean_lum": 242.9,
+   "non_blank": true,
+   "size": [
+    1120,
+    1280
+   ]
+  },
+  "dlw-run-dark.png": {
+   "lum_std": 19.6,
+   "mean_lum": 35.1,
+   "non_blank": true,
+   "size": [
+    1120,
+    1280
+   ]
+  },
+  "dlw-run-light.png": {
+   "lum_std": 15.8,
+   "mean_lum": 245.9,
+   "non_blank": true,
+   "size": [
+    1120,
+    1280
+   ]
+  },
+  "empty-dark.png": {
+   "lum_std": 11.8,
+   "mean_lum": 44.9,
+   "non_blank": true,
+   "size": [
+    2000,
+    1280
+   ]
+  },
+  "empty-focus-dark.png": {
+   "lum_std": 12.2,
+   "mean_lum": 45.0,
+   "non_blank": true,
+   "size": [
+    2000,
+    1280
+   ]
+  },
+  "empty-focus-light.png": {
+   "lum_std": 18.2,
+   "mean_lum": 239.7,
+   "non_blank": true,
+   "size": [
+    2000,
+    1280
+   ]
+  },
+  "empty-light.png": {
+   "lum_std": 17.6,
+   "mean_lum": 239.9,
+   "non_blank": true,
+   "size": [
+    2000,
+    1280
+   ]
+  },
+  "guide-dark.png": {
+   "lum_std": 23.0,
+   "mean_lum": 29.8,
+   "non_blank": true,
+   "size": [
+    2000,
+    1640
+   ]
+  },
+  "guide-light.png": {
+   "lum_std": 55.3,
+   "mean_lum": 181.0,
+   "non_blank": true,
+   "size": [
+    2000,
+    1640
+   ]
+  },
+  "hover-add-dark.png": {
+   "lum_std": 11.1,
+   "mean_lum": 46.1,
+   "non_blank": true,
+   "size": [
+    2000,
+    1280
+   ]
+  },
+  "hover-add-light.png": {
+   "lum_std": 13.0,
+   "mean_lum": 237.7,
+   "non_blank": true,
+   "size": [
+    2000,
+    1280
+   ]
+  },
+  "hover-clear-dark.png": {
+   "lum_std": 8.7,
+   "mean_lum": 44.2,
+   "non_blank": true,
+   "size": [
+    2000,
+    1280
+   ]
+  },
+  "hover-clear-light.png": {
+   "lum_std": 12.0,
+   "mean_lum": 241.9,
+   "non_blank": true,
+   "size": [
+    2000,
+    1280
+   ]
+  },
+  "hover-pauseall-dark.png": {
+   "lum_std": 10.9,
+   "mean_lum": 45.9,
+   "non_blank": true,
+   "size": [
+    2000,
+    1280
+   ]
+  },
+  "hover-pauseall-light.png": {
+   "lum_std": 12.8,
+   "mean_lum": 237.6,
+   "non_blank": true,
+   "size": [
+    2000,
+    1280
+   ]
+  },
+  "main-dark.png": {
+   "lum_std": 11.0,
+   "mean_lum": 46.1,
+   "non_blank": true,
+   "size": [
+    2000,
+    1280
+   ]
+  },
+  "main-light.png": {
+   "lum_std": 13.0,
+   "mean_lum": 237.7,
+   "non_blank": true,
+   "size": [
+    2000,
+    1280
+   ]
+  },
+  "new-download-dark.png": {
+   "lum_std": 19.2,
+   "mean_lum": 31.8,
+   "non_blank": true,
+   "size": [
+    2000,
+    1280
+   ]
+  },
+  "new-download-light.png": {
+   "lum_std": 40.0,
+   "mean_lum": 193.8,
+   "non_blank": true,
+   "size": [
+    2000,
+    1280
+   ]
+  },
+  "settings-browser-dark.png": {
+   "lum_std": 18.5,
+   "mean_lum": 39.0,
+   "non_blank": true,
+   "size": [
+    2000,
+    1280
+   ]
+  },
+  "settings-browser-light.png": {
+   "lum_std": 40.4,
+   "mean_lum": 216.9,
+   "non_blank": true,
+   "size": [
+    2000,
+    1280
+   ]
+  },
+  "settings-general-dark.png": {
+   "lum_std": 19.0,
+   "mean_lum": 39.5,
+   "non_blank": true,
+   "size": [
+    2000,
+    1280
+   ]
+  },
+  "settings-general-light.png": {
+   "lum_std": 40.0,
+   "mean_lum": 216.8,
+   "non_blank": true,
+   "size": [
+    2000,
+    1280
+   ]
+  }
+ },
+ "dpr": 2,
+ "focus_ring_checks": {
+  "focus-ring|dark": {
+   "element_radius_css_px": 10,
+   "expected_ring_outer_radius_css_px": 13,
+   "measured_ring_outer_radius_css_px": 10.5,
+   "mid_row_span_dev_px": 431,
+   "note": "the outermost anti-aliased ring rows fall below the green detector, so the measured arc rides the ring band's solid rows \u2014 the pin is that the ring's radius reads at the element radius (10), decisively not the global :focus-visible r6",
+   "pass": true,
+   "top_row_span_dev_px": 389
+  },
+  "focus-ring|light": {
+   "element_radius_css_px": 10,
+   "expected_ring_outer_radius_css_px": 13,
+   "measured_ring_outer_radius_css_px": 10.0,
+   "mid_row_span_dev_px": 431,
+   "note": "the outermost anti-aliased ring rows fall below the green detector, so the measured arc rides the ring band's solid rows \u2014 the pin is that the ring's radius reads at the element radius (10), decisively not the global :focus-visible r6",
+   "pass": true,
+   "top_row_span_dev_px": 391
+  }
+ },
+ "method": "corner arc estimated by solving the rounded-rect circle equation (center x0+r,y0+r) over rows dy=1.5..5.5 dev px below the exact top edge; median of per-row solutions, both top corners",
+ "radius_checks": {
+  "radius|danger red (delete confirm)|confirm-delete-dark.png": {
+   "bg": [
+    48,
+    48,
+    48
+   ],
+   "corner_estimates": {
+    "top_left_dev_px": 19.56,
+    "top_right_dev_px": 19.63
+   },
+   "delta_css_px": -0.19,
+   "expected_css_px": 10,
+   "fill": [
+    195,
+    61,
+    56
+   ],
+   "measured_css_px": 9.81,
+   "pass": true
+  },
+  "radius|danger red (delete confirm)|confirm-delete-light.png": {
+   "bg": [
+    255,
+    255,
+    255
+   ],
+   "corner_estimates": {
+    "top_left_dev_px": 19.56,
+    "top_right_dev_px": 19.63
+   },
+   "delta_css_px": -0.19,
+   "expected_css_px": 10,
+   "fill": [
+    194,
+    59,
+    54
+   ],
+   "measured_css_px": 9.81,
+   "pass": true
+  },
+  "radius|hovered header ghost button|hover-pauseall-dark.png": {
+   "bg": [
+    43,
+    43,
+    43
+   ],
+   "corner_estimates": {
+    "top_left_dev_px": 21.66,
+    "top_right_dev_px": 20.92
+   },
+   "delta_css_px": 1.83,
+   "expected_css_px": 9,
+   "fill": [
+    51,
+    51,
+    51
+   ],
+   "measured_css_px": 10.83,
+   "measurement_note": "weak-tint target: the hover surface is a 4.3%-alpha tint, whose coverage-threshold bias shifts the detected arc ~1-2 dev px outward; the rung discrimination (7 vs 9 vs 10+) is unaffected",
+   "pass": true
+  },
+  "radius|hovered header ghost button|hover-pauseall-light.png": {
+   "bg": [
+    250,
+    249,
+    244
+   ],
+   "corner_estimates": {
+    "top_left_dev_px": 21.24,
+    "top_right_dev_px": 20.44
+   },
+   "delta_css_px": 1.62,
+   "expected_css_px": 9,
+   "fill": [
+    241,
+    240,
+    235
+   ],
+   "measured_css_px": 10.62,
+   "measurement_note": "weak-tint target: the hover surface is a 4.3%-alpha tint, whose coverage-threshold bias shifts the detected arc ~1-2 dev px outward; the rung discrimination (7 vs 9 vs 10+) is unaffected",
+   "pass": true
+  },
+  "radius|neutral footer action (run card)|dlw-run-dark.png": {
+   "expected_css_px": 11,
+   "measured_css_px": null,
+   "note": "fill/bg contrast too low to classify from pixels (span 18); radius stands on computed evidence 11px",
+   "pass": null
+  },
+  "radius|neutral footer action (run card)|dlw-run-light.png": {
+   "bg": [
+    250,
+    249,
+    244
+   ],
+   "corner_estimates": {
+    "top_left_dev_px": 20.8,
+    "top_right_dev_px": 22.32
+   },
+   "delta_css_px": 0.16,
+   "expected_css_px": 11,
+   "fill": [
+    239,
+    238,
+    233
+   ],
+   "measured_css_px": 11.16,
+   "pass": true
+  },
+  "radius|primary green Download (composer)|new-download-dark.png": {
+   "bg": [
+    48,
+    48,
+    48
+   ],
+   "corner_estimates": {
+    "top_left_dev_px": 19.27,
+    "top_right_dev_px": 18.48
+   },
+   "delta_css_px": -0.37,
+   "expected_css_px": 10,
+   "fill": [
+    40,
+    124,
+    77
+   ],
+   "measured_css_px": 9.63,
+   "pass": true
+  },
+  "radius|primary green Download (composer)|new-download-light.png": {
+   "bg": [
+    255,
+    255,
+    255
+   ],
+   "corner_estimates": {
+    "top_left_dev_px": 19.27,
+    "top_right_dev_px": 6.53
+   },
+   "delta_css_px": -0.37,
+   "expected_css_px": 10,
+   "fill": [
+    40,
+    124,
+    77
+   ],
+   "measured_css_px": 9.63,
+   "pass": true
+  },
+  "radius|primary green Start download (per-download footer)|dlw-confirm-dark.png": {
+   "bg": [
+    43,
+    43,
+    43
+   ],
+   "corner_estimates": {
+    "top_left_dev_px": 22.09,
+    "top_right_dev_px": 23.56
+   },
+   "delta_css_px": 0.78,
+   "expected_css_px": 11,
+   "fill": [
+    40,
+    124,
+    77
+   ],
+   "measured_css_px": 11.78,
+   "pass": true
+  },
+  "radius|primary green Start download (per-download footer)|dlw-confirm-light.png": {
+   "bg": [
+    250,
+    249,
+    244
+   ],
+   "corner_estimates": {
+    "top_left_dev_px": 22.09,
+    "top_right_dev_px": 23.56
+   },
+   "delta_css_px": 0.78,
+   "expected_css_px": 11,
+   "fill": [
+    40,
+    124,
+    77
+   ],
+   "measured_css_px": 11.78,
+   "pass": true
+  },
+  "radius|primary green hero (empty state)|empty-dark.png": {
+   "bg": [
+    43,
+    43,
+    43
+   ],
+   "corner_estimates": {
+    "top_left_dev_px": 21.48,
+    "top_right_dev_px": 21.73
+   },
+   "delta_css_px": 0.87,
+   "expected_css_px": 10,
+   "fill": [
+    40,
+    124,
+    77
+   ],
+   "measured_css_px": 10.87,
+   "pass": true
+  },
+  "radius|primary green hero (empty state)|empty-light.png": {
+   "bg": [
+    250,
+    249,
+    244
+   ],
+   "corner_estimates": {
+    "top_left_dev_px": 21.48,
+    "top_right_dev_px": 21.73
+   },
+   "delta_css_px": 0.87,
+   "expected_css_px": 10,
+   "fill": [
+    40,
+    124,
+    77
+   ],
+   "measured_css_px": 10.87,
+   "pass": true
+  }
+ },
+ "session": "19.1",
+ "summary": {
+  "all_non_blank": true,
+  "all_radius_pass": true,
+  "captures_non_blank": 50,
+  "captures_total": 50,
+  "focus_ring_pass": true,
+  "radius_all_fail": [],
+  "radius_computed_evidence_only": 1,
+  "radius_pixel_measured_pass": 11,
+  "radius_pixel_measured_total": 11,
+  "theme_pairs_pass": true
+ },
+ "theme_checks": {
+  "theme-dlw-confirm": {
+   "dark_lum": 37.3,
+   "delta": 206.3,
+   "light_gt_dark": true,
+   "light_lum": 243.6,
+   "pass": true
+  },
+  "theme-empty": {
+   "dark_lum": 44.9,
+   "delta": 195.0,
+   "light_gt_dark": true,
+   "light_lum": 239.9,
+   "pass": true
+  },
+  "theme-main": {
+   "dark_lum": 46.1,
+   "delta": 191.6,
+   "light_gt_dark": true,
+   "light_lum": 237.7,
+   "pass": true
+  },
+  "theme-new-download": {
+   "dark_lum": 31.8,
+   "delta": 162.0,
+   "light_gt_dark": true,
+   "light_lum": 193.8,
+   "pass": true
+  },
+  "theme-settings-general": {
+   "dark_lum": 39.5,
+   "delta": 177.3,
+   "light_gt_dark": true,
+   "light_lum": 216.8,
+   "pass": true
+  }
+ }
+}

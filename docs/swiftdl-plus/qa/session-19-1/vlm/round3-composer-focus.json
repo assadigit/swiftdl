@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```json\n{\n  \"verdict\": \"SHIP\",\n  \"critical\": 0,\n  \"major\": 0,\n  \"minor\": 2,\n  \"issues\": [\n    \"m: Download primary button in the dialog footer appears in a washed-out pale-green state (looks disabled/low-contrast for a primary CTA); if intentional as 'no URL yet' disabled state it's fine, but the affordance is ambiguous vs. an enabled primary\",\n    \"m: Radius family is consistent (~9-11px across dialog buttons, chips, and run-card Cancel/Pause) but the primary Download pill reads slightly rounder than the adjacent Download later control — verify both share the same token\"\n  ],\n  \"notes\": \"Button system is modern and polished: consistent radius family, clean filled/tonal hierarchy, no clipped text, no broken focus rings (correctly on the URL input via Ctrl+N, none on footer buttons). The two-step destructive Cancel (neutral at rest → red 'Cancel download?' confirmation) is contract-locked and reads well: strong red fill with clear confirmation copy, paired with a neutral tonal Pause. Only minor contrast/radius-token nitpicks; safe to ship.\"\n}\n```",
+        "reasoning_content": "Judge buttons only. Radius consistent ~10px. Buttons look clean. Download button looks pale green/washed — with Ctrl↵ badge, disabled state? Text dark green on pale green — acceptable. No criticals.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797633531,
+  "id": "202612190638451bcf787b48c24773",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612190638451bcf787b48c24773",
+  "usage": {
+    "completion_tokens": 297,
+    "completion_tokens_details": {
+      "reasoning_tokens": 45
+    },
+    "prompt_tokens": 2626,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2923
+  }
+}

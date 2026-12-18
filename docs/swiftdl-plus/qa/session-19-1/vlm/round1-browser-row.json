@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```json\n{\n  \"verdict\": \"SHIP\",\n  \"critical\": 0,\n  \"major\": 0,\n  \"minor\": 3,\n  \"issues\": [\n    \"[m] Vivaldi row has no action button while every other row has one ('Add to …'), leaving an empty right column — a row-level inconsistency, though plausibly intentional since it's 'Not installed'.\",\n    \"[m] Right-aligned 'Add to …' buttons are not left-aligned with each other (widths vary with label length), producing a ragged button column; consider fixed-width buttons for alignment.\",\n    \"[m] Faint divider between the Firefox and Vivaldi rows appears to terminate early/inconsistently compared with other row separators.\"\n  ],\n  \"notes\": \"Button system reads modern and polished in both themes: consistent 9-11px corner family across all buttons (list buttons, Cancel, Save), no stray sharp-cornered controls. Rounded 'Save' pill and taller buttons align well; generous padding with no clipped text, cramped labels, or focus-ring defects visible. The described 'Set up...' small-button row is not present in either crop (Vivaldi row instead), so that surface could not be verified. Both themes are visually consistent; minor issues are cosmetic.\"\n}\n```",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797633135,
+  "id": "20261219063210aa4ba406f14a409a",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261219063210aa4ba406f14a409a",
+  "usage": {
+    "completion_tokens": 270,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 3188,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 3458
+  }
+}

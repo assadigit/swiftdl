@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```json\n{\n  \"verdict\": \"SHIP\",\n  \"critical\": 0,\n  \"major\": 0,\n  \"minor\": 2,\n  \"issues\": [\n    \"[m] The secondary 'Get the browser extension' button is cut off by the crop/viewport on the right in both themes, so full-button padding, corner radius, and any overflow/clipping on its label cannot be fully verified — flag for a full-window screenshot review.\",\n    \"[m] Headline and body copy ('No downloads yet' / 'Paste a link…') are off-center relative to the visible content area, appearing shifted right; not a button defect, but the hero state's optical centering is slightly off relative to the primary button group.\"\n  ],\n  \"notes\": \"Button system itself reads clean and consistent: the green 'New download' hero button and the secondary 'Get the browser extension' button share the same corner-rounding family (~9-11px), matching heights, and aligned baselines in both light and dark themes. Text and the + / globe icons are not clipped, the 'Ctrl N' kbd badge sits comfortably inside the pill with adequate inset, contrast is acceptable in both themes (kbd badge slightly low-contrast in dark theme but legible), and no stray sharp-cornered legacy buttons appear in the crop. No rounding-induced defects detected within what is visible; the only reservation is the right-clipped secondary button, which limits full verification rather than being a confirmed defect.\"\n}\n```",
+        "reasoning_content": "Both consistent, no defects visible. Minor: buttons clipped by crop edge — can't verify right side; note it.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797633146,
+  "id": "20261219063219e77c507aa46b43a0",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261219063219e77c507aa46b43a0",
+  "usage": {
+    "completion_tokens": 334,
+    "completion_tokens_details": {
+      "reasoning_tokens": 25
+    },
+    "prompt_tokens": 1798,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2132
+  }
+}

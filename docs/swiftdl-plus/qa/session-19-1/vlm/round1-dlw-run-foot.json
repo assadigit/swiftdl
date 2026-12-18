@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```json\n{\n  \"verdict\": \"SHIP\",\n  \"critical\": 0,\n  \"major\": 0,\n  \"minor\": 2,\n  \"issues\": [\n    \"[m] Pause icon (pause bars) is small and sits low relative to the bold label, creating slight vertical imbalance within the rounded pill\",\n    \"[m] Both buttons are identical neutral gray — Cancel and Pause carry equal visual weight, giving no affordance distinction for the more consequential Cancel action\"\n  ],\n  \"notes\": \"Both themes render the same corner-rounding family (consistent 9-11px rounded-rect, matching between Cancel and Pause and across light/dark). No clipped text or icons, labels fit comfortably within the generous padding, and the buttons align cleanly with the card footer. Only minor icon sizing and hierarchy nitpicks; nothing blocking.\"\n}\n```",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797633130,
+  "id": "2026121906320590327dcd13e848c1",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026121906320590327dcd13e848c1",
+  "usage": {
+    "completion_tokens": 178,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 1341,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 1519
+  }
+}

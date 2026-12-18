@@ -4,6 +4,27 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- Every button in the app is rounder and more spacious, applied as one
+  system (UX-REFRESH-AND-UPSTREAM-MIRROR-SPEC §3, Session 19): a single
+  radius ladder — small buttons and square tool buttons at 9px, regular
+  buttons at 10px, the per-download window's footer actions at 11px,
+  window controls and the window-bar buttons at 8px — with taller,
+  more generous buttons throughout (the standard button grows from
+  30px to 32px tall with 16px side padding, the small Settings-row
+  buttons from 28px to 30px with 13px padding, the per-download
+  footer actions from 40px to 42px with 20-24px padding, the
+  per-download form-row buttons from 32px to 34px). The header search
+  field pairs with the rounder header buttons (+2px radius), and its
+  inner clear control keeps the system's proportions. Icon buttons
+  stay square, focus rings follow each button's own radius, and the
+  deliberately excluded idioms (row-action circles, chips, nav items,
+  menu items, kbd, segmented controls, window-control sizes) keep
+  their geometry. The striped progress bar and the token palette are
+  untouched.
+
 ## [0.9.9] - 2026-12-18
 
 ### Changed

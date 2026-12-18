@@ -1,0 +1,154 @@
+{
+ "rounds": {
+  "round1": {
+   "browser-row": {
+    "verdict": "SHIP",
+    "critical": 0,
+    "major": 0,
+    "minor": 3
+   },
+   "composer-foot": {
+    "verdict": "SHIP",
+    "critical": 0,
+    "major": 0,
+    "minor": 2
+   },
+   "confirm-foot": {
+    "verdict": "SHIP",
+    "critical": 0,
+    "major": 0,
+    "minor": 2
+   },
+   "dlw-foot": {
+    "verdict": "SHIP",
+    "critical": 0,
+    "major": 0,
+    "minor": 3
+   },
+   "dlw-run-foot": {
+    "verdict": "SHIP",
+    "critical": 0,
+    "major": 0,
+    "minor": 2
+   },
+   "empty": {
+    "verdict": "SHIP",
+    "critical": 0,
+    "major": 0,
+    "minor": 2
+   },
+   "guide": {
+    "verdict": "FIX",
+    "critical": 1,
+    "major": 2,
+    "minor": 2
+   },
+   "header": {
+    "verdict": "SHIP",
+    "critical": 0,
+    "major": 1,
+    "minor": 3
+   },
+   "settings-row": {
+    "verdict": "FIX",
+    "critical": 0,
+    "major": 1,
+    "minor": 2
+   }
+  },
+  "round2": {
+   "browser-row": {
+    "verdict": "SHIP",
+    "critical": 0,
+    "major": 0,
+    "minor": 3
+   },
+   "composer-foot": {
+    "verdict": "FIX",
+    "critical": 0,
+    "major": 1,
+    "minor": 3
+   },
+   "confirm-foot": {
+    "verdict": "SHIP",
+    "critical": 0,
+    "major": 0,
+    "minor": 3
+   },
+   "dlw-foot": {
+    "verdict": "SHIP",
+    "critical": 0,
+    "major": 0,
+    "minor": 3
+   },
+   "dlw-run-foot": {
+    "verdict": "SHIP",
+    "critical": 0,
+    "major": 1,
+    "minor": 2
+   },
+   "empty": {
+    "verdict": "SHIP",
+    "critical": 0,
+    "major": 0,
+    "minor": 2
+   },
+   "guide": {
+    "verdict": "SHIP",
+    "critical": 0,
+    "major": 0,
+    "minor": 3
+   },
+   "header": {
+    "verdict": "SHIP",
+    "critical": 0,
+    "major": 0,
+    "minor": 3
+   },
+   "settings-row": {
+    "verdict": "SHIP",
+    "critical": 0,
+    "major": 0,
+    "minor": 2
+   }
+  },
+  "round3": {
+   "composer-focus + dlw-run-armed": {
+    "verdict": "SHIP",
+    "critical": 0,
+    "major": 0,
+    "minor": 2
+   }
+  }
+ },
+ "resolution": {
+  "round1": {
+   "guide C1 + M2 (no copy button; text clipped at edges)": "capture artifacts of the round-1 crop, not app defects \u2014 re-measured live: the copy square button renders (#ext-copy 26x26 r9) and no text clips horizontally; the real issue the VLM half-saw is the guide DIALOG overflowing the 640px capture viewport (footer below the fold) \u2014 measured PRE-EXISTING at the old scale too (scrollH 728 old / 732 new vs 592 visible; the dialog scrolls, overflow auto; the +4px is Session 19's taller buttons on a page that already scrolled at short viewports). Guide re-captured at 1000x820 where the full dialog fits (footVisible true); round 2 SHIP 0C/0M.",
+   "header M1 (mixed rounding families; search field 'pill')": "refuted by pixels: the search field's corner arc solves to ~9.5 CSS px (a pill at its 28px height would read ~26 at row 1) \u2014 computed r9 + PIL-measured ~9.5; the at-rest header shows no ghost surfaces (transparent by design), so the reviewer could not see the ghosts' r9 \u2014 round 2 re-reviewed with the hover-state header (ghost rounding visible): SHIP 0C/0M.",
+   "settings-row M1 (row text 'clipped behind the footer')": "the Settings section's normal scroll boundary (section scrollH 1268 vs clientH 483, scrolls by design; the footer never overlaps \u2014 flex column layout) \u2014 round 2 SHIP 0C/0M."
+  },
+  "round2": {
+   "composer-foot M1 (keyboard focus ring not visible)": "the round-2 capture opened the dialog by mouse (rings correctly absent for mouse opens); re-captured via Ctrl+N: the keyboard focus ring renders on the URL input \u2014 the app's intended keyboard focus target (matches(':focus-visible') true) \u2014 round 3 SHIP 0C/0M.",
+   "dlw-run-foot M1 (Cancel vs Pause equal weight, 'inviting accidental clicks')": "the run card's Cancel is the shipped two-step destructive control (contract \u00a719, Session 14.1): at rest neutral, the first click arms it into the red #DC2626 'Cancel download?' confirm before anything destructive happens \u2014 captured in the armed state as evidence; round 3 SHIP 0C/0M."
+  },
+  "minor-notes": [
+   "chips/segmented controls keeping tighter radii is the deliberate exclusion list (UX-REFRESH \u00a73)",
+   "the disabled pale-green Download with no URL typed is the composer's correct empty state",
+   "the dark secondary Cancel contrast note (dlw-foot) and the ghost affordance note (header) are recorded as design backlog observations, not defects"
+  ]
+ },
+ "final_state": {
+  "all_surfaces_0_critical_0_major": true,
+  "surfaces": {
+   "browser-row": "round2 SHIP 0C/0M",
+   "confirm-foot": "round2 SHIP 0C/0M",
+   "dlw-foot": "round2 SHIP 0C/0M",
+   "empty": "round2 SHIP 0C/0M",
+   "guide": "round2 SHIP 0C/0M",
+   "header": "round2 SHIP 0C/0M",
+   "settings-row": "round2 SHIP 0C/0M",
+   "composer-foot": "round3 SHIP 0C/0M (round-2 major resolved with evidence)",
+   "dlw-run-foot": "round3 SHIP 0C/0M (round-2 major resolved with evidence)"
+  }
+ }
+}

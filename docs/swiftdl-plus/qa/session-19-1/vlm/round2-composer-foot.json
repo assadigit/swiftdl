@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```json\n{\n  \"verdict\": \"FIX\",\n  \"critical\": 0,\n  \"major\": 1,\n  \"minor\": 3,\n  \"issues\": [\n    \"M: Keyboard focus ring is not visible on the first footer button in either light or dark screenshot — the stated accessibility behavior (green outline on Download later when dialog opens via keyboard) is not observable; verify it actually renders, otherwise keyboard users get no focus indicator\",\n    \"m: The 'Ctrl ↵' keycap inside the green Download button has low contrast in dark mode (muted grey-on-green); it reads as disabled text rather than a hint — brighten it ~1 step\",\n    \"m: Light-mode ghost button 'Download later' has a very faint fill on white background; the two footer buttons read as unequal weight (green Download dominates correctly, but ghost is close to disappearing)\",\n    \"m: Height/optical alignment between ghost and primary buttons appears equal, but the ghost button's borderless fill makes its 10-11px rounding hard to verify against the primary — lock both to the same radius token to keep the family explicit\"\n  ],\n  \"notes\": \"The button system itself is solid: consistent rounded family (ghost and primary share the same ~11px large-button radius), generous padding, no clipped text or icons, labels well-centered, no broken corners or overflow, and consistent across light and dark themes. The Search field pairing and tighter radii on chips are correctly left out of scope. The only thing blocking SHIP is that the promised keyboard focus ring is not visible in the evidence provided; if it renders correctly in a live keyboard-opened dialog, this ships clean. Everything else is polish-level.\"\n}\n```",
+        "reasoning_content": "Footer buttons look fine; minor issues: the \"Download later\" ghost button in light mode is very subtle; Ctrl↵ keycap contrast in dark mode green button low; no focus ring visible on first button in light screenshot? Context says green outline is correct — but light screenshot lacks it while dark shows... In light image, \"Download later\" has no visible ring; dark mode neither. Actually no green ring visible in either. That could be a major: keyboard focus ring not visible in the screenshots. But context states it exists. Hard to say. I'll flag missing visible focus ring as major since neither screenshot shows it.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797633433,
+  "id": "20261219063702d5f380b01ba54dc0",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261219063702d5f380b01ba54dc0",
+  "usage": {
+    "completion_tokens": 483,
+    "completion_tokens_details": {
+      "reasoning_tokens": 128
+    },
+    "prompt_tokens": 2097,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2580
+  }
+}
