@@ -139,7 +139,7 @@ declare global { interface Window { __video?: unknown } }
 
   type Impl = { [K in keyof Commands]: (args: Commands[K][0]) => Commands[K][1] | Promise<Commands[K][1]> };
   const commands: Impl = {
-    get_state: () => ({ items: clone(), settings: { ...settings }, pending: [], version: "0.1.0 (preview)" }),
+    get_state: () => ({ items: clone(), settings: { ...settings }, pending: [], version: "0.9.12 (preview)" }),
     probe_url: async ({ url }) => {
       if (!VIDEO) await new Promise((r) => setTimeout(r, 700));
       let name = decodeURIComponent(new URL(url).pathname.split("/").filter(Boolean).pop() || "download.bin");
@@ -221,8 +221,26 @@ declare global { interface Window { __video?: unknown } }
       { url: "https://example.com/talk.mp4", name: "talk.mp4" }, { url: "https://example.com/data.zip", name: "data.zip" },
       { url: "https://example.com/about", name: "about" },
     ], open_in_browser: () => {}, add_links: ({ text }: { text: string }) => text.split(/\s+/).filter((t) => /^https?:/i.test(t)).length, show_main: () => {},
-    check_update: () => ({ version: "0.3.2", page: "https://github.com/harshsinghsv/swiftdl/releases/latest", asset: null }),
-    install_update: () => {},
+    check_update: () => ({ version: "0.9.13", page: "https://github.com/assadigit/swiftdl/releases/latest", size: location.search.includes("updateUnknown") ? 0 : 31 * MB, canInstall: true }),
+    // The streamed install's event sequence, as the backend's
+    // download_installer emits it (Session 22 / upstream a863fe86) — the QA
+    // captures ride this. ?updateError makes the install fail instead, with
+    // the backend's own refusal text, so the error banner can be captured;
+    // ?updateUnknown streams with no total, the no-content-length case the
+    // indeterminate-bar rule covers.
+    install_update: () => {
+      if (location.search.includes("updateError")) throw new Error("the release has no SHA256 digest, so it cannot be verified; open the release page instead");
+      const unknown = location.search.includes("updateUnknown");
+      const total = unknown ? null : 31 * MB;
+      setTimeout(() => emit("update-progress", { phase: "downloading", downloaded: unknown ? 4 * MB : 12 * MB, total }), 600);
+      setTimeout(() => emit("update-progress", { phase: "downloading", downloaded: unknown ? 11 * MB : 31 * MB, total }), 2000);
+      setTimeout(() => emit("update-progress", { phase: "verifying", downloaded: unknown ? 11 * MB : 31 * MB, total }), 3000);
+      setTimeout(() => emit("update-progress", { phase: "starting", downloaded: unknown ? 11 * MB : 31 * MB, total }), 4000);
+      // The real backend's install never resolves — the app exits so the
+      // installer can replace it — so the banner's phase machine keeps the
+      // downloading layout until the sequence ends.
+      return new Promise<void>(() => {});
+    },
     filetypes_requested: () => false,
     is_media_url: ({ url }) => /(^|\.)(youtube\.com|youtu\.be|vimeo\.com)\//.test(url.replace(/^https?:\/\//, "").replace(/^www\./, "")),
     open_new_download: () => {},

@@ -1,0 +1,12 @@
+{
+ "theme": "light",
+ "hidden": false,
+ "text": "SwiftDL+ 0.9.13 is availableDownloading update 39%, 12.0 MB of 31.0 MB",
+ "bar": {
+  "hidden": false,
+  "width": "38.7097%",
+  "valuenow": "39",
+  "valuetext": "12.0 MB of 31.0 MB"
+ },
+ "actions": []
+}

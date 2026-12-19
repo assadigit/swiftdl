@@ -4,6 +4,29 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- Installing an update from the banner now runs through the re-checked
+  release instead of a URL the page held: the installer streams to a unique
+  temp file while its SHA256 is computed, and it only runs after both the
+  size and the digest match the ones GitHub publishes with the asset. The
+  banner follows the install phase by phase — downloading with a progress
+  bar (indeterminate when the size is unknown), then verifying, then
+  starting — one install can run at a time, and a failed install offers
+  Retry and Open release page right in the banner.
+
+### Security
+- Update downloads are verified against the release's SHA256 digest before
+  anything runs; a truncated, corrupted or digest-less installer is deleted,
+  never executed. The update check, the download allowlist and the release
+  page all point at this repository's releases — never the original
+  SwiftDL repo the code was forked from.
+
+### Fixed
+- The update banner's action row (and the categories footer's links) no
+  longer wrap onto a second line on narrow windows.
+
 ## [0.9.12] - 2026-12-19
 
 ### Fixed

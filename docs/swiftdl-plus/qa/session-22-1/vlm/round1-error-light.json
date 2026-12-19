@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) **Legible?** Mostly — bold \"Update failed\" reads clearly, but the message is **truncated with ellipsis** (\"…no SHA256 dig…\"), so the full required text (\"so it cannot be verified; open the release page instead\") is not visible.\n\n2) **Both actions on one line?** Yes — \"Open release page\" and \"Retry\" are both present on the same line, no wrapping. \"Retry\" is clipped at the right edge but not wrapped.\n\n3) **Skip/X button?** None present — correct per spec.\n\n4) **Defects:**\n- Truncated failure message (full text not shown): **Major**\n- \"Retry\" appears clipped at the right viewport edge: **Major**\n- Search field clipped at right edge (\"Search dow\"): **Major**\n- Failed download row's error text also truncated and overlaps/clips: **Major**\n- Minor: bottom rows cut off by canvas edge (acceptable viewport crop).\n\n**Overall: Major** — the banner fails the copy requirement due to truncation.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797650492,
+  "id": "20261219112127c6349fcd06aa4151",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261219112127c6349fcd06aa4151",
+  "usage": {
+    "completion_tokens": 220,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 2396,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2616
+  }
+}

@@ -1,0 +1,16 @@
+{
+ "theme": "dark",
+ "hidden": false,
+ "text": "SwiftDL+ 0.9.13 is availableYou have 0.9.12 (preview) | What's new | Install and restart",
+ "bar": {
+  "hidden": true,
+  "width": null,
+  "valuenow": "0",
+  "valuetext": null
+ },
+ "actions": [
+  "What's new",
+  "Install and restart",
+  ""
+ ]
+}

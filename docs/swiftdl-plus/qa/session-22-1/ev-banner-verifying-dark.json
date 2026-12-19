@@ -1,0 +1,12 @@
+{
+ "theme": "dark",
+ "hidden": false,
+ "text": "SwiftDL+ 0.9.13 is availableInstalling update. SwiftDL will restart.",
+ "bar": {
+  "hidden": true,
+  "width": "100%",
+  "valuenow": "100",
+  "valuetext": "31.0 MB of 31.0 MB"
+ },
+ "actions": []
+}

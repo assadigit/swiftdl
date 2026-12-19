@@ -1914,18 +1914,65 @@ function ingest(items: Item[]) {
 // version stays quiet; the next one shows again.
 let update: UpdateInfo | null = null;
 const SKIP_KEY = "swiftdl.skipUpdate";
-function renderUpdate(busy = false) {
-  const card = $("update");
+// The install's phase lives here, not in renderUpdate's arguments, so a
+// periodic re-check or a re-render can never wipe an in-progress banner.
+type Phase = { kind: "idle" } | { kind: "downloading"; downloaded: number; total: number | null } | { kind: "verifying" } | { kind: "error"; message: string };
+let phase: Phase = { kind: "idle" };
+const sameVersion = () => {
   let skipped = "";
   try { skipped = localStorage.getItem(SKIP_KEY) || ""; } catch {}
-  card.hidden = !update || update.version === skipped;
+  return update?.version !== skipped;
+};
+function renderUpdate() {
+  const card = $("update");
+  card.hidden = !update || !sameVersion();
   if (card.hidden || !update) return;
-  const install = update.asset ? (update.asset.endsWith(".exe") ? "Install and restart" : "Download") : "Get it";
+  if (phase.kind === "downloading" || phase.kind === "verifying") {
+    const label = phase.kind === "verifying" ? "Checking the download…" : "Downloading the update…";
+    card.innerHTML = `<span class="ob-icon">${icon("download")}</span>
+      <span class="ob-text"><b>SwiftDL+ ${esc(update.version)} is available</b><span class="up-status" aria-live="polite">${esc(label)}</span></span>
+      <span class="up-progress" role="progressbar" aria-label="Update download" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden></span>`;
+    return;
+  }
+  if (phase.kind === "error") {
+    card.innerHTML = `<span class="ob-icon">${icon("download")}</span>
+      <span class="ob-text"><b>Update failed</b><span class="up-status" aria-live="polite">${esc(phase.message)}</span></span>
+      <span class="ob-actions"><button class="link-btn" data-notes>Open release page</button><button class="link-btn" data-install>Retry</button></span>
+      <span class="up-progress" hidden></span>`;
+    return;
+  }
+  const install = update.canInstall ? "Install and restart" : "Get it";
   card.innerHTML = `<span class="ob-icon">${icon("download")}</span>
-    <span class="ob-text"><b>SwiftDL+ ${esc(update.version)} is available</b>${busy ? "Downloading the update…" : "You have " + esc(state.version)}</span>
-    <span class="ob-actions">${busy ? "" : `<button class="link-btn" data-notes>What's new</button><button class="link-btn" data-install>${install}</button><button class="sq-btn" data-skip title="Skip this version">${icon("x")}</button>`}</span>`;
+    <span class="ob-text"><b>SwiftDL+ ${esc(update.version)} is available</b><span class="up-status">You have ${esc(state.version)}</span></span>
+    <span class="ob-actions"><button class="link-btn" data-notes>What's new</button><button class="link-btn" data-install>${install}</button><button class="sq-btn" data-skip title="Skip this version">${icon("x")}</button></span>
+    <span class="up-progress" role="progressbar" aria-label="Update download" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden></span>`;
+}
+function fmtMb(bytes: number) {
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+/** The bar inside the update banner; only its value and text change here. */
+function renderProgress(p: { downloaded: number; total: number | null }) {
+  if (phase.kind !== "downloading") return;
+  phase.downloaded = p.downloaded;
+  if (p.total != null) phase.total = p.total;
+  const card = $("update"), bar = card.querySelector(".up-progress") as HTMLElement | null;
+  const text = card.querySelector(".up-status");
+  if (!bar) return;
+  const total = phase.total;
+  bar.hidden = total == null || total === 0;
+  if (total != null && total > 0) {
+    const percent = Math.min(100, Math.max(0, (p.downloaded / total) * 100));
+    bar.style.width = `${percent}%`;
+    bar.setAttribute("aria-valuenow", String(Math.round(percent)));
+    bar.setAttribute("aria-valuetext", `${fmtMb(p.downloaded)} of ${fmtMb(total)}`);
+    if (text) text.textContent = `Downloading update ${Math.round(percent)}%, ${fmtMb(p.downloaded)} of ${fmtMb(total)}`;
+  } else if (text) {
+    text.textContent = `Downloading update… ${fmtMb(p.downloaded)}`;
+  }
 }
 async function checkUpdate() {
+  // An install in flight owns the banner; the 12-hour re-check must not touch it.
+  if (phase.kind === "downloading" || phase.kind === "verifying") return;
   try { update = await invoke("check_update"); } catch { return; }
   renderUpdate();
 }
@@ -1935,13 +1982,37 @@ $("update").addEventListener("click", async (e) => {
   if (b.hasAttribute("data-notes")) invoke("open_url", { url: update.page });
   else if (b.hasAttribute("data-skip")) {
     try { localStorage.setItem(SKIP_KEY, update.version); } catch {}
+    phase = { kind: "idle" };
     renderUpdate();
   } else if (b.hasAttribute("data-install")) {
-    renderUpdate(true);
-    try { await invoke("install_update", { url: update.asset || update.page }); renderUpdate(); }
-    catch (err) { renderUpdate(); toast(`Update failed: ${err}`); }
+    phase = { kind: "downloading", downloaded: 0, total: update.size || null };
+    renderUpdate();
+    try {
+      await invoke("install_update", { version: update.version });
+      phase = { kind: "idle" };
+      renderUpdate();
+    } catch (err) {
+      phase = { kind: "error", message: String(err) };
+      renderUpdate();
+      // The release may have moved since the banner was shown; the error text
+      // stays up, but Retry and the banner must reflect the new release.
+      checkUpdate();
+    }
   }
 });
+// Progress for an in-place update, streamed by the installer download.
+listen("update-progress", (e) => {
+  const { phase: kind, downloaded, total } = e.payload;
+  if (kind === "downloading") {
+    if (phase.kind !== "downloading") phase = { kind: "downloading", downloaded: 0, total };
+    renderProgress({ downloaded, total });
+  } else if (kind === "verifying" || kind === "starting") {
+    phase = { kind: "verifying" };
+    const card = $("update"), text = card.querySelector(".up-status"), bar = card.querySelector(".up-progress") as HTMLElement | null;
+    if (text) text.textContent = "Installing update. SwiftDL will restart.";
+    if (bar) bar.hidden = true;
+  }
+}).catch(() => {});
 async function boot() {
   hydrate();
   const s = await invoke("get_state");

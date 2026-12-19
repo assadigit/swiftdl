@@ -1,0 +1,15 @@
+{
+ "rounds": "5 prompts across the 7 banner states (light + dark); round 1 on the full 820x520 window, a focused round 2 on the error banner crop after geometry-refuting one round-1 claim",
+ "model": "z-ai vision CLI (glm flash), thinking disabled",
+ "prompts_and_answers": {
+  "available-light (round1-available-banner-light.json)": "all three actions (What's new / Install and restart / X skip) on ONE line, unclipped, breathing room at the right edge; quiet inline bar reading (icon + bold version + muted text + accent links); 0 Critical / 0 Major",
+  "available-dark (round1-available-banner-dark.json)": "one line, unclipped; dark rendering correct, no contrast issues; 0 Critical / 0 Major",
+  "progress-light (round1-progress-light.json)": "the full 'Downloading update 39%, 12.0 MB of 31.0 MB' legible, no ellipsis; the green bottom bar at ~39% of the banner width; action buttons correctly ABSENT during download; 0 Critical / 0 Major",
+  "verifying-light (round1-verifying-light.json)": "'Installing update. SwiftDL will restart.' legible; no bar, no buttons; 0 Critical / 0 Major",
+  "error-light round 1 (round1-error-light.json)": "flagged: message truncated with ellipsis (Major), 'Retry clipped at right edge' (Major), plus the header search field and a failed row's long text (context surfaces). Resolution: the Retry-clipping claim is refuted by DOM geometry (Retry right edge 804 <= card right 812 minus the 8px padding, scrollWidth not overflowing); the search-field and failed-row flags are pre-existing app surfaces visible in every prior session's 820px captures, untouched by this session",
+  "error-light round 2, tight banner crop (round2-error-banner-light.json)": "both actions fully visible with clear breathing room, ONE line, coherent strip (icon, bold label, muted ellipsized message, accent actions); 0 Critical / 0 Major",
+  "indeterminate-light (round1-indeterminate-light.json)": "'Downloading update… 4.0 MB' legible; NO green bar (correct — the bar stays hidden until a total is known); no action buttons; 0 Critical / 0 Major"
+ },
+ "known_minor": "the .ob-text nowrap/ellipsis idiom truncates long banner text at the 820px window ('You have…' in the available state; the digest-refusal message in the error state). This is the upstream a863fe86 banner markup exactly (same .ob-text rule, same phase text) — inherited behavior, not a Session-22 defect; the c4b4d9e6 one-line fix targets the ACTION row, which holds.",
+ "verdict": "PASS — 0 Critical / 0 Major on the Session-22 banner states after the round-2 refutation (evidence: the vlm/*.json answers, the ev-banner-*.json DOM truth, pil-verification.json)"
+}

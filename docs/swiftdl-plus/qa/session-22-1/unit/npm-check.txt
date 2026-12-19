@@ -1,0 +1,19 @@
+
+> check
+> tsc --noEmit && node ../tools/test_filetypes.cjs && node ../tools/test_download_dialog.cjs
+
+Panel/popup a11y markup contract holds
+UI gate copy: 18 fixture rows + takesOver/gateExtOf checks pass
+Context menu contract holds (spec §11: state matrix, keyboard access, destructive semantics)
+Notifications settings contract holds (spec §12/NOTIFICATIONS-SPEC §1: two independent toggles, in-context permission)
+Notification event routing contract holds (spec §3/§4: transition truth, dedup, startup silence, safe content, master-switch gating, click-through)
+Sound playback contract holds (spec §5/§6: five-asset mapping, notify_sounds-only gate, serial priority queue, local native playback, the five delivered assets integrated at their two pinned locations)
+Classic striped progress bar contract holds (spec §4-5 with the 18.1 crisp-line calibration: the one-step-closer emerald pair #177844/#2DD77C (2.92:1 — slightly less contrast, per the owner's blur.png review) in the 15.1 150deg stripes at 30deg from horizontal, 20px bands crossed by sub-pixel perpendicular hairline ramps so the lines render sharp — never blurred, never jagged hard stops — one exact 40px horizontal period per 0.8-1.2s linear loop, no glow, model-owned width, the neutral light/dark grey track, indeterminate clean band, amber/red static two-shade families, queued neutral, reduced motion parks the crawl and keeps the pattern — DECISIONS #44/#46/#47/#48/#49/#51/#53)
+New download dialog visibility contract holds (spec §3/§4; composer parity per §6)
+Per-download window size floor holds (Session 11.4: min 520×360 covers every footer's measured fit — the confirm's 491px worst case — below the 560 spec width)
+Per-download footer action row holds (Session 14.1: the run card's Pause button carries the pause icon, the armed cancel confirms in the standard vibrant #DC2626 red)
+Rounder, more spacious button system holds (Session 19: one radius ladder sm 9 / md 10-11 across both windows' button surfaces, spacious padding, square icons, §10 primary locks verbatim, exclusions untouched, focus rings follow the button radius)
+Redesigned empty dashboard holds (Session 20: hero CTA at ≈1.5× the pre-19 footprint keeping .btn.primary semantics, the borderless text-link pitch on the same openExtensionGuide flow, the owner's theme-following outline art on the dashboard-empty state alone, the R3 no-connected-browser gate, no layout hole when gated)
+Upstream mirror pack A holds (Session 21 §22: context-menu and "anyway" filters take http/https/ftp/magnet, the jsonrpc hand-over gates through allowed_handover_url on all four schemes, probe.rs infers extensions for extensionless media links)
+Updater cluster part 1 holds (Session 22 §23: update.rs points at assadigit/swiftdl and never the original repo, install_update takes the version and re-checks the release, the streaming download verifies size + SHA256 digest before anything runs, the banner phases downloading/verifying/starting with the indeterminate-bar rule, Retry/Open release page on error, one install at a time behind the AtomicBool, action rows on one line)
+check exit=0

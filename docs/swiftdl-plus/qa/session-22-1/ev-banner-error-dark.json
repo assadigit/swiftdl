@@ -1,0 +1,15 @@
+{
+ "theme": "dark",
+ "hidden": false,
+ "text": "Update failedError: the release has no SHA256 digest, so it cannot be verified; open the release page instead | Open release page | Retry",
+ "bar": {
+  "hidden": true,
+  "width": null,
+  "valuenow": null,
+  "valuetext": null
+ },
+ "actions": [
+  "Open release page",
+  "Retry"
+ ]
+}

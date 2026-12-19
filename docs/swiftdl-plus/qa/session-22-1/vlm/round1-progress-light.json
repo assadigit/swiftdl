@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) **Yes** — \"Downloading update 39%, 12.0 MB of 31.0 MB\" is fully visible, no ellipsis truncation.\n2) **Yes** — the thin green bar along the banner's bottom edge ends at ~38–39% of the list width, matching the stated percentage.\n3) **Yes** — no \"What's new\" or \"Install\" buttons are shown; the banner is correctly in download-only state.\n4) **Defects: none.** Layout renders cleanly at the DPR2 size; headers (Downloading 3, Paused 1, Failed 1), progress bars, and the sidebar align as intended.",
+        "reasoning_content": "Progress bar: banner bottom edge green bar ends ~870px of ~1624 width ≈ 38-39%? List width from x≈400 to 1624, green ends at 870 → 38.7% ✓. Text legible, no buttons, no defects.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797650479,
+  "id": "202612191121136238d8c533c241ce",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612191121136238d8c533c241ce",
+  "usage": {
+    "completion_tokens": 203,
+    "completion_tokens_details": {
+      "reasoning_tokens": 62
+    },
+    "prompt_tokens": 2414,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2617
+  }
+}

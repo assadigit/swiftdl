@@ -759,3 +759,58 @@ console.log("Redesigned empty dashboard holds (Session 20: hero CTA at ≈1.5× 
   assert.ok(probe22.includes("fn ext_from_mime") && probe22.includes("fn ext_from_query"), "probe.rs must infer extensions from content-type/query hints (Session 21 / upstream d857609)");
 }
 console.log("Upstream mirror pack A holds (Session 21 §22: context-menu and \"anyway\" filters take http/https/ftp/magnet, the jsonrpc hand-over gates through allowed_handover_url on all four schemes, probe.rs infers extensions for extensionless media links)");
+
+// §23 — the updater cluster, mirrored to THIS repo, part 1 (Session 22,
+//       UX-REFRESH-AND-UPSTREAM-MIRROR-SPEC §6 / upstream a863fe86 +
+//       c4b4d9e6): install_update takes no URL and re-checks the release,
+//       the installer streams to a unique temp file while its SHA256 is
+//       taken and only runs after size and digest match, the banner shows
+//       the streamed progress (indeterminate when the size is unknown) with
+//       Retry / Open release page on error, and one install at a time runs
+//       behind an AtomicBool guard. Every URL the updater touches points at
+//       assadigit/swiftdl — never the original repo.
+{
+  const upd23 = fs.readFileSync(path.join(root, "app", "src-tauri", "src", "update.rs"), "utf8");
+  const cmd23 = fs.readFileSync(path.join(root, "app", "src-tauri", "src", "commands.rs"), "utf8");
+  const api23 = fs.readFileSync(path.join(root, "app", "ui", "src", "api.ts"), "utf8");
+  const mts23 = fs.readFileSync(path.join(root, "app", "ui", "src", "main.ts"), "utf8");
+  const css23 = fs.readFileSync(path.join(root, "app", "ui", "src", "styles.css"), "utf8");
+  const html23 = fs.readFileSync(path.join(root, "app", "ui", "index.html"), "utf8");
+
+  // The remap rule (spec §6): this fork's releases, in every URL the file
+  // touches — the check, the allowlist and the release-page fallback.
+  assert.ok(upd23.includes("assadigit/swiftdl"), "update.rs must check this fork's releases — assadigit/swiftdl (Session 22 remap rule)");
+  assert.ok(!upd23.includes("harshsinghsv"), "update.rs must NOT contain the original repo (harshsinghsv) — the owner's explicit remap rule (Session 22)");
+  assert.ok(upd23.includes('const LATEST: &str = "https://api.github.com/repos/assadigit/swiftdl/releases/latest"'), "the LATEST check must point at assadigit/swiftdl (Session 22)");
+  assert.ok(upd23.includes('const DOWNLOAD_PREFIX: &str = "https://github.com/assadigit/swiftdl/releases/download/"'), "the download allowlist must point at assadigit/swiftdl releases (Session 22)");
+
+  // The digest-verification functions, asserted present by name.
+  for (const fn of ["parse_digest", "sha256_hex", "safe_installer_name", "finish_download", "download_installer", "emit_starting"]) {
+    assert.ok(new RegExp(`(pub )?fn ${fn}\\(`).test(upd23), `update.rs must define ${fn}() — the digest-verification cluster (Session 22)`);
+  }
+  for (const guard of ["begin_install", "end_install"]) {
+    assert.ok(new RegExp(`(pub )?fn ${guard}\\(`).test(upd23), `update.rs must define ${guard}() — the one-install-at-a-time AtomicBool guard (Session 22)`);
+  }
+  assert.ok(upd23.includes("static INSTALLING: AtomicBool"), "the install slot must be an AtomicBool (Session 22)");
+
+  // The command never lets the webview pick the asset: version-only.
+  assert.ok(/pub async fn install_update\(m: Mgr<'_>, version: String\)/.test(cmd23), "install_update must take the version, not a URL — the webview never picks the asset (Session 22)");
+  assert.ok(!/pub async fn install_update\(m: Mgr<'_>, url: String\)/.test(cmd23), "the URL-taking install_update must be gone (Session 22)");
+  assert.ok(cmd23.includes("crate::update::begin_install()"), "install_update must claim the install slot (Session 22)");
+  assert.ok(/already up to date/.test(cmd23) && /the release moved/.test(cmd23.slice(cmd23.indexOf("pub async fn install_update"))), "install_update must refuse when up-to-date or when the release moved since the banner was shown (Session 22)");
+  assert.ok(cmd23.includes("crate::update::download_installer(") && cmd23.includes("crate::update::emit_starting("), "install_update must stream the verified download and emit starting (Session 22)");
+
+  // The UI contract: the phase machine, the progress bar, the error retry.
+  assert.ok(api23.includes("canInstall: boolean"), "UpdateInfo must carry canInstall (Session 22)");
+  assert.ok(api23.includes("install_update: [{ version: string }, void]"), "the UI's install_update must send the version (Session 22)");
+  assert.ok(/"update-progress": \{ phase: "downloading" \| "verifying" \| "starting"/.test(api23), "the update-progress event must be typed (Session 22)");
+  assert.ok(mts23.includes('listen("update-progress"'), "main.ts must listen for update-progress (Session 22)");
+  assert.ok(/type Phase = .*"downloading".*"verifying".*"error"/.test(mts23), "the banner must run the phase state machine (Session 22)");
+  assert.ok(mts23.includes('invoke("install_update", { version: update.version })'), "the banner must install by version (Session 22)");
+  assert.ok(/data-install>Retry</.test(mts23) && /data-notes>Open release page</.test(mts23), "the error banner must offer Retry and Open release page (Session 22)");
+  assert.ok(/bar\.hidden = total == null \|\| total === 0/.test(mts23), "the progress bar must be indeterminate-hidden when the size is unknown (Session 22)");
+  assert.ok(/.onboard \{[^}]*position: relative/.test(css23) && /\.up-progress \{[^}]*position: absolute/.test(css23), "the update banner must carry the absolute progress bar (Session 22)");
+  assert.ok(/\.ob-actions \.link-btn \{[^}]*white-space: nowrap/.test(css23) && /\.cats-foot \.link-btn \{[^}]*white-space: nowrap/.test(css23), "banner action rows must stay on one line (Session 22 / upstream c4b4d9e6)");
+  assert.ok(/id="update" hidden><span class="up-progress" role="progressbar"/.test(html23), "index.html must seed the banner's progressbar span (Session 22)");
+}
+console.log("Updater cluster part 1 holds (Session 22 §23: update.rs points at assadigit/swiftdl and never the original repo, install_update takes the version and re-checks the release, the streaming download verifies size + SHA256 digest before anything runs, the banner phases downloading/verifying/starting with the indeterminate-bar rule, Retry/Open release page on error, one install at a time behind the AtomicBool, action rows on one line)");

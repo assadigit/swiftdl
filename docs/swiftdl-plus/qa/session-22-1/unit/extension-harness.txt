@@ -1,0 +1,44 @@
+SwiftDL: local API failed, trying the helper: SwiftDL did not accept the request
+SwiftDL: #3 handed to SwiftDL
+SwiftDL: #4 handed to SwiftDL
+SwiftDL: native host failed, retrying: host unavailable
+SwiftDL: #1 left to the browser: host unavailable
+SwiftDL: native host failed, retrying: host unavailable
+SwiftDL: #2 left to the browser: host unavailable
+Fixture truth table: 18 rows pass
+SwiftDL: created #7 state=in_progress
+SwiftDL: created #7 state=in_progress
+SwiftDL: #7 type gate: kept by the browser (Documents)
+SwiftDL: created #7 state=in_progress
+SwiftDL: created #7 state=in_progress
+SwiftDL: #7 type gate: kept by the browser (Documents)
+SwiftDL: created #7 state=in_progress
+SwiftDL: created #7 state=in_progress
+SwiftDL: created #7 state=in_progress
+SwiftDL: created #7 state=in_progress
+SwiftDL: #7 type gate: kept by the browser (Others)
+SwiftDL: created #7 state=in_progress
+SwiftDL: #7 type gate: kept by the browser (Others)
+SwiftDL: created #rr9 state=in_progress
+SwiftDL: created #rr9 state=in_progress
+SwiftDL: native host failed, retrying: host unavailable
+SwiftDL: #rr9 type gate: kept by the browser (Videos)
+SwiftDL: created #rr9 state=in_progress
+SwiftDL: created #rr9 state=in_progress
+SwiftDL: native host failed, retrying: host unavailable
+SwiftDL: #rr9 type gate: kept by the browser (Others)
+SwiftDL: created #rr9 state=in_progress
+SwiftDL: #rr9 type gate: kept by the browser (Others)
+SwiftDL: created #rr9 state=in_progress
+SwiftDL: file types: applied the app's copy (rev 4)
+SwiftDL: file types: applied the app's copy (rev 5)
+SwiftDL: file-type push through the helper failed: host unavailable
+SwiftDL: file-type push through the helper failed: host unavailable
+SwiftDL: file types: applied the app's copy (rev 6)
+SwiftDL: take-over switch: off, from the app
+SwiftDL: file types: applied the app's copy (rev 7)
+SwiftDL: take-over switch: on, from the app
+Extension connection, fallback, file-type gate, sync and context-menu scheme checks passed
+SwiftDL: #rr9 handed to SwiftDL
+SwiftDL: #rr9 handed to SwiftDL
+exit=0

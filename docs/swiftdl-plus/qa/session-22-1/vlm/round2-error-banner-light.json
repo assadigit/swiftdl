@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) Yes — both actions fit with clear breathing room before the right edge.\n2) Yes — all content is on one line.\n3) Yes — coherent: underlined download icon, bold label, muted truncated message with ellipsis, green accent actions.\n4) none",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797650558,
+  "id": "2026121911223785d0120ba4444abf",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026121911223785d0120ba4444abf",
+  "usage": {
+    "completion_tokens": 57,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 315,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 372
+  }
+}

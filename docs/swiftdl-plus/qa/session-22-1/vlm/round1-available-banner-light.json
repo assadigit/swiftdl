@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) Yes — all three actions sit on one line, unclipped, with comfortable spacing before the right edge.\n2) Yes — quiet inline bar: download icon + bold version text + muted \"You have …\" + green accent link actions, all vertically centered.\n3) none",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797650572,
+  "id": "20261219112250e9b2fc2a00944d8d",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261219112250e9b2fc2a00944d8d",
+  "usage": {
+    "completion_tokens": 60,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 287,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 347
+  }
+}

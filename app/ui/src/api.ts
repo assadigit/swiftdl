@@ -115,7 +115,7 @@ export interface Incoming {
 }
 
 export interface AppState { items: Item[]; settings: Settings; pending: Incoming[]; version: string }
-export interface UpdateInfo { version: string; page: string; asset: string | null }
+export interface UpdateInfo { version: string; page: string; size: number; canInstall: boolean }
 /** Phone pairing: "ready" with a link and QR code, or why not. */
 export interface PhoneLink { state: "ready" | "restart" | "offline" | "off"; url: string | null; qr: string | null }
 /** The AI assistant (MCP) connection, and the program assistants start. */
@@ -183,7 +183,7 @@ export interface Commands {
   show_main: [void, void];
   filetypes_requested: [void, boolean];
   check_update: [void, UpdateInfo | null];
-  install_update: [{ url: string }, void];
+  install_update: [{ version: string }, void];
 }
 export interface Events {
   downloads: Item[];
@@ -193,6 +193,9 @@ export interface Events {
   // Session 8.2 (NOTIFICATIONS-SPEC §4): a download's OS notification was
   // clicked; the payload is the download's id.
   "show-download": number;
+  // Session 22 (UX-REFRESH §6 / upstream a863fe86): the streamed update
+  // install's progress, phase by phase, to the main window's banner.
+  "update-progress": { phase: "downloading" | "verifying" | "starting"; downloaded: number; total: number | null };
 }
 
 // ---------- the Tauri globals (withGlobalTauri) ----------

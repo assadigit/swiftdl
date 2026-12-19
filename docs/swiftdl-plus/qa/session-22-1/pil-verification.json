@@ -1,0 +1,161 @@
+{
+ "captures": {
+  "banner-available-light.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.5194,
+   "non_blank": true
+  },
+  "banner-available-dark.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.5195,
+   "non_blank": true
+  },
+  "banner-progress-light.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.5209,
+   "non_blank": true
+  },
+  "banner-progress-dark.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.5209,
+   "non_blank": true
+  },
+  "banner-progress-100-light.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.5226,
+   "non_blank": true
+  },
+  "banner-progress-100-dark.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.523,
+   "non_blank": true
+  },
+  "banner-verifying-light.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.5239,
+   "non_blank": true
+  },
+  "banner-verifying-dark.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.5246,
+   "non_blank": true
+  },
+  "banner-starting-light.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.5258,
+   "non_blank": true
+  },
+  "banner-starting-dark.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.5265,
+   "non_blank": true
+  },
+  "banner-error-light.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.521,
+   "non_blank": true
+  },
+  "banner-error-dark.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.5205,
+   "non_blank": true
+  },
+  "banner-indeterminate-light.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.521,
+   "non_blank": true
+  },
+  "banner-indeterminate-dark.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.52,
+   "non_blank": true
+  }
+ },
+ "bar": {
+  "banner-available-light.png": {
+   "count": 0,
+   "ok": true,
+   "rule": "bar hidden"
+  },
+  "banner-available-dark.png": {
+   "count": 0,
+   "ok": true,
+   "rule": "bar hidden"
+  },
+  "banner-progress-light.png": {
+   "count": 948,
+   "css_width": 236.5,
+   "expected": "233-245px",
+   "ok": true
+  },
+  "banner-progress-dark.png": {
+   "count": 948,
+   "css_width": 236.5,
+   "expected": "233-245px",
+   "ok": true
+  },
+  "banner-progress-100-light.png": {
+   "count": 2448,
+   "css_width": 611.5,
+   "expected": "606-618px",
+   "ok": true
+  },
+  "banner-progress-100-dark.png": {
+   "count": 2448,
+   "css_width": 611.5,
+   "expected": "606-618px",
+   "ok": true
+  },
+  "banner-verifying-light.png": {
+   "count": 0,
+   "ok": true,
+   "rule": "bar hidden"
+  },
+  "banner-verifying-dark.png": {
+   "count": 0,
+   "ok": true,
+   "rule": "bar hidden"
+  },
+  "banner-starting-light.png": {
+   "count": 0,
+   "ok": true,
+   "rule": "bar hidden"
+  },
+  "banner-starting-dark.png": {
+   "count": 0,
+   "ok": true,
+   "rule": "bar hidden"
+  },
+  "banner-error-light.png": {
+   "count": 0,
+   "ok": true,
+   "rule": "bar hidden"
+  },
+  "banner-error-dark.png": {
+   "count": 0,
+   "ok": true,
+   "rule": "bar hidden"
+  },
+  "banner-indeterminate-light.png": {
+   "count": 0,
+   "ok": true,
+   "rule": "bar hidden"
+  },
+  "banner-indeterminate-dark.png": {
+   "count": 0,
+   "ok": true,
+   "rule": "bar hidden"
+  }
+ },
+ "pass": true,
+ "theme_delta": {
+  "available": 189.8,
+  "progress": 189.5,
+  "progress-100": 188.8,
+  "verifying": 189.8,
+  "starting": 189.7,
+  "error": 189.8,
+  "indeterminate": 190.1
+ },
+ "verdict": "PASS"
+}

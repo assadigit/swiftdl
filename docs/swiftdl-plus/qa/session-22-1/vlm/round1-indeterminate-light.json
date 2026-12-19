@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) Yes, legible. 2) Correct — no green bar visible. 3) Correct — no action buttons. 4) none.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797650580,
+  "id": "202612191122586a3a6c67c29344b1",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612191122586a3a6c67c29344b1",
+  "usage": {
+    "completion_tokens": 33,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 273,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 306
+  }
+}
