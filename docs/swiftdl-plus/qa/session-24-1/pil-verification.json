@@ -1,0 +1,63 @@
+{
+ "captures": {
+  "before-light": {
+   "ink": 0.2424
+  },
+  "before-dark": {
+   "ink": 0.2426
+  },
+  "after-light": {
+   "ink": 0.1981
+  },
+  "after-dark": {
+   "ink": 0.2385
+  }
+ },
+ "art": {
+  "light": {
+   "before_dev": 77.5,
+   "after_dev": 39.83,
+   "ratio": 0.514,
+   "band_before": [
+    292,
+    403
+   ],
+   "band_after": [
+    298,
+    406
+   ]
+  },
+  "dark": {
+   "before_dev": 69.37,
+   "after_dev": 35.22,
+   "ratio": 0.508,
+   "band_before": [
+    292,
+    403
+   ],
+   "band_after": [
+    298,
+    406
+   ]
+  }
+ },
+ "hero": {
+  "light": {
+   "before_px": 44,
+   "after_px": 35,
+   "ratio": 0.795,
+   "note": "DPR 1 -> CSS px; DOM-recorded heights 44 -> 35"
+  },
+  "dark": {
+   "before_px": 44,
+   "after_px": 35,
+   "ratio": 0.795,
+   "note": "DPR 1 -> CSS px; DOM-recorded heights 44 -> 35"
+  }
+ },
+ "pairs": {
+  "before": 198.4,
+  "after": 200.3
+ },
+ "pass": true
+}

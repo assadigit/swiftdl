@@ -35,6 +35,16 @@
 > pushed HEAD, reads this statement and the progress files, and
 > works only on what the owner next directs.
 
+> **Post-plan record (2026-12-20).** Session 24.1, the first
+> owner-directed pass after the plan closed, shipped on main: the
+> empty dashboard's illustration dropped to half strength and the
+> "+ New download" hero was reined in the asked 20% (44 → 35px;
+> DECISIONS #60, qa/session-24-1/, CHANGELOG [Unreleased] — no
+> version cut yet). The §21 contract now carries the owner's values.
+> The standing rule below is unchanged: future sessions work only on
+> what the owner directs, and the Actions-capacity carried item above
+> is still the one open re-run lane.
+
 The SwiftDL+ implementation plan is COMPLETE (Sessions 0.1 through
 10.3 all done, green and published to origin/main). This file is no
 longer a "next session" instruction — it is the standing handoff

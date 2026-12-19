@@ -2315,6 +2315,51 @@ at the repo root).
     holding the macOS/Linux installers of v0.9.9 through v0.9.13 —
     stays recorded in all six release bodies with its re-run path.**
 
+60. **Session 24.1 — the owner's post-plan pass on the empty dashboard
+    (directed in chat after 0.10.0; no spec section — the first
+    owner-directed session under NEXT-SESSION.md's standing handoff).**
+    The owner asked: "Lower the opacity of download illustration by
+    50% and reduce the size of download now by 20% (+ new download)".
+    Mapping: the empty dashboard is the one screen carrying both
+    targets — the owner's outline illustration (.empty-art) and the
+    single prominent CTA whose on-screen label is literally "+ New
+    download" (matching the request's "(+ new download)"); "download
+    now" names that CTA functionally, since no control labeled
+    "Download now" exists anywhere in the app (searched across app/,
+    site/ and the rendered screen). The mapping is recorded here so the
+    owner can redirect it if another surface was meant. The change:
+    styles.css gives .empty-art img `opacity: .5` (one rule, both
+    theme variants; halving the pair beats re-drawing either PNG) and
+    takes #empty-add down the asked 20% on every dimension — 44 → 35px
+    tall, padding 20 → 16px, radius 12 → 10px, label 15 → 12px, icon
+    18 → 14px, kbd 22 → 18px tall with a 10px face. Still the ONE
+    button off the 32px Session-19 scale — a hero, one notch quieter —
+    and .btn.primary semantics, the focus-ring order and the theme swap
+    all hold. The §21 contract was amended to codify the OWNER's
+    values (35px ±1, radius ≈10, padding 16, label 12, icon 14, kbd
+    18/10) plus a new `opacity: .5` assertion, and the
+    only-oversized-button guard now holds at the 32px system scale.
+    The striped progress bar (§17), the token palette and every other
+    Session-19/20 lock are untouched; `npm run check` green across
+    all 14 groups. QA (qa/session-24-1/): before/after captures in
+    both themes, computed evidence (opacity 1 → 0.5, height 44 → 35,
+    width 248.1 → 199.6, font 15 → 12, icon 18 → 14, kbd 22/12 →
+    18/10), PIL verification PASS (the art's mean deviation from the
+    panel halves — 0.514 light / 0.508 dark; the green span 44 → 35
+    px in both themes), two VLM compare rounds confirming fainter art
+    + smaller button + balanced layout (round 1's first read put the
+    Ctrl N chip outside the button — refuted by the DOM rect, chip
+    x 796.7 within button x 654.2-853.8, y 530.6 within
+    522.1-557.1; the smaller translucent chip simply reads fainter
+    at 10px). No Rust surface touched, so no cargo re-run — the last
+    full battery stays session-23-1's. No release cut: the entry rides
+    under [Unreleased] until the owner directs a version. The empty
+    state's Session-20 surface itself — one of the plan's protected
+    locks — was amended here BY the owner's direct instruction, which
+    is the one authority that supersedes a spec lock; the amendment
+    is recorded here and in the §21 contract text so the ledger stays
+    honest.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

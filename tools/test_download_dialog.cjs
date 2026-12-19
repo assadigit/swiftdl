@@ -656,11 +656,15 @@ console.log("Rounder, more spacious button system holds (Session 19: one radius 
 //       UX-REFRESH-AND-UPSTREAM-MIRROR-SPEC §4): the first-run state
 //       becomes an inviting hero — the owner's outline art (dashboard-empty
 //       state ONLY; no-results and per-view keep the 6.2 tile+glyph), an
-//       oversized primary CTA at ≈1.5× the pre-Session-19 footprint (the
-//       ONE button off the §20 scale), and the extension pitch demoted
-//       from .btn to the borderless text-link idiom. §10's primary locks
-//       ride along: the hero keeps .btn.primary semantics (flat kit green,
-//       the one soft shadow) through the resize.
+//       oversized primary CTA (the ONE button off the §20 scale), and the
+//       extension pitch demoted from .btn to the borderless text-link
+//       idiom. §10's primary locks ride along: the hero keeps .btn.primary
+//       semantics (flat kit green, the one soft shadow) through the resize.
+//       Session 24 (owner pass after 0.10.0, DECISIONS #60): the owner read
+//       the shipped hero as too loud — the art now sits at half strength
+//       (opacity .5) and the CTA is reined in the asked 20% (44 → 35px).
+//       The assertions below codify the OWNER's values, which supersede
+//       Session 20's recorded sizes from that point on.
 {
   const css21 = fs.readFileSync(path.join(root, "app", "ui", "src", "styles.css"), "utf8");
   const html21 = fs.readFileSync(path.join(root, "app", "ui", "index.html"), "utf8");
@@ -672,25 +676,31 @@ console.log("Rounder, more spacious button system holds (Session 19: one radius 
     return m[0];
   };
 
-  // The hero CTA: ≈1.5× the pre-Session-19 30px linear footprint, keeping
-  // .btn.primary semantics (the markup keeps the class pair — the green,
-  // the soft shadow and the no-texture lock come from §10/§20 verbatim).
-  assert.ok(/class="btn primary" id="empty-add"/.test(html21), "the hero must keep .btn.primary semantics (Session 20 §4)");
+  // The hero CTA after the Session-24 owner pass: 35px tall (44 × .8),
+  // keeping .btn.primary semantics (the markup keeps the class pair — the
+  // green, the soft shadow and the no-texture lock come from §10/§20
+  // verbatim) and still above the 32px system scale — the ONE button off
+  // the §20 ladder, just one notch quieter than Session 20 shipped it.
+  assert.ok(/class="btn primary" id="empty-add"/.test(html21), "the hero must keep .btn.primary semantics (Session 20 §4, unchanged by the Session 24 owner pass)");
   const hero = rule21(css21, "#empty-add");
   const heroH = num21(hero, "height: "), heroR = num21(hero, "border-radius: "), heroPad = num21(hero, "padding: 0 "), heroFs = num21(hero, "font-size: ");
-  assert.ok(heroH >= 42 && heroH <= 46, `#empty-add must be oversized at ≈1.5× the pre-19 footprint (height 44–45px), found ${heroH}px (Session 20)`);
-  assert.ok(heroR >= 11, `#empty-add radius must be ≥11px, found ${heroR}px (Session 20)`);
-  assert.ok(heroPad >= 20, `#empty-add horizontal padding must be 20px, found ${heroPad}px (Session 20)`);
-  assert.ok(heroFs >= 14.5, `#empty-add label must scale up with the hero (≈15px), found ${heroFs}px (Session 20)`);
+  assert.ok(heroH >= 34 && heroH <= 36, `#empty-add must sit at the owner's 20%-smaller height (44 × .8 ≈ 35px), found ${heroH}px (Session 24 owner pass)`);
+  assert.ok(heroR >= 9.5 && heroR <= 10.5, `#empty-add radius must track the 20% reduction (12 × .8 ≈ 10px), found ${heroR}px (Session 24 owner pass)`);
+  assert.ok(heroPad >= 15.5 && heroPad <= 16.5, `#empty-add horizontal padding must be 20 × .8 = 16px, found ${heroPad}px (Session 24 owner pass)`);
+  assert.ok(heroFs >= 11.5 && heroFs <= 12.5, `#empty-add label must track the hero (15 × .8 = 12px), found ${heroFs}px (Session 24 owner pass)`);
   const heroIc = rule21(css21, "#empty-add svg.ic");
-  assert.ok(num21(heroIc, "width: ") === 18 && num21(heroIc, "height: ") === 18, `#empty-add's icon must scale to 18px, found ${heroIc} (Session 20)`);
+  assert.ok(num21(heroIc, "width: ") === 14 && num21(heroIc, "height: ") === 14, `#empty-add's icon must track the hero (18 × .8 ≈ 14px), found ${heroIc} (Session 24 owner pass)`);
   const heroKbd = rule21(css21, "#empty-add kbd");
-  assert.ok(num21(heroKbd, "height: ") > 18 && num21(heroKbd, "font-size: ") >= 12, `#empty-add's kbd must scale with the hero (h>18, fs≥12), found ${heroKbd} (Session 20)`);
-  assert.ok(css21.indexOf(":focus-visible") < css21.indexOf("\n#empty-add {"), "the hero rule must sit after :focus-visible's r6 so its focus ring follows the hero's own radius (Session 20)");
+  assert.ok(num21(heroKbd, "height: ") === 18 && num21(heroKbd, "font-size: ") >= 10, `#empty-add's kbd must track the hero (22 × .8 ≈ 18px, 10px face), found ${heroKbd} (Session 24 owner pass)`);
+  assert.ok(css21.indexOf(":focus-visible") < css21.indexOf("\n#empty-add {"), "the hero rule must sit after :focus-visible's r6 so its focus ring follows the hero's own radius (Session 20, unchanged)");
 
   // Only the hero is oversized: the §20 .btn ladder stays the system scale
   // (asserted in §20 above) — and no OTHER button got an ID-level resize.
-  assert.ok(!/\n#[a-z-]+ \{[^}]*height: 4[0-9]px/.test(css21.replace(/\n#empty-add \{[\s\S]*?\}/, "")), "#empty-add is the ONLY oversized button — no other ID rule may carry a 40s-px height (Session 20)");
+  // At 35px the hero is still the only control above the 32px system
+  // height (the net/ins graph canvases are excluded — they are not
+  // buttons and were never part of the ladder).
+  const stripped21 = css21.replace(/\n#empty-add \{[\s\S]*?\}/, "").replace(/\n#net-graph \{[\s\S]*?\}/, "").replace(/\n#ins-graph \{[\s\S]*?\}/, "");
+  assert.ok(!/\n#[a-z-]+ \{[^}]*height: (3[3-9]|[4-9][0-9])px/.test(stripped21), "#empty-add (35px) is the ONLY control off the 32px button scale — no other ID rule may exceed it (Session 24 owner pass)");
 
   // The pitch: demoted from .btn to the borderless text-link idiom.
   assert.ok(/<button class="link-btn" id="empty-ext">/.test(html21), "#empty-ext must carry the link idiom with NO .btn base (Session 20 §4)");
@@ -712,6 +722,7 @@ console.log("Rounder, more spacious button system holds (Session 19: one radius 
   const artRule = rule21(css21, ".empty-art img");
   const artW = num21(artRule, "width: ");
   assert.ok(artW >= 140 && artW <= 160, `the art must render ≈140–160px wide, found ${artW}px (Session 20)`);
+  assert.ok(/opacity: \.5/.test(artRule), "the art must sit at half strength — the owner's asked 50% reduction (Session 24 owner pass)");
   assert.ok(/:root\[data-theme="dark"\] #empty-art-dark \{ display: block; \}/.test(css21) && /#empty-art-dark \{ display: none; \}/.test(css21), "the art pair must swap on data-theme — the app's own theme rule (Session 20)");
 
   // Dashboard-empty ONLY: the tile+glyph keeps every other empty state.
@@ -722,7 +733,7 @@ console.log("Rounder, more spacious button system holds (Session 19: one radius 
   // alone (flex column; the [hidden] display:none lock collapses the gap).
   assert.ok(/\.empty-actions \{[^}]*flex-direction: column/.test(css21), "the empty actions must stack so a hidden pitch leaves no layout hole (Session 20)");
 }
-console.log("Redesigned empty dashboard holds (Session 20: hero CTA at ≈1.5× the pre-19 footprint keeping .btn.primary semantics, the borderless text-link pitch on the same openExtensionGuide flow, the owner's theme-following outline art on the dashboard-empty state alone, the R3 no-connected-browser gate, no layout hole when gated)");
+console.log("Redesigned empty dashboard holds (Session 20 as amended by the Session 24 owner pass: hero CTA at the owner's 20%-smaller size — 35px, still .btn.primary semantics and still the ONE button off the 32px scale — the borderless text-link pitch on the same openExtensionGuide flow, the owner's theme-following outline art at half strength on the dashboard-empty state alone, the R3 no-connected-browser gate, no layout hole when gated)");
 
 // §22 — the upstream mirror pack A (Session 21,
 //       UX-REFRESH-AND-UPSTREAM-MIRROR-SPEC §5): the extension's

@@ -450,10 +450,16 @@ kbd {
    dashboard becomes an inviting hero — the owner's outline art, an oversized
    primary CTA (the ONE button allowed off the Session-19 scale, ≈1.5× the
    pre-19 30px linear footprint) and a quiet text-link pitch. Every other
-   empty state keeps its tile+glyph exactly as Session 6.2 built it. */
+   empty state keeps its tile+glyph exactly as Session 6.2 built it.
+   Session 24 (owner pass after 0.10.0, DECISIONS #60): the owner read the
+   shipped hero as too loud — the art now sits at half strength and the CTA
+   is reined in the asked 20%. Still a hero, one notch quieter. */
 .empty { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 32px; }
 .empty-art { flex: none; margin-bottom: 22px; }
-.empty-art img { display: block; width: 150px; height: auto; }
+/* Session 24 owner pass: the illustration's full strength halved —
+   opacity .5 on the img carries both theme variants at once (each variant
+   is a distinct asset; halving the pair beats re-drawing either PNG). */
+.empty-art img { display: block; width: 150px; height: auto; opacity: .5; }
 /* The art follows the app's own theme rule: theme.ts sets data-theme on
    <html> (resolving "system" through its media listener exactly like every
    other theme asset), so the pair swaps in CSS — no JS branch needed. */
@@ -467,15 +473,20 @@ kbd {
 /* The actions stack: the hero stands alone or with the text pitch below it
    (§4's layout); hiding the pitch collapses the gap, never leaves a hole. */
 .empty-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: auto; }
-/* The hero CTA: ≈1.5× the pre-Session-19 footprint — 44px tall (30 → 44),
-   20px padding, radius 12, 15px label, 18px icon, kbd scaled with it. It
-   keeps .btn.primary semantics: the flat kit green, the one soft 0 1px 2px
-   shadow, no texture — §10's locks hold through the resize (ID specificity
-   beats the .btn classes, and the rule still sits after :focus-visible's
-   r6 so the focus ring follows the hero's own 12px radius). */
-#empty-add { height: 44px; padding: 0 20px; border-radius: 12px; font-size: 15px; gap: 9px; }
-#empty-add svg.ic { width: 18px; height: 18px; }
-#empty-add kbd { height: 22px; padding: 0 7px; border-radius: 5px; font-size: 12px; }
+/* The hero CTA as Session 20 shipped it: ≈1.5× the pre-Session-19
+   footprint — 44px tall (30 → 44), 20px padding, radius 12, 15px label,
+   18px icon, kbd scaled with it. Session 24 (owner pass after 0.10.0,
+   DECISIONS #60) took every dimension down the asked 20%: 35px tall
+   (44 × .8 ≈ 35.2), 16px padding, radius 10, 12px label, 14px icon,
+   kbd at 18px height with a 10px face. Still the ONE button off the
+   Session-19 scale (35 > 32) — a hero, one notch quieter. It keeps
+   .btn.primary semantics: the flat kit green, the one soft 0 1px 2px
+   shadow, no texture — §10's locks hold through the resize (ID
+   specificity beats the .btn classes, and the rule still sits after
+   :focus-visible's r6 so the focus ring follows the hero's own radius). */
+#empty-add { height: 35px; padding: 0 16px; border-radius: 10px; font-size: 12px; gap: 7px; }
+#empty-add svg.ic { width: 14px; height: 14px; }
+#empty-add kbd { height: 18px; padding: 0 6px; border-radius: 4px; font-size: 10px; }
 /* The extension pitch, demoted from .btn to the borderless text action
    (§4; the onboarding .link-btn is the reference idiom): accent color,
    weight 550, ≈13px, hover = underline plus a whisper of tint. It opens

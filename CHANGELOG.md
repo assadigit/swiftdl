@@ -4,6 +4,14 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- The empty dashboard's first-run hero reads quieter: the outline
+  illustration sits at half strength, and the "New download" button is
+  20% smaller on every dimension (44 → 35px tall) while keeping its
+  green primary look.
+
 ## [0.10.0] - 2026-12-19
 
 ### Added

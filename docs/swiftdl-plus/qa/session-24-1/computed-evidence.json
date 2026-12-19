@@ -1,0 +1,74 @@
+{
+ "session": "24.1 (post-plan owner pass, directed in chat after the 0.10.0 release): the empty dashboard's illustration dropped to half strength (opacity .5) and the '+ New download' hero CTA reined in the asked 20%. No spec section \u2014 this is the first owner-directed session after the plan's completion; NEXT-SESSION.md's standing handoff says future sessions work only on what the owner directs.",
+ "request": "Lower the opacity of download illustration by 50% and reduce the size of download now by 20% (+ new download).",
+ "interpretation": "The empty dashboard is the one screen carrying both targets: the owner's outline illustration (.empty-art) and the single prominent CTA, whose on-screen label is literally '+ New download' \u2014 matching the request's '(+ new download)'. 'download now' names that CTA functionally (the button that starts a download now); no control labeled 'Download now' exists anywhere in the app (verified by search across app/, site/ and the rendered screen). DECISIONS #60 records the mapping so the owner can redirect it if another surface was meant.",
+ "baseline": "main @ b51fd32 (Release 0.10.0, plan complete) \u2014 art at full strength, hero at Session 20's 44px",
+ "deltas": {
+  "app/ui/src/styles.css": ".empty-art img gains opacity: .5 (one rule, both theme variants at once); #empty-add goes 44\u219235px tall, padding 20\u219216px, radius 12\u219210px, label 15\u219212px, gap 9\u21927px; icon 18\u219214px; kbd 22\u219218px tall, 7\u21926px padding, radius 5\u21924px, face 12\u219210px. Comments rewritten to carry the owner-pass rationale. Nothing else on the surface changes: the striped progress bar (\u00a717), the token palette and every other Session-19/20 lock are untouched.",
+  "tools/test_download_dialog.cjs": "the \u00a721 contract now codifies the OWNER's values (height 34\u201336, radius \u224810, padding 16, label 12, icon 14, kbd 18/10) plus a NEW assertion that the art sits at opacity .5, and the only-oversized-button guard now holds at the 32px system scale (35px hero, net/ins graph canvases excluded). All structural/semantic assertions (btn.primary pair, focus-ring order, theme swap, dashboard-empty gating, no layout hole) unchanged."
+ },
+ "computed": {
+  "before": {
+   "source": "getComputedStyle/getBoundingClientRect via the dev-server mock, data-theme=light, viewport 1280x800, DPR 1",
+   "artOpacity": "1",
+   "hero": {
+    "height": 44,
+    "width": 248.109375,
+    "font": "15px",
+    "radius": "12px",
+    "icon": "18px",
+    "kbdHeight": 22,
+    "kbdFont": "12px"
+   }
+  },
+  "after": {
+   "source": "same method, same page after the edit (vite HMR)",
+   "artOpacity": "0.5",
+   "hero": {
+    "height": 35,
+    "width": 199.5625,
+    "font": "12px",
+    "radius": "10px",
+    "icon": "14px",
+    "kbdHeight": 18,
+    "kbdFont": "10px"
+   }
+  },
+  "ratios": {
+   "height": 0.795,
+   "width": 0.804,
+   "font": 0.8,
+   "icon": 0.778,
+   "kbdHeight": 0.818,
+   "opacity": 0.5
+  },
+  "target": "\u221220% on every hero dimension (achieved 0.78\u20130.82 with clean-px rounding), \u221250% on the art's opacity (exactly 0.5)",
+  "kbdInsideButton": {
+   "btn": [
+    654.21875,
+    522.125,
+    199.5625,
+    35
+   ],
+   "kbd": [
+    796.71875,
+    530.625,
+    41.0625,
+    18
+   ],
+   "inside": true
+  }
+ },
+ "screens": {
+  "before-empty-light.png": "the empty dashboard before the pass, light theme (art full strength, 44px hero, update banner from the mock's auto check)",
+  "before-empty-dark.png": "same, dark theme",
+  "after-empty-light.png": "after the pass, light theme (art at half strength, 35px hero; the mock's 12h auto-check interval did not re-light the banner within the reload window \u2014 mock timing, unrelated to this pass)",
+  "after-empty-dark.png": "same, dark theme",
+  "after-empty-navclick-light.png": "a nav click ('In progress') with zero items \u2014 the first-run hero stays (existing zero-item design, unchanged by this pass); the CTA renders at its new 35px in every state that offers it"
+ },
+ "battery": {
+  "npm run check": "green \u2014 tsc + test_filetypes.cjs + test_download_dialog.cjs, all 14 contract groups \u00a71\u2013\u00a723 (the \u00a721 group now carrying the owner-pass values; \u00a717 striped-bar lock untouched and green)",
+  "cargo": "not re-run this session \u2014 no Rust surface touched (CSS + the UI contract harness only); the last full cargo battery is session-23-1's 125/0/11 record"
+ },
+ "vlm": "see vlm/ \u2014 one compare round per theme; round 1's 'Ctrl N chip now outside the button' reading was refuted by the DOM rect (kbdInsideButton=true above, chip x 796.7 within the button x 654.2\u2013853.8, y 530.6 within 522.1\u2013557.1) \u2014 the smaller translucent chip over green simply reads fainter at 10px"
+}
