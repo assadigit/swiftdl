@@ -4,7 +4,7 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.9.11] - 2026-12-19
 
 ### Changed
 - The first-run empty dashboard is redesigned into an inviting hero
@@ -887,7 +887,8 @@ uses [Semantic Versioning](https://semver.org/).
 - GitHub Actions for CI and tagged releases (Windows, macOS, Linux and the
   extension zip).
 
-[Unreleased]: https://github.com/assadigit/swiftdl/compare/v0.9.10...HEAD
+[Unreleased]: https://github.com/assadigit/swiftdl/compare/v0.9.11...HEAD
+[0.9.11]: https://github.com/assadigit/swiftdl/compare/v0.9.10...v0.9.11
 [0.9.10]: https://github.com/assadigit/swiftdl/compare/v0.9.9...v0.9.10
 [0.9.9]: https://github.com/assadigit/swiftdl/compare/v0.9.8...v0.9.9
 [0.9.8]: https://github.com/assadigit/swiftdl/compare/v0.9.7...v0.9.8
