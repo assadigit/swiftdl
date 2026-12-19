@@ -1,4 +1,67 @@
 
+## Session 22.1 — five rounds on the updater banner states (2026-12-19)
+
+Evidence for the upstream mirror pack B part 1 (DECISIONS #58). The
+spec §6 QA asks for PIL/VLM on the banner states; five z-ai vision
+rounds (thinking disabled) cover them, full output in
+qa/session-22-1/vlm/ with the DOM truth in the sibling ev-banner-*.json.
+
+**Round 1 — available, light + dark (round1-available-banner-*.json).**
+SHIP 0 Critical / 0 Major both themes: "all three actions (What's new /
+Install and restart / the X skip button) sit on one line, right-aligned,
+not clipped" and "a quiet inline strip: download icon, bold
+'SwiftDL+ 0.9.13 is available', muted 'You have …' text, green accent
+actions" — the c4b4d9e6 one-line rule holds, and the dark round found
+"dark background, white bold title, muted gray secondary text, green
+action links; all legible, no contrast issues".
+
+**Round 1 — progress at 39% (round1-progress-light.json).** SHIP 0C/0M
+on the re-captured state: "the full 'Downloading update 39%, 12.0 MB of
+31.0 MB' legible, no ellipsis; the thin green bar along the banner's
+bottom edge ends at ~38–39% of the list width; no 'What's new' or
+'Install' buttons — the banner is correctly in download-only state."
+(The first capture of this state exposed the mock resolving
+install_update mid-sequence — the phase machine reverted the banner to
+the available markup while the progress events landed on it; the mock
+now holds an unresolved promise like the real backend whose install
+ends in app exit, and the re-capture is the honest state.)
+
+**Round 1 — verifying/starting (round1-verifying-light.json).** SHIP
+0C/0M: "'Installing update. SwiftDL will restart.' legible; no progress
+bar and no action buttons in the banner." Both backend phases render
+the same phase text at a863fe86 — upstream splits them in the later
+cc9663c0, which Session 23 mirrors per the spec §6.
+
+**Rounds 1–2 — the error state (round1-error-light.json,
+round2-error-banner-light.json).** Round 1 on the full window flagged
+four Majors: the digest-refusal message ellipsized, "Retry clipped at
+the right edge", and the header search field + a failed row's long
+text truncated. Investigated and closed: the Retry-clipping claim is
+refuted by DOM geometry — Retry's right edge sits at 804, inside the
+card's 812 minus the 8px padding, and the banner does not overflow
+(scrollWidth == clientWidth); the search-field and error-row flags are
+pre-existing app surfaces visible in every prior session's 820px
+captures, untouched by this session. The message ellipsis is the
+.ob-text nowrap/ellipsis idiom — the upstream a863fe86 banner markup
+exactly (the same rule, the same phase text). Round 2, on a tight crop
+of just the banner: SHIP 0C/0M — "both actions fully visible with
+clear breathing room, ONE line; coherent strip (icon, bold label,
+muted truncated message with ellipsis, accent actions)."
+
+**Round 1 — indeterminate, the unknown-size case
+(round1-indeterminate-light.json).** SHIP 0C/0M: "'Downloading update…
+4.0 MB' legible; NO green bar visible — correct; no action buttons —
+correct."
+
+**Verdict: PASS — 0 Critical / 0 Major on every Session-22 banner
+state** (available light+dark, progress, verifying/starting, error
+after the geometry refutation, indeterminate), PIL PASS alongside
+(the bar pixel-exact at 38.71% and 100%, zero bar ink in the hidden
+states), the mock's ?updateError / ?updateUnknown QA drivers documented
+in computed-evidence.json.
+
+
+
 ## Session 21.1 — the one light check on A3's UI effect (2026-12-19)
 
 Evidence for the upstream mirror pack A (DECISIONS #57). Per the spec

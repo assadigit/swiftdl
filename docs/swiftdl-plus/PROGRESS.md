@@ -546,6 +546,120 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 22.2 — Release 0.9.13 cut per the UX refresh spec §7 (2026-12-19)
+
+The Session 22 release (the updater cluster part 1, DECISIONS #58)
+ships. The cut: the Session 22.1 commit e0d8593 and the release chore
+3be3513 (version strings 0.9.12 -> 0.9.13 across workspace Cargo.toml,
+the three swiftdl-* Cargo.lock blocks, tauri.conf.json,
+extension/manifest.json; CHANGELOG [Unreleased] -> [0.9.13] -
+2026-12-19 with the compare-link pair), tag v0.9.13 pushed to origin.
+
+The Actions capacity wall re-tested at the cut on ALL FIVE tags: the
+v0.9.13 dispatch and the carried v0.9.12/v0.9.11/v0.9.10/v0.9.9
+completion dispatches all return 422 "Actions has been disabled for
+this repository" — every macOS/Linux installer since 0.9.9 stays
+pending a workflow re-run when capacity returns, with their notes
+intact on all five releases. The Windows installer cross-built
+out-of-CI from the v0.9.13 tag source the 0.9.12 way (Rust 1.100.1 ->
+x86_64-pc-windows-msvc, LLVM 20.1.8 userland, the xwin winsysroot splat
+VC 14.44.17.14 + SDK 10.0.26100 through the space-free symlink tree,
+clang-cl via the MSVC INCLUDE/LIB env vars with clang's own intrinsic
+headers first, OPENSSL_NO_SSE2_FOR_TESTING, the appindicator stubs,
+CARGO_BUILD_JOBS=1, NSIS 3.11-1 + the tauri plugin): the honest
+toolchain note recorded in TEST-RESULTS — apt.llvm.org pruned its EOL
+LLVM 20 line and GitHub's llvmorg-20.1.8 release carries no
+x86_64-linux tarball, so the same upstream 20.1.8 came from the Arch
+Linux archive (clang/lld/llvm/llvm-libs, with libedit.so.0 and
+libxml2.so.16 satisfied through their same-API Debian sonames).
+
+SwiftDL_0.9.13_x64-setup.exe, 7,075,375 bytes PE32 GUI NSIS (+25,364
+over 0.9.12), sha256
+0df5b4326fd2d3830a55e8ed109079071ed27e7e95d45a7b12572c6c066793d5,
+unsigned like the CI default; the embedded frontend verified the
+0.9.12 way (all six dist assets byte-exact as brotli q9 lgwin22 blobs
+inside the shipped exe), the extension legs verified inside the
+installer (both manifests 0.9.13, the four-scheme filter and MIME_EXT
+in both legs), and the compiled Session-22 literals verified in the
+app binary (both assadigit/swiftdl URLs present, harshsinghsv absent,
+the update-progress event + the digest-refusal + the install-guard +
+the up-to-date-refusal strings). Published live as latest through the
+REST API with 4 assets (the exe, the extension zip, the firefox xpi,
+SHA256SUMS.txt from the re-downloaded assets — all three hashes match
+the local builds) and the honest pending-platforms note naming all
+five pending tags.
+
+**Known issues / honest boundaries:** the macOS/Linux legs remain
+pending the account-level Actions hold (nothing to do with the code);
+the first xwin splat attempt with --disable-symlinks silently dropped
+the case-colliding SDK headers (windows.h) — the re-splat kept the
+default symlink layer; GNU-style CFLAGS (--winsysroot/-isystem) are
+rejected by clang-cl — the MSVC INCLUDE/LIB env vars are the working
+idiom, matching the recorded "clang's own intrinsic headers FIRST"
+fix.
+
+**Risks / blockers:** none (Session 23 — the pack B part 2, cc9663c0
++ 6875a0e4 + fc4120c2 + 311627bf, the update settings + the manual
+check, v0.10.0 — is the last session of the plan).
+
+
+## Session 22.1 — the upstream mirror pack B part 1: the updater cluster, mirrored to THIS repo (2026-12-19)
+
+Package R4 pack B part 1 of the UX refresh spec §6, the two upstream
+mirrors with the repository remapped from harshsinghsv/swiftdl to
+assadigit/swiftdl in every URL, allowlist and test the commits touch —
+the owner's explicit rule that updates must always come from THIS
+repo's releases.
+
+a863fe86 (streaming install with digest verification): install_update
+takes version: String, never a URL — it re-checks the release and
+refuses when up-to-date or when the release moved since the banner
+("SwiftDL+ {v} is now available; the banner shows the new release",
+our fork's branding), so the webview never picks the asset; the
+installer streams to a unique SwiftDL-update-<pid>-<nanos>.part under
+a TempGuard (deleted on every drop) while its SHA256 is computed;
+runs only after size and digest match the release's digest
+(finish_download refuses both mismatches, deleting the file); a
+missing or malformed digest refuses before any download (parse_digest
+gates can_install to Windows + a verified-shape sha256);
+safe_installer_name refuses anything but a bare .exe; progress events
+downloading/verifying/starting reach the main window (throttled
+~200ms) and the banner runs the Phase state machine — downloading
+with the bar (indeterminate-hidden when the total is unknown or 0),
+verifying/starting on "Installing update. SwiftDL will restart." (the
+distinct "Checking the download…" phase text is upstream's later
+cc9663c0, Session 23's), the error state with Retry + Open release
+page; one install at a time behind the INSTALLING AtomicBool
+(begin_install/end_install; a successful install keeps the slot — the
+app is exiting). Update drops the public asset URL (asset_url/
+asset_name/asset_digest are #[serde(skip)]) and gains size +
+can_install. Remap sites: update.rs's LATEST, the DOWNLOAD_PREFIX
+allowlist, the check() page fallback, and the mock's page URL.
+
+c4b4d9e6 (the banner action row stays on one line): white-space
+nowrap on .ob-actions .link-btn and .cats-foot .link-btn (our
+accent-text token kept); the mock's versions refreshed the upstream
+way (app "0.9.12 (preview)", banner 0.9.13 — one above, so the mock
+shows the banner; size 0 under ?updateUnknown — the no-size release
+for the indeterminate capture; the backend's own no-digest refusal
+under ?updateError; install_update holds an unresolved promise like
+the real backend whose install ends in app exit).
+
+Tests: update.rs ports upstream's full suite (pick/compare/digest
+parse + verify/no-install/name-safety/size-mismatch/digest-mismatch/
+rename-into-place/missing-digest) plus every_url_points_at_this_fork
+(the remap assertion, the original's name assembled from parts so the
+file cannot contain the literal it scans for); tokio gains fs +
+io-util; contract §23 part 1 added to tools/test_download_dialog.cjs
+(13 groups green); cargo test --workspace 121 passed / 0 failed /
+11 ignored (app 96 -> 105); the extension harness exit 0; vite build
+green. QA in qa/session-22-1/ (14 mock-driven banner captures light +
+dark across seven states with per-state DOM evidence; PIL PASS incl.
+the bar pixel-exact at 38.71% and 100%; five VLM rounds to 0 Critical
+/ 0 Major, the one refuted claim closed by DOM geometry). The striped
+bar, the token palette and the Session-20 empty state untouched.
+
+
 ## Session 21.2 — Release 0.9.12 cut per the UX refresh spec §7 (2026-12-19)
 
 The Session 21 release (the upstream mirror pack A, DECISIONS #57)

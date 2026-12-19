@@ -2120,6 +2120,91 @@ at the repo root).
     488710007 published live as latest with the honest
     pending-platforms note.**
 
+58. **Session 22.1/22.2 — the upstream mirror pack B part 1, the
+    updater cluster mirrored to THIS repo + Release 0.9.13
+    (2026-12-19): a863fe86 + c4b4d9e6 remapped per §6, contract §23
+    part 1, and the five-tag wall re-test.**
+    a863fe86: install_update takes version: String — never a URL —
+    re-checks the release and refuses when up-to-date or when the
+    release moved since the banner (our fork's SwiftDL+ branding in
+    the refusal: "SwiftDL+ {v} is now available; the banner shows the
+    new release"), so the webview never picks the asset; the Update
+    struct keeps asset_url/asset_name/asset_digest #[serde(skip)]
+    and gains size + can_install; the installer streams to a unique
+    SwiftDL-update-<pid>-<nanos>.part under a TempGuard (deleted on
+    every drop, renamed into place only after finish_download's size
+    AND digest match — a mismatch deletes the file, never starts it);
+    parse_digest gates in-place install to Windows + a verified-shape
+    sha256 (missing/malformed digest refuses before any download);
+    safe_installer_name takes only a bare .exe; the banner runs the
+    Phase state machine (downloading with the bar — indeterminate-
+    hidden when the total is unknown or 0 — verifying/starting on
+    "Installing update. SwiftDL will restart.", error with Retry +
+    Open release page) driven by update-progress events throttled
+    ~200ms; one install at a time behind the INSTALLING AtomicBool
+    (a successful install keeps the slot: the app is exiting). The
+    remap sites: update.rs's LATEST (api.github.com/repos/
+    assadigit/swiftdl/releases/latest), the DOWNLOAD_PREFIX
+    allowlist (github.com/assadigit/swiftdl/releases/download/),
+    the check() page fallback, and the mock's page URL — upstream's
+    own tests assert no repo URLs, so all nine port verbatim and the
+    remap is asserted by the new every_url_points_at_this_fork test
+    (the original's name assembled from parts so update.rs cannot
+    contain the literal it scans for) plus contract §23 part 1 (13
+    groups green). c4b4d9e6: white-space nowrap on .ob-actions
+    .link-btn and .cats-foot .link-btn (our accent-text token kept),
+    the mock's versions refreshed the upstream way (app "0.9.12
+    (preview)", banner 0.9.13). The mock additionally carries the QA
+    drivers: ?updateError (the backend's own no-digest refusal text),
+    ?updateUnknown (check_update size 0 — the no-size release, the
+    indeterminate case), and install_update holds an unresolved
+    promise like the real backend (whose install ends in app exit) —
+    the first captures exposed the mock resolving mid-sequence, which
+    reverted the banner to the available markup under the progress
+    events; fixed and re-captured. cargo test --workspace 121 passed
+    / 0 failed / 11 ignored (app 96 → 105); QA in qa/session-22-1/
+    (14 captures, seven states, light+dark, DOM evidence per state;
+    PIL PASS — the bar pixel-exact 236.5 CSS px = 38.71% of the
+    612px banner at the 39% event, 611.5 = 100% at done, zero ink in
+    the hidden states; five VLM rounds 0C/0M, the one refuted claim
+    closed by DOM geometry — Retry right 804 ≤ card 812 − 8px, no
+    overflow). Release 0.9.13 cut per §7 on the standing §0.6
+    fallback: the wall re-tested on ALL FIVE tags (the v0.9.13
+    dispatch and the carried v0.9.12/v0.9.11/v0.9.10/v0.9.9
+    completion dispatches all 422 "Actions has been disabled for
+    this repository" — all four carried items stay pending with
+    their notes intact); the Windows installer cross-built from the
+    v0.9.13 tag source (worktree; the 0.9.12 recipe with two honest
+    deltas recorded: apt.llvm.org pruned its EOL LLVM 20 line and
+    GitHub's llvmorg-20.1.8 release ships no x86_64-linux tarball,
+    so the same upstream 20.1.8 came from the Arch Linux archive's
+    clang/lld/llvm/llvm-libs packages with libedit.so.0 and
+    libxml2.so.16 satisfied through their same-API Debian sonames;
+    and clang-cl is driven through the MSVC INCLUDE/LIB env vars —
+    GNU-style --winsysroot/-isystem CFLAGS are rejected by clang-cl —
+    which IS the recorded "clang's own intrinsic headers first" fix;
+    the first splat attempt with --disable-symlinks silently dropped
+    the case-colliding SDK headers incl. windows.h — re-splatted with
+    the default symlink layer; VC 14.44.17.14 + SDK 10.0.26100, the
+    space-free WindowsKits tree, OPENSSL_NO_SSE2_FOR_TESTING, the
+    appindicator stubs, CARGO_BUILD_JOBS=1, NSIS 3.11-1 + kichik's
+    Win/RestartManager.nsh + nsis_tauri_utils v0.6.1 with makensis
+    symlinked into the merged NSIS_PATH/NSISDIR share tree):
+    SwiftDL_0.9.13_x64-setup.exe 7,075,375 bytes PE32 GUI NSIS
+    (+25,364 over 0.9.12), sha256
+    0df5b4326fd2d3830a55e8ed109079071ed27e7e95d45a7b12572c6c066793d5,
+    unsigned like the CI default; the embedded frontend verified the
+    0.9.12 way (all six dist assets byte-exact as brotli q9 lgwin22
+    blobs inside the shipped exe), the extension legs verified inside
+    the installer (both manifests 0.9.13, the four-scheme filter and
+    MIME_EXT in both legs), the compiled Session-22 literals verified
+    in the app binary (both assadigit/swiftdl URLs present,
+    harshsinghsv absent, update-progress + the digest-refusal + the
+    install-guard + the up-to-date-refusal strings); SHA256SUMS from
+    the re-downloaded assets (all three hashes match); published live
+    as latest with the honest pending-platforms note naming all five
+    pending tags.**
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no
