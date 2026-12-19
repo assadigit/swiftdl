@@ -37,13 +37,13 @@ pub fn default_categories() -> Vec<Category> {
         .collect()
 }
 
-/// One of the five file-type groups the gate sorts downloads into (spec §5).
-/// Independent of the sorting categories: editing a gate list never changes
-/// sorting, and vice versa.
+/// One of the six file-type groups the gate sorts downloads into (spec §5,
+/// Torrents the sixth since Session 25). Independent of the sorting
+/// categories: editing a gate list never changes sorting, and vice versa.
 #[derive(Clone, Serialize, Deserialize, PartialEq, Debug)]
 #[serde(rename_all = "camelCase", default)]
 pub struct FileTypeGroup {
-    /// "Videos", "Documents", "Compressed", "Pictures" or "Others".
+    /// "Videos", "Documents", "Compressed", "Pictures", "Torrents" or "Others".
     pub name: String,
     /// Off: the browser keeps downloads of this group.
     pub on: bool,
@@ -58,18 +58,22 @@ impl Default for FileTypeGroup {
 }
 
 /// Spec §5. Same defaults as the sorting categories (Programs folds into
-/// Others), but separate lists.
-const BUILT_IN_GROUPS: [(&str, &str); 5] = [
+/// Others), but separate lists. Torrents is the sixth group (Session 25):
+/// its `torrent` extension rides beside the inherent magnet scheme, which
+/// the gate rules on the magnet hand-off path rather than in any list.
+const BUILT_IN_GROUPS: [(&str, &str); 6] = [
     ("Videos", "mp4 mkv avi mov webm flv wmv m4v mpg mpeg 3gp ts mp3 wav flac aac ogg m4a opus wma"),
     ("Documents", "pdf doc docx xls xlsx ppt pptx odt txt rtf epub csv md"),
     ("Compressed", "zip rar 7z tar gz tgz xz bz2 zst iso img"),
     ("Pictures", "jpg jpeg png gif webp svg bmp heic avif"),
+    ("Torrents", "torrent"),
     ("Others", "exe msi dmg pkg deb rpm apk appimage msix bat jar"),
 ];
 
 /// The order groups are searched in; tidy keeps the lists disjoint, so this
 /// only matters for untidied states (first group wins on a duplicate).
-pub const GROUP_ORDER: [&str; 5] = ["Videos", "Documents", "Compressed", "Pictures", "Others"];
+/// Torrents sits before Others — the catch-all stays last.
+pub const GROUP_ORDER: [&str; 6] = ["Videos", "Documents", "Compressed", "Pictures", "Torrents", "Others"];
 
 pub fn default_file_type_groups() -> Vec<FileTypeGroup> {
     GROUP_ORDER
@@ -92,9 +96,11 @@ pub fn file_types_wire(groups: &[FileTypeGroup]) -> serde_json::Value {
     serde_json::Value::Object(map)
 }
 
-/// Reads the wire shape back into the storage shape. Only the five known
+/// Reads the wire shape back into the storage shape. Only the six known
 /// names load (tidy fills any gap); anything else is an error, so a bad
-/// write is refused instead of quietly becoming the defaults.
+/// write is refused instead of quietly becoming the defaults. A missing
+/// name skips — an older extension store that never heard of Torrents
+/// reads as "on" until the app's next six-group push lands.
 pub fn file_types_from_wire(v: &serde_json::Value) -> Result<Vec<FileTypeGroup>, String> {
     let Some(map) = v.as_object() else { return Err("file-type groups: an object keyed by group name".into()) };
     let mut out = Vec::new();
@@ -324,7 +330,7 @@ impl Settings {
             .collect();
     }
 
-    /// Cleans up the file-type groups as saved (spec §8.2): all five exist
+    /// Cleans up the file-type groups as saved (spec §8.2): all six exist
     /// once, in order, extensions are lowercase without dots, lists stay
     /// disjoint (the first group wins on a duplicate) and capped at 100
     /// entries per group (spec §11 risk register). An `on` flag of a saved
@@ -443,6 +449,10 @@ mod tests {
     fn older_settings_get_the_default_file_type_groups() {
         let s: Settings = serde_json::from_str(r#"{"sortIntoCategories":true}"#).unwrap();
         assert_eq!(s.file_type_groups, default_file_type_groups());
+        // Session 25: the six groups, Torrents the sixth.
+        assert_eq!(s.file_type_groups.len(), 6);
+        assert_eq!(s.file_type_groups[4].name, "Torrents");
+        assert_eq!(s.file_type_groups[4].extensions, vec!["torrent".to_string()]);
         assert_eq!(s.file_types_rev, 0);
     }
 
@@ -463,12 +473,12 @@ mod tests {
     }
 
     #[test]
-    fn tidy_keeps_all_five_groups_once_in_order() {
+    fn tidy_keeps_all_six_groups_once_in_order() {
         let mut groups = default_file_type_groups();
         groups.retain(|g| g.name != "Pictures"); // one missing
         groups[0].on = false; // Videos off carries over
         let s = with_groups(groups);
-        assert_eq!(s.file_type_groups.len(), 5);
+        assert_eq!(s.file_type_groups.len(), 6);
         assert_eq!(s.file_type_groups.iter().map(|g| g.name.as_str()).collect::<Vec<_>>(), GROUP_ORDER.to_vec());
         assert!(!s.file_type_groups[0].on, "an off group stays off through tidy");
         assert!(s.file_type_groups[2].on);

@@ -1,4 +1,5 @@
-// SwiftDL file-type gate: which of the five groups a file belongs to.
+// SwiftDL file-type gate: which of the six groups a file belongs to
+// (Torrents joined as the sixth in Session 25).
 //
 // One algorithm (docs/spec-filetype-gate.md §8.3), shared by the service
 // worker (importScripts), the popup (script tag) and the content scripts
@@ -15,14 +16,16 @@ const SwiftDLFileTypes = (() => {
     Documents: ["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "txt", "rtf", "epub", "csv", "md"],
     Compressed: ["zip", "rar", "7z", "tar", "gz", "tgz", "xz", "bz2", "zst", "iso", "img"],
     Pictures: ["jpg", "jpeg", "png", "gif", "webp", "svg", "bmp", "heic", "avif"],
+    Torrents: ["torrent"],
     Others: ["exe", "msi", "dmg", "pkg", "deb", "rpm", "apk", "appimage", "msix", "bat", "jar"],
   };
 
   // The order groups are searched in. Tidy keeps the lists disjoint, so the
-  // order only matters for untidied states (see classify).
-  const ORDER = ["Videos", "Documents", "Compressed", "Pictures", "Others"];
+  // order only matters for untidied states (see classify). Torrents sits
+  // before Others — the catch-all stays last.
+  const ORDER = ["Videos", "Documents", "Compressed", "Pictures", "Torrents", "Others"];
 
-  // A fresh copy of the five groups, all on (the storage shape of spec §8.1).
+  // A fresh copy of the six groups, all on (the storage shape of spec §8.1).
   function defaultGroups() {
     const groups = {};
     for (const name of ORDER) groups[name] = { on: true, extensions: [...GROUPS[name]] };

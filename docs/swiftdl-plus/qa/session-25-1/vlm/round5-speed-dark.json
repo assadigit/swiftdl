@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**1) Visible sections and rows:**\n\nSidebar (Settings): General, Speed (selected), Queue, Browser, File types, Notifications, About — with a close × button top-right.\n\nSpeed tab content:\n- **Speed limit** section — \"Shared across all downloads\" — segmented control: Off (selected), 256 KB/s, 1.00 MB/s, 5.00 MB/s, 10.0 MB/s — plus a Custom field (—\" KB/s)\n- **Proxy** row — \"Like http://127.0.0.1:8080 or socks5://127.0...\" — dropdown showing \"None\"\n- **Debrid service** row — \"Links from file-hosting sites the service s...\" — selector showing Real-Debrid, AllDebrid, Premiumize\n- **Debrid API token** row — \"From the service's account page: real-debri...\" — field \"Not used\"\n- **Network address** row — partially cut off at bottom\n- Footer: Cancel and Save (green) buttons\n\n**2) Queue rows:** No. No \"Connections per download\", \"Simultaneous downloads\", or \"Named queues\" rows appear on this tab — those would live under the separate Queue tab in the sidebar. The only queue-related item here is the sidebar nav entry itself.\n\n**3) Layout problems:**\n- **Debrid service dropdown overflows/crowds** — \"Real-Debrid / AllDebrid / Premiumize\" text is clipped at the right edge (\"Premiumize\" touches the border), and it overlaps the description text.\n- **Bottom cut-off**: The \"Network address\" row and its input are clipped by the footer, with no visible scroll indicator — content is truncated rather than scrollable-looking.\n- **Truncated helper text** with ellipses (\"socks5://127.0...\", \"the service s...\", \"real-debri...\") — descriptions are squeezed by the right-aligned controls.\n- The dialog covers the underlying app with no visible title bar beyond \"Settings\"; the close × floats at the top-right of the content area rather than aligned with the \"Speed\" heading baseline.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797712153,
+  "id": "2026122004290695d4dc4ab3864c3a",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026122004290695d4dc4ab3864c3a",
+  "usage": {
+    "completion_tokens": 449,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 2305,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2754
+  }
+}

@@ -1,0 +1,32 @@
+{
+ "tab": "queue",
+ "nav": [
+  "general",
+  "speed",
+  "queue",
+  "browser",
+  "types",
+  "notifications",
+  "about"
+ ],
+ "navOn": "queue",
+ "heading": "Queue",
+ "rows": [
+  "Connections per download",
+  "Simultaneous downloads",
+  "Named queues",
+  "When all downloads finish",
+  "Start the queue at",
+  "Daily download window"
+ ],
+ "conns": "8",
+ "concurrent": "3",
+ "queuesPlaceholder": "Large files = 1",
+ "whenDoneOn": "nothing",
+ "startAtHint": "Downloads wait until this time, once",
+ "footHidden": false,
+ "panel": {
+  "scrollH": 668,
+  "clientH": 415
+ }
+}

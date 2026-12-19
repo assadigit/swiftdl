@@ -1,4 +1,4 @@
-# Spec: File-type control — choose what SwiftDL takes over from the browser
+# Spec: File-type control — choose what SwiftDL takes over from the browser (amended: §14 — Torrents)
 
 - **Status:** Implemented (2026-12-10)
 - **Owner:** assadigit/swiftdl (fork of harshsinghsv/swiftdl @ v0.6.5, `cf2d67d`)
@@ -354,3 +354,59 @@ native-host `filetypes` persist path; `npm run check` type-checks the UI.
    pass; fixture cases T1–T15 green on both runners.
 6. Light and dark themes verified on the new panel; screenshots attached to
    the PR/commits (per CONTRIBUTING).
+
+## 14. Amendment — the Torrents group (2026-12-20, Session 25)
+
+The owner directed a dedicated category for torrent magnet links
+(SESSION-25-SPEC §3). The gate gains a **sixth group, Torrents**, and this
+amendment records what changed; the five-group wording of §5/§8.3/§12 above
+stands as history — this section wins, and the fixture remains the spec's
+truth table.
+
+**Membership is two-sensed, and the split is the design:**
+
+1. **The `magnet:` scheme — inherent, not editable.** Every magnet link is a
+   Torrents item by definition, the way Videos owns video MIME types. It is
+   not an extension chip and cannot be removed from the group; the group's
+   cover line states it ("magnet links and .torrent files").
+2. **The `torrent` extension — an ordinary editable list item.** The group's
+   default list is `["torrent"]`, so a `.torrent` file download classifies
+   to Torrents (fixture T12, flipped from Others). Removing the chip makes
+   .torrent fall back to Others, the same fall-through T10 documents for
+   zip (fixture T23, new).
+
+**The synchronized copies (§8.3's rule) each gain the sixth entry**:
+`extension/filetypes.js` (`GROUPS.Torrents = ["torrent"]`, `ORDER` gains
+`"Torrents"` before `"Others"`), `app/ui/src/util.ts` (`GATE_GROUPS`/
+`GROUP_ORDER`), `app/src-tauri/src/settings.rs` (`BUILT_IN_GROUPS`/
+`GROUP_ORDER` as six-entry arrays; a missing name in the wire still skips —
+an older extension store that never heard of Torrents reads as "on"), and
+the fixture.
+
+**The decision flow — where the group's toggle now rules:**
+
+- The background's `"magnet"` message case (the page button's magnet click)
+  returns `{ ok: false }` when `fileTypes.groups.Torrents.on === false`,
+  after the existing enabled/siteDisabled checks; the content script's
+  existing `!res?.ok` fallback hands the click to the browser, which routes
+  magnet links to the OS default handler. A missing group is `undefined`,
+  never `false` — an older store is unaffected until the app's six-group
+  push lands.
+- The app's clipboard offer (main.ts) offers a copied magnet link only when
+  the Torrents group is on (`torrentTakes`, the same missing-means-on
+  fallback) — the same rule the browser click now follows.
+- `.torrent` file downloads need no new code: `classify` routes them to
+  Torrents and the existing group check in `shouldTake` (§6) keeps them
+  when the group is off (fixture T22, new: the gate field is T3's shape).
+
+**What stays ungated — the explicit-intent boundary, restated (§3/§6):**
+the context menu's "Download with SwiftDL" on a magnet link, the
+New-download composer's paste of a magnet link, the popup's "anyway" path
+and the local JSON-RPC hand-over all keep working when Torrents is off —
+the owner asked SwiftDL, so SwiftDL takes it. The harness pins exactly
+this boundary (the magnet right-click and `anyway` sims, unchanged).
+
+**Surfaces:** the app's File types panel and the extension popup's type
+list are ORDER-driven and render the sixth row with no further change; the
+panel's master switch, `types-hint` summary and Reset-to-defaults row work
+unchanged over six groups. Default **on**.

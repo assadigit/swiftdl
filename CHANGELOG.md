@@ -4,6 +4,24 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Settings → About gained a "View on GitHub" button that opens this fork's
+  page — source code, issues and releases — in your default browser.
+- File types gains a Torrents category. Magnet links and .torrent
+  downloads can now be turned off like every other group: the
+  extension stops taking magnet link clicks, the clipboard stops
+  offering them and the browser keeps .torrent downloads itself.
+
+### Changed
+- Settings gains a Queue tab. Connections per download, Simultaneous
+  downloads, Named queues and the queue-timing card (When all
+  downloads finish, Start the queue at, Daily download window) move
+  out of Speed, which now holds the speed limit and network rows.
+  Nothing about the values or behavior changes — the controls are the
+  same ones in a place of their own.
+
 ## [0.10.1] - 2026-12-20
 
 ### Changed

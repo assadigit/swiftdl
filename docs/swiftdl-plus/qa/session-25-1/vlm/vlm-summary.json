@@ -1,0 +1,25 @@
+{
+ "rounds": "8 prompts across the Session-25 surfaces: the File types panel with the Torrents row and its open chip editor (light + dark), the catTorrent glyph rendered standalone at 16px and 20px (light + dark — the spec's one VLM point of attention), the new Queue tab (light + dark), the About panel's fork row (light + dark), the slimmed Speed tab (light + dark), and the Queue tab scrolled to the timing card (light). Plus the triage DOM check of round 5's Debrid claim.",
+ "model": "z-ai vision CLI (glm-5.3-flash), thinking disabled",
+ "prompts_and_answers": {
+  "filetypes-torrents-light (round1-filetypes-light.json)": "the Torrents row renders with its switch, the cover line 'magnet links and .torrent files', the Done button and the open chip editor showing a '# torrent ×' chip and the 'Add, like txt or .iso' input; the six-row nav order correct; 0 Critical / 0 Major",
+  "filetypes-torrents-dark (round6-filetypes-dark.json)": "same reading in dark — the row, the enabled switch, the chip editor; the 'Done vs Edit…' difference correctly attributed to edit mode; 0 Critical / 0 Major",
+  "catTorrent at 16px, light (round2-glyph16-light.json)": "both sizes read as a horseshoe magnet — U-shape with two crossbar-marked pole tips; strokes clean, no blur or clipping",
+  "catTorrent at 16px, dark (round2-glyph16-dark.json)": "reads as a horseshoe magnet at both sizes; minor note that at 16px the left pole's crossbar is faint (recorded in known_minor)",
+  "settings-queue-light (round3-queue-light.json)": "the Queue tab selected in the nav, the three owner rows with their steppers at 8 and 3, the Named queues textarea, the When-all-downloads row at the fold; 0 Critical / 0 Major",
+  "settings-queue-dark (round3-queue-dark.json)": "same in dark — nav highlight, steppers 8 and 3, textarea, timing rows; 0 Critical / 0 Major",
+  "settings-queue-timing-light (round6-queue-timing-light.json)": "the timing card scrolled into view: When all downloads finish with its segmented control, Start the queue at with the time input and Clear button, Daily download window with two time fields and 'to'; all rendered correctly",
+  "about-fork-light (round4-about-light.json)": "the SwiftDL+ fork on GitHub row with the green-outlined View on GitHub button above the Debug log row; clean layout, no overflow; 0 Critical / 0 Major",
+  "about-fork-dark (round4-about-dark.json)": "same rows in dark, legible; 0 Critical / 0 Major",
+  "settings-speed-after light + dark (round5-speed-light.json, round5-speed-dark.json)": "the slimmed Speed tab: Speed limit, Proxy, Debrid rows, Network address, AI assistants, Your phone, Local API — and correctly NO queue rows left; 0 Critical after one refutation"
+ },
+ "triage": {
+  "panel-fold clipping (rounds 1, 3, 5, 6)": "refuted as a defect — the settings panels scroll by design (Session 19's recorded resolution): the Queue panel measures scrollH 668 vs clientH 415, the File types panel 830 vs 415 (ev-*.json); the dedicated scrolled captures (settings-queue-timing-*) show the timing card fully rendered, and every row is present in the DOM truth",
+  "the floating '×' close button (round 1)": "pre-existing modal chrome, visible in every prior session's Settings captures (session-23-1's identical refutation)",
+  "background bleed-through behind the modal scrim (rounds 3, 4)": "the modal backdrop over the live mock main window — by design, pre-existing",
+  "About description lines truncated with ellipses (round 4)": "the set-row subtitle's single-line ellipsis at the 820px capture width, the house style for every settings row; the full text is in the DOM (ev-about-fork-*.json carries both strings in full)",
+  "Debrid control 'cramped/clipped' (round 5, both themes)": "refuted by DOM geometry: the segmented control is 207px wide with scrollWidth == clientWidth (no overflow), its three buttons 71/56/72px inside a 505px row; a misreading of the narrow 820px capture, and a pre-existing surface this session did not touch"
+ },
+ "known_minor": "the catTorrent glyph's left pole crossbar reads faint at 16px in dark (round 2's note) — the glyph still reads as a magnet at both sizes in both themes, which is the spec's bar; the panel renders it at 20px where both crossbars are clear",
+ "verdict": "PASS — 0 Critical / 0 Major on the Session-25 surfaces (evidence: the vlm/*.json answers, the ev-*.json DOM truth, pil-verification.json — all 14 captures non-blank, every light/dark pair differs by ~187-189, the fork label and the glyph pixel-verified, the hover state's fill change measured)"
+}

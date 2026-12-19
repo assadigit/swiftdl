@@ -134,10 +134,12 @@ vm.runInContext(fs.readFileSync("extension/background.js", "utf8"), context);
   assert.equal(store.lastKept.group, "Others", "T10: lastKept names the catch-all");
   sync.fileTypes = undefined;
 
-  // T12 through the live gate: a .torrent file is Others (magnets stay exempt
-  // as explicit intent; the file itself follows the gate).
-  sync.fileTypes = { rev: 0, groups: { Others: { on: false } } };
-  assert.equal(await vm.runInContext(`shouldTake(${JSON.stringify(item({ url: "https://example.test/f.torrent", filename: "f.torrent" }))})`, context), false, "T12: .torrent kept when Others off");
+  // T12 through the live gate: a .torrent file is a Torrents item since
+  // Session 25 (the group's default list), so the group's toggle rules it;
+  // Torrents off keeps it, named for the group.
+  sync.fileTypes = { rev: 0, groups: { Torrents: { on: false } } };
+  assert.equal(await vm.runInContext(`shouldTake(${JSON.stringify(item({ url: "https://example.test/f.torrent", filename: "f.torrent" }))})`, context), false, "T12: .torrent kept when Torrents off");
+  assert.equal(store.lastKept.group, "Torrents", "T12: lastKept names Torrents");
   sync.fileTypes = undefined;
 
   // Firefox path (fileResponse): a taken response is cancelled for SwiftDL;
@@ -174,9 +176,13 @@ vm.runInContext(fs.readFileSync("extension/background.js", "utf8"), context);
   assert.equal(res.cancel, undefined, "Firefox path: no-name octet-stream, Others off → untouched");
   assert.equal(store.lastKept.group, "Others", "T9: octet-stream classifies as Others");
   assert.equal(store.lastKept.name, "setup-suite", "T9: lastKept name falls back to the URL's basename");
-  // .torrent file (T12 through the gate): Others; kept when Others is off.
+  // .torrent file (T12 through the gate): Torrents since Session 25; kept
+  // when Torrents is off (its own store state — the Others-off store above
+  // no longer reaches the file).
+  sync.fileTypes = { rev: 0, groups: { Torrents: { on: false } } };
   res = await fileResponse(fileHeaders('attachment; filename="linux.torrent"', "application/x-bittorrent"), "https://example.test/four.torrent");
-  assert.equal(res.cancel, undefined, "Firefox path: .torrent with Others off → untouched");
+  assert.equal(res.cancel, undefined, "Firefox path: .torrent with Torrents off → untouched");
+  assert.equal(store.lastKept.group, "Torrents", "T12: lastKept names the Torrents group");
   assert.equal(store.lastKept.name, "linux.torrent", "T12: lastKept from the disposition name");
   // Master off through the Firefox path too (T13): everything untouched,
   // and no lastKept — the gate short-circuits before classifying.
@@ -318,6 +324,24 @@ vm.runInContext(fs.readFileSync("extension/background.js", "utf8"), context);
   const anywayBad = await ask({ type: "anyway", url: "javascript:alert(1)" });
   assert.equal(anywayBad.ok, false, "anyway: a non-app link is refused");
   assert.ok(/not a web, ftp or magnet link/.test(anywayBad.error), `anyway says why: ${anywayBad.error}`);
+
+  // ---------- magnet clicks: the Torrents group rules (Session 25 §3) ----------
+  // The page button's magnet hand-off follows the gate's sixth group now:
+  // Torrents off → ok:false and the content script leaves the click to the
+  // browser (content.js's !res?.ok fallback); on → the app takes it. A
+  // missing group reads as on, so an older store is unaffected. The
+  // explicit-intent surfaces (the context menu and "anyway" above, the
+  // composer paste) stay ungated — spec §3/§6, pinned by the sims above.
+  sync.fileTypes = { rev: 0, groups: { Torrents: { on: false } } };
+  let magnetReply = await ask({ type: "magnet", url: "magnet:?xt=urn:btih:abcdef", pageUrl: "https://example.test/page" });
+  assert.equal(magnetReply.ok, false, "Torrents off: a magnet click stays with the browser (Session 25)");
+  assert.equal(magnetReply.error, undefined, "the Torrents refusal is quiet — the content script falls back to the browser");
+  sync.fileTypes = { rev: 0, groups: { Torrents: { on: true } } };
+  magnetReply = await ask({ type: "magnet", url: "magnet:?xt=urn:btih:abcdef", pageUrl: "https://example.test/page" });
+  assert.equal(magnetReply.ok, true, "Torrents on: a magnet click hands over (Session 25)");
+  sync.fileTypes = undefined;
+  magnetReply = await ask({ type: "magnet", url: "magnet:?xt=urn:btih:abcdef", pageUrl: "https://example.test/page" });
+  assert.equal(magnetReply.ok, true, "no store / an older store: the missing Torrents group reads as on");
 
   console.log("Extension connection, fallback, file-type gate, sync and context-menu scheme checks passed");
 })().catch((e) => { console.error(e); process.exitCode = 1; });

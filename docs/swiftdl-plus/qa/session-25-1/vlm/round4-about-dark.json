@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**1) GitHub row & Debug log row** — Yes, both are present. There's a \"SwiftDL+ fork on GitHub\" row with a \"View on GitHub\" button (outlined in green), and directly below it a \"Debug log\" row with an \"Open log\" button.\n\n**2) Dark theme rendering** — It renders correctly overall. All key text (titles, descriptions, buttons, nav items) is legible against the dark backgrounds. Minor note: the two description lines are truncated with ellipses (\"…this fork of Swift…\" and \"…when you report …\"), but that's clipping, not a contrast problem.\n\n**3) Layout problems** — The dialog itself is well laid out (sidebar nav, centered logo/version text, card rows, Close button bottom-right). A couple of small issues:\n- The description text in both rows is truncated rather than wrapping or resizing the row.\n- Behind the modal, background content overlaps awkwardly (e.g., \"Preview - simulated downloads\" text bleeds through at bottom-right), which is normal for a modal overlay but slightly untidy.\n- The dimmed background page is cut off at edges (app header partially hidden), as expected for a modal — not a defect.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797712138,
+  "id": "20261220042853d543627ce6a340ca",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261220042853d543627ce6a340ca",
+  "usage": {
+    "completion_tokens": 255,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 2319,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2574
+  }
+}

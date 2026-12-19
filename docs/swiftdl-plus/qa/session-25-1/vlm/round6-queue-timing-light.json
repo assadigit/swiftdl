@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Based on the screenshot:\n\n**1) Visible rows in the Queue tab** (top to bottom):\n- A partially cut-off section at the top (text about \"simultaneous download limit still applies. Removed queues move their downloads to Default\") with a **textarea containing \"Large files = 1\"** — this is the tail of a queue rules/assignment card\n- **When all downloads finish** — \"Happens once, then goes back to doing nothing\"\n- **Start the queue at** — \"Downloads wait until this time, once\" (with time field + Clear button)\n- **Daily download window** — \"Queued downloads start only between these times...\" (with two time fields separated by \"to\")\n- Footer with **Cancel / Save** buttons\n\n**2) Yes.** \"When all downloads finish\" shows a 4-segment control: **Nothing** (selected, white/highlighted), **Quit SwiftDL+**, **Sleep**, **Shut down**.\n\n**3) Yes.** Both are rendered correctly:\n- \"Start the queue at\" has a time input showing `--:-- --` with a clock icon, plus a **Clear** button\n- \"Daily download window\" has two `--:-- --` time inputs separated by \"to\"\n\n**4) Layout problems?** Nothing significant. The content is scrolled mid-list (the top card is truncated by the dialog edge, which is normal scroll behavior). Elements are aligned, the \"Start the queue at\" title and Clear button sit on the same row properly, and the background content behind the modal is partially visible — all consistent with a scrolled modal, not a defect.",
+        "reasoning_content": "Answer questions.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797712159,
+  "id": "20261220042913890983b093564f89",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261220042913890983b093564f89",
+  "usage": {
+    "completion_tokens": 348,
+    "completion_tokens_details": {
+      "reasoning_tokens": 4
+    },
+    "prompt_tokens": 2334,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2682
+  }
+}

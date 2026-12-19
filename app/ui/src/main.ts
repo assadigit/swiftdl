@@ -4,7 +4,7 @@
 import "./styles.css";
 import { invoke, listen, currentWindow, $ } from "./api";
 import type { Item, Settings, IntegrationStatus, BrowserStatus, Incoming, ProbeInfo, Header, Status, Commands, UpdateInfo, PhoneLink } from "./api";
-import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf } from "./util";
+import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes } from "./util";
 import type { Category, FileTypeGroup } from "./util";
 
 const appWindow = currentWindow();
@@ -697,6 +697,13 @@ function renderBrowserPanel() {
   ($("set-offer").closest(".set-group") as HTMLElement).hidden = !store;
 }
 $("set-log").onclick = () => call("open_log");
+// Session 25 §2: the About panel's fork button — one click opens this fork's
+// GitHub page through the same open_url command the update banner's "Open
+// release page" uses (the opener plugin, the default browser). The URL is
+// the canonical one update.rs already points every check at; nothing else
+// in the panel changes.
+const FORK_URL = "https://github.com/assadigit/swiftdl";
+$("set-fork").onclick = () => { invoke("open_url", { url: FORK_URL }).catch(() => {}); };
 $("browser-list").addEventListener("click", (e) => { const b = target(e).closest<HTMLElement>("[data-add]"); if (b) openExtensionGuide(b.dataset.add); });
 
 // Session 10.2 (perf, measured): render() is a pure function of state, so
@@ -1171,11 +1178,15 @@ window.addEventListener("focus", async () => {
   if (!u || u === lastClip) return;
   // The old hardcoded extension list is replaced by the gate (spec §10.3):
   // a file link is offered only when its group is on. Links with no
-  // extension (plain pages) never offered, exactly as today; magnet links
-  // and media pages are explicit-intent flows and stay outside the gate.
+  // extension (plain pages) never offered, exactly as today. Magnet links
+  // follow the Torrents group now (Session 25 §3) — the same rule the
+  // extension's magnet click follows; other media pages stay explicit-
+  // intent flows outside the gate.
   const gate = takesOver(u, state.settings?.fileTypeGroups);
   const fileLink = gateExtOf(u) !== "";
-  const media = /^magnet:/i.test(u) || (await invoke("is_media_url", { url: u }).catch(() => false));
+  const magnet = /^magnet:/i.test(u);
+  if (magnet && !torrentTakes(state.settings?.fileTypeGroups)) return;
+  const media = magnet || (await invoke("is_media_url", { url: u }).catch(() => false));
   if (!media && !(fileLink && gate.takes)) return;
   lastClip = u;
   openComposer();
@@ -1639,17 +1650,19 @@ $("set-cats").addEventListener("click", async (e) => {
   if (d) { c.folder = d; renderCats(); }
 });
 // ---------- Settings → File types ----------
-// The gate's editor of record (spec §10.1): five group rows, each with a
-// switch and an expandable list editor. Staged like every other tab: Save
-// writes and bumps the revision; Cancel restores.
+// The gate's editor of record (spec §10.1): six group rows (Torrents joined
+// as the sixth in Session 25), each with a switch and an expandable list
+// editor. Staged like every other tab: Save writes and bumps the revision;
+// Cancel restores.
 const GROUP_COVERS: Record<string, string> = {
   Videos: "mp4, mkv, webm … and audio like mp3, flac",
   Documents: "pdf, docx, xlsx, pptx …",
   Compressed: "zip, rar, 7z, tar …",
   Pictures: "jpg, png, webp, svg …",
+  Torrents: "magnet links and .torrent files",
   Others: "programs, installers and unknown types",
 };
-const GROUP_ICONS: Record<string, string> = { Videos: "catVideo", Documents: "catDoc", Compressed: "catArchive", Pictures: "catPicture", Others: "catOther" };
+const GROUP_ICONS: Record<string, string> = { Videos: "catVideo", Documents: "catDoc", Compressed: "catArchive", Pictures: "catPicture", Torrents: "catTorrent", Others: "catOther" };
 let setTypes: FileTypeGroup[] = [];
 const typeExpanded = new Set<string>();
 function typesSummary() {

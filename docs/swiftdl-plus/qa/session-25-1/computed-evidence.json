@@ -1,0 +1,65 @@
+{
+ "session": "25.1 (the owner's second post-plan directive batch, SESSION-25-SPEC §2/§3/§4): the About panel's fork button, the Torrents file-type group, and the Queue settings tab. Planned in Session 24.3 (DECISIONS #62); implemented here.",
+ "request": "In about page, show a button of this fork of swiftdl. In file types i want a dedicated category for torrent magnet links. Make queue a separate tab in setting (currently it's under speed), also this options must be placed in queue: Connections per download, Simultaneous downloads, Named queues (owner's chat directive, 2026-12-20, quoted verbatim in the spec's preamble).",
+ "baseline": "main @ de01276 (the Session 25 spec commit, on top of Release 0.10.1 @ 4116b99) — no fork row on About (only Debug log), five gate groups (.torrent fell through to Others, fixture T12), queue rows squatting in the Speed panel's first set-group with the Automation card at its bottom",
+ "deltas": {
+  "app/ui/index.html": "the nav gains data-tab=\"queue\" (the inbox glyph) between Speed and Browser; a new section data-panel=\"queue\" beside the speed panel — <h2>Queue</h2> and two set-groups: the three owner-named rows moved verbatim (set-conns / set-concurrent / set-queues, same ids, steppers, aria-labels, textarea and placeholder) and the queue-timing card moved verbatim from Speed's Automation section (set-whendone / set-startat / set-startat-clear / set-daily-start / set-daily-end); the Speed panel keeps everything else (Speed limit, Proxy/Debrid/Network address, AI assistants, Your phone, Local API) and loses the retired Automation h2 with the card; the About panel gains the SwiftDL+ fork on GitHub row with the View on GitHub button above the Debug log row",
+  "app/ui/src/main.ts": "FORK_URL = https://github.com/assadigit/swiftdl wired beside the set-log handler through the existing open_url command (the opener plugin, the mock stubs it); the clipboard offer gates a copied magnet link on torrentTakes (the same rule the extension's magnet click follows — other media pages stay outside the gate, and the composer's own prefill path is untouched); the File types section renders six rows — GROUP_COVERS[\"Torrents\"] = 'magnet links and .torrent files', GROUP_ICONS[\"Torrents\"] = catTorrent; the section comment counts six",
+  "app/ui/src/util.ts": "GATE_GROUPS gains [\"Torrents\", \"torrent\"] and GROUP_ORDER gains \"Torrents\" before \"Others\" (the catch-all stays last); the catTorrent glyph joins the category family (a horseshoe magnet — the U and its two pole crossbars, inner-<g> 1.8 stroke, neutral currentColor per DECISIONS #39); torrentTakes() beside takesOver() reads the Torrents row with the same missing-means-on fallback; the five-group comments count six",
+  "extension/filetypes.js": "GROUPS.Torrents = [\"torrent\"], ORDER gains \"Torrents\" before \"Others\"; header and defaultGroups comments count six",
+  "extension/background.js": "the \"magnet\" message case reads the whole settings object and adds one check after enabled/siteDisabled — fileTypes.groups.Torrents.on === false returns { ok: false } (the content script's existing !res?.ok fallback hands the click to the browser); a missing group is undefined, never false, so an older store is unaffected until the app's six-group push lands",
+  "app/src-tauri/src/settings.rs": "BUILT_IN_GROUPS becomes [(&str, &str); 6] with (\"Torrents\", \"torrent\"), GROUP_ORDER becomes [&str; 6]; doc comments updated (the FileTypeGroup list names Torrents; the wire reader documents the missing-name-skips rule); older_settings_get_the_default_file_type_groups asserts six with Torrents in GROUP_ORDER's slot; tidy_keeps_all_five_groups_once_in_order renamed tidy_keeps_all_six_groups_once_in_order and asserts 6; tidy_file_types needed no rule change (torrent is listed by one group only, so the disjoint rule holds)",
+  "app/src-tauri/src/native_host.rs": "the persist-path test's five-group write (an older popup's shape — exactly the backward-compat case) now asserts the tidied file carries all six groups with Torrents defaulted on and its one-extension list; the save_file_types doc comment counts six",
+  "extension/tests/filetypes-fixture.json": "T12 flips (file.torrent → \"Torrents\", note updated); T22 added (.torrent with Torrents off: classify unchanged, the gate field T3's shape — keeps, group Torrents, the §10.4 log line); T23 added (torrent removed from the list falls through to Others, T10's shape)",
+  "tools/test_extension.cjs": "the two T12 live-gate sims flip to Torrents (shouldTake and the Firefox fileResponse path, the latter with its own store state — the Others-off store no longer reaches a .torrent); a new magnet-case block: ask({type:\"magnet\"}) with Torrents off → ok:false (quiet, no error field), on → ok:true, and no store / an older store → ok:true (the missing-group pin); the context-menu and \"anyway\" magnet pins stand unchanged, now documenting the explicit-intent boundary",
+  "tools/test_download_dialog.cjs": "the new §24 contract group — Part A (the set-fork button inside data-panel=\"about\", above set-log, riding open_url with exactly https://github.com/assadigit/swiftdl, every github.com literal in main.ts the fork's own, harshsinghsv absent); Part B (the four synchronized copies' shapes, the background magnet check, torrentTakes and the clipboard gate, the cover line, the glyph, fixture T12/T22/T23); Part C (data-tab=\"queue\" between speed and browser with the inbox glyph, the eight moved ids inside data-panel=\"queue\" and absent from data-panel=\"speed\", the eleven kept Speed ids, the Automation h2 gone, the three owner rows verbatim)",
+  "docs/spec-filetype-gate.md": "title gains '(amended: §14 — Torrents)'; the new §14 records the sixth group, the two-sense membership (the magnet scheme inherent, the torrent extension editable), the decision-flow additions, the explicit-intent boundary restated, and the fixture rows; §5/§8.3/§12 stand as history"
+ },
+ "computed": {
+  "method": "getComputedStyle/getBoundingClientRect + DOM walks via the dev-server mock (agent-browser, Chrome headless), viewport 820x520, DPR 2, both themes",
+  "queue_tab": {
+   "nav": ["general", "speed", "queue", "browser", "types", "notifications", "about"],
+   "navOn": "queue",
+   "rows": ["Connections per download", "Simultaneous downloads", "Named queues", "When all downloads finish", "Start the queue at", "Daily download window"],
+   "conns": "8", "concurrent": "3", "queuesPlaceholder": "Large files = 1", "whenDoneOn": "nothing",
+   "panel": {"scrollH": 668, "clientH": 415, "note": "scrolls by design like every tall settings panel; the timing-card capture shows it scrolled"}
+  },
+  "speed_after": {
+   "headings": ["Speed", "AI assistants", "Your phone", "Local API"],
+   "queueRowsLeft": 0,
+   "kept": ["set-limits", "set-limit-custom", "set-proxy", "set-debrid", "set-bind", "set-api", "set-api-port", "set-api-secret", "set-api-lan", "set-ai", "set-phone"]
+  },
+  "filetypes": {
+   "groups": ["Videos", "Documents", "Compressed", "Pictures", "Torrents", "Others"],
+   "torrents": {"on": true, "cover": "magnet links and .torrent files", "iconPaths": 2, "iconStroke": "1.8", "editorOpen": true, "chips": ["torrent"]},
+   "hint": "SwiftDL+ takes over every file type"
+  },
+  "about_fork": {
+   "row": {"title": "SwiftDL+ fork on GitHub", "sub": "Source code, issues and releases for this fork of SwiftDL", "button": "View on GitHub", "logBelow": "Debug log"},
+   "buttonGeom": {"x": 617.8, "y": 304.9, "w": 134.3, "h": 30},
+   "buttonBase": {"lightBg": "rgba(46, 52, 47, 0.055)", "darkBg": "rgb(37, 37, 37)", "radius": "9px"},
+   "hover": {"lightBg": "rgba(46, 52, 47, 0.094)", "darkBg": "rgb(51, 51, 51)", "pixelMeanAbsDiff": {"light": 18.4, "dark": 36.8}},
+   "focus": "outline solid 2px rgb(31, 122, 70) — the kit green ring"
+  },
+  "glyph": {"iconBox": "x 270, y 216.2, 30x30 CSS px in the editor-open capture state", "inkInBox": {"light": 0.124, "dark": 0.125}, "readsAsMagnet16px": "both themes (VLM round 2)"}
+ },
+ "screens": {
+  "settings-queue-light/dark.png": "the new Queue tab: the nav pill on Queue, the three owner rows (steppers 8 and 3, the Named queues editor) and the top of the timing card at the fold",
+  "settings-queue-timing-light/dark.png": "the Queue tab scrolled: the When all downloads finish segmented control (Nothing on), Start the queue at (+ Clear) and the Daily download window pair",
+  "settings-speed-after-light/dark.png": "the slimmed Speed panel: Speed limit group, Proxy/Debrid/Network address, AI assistants, Your phone, Local API — no queue rows",
+  "filetypes-torrents-light/dark.png": "the File types panel with the Torrents row scrolled into view, its switch on, the cover line and the open chip editor showing the torrent chip",
+  "filetypes-torrents-top-light/dark.png": "the File types panel from the top: Videos, Documents, Compressed, Pictures, Torrents — with the main capture the two cover all six rows",
+  "about-fork-light/dark.png": "the About panel: the fork row above Debug log (the focus state was live when captured)",
+  "about-fork-hover-light/dark.png": "the same with the pointer over View on GitHub (the fill change measured in pil-verification.json)",
+  "crop-catTorrent-16px-light/dark.png": "the glyph standalone at 16px and 20px — the VLM round's input",
+  "ev-*.json": "14 DOM-truth files, one per capture (nav order, rows, values, computed styles, geometry)"
+ },
+ "battery": {
+  "npm run check": "green — tsc + test_filetypes.cjs + test_download_dialog.cjs, now 15 contract groups (§1–§24; §24 the new Session-25 group), the fixture truth table 20 rows (T12 flipped, T22/T23 added) — unit/npm-check.txt",
+  "node tools/test_extension.cjs": "green — exit 0; 20 fixture rows, the flipped T12 sims, the new magnet-case sims and the unchanged boundary pins — unit/extension-cjs.txt",
+  "cargo test --workspace": "green and RUN this session (settings.rs + native_host.rs touched; the toolchain and sysroot rebuilt from scratch per SETUP-RUST-ENV.md, Rust 1.100.1): 125 passed / 0 failed / 11 ignored (app 109, engine 16) — identical counts to the 0.10.1 baseline; the one first-run failure (native_host's five-group tidy assert) was the stale count, updated to pin the six-group truth — unit/cargo-test.txt",
+  "vite build": "green (tsc --noEmit + vite build)"
+ },
+ "honest_boundaries": "what the sandbox cannot verify, for the owner's real machine: clicking a real magnet link in a real browser with Torrents on (SwiftDL takes it) and off (the browser's default handler); the About button opening https://github.com/assadigit/swiftdl in the default browser (the mock stubs open_url — the wiring is the §24 source contract); the extension popup's Torrents row (ORDER-driven, unchanged code, not captured here)",
+ "untouched": "the engine, browser integration, native messaging, persistence, queueing and resume; every internal identifier (com.swiftdl.app, extension/native-messaging IDs, app-data paths, registry keys, updater identifiers, tauri.conf productName/bundle identifiers); the Rust settings that back the moved controls (max_concurrent, queues, start_at, daily_start/daily_end — relocation is markup-only); the sorting categories, the New-download dialog, the per-download window; every §1–§23 contract group"
+}

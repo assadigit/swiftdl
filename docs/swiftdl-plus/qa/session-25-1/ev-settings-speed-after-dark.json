@@ -1,0 +1,41 @@
+{
+ "tab": "speed",
+ "heading": "Speed",
+ "headings": [
+  "Speed",
+  "AI assistants",
+  "Your phone",
+  "Local API"
+ ],
+ "rows": [
+  "Speed limit",
+  "Proxy",
+  "Debrid service",
+  "Debrid API token",
+  "Network address",
+  "Connect an AI assistant",
+  "Connect your phone",
+  "aria2-compatible API",
+  "Port",
+  "Secret",
+  "Allow other devices on my network"
+ ],
+ "keeps": [
+  "set-limits",
+  "set-limit-custom",
+  "set-proxy",
+  "set-debrid",
+  "set-bind",
+  "set-api",
+  "set-api-port",
+  "set-api-secret",
+  "set-api-lan",
+  "set-ai",
+  "set-phone"
+ ],
+ "movedGone": true,
+ "panel": {
+  "scrollH": 979,
+  "clientH": 415
+ }
+}

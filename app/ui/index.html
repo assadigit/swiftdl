@@ -170,6 +170,7 @@
         <div class="set-nav-title">Settings</div>
         <button type="button" data-tab="general" class="on"><i data-icon="sliders"></i>General</button>
         <button type="button" data-tab="speed"><i data-icon="gauge"></i>Speed</button>
+        <button type="button" data-tab="queue"><i data-icon="inbox"></i>Queue</button>
         <button type="button" data-tab="browser"><i data-icon="globe"></i>Browser</button>
         <button type="button" data-tab="types"><i data-icon="file"></i>File types</button>
         <button type="button" data-tab="notifications"><i data-icon="bell"></i>Notifications</button>
@@ -225,11 +226,6 @@
         <section data-panel="speed" hidden>
           <h2>Speed</h2>
           <div class="set-group">
-            <div class="set-row"><div class="sr-text"><b>Connections per download</b><span>More connections are faster on servers that limit each one</span></div><div class="stepper" data-for="set-conns"><button type="button" data-d="-1" aria-label="Decrease connections per download">−</button><input id="set-conns" type="number" min="1" max="32" aria-label="Connections per download"><button type="button" data-d="1" aria-label="Increase connections per download">+</button></div></div>
-            <div class="set-row"><div class="sr-text"><b>Simultaneous downloads</b><span>Others wait in the queue</span></div><div class="stepper" data-for="set-concurrent"><button type="button" data-d="-1" aria-label="Decrease simultaneous downloads">−</button><input id="set-concurrent" type="number" min="1" max="10" aria-label="Simultaneous downloads"><button type="button" data-d="1" aria-label="Increase simultaneous downloads">+</button></div></div>
-            <div class="set-row col"><div class="sr-text"><b>Named queues</b><span>One per line as name = limit, for example Large files = 1. The overall simultaneous-download limit still applies. Removed queues move their downloads to Default.</span></div><textarea id="set-queues" class="queue-editor" rows="3" aria-label="Named queues and limits" placeholder="Large files = 1"></textarea></div>
-          </div>
-          <div class="set-group">
             <div class="set-row col"><div class="sr-text"><b>Speed limit</b><span>Shared across all downloads</span></div>
               <div class="seg" id="set-limits"></div>
               <label class="custom">Custom <input id="set-limit-custom" type="number" min="0" step="64" placeholder="—"> KB/s</label>
@@ -257,7 +253,14 @@
             <div class="set-row"><div class="sr-text"><b>Secret</b><span>Used as token:SECRET in each call</span></div><input id="set-api-secret" class="txt" spellcheck="false" autocomplete="off" placeholder="Made when you turn it on"></div>
             <label class="set-row"><div class="sr-text"><b>Allow other devices on my network</b><span>For a phone. Anyone on your Wi-Fi who knows the secret could control SwiftDL+, and the connection isn't encrypted, so only use a network you trust. Needs a secret of 12 or more characters.</span></div><span class="switch"><input type="checkbox" id="set-api-lan"><i></i></span></label>
           </div>
-          <h2>Automation</h2>
+        </section>
+        <section data-panel="queue" hidden>
+          <h2>Queue</h2>
+          <div class="set-group">
+            <div class="set-row"><div class="sr-text"><b>Connections per download</b><span>More connections are faster on servers that limit each one</span></div><div class="stepper" data-for="set-conns"><button type="button" data-d="-1" aria-label="Decrease connections per download">−</button><input id="set-conns" type="number" min="1" max="32" aria-label="Connections per download"><button type="button" data-d="1" aria-label="Increase connections per download">+</button></div></div>
+            <div class="set-row"><div class="sr-text"><b>Simultaneous downloads</b><span>Others wait in the queue</span></div><div class="stepper" data-for="set-concurrent"><button type="button" data-d="-1" aria-label="Decrease simultaneous downloads">−</button><input id="set-concurrent" type="number" min="1" max="10" aria-label="Simultaneous downloads"><button type="button" data-d="1" aria-label="Increase simultaneous downloads">+</button></div></div>
+            <div class="set-row col"><div class="sr-text"><b>Named queues</b><span>One per line as name = limit, for example Large files = 1. The overall simultaneous-download limit still applies. Removed queues move their downloads to Default.</span></div><textarea id="set-queues" class="queue-editor" rows="3" aria-label="Named queues and limits" placeholder="Large files = 1"></textarea></div>
+          </div>
           <div class="set-group">
             <div class="set-row col"><div class="sr-text"><b>When all downloads finish</b><span>Happens once, then goes back to doing nothing</span></div>
               <div class="seg" id="set-whendone"><button type="button" data-v="nothing">Nothing</button><button type="button" data-v="close">Quit SwiftDL+</button><button type="button" data-v="sleep">Sleep</button><button type="button" data-v="shutdown">Shut down</button></div></div>
@@ -302,6 +305,7 @@
         <section data-panel="about" hidden>
           <div class="about"><img src="logo.svg" alt="" width="64" height="64"><h2>SwiftDL+</h2><p id="version"></p><p class="muted">Fast, resumable downloads with many connections at once.<br>Free and open source.</p></div>
           <div class="set-group">
+            <div class="set-row"><div class="sr-text"><b>SwiftDL+ fork on GitHub</b><span>Source code, issues and releases for this fork of SwiftDL</span></div><button type="button" class="btn sm" id="set-fork">View on GitHub</button></div>
             <div class="set-row"><div class="sr-text"><b>Debug log</b><span>What SwiftDL+ did and any errors. Attach it when you report a bug.</span></div><button type="button" class="btn sm" id="set-log">Open log</button></div>
           </div>
         </section>

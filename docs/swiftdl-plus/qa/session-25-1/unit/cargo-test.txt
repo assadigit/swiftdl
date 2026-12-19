@@ -1,0 +1,197 @@
+warning: unused field `repository` in `workspace.package`
+ --> Cargo.toml:9:1
+  |
+9 | repository = "https://github.com/harshsinghsv/swiftdl"
+  | ^^^^^^^^^^
+  |
+  = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
+help: consider removing the field `workspace.package.repository`
+warning: workspace (manifest) generated 1 warning
+   Compiling swiftdl-app v0.10.1 (/home/z/my-project/swiftdl/app/src-tauri)
+warning: unnecessary trailing semicolon
+  --> app/src-tauri/src/main.rs:52:85
+   |
+52 |     let quit = MenuItem::with_id(app, "quit", "Quit SwiftDL+", true, None::<&str>)?;;
+   |                                                                                     ^ help: remove this semicolon
+   |
+   = note: `#[warn(redundant_semicolons)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `STORE_UPDATE_URL` is never used
+  --> app/src-tauri/src/browser.rs:28:11
+   |
+28 | pub const STORE_UPDATE_URL: &str = "https://clients2.google.com/service/update2/crx";
+   |           ^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `backend` is never read
+   --> app/src-tauri/src/sounds.rs:193:5
+    |
+190 | pub struct SoundService {
+    |            ------------ field in this struct
+...
+193 |     backend: Arc<dyn SoundBackend>,
+    |     ^^^^^^^
+
+warning: `swiftdl-app` (bin "swiftdl-app" test) generated 3 warnings
+    Finished `test` profile [unoptimized] target(s) in 6.64s
+     Running unittests src/main.rs (target/debug/build/swiftdl-app/93a6f7d2c45a78a8/out/swiftdl_app-93a6f7d2c45a78a8)
+
+running 120 tests
+test browser::fork_tests::firefox_based_browsers_count_as_firefox ... ok
+test batch::tests::expands_patterns_and_lists ... ok
+test commands::tests::accepts_every_kind_of_source ... ok
+test commands::tests::refuses_other_sources ... ok
+test debrid::tests::live_hosts ... ignored
+test debrid::tests::matches_hosts_and_subdomains ... ok
+test debrid::tests::reads_alldebrid ... ok
+test debrid::tests::reads_host_lists ... ok
+test debrid::tests::reads_premiumize ... ok
+test browser::tests::finds_chromium_forks_by_shape ... ok
+test debrid::tests::reads_real_debrid ... ok
+test extract::tests::names ... ok
+test extract::tests::seven_zip ... ignored
+test extract::tests::a_bad_archive_leaves_no_folder ... ok
+test extract::tests::untars_tar_gz ... ok
+test ftp::tests::live_ftp ... ignored
+test ftp::tests::reads_addresses ... ok
+test grabber::tests::finds_and_resolves_links ... ok
+test manager::checksum_tests::hashes_a_file ... ok
+test manager::daily_window_tests::daytime_and_overnight_windows ... ok
+test manager::event_gate_tests::a_fresh_download_starts_and_completes_once ... ok
+test manager::event_gate_tests::a_retry_after_a_failure_is_a_new_failure_episode ... ok
+test manager::event_gate_tests::intentional_pause_and_resume_read_as_their_real_transitions ... ok
+test manager::event_gate_tests::pausing_a_download_that_never_transferred_emits_nothing ... ok
+test manager::event_gate_tests::safe_reasons_never_carry_raw_material ... ok
+test manager::event_gate_tests::startup_restoration_stays_silent ... ok
+test manager::link_refresh_tests::compares_names_without_the_taken_name_number ... ok
+test manager::link_refresh_tests::explains_an_expired_link ... ok
+test manager::queue_tests::full_queue_does_not_block_another_queue ... ok
+test manager::queue_tests::migrates_items_clears_removed_queues_moves_next_and_restarts ... ok
+test manager::video_default_tests::names_from_titles ... ok
+test manager::video_default_tests::picks_by_default ... ok
+test extract::tests::unzips_safely_into_a_free_folder ... ok
+test mcp::tests::introduces_itself_and_lists_tools ... ok
+test media::live::live_download ... ignored
+test media::live::live_playlist ... ignored
+test media::live::live_probe ... ignored
+test media::live::live_youtube ... ignored
+test media::tests::adds_up_progress_across_video_and_audio ... ok
+test media::tests::expired_stream_links_are_explained ... ok
+test media::tests::extras_become_ytdlp_options ... ok
+test mcp::tests::calls_reach_swiftdl ... ok
+test media::tests::finds_youtube_ids ... ok
+test media::tests::hdr_is_its_own_choice ... ok
+test media::tests::lists_one_quality_per_height_then_audio ... ok
+test media::tests::recognises_streams ... ok
+test media::tests::playlists_are_spotted_and_read ... ok
+test media::tests::recognises_video_sites ... ok
+test media::tests::sign_in_errors_are_put_plainly ... ok
+test media::tests::youtube_cookies_only_with_a_runtime ... ok
+test metalink::tests::reads_version_3 ... ok
+test metalink::tests::reads_version_4 ... ok
+test metalink::tests::spots_metalink_links ... ok
+test native_host::api_tests::file_type_writes_persist_tidied_with_a_bumped_rev ... ok
+test native_host::api_tests::reads_the_filetypes_flag_off_launch_args ... ok
+test native_host::api_tests::hands_a_download_to_the_running_app_through_its_port ... ok
+test native_host::bind_tests::downloads_go_out_from_the_chosen_address_only ... ok
+test phone::tests::live_phone_reaches_the_page_and_the_api ... ignored
+test phone::tests::makes_a_qr_code ... ok
+test phone::tests::secrets_are_long_and_random ... ok
+test phone::tests::the_secret_goes_after_the_hash ... ok
+test rpc::tests::a_handoff_reply_pushes_the_file_types_too ... ok
+test rpc::tests::a_network_accepts_addresses_but_never_names ... ok
+test rpc::tests::answers_batches_and_multicalls ... ok
+test rpc::tests::controls_downloads ... ok
+test rpc::tests::filetypes_round_trip_persists_and_answers_the_rev ... ok
+test rpc::tests::lists_downloads_the_aria2_way ... ok
+test rpc::tests::needs_the_token ... ok
+test rpc::tests::ping_and_handoff_replies_carry_the_file_types ... ok
+test rpc::tests::serve_demo ... ignored
+test rpc::tests::serves_over_http_to_local_callers_only ... ok
+test native_host::refusal_tests::the_browser_keeps_what_the_site_refuses ... ok
+test rpc::tests::takes_a_download_from_the_extension ... ok
+test settings::tests::an_extension_belongs_to_one_category_and_missing_ones_come_back ... ok
+test settings::tests::edited_group_lists_survive_tidy ... ok
+test settings::tests::invalid_update_intervals_become_twelve_hours ... ok
+test settings::tests::older_settings_get_the_default_categories ... ok
+test settings::tests::older_settings_get_the_default_file_type_groups ... ok
+test settings::tests::older_settings_load_the_sounds_default_independently ... ok
+test settings::tests::sorts_by_the_users_folders_and_extensions ... ok
+test settings::tests::the_wire_shape_round_trips ... ok
+test settings::tests::tidy_caps_lists_at_100_entries ... ok
+test settings::tests::tidy_keeps_all_six_groups_once_in_order ... ok
+test rpc::tests::serves_the_web_remote_page ... ok
+test settings::tests::tidy_normalizes_and_keeps_lists_disjoint ... ok
+test sounds::tests::a_burst_of_the_same_key_plays_once ... ok
+test sounds::tests::a_high_event_displaces_the_oldest_low_one_when_full ... ok
+test sounds::tests::completion_and_failure_outrank_the_transient_cues ... ok
+test settings::tests::update_settings_round_trip_in_camel_case ... ok
+test sounds::tests::every_delivered_asset_decodes_through_the_production_decoder ... ok
+test sounds::tests::lows_never_take_a_slot_from_high_news ... ok
+test sounds::tests::the_delivery_is_exactly_the_five_assets_in_the_pipeline_dir ... ok
+test sounds::tests::the_five_events_name_exactly_the_five_assets ... ok
+test sounds::tests::the_pipeline_copy_is_byte_identical_to_the_preserved_bundle_payload ... ok
+test sounds::tests::the_resolver_picks_bundled_resources_before_the_dev_tree ... ok
+test sounds::tests::the_service_plays_events_serially_under_the_queue_policy ... ok
+test sounds::tests::the_sounds_off_gate_means_no_event_sound_ever ... ok
+test stream::live::live_hls ... ignored
+test stream::tests::master_points_to_best ... ok
+test stream::tests::reads_a_media_playlist ... ok
+test stream::tests::reads_attributes ... ok
+test stream::tests::reads_dash ... ok
+test torrent::live::live_torrent ... ignored
+test torrent::tests::finds_the_link_to_open ... ok
+test torrent::tests::reads_the_seeding_setting ... ok
+test torrent::tests::recognises_torrents ... ok
+test update::tests::a_digest_mismatch_deletes_the_download ... ok
+test update::tests::a_missing_or_malformed_digest_never_installs_in_place ... ok
+test update::tests::a_picked_asset_keeps_its_digest ... ok
+test update::tests::a_size_mismatch_deletes_the_download ... ok
+test update::tests::a_verified_download_is_renamed_into_place ... ok
+test update::tests::compares_versions ... ok
+test update::tests::each_pc_gets_its_own_windows_installer ... ok
+test update::tests::every_url_points_at_this_fork ... ok
+test update::tests::installer_names_must_be_bare_exe_files ... ok
+test update::tests::only_the_projects_own_releases_may_install ... ok
+test update::tests::parses_sha256_digests ... ok
+test update::tests::release_json_maps_to_the_update ... ok
+test update::tests::verifies_downloads_against_the_digest ... ok
+test sounds::tests::disabling_mid_queue_stops_the_rest ... ok
+
+test result: ok. 109 passed; 0 failed; 11 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+     Running unittests src/main.rs (target/debug/build/swiftdl-cli/31c3346400835a6c/out/swiftdl-31c3346400835a6c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/swiftdl-engine/574f4ad49205e162/out/swiftdl_engine-574f4ad49205e162)
+
+running 16 tests
+test download::mirror_tests::completion_does_not_overwrite_an_existing_file ... ok
+test download::mirror_tests::resumes_saved_bytes_and_preserves_mismatched_progress ... ok
+test download::range_response_tests::requires_the_exact_requested_range_and_total ... ok
+test download::rebase_tests::a_refreshed_link_keeps_its_progress ... ok
+test download::rebase_tests::tells_whether_a_new_link_is_the_same_file ... ok
+test download::socks_tests::downloads_through_a_socks5_proxy ... ok
+test probe::tests::drive_links_go_to_the_file ... ok
+test probe::tests::infers_extension_from_content_type_and_query_hint ... ok
+test probe::tests::parses_disposition ... ok
+test probe::tests::probe_appends_missing_extension_from_content_type ... ok
+test probe::tests::sanitizes ... ok
+test segment::tests::initial_split_covers_file ... ok
+test segment::tests::split_halves_remaining ... ok
+test state::tests::refuses_missing_or_changed_validators ... ok
+test state::tests::rejects_invalid_and_overlapping_ranges ... ok
+test download::mirror_tests::mirrors_share_the_download_and_cover_for_a_failing_one ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+
+   Doc-tests swiftdl_engine
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

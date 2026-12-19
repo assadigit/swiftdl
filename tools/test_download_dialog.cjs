@@ -904,3 +904,79 @@ console.log("Upstream mirror pack A holds (Session 21 §22: context-menu and \"a
 }
 console.log("Updater cluster part 1 holds (Session 22 §23: update.rs points at assadigit/swiftdl and never the original repo, install_update takes the version and re-checks the release, the streaming download verifies size + SHA256 digest before anything runs, the banner phases downloading/verifying/starting with the indeterminate-bar rule, Retry/Open release page on error, one install at a time behind the AtomicBool, action rows on one line)");
 console.log("Updater cluster part 2 holds (Session 23 §23: the install flow hardened — the guard outlives the handle so the .part is deleted even on Windows, to_update/from_release split as pure functions, the URL check parses host and path; the banner quiets — late events light it only when an install is in flight, distinct phase text with the percent in its own span, no in-place install opens the release page directly, a failed banner is dismissible; Settings → General → Updates with automatic checks, the 1/6/12/24h interval, the migrated skipped version and the manual Check for updates; the mock preview bumped above the app version)");
+
+// §24 — the Session-25 owner batch (SESSION-25-SPEC §2/§3/§4): the About
+//       panel's fork button, the Torrents gate group (the sixth), and the
+//       Queue settings tab. The fixture pins the classifier truth table and
+//       the harness pins the magnet hand-off; this group pins the UI
+//       surfaces and the four synchronized copies' shape.
+{
+  const html24 = fs.readFileSync(path.join(root, "app", "ui", "index.html"), "utf8");
+  const mts24 = fs.readFileSync(path.join(root, "app", "ui", "src", "main.ts"), "utf8");
+  const util24 = fs.readFileSync(path.join(root, "app", "ui", "src", "util.ts"), "utf8");
+  const fts24 = fs.readFileSync(path.join(root, "extension", "filetypes.js"), "utf8");
+  const bg24 = fs.readFileSync(path.join(root, "extension", "background.js"), "utf8");
+  const set24 = fs.readFileSync(path.join(root, "app", "src-tauri", "src", "settings.rs"), "utf8");
+
+  // ---- Part A (§2): the About panel's fork button. ----
+  const about24 = html24.slice(html24.indexOf('data-panel="about"'), html24.indexOf('<div class="set-foot">'));
+  assert.ok(about24.includes('class="btn sm" id="set-fork">View on GitHub</button>'), "the About panel must carry the set-fork button labelled View on GitHub (Session 25 §2)");
+  assert.ok(about24.includes("<b>SwiftDL+ fork on GitHub</b>"), "the fork row's title must read SwiftDL+ fork on GitHub (Session 25 §2)");
+  assert.ok(about24.indexOf('id="set-fork"') < about24.indexOf('id="set-log"'), "the fork row must sit above the Debug log row (Session 25 §2)");
+  assert.ok(mts24.includes('const FORK_URL = "https://github.com/assadigit/swiftdl";'), "the fork URL must be exactly https://github.com/assadigit/swiftdl (Session 25 §2)");
+  assert.ok(mts24.includes('$("set-fork").onclick = () => { invoke("open_url", { url: FORK_URL }).catch(() => {}); };'), "the fork button must ride the existing open_url command (Session 25 §2)");
+  const logAt24 = mts24.indexOf('$("set-log").onclick');
+  assert.ok(mts24.slice(Math.max(0, logAt24 - 500), logAt24 + 600).includes("set-fork"), "the fork handler must sit beside the Debug log handler (Session 25 §2)");
+  // The URL string never mentions any other swiftdl origin — the updater's
+  // rule (Session 22), held here too: every github.com literal in main.ts is
+  // the fork's own, and the original repo's owner appears nowhere.
+  const gh24 = mts24.match(/github\.com[^\s"']*/g) || [];
+  assert.ok(gh24.length > 0 && gh24.every((u) => u === "github.com/assadigit/swiftdl"), `every github.com URL in main.ts must be the fork's own (found: ${gh24.join(", ")}) (Session 25 §2)`);
+  assert.ok(!mts24.includes("harshsinghsv"), "main.ts must never mention the original repo (Session 25 §2)");
+
+  // ---- Part B (§3): the Torrents group — the four synchronized copies. ----
+  assert.ok(fts24.includes('Torrents: ["torrent"]'), "extension/filetypes.js must carry Torrents: [\"torrent\"] (Session 25 §3)");
+  assert.ok(/"Pictures",\s*"Torrents",\s*"Others"/.test(fts24), "the extension's ORDER must place Torrents before Others — the catch-all stays last (Session 25 §3)");
+  assert.ok(util24.includes('["Torrents", "torrent"]'), "util.ts's GATE_GROUPS must carry [\"Torrents\", \"torrent\"] (Session 25 §3)");
+  assert.ok(util24.includes('"Videos", "Documents", "Compressed", "Pictures", "Torrents", "Others"'), "util.ts's GROUP_ORDER must match the extension's six-name order (Session 25 §3)");
+  assert.ok(set24.includes("const BUILT_IN_GROUPS: [(&str, &str); 6]"), "settings.rs's BUILT_IN_GROUPS must be the six-group array (Session 25 §3)");
+  assert.ok(set24.includes('("Torrents", "torrent")'), "settings.rs must carry (\"Torrents\", \"torrent\") (Session 25 §3)");
+  assert.ok(set24.includes("pub const GROUP_ORDER: [&str; 6]"), "settings.rs's GROUP_ORDER must be six names (Session 25 §3)");
+  // The decision flow: the magnet message case follows the group (missing
+  // means on), and the clipboard offer follows the same rule.
+  const magnet24 = bg24.slice(bg24.indexOf('case "magnet"'), bg24.indexOf('case "show"'));
+  assert.ok(magnet24.includes("settings.fileTypes?.groups?.Torrents?.on === false"), "the background's magnet hand-off must follow the Torrents group (Session 25 §3)");
+  assert.ok(util24.includes("export function torrentTakes("), "util.ts must expose torrentTakes with the missing-means-on fallback (Session 25 §3)");
+  assert.ok(mts24.includes("torrentTakes(state.settings?.fileTypeGroups)"), "the clipboard offer must gate magnet links on torrentTakes (Session 25 §3)");
+  assert.ok(mts24.includes('Torrents: "magnet links and .torrent files"'), "the Torrents cover line must read magnet links and .torrent files (Session 25 §3)");
+  assert.ok(mts24.includes('Torrents: "catTorrent"'), "the Torrents row must use the catTorrent glyph (Session 25 §3)");
+  assert.ok(util24.includes("catTorrent:"), "util.ts must carry the catTorrent family glyph (Session 25 §3)");
+  // The fixture: T12 flipped, T22/T23 added (the fixture is the spec).
+  const fx24 = JSON.parse(fs.readFileSync(path.join(root, "extension", "tests", "filetypes-fixture.json"), "utf8"));
+  const row24 = (id) => fx24.classify.find((r) => r.id === id);
+  assert.ok(row24("T12") && row24("T12").expect === "Torrents", "fixture T12 must classify file.torrent as Torrents (Session 25 §3)");
+  assert.ok(row24("T22") && row24("T22").expect === "Torrents", "fixture T22 must exist: .torrent with Torrents off classifies Torrents (Session 25 §3)");
+  assert.deepEqual(row24("T22").gate, { keeps: true, group: "Torrents", log: "type gate: kept by the browser (Torrents)" }, "fixture T22's gate decision must be T3's shape (Session 25 §3)");
+  assert.ok(row24("T23") && row24("T23").expect === "Others", "fixture T23 must exist: torrent removed from the list falls through to Others, T10's shape (Session 25 §3)");
+
+  // ---- Part C (§4): the Queue settings tab. ----
+  const nav24 = html24.slice(html24.indexOf('id="set-nav"'), html24.indexOf('class="set-main"'));
+  assert.ok(nav24.indexOf('data-tab="speed"') < nav24.indexOf('data-tab="queue"') && nav24.indexOf('data-tab="queue"') < nav24.indexOf('data-tab="browser"'), "the settings nav must carry data-tab=\"queue\" between Speed and Browser (Session 25 §4)");
+  assert.ok(nav24.includes('<i data-icon="inbox"></i>Queue'), "the Queue tab must use the existing inbox glyph (Session 25 §4)");
+  const queue24 = html24.slice(html24.indexOf('data-panel="queue"'), html24.indexOf('data-panel="browser"'));
+  const speed24 = html24.slice(html24.indexOf('data-panel="speed"'), html24.indexOf('data-panel="queue"'));
+  assert.ok(queue24.includes("<h2>Queue</h2>"), "the Queue panel must carry its h2 heading (Session 25 §4)");
+  for (const id of ["set-conns", "set-concurrent", "set-queues", "set-whendone", "set-startat", "set-startat-clear", "set-daily-start", "set-daily-end"]) {
+    assert.ok(queue24.includes(`id="${id}"`), `the Queue panel must carry ${id} (Session 25 §4)`);
+    assert.ok(!speed24.includes(`id="${id}"`), `${id} must no longer sit in the Speed panel (Session 25 §4)`);
+  }
+  for (const id of ["set-limits", "set-limit-custom", "set-proxy", "set-debrid", "set-bind", "set-api", "set-api-port", "set-api-secret", "set-api-lan", "set-ai", "set-phone"]) {
+    assert.ok(speed24.includes(`id="${id}"`), `the Speed panel must keep ${id} (Session 25 §4)`);
+  }
+  assert.ok(!speed24.includes("<h2>Automation</h2>"), "the retired Automation heading must be gone from Speed (Session 25 §4)");
+  // The owner's three rows move verbatim — the words are the owner's own.
+  assert.ok(queue24.includes("<b>Connections per download</b><span>More connections are faster on servers that limit each one</span>"), "Connections per download must move verbatim, owner's words (Session 25 §4)");
+  assert.ok(queue24.includes("<b>Simultaneous downloads</b><span>Others wait in the queue</span>"), "Simultaneous downloads must move verbatim, owner's words (Session 25 §4)");
+  assert.ok(queue24.includes("<b>Named queues</b><span>One per line as name = limit, for example Large files = 1. The overall simultaneous-download limit still applies. Removed queues move their downloads to Default.</span>"), "Named queues must move verbatim, owner's words (Session 25 §4)");
+}
+console.log("Session 25 owner batch holds (§24: the About panel's fork button rides open_url at assadigit/swiftdl and no other origin; the Torrents gate group — the sixth group across all four synchronized copies, the magnet hand-off and the clipboard offer following it, T12 flipped and T22/T23 in the fixture; the Queue settings tab carrying the three owner-named rows and the queue-timing card out of Speed, which keeps its limit and network rows)");

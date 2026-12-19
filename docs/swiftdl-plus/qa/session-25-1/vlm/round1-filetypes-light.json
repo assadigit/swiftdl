@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**1) Section headings and row labels:**\n\n- Left sidebar: Settings (with items General, Speed, Queue, Browser, File types (selected), Notifications, About)\n- Main panel rows:\n  - **Documents** — \"pdf, docx, xlsx, pptx …\" (partially cut off at top) with Edit… and toggle\n  - **Compressed** — \"zip, rar, 7z, tar …\" with Edit… and toggle\n  - **Pictures** — \"jpg, png, webp, svg …\" with Edit… and toggle\n  - **Torrents** — \"magnet links and .torrent files\" with Done and toggle\n  - **Others** — \"programs, installers and unknown types\" with Edit… and toggle\n  - **Reset to defaults** (heading, cut off at bottom)\n- Footer: Cancel / Save buttons\n\n**2) Yes.** There's a \"Torrents\" row with a toggle and the subtitle \"magnet links and .torrent files\", and a \"Done\" button appears in place of \"Edit…\" (indicating edit mode is active).\n\n**3) Yes.** Below the Torrents row an editor is open with a \"# torrent ×\" chip and an \"Add, like txt or .iso\" input field.\n\n**4) Layout problems:**\n- The top row \"Documents\" heading is clipped by the dialog's top edge.\n- \"Reset to defaults\" heading at the bottom is clipped/cut off by the footer bar.\n- The dialog header/title area is missing (the \"×\" close button floats oddly near the top-right, overlapping the clipped row).\n- Otherwise the rows, chips, and buttons are cleanly spaced with no overlapping text in the visible content.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797711884,
+  "id": "202612200424380baeb794567a427f",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612200424380baeb794567a427f",
+  "usage": {
+    "completion_tokens": 366,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 2335,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2701
+  }
+}

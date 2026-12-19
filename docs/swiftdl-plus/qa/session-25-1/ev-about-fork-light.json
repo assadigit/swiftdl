@@ -1,0 +1,25 @@
+{
+ "tab": "about",
+ "forkTitle": "SwiftDL+ fork on GitHub",
+ "forkSub": "Source code, issues and releases for this fork of SwiftDL",
+ "forkLabel": "View on GitHub",
+ "logBelow": "Debug log",
+ "footHidden": false,
+ "buttonGeom": {
+  "x": 617.8,
+  "y": 304.9,
+  "w": 134.3,
+  "h": 30
+ },
+ "buttonBase": {
+  "bg": "rgba(46, 52, 47, 0.055)",
+  "border": "rgb(46, 52, 47)",
+  "radius": "9px",
+  "color": "rgb(46, 52, 47)"
+ },
+ "focus": {
+  "outline": "solid 2px rgb(31, 122, 70)",
+  "boxShadow": "none"
+ },
+ "dpr": 2
+}

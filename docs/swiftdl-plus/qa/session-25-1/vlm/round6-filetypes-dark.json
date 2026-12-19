@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) **Yes** — there's a 'Torrents' row with the subtitle \"magnet links and .torrent files\", a green enabled toggle switch, and a \"Done\" button (indicating edit mode is active).\n\n2) **Yes** — below it a chip editor is open showing a single \"# torrent\" chip (with an × to remove it) and an input field with the placeholder \"Add, like txt or .iso\".\n\n3) **Layout problems:**\n   - The \"Done\" button and toggle on the Torrents row push the row's layout differently than other rows (which show \"Edit...\"), but this is intentional edit-mode behavior.\n   - The dialog is cut off at the top — the \"Documents\" section header is clipped, indicating the content is scrolled. This is normal scrolling behavior, not a defect.\n   - The bottom \"Reset to defaults\" section is partially covered by the Cancel/Save button bar — slightly tight spacing there.\n   - Overall alignment and spacing of rows, icons, toggles, and text look consistent. No major layout problems.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797712164,
+  "id": "2026122004291995352dc09bda456a",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026122004291995352dc09bda456a",
+  "usage": {
+    "completion_tokens": 223,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 2317,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2540
+  }
+}

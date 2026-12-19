@@ -1,0 +1,29 @@
+{
+ "tab": "types",
+ "groups": [
+  "Videos",
+  "Documents",
+  "Compressed",
+  "Pictures",
+  "Torrents",
+  "Others"
+ ],
+ "torrents": {
+  "on": true,
+  "cover": "magnet links and .torrent files",
+  "iconSvg": true,
+  "iconPaths": 2,
+  "iconStroke": "1.8",
+  "editorOpen": true,
+  "chips": [
+   "torrent"
+  ],
+  "editLabel": "Done"
+ },
+ "hint": "SwiftDL+ takes over every file type",
+ "masterOn": true,
+ "panel": {
+  "scrollH": 830,
+  "clientH": 415
+ }
+}

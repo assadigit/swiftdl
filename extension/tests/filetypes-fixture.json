@@ -12,12 +12,14 @@
     { "id": "T9",  "input": { "filename": "", "mime": "application/octet-stream" }, "expect": "Others", "note": "no name to sniff" },
     { "id": "T10", "input": { "filename": "x.zip", "groups": { "Compressed": { "on": true, "extensions": ["rar", "7z", "tar", "gz", "tgz", "xz", "bz2", "zst", "iso", "img"] } } }, "expect": "Others", "note": "zip removed from the Compressed list falls through to Others" },
     { "id": "T11", "input": { "filename": "custom.rar", "groups": { "Videos": { "on": true, "extensions": ["mp4", "mkv", "rar"] }, "Compressed": { "on": true, "extensions": ["zip", "rar", "7z"] } } }, "expect": "Compressed", "note": "duplicate in an untidied state: the group listing it by default wins; a custom listing takes over only once the other group removes it" },
-    { "id": "T12", "input": { "filename": "file.torrent" }, "expect": "Others", "note": "a .torrent file itself is Others" },
+    { "id": "T12", "input": { "filename": "file.torrent" }, "expect": "Torrents", "note": "a .torrent file is a Torrents item — the group's default list (Torrents joined as the sixth group, Session 25)" },
     { "id": "T16", "input": { "filename": "song.mp3" }, "expect": "Videos", "note": "audio rides with the AV group" },
     { "id": "T17", "input": { "filename": "https://example.test/Setup_Installer.exe?token=1" }, "expect": "Others", "note": "an address as name: path and query handled" },
     { "id": "T18", "input": { "filename": "clip.mp4", "mime": "application/octet-stream" }, "expect": "Videos", "note": "a recognized extension wins over an unhelpful MIME type" },
     { "id": "T19", "input": { "filename": ".gitignore" }, "expect": "Others", "note": "dot-file: no usable extension" },
     { "id": "T20", "input": { "filename": "archive.tar.gz." }, "expect": "Compressed", "note": "trailing dot dropped" },
-    { "id": "T21", "input": { "filename": "blob", "mime": "image/webp" }, "expect": "Pictures", "note": "MIME fallback for pictures" }
+    { "id": "T21", "input": { "filename": "blob", "mime": "image/webp" }, "expect": "Pictures", "note": "MIME fallback for pictures" },
+    { "id": "T22", "input": { "filename": "file.torrent", "groups": { "Torrents": { "on": false } } }, "expect": "Torrents", "gate": { "keeps": true, "group": "Torrents", "log": "type gate: kept by the browser (Torrents)" }, "note": "Torrents off: classify is unchanged, the gate decision is separate (T3's shape; Session 25)" },
+    { "id": "T23", "input": { "filename": "file.torrent", "groups": { "Torrents": { "on": true, "extensions": [] } } }, "expect": "Others", "note": "torrent removed from the Torrents list falls through to Others (T10's shape; Session 25)" }
   ]
 }

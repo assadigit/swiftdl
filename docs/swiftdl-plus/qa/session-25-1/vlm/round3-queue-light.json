@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**Review of the Settings dialog:**\n\n1. **Queue tab selected?** Yes — \"Queue\" in the left nav is highlighted with a gray background pill, indicating it's the active/selected section.\n\n2. **Row labels on the right:**\n   - Connections per download (subtitle: \"More connections are faster on servers that limit each one\")\n   - Simultaneous downloads (subtitle: \"Others wait in the queue\")\n   - Named queues (subtitle: \"One per line as name = limit, for example Large files = 1...\")\n   - When all downloads finish (subtitle: \"Happens once, then goes back to doing nothing\")\n\n3. **Steppers with values?** Yes — \"Connections per download\" shows a − / 8 / + stepper, and \"Simultaneous downloads\" shows − / 3 / +. Both are rendered correctly with visible values.\n\n4. **Named queues textarea?** Yes — a large textarea is present with placeholder/content \"Large files = 1\" and a resize handle in the bottom-right corner.\n\n5. **\"When all downloads finish\" segmented control?** Not visible. The section header and its subtitle are shown, but the control itself is cut off — the dialog is clipped at the bottom by the Cancel/Save footer bar, so no segmented control (e.g., Do nothing / Quit app / Shut down options) can be seen.\n\n6. **Layout problems?** Yes, one notable issue:\n   - **Clipped content:** The \"When all downloads finish\" row is truncated — its subtitle is cut mid-line at the bottom, and the expected segmented control is not visible, likely because the dialog lacks scrollable content or the content area height is too small relative to the fixed footer (Cancel/Save).\n   - Otherwise, the left nav, steppers, and textarea are well-aligned with no overlap. The background app (SwiftDL...) is dimmed behind the modal, which is correct behavior.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797712106,
+  "id": "2026122004281937fc53b77c94460a",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026122004281937fc53b77c94460a",
+  "usage": {
+    "completion_tokens": 406,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 2365,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2771
+  }
+}

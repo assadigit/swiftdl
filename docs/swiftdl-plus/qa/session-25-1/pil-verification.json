@@ -1,0 +1,88 @@
+{
+ "captures": {
+  "settings-queue-light": {
+   "ink": 0.4982
+  },
+  "settings-queue-dark": {
+   "ink": 0.4982
+  },
+  "settings-queue-timing-light": {
+   "ink": 0.5357
+  },
+  "settings-queue-timing-dark": {
+   "ink": 0.5355
+  },
+  "settings-speed-after-light": {
+   "ink": 0.4857
+  },
+  "settings-speed-after-dark": {
+   "ink": 0.4855
+  },
+  "filetypes-torrents-light": {
+   "ink": 0.4212
+  },
+  "filetypes-torrents-dark": {
+   "ink": 0.4343
+  },
+  "filetypes-torrents-top-light": {
+   "ink": 0.4189
+  },
+  "filetypes-torrents-top-dark": {
+   "ink": 0.4206
+  },
+  "about-fork-light": {
+   "ink": 0.4194
+  },
+  "about-fork-dark": {
+   "ink": 0.4194
+  },
+  "about-fork-hover-light": {
+   "ink": 0.4194
+  },
+  "about-fork-hover-dark": {
+   "ink": 0.4194
+  }
+ },
+ "pairs": {
+  "settings-queue": 187.6,
+  "settings-queue-timing": 187.5,
+  "settings-speed-after": 187.8,
+  "filetypes-torrents": 188.3,
+  "filetypes-torrents-top": 187.3,
+  "about-fork": 188.5,
+  "about-fork-hover": 188.3
+ },
+ "fork": {
+  "light": {
+   "inkInButton": 0.1536,
+   "note": "the View on GitHub label + border, DPR2 crop"
+  },
+  "dark": {
+   "inkInButton": 0.1539,
+   "note": "the View on GitHub label + border, DPR2 crop"
+  }
+ },
+ "hover": {
+  "light": {
+   "meanAbsDiff": 18.448,
+   "note": "DOM: light alpha .055 -> .094; dark #252525 -> #333333"
+  },
+  "dark": {
+   "meanAbsDiff": 36.792,
+   "note": "DOM: light alpha .055 -> .094; dark #252525 -> #333333"
+  }
+ },
+ "glyph": {
+  "light": {
+   "inkInIconBox": 0.1242,
+   "meanDev": 17.59,
+   "note": "the horseshoe-magnet stroke, 1.8-width, DPR2 crop"
+  },
+  "dark": {
+   "inkInIconBox": 0.125,
+   "meanDev": 14.59,
+   "note": "the horseshoe-magnet stroke, 1.8-width, DPR2 crop"
+  }
+ },
+ "pass": true
+}

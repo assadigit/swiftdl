@@ -581,8 +581,12 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
           return { ok: false, error: String(e?.message || e) };
         }
       case "magnet": {
-        const { enabled } = await getSettings();
-        if (!enabled || (await siteDisabled(pageUrl))) return { ok: false };
+        const settings = await getSettings();
+        if (!settings.enabled || (await siteDisabled(pageUrl))) return { ok: false };
+        // Session 25: the Torrents group rules magnet clicks now (the gate's
+        // sixth group, spec §14). A missing group is undefined, never false —
+        // an older store is unaffected until the app's six-group push lands.
+        if (settings.fileTypes?.groups?.Torrents?.on === false) return { ok: false };
         try {
           await sendToApp({ url: msg.url, referrer: pageUrl });
           flashBadge("✓", "#2f9e6a", tabId);

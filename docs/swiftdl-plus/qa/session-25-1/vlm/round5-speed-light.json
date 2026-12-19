@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) **Section headings / rows:**\n- **Speed limit** — \"Shared across all downloads\"; segmented control (Off, 256 KB/s, 1.00 MB/s, 5.00 MB/s, 10.0 MB/s) plus a \"Custom\" input with KB/s unit\n- **Proxy** — \"Like http://127.0.0.1:8080 or socks5://127.0.…\", value: None\n- **Debrid service** — \"Links from file-hosting sites the service s…\", value: Real-Debrid (options AllDebrid, Premiumize)\n- **Debrid API token** — \"From the service's account page: real-debri…\", value: Not used\n- **Network address** — cut off at the bottom of the visible area\n\n(Sidebar: Settings — General, Speed, Queue, Browser, File types, Notifications, About. Footer: Cancel / Save.)\n\n2) **No queue-related rows.** No \"Connections per download,\" \"Simultaneous downloads,\" or \"Named queues\" appear on this tab — those belong to the Queue tab.\n\n3) **Yes**, a \"Speed limit\" section is present, with Off currently selected and a custom KB/s field.\n\n4) **Layout problems:**\n- The **Debrid service** control is cramped: \"Real-Debrid\" overflows/clips against \"AllDebridPremiumize\", and the text runs over the dropdown boundary — text is cut off (\"Real-Debrid\" pressed against the edge).\n- The **Network address** row is clipped at the bottom of the panel (its value field is cut off by the footer bar).\n- Descriptions are truncated mid-word with \"…\" (acceptable ellipsis, but tight column widths).\n- The speed-limit option row extends past the card's right padding edge slightly.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797712145,
+  "id": "20261220042858fcdfc2f12e054b10",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261220042858fcdfc2f12e054b10",
+  "usage": {
+    "completion_tokens": 387,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 2320,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2707
+  }
+}

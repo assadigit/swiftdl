@@ -1,0 +1,17 @@
+{
+ "heading": "timing card scrolled into view",
+ "visibleRows": [
+  "When all downloads finish",
+  "Start the queue at",
+  "Daily download window"
+ ],
+ "whenDoneOn": "nothing",
+ "whenDoneButtons": [
+  "Nothing",
+  "Quit SwiftDL+",
+  "Sleep",
+  "Shut down"
+ ],
+ "dailyStart": "",
+ "dailyEnd": ""
+}

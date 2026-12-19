@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "# Review of Settings Dialog (Queue Tab)\n\n**1) Is the 'Queue' tab selected?**\nYes. In the left sidebar, \"Queue\" is highlighted with a filled rounded rectangle, while the other items (General, Speed, Browser, File types, Notifications, About) are unselected.\n\n**2) Which rows are visible?**\n- **Connections per download** — \"More connections are faster on servers that limit each one\"\n- **Simultaneous downloads** — \"Others wait in the queue\"\n- **Named queues** — description text plus a multiline input containing \"Large files = 1\"\n- **When all downloads finish** — \"Happens once, then goes back to doing nothing\" (partially visible at the bottom)\n\n**3) Do the steppers show values (8, 3)?**\nYes.\n- Connections per download stepper: **8** (− / 8 / +)\n- Simultaneous downloads stepper: **3** (− / 3 / +)\n\n**4) Any layout problems?**\n- **Bottom row clipped**: The \"When all downloads finish\" row is cut off — only its title and first line of description show, and any control for it (e.g., a dropdown) is hidden behind/above the Cancel/Save footer. The dialog appears to need scrolling, but there's no visible scroll affordance.\n- **Background bleed-through**: The dimmed app behind the modal shows clipped text (e.g., \"Preview · simulated downloads\", \"Annual Report 2026\", truncated sidebar items at the bottom). This is normal for a modal backdrop, but the background app itself seems to have clipped/overlapping content behind the dialog.\n- **Minor**: The \"Named queues\" description and text area push the last row very close to the footer, contributing to the clipping issue. Otherwise, spacing, alignment of steppers, and text legibility within the dialog are fine.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797712118,
+  "id": "2026122004283128edac3f01ba4b84",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026122004283128edac3f01ba4b84",
+  "usage": {
+    "completion_tokens": 396,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 2319,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2715
+  }
+}

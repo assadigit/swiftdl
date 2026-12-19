@@ -162,8 +162,9 @@ fn post(port: u16, body: &str) -> Option<Value> {
 }
 
 /// Persists the pushed groups to settings.json with no app running (spec
-/// §9): read, tidy (all five once, disjoint, capped — what the app's own
-/// save path would have done), bump the rev, write back. `enabled` is the
+/// §9): read, tidy (all six once, disjoint, capped — what the app's own
+/// save path would have done; a five-group write from an older popup gets
+/// Torrents defaulted in), bump the rev, write back. `enabled` is the
 /// master switch, when the popup sent one along. Fails only on disk trouble,
 /// so the extension can retry on its next reply.
 fn save_file_types(path: &std::path::Path, groups: &Value, enabled: Option<bool>) -> Result<(), String> {
@@ -284,7 +285,10 @@ mod api_tests {
         assert!(!saved.file_type_groups[0].on, "Videos off carried over");
         assert_eq!(saved.file_type_groups[0].extensions, vec!["mp4".to_string(), "mkv".to_string()], "extensions tidied: lowercase, deduped, dotless");
         assert!(!saved.take_over_downloads, "the master switch was persisted");
-        assert_eq!(saved.file_type_groups.len(), 5, "all five groups present after tidy");
+        assert_eq!(saved.file_type_groups.len(), 6, "all six groups present after tidy — Torrents defaults in (Session 25)");
+        assert_eq!(saved.file_type_groups[4].name, "Torrents", "the sixth group is Torrents, in GROUP_ORDER's slot");
+        assert!(saved.file_type_groups[4].on, "a five-group write from an older popup leaves Torrents on");
+        assert_eq!(saved.file_type_groups[4].extensions, vec!["torrent".to_string()], "Torrents defaults to its one-extension list");
 
         // A second write over the saved file: the rev climbs from where it
         // was, and a group's `on` flag carries through the read-tidy-write.

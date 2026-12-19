@@ -54,6 +54,10 @@ const P: Record<string, string> = {
   catOther: '<g stroke-width="1.8"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></g>',
   catMusic: '<g stroke-width="1.8"><path d="M10 17V5l10-2v12"/><circle cx="7" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></g>',
   catPrograms: '<g stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 6.5h.01M11 6.5h.01"/></g>',
+  // Session 25: the Torrents group's horseshoe magnet — the two poles and
+  // their keeper bar, in the family's 1.8-stroke inner-<g> style (neutral
+  // currentColor, DECISIONS #39).
+  catTorrent: '<g stroke-width="1.8"><path d="M7 3.5v8.5a5 5 0 0 0 10 0V3.5"/><path d="M7 8h4M13 8h4"/></g>',
   music: '<path d="M9 17.5V6.3l10-1.8v11"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/>',
   app: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9h17"/><path d="M6.6 6.8h.01M9 6.8h.01" stroke-width="2.2"/>',
   archive: '<path d="M12 3.3 20 7.4v9.2l-8 4.1-8-4.1V7.4z"/><path d="m4 7.4 8 4.1 8-4.1M12 11.5v9.2M8 5.3l8 4.1"/>',
@@ -109,13 +113,16 @@ const GATE_GROUPS: [string, string][] = [
   ["Documents", "pdf doc docx xls xlsx ppt pptx odt txt rtf epub csv md"],
   ["Compressed", "zip rar 7z tar gz tgz xz bz2 zst iso img"],
   ["Pictures", "jpg jpeg png gif webp svg bmp heic avif"],
+  ["Torrents", "torrent"],
   ["Others", "exe msi dmg pkg deb rpm apk appimage msix bat jar"],
 ];
-/** The gate groups SwiftDL starts with: all five on (spec §8.1 shape minus
- *  rev/pendingSync, which live in the extension's store only). */
+/** The gate groups SwiftDL starts with: all six on, Torrents the sixth
+ *  (Session 25; spec §8.1 shape minus rev/pendingSync, which live in the
+ *  extension's store only). */
 export const defaultFileTypeGroups = (): FileTypeGroup[] => GATE_GROUPS.map(([name, e]) => ({ name, on: true, extensions: e.split(" ") }));
-/** The order groups are searched in (first wins on an untidied duplicate). */
-export const GROUP_ORDER = ["Videos", "Documents", "Compressed", "Pictures", "Others"];
+/** The order groups are searched in (first wins on an untidied duplicate).
+ *  Torrents sits before Others — the catch-all stays last. */
+export const GROUP_ORDER = ["Videos", "Documents", "Compressed", "Pictures", "Torrents", "Others"];
 
 // The gate's classify (spec §8.3), aligned with extension/filetypes.js: the
 // truth table extension/tests/filetypes-fixture.json is asserted against both
@@ -135,7 +142,7 @@ export function gateExtOf(name: string | null | undefined): string {
   return normExt(base.slice(dot + 1));
 }
 
-/** Which of the five groups a file falls in (spec §8.3): the name's
+/** Which of the six groups a file falls in (spec §8.3): the name's
  *  extension decides when a group lists it; a name with no extension (or
  *  one no group lists) falls back to the MIME type; anything still
  *  unrecognised is the catch-all. `groups` is the resolved store (spec §8.1
@@ -173,6 +180,16 @@ export function takesOver(filename: string | null | undefined, groups?: FileType
   const group = classify(filename, undefined, groups as Record<string, { on: boolean; extensions: string[] }> | undefined);
   const g = (groups || []).find((x) => x.name === group);
   return { group, takes: !groups || !groups.length ? true : g ? g.on : true };
+}
+
+/** Whether the Torrents group is on — the rule magnet links follow on the
+ *  interception surfaces (the clipboard offer here, the extension's magnet
+ *  click; Session 25 §3). A missing group or list means on, the same
+ *  missing-means-on fallback takesOver uses, so an older store is
+ *  unaffected until the six-group push lands. */
+export function torrentTakes(groups?: FileTypeGroup[]): boolean {
+  const g = (groups || []).find((x) => x.name === "Torrents");
+  return !groups || !groups.length ? true : g ? g.on : true;
 }
 
 /** The category a file name falls in, by extension. */
