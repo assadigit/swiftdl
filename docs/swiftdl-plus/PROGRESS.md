@@ -546,6 +546,83 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 21.2 — Release 0.9.12 cut per the UX refresh spec §7 (2026-12-19)
+
+The Session 21 release (the upstream mirror pack A, DECISIONS #57)
+ships. The cut: the Session 21.1 commit 98350ea and the release chore
+e0314d4 (version strings 0.9.11 -> 0.9.12 across workspace Cargo.toml,
+the three swiftdl-* Cargo.lock blocks, tauri.conf.json,
+extension/manifest.json; CHANGELOG [Unreleased] -> [0.9.12] -
+2026-12-19 with the compare-link pair), tag v0.9.12 pushed to origin.
+The Actions capacity wall re-tested on ALL FOUR tags exactly as the
+user's instruction and §7's carried items ask: the v0.9.12 dispatch AND
+the carried v0.9.11/v0.9.10/v0.9.9 completion dispatches all return the
+recorded 422 "Actions has been disabled for this repository" (the two
+Release runs from 2026-12-17 still sit queued) — all three carried
+items stay pending with their notes intact. On the standing §0.6
+fallback the release was cut manually through the REST API: release
+488710007 created as a draft with the workflow's own note shape
+(CHANGELOG section + Install + the honest pending-platforms note
+naming all four tags), assets uploaded (the cross-built Windows
+installer + swiftdl-extension.zip + swiftdl-firefox.xpi from the tag
+worktree), SHA256SUMS.txt computed from the re-downloaded assets
+(all three hashes match the local builds — the checksums job's own
+order), then published — live as latest with 4 assets. The Windows
+cross-build (the 0.9.11 way, details in DECISIONS #57): the sandbox
+was recycled so the toolchain was rebuilt from scratch — LLVM 20.1.8
+from apt.llvm.org debs extracted userland (no root), xwin 0.10 splat
+(--use-winsysroot-style) for the SDK, clang-cl for C + lld-link for
+the link, aws-lc-sys's hrss gate + intrinsic header order solved
+(OPENSSL_NO_SSE2_FOR_TESTING + clang's own intrinsic headers first —
+the two halves of DECISIONS #56's recipe, rediscovered
+from the raw errors), NSIS 3.11-1 (trixie's, replacing the retired
+3.08) + Win/RestartManager.nsh from kichik/nsis + the
+nsis_tauri_utils v0.6.1 plugin through the merged NSIS_PATH/NSISDIR
+prefix, the appindicator stub .pc entries for the bundler's tray
+probe. Installer verified: PE32 GUI NSIS, 7,050,011 bytes, sha256
+1fedf886...f1093568; the embedded frontend byte-exact as brotli q9
+blobs (the changed main/download JS + both CSS companions); the
+extension legs verified inside the installer (the widened scheme
+filter + MIME_EXT in both legs, manifest 0.9.12); the compiled A2
+refusal literal found in the exe. All session-21 gates green at the
+tag (npm run check 12 groups incl. §22, extension harness exit 0,
+cargo test --workspace 112/0/11, vite build 476 ms).
+
+**Risks / blockers:** the account-level Actions hold (the standing
+wall) — re-run release.yml on v0.9.9/v0.9.10/v0.9.11/v0.9.12 when
+capacity returns and remove the pending notes. Next session: 22
+(R4 pack B part 1 — the updater cluster a863fe86 + c4b4d9e6 mirrored
+to THIS repo, §6, release v0.9.13).
+
+
+## Session 21.1 — the upstream mirror pack A: three small fixes (2026-12-19)
+
+Package R4 pack A of the UX refresh spec (§5), DECISIONS #57: the
+three small upstream commits mirrored — behavior and tests, not their
+CHANGELOG lines or formatting quirks, ported close to verbatim where
+our forked files still matched (all five touched files did; the full
+patches fetched with the GitHub get_commit tool). A1 e8b4b4e: the
+context-menu scheme filter widened (magnet/ftp right-clicks now hand
+over instead of drawing the red "!"), plus our fork's "anyway"
+message path widened to keep both filters on the app's accepted set.
+A2 c3ad801: rpc.rs's jsonrpc hand-over trims + allowed_handover_url
+(all four schemes, case-insensitive) with the aria2.addUri-style
+dispatch assertions. A3 d857609: probe.rs infers the extension for
+extensionless media links (ext_from_mime/ext_from_query + the
+(raw_name, inferred_ext) match arm) with both upstream tests ported
+(engine 14 → 16), the two composer surfaces resolve the
+suggested-name category/dir, and the extension's grabbed-media
+fallback names carry the same MIME_EXT map; mock.ts mirrors the
+inference for the QA capture. Contract §22 added; §1–§21 kept green;
+test_extension.cjs extended with the context-menu scheme section.
+QA in qa/session-21-1/ (unit evidence captured to files, the
+mock-driven composer captures light+dark showing the inferred
+.mp4/Video, the row's r-ext chip, PIL PASS, one light VLM round —
+0C/0M).
+
+**Risks / blockers:** none.
+
+
 ## Session 20.2 — Release 0.9.11 cut per the UX refresh spec §7 (2026-12-19)
 
 The Session 20 release (the redesigned empty dashboard, DECISIONS #56)

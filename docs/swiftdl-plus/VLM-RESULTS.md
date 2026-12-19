@@ -1,4 +1,29 @@
 
+## Session 21.1 — the one light check on A3's UI effect (2026-12-19)
+
+Evidence for the upstream mirror pack A (DECISIONS #57). Per the spec
+§5's QA note, VLM is not required for A1/A2 (backend filters); ONE
+light round checks A3's UI effect — the inferred extension in the
+composer. Full output in qa/session-21-1/vlm/round1-composer-inferred.json.
+
+**Round 1 — the composer with the extensionless CDN link
+(mime_type=video_mp4), light theme.** SHIP 0 Critical / 0 Major on
+the A3 surface: "1) videoplayback.mp4 2) Video 3) Yes — film-strip
+icon, Video category, Downloads/Video folder all match video_mp4.
+4) The dialog renders cleanly" — the inferred .mp4 extension, the
+Video category and the tile/folder consistency all read at a glance,
+exactly the fix's point (before the mirror the field read a bare
+extensionless name and the row's extension chip was blank). The
+reviewer's flagged background items were investigated and closed as
+non-defects: the "clipped sidebar/rows" are the modal dialog
+overlaying the dimmed app behind it (expected), and the truncated
+error-row text is a pre-existing 820px-width row-rendering behavior
+behind the dialog, unchanged by this session. The DOM truth behind
+the capture (filename "videoplayback.mp4", chips Video +
+Downloads / Video) is recorded in ev-composer-inferred.json, and the
+row's r-ext chip "MP4" in row-r-ext-light.png.
+
+
 ## Session 20.1 — the empty-dashboard review (2026-12-19)
 
 Evidence for the redesigned empty dashboard (DECISIONS #56). Full

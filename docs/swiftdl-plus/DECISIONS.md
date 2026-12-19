@@ -2045,6 +2045,81 @@ at the repo root).
     re-downloaded assets (all three hashes match); release 488655621
     published live as latest with the honest pending-platforms note.**
 
+57. **Session 21.1/21.2 — the upstream mirror pack A + Release
+    0.9.12 (2026-12-19): the three small upstream fixes mirrored
+    per §5, contract §22, and the standing four-tag wall re-test.**
+    A1 e8b4b4e: extension/background.js's context-menu filter widened
+    verbatim (`/^(https?|ftp|magnet):/i` + upstream's comment line —
+    a magnet right-click drew the red "!" before), and our fork's
+    "anyway" message path widened to the same set (upstream's diff
+    shows no message path — the spec §5 keep-both-schemes-consistent
+    clause; the error text becomes "not a web, ftp or magnet link");
+    the shouldTake blob/data/file gate deliberately untouched.
+    A2 c3ad801: rpc.rs's swiftdl.download hand-over trims the URL and
+    gates through the new allowed_handover_url (case-insensitive, all
+    four schemes), the trimmed URL lands in Incoming; tests = upstream's
+    five unit assertions + ftp/magnet handovers through the jsonrpc
+    dispatch mirroring the aria2.addUri ~245 endpoint's pattern.
+    A3 d857609: probe.rs's ext_from_mime (32-entry media/image/doc/
+    archive map) + ext_from_query (mime_type/mime/content-type hints,
+    underscore-normalized) with the (raw_name, inferred_ext) match
+    arm so extensionless media links get a .ext (content-type read
+    once up front; wants_html reads raw_name); download.ts's
+    confirmView and main.ts's probe() resolve the suggested-name
+    category/dir through catOf/catDir (our fork's add.cat line kept);
+    content.js and popup.js carry the MIME_EXT fallback map;
+    mock.ts's probe_url mirrors the query-hint inference for the QA
+    capture. Tests: engine 14 → 16 (both ported probe.rs inference
+    tests incl. the local 206-server probe), the app 96 with the
+    extended rpc test; test_extension.cjs drives the captured
+    contextMenus.onClicked listener (magnet/ftp/http hand over,
+    javascript:/file: flash the red "!", 3 green check marks) and
+    the "anyway" path's four-scheme acceptance; §22 added to the
+    contract suite (§1–§21 green, 12 groups). QA in qa/session-21-1/
+    (unit evidence captured to files; the mock-driven composer
+    captures light+dark showing videoplayback.mp4/Video/Downloads-
+    Video from an extensionless CDN link with a mime_type=video_mp4
+    hint, the row's r-ext chip MP4; PIL PASS incl. the light/dark
+    theme delta 207.2 vs 37.3; one light VLM round on A3's UI effect
+    — 0C/0M). Release 0.9.12 cut per §7 on the standing §0.6
+    fallback: the Actions capacity wall re-tested on ALL FOUR tags
+    (the v0.9.12 dispatch AND the carried v0.9.11/v0.9.10/v0.9.9
+    completion dispatches all 422 "Actions has been disabled for this
+    repository"; the two Release runs from 2026-12-17 still sit
+    queued — all three carried items stay pending with their notes
+    intact), the Windows installer cross-built in-sandbox from the
+    v0.9.12 tag source (worktree; LLVM 20.1.8 from apt.llvm.org debs
+    extracted userland — the sandbox has no root, the clang-cl
+    symlink the Debian packaging omits added; the xwin
+    --use-winsysroot-style SDK splat (VC 14.44.17.14 + Windows SDK
+    26100) consumed through a space-free symlink tree because the
+    "Windows Kits" space breaks cargo's flag splitting; lld-link as
+    the rustc linker with /LIBPATH link-args; aws-lc-sys 0.47 under
+    clang-cl taking clang's OWN intrinsic headers FIRST in the
+    include order (the SDK's MSVC emmintrin.h leaves _mm_* undefined
+    at link) and OPENSSL_NO_SSE2_FOR_TESTING as the
+    MSVC-equivalent scalar hrss gate (hrss.c's `defined(__clang__)`
+    pulls clang-cl into the SSE2 vector path, where clang cannot |=
+    on union __m128i the way MSVC accepts); the appindicator stub
+    .pc entries; CARGO_BUILD_JOBS=1; NSIS 3.11-1 from Debian trixie
+    (the 12-era 3.08-3+deb12u1 retired with the sandbox's trixie)
+    + the upstream Win/RestartManager.nsh from kichik/nsis + the
+    nsis_tauri_utils v0.6.1 plugin through the merged
+    NSIS_PATH/NSISDIR prefix):
+    SwiftDL_0.9.12_x64-setup.exe 7,050,011 bytes PE32 GUI NSIS
+    (+5,215 over 0.9.11), sha256
+    1fedf886f4303d9a2ee89e774ecbaf568ce26234adbaa3bf7f87a962f1093568,
+    unsigned like the CI default; the embedded frontend verified the
+    0.9.11 way (the changed main JS and download JS byte-exact as
+    brotli q9 lgwin22 blobs inside the shipped exe, plus both CSS
+    regression companions), the extension legs verified inside the
+    installer (the widened scheme filter and MIME_EXT present in
+    both the chromium and firefox legs, manifest 0.9.12) and the
+    compiled A2 refusal literal found in the exe; SHA256SUMS from
+    the re-downloaded assets (all three hashes match); release
+    488710007 published live as latest with the honest
+    pending-platforms note.**
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

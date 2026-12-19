@@ -5,17 +5,21 @@
 > `docs/swiftdl-plus/UX-REFRESH-AND-UPSTREAM-MIRROR-SPEC.md`
 > (authored by Session 18.3 after Release 0.9.9; assets landed at
 > `assets/swiftdl-plus/empty-state-outline-v1/`). **Sessions 19
-> (Package R1, the button system, v0.9.10) and 20 (Package R2+R3, the
-> redesigned empty dashboard — the hero CTA, the text-button pitch,
-> the outline art, the connected-browser gate — v0.9.11) are SHIPPED
-> and released** (DECISIONS #55/#56; the Actions capacity wall
-> persists — the v0.9.9, v0.9.10 and now v0.9.11 macOS/Linux
-> installers stay pending a workflow re-run when capacity returns).
-> **The next package is Session 21 (R4 pack A: the three small
-> upstream fixes — the magnet/ftp context-menu filter e8b4b4e, the
-> rpc add scheme-widening c3ad801, the extensionless-media extension
-> inference d857609), §5 of the spec, release v0.9.12.** Work only
-> the current package per the spec's §0 contract, and take the
+> (Package R1, the button system, v0.9.10), 20 (Package R2+R3, the
+> redesigned empty dashboard, v0.9.11) and 21 (Package R4 pack A, the
+> three small upstream fixes — the magnet/ftp context-menu filter
+> e8b4b4e, the rpc add scheme-widening c3ad801, the
+> extensionless-media extension inference d857609 — v0.9.12) are
+> SHIPPED and released** (DECISIONS #55/#56/#57; the Actions capacity
+> wall persists — the v0.9.9, v0.9.10, v0.9.11 and now v0.9.12
+> macOS/Linux installers stay pending a workflow re-run when capacity
+> returns; re-tested on all four tags at the 0.9.12 cut, all 422).
+> **The next package is Session 22 (R4 pack B part 1: the updater
+> cluster mirrored to THIS repo — a863fe86's stream + verify install
+> and c4b4d9e6's one-line banner actions, with every URL/allowlist/
+> test remapped from harshsinghsv/swiftdl to assadigit/swiftdl), §6
+> of the spec, contract §23 part 1, release v0.9.13.** Work only the
+> current package per the spec's §0 contract, and take the
 > next-session prompt from its §8. Everything below is the pre-0.9.1
 > standing handoff, kept for context and history.
 

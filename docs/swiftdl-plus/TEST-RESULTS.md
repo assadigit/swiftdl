@@ -1,4 +1,24 @@
 
+## Session 21.1 / 21.2 — the battery at the release state (2026-12-19)
+
+The 0.9.12 cut battery (the upstream mirror pack A + the version
+bumps; DECISIONS #57). Environment: Node 24.23.0, agent-browser
+(Chrome headless), PIL (Pillow), Rust 1.100.1, cargo test --workspace
+**run and green** this time (Rust sources changed: probe.rs + rpc.rs),
+LLVM 20.1.8 + xwin splat + NSIS 3.11-1 for the release cross-build.
+
+| Command | Result |
+|---|---|
+| `npm run check` | **PASS** — 12 contract groups; §22 the new Session-21 mirror-pack contract ("context-menu and \"anyway\" filters take http/https/ftp/magnet, the jsonrpc hand-over gates through allowed_handover_url on all four schemes, probe.rs infers extensions for extensionless media links"); §1–§21 unchanged and green |
+| `node tools/test_extension.cjs` | **PASS** — exit 0, now including the context-menu scheme-filter section (the captured onClicked listener: magnet/ftp/http hand over with the green check, javascript:/file: flash the red "!" — 2 red, 3 green) and the "anyway" path's four-scheme acceptance/refusal |
+| `cargo test --workspace` | **PASS** — 112 passed / 0 failed / 11 ignored (engine 16 — +2 ported probe.rs inference tests incl. the local 206-server probe; app 96 with the extended swiftdl.download test asserting the four schemes through the dispatch + the five allowed_handover_url assertions; the exact three mirrored test names recorded in qa/session-21-1/unit/cargo-test.txt) |
+| QA captures (qa/session-21-1/) | the spec's session-21 QA shape: unit evidence captured to files (extension-cjs.txt, cargo-test.txt, npm-check.txt) + one mock-driven UI capture flow — the composer with an extensionless CDN link (mime_type=video_mp4 hint) shows videoplayback.mp4 / Video / Downloads-Video in BOTH themes (composer-inferred-light/dark.png), and after Add the row carries the r-ext chip MP4 (row-r-ext-light.png); ev-composer-inferred.json carries the DOM truth |
+| PIL (pil-verification.json) | **all green** — all three captures non-blank (ink 0.53–0.57); the light/dark composer pair materially different (mean 207.2 vs 37.3, delta 169.9 — the theme swap is real) |
+| VLM (qa/session-21-1/vlm/) | **one light round on A3's UI effect (the spec's ask; A1/A2 backend — no VLM)** — SHIP 0C/0M: "videoplayback.mp4" filename, "Video" category, tile/folder consistent with video_mp4; the flagged background truncations are the modal overlay and a pre-existing row-rendering behavior, not session-21 defects |
+| Local windows-latest leg | **PASS** — the cross-compile from the tag worktree green + the NSIS pass (LLVM 20.1.8 from apt.llvm.org userland debs + the clang-cl symlink; xwin winsysroot splat via a space-free symlink tree; clang-cl for C with clang's own intrinsic headers first + OPENSSL_NO_SSE2_FOR_TESTING as the scalar hrss gate; lld-link for the link; the appindicator stub .pc entries; CARGO_BUILD_JOBS=1; NSIS 3.11-1 + kichik's Win/RestartManager.nsh + nsis_tauri_utils v0.6.1 through the merged NSIS_PATH/NSISDIR prefix): SwiftDL_0.9.12_x64-setup.exe, 7,050,011 bytes, PE32 GUI NSIS, sha256 1fedf886...f1093568; the embedded frontend verified the 0.9.11 way (the changed main/download JS byte-exact as brotli q9 lgwin22 blobs inside the shipped exe + both CSS regression companions), the extension legs verified inside the installer (the widened scheme filter + MIME_EXT in both legs, manifest 0.9.12), and the compiled A2 refusal literal found in the exe |
+| Published release | **v0.9.12 live (latest)** — 4 assets: SwiftDL_0.9.12_x64-setup.exe + swiftdl-extension.zip + swiftdl-firefox.xpi + SHA256SUMS.txt (assembled exactly as the checksums job would, from the re-downloaded assets — all three hashes match the local builds); the macOS/Linux installers honestly pending the Actions capacity wall (the wall re-tested on ALL FOUR tags — the v0.9.12 dispatch and the carried v0.9.11/v0.9.10/v0.9.9 completion dispatches all 422) with the re-run path recorded in the notes |
+
+
 ## Session 20.1 / 20.2 — the battery at the release state (2026-12-19)
 
 The 0.9.11 cut battery (the redesigned empty dashboard + the version
