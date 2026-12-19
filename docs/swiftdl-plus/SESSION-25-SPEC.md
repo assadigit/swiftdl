@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Authored | 2026-12-20 (Session 24.3 — the planning session after Release 0.10.1) |
-| Status | Approved — owner-directed in chat, 2026-12-20 |
+| Status | Shipped — Session 25.1, commit `8718ab2` (2026-12-20) |
 | Base line | `main` @ `4116b99` (Release 0.10.1 recorded) |
 | Plan | 1 working session (25), three parts; release only on the owner's directive |
 | Companion docs | `NEXT-SESSION.md` (the kickoff prompt), `DECISIONS.md` (#62), `PROGRESS.md`, `docs/spec-filetype-gate.md` (amended by §3 below), `qa/session-25-spec/` (the owner's directive evidence) |

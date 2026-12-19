@@ -2426,6 +2426,53 @@ at the repo root).
     becomes the Session 25 kickoff prompt pointing at the spec; the
     expected release is v0.11.0 on the owner's directive.
 
+63. **Session 25.1 — the owner's second post-plan batch shipped: the
+    About fork button, the Torrents gate group, the Queue settings tab.**
+    Session 25 executed SESSION-25-SPEC.md §2/§3/§4 exactly, one session,
+    all green and pushed (`8718ab2`). §2: the About panel's "SwiftDL+
+    fork on GitHub" row above Debug log, riding the existing `open_url`
+    command with the canonical https://github.com/assadigit/swiftdl — the
+    §24 contract holds every github.com literal in main.ts to the fork's
+    own origin (the updater's Session-22 rule, extended to the UI).
+    §3: the gate's sixth group Torrents across all four synchronized
+    copies — two-sense membership (the magnet scheme inherent and never
+    a chip, the torrent extension an ordinary editable one), fixture T12
+    flipped to Torrents with T22 (Torrents off, gate field T3's shape)
+    and T23 (the removed-chip fall-through, T10's shape) added, the
+    background "magnet" hand-off and the app's clipboard offer now
+    following the group's toggle with the missing-means-on fallback
+    (an older store unaffected until the six-group push lands), the
+    explicit-intent surfaces (context menu, composer paste, "anyway",
+    the local RPC hand-over) left ungated per the gate spec's §3/§6
+    rule, and docs/spec-filetype-gate.md amended with §14 (title line
+    now "amended: §14 — Torrents"; §5/§8.3/§12 stand as history). §4:
+    the Queue tab (the inbox glyph) between Speed and Browser — the
+    three owner-named rows and the queue-timing card moved verbatim out
+    of Speed. **This entry's one recorded reading:** the spec describes
+    the panel as "`<h2>Queue</h2>` and two set-groups", so the
+    Automation h2 retires with the move — the timing rows sit as the
+    panel's second set-group under the single Queue heading (the
+    owner's screenshot card preserved row-for-row; if the owner would
+    rather keep an "Automation" heading over the card, the revert is
+    one markup line back into the queue panel — no logic knows the
+    difference). Battery: npm check green with the new §24 group (15
+    groups, §1–§24), the extension harness green with the flipped T12
+    sims plus the magnet-case sims (20 fixture rows), cargo
+    test --workspace RUN (settings.rs + native_host.rs touched, the
+    toolchain rebuilt in the recycled sandbox) and green at 125/0/11 —
+    app 109, engine 16, identical counts to the 0.10.1 baseline.
+    QA under qa/session-25-1/: 14 DPR-2 mock captures light+dark, 14
+    ev-*.json DOM truths, PIL PASS (non-blank, pairs ~187–189 apart, the
+    fork label ink, the hover fill change 18.4/36.8 mean-abs, the
+    catTorrent stroke ink), 8 VLM rounds to 0 Critical / 0 Major after
+    triage (the Debrid "clipping" claim refuted by DOM geometry —
+    scrollWidth == clientWidth in a 505px row, a pre-existing surface
+    besides; the catTorrent glyph reads as a magnet at 16px in both
+    themes, one faint-crossbar minor recorded). CHANGELOG [Unreleased]
+    carries the owner's next cut — expected v0.11.0 (two Added + one
+    Changed) on the owner's directive, via the §0.5 lane with the
+    out-of-CI Windows installer path if the Actions wall still stands.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

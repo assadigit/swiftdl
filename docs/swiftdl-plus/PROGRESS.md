@@ -546,6 +546,83 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 25.1 — the owner's second post-plan batch: the About fork button, the Torrents gate group, the Queue settings tab (2026-12-20)
+
+Session 25 executed `docs/swiftdl-plus/SESSION-25-SPEC.md` (Session 24.3's
+plan, DECISIONS #62) end to end in one session, all three parts:
+
+**§2 the About fork button** — Settings → About gains a "SwiftDL+ fork on
+GitHub" row (the "View on GitHub" button, `.btn sm`) above the Debug log
+row, wired beside `set-log` through the existing `open_url` command with
+the canonical `https://github.com/assadigit/swiftdl` — the same URL
+`update.rs` points every check at; the §24 contract holds that every
+github.com literal in main.ts is the fork's own and the original repo's
+owner appears nowhere.
+
+**§3 the Torrents gate group** — the file-type gate's sixth group across
+all four synchronized copies (`extension/filetypes.js`, `util.ts`'s
+GATE_GROUPS/GROUP_ORDER, `settings.rs`'s BUILT_IN_GROUPS/GROUP_ORDER as
+six-entry arrays, and the fixture: T12 flipped to Torrents, T22/T23
+added). Two-sense membership: the `magnet:` scheme is inherent (never a
+chip; the cover line states it), the `torrent` extension an ordinary
+editable chip. The background's `"magnet"` hand-off and the app's
+clipboard offer now follow the group's toggle (missing group means on —
+an older store is unaffected until the six-group push lands); `.torrent`
+rides the existing `shouldTake` classify path; the explicit-intent
+surfaces (context menu, composer paste, "anyway", the local RPC
+hand-over) stay ungated per the gate spec's §3/§6 rule, restated as the
+gate spec's new §14 amendment (its title line now carries "amended: §14
+— Torrents").
+
+**§4 the Queue settings tab** — `data-tab="queue"` (the inbox glyph)
+between Speed and Browser; a new `data-panel="queue"` with `<h2>Queue</h2>`
+and two set-groups: the three owner-named rows (Connections per download,
+Simultaneous downloads, Named queues — verbatim markup and ids) and the
+queue-timing card moved verbatim from Speed's Automation section (When
+all downloads finish / Start the queue at / Daily download window). The
+reading of the spec's panel description — one h2 and two set-groups —
+retires the Automation heading with the move (DECISIONS #63 records it;
+the revert is one markup block). Speed keeps the limit, proxy/debrid/
+bind, AI, phone and Local API rows; every control keeps its id and
+wiring — the Rust settings behind them are untouched.
+
+**Battery:** the sandbox was recycled — the clone re-synced, the Rust
+toolchain and sysroot rebuilt per SETUP-RUST-ENV.md (Rust 1.100.1).
+`npm run check` green with the new §24 contract group (15 groups now,
+§1–§24); `node tools/test_extension.cjs` green with the flipped T12 sims
+and the new magnet-case sims (Torrents off → ok:false quiet, on → ok:true,
+no store → ok:true; 20 fixture rows); `cargo test --workspace` RUN and
+green — 125 passed / 0 failed / 11 ignored (app 109, engine 16), counts
+identical to the 0.10.1 baseline: settings.rs's six-group model with the
+older-store reads-on rule, and native_host's persist test updated to pin
+the five-group-write-gets-Torrents-defaulted-in truth (the battery's one
+first-run catch). vite build green.
+
+**QA** (`docs/swiftdl-plus/qa/session-25-1/`): 14 DPR-2 mock captures
+light+dark at 820x520 — the Queue tab (plus the scrolled timing-card
+variant), the slimmed Speed panel, the File types panel with the Torrents
+row and its open chip editor (plus the from-the-top variant; the two
+cover all six rows), and the About fork row (base + hover); 14 ev-*.json
+DOM truths; `pil-verification.json` PASS (all captures non-blank, every
+light/dark pair differs ~187–189, the fork label's ink, the hover fill
+change measured 18.4/36.8 mean-abs, the catTorrent glyph's stroke ink in
+both themes); 8 VLM rounds — 0 Critical / 0 Major after triage (the
+panel-fold clips are the by-design scroll, the "×" and scrim bleed are
+pre-existing chrome, the Debrid "clipping" claim refuted by DOM geometry
+207px scrollWidth == clientWidth in a 505px row; the glyph reads as a
+magnet at 16px in both themes, one minor faintness note recorded).
+Honest boundaries: the real-browser magnet click both ways, the real
+`open_url` open, and the popup's Torrents row are the owner's machine.
+`computed-evidence.json` carries the full record.
+
+CHANGELOG `[Unreleased]` carries the owner's next cut (expected v0.11.0,
+two Added + one Changed — the release waits for the owner's directive).
+Commit `8718ab2` pushed to origin/main; DECISIONS #63; NEXT-SESSION.md
+refreshed.
+
+**Risks / blockers:** none.
+
+
 ## Session 24.3 — the Session 25 spec: the Queue tab, the About fork button, the Torrent magnet category (2026-12-20)
 
 The owner's second post-plan directive batch (three features, quoted
