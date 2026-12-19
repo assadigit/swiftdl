@@ -1,4 +1,27 @@
 
+## Session 20.1 / 20.2 — the battery at the release state (2026-12-19)
+
+The 0.9.11 cut battery (the redesigned empty dashboard + the version
+bumps; DECISIONS #56). Environment: Node 24.23.0, agent-browser
+(Chrome 158 headless, DPR 2), PIL (Pillow), Rust 1.100.1 (the release
+cross-compile only), LLVM 20.1.8, NSIS 3.08-3+deb12u1 + the upstream
+Win/RestartManager.nsh. Honest boundary: cargo test not run — no Rust
+source changed beyond the version strings (the 18.2/19.2 precedent;
+the 110/0/11 workspace test record at the 0.9.6 cut stands); the
+tag-source cross-compile itself ran green.
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — 1.13 s (the tag worktree); tsc clean; vite 7 assets; the art pair lands byte-identical in dist/empty/ (sha256-verified public==dist) |
+| `npm run check` | **PASS** — 12 contract groups; §21 the new Session-20 empty-dashboard contract ("hero CTA at ≈1.5× the pre-19 footprint keeping .btn.primary semantics, the borderless text-link pitch on the same openExtensionGuide flow, the owner's theme-following outline art on the dashboard-empty state alone, the R3 no-connected-browser gate, no layout hole when gated"); §12 amended with the integration-gate assertions (`connected` computed from `integration`, folded `ext = !q && !state.items.length && !connected`); §1–§20 unchanged and green |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| QA captures (qa/session-20-1/) | **24 state captures + 8 crops + 8 evidence states** — computed evidence all green: the hero 248.11×44.00 live (radius 12px, padding 20px, font-size 15px) in both themes, #empty-ext 214.09×30 as the link idiom (13px/550/accent), the art 150×122.17 at the right theme under pref=system with emulated media both directions, the gated state (connected browser mocked) with the pitch hidden and the hero centered alone on the column center (613.99 vs 614.00), the boot-resolution timing probe (ext visible at t=0 with integration null → gated at t=300 → stable at t=1801), the unchanged no-results/per-view/onboarding states re-verified |
+| PIL (pil-verification.json) | **all green** — the hero footprint measured by the flat-green bounding box in all four resting captures: 44.0 CSS px tall × 248 wide = **1.467× the pre-Session-19 30px baseline** (the spec's ≈1.5×), identical in both themes and the gated state; the art inked non-blank in both themes (lum_std 57.7 light / 51.5 dark) with the pair materially different (mean 227.8 vs 61.8 — the theme swap is real); the hover step real (resting #287C4D pixels 35,720 → 14 under hover, the #237347 token at the full 44px height); all captures non-blank |
+| VLM (qa/session-20-1/vlm/) | **two rounds to 0 Critical / 0 Major across all six state groups** (summary.json): round 1 SHIP 0C/0M on empty/gated/search/views/onboard; the hero-states group returned 1C/1M — both resolved as prompt/crop artifacts by measurement (PIL proves the #237347 hover fill; the focus ring pixel-verified #1F7A46 at 2px/offset 1 wrapping the hero's own 12px radius, with §10's locked 0 1px 2px shadow beneath it reading as the "second line") — and re-reviewed SHIP 0C/0M on the zoomed round-2 crops; the remaining minors are spec-locked values (kbd chip contrast, link weight 550) or pre-existing patterns outside this session's scope |
+| Local windows-latest leg | **PASS** — the cargo-xwin cross-compile from the tag worktree green + the NSIS pass (CARGO_BUILD_JOBS=1 for the 4 GB sandbox — the first attempt OOM-killed on the windows crate with the QA browser still resident, clean after freeing it; the appindicator stub .pc entries; NSIS via the merged NSIS_PATH/NSISDIR prefix): SwiftDL_0.9.11_x64-setup.exe, 7,044,796 bytes, PE32 GUI NSIS, sha256 ffc3b084...a891fc23, the embedded frontend verified one level deeper than 0.9.10 — the CSS, the main JS and BOTH art PNGs matched byte-exact as brotli q9 blobs inside the shipped exe (tauri's own compression settings), carrying the exact §4 rules (hero 44/20/r12/15 + icon 18 + kbd 22/12, art 150px + the data-theme swap pair, the link idiom + hover underline, .btn still 32/16/r10) with the retired 0.9.10 hero geometry absent |
+| Published release | **v0.9.11 live** — 4 assets: SwiftDL_0.9.11_x64-setup.exe + swiftdl-extension.zip + swiftdl-firefox.xpi + SHA256SUMS.txt (assembled exactly as the checksums job would, from the re-downloaded assets — all three hashes match the local builds); the macOS/Linux installers honestly pending the Actions capacity wall (the v0.9.11 dispatch and the carried v0.9.10/v0.9.9 completion dispatches all 422) with the re-run path recorded in the notes |
+
+
 ## Session 19.1 / 19.2 — the battery at the release state (2026-12-19)
 
 The 0.9.10 cut battery (the button system + the version bumps;

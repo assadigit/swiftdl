@@ -1,4 +1,51 @@
 
+## Session 20.1 — the empty-dashboard review (2026-12-19)
+
+Evidence for the redesigned empty dashboard (DECISIONS #56). Full
+outputs + the resolutions in qa/session-20-1/vlm/ (round1-*.json,
+round2-hero-states.json, summary.json).
+
+**Round 1 — six state groups, light+dark, judged without design
+context.** Five SHIP 0C/0M: the empty dashboard ("hero hierarchy is
+correct in both themes: single large green 'New download' CTA with kbd
+chip, borderless accent link below it. Outline illustration renders
+with visible strokes in light theme (dark strokes) and dark theme
+(light strokes), correctly re-themed, no broken-image icon, ~150px
+size with comfortable gap"), the gated state ("hero… present and
+visually centered in the content column; no visible layout hole,
+orphan gap, or leftover empty row where the hidden link used to be"),
+the no-results state ("tile with search-slash glyph present; no
+outline illustration or hero leaked in"), the per-view states ("all
+four preserve the small 56px tile+glyph idiom… no outline art leaked
+in; button presence matches spec"), and the onboarding banner
+("unchanged and intact in both themes"). The hero-states group
+returned the round's 1 Critical + 1 Major — both investigated with
+measurement before any change: (a) "missing the light HOVERED state
+crop" was the full-window hover capture mixed among close-up crops
+(the one-step #287C4D→#237347 fill is invisible at thumbnail scale) —
+PIL proves the hovered fill is exactly the hover token (resting-green
+pixels 35,720 → 14, hover-token green present at the full 44px
+height); (b) the "desaturated double focus ring" is two separate
+locked tokens: the 2px #1F7A46 outline (pixel-verified in the capture)
+at 1px offset wrapping the hero's own 12px radius, with §10's 0 1px
+2px primary shadow beneath it. No code change needed — re-reviewed
+instead.
+
+**Round 2 — the zoomed hero-states re-review (hover + focus crops,
+both themes, with the token facts stated).** SHIP 0C/0M: "hover fills
+in both themes read as the same solid flat green family, one step
+deeper than resting #287C4D, with no gradient, glow, or texture";
+"keyboard-focus states show a fully visible 2px accent-green ring at
+1px offset, tracking the 12px corner radius cleanly with no clipping".
+The one minor (the extension link outside the crop bounds) is covered
+by round 1, where the link is fully visible and read as clearly
+secondary. Final: 0 Critical / 0 Major across all groups; the
+remaining minors are spec-locked values (the kbd chip contrast and the
+link's 550 weight come from §10/§4 locks) or pre-existing patterns
+(the failed view's download-arrow glyph, the banner's spacing and
+helper-text truncation — all unchanged by this session).
+
+
 ## Session 19.1 — the button-system review (2026-12-19)
 
 Evidence for the rounder, more spacious button system (DECISIONS #55).

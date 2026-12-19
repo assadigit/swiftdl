@@ -1984,6 +1984,67 @@ at the repo root).
     from the re-downloaded assets; release 488612166 published live
     with the honest pending-platforms note.**
 
+56. **Session 20.1/20.2 — the redesigned empty dashboard + Release
+    0.9.11 (2026-12-19): Package R2+R3 of the UX refresh spec (§4),
+    the owner's empty-state direction — the first-run dashboard becomes
+    an inviting hero.** The art: the owner's outline pair
+    (swiftdl-empty-outline-light/dark.png) copied from the landed pack
+    to app/ui/public/empty/, rendered 150px wide, alt="" decorative,
+    theme-following through a CSS pair swapped on
+    :root[data-theme] (so "system" resolves via theme.ts's media
+    listener — verified live under emulated media, both directions),
+    gated to the dashboard-empty state ALONE (the no-results searchOff
+    tile and every per-view tile+glyph unchanged, captured and
+    re-verified). The hero: #empty-add at 44px / 0 20px / r12 / 15px
+    label / 18px icon / kbd scaled 22px+12px — 1.467× the
+    pre-Session-19 30px linear footprint (the spec's ≈1.5×), PIL-
+    measured 44.0 CSS px in all four resting captures, the ONE
+    oversized button in the app (.btn and every §20 rung unchanged;
+    §10's flat-green + 0 1px 2px shadow locks hold; the focus ring
+    wraps the hero's own 12px radius, pixel-verified #1F7A46). The
+    pitch: #empty-ext demoted from .btn to the borderless link idiom
+    (the onboarding .link-btn reference — accent color, 550, 13px,
+    hover = underline + the accent-soft whisper, icon dropped) on the
+    same openExtensionGuide() flow. R3: ext additionally gates on no
+    connected browser (connected = any browser lastSeen, the Settings
+    panel's own signal; the fold !q && !state.items.length &&
+    !connected), loadIntegration() re-renders the empty state when the
+    signal flips (boot resolution included — the timing probe shows
+    the pitch visible with integration null, gated 300ms after the
+    status resolves), and the hidden pitch leaves no layout hole (the
+    actions stack re-centers the hero alone, 613.99 vs 614.00 on the
+    column center; the [hidden] display:none lock collapses the gap).
+    §21 added to the contract suite, §12 amended with the
+    integration-gate assertions. QA in qa/session-20-1/ (24 state
+    captures + 8 crops + 8 evidence states, PIL PASS, VLM two rounds
+    to 0C/0M with the round-1 hero flags resolved by measurement —
+    PIL's hover-token proof and the focus-ring pixel verification —
+    and re-reviewed on zoomed crops). Release 0.9.11 cut per §7 on
+    the standing §0.6 fallback: the Actions capacity wall re-tested
+    (the v0.9.11 dispatch AND the carried v0.9.10/v0.9.9 completion
+    dispatches all 422 "Actions has been disabled for this
+    repository", the permissions PUT still 204s without unblocking —
+    the two Release runs from 2026-12-17 still queued; both carried
+    items stay pending with their notes intact), the Windows installer
+    cross-built in-sandbox from the v0.9.11 tag source (worktree; Rust
+    1.100.1, LLVM 20.1.8 from apt.llvm.org — the clang-cl symlink the
+    Debian packaging omits added; CARGO_BUILD_JOBS=1; the first
+    attempt OOM-killed on the windows crate with the QA browser still
+    resident, the re-run clean; the appindicator stub .pc entries;
+    NSIS 3.08-3+deb12u1 + the upstream Win/RestartManager.nsh from
+    kichik/nsis via the merged NSIS_PATH/NSISDIR prefix):
+    SwiftDL_0.9.11_x64-setup.exe 7,044,796 bytes PE32 GUI NSIS (+327
+    KB over 0.9.10 = the embedded art pair), sha256
+    ffc3b0843eedbe2193eb9a1f1865f5c6e09abf5c536b56ed2a7809dda891fc23,
+    unsigned like the CI default; the embedded frontend verified one
+    level deeper than the 0.9.10 way — the CSS, the main JS and BOTH
+    art PNGs matched byte-exact as brotli q9 blobs inside the shipped
+    exe (tauri's own compression settings), carrying the exact §4
+    rules with the retired 0.9.10 hero geometry absent; the extension
+    legs replicated exactly (manifest 0.9.11); SHA256SUMS from the
+    re-downloaded assets (all three hashes match); release 488655621
+    published live as latest with the honest pending-platforms note.**
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

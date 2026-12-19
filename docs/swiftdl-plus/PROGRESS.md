@@ -546,6 +546,102 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 20.2 — Release 0.9.11 cut per the UX refresh spec §7 (2026-12-19)
+
+The Session 20 release (the redesigned empty dashboard, DECISIONS #56)
+ships. The cut: the Session 20.1 commit f1ef9a2 and the release chore
+e131fc6 (version strings 0.9.10 -> 0.9.11 across workspace Cargo.toml,
+the three swiftdl-* Cargo.lock blocks, tauri.conf.json,
+extension/manifest.json; CHANGELOG [Unreleased] -> [0.9.11] - 2026-12-19
+with the compare-link pair), tag v0.9.11 pushed to origin. The Actions
+capacity wall re-tested exactly as §7's carried items ask: the v0.9.11
+workflow dispatch AND the carried v0.9.10/v0.9.9 completion dispatches
+all return the recorded 422 "Actions has been disabled for this
+repository" (the permissions PUT still 204s without unblocking — the
+two Release runs from 2026-12-17 still sit queued), so both carried
+items stay pending with their notes intact. On the standing §0.6
+fallback the release was cut manually through the REST API: release
+488655621 created with the CHANGELOG-extracted notes plus the Install
+section carrying the honest pending-platforms note; the extension legs
+replicated exactly (the zip and the Firefox xpi with the jq manifest
+rewrite, manifest version 0.9.11); the Windows windows-latest leg
+reproduced in-sandbox from the tag's exact source (git worktree at
+v0.9.11; npm run build for the frontend, then the cargo-xwin
+cross-compile — Rust stable 1.100.1, target x86_64-pc-windows-msvc,
+LLVM 20.1.8 from apt.llvm.org (clang-cl + a symlink for the
+Debian-packaging quirk, llvm-ar, lld-link, llvm-rc), the xwin-splatted
+CRT+SDK, CARGO_BUILD_JOBS=1 for the 4 GB sandbox — the first attempt
+OOM-killed on the windows crate with the QA browser still resident, the
+re-run clean after freeing it; the appindicator probe satisfied with
+the stub pkg-config entries; NSIS 3.08-3+deb12u1 from Debian plus the
+upstream Win/RestartManager.nsh (kichik/nsis — the one the 3.08
+archive never shipped), makensis via the merged NSIS_PATH/NSISDIR
+prefix) — producing SwiftDL_0.9.11_x64-setup.exe (7,044,796 bytes,
+PE32 GUI NSIS — the +327 KB over 0.9.10 is the embedded outline art
+pair, sha256
+ffc3b0843eedbe2193eb9a1f1865f5c6e09abf5c536b56ed2a7809dda891fc23,
+unsigned like the CI default). The embedded frontend verified the
+0.9.10 way, one level deeper: the CSS, the main JS and BOTH art PNGs
+matched byte-exact as brotli q9 blobs inside the shipped exe (tauri's
+own compression settings), and the decompressed CSS/JS carry the exact
+Session-20 rules (hero 44px/0 20px/r12/15px, icon 18px, kbd 22/12, art
+150px with the data-theme swap pair, the #empty-ext link idiom with
+hover underline, the actions column, .btn still 32/16/r10 with the
+retired 0.9.10 hero geometry absent, the R3 fold
+!q && !items.length && !connected at all three sites) —
+SHA256SUMS.txt regenerated from the re-downloaded assets exactly as
+the checksums job would. Published as latest at
+https://github.com/assadigit/swiftdl/releases/tag/v0.9.11 (4 assets).
+Battery at the cut state: build 1.13 s, npm run check 12 contract
+groups (§21 the Session-20 empty-dashboard contract), extension exit
+0. Records in DECISIONS #56; the QA evidence in qa/session-20-1/.
+
+## Session 20.1 — the redesigned empty dashboard (2026-12-19)
+
+Package R2+R3 of the UX refresh spec (§4): the first-run empty
+dashboard becomes an inviting hero. The owner's outline art
+(swiftdl-empty-outline-light/dark.png from
+assets/swiftdl-plus/empty-state-outline-v1/, copied to
+app/ui/public/empty/) replaces the Session 6.2 tile on the
+dashboard-empty state ALONE — rendered 150px wide (art 1089×887,
+aspect 1.23:1), alt="" decorative, theme-following through the app's
+own rule: a CSS pair swapped on :root[data-theme] so "system" resolves
+via theme.ts's media listener exactly like every other theme asset
+(ev-empty-light/dark.json record the swap live under pref=system with
+emulated media, both directions). #empty-add is the one oversized
+button in the app: 44px tall (≈1.47× the pre-Session-19 30px linear
+footprint — the spec's ≈1.5×), padding 0 20px, radius 12px, 15px
+label, 18px icon, kbd scaled to 22px/12px; it keeps .btn.primary
+semantics with §10's flat-green + 0 1px 2px shadow locks intact (the
+ID rule sits after :focus-visible's r6, so the focus ring wraps the
+hero's own 12px radius — pixel-verified #1F7A46 in the light capture).
+Every other button stays on the Session-19 scale (§20's ladder
+assertions unchanged and green). #empty-ext demotes from .btn to the
+borderless link idiom (the onboarding .link-btn reference): accent
+color, weight 550, 13px, hover = underline plus the accent-soft
+whisper of tint, the globe icon dropped, opening the same
+openExtensionGuide() flow. R3: the pitch additionally gates on no
+connected browser — ext = !q && !state.items.length && !connected with
+connected = (state.integration?.browsers || []).some(b => b.lastSeen),
+the Settings panel's own signal; loadIntegration() re-renders the
+empty state when that signal flips (boot resolution included — the
+timing probe in computed-evidence.json shows ext visible at t=0 with
+integration null, gated at t=300 after the status resolves), and the
+hidden pitch leaves no layout hole (the actions stack re-centers the
+hero alone on the column center, 613.99 vs 614.00 measured). §21 added
+to the contract suite (hero ≥42px/≥11px radius via styles.css, the
+link class with no .btn base, the art files + both variants
+referenced, the searchOff swap, the column stack) and §12 amended with
+the integration-gate assertions. QA in qa/session-20-1/ (38 DPR-2
+captures, computed evidence, PIL PASS — hero footprint 44.0 CSS px in
+all four resting captures at 1.467×, the art inked non-blank in both
+themes with the pair materially different (227.8 vs 61.8 mean lum),
+the hover step real (primary pixels 35,720 -> 14 under the #237347
+token) — and VLM rounds to 0 Critical / 0 Major). The no-results and
+per-view states, the onboarding banner and the Settings → Browser
+panel are untouched (captured unchanged, VLM SHIP).
+
+
 ## Session 19.2 — Release 0.9.10 cut per the UX refresh spec §7 (2026-12-19)
 
 The Session 19 release (the rounder, more spacious button system,
