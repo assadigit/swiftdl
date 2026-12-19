@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) Yes — the update banner is a quiet inline strip at the top of the downloads panel, and the phase text \"Checking the download…\" is clearly legible next to the bold \"SwiftDL+ 0.10.0 is available\" text.\n\n2) Yes — correctly, there are no action buttons (e.g., Update/Install/Download now) and no progress bar shown in the banner, which is appropriate for the \"Checking the download…\" phase.\n\n3) None.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797693676,
+  "id": "202612192321131d9d9c9b5e564a5b",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612192321131d9d9c9b5e564a5b",
+  "usage": {
+    "completion_tokens": 101,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 2343,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2444
+  }
+}

@@ -1,0 +1,15 @@
+{
+ "auto": true,
+ "intervalOn": [
+  "Every 12 hours"
+ ],
+ "intervalDisabled": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "status": "Couldn't check for updates: HTTP status client error (403 rate limit exceeded) for url (https://api.github.com/repos/assadigit/swiftdl/releases/latest)",
+ "checkDisabled": false,
+ "checkLabel": "Check for updates"
+}

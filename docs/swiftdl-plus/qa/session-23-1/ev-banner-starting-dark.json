@@ -1,0 +1,19 @@
+{
+ "text": "SwiftDL+ 0.10.0 is availableInstalling update. SwiftDL will restart.",
+ "hidden": false,
+ "live": "Installing update. SwiftDL will restart.",
+ "percent": "",
+ "bar": {
+  "hidden": true,
+  "width": "",
+  "valuenow": "0",
+  "valuetext": null
+ },
+ "rect": {
+  "x": 200,
+  "y": 56,
+  "w": 612,
+  "h": 40
+ },
+ "actions": []
+}

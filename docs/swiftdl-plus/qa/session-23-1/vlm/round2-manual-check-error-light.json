@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) The final URL portion is **not fully visible**. The last line ends with \"…swiftdl/releas\" — the word \"releases/latest)\" is cut off mid-word (\"es/latest)\" is missing). Additionally, the bottom of the characters in the last line appears slightly clipped by the crop/dialog edge.\n\n2) **Major defect**: The error message is truncated mid-URL (\"...releas\" instead of \"...releases/latest)\"), so the full URL is not readable — likely due to line-clamping/overflow rather than intentional wrapping.",
+        "reasoning_content": "Last line shows \"releas\" — truncated mid-word (\"es/latest)\" cut off). Also characters look slightly clipped at bottom? The text appears cut by the crop.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797693362,
+  "id": "20261219231558a5b4b2c0a4a64d43",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261219231558a5b4b2c0a4a64d43",
+  "usage": {
+    "completion_tokens": 154,
+    "completion_tokens_details": {
+      "reasoning_tokens": 36
+    },
+    "prompt_tokens": 516,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 670
+  }
+}

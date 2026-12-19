@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) **Yes** — the Updates group renders correctly in dark mode. Card backgrounds, dividers, labels, descriptions, and the green toggle all have adequate contrast; nothing appears washed out.\n\n2) **Yes** — the segmented control is clearly visible: the four options (\"Every hour\", \"Every 6 hours\", \"Every 12 hours\", \"Every 24 hours\") are legible with the selected \"Every 12 hours\" segment highlighted, and the \"Check for updates\" button is clearly visible and right-aligned with the \"Update status\" row. Alignment and spacing look correct.\n\n3) **Major defect (one):** The dialog's close (×) button is misplaced — it overlaps the top-right corner of the first card, colliding with the \"Show a window for each download\" toggle. It should sit in the dialog's own header area, clear of card content. No critical defects; no other major issues.",
+        "reasoning_content": "The close button (×) overlaps the \"Show a window for each download\" toggle area — it sits at top-right overlapping the first card's toggle region. That's a defect. Contrast looks fine otherwise.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797693231,
+  "id": "202612192313469392267fa6fe492e",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612192313469392267fa6fe492e",
+  "usage": {
+    "completion_tokens": 234,
+    "completion_tokens_details": {
+      "reasoning_tokens": 43
+    },
+    "prompt_tokens": 2335,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2569
+  }
+}

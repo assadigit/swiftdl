@@ -782,7 +782,12 @@ console.log("Upstream mirror pack A holds (Session 21 §22: context-menu and \"a
   assert.ok(upd23.includes("assadigit/swiftdl"), "update.rs must check this fork's releases — assadigit/swiftdl (Session 22 remap rule)");
   assert.ok(!upd23.includes("harshsinghsv"), "update.rs must NOT contain the original repo (harshsinghsv) — the owner's explicit remap rule (Session 22)");
   assert.ok(upd23.includes('const LATEST: &str = "https://api.github.com/repos/assadigit/swiftdl/releases/latest"'), "the LATEST check must point at assadigit/swiftdl (Session 22)");
-  assert.ok(upd23.includes('const DOWNLOAD_PREFIX: &str = "https://github.com/assadigit/swiftdl/releases/download/"'), "the download allowlist must point at assadigit/swiftdl releases (Session 22)");
+  // Session 23 (upstream cc9663c0): the URL check parses host and path
+  // instead of a prefix — the allowlist is now is_official_download's path.
+  assert.ok(/fn is_official_download\(/.test(upd23), "update.rs must parse the download URL's host and path (Session 23 / upstream cc9663c0)");
+  assert.ok(upd23.includes('"/assadigit/swiftdl/releases/download/"'), "the parsed allowlist path must be assadigit/swiftdl's release downloads (Session 23)");
+  assert.ok(upd23.includes('u.host_str() == Some("github.com")'), "the URL check must gate on the github.com host (Session 23)");
+  assert.ok(!upd23.includes("const DOWNLOAD_PREFIX"), "the prefix allowlist must be gone, replaced by the host+path parse (Session 23)");
 
   // The digest-verification functions, asserted present by name.
   for (const fn of ["parse_digest", "sha256_hex", "safe_installer_name", "finish_download", "download_installer", "emit_starting"]) {
@@ -805,12 +810,86 @@ console.log("Upstream mirror pack A holds (Session 21 §22: context-menu and \"a
   assert.ok(api23.includes("install_update: [{ version: string }, void]"), "the UI's install_update must send the version (Session 22)");
   assert.ok(/"update-progress": \{ phase: "downloading" \| "verifying" \| "starting"/.test(api23), "the update-progress event must be typed (Session 22)");
   assert.ok(mts23.includes('listen("update-progress"'), "main.ts must listen for update-progress (Session 22)");
-  assert.ok(/type Phase = .*"downloading".*"verifying".*"error"/.test(mts23), "the banner must run the phase state machine (Session 22)");
+  assert.ok(/type Phase =[\s\S]*"downloading"[\s\S]*"verifying"[\s\S]*"starting"[\s\S]*"error"/.test(mts23), "the banner must run the phase state machine, verifying and starting distinct (Session 22 + 23)");
   assert.ok(mts23.includes('invoke("install_update", { version: update.version })'), "the banner must install by version (Session 22)");
   assert.ok(/data-install>Retry</.test(mts23) && /data-notes>Open release page</.test(mts23), "the error banner must offer Retry and Open release page (Session 22)");
   assert.ok(/bar\.hidden = total == null \|\| total === 0/.test(mts23), "the progress bar must be indeterminate-hidden when the size is unknown (Session 22)");
   assert.ok(/.onboard \{[^}]*position: relative/.test(css23) && /\.up-progress \{[^}]*position: absolute/.test(css23), "the update banner must carry the absolute progress bar (Session 22)");
   assert.ok(/\.ob-actions \.link-btn \{[^}]*white-space: nowrap/.test(css23) && /\.cats-foot \.link-btn \{[^}]*white-space: nowrap/.test(css23), "banner action rows must stay on one line (Session 22 / upstream c4b4d9e6)");
-  assert.ok(/id="update" hidden><span class="up-progress" role="progressbar"/.test(html23), "index.html must seed the banner's progressbar span (Session 22)");
+  // Session 23 (upstream cc9663c0): the banner owns all its markup — the
+  // seeded progressbar span is gone from index.html; renderUpdate writes it.
+  assert.ok(/id="update" hidden><\/div>/.test(html23), "the update banner must start empty — renderUpdate owns the markup (Session 23)");
+  assert.ok(!/id="update" hidden><span class="up-progress"/.test(html23), "index.html must no longer seed the banner's progressbar span (Session 23)");
+
+  // ---- §23 part 2 (Session 23, UX-REFRESH §6 / upstream cc9663c0 +
+  // 6875a0e4 + fc4120c2 + 311627bf): the hardened install flow, the
+  // dismissible failed banner, and the update settings + manual check. ----
+  const set23 = fs.readFileSync(path.join(root, "app", "src-tauri", "src", "settings.rs"), "utf8");
+  const mgr23 = fs.readFileSync(path.join(root, "app", "src-tauri", "src", "manager.rs"), "utf8");
+  const main23 = fs.readFileSync(path.join(root, "app", "src-tauri", "src", "main.rs"), "utf8");
+  const mock23 = fs.readFileSync(path.join(root, "app", "ui", "src", "mock.ts"), "utf8");
+
+  // cc9663c0: the mapping split as pure functions with digest tests.
+  for (const fn of ["to_update", "from_release", "is_official_download"]) {
+    assert.ok(new RegExp(`fn ${fn}\\(`).test(upd23), `update.rs must define ${fn}() — the pure release mapping (Session 23)`);
+  }
+  // The temp guard outlives the handle: guard created before the file opens,
+  // and download_installer itself never removes the file — the guard owns it.
+  const diStart = upd23.indexOf("pub async fn download_installer");
+  const diBody = upd23.slice(diStart, upd23.indexOf("pub async fn spawn_installer", diStart));
+  const guardAt = diBody.indexOf("let guard = TempGuard(temp.clone());");
+  const openAt = diBody.indexOf(".open(&temp)");
+  assert.ok(guardAt !== -1 && openAt !== -1 && guardAt < openAt, "the TempGuard must be created before the file handle so the .part is deleted even on Windows (Session 23)");
+  assert.ok(!diBody.includes("remove_file"), "download_installer must never remove the temp file itself — the guard owns deletion (Session 23)");
+
+  // cc9663c0 in the UI: distinct phase text, live region phase only, the
+  // no-in-place install opens the page directly, late events ignored.
+  assert.ok(mts23.includes('"Installing update. SwiftDL will restart."'), "the starting phase must carry its own text (Session 23)");
+  assert.ok(mts23.includes('"Checking the download\u2026"'), "the verifying phase must carry its own text (Session 23)");
+  assert.ok(mts23.includes('<span class="up-percent"></span>'), "the ticking percent must live in its own plain span, not the live region (Session 23)");
+  assert.ok(mts23.includes('if (phase.kind !== "downloading" && phase.kind !== "verifying") return;'), "late update-progress events must light the banner only when an install is in flight (Session 23)");
+  assert.ok(mts23.includes('if (!update.canInstall) { invoke("open_url", { url: update.page }); return; }'), "without an in-place install the banner must open the release page directly (Session 23)");
+
+  // 6875a0e4: a failed update banner is dismissible; late checks during an
+  // install are ignored (the staleness guards in checkUpdate).
+  assert.ok(/data-skip title="Skip this version">\$\{icon\("x"\)\}<\/button>/.test(mts23.slice(mts23.indexOf('if (phase.kind === "error")'))), "the failed-update banner must be dismissible — the error branch carries the skip button (Session 23)");
+  assert.ok(mts23.includes("if (checking || installBusy()) return;"), "late checks during an install must be ignored — checkUpdate guards on installBusy (Session 23)");
+  assert.ok(mts23.includes("if (installBusy()) return;"), "a check that returns while an install started must drop its result (Session 23)");
+  assert.ok(mts23.includes('const installBusy = () => phase.kind !== "idle" && phase.kind !== "error";'), "installBusy must be the busy-banner guard (Session 23)");
+
+  // 311627bf: settings.rs carries the new update fields; the narrow command;
+  // the registration; the migration and the scheduled checks; the manual check.
+  for (const f of ["pub auto_check_updates: bool", "pub update_interval_hours: u32", "pub skipped_update_version: String"]) {
+    assert.ok(set23.includes(f), `settings.rs must carry ${f} (Session 23)`);
+  }
+  assert.ok(set23.includes("pub fn tidy_update_interval("), "settings.rs must tidy the interval to the 1/6/12/24 ladder (Session 23)");
+  assert.ok(mgr23.includes("settings.tidy_update_interval();"), "the manager must tidy the interval at load and at save (Session 23)");
+  assert.ok(mgr23.includes("pub fn set_skipped_update_version("), "manager.rs must persist the skipped version without the settings event (Session 23)");
+  assert.ok(/pub fn set_skipped_update_version\(m: Mgr, version: String\)/.test(cmd23), "commands.rs must expose the narrow set_skipped_update_version command (Session 23)");
+  assert.ok(main23.includes("commands::set_skipped_update_version,"), "main.rs must register set_skipped_update_version (Session 23)");
+  assert.ok(api23.includes("set_skipped_update_version: [{ version: string }, void]"), "api.ts must type set_skipped_update_version (Session 23)");
+  for (const f of ["autoCheckUpdates", "updateIntervalHours", "skippedUpdateVersion"]) {
+    assert.ok(api23.includes(`${f}:`), `api.ts Settings must carry ${f} (Session 23)`);
+  }
+  assert.ok(mts23.includes("await invoke(\"set_skipped_update_version\", { version })"), "main.ts must persist the skip through the narrow command (Session 23)");
+  assert.ok(/async function migrateSkippedUpdate\(\)/.test(mts23) && mts23.includes('localStorage.getItem(SKIP_KEY)'), "the legacy localStorage skip must migrate once at boot (Session 23)");
+  assert.ok(/function scheduleUpdateChecks\(\)/.test(mts23) && !mts23.includes("setInterval(checkUpdate, 12 "), "automatic checks must follow the saved settings, not a hardcoded 12h timer (Session 23)");
+  assert.ok(mts23.includes('$("set-check-update").addEventListener("click", () => { void checkUpdate("manual"); });'), "the manual Check for updates must exist (Session 23)");
+  assert.ok(mts23.includes('checkUpdate("recovery")'), "a failed install must re-check with the recovery source (Session 23)");
+
+  // index.html: the Updates settings group.
+  for (const id of ["set-auto-check-updates", "set-update-interval", "set-check-update", "set-update-status"]) {
+    assert.ok(html23.includes(`id="${id}"`), `index.html must carry the Updates settings group's ${id} (Session 23)`);
+  }
+  assert.ok(html23.includes('data-v="24">Every 24 hours<'), "the interval ladder must run 1/6/12/24 hours (Session 23)");
+  assert.ok(css23.includes(".sr-text .set-update-status {") && css23.includes(".seg button:disabled {"), "the status line and the disabled interval buttons must be styled (Session 23)");
+
+  // fc4120c2: the mock preview version bumped above the app version so the
+  // mock UI shows the banner.
+  assert.ok(mock23.includes('version: "0.9.13 (preview)"'), "the mock's app version must read 0.9.13 (preview) (Session 23)");
+  assert.ok(mock23.includes('version: "0.10.0"'), "the mock's update version must read 0.10.0 — above the app version (Session 23)");
+  assert.ok(mock23.includes('"uptodate"') && mock23.includes('"updateerr"'), "the mock must drive the manual check's up-to-date and error outcomes (Session 23)");
+  assert.ok(!mock23.includes("harshsinghsv"), "the mock must never point at the original repo (Session 23)");
 }
 console.log("Updater cluster part 1 holds (Session 22 §23: update.rs points at assadigit/swiftdl and never the original repo, install_update takes the version and re-checks the release, the streaming download verifies size + SHA256 digest before anything runs, the banner phases downloading/verifying/starting with the indeterminate-bar rule, Retry/Open release page on error, one install at a time behind the AtomicBool, action rows on one line)");
+console.log("Updater cluster part 2 holds (Session 23 §23: the install flow hardened — the guard outlives the handle so the .part is deleted even on Windows, to_update/from_release split as pure functions, the URL check parses host and path; the banner quiets — late events light it only when an install is in flight, distinct phase text with the percent in its own span, no in-place install opens the release page directly, a failed banner is dismissible; Settings → General → Updates with automatic checks, the 1/6/12/24h interval, the migrated skipped version and the manual Check for updates; the mock preview bumped above the app version)");

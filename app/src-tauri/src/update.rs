@@ -3,11 +3,11 @@
 //! On Windows the installer is downloaded and run in place; elsewhere the
 //! download opens in the browser, since a .dmg or Linux package needs the
 //! user's hands anyway. The download streams to a uniquely named temp file
-//! while its SHA256 is taken, and the installer is only ever started after
-//! the hash matches the digest GitHub publishes with the release asset. That
-//! is integrity verification, not authenticity: digest and installer come
-//! from the same release, so it catches a truncated or corrupted download,
-//! not a compromised release.
+//! while its SHA256 is taken, and the installer only ever runs after the
+//! hash matches the digest GitHub publishes with the asset. That is
+//! integrity verification, not authenticity: digest and installer come from
+//! the same release, so it catches a truncated or corrupted download, not a
+//! compromised release.
 
 use anyhow::{Context, Result, bail};
 use serde::Serialize;
@@ -18,15 +18,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use swiftdl_engine::Client;
 
 const LATEST: &str = "https://api.github.com/repos/assadigit/swiftdl/releases/latest";
-// Checked on the URL GitHub itself reports for the asset; reqwest then
-// follows its redirect to the release-assets CDN. Integrity is the digest,
-// not the host, so no other host is gated here.
-#[cfg_attr(not(windows), allow(dead_code))]
-const DOWNLOAD_PREFIX: &str = "https://github.com/assadigit/swiftdl/releases/download/";
 
 /// One release asset, as GitHub reports it. `digest` is like `sha256:...`
 /// and may be absent on older releases.
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 struct Asset {
     name: String,
     url: String,
@@ -45,19 +40,18 @@ pub struct Update {
     /// True only when this platform can install in place and the asset
     /// carries a SHA256 digest to verify it against.
     pub can_install: bool,
-    /// This platform's installer URL. Never shown to the UI.
+    /// The installer's URL, file name and expected digest, kept apart from
+    /// what the UI sees. Never serialized.
     #[serde(skip)]
     asset_url: Option<String>,
-    /// The installer's plain file name. Never shown to the UI.
     #[serde(skip)]
     asset_name: Option<String>,
-    /// The installer's expected digest, lowercase hex. Never shown to the UI.
     #[serde(skip)]
     asset_digest: Option<String>,
 }
 
 impl Update {
-    /// What the install path needs: URL, file name, expected digest and size.
+    /// What the install path needs: URL, file name, expected digest, size.
     /// The webview never sees any of these.
     pub fn parts(&self) -> (String, String, Option<String>, u64) {
         (
@@ -79,39 +73,30 @@ pub fn begin_install() -> bool {
         .is_ok()
 }
 
-/// Releases the slot after a failed install. A successful install leaves it
-/// held: the app is about to exit and the installer replaces it.
+/// Releases the slot after a failed install or when the release page was
+/// opened instead. A successful install leaves it held: the app is about to
+/// exit and the installer replaces it.
 pub fn end_install() {
     INSTALLING.store(false, Ordering::SeqCst);
 }
 
 /// The lowercase hex of a `sha256:<hex>` digest; anything else is refused.
 /// Case-insensitive on both the algorithm and the hex.
-// Only the Windows install path runs it, but the tests exercise it everywhere.
-#[cfg_attr(not(windows), allow(dead_code))]
 fn parse_digest(raw: &str) -> Option<String> {
     let (algo, hex) = raw.split_once(':')?;
-    if !algo.eq_ignore_ascii_case("sha256")
-        || hex.len() != 64
-        || !hex.bytes().all(|b| b.is_ascii_hexdigit())
-    {
+    let hex_ok = hex.len() == 64 && hex.bytes().all(|b| b.is_ascii_hexdigit());
+    if !algo.eq_ignore_ascii_case("sha256") || !hex_ok {
         return None;
     }
     Some(hex.to_ascii_lowercase())
 }
 
+/// Only used by the Windows install path; the tests exercise it everywhere.
 #[cfg_attr(not(windows), allow(dead_code))]
 fn sha256_hex(bytes: &[u8]) -> String {
     let mut h = Sha256::new();
     h.update(bytes);
     format!("{:x}", h.finalize())
-}
-
-/// Whether an in-place install is possible: Windows only, and only when the
-/// installer carries a digest we could actually parse (`check` already
-/// refuses malformed ones, so `Some` here means a verified-shape sha256).
-fn can_install(digest: &Option<String>) -> bool {
-    cfg!(windows) && digest.is_some()
 }
 
 fn parts(v: &str) -> Vec<u64> {
@@ -126,6 +111,18 @@ fn parts(v: &str) -> Vec<u64> {
 pub fn is_newer(remote: &str, local: &str) -> bool {
     let (r, l) = (parts(remote), parts(local));
     !r.is_empty() && r > l
+}
+
+/// Only the project's own release downloads may ever be installed. reqwest
+/// then follows GitHub's redirect to its release-assets CDN: integrity is
+/// the digest, not the host.
+fn is_official_download(url: &str) -> bool {
+    url::Url::parse(url).is_ok_and(|u| {
+        u.scheme() == "https"
+            && u.host_str() == Some("github.com")
+            && u.path()
+                .starts_with("/assadigit/swiftdl/releases/download/")
+    })
 }
 
 /// This platform's installer among the release's assets.
@@ -163,6 +160,50 @@ fn parse_asset(a: &Value) -> Option<Asset> {
     })
 }
 
+/// Maps a picked asset to what the app will act on. Pure, so the tests can
+/// drive it without a network. A missing or malformed digest keeps the
+/// release visible but refuses the in-place install.
+fn to_update(tag: &str, page: &str, picked: Option<Asset>) -> Update {
+    let digest = picked
+        .as_ref()
+        .and_then(|a| a.digest.as_deref())
+        .and_then(parse_digest);
+    Update {
+        version: tag.trim_start_matches('v').to_string(),
+        page: page.to_string(),
+        size: picked.as_ref().map_or(0, |a| a.size),
+        can_install: digest.is_some() && cfg!(windows),
+        asset_url: picked.as_ref().map(|a| a.url.clone()),
+        asset_name: picked.as_ref().map(|a| a.name.clone()),
+        asset_digest: digest,
+    }
+}
+
+/// Maps a GitHub release to what the app will act on: `None` when the release
+/// is not an update for this build.
+fn from_release(rel: &Value) -> Option<Update> {
+    let tag = rel["tag_name"].as_str().unwrap_or_default();
+    if rel["draft"].as_bool() == Some(true)
+        || rel["prerelease"].as_bool() == Some(true)
+        || !is_newer(tag, env!("CARGO_PKG_VERSION"))
+    {
+        return None;
+    }
+    let assets: Vec<Asset> = rel["assets"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(parse_asset)
+        .collect();
+    Some(to_update(
+        tag,
+        rel["html_url"]
+            .as_str()
+            .unwrap_or("https://github.com/assadigit/swiftdl/releases/latest"),
+        pick_asset(&assets),
+    ))
+}
+
 /// The latest release, if it is newer than this build.
 pub async fn check(client: &Client) -> Result<Option<Update>> {
     let body = client
@@ -175,43 +216,11 @@ pub async fn check(client: &Client) -> Result<Option<Update>> {
         .text()
         .await?;
     let rel: Value = serde_json::from_str(&body).context("GitHub sent an unexpected reply")?;
-    let tag = rel["tag_name"].as_str().unwrap_or_default();
-    if rel["draft"].as_bool() == Some(true)
-        || rel["prerelease"].as_bool() == Some(true)
-        || !is_newer(tag, env!("CARGO_PKG_VERSION"))
-    {
-        return Ok(None);
-    }
-    // The digest travels with the asset through the pick: only a sha256 one
-    // may ever be installed in place.
-    let assets: Vec<Asset> = rel["assets"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(parse_asset)
-        .collect();
-    let picked = pick_asset(&assets);
-    Ok(Some(Update {
-        version: tag.trim_start_matches('v').to_string(),
-        page: rel["html_url"]
-            .as_str()
-            .unwrap_or("https://github.com/assadigit/swiftdl/releases/latest")
-            .to_string(),
-        size: picked.as_ref().map_or(0, |a| a.size),
-        can_install: picked
-            .as_ref()
-            .is_some_and(|a| can_install(&a.digest.as_ref().and_then(|d| parse_digest(d)))),
-        asset_url: picked.as_ref().map(|a| a.url.clone()),
-        asset_name: picked.as_ref().map(|a| a.name.clone()),
-        asset_digest: picked
-            .as_ref()
-            .and_then(|a| a.digest.as_deref().and_then(parse_digest)),
-    }))
+    Ok(from_release(&rel))
 }
 
 /// The installer's plain file name, refused unless it is a bare ".exe" name:
 /// no path separators, no `..`, so joining it onto the temp dir stays put.
-#[cfg_attr(not(windows), allow(dead_code))]
 fn safe_installer_name(name: &str) -> Option<String> {
     if name.contains(['/', '\\']) || name != name.trim() || name.is_empty() {
         return None;
@@ -224,7 +233,6 @@ fn safe_installer_name(name: &str) -> Option<String> {
 }
 
 /// Progress for the `update-progress` event, sent to the main window.
-#[cfg_attr(not(windows), allow(dead_code))]
 #[derive(Serialize, Clone)]
 struct Progress<'a> {
     phase: &'a str,
@@ -232,7 +240,6 @@ struct Progress<'a> {
     total: Option<u64>,
 }
 
-#[cfg_attr(not(windows), allow(dead_code))]
 fn emit_progress(app: &tauri::AppHandle, phase: &str, downloaded: u64, total: Option<u64>) {
     use tauri::Emitter;
     let _ = app.emit_to(
@@ -248,15 +255,18 @@ fn emit_progress(app: &tauri::AppHandle, phase: &str, downloaded: u64, total: Op
 
 /// The banner's "starting" line, sent once the verified installer is about to
 /// run. Public because `install_update` drives download, save and spawn.
-#[cfg_attr(not(windows), allow(dead_code))]
 pub fn emit_starting(app: &tauri::AppHandle, size: u64) {
-    let total = if size > 0 { Some(size) } else { None };
-    emit_progress(app, "starting", size, total);
+    emit_progress(
+        app,
+        "starting",
+        size,
+        if size > 0 { Some(size) } else { None },
+    );
 }
 
 /// Deletes its file when dropped, so every error path and an interrupted
-/// download leave nothing behind. After the verified file is renamed into
-/// place the guard's path no longer exists, so dropping it is a no-op there.
+/// download leave nothing behind. Created before the file is opened, so on
+/// drop the file handle closes first and the removal works even on Windows.
 struct TempGuard(PathBuf);
 
 impl Drop for TempGuard {
@@ -267,7 +277,6 @@ impl Drop for TempGuard {
 
 /// A uniquely named temp file that cannot collide with the real installer or
 /// anything else in the temp dir.
-#[cfg_attr(not(windows), allow(dead_code))]
 fn temp_path() -> PathBuf {
     let nanos = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -283,7 +292,6 @@ fn temp_path() -> PathBuf {
 /// it where the installer expects it. Anything off deletes the file: an
 /// unverified installer is never left on disk. Sync so the tests can drive it
 /// without a network.
-#[cfg_attr(not(windows), allow(dead_code))]
 fn finish_download(
     temp: &Path,
     name: &str,
@@ -330,7 +338,6 @@ fn finish_download(
 /// size and digest and puts the verified file where the installer expects it.
 /// Platform-neutral so CI on every OS compiles and tests it; only the spawn in
 /// `spawn_installer` is Windows-only.
-#[cfg_attr(not(windows), allow(dead_code))]
 pub async fn download_installer(
     app: &tauri::AppHandle,
     client: &Client,
@@ -342,7 +349,7 @@ pub async fn download_installer(
     use futures_util::StreamExt;
     use tokio::io::AsyncWriteExt;
 
-    if !url.starts_with(DOWNLOAD_PREFIX) {
+    if !is_official_download(url) {
         bail!("refusing to install from {url}");
     }
     let Some(expected) = digest else {
@@ -363,16 +370,15 @@ pub async fn download_installer(
         res.content_length()
     };
     let temp = temp_path();
+    // The guard lives longer than the file handle, so a failed download is
+    // deleted after the handle is closed (Windows refuses to remove open files).
+    let guard = TempGuard(temp.clone());
     let mut file = tokio::fs::OpenOptions::new()
         .write(true)
         .create_new(true)
         .open(&temp)
         .await
-        .with_context(|| {
-            let _ = std::fs::remove_file(&temp);
-            format!("could not create {}", temp.display())
-        })?;
-    let guard = TempGuard(temp.clone());
+        .with_context(|| format!("could not create {}", temp.display()))?;
     crate::log::line(&format!("update: downloading {}", temp.display()));
 
     let mut hasher = Sha256::new();
@@ -386,8 +392,7 @@ pub async fn download_installer(
         file.write_all(&chunk)
             .await
             .with_context(|| format!("could not save {}", temp.display()))?;
-        // A rough bar needs few events; also emit when the percent moves so a
-        // stalled connection stays honest.
+        // A rough bar needs few events; the UI computes the percent itself.
         if last_emit.elapsed().as_millis() >= 200 {
             last_emit = std::time::Instant::now();
             emit_progress(app, "downloading", downloaded, total);
@@ -434,8 +439,8 @@ pub async fn spawn_installer(_path: &Path) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::{
-        finish_download, is_newer, parse_digest, pick_windows, safe_installer_name, sha256_hex,
-        temp_path, Asset,
+        Asset, finish_download, from_release, is_newer, is_official_download, parse_digest,
+        pick_windows, safe_installer_name, sha256_hex, temp_path,
     };
 
     fn assets(names: &[&str]) -> Vec<Asset> {
@@ -460,33 +465,33 @@ mod tests {
             "SwiftDL_1_x64_en-US.msi",
         ]);
         assert_eq!(
-            pick_windows(&both, false).map(|a| a.name.as_str()),
-            Some("SwiftDL_1_x64-setup.exe"),
+            pick_windows(&both, false).map(|a| a.url.as_str()),
+            Some("https://x/SwiftDL_1_x64-setup.exe"),
             "x64 must never get the ARM64 file"
         );
         assert_eq!(
-            pick_windows(&both, true).map(|a| a.name.as_str()),
-            Some("SwiftDL_1_arm64-setup.exe")
+            pick_windows(&both, true).map(|a| a.url.as_str()),
+            Some("https://x/SwiftDL_1_arm64-setup.exe")
         );
         // The ARM64 installer renamed away from "-setup.exe" so old updaters skip it.
         let renamed = assets(&["SwiftDL_1_arm64_installer.exe", "SwiftDL_1_x64-setup.exe"]);
         assert_eq!(
-            pick_windows(&renamed, false).map(|a| a.name.as_str()),
-            Some("SwiftDL_1_x64-setup.exe")
+            pick_windows(&renamed, false).map(|a| a.url.as_str()),
+            Some("https://x/SwiftDL_1_x64-setup.exe")
         );
         assert_eq!(
-            pick_windows(&renamed, true).map(|a| a.name.as_str()),
-            Some("SwiftDL_1_arm64_installer.exe")
+            pick_windows(&renamed, true).map(|a| a.url.as_str()),
+            Some("https://x/SwiftDL_1_arm64_installer.exe")
         );
         // Only an x64 installer: an ARM64 PC runs it under emulation; nothing at all: None.
         let only_x64 = assets(&["SwiftDL_1_x64-setup.exe"]);
         assert_eq!(
-            pick_windows(&only_x64, true).map(|a| a.name.as_str()),
-            Some("SwiftDL_1_x64-setup.exe")
+            pick_windows(&only_x64, true).map(|a| a.url.as_str()),
+            Some("https://x/SwiftDL_1_x64-setup.exe")
         );
         assert_eq!(
             pick_windows(&assets(&["SwiftDL_1_arm64_installer.exe"]), false)
-                .map(|a| a.name.as_str()),
+                .map(|a| a.url.as_str()),
             None
         );
     }
@@ -509,9 +514,8 @@ mod tests {
             Some(hex.as_str())
         );
         // Case-insensitive on the algorithm and the hex; the hex comes back lowercase.
-        let mixed = format!("SHA256:{}", "ABCdef0123456789".repeat(4));
         assert_eq!(
-            parse_digest(&mixed).as_deref(),
+            parse_digest(&format!("SHA256:{}", "ABCdef0123456789".repeat(4))).as_deref(),
             Some("abcdef0123456789".repeat(4).as_str())
         );
         // Wrong algorithm, wrong length, wrong characters, missing colon, missing digest.
@@ -545,14 +549,105 @@ mod tests {
     }
 
     #[test]
-    fn no_digest_means_no_install() {
-        let with = Some("a".repeat(64));
-        let without: Option<String> = None;
-        // On this test host (not Windows) install is refused either way, but a
-        // missing digest must also refuse on Windows: check the two halves of
-        // `can_install` separately.
-        assert!(!super::can_install(&without));
-        assert_eq!(super::can_install(&with), cfg!(windows));
+    fn only_the_projects_own_releases_may_install() {
+        let good = "https://github.com/assadigit/swiftdl/releases/download/v0.10.0/SwiftDL_0.10.0_x64-setup.exe";
+        assert!(is_official_download(good));
+        // Wrong scheme, host or repo; not a URL at all.
+        assert!(!is_official_download(
+            "http://github.com/assadigit/swiftdl/releases/download/v0.10.0/x.exe"
+        ));
+        assert!(!is_official_download(
+            "https://evil.com/github.com/assadigit/swiftdl/releases/download/x.exe"
+        ));
+        assert!(!is_official_download(
+            "https://github.com/other/swiftdl/releases/download/x.exe"
+        ));
+        assert!(!is_official_download(
+            "https://github.com/assadigit/swiftdl/releases/asset/x.exe"
+        ));
+        assert!(!is_official_download("not a url"));
+    }
+
+    #[test]
+    fn a_picked_asset_keeps_its_digest() {
+        let hex = "ab".repeat(32);
+        let asset = Asset {
+            name: "SwiftDL_0.9.13_x64-setup.exe".into(),
+            url: "https://github.com/assadigit/swiftdl/releases/download/v0.9.13/SwiftDL_0.9.13_x64-setup.exe".into(),
+            digest: Some(format!("sha256:{hex}")),
+            size: 31_000_000,
+        };
+        let up = super::to_update(
+            "v0.9.13",
+            "https://github.com/assadigit/swiftdl/releases/tag/v0.9.13",
+            Some(asset),
+        );
+        assert_eq!(up.version, "0.9.13");
+        assert_eq!(up.size, 31_000_000);
+        assert_eq!(
+            up.asset_digest.as_deref(),
+            Some(hex.as_str()),
+            "the picked asset keeps its digest"
+        );
+        assert_eq!(
+            up.can_install,
+            cfg!(windows),
+            "in place only on Windows, and only with a digest"
+        );
+    }
+
+    #[test]
+    fn release_json_maps_to_the_update() {
+        // The pick is this platform's (in place on Windows only), but the
+        // version and page come through everywhere.
+        let rel = serde_json::json!({
+            "tag_name": "v0.10.1",
+            "html_url": "https://github.com/assadigit/swiftdl/releases/tag/v0.10.1",
+            "assets": [{ "name": "SwiftDL_0.10.1_x64-setup.exe", "browser_download_url": "https://github.com/assadigit/swiftdl/releases/download/v0.10.1/SwiftDL_0.10.1_x64-setup.exe", "digest": format!("sha256:{}", "ab".repeat(32)), "size": 31_000_000u64 }]
+        });
+        let up = from_release(&rel).expect("a newer release maps to an update");
+        assert_eq!(up.version, "0.10.1");
+        assert_eq!(
+            up.page,
+            "https://github.com/assadigit/swiftdl/releases/tag/v0.10.1"
+        );
+        assert_eq!(up.can_install, cfg!(windows));
+        // An old version, a draft or a prerelease is not an update at all.
+        assert!(from_release(&serde_json::json!({ "tag_name": "v0.6.2" })).is_none());
+        assert!(
+            from_release(&serde_json::json!({ "tag_name": "v9.0.0", "draft": true })).is_none()
+        );
+        assert!(
+            from_release(&serde_json::json!({ "tag_name": "v9.0.0", "prerelease": true }))
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn a_missing_or_malformed_digest_never_installs_in_place() {
+        let asset = |digest: Option<&str>| {
+            Asset {
+            name: "SwiftDL_9_x64-setup.exe".into(),
+            url: "https://github.com/assadigit/swiftdl/releases/download/v9/SwiftDL_9_x64-setup.exe".into(),
+            digest: digest.map(str::to_string),
+            size: 100,
+        }
+        };
+        let bad = [
+            None,
+            Some(""),
+            Some("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"), // no sha256: prefix
+            Some("sha512:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"),
+            Some("sha256:0123456789abcdef"), // far too short
+        ];
+        for digest in bad {
+            let up = super::to_update("v9.0.0", "https://x/", Some(asset(digest)));
+            assert_eq!(up.asset_digest, None, "an unverifiable digest is dropped");
+            assert!(
+                !up.can_install,
+                "no digest, no in-place install, no 'run anyway'"
+            );
+        }
     }
 
     #[test]
@@ -615,16 +710,6 @@ mod tests {
     }
 
     #[test]
-    fn a_missing_digest_is_refused_before_any_download() {
-        // `check` maps a malformed or missing digest to None, and the install
-        // path refuses on None; nothing here may offer "run anyway".
-        assert_eq!(
-            super::parse_digest("sha1:0123456789abcdef0123456789abcdef01234567"),
-            None
-        );
-    }
-
-    #[test]
     fn every_url_points_at_this_fork() {
         // The owner's remap rule (UX-REFRESH §6): the update check, the
         // download allowlist and the release-page fallback must always point
@@ -642,7 +727,12 @@ mod tests {
             "the updater must never point at the original repo"
         );
         assert!(super::LATEST.starts_with("https://api.github.com/repos/assadigit/swiftdl/"));
-        assert!(super::DOWNLOAD_PREFIX.starts_with("https://github.com/assadigit/swiftdl/releases/download/"));
-        assert!(!super::LATEST.contains(&original) && !super::DOWNLOAD_PREFIX.contains(&original));
+        assert!(!super::LATEST.contains(&original));
+        assert!(super::is_official_download(
+            "https://github.com/assadigit/swiftdl/releases/download/v0.10.0/SwiftDL_0.10.0_x64-setup.exe"
+        ));
+        assert!(!super::is_official_download(&format!(
+            "https://github.com/{original}/swiftdl/releases/download/v0.10.0/SwiftDL_0.10.0_x64-setup.exe"
+        )));
     }
 }

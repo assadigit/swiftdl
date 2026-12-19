@@ -1,0 +1,19 @@
+{
+ "text": "SwiftDL+ 0.10.0 is availableDownloading the update… 39%, 12.0 MB of 31.0 MB",
+ "hidden": false,
+ "live": "Downloading the update…",
+ "percent": " 39%, 12.0 MB of 31.0 MB",
+ "bar": {
+  "hidden": false,
+  "width": "38.7097%",
+  "valuenow": "39",
+  "valuetext": "12.0 MB of 31.0 MB"
+ },
+ "rect": {
+  "x": 200,
+  "y": 56,
+  "w": 612,
+  "h": 40
+ },
+ "actions": []
+}

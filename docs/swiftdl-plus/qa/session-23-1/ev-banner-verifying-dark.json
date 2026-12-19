@@ -1,0 +1,19 @@
+{
+ "text": "SwiftDL+ 0.10.0 is availableChecking the download…",
+ "hidden": false,
+ "live": "Checking the download…",
+ "percent": "",
+ "bar": {
+  "hidden": true,
+  "width": "",
+  "valuenow": "0",
+  "valuetext": null
+ },
+ "rect": {
+  "x": 200,
+  "y": 56,
+  "w": 612,
+  "h": 40
+ },
+ "actions": []
+}

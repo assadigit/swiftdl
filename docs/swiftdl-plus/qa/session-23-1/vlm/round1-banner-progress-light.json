@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) Yes — \"39%, 12.0 MB of 31.0 MB\" is clearly legible next to \"Downloading the update…\" on the same line.\n\n2) Yes — the thin green bar spans from the banner's left edge to roughly 39% of the banner's width, sitting flush at its bottom edge.\n\n3) Yes — there are no action buttons (pause/resume/cancel) shown on the update banner, only the progress text and bar, which is correct during an active download.\n\n4) None.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797693710,
+  "id": "20261219232147061c813d90054ffd",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261219232147061c813d90054ffd",
+  "usage": {
+    "completion_tokens": 111,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 2390,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2501
+  }
+}

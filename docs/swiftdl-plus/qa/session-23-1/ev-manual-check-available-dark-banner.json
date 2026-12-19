@@ -1,0 +1,23 @@
+{
+ "text": "SwiftDL+ 0.10.0 is availableYou have 0.9.13 (preview) What's new Install and restart",
+ "hidden": false,
+ "live": "You have 0.9.13 (preview)",
+ "percent": null,
+ "bar": {
+  "hidden": true,
+  "width": "",
+  "valuenow": "0",
+  "valuetext": null
+ },
+ "rect": {
+  "x": 200,
+  "y": 56,
+  "w": 612,
+  "h": 40
+ },
+ "actions": [
+  "What's new",
+  "Install and restart",
+  ""
+ ]
+}

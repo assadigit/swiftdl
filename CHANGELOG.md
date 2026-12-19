@@ -4,6 +4,25 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Check for updates from Settings → General → Updates: the button clears a
+  skipped version and reports up to date, available or the check's error.
+  Automatic checks can be turned off, run every 1, 6, 12 or 24 hours as
+  you choose, and the skipped version is kept in settings.json (an older
+  build's localStorage skip moves there once on start).
+
+### Changed
+- The update banner is quieter and the install flow harder: late progress
+  events only light the banner while an install is in flight, verifying and
+  starting show their own text with the ticking percent kept out of the
+  screen-reader live region, a failed update banner can be dismissed, and
+  without an in-place install the banner opens the release page directly
+  instead of pretending to download. A failed download's temp file is
+  deleted even on Windows, and the installer URL check parses the host and
+  path rather than trusting a prefix.
+
 ## [0.9.13] - 2026-12-19
 
 ### Changed

@@ -169,6 +169,11 @@ pub fn set_settings(m: Mgr, settings: Settings) {
     m.set_settings(settings);
 }
 
+#[tauri::command]
+pub fn set_skipped_update_version(m: Mgr, version: String) {
+    m.set_skipped_update_version(version);
+}
+
 /// Interface size (#29). Zooming the whole page, rather than with CSS zoom,
 /// keeps the layout inside the window at any size.
 #[tauri::command]

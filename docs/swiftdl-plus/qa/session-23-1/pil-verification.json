@@ -1,0 +1,340 @@
+{
+ "captures": {
+  "updates-settings-light.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.4656,
+   "non_blank": true
+  },
+  "updates-settings-dark.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.4666,
+   "non_blank": true
+  },
+  "manual-check-available-light.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.4652,
+   "non_blank": true
+  },
+  "manual-check-available-dark.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.4663,
+   "non_blank": true
+  },
+  "manual-check-uptodate-light.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.465,
+   "non_blank": true
+  },
+  "manual-check-uptodate-dark.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.466,
+   "non_blank": true
+  },
+  "manual-check-error-light.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.4698,
+   "non_blank": true
+  },
+  "manual-check-error-dark.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.4708,
+   "non_blank": true
+  },
+  "banner-available-light.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.5212,
+   "non_blank": true
+  },
+  "banner-available-dark.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.5207,
+   "non_blank": true
+  },
+  "banner-progress-light.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.5227,
+   "non_blank": true
+  },
+  "banner-progress-dark.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.5226,
+   "non_blank": true
+  },
+  "banner-progress-100-light.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.5245,
+   "non_blank": true
+  },
+  "banner-progress-100-dark.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.5247,
+   "non_blank": true
+  },
+  "banner-verifying-light.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.526,
+   "non_blank": true
+  },
+  "banner-verifying-dark.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.5264,
+   "non_blank": true
+  },
+  "banner-starting-light.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.5273,
+   "non_blank": true
+  },
+  "banner-starting-dark.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.5279,
+   "non_blank": true
+  },
+  "banner-error-light.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.5229,
+   "non_blank": true
+  },
+  "banner-error-dark.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.5207,
+   "non_blank": true
+  },
+  "banner-error-dismissed-light.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.5011,
+   "non_blank": true
+  },
+  "banner-error-dismissed-dark.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.4989,
+   "non_blank": true
+  },
+  "main-window-light.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.4928,
+   "non_blank": true
+  },
+  "main-window-dark.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.4924,
+   "non_blank": true
+  },
+  "download-window-light.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.3876,
+   "non_blank": true
+  },
+  "download-window-dark.png": {
+   "size": "1640x1040",
+   "ink_ratio": 0.3875,
+   "non_blank": true
+  }
+ },
+ "bar": {
+  "banner-progress-light": {
+   "ink_px": 1896,
+   "extent": [
+    400,
+    873
+   ],
+   "expected_right": 873.8,
+   "ok": true
+  },
+  "banner-progress-dark": {
+   "ink_px": 1896,
+   "extent": [
+    400,
+    873
+   ],
+   "expected_right": 873.8,
+   "ok": true
+  },
+  "banner-progress-100-light": {
+   "ink_px": 4896,
+   "extent": [
+    400,
+    1623
+   ],
+   "expected_right": 1624.0,
+   "ok": true
+  },
+  "banner-progress-100-dark": {
+   "ink_px": 4896,
+   "extent": [
+    400,
+    1623
+   ],
+   "expected_right": 1624.0,
+   "ok": true
+  },
+  "banner-available-light": {
+   "ink_px": 0,
+   "ok": true,
+   "rule": "no bar ink while hidden"
+  },
+  "banner-available-dark": {
+   "ink_px": 0,
+   "ok": true,
+   "rule": "no bar ink while hidden"
+  },
+  "banner-verifying-light": {
+   "ink_px": 0,
+   "ok": true,
+   "rule": "no bar ink while hidden"
+  },
+  "banner-verifying-dark": {
+   "ink_px": 0,
+   "ok": true,
+   "rule": "no bar ink while hidden"
+  },
+  "banner-starting-light": {
+   "ink_px": 0,
+   "ok": true,
+   "rule": "no bar ink while hidden"
+  },
+  "banner-starting-dark": {
+   "ink_px": 0,
+   "ok": true,
+   "rule": "no bar ink while hidden"
+  },
+  "banner-error-light": {
+   "ink_px": 0,
+   "ok": true,
+   "rule": "no bar ink while hidden"
+  },
+  "banner-error-dark": {
+   "ink_px": 0,
+   "ok": true,
+   "rule": "no bar ink while hidden"
+  },
+  "banner-error-dismissed-light": {
+   "ink_px": 0,
+   "ok": true,
+   "rule": "no bar ink while hidden"
+  },
+  "banner-error-dismissed-dark": {
+   "ink_px": 0,
+   "ok": true,
+   "rule": "no bar ink while hidden"
+  },
+  "updates-settings-light": {
+   "ink_px": 0,
+   "ok": true,
+   "rule": "no banner shown at capture time"
+  },
+  "updates-settings-dark": {
+   "ink_px": 0,
+   "ok": true,
+   "rule": "no banner shown at capture time"
+  },
+  "manual-check-available-light": {
+   "ink_px": 0,
+   "ok": true,
+   "rule": "no banner shown at capture time"
+  },
+  "manual-check-available-dark": {
+   "ink_px": 0,
+   "ok": true,
+   "rule": "no banner shown at capture time"
+  },
+  "manual-check-uptodate-light": {
+   "ink_px": 0,
+   "ok": true,
+   "rule": "no banner shown at capture time"
+  },
+  "manual-check-uptodate-dark": {
+   "ink_px": 0,
+   "ok": true,
+   "rule": "no banner shown at capture time"
+  },
+  "manual-check-error-light": {
+   "ink_px": 0,
+   "ok": true,
+   "rule": "no banner shown at capture time"
+  },
+  "manual-check-error-dark": {
+   "ink_px": 0,
+   "ok": true,
+   "rule": "no banner shown at capture time"
+  },
+  "main-window-light": {
+   "ink_px": 0,
+   "ok": true,
+   "rule": "no banner shown at capture time"
+  },
+  "main-window-dark": {
+   "ink_px": 0,
+   "ok": true,
+   "rule": "no banner shown at capture time"
+  }
+ },
+ "pairs": {
+  "updates-settings": {
+   "light_mean": 230.9,
+   "dark_mean": 46.0,
+   "delta": 184.9
+  },
+  "manual-check-available": {
+   "light_mean": 230.9,
+   "dark_mean": 45.9,
+   "delta": 185.0
+  },
+  "manual-check-uptodate": {
+   "light_mean": 231.0,
+   "dark_mean": 45.9,
+   "delta": 185.0
+  },
+  "manual-check-error": {
+   "light_mean": 230.4,
+   "dark_mean": 46.3,
+   "delta": 184.1
+  },
+  "banner-available": {
+   "light_mean": 236.6,
+   "dark_mean": 46.8,
+   "delta": 189.8
+  },
+  "banner-progress": {
+   "light_mean": 236.3,
+   "dark_mean": 46.9,
+   "delta": 189.4
+  },
+  "banner-progress-100": {
+   "light_mean": 235.9,
+   "dark_mean": 47.2,
+   "delta": 188.7
+  },
+  "banner-verifying": {
+   "light_mean": 236.5,
+   "dark_mean": 46.7,
+   "delta": 189.8
+  },
+  "banner-starting": {
+   "light_mean": 236.5,
+   "dark_mean": 46.9,
+   "delta": 189.6
+  },
+  "banner-error": {
+   "light_mean": 236.6,
+   "dark_mean": 46.7,
+   "delta": 189.8
+  },
+  "banner-error-dismissed": {
+   "light_mean": 237.0,
+   "dark_mean": 46.6,
+   "delta": 190.5
+  },
+  "main-window": {
+   "light_mean": 237.4,
+   "dark_mean": 46.5,
+   "delta": 190.9
+  },
+  "download-window": {
+   "light_mean": 245.0,
+   "dark_mean": 38.4,
+   "delta": 206.6
+  }
+ },
+ "pass": true
+}

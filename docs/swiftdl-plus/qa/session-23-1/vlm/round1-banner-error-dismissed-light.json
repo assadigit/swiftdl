@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) Yes — the update banner is gone; no banner appears above the \"Downloading\" section.\n2) Yes — the download rows (Downloading, Paused, Failed, Completed sections) render normally with correct spacing, progress bars, icons, and no leftover strip or artifact.\n3) None.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797693712,
+  "id": "202612192321505d1137e72caf46d0",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612192321505d1137e72caf46d0",
+  "usage": {
+    "completion_tokens": 62,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 2329,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2391
+  }
+}

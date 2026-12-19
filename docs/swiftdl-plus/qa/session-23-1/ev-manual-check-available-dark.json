@@ -1,0 +1,15 @@
+{
+ "auto": true,
+ "intervalOn": [
+  "Every 12 hours"
+ ],
+ "intervalDisabled": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "status": "Version 0.10.0 is available.",
+ "checkDisabled": false,
+ "checkLabel": "Check for updates"
+}

@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) Yes — \"Installing update. SwiftDL will restart.\" is clearly legible next to the \"SwiftDL+ 0.10.0 is available\" text in the banner.\n\n2) Yes — the banner contains only the text message; there are no action buttons and no progress bar, which is correct for the \"Installing update\" phase.\n\n3) None — no Critical or Major defects observed in the update banner.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797693678,
+  "id": "20261219232116d2171f38e34d4204",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261219232116d2171f38e34d4204",
+  "usage": {
+    "completion_tokens": 88,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 2326,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2414
+  }
+}

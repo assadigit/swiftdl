@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) No — the error text wraps to multiple lines, but the third line (\"(https://api.github.com/repos/assadigit/swiftdl/releas...\") is clipped at the bottom of the card/section boundary, so the full URL is cut off and not fully readable.\n\n2) It stays within the card horizontally (no overlap with the \"Check for updates\" button, which sits beside it), but the text is truncated vertically at the row's bottom edge rather than fully contained.\n\n3) Major: The update status error message is clipped — the URL portion on the third line is cut off at the bottom of the row, making the error details unreadable. The row/card does not expand to accommodate the multi-line error text.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797693307,
+  "id": "2026121923150472c6c4cec96b4214",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026121923150472c6c4cec96b4214",
+  "usage": {
+    "completion_tokens": 155,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 2371,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2526
+  }
+}

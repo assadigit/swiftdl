@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) Yes — the card renders coherently: title and status text, file icon, striped green progress bar (~32% filled, matching the 32% label), stats row (1.99 GB of 6.10 GB, speed, ETA, connections), detail rows (Location/Resume/Address), and footer with \"Show details\", Cancel, and Pause buttons all present with no broken layout or overlap.\n\n2) None — no Critical or Major defects observed. (Minor note only: path labels use escaped backslashes, which appears intentional for Windows paths.)",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797693699,
+  "id": "202612192321364d2e9622d72348b5",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612192321364d2e9622d72348b5",
+  "usage": {
+    "completion_tokens": 117,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 2326,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2443
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) Yes — all three rows fit cleanly inside the card with dividers, no clipping or overlap; toggle, segmented selector, and button are all fully visible with proper padding.\n\n2) None — no Critical or Major visual defects in this group.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797693295,
+  "id": "202612192314544fc416168f994e47",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612192314544fc416168f994e47",
+  "usage": {
+    "completion_tokens": 52,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 893,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 945
+  }
+}
