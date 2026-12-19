@@ -2205,6 +2205,116 @@ at the repo root).
     as latest with the honest pending-platforms note naming all five
     pending tags.**
 
+59. **Session 23.1/23.2 — the upstream mirror pack B part 2, the
+    updater hardening + update settings + the manual check, mirrored to
+    THIS repo + Release 0.10.0; the plan's closing session
+    (2026-12-19): cc9663c0 + 6875a0e4 + fc4120c2 + 311627bf remapped
+    per §6, contract §23 completed, the six-tag wall re-test, and the
+    plan closed per §9.**
+    cc9663c0: late update-progress events light the banner only when
+    an install is already in flight (the webview can never relight it
+    from an event — Tauri does not promise the event lands before the
+    invoke reply); the TempGuard is created before the file handle, so
+    a failed download's .part is deleted even on Windows and a failed
+    create never touches a file we did not write (download_installer
+    itself never calls remove_file — the guard owns deletion);
+    verifying and starting carry distinct texts ("Checking the
+    download…" / "Installing update. SwiftDL will restart.") with the
+    live region carrying the phase only — the ticking percent moved to
+    its own plain .up-percent span so screen readers hear the phase,
+    not the noise; the error text carries a full-text tooltip; without
+    an in-place install the banner opens the release page directly
+    instead of claiming to download; the release mapping split into
+    pure to_update/from_release functions (check() is now just the
+    fetch); the URL check parses host and path (is_official_download:
+    https + github.com + /assadigit/swiftdl/releases/download/) in
+    place of the deleted DOWNLOAD_PREFIX; every
+    cfg_attr(not(windows), allow(dead_code)) came off the now
+    uniformly reachable cluster; pick_windows's tests assert on the
+    URL. 6875a0e4: the failed-update banner is dismissible (the error
+    branch's skip X) and late checks during an install are ignored — a
+    check that returns while an install started drops its stale
+    result, and a newer release replaces a lingering error wholesale.
+    fc4120c2: the mock's versions refreshed the upstream way (app
+    "0.9.13 (preview)", update 0.10.0 — one above, so the mock shows
+    the banner; theirs is a changelog-to-Unreleased move our house
+    style already covers). 311627bf: settings.rs gains
+    auto_check_updates (default true), update_interval_hours (default
+    12, tidied to the 1/6/12/24 ladder at load and save) and
+    skipped_update_version (default empty), round-trip + tidy tests;
+    the manager's set_skipped_update_version persists the skip
+    deliberately WITHOUT the settings event — that event re-opens
+    Settings in the UI and would discard unsaved form edits; the
+    narrow set_skipped_update_version command registered next to
+    set_settings; the UI adds Settings → General → Updates (the
+    auto-check toggle, the interval segmented control that disables
+    when checks are off, the status line, the manual Check for updates
+    that clears the skip and reports up-to-date / available / error),
+    the skipped version migrates from localStorage["swiftdl.skipUpdate"]
+    to settings.json once at boot, scheduleUpdateChecks follows the
+    saved settings in place of the hardcoded 12h timer, and the settings
+    event reschedules. The mock gains the ?updateerr/?uptodate outcome
+    drivers and set_skipped_update_version. Remap sites:
+    is_official_download's path, from_release's page fallback, the
+    mock's check_update page and the ?updateerr error text's api URL —
+    all assadigit/swiftdl, with every_url_points_at_this_fork now also
+    driving is_official_download against this fork's URL (accepted)
+    and the original's (refused, assembled from parts). cargo test
+    --workspace 125 passed / 0 failed / 11 ignored (app 105 → 109);
+    contract §23 completed (14 groups; part 1 amended to the new
+    allowlist and the renderUpdate-owned banner markup); QA in
+    qa/session-23-1/ (24 captures light+dark — the Updates group, the
+    manual check's three outcomes, the install sequence with the
+    distinct phase texts, the failed and dismissed banners, and the
+    closing main-window + download-window regression sweep; 26
+    DOM-truth files; PIL PASS — the bar pixel-exact at 38.7097% and
+    100%, zero ink in every hidden state; nine VLM rounds 0C/0M after
+    two evidence-backed refutations: the dark capture's "misplaced
+    close button" is the main window's own w-close behind the modal
+    scrim, and the manual-check "clipping" is the General panel's
+    by-design scroll boundary with the full text proven rendered and
+    scrollable). Release 0.10.0 cut per §7 on the standing §0.6
+    fallback: the wall re-tested on ALL SIX tags (the v0.10.0 dispatch
+    and the carried v0.9.13/v0.9.12/v0.9.11/v0.9.10/v0.9.9 completion
+    dispatches all 422 "Actions has been disabled for this repository"
+    — all five carried items stay pending with their notes intact);
+    the Windows installer cross-built out-of-CI from the v0.10.0 tag
+    source exactly the 0.9.13 way, the whole toolchain rebuilt from
+    scratch in the recycled sandbox (Arch-archive LLVM 20.1.8
+    clang/lld/llvm/llvm-libs with libedit.so.0/libxml2.so.16 satisfied
+    through their same-API Debian sonames; xwin splat VC 14.44.17.14 +
+    SDK 10.0.26100 with the default symlink layer; clang-cl through
+    the MSVC INCLUDE/LIB env vars with clang's own intrinsic headers
+    first; OPENSSL_NO_SSE2_FOR_TESTING; the appindicator stub .pc
+    entries — the tauri CLI's hard "Can't detect any appindicator
+    library" panic, exactly the recorded workaround; CARGO_BUILD_JOBS=1;
+    NSIS 3.11-1 + kichik's Win/RestartManager.nsh + nsis_tauri_utils
+    v0.6.1 through the NSIS_PATH/NSISDIR tree, the CLI fetching the
+    plugin zip itself this time): SwiftDL_0.10.0_x64-setup.exe
+    7,068,185 bytes PE32 GUI NSIS (-7,190 under 0.9.13 — the
+    hardening removed more lines than it added), sha256
+    969b1c1d48e9605ead39335b748dc90c62128641a35b07ac3bfed9c0974cf746,
+    unsigned like the CI default; the embedded frontend verified (five
+    dist assets byte-exact as brotli q9 lgwin22 blobs, and the api
+    chunk — whose Rust-encoder stream diverges from the C one-shot on
+    this input — by exact-content decompression of the embedded stream
+    that follows its path string; the HTML files are tauri-injected as
+    in every CI build); the extension legs verified (both manifests
+    0.10.0, the four-scheme filter and MIME_EXT in both legs); the
+    compiled Session-23 literals verified (both assadigit/swiftdl URLs
+    present, harshsinghsv absent, the distinct phase texts and the
+    status strings in the bundled frontend, the narrow command +
+    update-progress + .part in the app binary); SHA256SUMS from the
+    re-downloaded assets (all three hashes match); published live as
+    latest with the honest pending-platforms note naming all six
+    pending tags. **With this release the plan's §9 definition of done
+    is met: Sessions 19–23 all shipped, released and published
+    (0.9.10 → 0.10.0), the battery green at every tag, §20–§23 locked,
+    CHANGELOG continuous, NEXT-SESSION.md pointing at the completion
+    state. The one carried item — the account-level Actions hold
+    holding the macOS/Linux installers of v0.9.9 through v0.9.13 —
+    stays recorded in all six release bodies with its re-run path.**
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

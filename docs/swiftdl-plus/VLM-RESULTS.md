@@ -1,3 +1,61 @@
+## Session 23.1 — nine rounds on the update settings and the quieted banner (2026-12-19)
+
+Evidence for the upstream mirror pack B part 2 (DECISIONS #59). The
+spec §6 QA asks for captures of the Updates settings group, the
+manual check's three outcomes, the failed-dismissed banner, the full
+install sequence and the closing regression sweep; nine z-ai vision
+rounds (thinking disabled) cover them, full output in
+qa/session-23-1/vlm/ with the DOM truth in the sibling ev-*.json.
+
+**Round 1 — updates-settings, light + dark.** SHIP 0 Critical /
+0 Major in light (the group coherent and well-aligned with the rows
+above, the status line legible). The dark round flagged one Major —
+"the dialog's close (x) button overlaps the first card's toggle" —
+**refuted**: the x is the MAIN WINDOW's own w-close control behind
+the modal scrim (index.html's window chrome, dimmed and non-interactive
+while the dialog is open), present in every prior session's Settings
+captures, untouched by this session; **round 2** on the Updates-group
+crop alone — all three rows fit cleanly inside the card, no clipping
+or overlap, 0C/0M.
+
+**Round 1 + 2 — manual-check-error-light (the wrapped 403 line).**
+Round 1 flagged "the third line is clipped at the card boundary"
+(Major). **Refuted by DOM truth**: the span carries all 151 characters
+in four line boxes (getClientRects: 4; scrollHeight == clientHeight —
+nothing clipped) and the General panel is a scroll area by design
+(section scrollH 1538 vs clientH 415 — Session 19's recorded resolution
+of the identical flag); the scrolled capture transcribes the full text
+including the final "es/latest)". The honest known-minor stands
+recorded: the grown status extends below the fold until the panel
+scrolls — inherited upstream dialog geometry.
+
+**Round 1 — banner-verifying-light / banner-starting-dark.** The
+distinct Session-23 phase texts legible in the quiet strip; correctly
+no actions and no bar in either phase; 0C/0M both.
+
+**Round 1 — banner-progress-light.** "39%, 12.0 MB of 31.0 MB"
+legible beside the phase, the thin bar at ~39% of the banner's width
+flush with its bottom edge, correctly no action buttons; 0C/0M.
+
+**Round 1 — banner-error-light.** Open release page, Retry and the
+dismiss X all present and on one line, unclipped; the ellipsized
+message acceptable (the full text rides the new title tooltip);
+0C/0M.
+
+**Round 1 — banner-error-dismissed-light.** After the dismiss click
+the banner is gone, the rows render normally, no leftover strip or
+artifact; 0C/0M.
+
+**Round 1 — the closing regression smokes, main-window-light +
+download-window-dark.** Both coherent (rows/sidebar/badges/progress
+states; the per-download card's striped bar matching its 32% label,
+stats, footer actions); PASS for regression smokes. The minor notes
+(search-field ellipsis, failed-row ellipsis, bottom viewport crop)
+are pre-existing surfaces in every prior session's 820px captures.
+
+**Verdict:** 0 Critical / 0 Major on the Session-23 surfaces after
+the two evidence-backed refutations (vlm/vlm-summary.json).
+
 
 ## Session 22.1 — five rounds on the updater banner states (2026-12-19)
 

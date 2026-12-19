@@ -1,34 +1,39 @@
 # SwiftDL+ — Next Session Prompt (final handoff statement)
 
-> **Active plan (2026-12-19):** the UX refresh & upstream mirror —
-> Sessions 19 through 23 — is specified in
-> `docs/swiftdl-plus/UX-REFRESH-AND-UPSTREAM-MIRROR-SPEC.md`
-> (authored by Session 18.3 after Release 0.9.9; assets landed at
-> `assets/swiftdl-plus/empty-state-outline-v1/`). **Sessions 19
-> (Package R1, the button system, v0.9.10), 20 (Package R2+R3, the
-> redesigned empty dashboard, v0.9.11), 21 (Package R4 pack A, the
-> three small upstream fixes — the magnet/ftp context-menu filter
-> e8b4b4e, the rpc add scheme-widening c3ad801, the
-> extensionless-media extension inference d857609 — v0.9.12) and 22
-> (Package R4 pack B part 1, the updater cluster mirrored to THIS
-> repo — a863fe86's stream + digest-verify install with the version-
-> only install_update and c4b4d9e6's one-line banner actions, every
-> URL/allowlist/test remapped from harshsinghsv/swiftdl to
-> assadigit/swiftdl — v0.9.13) are SHIPPED and released** (DECISIONS
-> #55/#56/#57/#58; the Actions capacity wall persists — the v0.9.9,
-> v0.9.10, v0.9.11, v0.9.12 and now v0.9.13 macOS/Linux installers
-> stay pending a workflow re-run when capacity returns; re-tested on
-> all five tags at the 0.9.13 cut, all 422). **The next package is
-> Session 23 (R4 pack B part 2 — cc9663c0's hardened install flow
-> with the distinct phase text and the .part guard, 6875a0e4's
-> dismiss-a-failed-update and quiet-late-checks, fc4120c2's mock
-> preview version bump, and 311627bf's update settings + the manual
-> check, every check and page pointing at assadigit/swiftdl), §6 of
-> the spec, contract §23 completed, release v0.10.0 — the plan's
-> closing session.** Work only the current package per the spec's
-> §0 contract, and take the next-session prompt from its §8.
-> Everything below is the pre-0.9.1 standing handoff, kept for
-> context and history.
+> **Active plan (2026-12-19): COMPLETE.** The UX refresh & upstream
+> mirror — Sessions 19 through 23, specified in
+> `docs/swiftdl-plus/UX-REFRESH-AND-UPSTREAM-MIRROR-SPEC.md` — is
+> finished (§9's definition of done met). **All five sessions SHIPPED,
+> released and published (DECISIONS #55/#56/#57/#58/#59): 19 (Package
+> R1, the button system, v0.9.10), 20 (Package R2+R3, the redesigned
+> empty dashboard, v0.9.11), 21 (Package R4 pack A, the three small
+> upstream fixes — the magnet/ftp context-menu filter e8b4b4e, the
+> rpc add scheme-widening c3ad801, the extensionless-media extension
+> inference d857609 — v0.9.12), 22 (Package R4 pack B part 1, the
+> updater cluster mirrored to THIS repo — a863fe86's stream +
+> digest-verify install with the version-only install_update and
+> c4b4d9e6's one-line banner actions, every URL/allowlist/test
+> remapped from harshsinghsv/swiftdl to assadigit/swiftdl —
+> v0.9.13) and 23 (R4 pack B part 2 — cc9663c0's hardened install
+> flow with the distinct phase text and the .part guard that
+> outlives the handle, 6875a0e4's dismiss-a-failed-update and
+> quiet-late-checks, fc4120c2's mock preview version bump, and
+> 311627bf's update settings + the manual check, every check and
+> page pointing at assadigit/swiftdl — v0.10.0, the closing
+> release).** The battery is green at every tag (npm run check 14
+> contract groups §1–§23, cargo test --workspace 125/0/11, extension
+> harness, vite build), the CHANGELOG is continuous, and §20–§23 are
+> locked. **The one carried item:** the account-level Actions
+> capacity wall still holds the macOS/Linux installers of v0.9.9
+> through v0.9.13 pending — re-tested on all six tags at the 0.10.0
+> cut, every dispatch 422 "Actions has been disabled for this
+> repository" — so each of those release bodies carries its honest
+> pending-platforms note with the re-run path (dispatch release.yml
+> on the tag when capacity returns; the installers attach
+> automatically and the notes come off). This file is no longer a
+> next-session instruction — any future session resumes from the
+> pushed HEAD, reads this statement and the progress files, and
+> works only on what the owner next directs.
 
 The SwiftDL+ implementation plan is COMPLETE (Sessions 0.1 through
 10.3 all done, green and published to origin/main). This file is no

@@ -546,6 +546,115 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 23.2 — Release 0.10.0 cut per the UX refresh spec §7; the plan closes (2026-12-19)
+
+The Session 23 release (the updater hardening + update settings + the
+manual check, DECISIONS #59) ships, and with it the UX refresh &
+upstream mirror plan's definition of done (spec §9) is met: five
+sessions shipped, released and published (0.9.10 → 0.10.0), the battery
+green at every tag, §20–§23 contract sections locked. The cut: the
+Session 23.1 commit f9c5cec and the release chore 75bc36c (version
+strings 0.9.13 -> 0.10.0 across workspace Cargo.toml, the three
+swiftdl-* Cargo.lock blocks, tauri.conf.json, extension/manifest.json;
+CHANGELOG [Unreleased] -> [0.10.0] - 2026-12-19 with the compare-link
+pair), tag v0.10.0 pushed to origin.
+
+The Actions capacity wall re-tested at the cut on ALL SIX tags: the
+v0.10.0 dispatch and the carried v0.9.13/v0.9.12/v0.9.11/v0.9.10/
+v0.9.9 completion dispatches all return 422 "Actions has been
+disabled for this repository" — every macOS/Linux installer since
+0.9.9 stays pending a workflow re-run when capacity returns, with
+their notes intact on all six releases. The Windows installer
+cross-built out-of-CI from the v0.10.0 tag source exactly the 0.9.13
+way (the same sandbox rebuilt from scratch: Arch-archive LLVM 20.1.8
+clang/lld/llvm/llvm-libs with the libedit.so.0/libxml2.so.16
+Debian-soname shims, the xwin splat VC 14.44.17.14 + SDK 10.0.26100
+with the default symlink layer, clang-cl through the MSVC
+INCLUDE/LIB env vars with clang's own intrinsic headers first,
+OPENSSL_NO_SSE2_FOR_TESTING, the appindicator stub .pc entries (the
+tauri CLI's "Can't detect any appindicator library" wall, worked
+around exactly as 0.9.12/0.9.13 recorded), CARGO_BUILD_JOBS=1, NSIS
+3.11-1 + kichik's Win/RestartManager.nsh + nsis_tauri_utils v0.6.1
+through the NSIS_PATH/NSISDIR tree — this time the tauri CLI itself
+also fetched the nsis_tauri_utils zip cleanly, so only makensis and
+the share tree came from the local build).
+
+SwiftDL_0.10.0_x64-setup.exe, 7,068,185 bytes PE32 GUI NSIS (-7,190
+under 0.9.13 — the updater hardening removed more lines than it
+added), sha256
+969b1c1d48e9605ead39335b748dc90c62128641a35b07ac3bfed9c0974cf746,
+unsigned like the CI default; the embedded frontend verified (all
+six dist assets byte-exact — five as identical brotli q9 lgwin22
+blobs, and the api chunk, whose Rust-encoder stream differs from the
+C one-shot on this input, by exact-content decompression of the
+embedded stream — the honest method note recorded in TEST-RESULTS);
+the extension legs verified (both manifests 0.10.0, the four-scheme
+filter and MIME_EXT in both legs); the compiled Session-23 literals
+verified in the app binary and the bundled frontend (both
+assadigit/swiftdl URLs present, harshsinghsv absent, the distinct
+phase texts, the up-to-date and skipped status strings, the narrow
+set_skipped_update_version command, the update-progress event and the
+.part temp suffix). Published live as latest through the REST API with
+4 assets (the exe, the extension zip, the firefox xpi, SHA256SUMS.txt
+from the re-downloaded assets — all three hashes match the local
+builds) and the honest pending-platforms note naming all six pending
+tags.
+
+**Known issues / honest boundaries:** the macOS/Linux legs remain
+pending the account-level Actions hold (nothing to do with the code);
+the four-line 403 error status extends below the General panel's fold
+until the panel scrolls (the panel scrolls by design — the recorded
+Session-19 resolution; full text proven rendered and scrollable);
+the boot-window race (a manual check in the first ~5 seconds can be
+restored by the auto-check's finally block) is upstream's own
+checkUpdate code path, unreachable in the real backend's timing.
+
+**Risks / blockers:** none. **The plan is complete** — NEXT-SESSION.md
+now points at the completion state; any future session resumes from
+the pushed HEAD and the standing post-plan handoff.
+
+
+## Session 23.1 — the upstream mirror pack B part 2: the updater hardening + update settings + the manual check, mirrored to THIS repo (2026-12-19)
+
+The last package of the UX refresh plan (spec §6 Session 23): the four
+upstream commits cc9663c0 + 6875a0e4 + fc4120c2 + 311627bf mirrored
+with every new URL remapped from harshsinghsv/swiftdl to
+assadigit/swiftdl. cc9663c0: late update-progress events light the
+banner only when an install is already in flight; the TempGuard is
+created before the file handle so a failed download deletes its
+.part even on Windows and a failed create never touches a file we
+did not write; verifying and starting carry distinct texts (Checking
+the download… / Installing update. SwiftDL will restart.) with the
+live region carrying the phase only and the ticking percent in its
+own plain .up-percent span; without an in-place install the banner
+opens the release page directly; the release mapping split into pure
+to_update/from_release functions; the URL check parses host and path
+(is_official_download: https + github.com + /assadigit/swiftdl/
+releases/download/) instead of the deleted DOWNLOAD_PREFIX. 6875a0e4:
+the failed-update banner is dismissible (the error branch's skip X)
+and late checks during an install are ignored (the stale-result
+guard). fc4120c2: the mock's versions refreshed (app 0.9.13
+(preview), update 0.10.0). 311627bf: Settings → General → Updates —
+the automatic-check toggle, the 1/6/12/24h interval segmented control
+(disabled when checks are off, tidied in settings.rs and the manager
+at load and save), the persisted skipped version and the manual
+Check for updates that clears the skip and reports up-to-date /
+available / error; the skipped version migrates from localStorage to
+settings.json once at boot; the narrow set_skipped_update_version
+command persists it without emitting the settings event that would
+reset an open Settings form; automatic checks follow the saved
+settings (scheduleUpdateChecks replaces the hardcoded 12h timer).
+
+Contract §23 completed (14 groups green, part 1 amended to the new
+allowlist/banner-markup state); cargo test --workspace 125 passed /
+0 failed / 11 ignored (app 105 -> 109); QA in qa/session-23-1/ (24
+captures light+dark — the Updates group, the manual check's three
+outcomes, the full install sequence with the distinct phase texts,
+the failed and dismissed banners, and the closing main-window +
+download-window regression sweep; 26 DOM-truth files; PIL PASS; nine
+VLM rounds to 0 Critical / 0 Major after two evidence-backed
+refutations).
+
 ## Session 22.2 — Release 0.9.13 cut per the UX refresh spec §7 (2026-12-19)
 
 The Session 22 release (the updater cluster part 1, DECISIONS #58)
