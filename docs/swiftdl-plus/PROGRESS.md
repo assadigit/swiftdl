@@ -546,6 +546,31 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 24.3 — the Session 25 spec: the Queue tab, the About fork button, the Torrent magnet category (2026-12-20)
+
+The owner's second post-plan directive batch (three features, quoted
+verbatim in the spec's preamble) became
+`docs/swiftdl-plus/SESSION-25-SPEC.md` — the plan and spec the owner
+asked for ("create a plan and spec for them, we do them in next
+session, by your prompt"), written for Session 25 to execute. One
+session, three parts: the About fork button riding the existing
+`open_url` command with the canonical https://github.com/assadigit/
+swiftdl; the Torrents gate group — the file-type gate's sixth group
+across all four synchronized copies, the magnet scheme ruled by the
+group's toggle on the interception surfaces while the
+explicit-intent surfaces stay ungated; and the Queue settings tab
+carrying the three owner-named queue rows plus the queue-timing card
+(the Automation move is the spec's one flagged call, the owner's
+screenshot as evidence, preserved at
+`docs/swiftdl-plus/qa/session-25-spec/owner-queue-automation-card.png`).
+No code changed this session; DECISIONS #62 records it, and
+NEXT-SESSION.md is now the Session 25 kickoff prompt pointing at the
+spec. The expected release after Session 25 is v0.11.0, on the
+owner's directive.
+
+**Risks / blockers:** none.
+
+
 ## Session 24.2 — Release 0.10.1 cut on the owner's standing "release it" directive (2026-12-20)
 
 The first release directive under NEXT-SESSION.md's standing post-plan

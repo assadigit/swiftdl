@@ -2396,6 +2396,36 @@ at the repo root).
     carried item widens accordingly; the re-run path stays "dispatch
     release.yml on each tag when capacity returns".
 
+62. **Session 24.3 — the Session 25 spec, the owner's second post-plan
+    directive batch.** The owner directed three features (2026-12-20,
+    quoted verbatim in the spec's preamble): a fork button on the About
+    page, a dedicated torrent-magnet category in File types, and a
+    Queue settings tab carrying the three queue options out of Speed —
+    and asked for "a plan and spec for them, we do them in next
+    session, by your prompt." This session planned only; no code
+    changed, and the battery stays at the 0.10.1 counts untouched. The
+    spec: docs/swiftdl-plus/SESSION-25-SPEC.md, one session with three
+    parts — §2 the About fork button riding the existing open_url
+    command with the canonical https://github.com/assadigit/swiftdl;
+    §3 the Torrents gate group, the sixth group across all four
+    synchronized copies (extension/filetypes.js, app/ui/src/util.ts,
+    settings.rs's BUILT_IN_GROUPS/GROUP_ORDER, and the fixture — T12
+    flips to Torrents, T22/T23 added) with the magnet scheme ruled by
+    the group's toggle on the interception surfaces (the background
+    "magnet" case, the clipboard offer, and .torrent through the
+    existing shouldTake classify path) while the explicit-intent
+    surfaces (context menu, composer, "anyway", the local RPC
+    hand-over) stay ungated per the gate spec's own §3/§6 rule, plus a
+    §14 amendment to docs/spec-filetype-gate.md; §4 the Queue tab with
+    the three owner-named rows moved verbatim plus — this entry's one
+    flagged call — the queue-timing card moved in on the owner's
+    screenshot as evidence (docs/swiftdl-plus/qa/session-25-spec/
+    owner-queue-automation-card.png; the revert is one markup block,
+    nothing logical knows the difference), Speed keeping the limit,
+    proxy/debrid/bind, AI, phone and Local API rows. NEXT-SESSION.md
+    becomes the Session 25 kickoff prompt pointing at the spec; the
+    expected release is v0.11.0 on the owner's directive.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no
