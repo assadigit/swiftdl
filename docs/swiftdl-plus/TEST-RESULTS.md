@@ -1,3 +1,24 @@
+## Session 24.1 / 24.2 — the battery at the release state (2026-12-20)
+
+The 0.10.1 cut battery (the owner's post-plan pass on the empty
+dashboard — the illustration at half strength and the "+ New download"
+hero reined in the asked 20%, DECISIONS #60/#61). Environment: Node
+24.23.0, Rust 1.100.1 (stable), cargo test --workspace run and green,
+LLVM 20.1.8 (Arch-archive userland) + the xwin splat (VC 14.44.17.14 +
+SDK 10.0.26100) + NSIS 3.11-1 for the release cross-build — the
+sandbox was rebuilt from scratch this session (SETUP-RUST-ENV.md
+re-run for the Linux battery, the winbuild tree rebuilt for the
+Windows leg).
+
+| Command | Result |
+|---|---|
+| `npm run check` | **PASS** — 14 contract groups; §21 carries the owner's values as amended in Session 24.1 (the hero at the asked 20%-smaller 35px, still .btn.primary and still the ONE button off the 32px scale, the outline art at half strength on the dashboard-empty state alone, the new opacity assertion); §1–§23 otherwise unchanged and green |
+| `cargo test --workspace` | **PASS** — 125 passed / 0 failed / 11 ignored (app 109, engine 16), identical to the 0.10.0 state, after the cut repositions the release_json_maps_to_the_update fixture one version above the app again (v0.10.2 — Session 23.1 had pre-set the 0.10.1 position for the 0.10.0 cut; this battery's first run caught the stale position, the app's 0.10.1 equal to the fixture's v0.10.1, from_release's "a newer release maps to an update" returning None) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 (extension untouched since 0.9.12; run for the record) |
+| vite build | **PASS** — tsc --noEmit + vite build green (1.41 s) |
+| Local windows-latest leg | **PASS** — the cross-compile from the tag worktree green + the NSIS bundle: the 0.10.0 recipe rebuilt from scratch in the recycled sandbox (Arch-archive LLVM 20.1.8 with the libedit.so.0/libxml2.so.16 Debian-soname shims; the xwin splat VC 14.44.17.14 + SDK 10.0.26100 with the default symlink layer; clang-cl through the MSVC INCLUDE/LIB env vars with clang's own intrinsic headers first; OPENSSL_NO_SSE2_FOR_TESTING; the appindicator stub .pc — which must carry a Libs: -L line: without one tauri-cli 2.13.1's get_library_path panics on its stdout[2..] slice of the 1-byte "\n" that pkg-config answers for a Libs-less .pc, the one new wall this session; CARGO_BUILD_JOBS=1; NSIS 3.11-1 via the Debian nsis + nsis-common packages through the NSIS_PATH/NSISDIR tree, nsis_tauri_utils v0.6.1 fetched by the tauri CLI itself): SwiftDL_0.10.1_x64-setup.exe, 7,068,884 bytes PE32 GUI NSIS (+699 over 0.10.0), sha256 ad5850159b54accb7473cde7c1f83379ff56435a4f38972f20eab74468e9fd17, unsigned like the CI default; the embedded frontend verified — all six dist assets (five as identical brotli q9 lgwin22 blobs, the api chunk by exact-content decompression of the embedded stream that follows its path string); the extension legs verified (both manifests 0.10.1, the four-scheme filter and MIME_EXT in both legs); the compiled literals verified (the Session-23 regression set — both assadigit/swiftdl URLs, harshsinghsv absent, the distinct phase texts and the up-to-date/skipped status strings, the narrow command + update-progress + .part — plus the Session-24 set: the .empty-art img half-strength rule and the #empty-add 35px hero block in the bundled CSS) |
+| Published release | **v0.10.1 live (latest)** — 4 assets: SwiftDL_0.10.1_x64-setup.exe + swiftdl-extension.zip + swiftdl-firefox.xpi + SHA256SUMS.txt (assembled exactly as the checksums job would, from the API-re-downloaded draft assets — all three hashes match the local builds; the unauthenticated public download re-verified: 200, 7,068,884 bytes, the same sha256); the macOS/Linux installers honestly pending the Actions capacity wall (the wall re-tested on ALL SEVEN tags — the v0.10.1 dispatch and the carried v0.10.0/v0.9.13/v0.9.12/v0.9.11/v0.9.10/v0.9.9 completion dispatches all 422 "Actions has been disabled for this repository") with the re-run path recorded in the notes |
+
 ## Session 23.1 / 23.2 — the battery at the release state; the plan closes (2026-12-19)
 
 The 0.10.0 cut battery (the upstream mirror pack B part 2, the updater

@@ -39,11 +39,17 @@
 > owner-directed pass after the plan closed, shipped on main: the
 > empty dashboard's illustration dropped to half strength and the
 > "+ New download" hero was reined in the asked 20% (44 → 35px;
-> DECISIONS #60, qa/session-24-1/, CHANGELOG [Unreleased] — no
-> version cut yet). The §21 contract now carries the owner's values.
-> The standing rule below is unchanged: future sessions work only on
+> DECISIONS #60, qa/session-24-1/) — and Session 24.2 cut it as
+> **v0.10.1** on the owner's standing "release it" directive
+> (DECISIONS #61: published live, latest, 4 assets, the Windows
+> installer cross-built out-of-CI from the tag source with its
+> content verified, the CHANGELOG link block repaired of the missed
+> [0.10.0] link). The §21 contract carries the owner's values. The
+> standing rule below is unchanged: future sessions work only on
 > what the owner directs, and the Actions-capacity carried item above
-> is still the one open re-run lane.
+> is still the one open re-run lane — now spanning SEVEN tags
+> (v0.9.9 through v0.10.1; every dispatch 422 at this cut, as at
+> every cut since v0.9.9).
 
 The SwiftDL+ implementation plan is COMPLETE (Sessions 0.1 through
 10.3 all done, green and published to origin/main). This file is no

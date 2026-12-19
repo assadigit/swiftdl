@@ -1,3 +1,25 @@
+## Session 24.1 — two compare rounds on the owner's empty-dashboard pass (2026-12-20)
+
+The pass's own VLM record (folded into this file with the 24.2 cut;
+the raw rounds live at qa/session-24-1/vlm/): two before/after
+compare rounds on the empty dashboard, 0 Critical / 0 Major. Round 1
+(light, glm-5.3-flash): the illustration fainter — yes (the line art
+reading light gray against BEFORE's near-black strokes); the green
+New download button smaller — yes, keeping its style, icon, label and
+Ctrl N badge; the layout still balanced — yes (its note about the
+update banner present in BEFORE and gone in AFTER is the mock's own
+banner state differing between the capture pairs, not a defect).
+Round 2 (dark): the line art fainter — yes; the button smaller —
+yes, narrowing 628–878 to 654–854 (the ~199.6 px hero width); the
+dark layout balanced — yes. Round 1's initial read that the Ctrl N
+chip sat OUTSIDE the button was refuted by the DOM rect (chip
+x 796.7 inside button x 654.2–853.8, y 530.6 inside 522.1–557.1; the
+smaller translucent chip simply reads fainter at its 10 px face) —
+DECISIONS #60 carries the refutation. No new rounds for the 0.10.1
+cut itself (a build-and-publish ritual over the already-verified
+surfaces; the published installer's content is verified by the
+TEST-RESULTS battery, not VLM).
+
 ## Session 23.1 — nine rounds on the update settings and the quieted banner (2026-12-19)
 
 Evidence for the upstream mirror pack B part 2 (DECISIONS #59). The

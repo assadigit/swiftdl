@@ -2360,6 +2360,42 @@ at the repo root).
     is recorded here and in the §21 contract text so the ledger stays
     honest.
 
+61. **Session 24.2 — Release 0.10.1, the owner's standing "release it"
+    directive under the post-plan handoff.** The first cut directed by
+    the owner after the plan closed (2026-12-20): the Session 24.1 pass
+    ships as a patch release, v0.10.1, exactly per the spec §7 flow the
+    five plan releases used. The cut mechanics: version strings
+    0.10.0 -> 0.10.1 (workspace Cargo.toml, the three swiftdl-* blocks
+    in Cargo.lock, tauri.conf.json, extension/manifest.json); the
+    release_json_maps_to_the_update fixture repositioned one version
+    above the app again (v0.10.2 — Session 23.1 had pre-set the 0.10.1
+    position for the 0.10.0 cut; this cut performs the same maintenance
+    itself, and the battery caught the stale position first: the app at
+    0.10.1 equal to the fixture at v0.10.1 failed "a newer release maps
+    to an update" before the reposition, 125/0/11 after); CHANGELOG
+    [Unreleased] -> [0.10.1] - 2026-12-20 with the compare-link pair,
+    repairing the [0.10.0] link the 0.10.0 cut had missed (the link
+    block still pointed [Unreleased] at v0.9.13...HEAD). The wall
+    re-tested on all seven tags (every dispatch 422 "Actions has been
+    disabled for this repository"; the permissions PUT still 204 and
+    still unblocking nothing); the Windows installer cross-built
+    out-of-CI from the v0.10.1 tag worktree the 0.10.0 way (the whole
+    toolchain rebuilt from scratch; one new wall recorded — tauri-cli
+    2.13.1's get_library_path panics on a stub .pc without a Libs
+    line, its stdout[2..] slice of the 1-byte "\n" — the stub carries
+    Libs: -L${libdir} now): SwiftDL_0.10.1_x64-setup.exe 7,068,884
+    bytes PE32 GUI NSIS, sha256 ad585015…9fd17, the embedded frontend
+    (six dist assets: five identical brotli q9 lgwin22 blobs + the api
+    chunk by exact-content decompression), both extension legs
+    (manifests 0.10.1), and the compiled literals (the Session-23
+    regression set plus the Session-24 CSS rules) all verified.
+    Published live as latest with 4 assets (SHA256SUMS.txt from the
+    API-re-downloaded draft assets, all matching the local builds; the
+    unauthenticated public download re-verified) and the honest
+    pending-platforms note naming all seven tags (v0.9.9–v0.10.1). The
+    carried item widens accordingly; the re-run path stays "dispatch
+    release.yml on each tag when capacity returns".
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

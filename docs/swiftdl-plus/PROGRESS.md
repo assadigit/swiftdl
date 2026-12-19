@@ -546,6 +546,87 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 24.2 — Release 0.10.1 cut on the owner's standing "release it" directive (2026-12-20)
+
+The first release directive under NEXT-SESSION.md's standing post-plan
+handoff: the Session 24.1 pass (DECISIONS #60) ships as v0.10.1, a
+patch cut (a styles-only change on top of 0.10.0), exactly per the
+spec §7 flow the five plan releases used. The cut: the release chore
+28ed660 (version strings 0.10.0 -> 0.10.1 across workspace
+Cargo.toml, the three swiftdl-* Cargo.lock blocks, tauri.conf.json,
+extension/manifest.json; the release_json_maps_to_the_update fixture
+repositioned to v0.10.2, one version above the app again — the
+maintenance the 0.10.0 cut had gotten pre-positioned from Session 23.1
+and this cut performs itself, caught first by the battery; CHANGELOG
+[Unreleased] -> [0.10.1] - 2026-12-20 with the compare-link pair,
+which also repairs the [0.10.0] link the 0.10.0 cut had missed — the
+link block still pointed [Unreleased] at v0.9.13...HEAD), tag v0.10.1
+pushed to origin.
+
+The Actions capacity wall re-tested at the cut on ALL SEVEN tags: the
+six carried dispatches (v0.9.9/v0.9.10/v0.9.11/v0.9.12/v0.9.13/
+v0.10.0) plus this tag's — all 422 "Actions has been disabled for
+this repository" (the actions/permissions PUT still answers 204 and
+still unblocks nothing). The Windows installer cross-built out-of-CI
+from the v0.10.1 tag worktree exactly the 0.10.0 way, the whole
+toolchain rebuilt from scratch in the recycled sandbox (Arch-archive
+LLVM 20.1.8 with the libedit.so.0/libxml2.so.16 Debian-soname shims;
+the xwin splat VC 14.44.17.14 + SDK 10.0.26100; clang-cl through the
+MSVC INCLUDE/LIB env vars with clang's own intrinsic headers first;
+the appindicator stub .pc — this time with the Libs: -L line, without
+which tauri-cli 2.13.1's get_library_path panics on its stdout[2..]
+slice of the 1-byte "\n" pkg-config answer, the one new wall this
+session, recorded in TEST-RESULTS; CARGO_BUILD_JOBS=1; NSIS 3.11-1
+via the Debian nsis + nsis-common packages on the NSIS_PATH/NSISDIR
+tree, nsis_tauri_utils v0.6.1 fetched by the tauri CLI itself).
+
+SwiftDL_0.10.1_x64-setup.exe, 7,068,884 bytes PE32 GUI NSIS (+699
+over 0.10.0), sha256
+ad5850159b54accb7473cde7c1f83379ff56435a4f38972f20eab74468e9fd17,
+unsigned like the CI default; the embedded frontend verified (all
+six dist assets — five as identical brotli q9 lgwin22 blobs, the api
+chunk by exact-content decompression), the extension legs verified
+(both manifests 0.10.1, the four-scheme filter and MIME_EXT in both
+legs), the compiled literals verified (the Session-23 regression set
+plus the Session-24 CSS rules — the half-strength illustration rule
+and the 35px hero block). Published live as latest through the REST
+API with 4 assets (the exe, the extension zip, the firefox xpi,
+SHA256SUMS.txt from the API-re-downloaded draft assets — all three
+hashes match the local builds; the unauthenticated public download
+re-verified) and the honest pending-platforms note naming all seven
+pending tags (v0.9.9 through v0.10.1).
+
+**Known issues / honest boundaries:** the macOS/Linux legs remain
+pending the account-level Actions hold (nothing to do with the code);
+nothing else new.
+
+**Risks / blockers:** none. The plan stays complete; the standing
+post-plan handoff continues — the owner's next directive is the next
+session.
+
+## Session 24.1 — the owner's post-plan pass on the empty dashboard (2026-12-20)
+
+The first owner-directed session after the plan closed, shipped as
+e73a38a and folded into the record here with its release: the owner
+asked in chat — "Lower the opacity of download illustration by 50%
+and reduce the size of download now by 20% (+ new download)" — and
+the mapping (recorded in DECISIONS #60 for the owner to redirect)
+lands on the empty dashboard, the one screen carrying both targets:
+the outline illustration (.empty-art, one opacity: .5 rule for both
+theme variants) and the "+ New download" hero CTA (every dimension
+-20%: 44 -> 35px tall, padding 20 -> 16, radius 12 -> 10, label
+15 -> 12, icon 18 -> 14, kbd 22/12 -> 18/10) — still the ONE button
+off the 32px Session-19 scale, .btn.primary semantics intact. The
+§21 contract amended to the owner's values plus the new opacity
+assertion; the striped bar, the token palette and every other
+Session-19/20 lock untouched. QA in qa/session-24-1/ (before/after
+captures in both themes, computed evidence — opacity 1 -> 0.5,
+height 44 -> 35, width 248.1 -> 199.6, font 15 -> 12, icon 18 -> 14,
+kbd 22/12 -> 18/10 — PIL verification PASS, two VLM compare rounds to
+0C/0M). npm run check green across all 14 groups; no Rust surface
+touched so no cargo re-run (the session-23-1 battery stood). The
+CHANGELOG carried the entry under [Unreleased] until the 24.2 cut.
+
 ## Session 23.2 — Release 0.10.0 cut per the UX refresh spec §7; the plan closes (2026-12-19)
 
 The Session 23 release (the updater hardening + update settings + the
