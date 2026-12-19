@@ -1,0 +1,22 @@
+{
+ "flow": "A3 UI effect, mock-driven (the mock's probe_url mirrors the engine's new inference: extensionless path + query mime hint -> inferred .ext)",
+ "url": "https://cdn.example/videoplayback?mime_type=video_mp4",
+ "before_session_21": { "filename": "videoplayback", "category": "Other", "r_ext_chip": "absent (blank extension)" },
+ "after_session_21": {
+  "composer": {
+   "filename": "videoplayback.mp4",
+   "add_cat_options_first": "Video",
+   "chips_visible": "58.7 MB | Video (category select) | Up to 8 connections | Downloads / Video",
+   "sub": "cdn.example",
+   "file_card_visible": true,
+   "captured": ["composer-inferred-light.png", "composer-inferred-dark.png"]
+  },
+  "row_after_add": {
+   "r_name": "videoplayback",
+   "r_ext_chip": "MP4",
+   "row_text": "videoplayback MP4 72%",
+   "captured": ["row-r-ext-light.png"]
+  }
+ },
+ "note": "the mock mirrors crates/engine/src/probe.rs's ext_from_query (mime_type=video_mp4 -> video/mp4 -> mp4); the engine tests prove the real path (see unit/cargo-test.txt)"
+}

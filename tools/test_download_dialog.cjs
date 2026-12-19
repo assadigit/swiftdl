@@ -723,3 +723,39 @@ console.log("Rounder, more spacious button system holds (Session 19: one radius 
   assert.ok(/\.empty-actions \{[^}]*flex-direction: column/.test(css21), "the empty actions must stack so a hidden pitch leaves no layout hole (Session 20)");
 }
 console.log("Redesigned empty dashboard holds (Session 20: hero CTA at ≈1.5× the pre-19 footprint keeping .btn.primary semantics, the borderless text-link pitch on the same openExtensionGuide flow, the owner's theme-following outline art on the dashboard-empty state alone, the R3 no-connected-browser gate, no layout hole when gated)");
+
+// §22 — the upstream mirror pack A (Session 21,
+//       UX-REFRESH-AND-UPSTREAM-MIRROR-SPEC §5): the extension's
+//       context-menu filter and the local JSON-RPC hand-over accept the
+//       app's full link set — http, https, ftp and magnet (upstream
+//       e8b4b4e and c3ad801 mirrored; the aria2.addUri endpoint and the
+//       native-host path already took all four). Source-string contract
+//       like §11/§12.
+{
+  const bg22 = fs.readFileSync(path.join(root, "extension", "background.js"), "utf8");
+  const rpc22 = fs.readFileSync(path.join(root, "app", "src-tauri", "src", "rpc.rs"), "utf8");
+  const menu22 = bg22.slice(bg22.indexOf("chrome.contextMenus.onClicked.addListener"), bg22.indexOf("// ---------- messages from the page button and the popup"));
+  assert.ok(menu22.includes("/^(https?|ftp|magnet):/i"), "the context-menu filter must take the app's four link kinds — http, https, ftp, magnet (Session 21 / upstream e8b4b4e)");
+  assert.ok(!menu22.includes("/^https?:/i.test(url)"), "the retired http(s)-only menu filter must be gone (Session 21)");
+  // The "anyway" message path keeps the same four kinds, consistent with
+  // the app's accepted set (upstream's diff had no such path — ours widened
+  // to match, the spec §5 clause).
+  const anyway22 = bg22.slice(bg22.indexOf('case "anyway"'), bg22.indexOf("case \"toggle-site\""));
+  assert.ok(anyway22.includes("/^(https?|ftp|magnet):/i"), "the \"anyway\" message path must take the same four link kinds (Session 21)");
+  // rpc.rs: the jsonrpc hand-over gates through allowed_handover_url over
+  // all four schemes (upstream c3ad801), replacing the http/https-only gate.
+  const gate22 = rpc22.slice(rpc22.indexOf("fn allowed_handover_url"), rpc22.indexOf("const METHODS"));
+  for (const scheme of ["http://", "https://", "ftp://", "magnet:"]) {
+    assert.ok(gate22.includes(`starts_with("${scheme}")`) || gate22.includes(`starts_with("${scheme.replace(":", "")}")`), `allowed_handover_url must accept ${scheme} (Session 21 / upstream c3ad801)`);
+  }
+  const impl22 = rpc22.slice(rpc22.indexOf("impl Backend for Arc<DownloadManager>"), rpc22.indexOf("fn allowed_handover_url"));
+  const handover22 = impl22.slice(impl22.indexOf("fn hand_over"), impl22.indexOf("fn items"));
+  assert.ok(handover22.includes("allowed_handover_url(&trimmed)"), "hand_over must gate on allowed_handover_url with the trimmed URL (Session 21)");
+  assert.ok(!handover22.includes('inc.url.starts_with("http://")'), "the retired http/https-only hand-over gate must be gone (Session 21)");
+  assert.ok(/only http, https, ftp and magnet links/.test(handover22), "the refusal message must name all four link kinds (Session 21)");
+  // probe.rs carries the A3 inference (upstream d857609) — locked here too so
+  // the pack stays together.
+  const probe22 = fs.readFileSync(path.join(root, "crates", "engine", "src", "probe.rs"), "utf8");
+  assert.ok(probe22.includes("fn ext_from_mime") && probe22.includes("fn ext_from_query"), "probe.rs must infer extensions from content-type/query hints (Session 21 / upstream d857609)");
+}
+console.log("Upstream mirror pack A holds (Session 21 §22: context-menu and \"anyway\" filters take http/https/ftp/magnet, the jsonrpc hand-over gates through allowed_handover_url on all four schemes, probe.rs infers extensions for extensionless media links)");

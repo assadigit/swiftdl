@@ -1,0 +1,26 @@
+{
+ "session": "21.1 (upstream mirror pack A: e8b4b4e + c3ad801 + d857609, UX-REFRESH-AND-UPSTREAM-MIRROR-SPEC §5)",
+ "baseline": "main @ d61185c (Session 20 shipped in v0.9.11) — background.js's context menu and the \"anyway\" message path took only /^https?:/; rpc.rs's jsonrpc hand_over took only http/https (aria2.addUri at ~245 and the native-host path already took all four); probe.rs had no extension inference",
+ "deltas": {
+  "A1 e8b4b4e (extension context menu)": {
+   "pre": "/^https?:/i — a magnet (or ftp) right-click flashed the red \"!\" and never reached the app",
+   "post": "/^(https?|ftp|magnet):/i — ported verbatim (regex + the upstream comment line); http/https/ftp/magnet all hand over, anything else still flashes the red \"!\"",
+   "anyway_message_path": { "pre": "/^https?:/i + \"not an http(s) address\"", "post": "/^(https?|ftp|magnet):/i + \"not a web, ftp or magnet link\"", "note": "upstream's diff has no such path (their fix was 2 lines); ours widened per spec §5's keep-both-schemes-consistent clause, asserted in test_extension.cjs and §22" },
+   "shouldTake_untouched": "the downloads interception gate keeps /^https?:/i (blob:/data:/file: rationale) — out of scope of both upstream's diff and this session"
+  },
+  "A2 c3ad801 (local JSON-RPC add)": {
+   "pre": "hand_over: inc.url.starts_with(\"http://\") || \"https://\" — refused ftp and magnet handovers",
+   "post": "trims the URL, gates through allowed_handover_url (case-insensitive, all four schemes), refusal text \"only http, https, ftp and magnet links\", the trimmed URL is what lands in Incoming",
+   "tests": "allowed_handover_url truth table (5 assertions, upstream verbatim) + ftp/magnet handovers through the jsonrpc dispatch (the aria2.addUri ~245 endpoint's pattern), all in takes_a_download_from_the_extension"
+  },
+  "A3 d857609 (infer the extension for extensionless media links)": {
+   "probe.rs": "ext_from_mime (32-entry media/image/doc/archive map) + ext_from_query (mime_type/mime/content-type query hints, underscore-normalized) + the (raw_name, inferred_ext) filename match arm; content-type now read once up front; wants_html reads raw_name",
+   "ui": "download.ts confirmView + main.ts probe() resolve suggested-name category/dir through catOf/catDir when the extension supplied the name (ported; our fork's add.cat line kept); extension/content.js + popup.js carry the same MIME_EXT map for the grabbed-media fallback names",
+   "mock": "mock.ts probe_url mirrors the engine's query-hint inference so the QA capture exercises the real UI path",
+   "tests": "probe.rs: infers_extension_from_content_type_and_query_hint + probe_appends_missing_extension_from_content_type (local 206 server), ported verbatim"
+  }
+ },
+ "contract": "tools/test_download_dialog.cjs §22 added (npm run check green — §1-§22, 12 groups); tools/test_extension.cjs extended (context-menu scheme filter + \"anyway\" path); cargo test --workspace 112 passed / 0 failed / 11 ignored",
+ "qa_evidence": "this directory — unit/{extension-cjs.txt, cargo-test.txt, npm-check.txt}, composer-inferred-{light,dark}.png, row-r-ext-light.png, ev-composer-inferred.json, pil-verification.json, vlm/round1-composer-inferred.json",
+ "untouched": "the striped progress bar (§17/§18 states), the token palette, the Session-20 empty-state surface, shouldTake's blob/data/file rationale, the extension identifiers"
+}

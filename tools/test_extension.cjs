@@ -7,6 +7,10 @@ const store = {};
 // handlers can be driven directly (the grab off-state sims).
 let messageListener = null;
 const messageEvent = { addListener: (fn) => { messageListener = fn; } };
+// The contextMenus.onClicked listener, captured the same way (the scheme
+// filter test drives it directly).
+let menuListener = null;
+const menuEvent = { addListener: (fn) => { menuListener = fn; } };
 // What storage.sync.get returns; tests overlay values here. `set` writes
 // back into the overlay, like the real store would.
 const sync = {};
@@ -25,7 +29,7 @@ const chrome = {
   tabs: { onCreated: event(), onUpdated: event(), onRemoved: event() },
   downloads: { onDeterminingFilename: event(), onCreated: event(), download: (...args) => download(...args) },
   webRequest: { onResponseStarted: event() },
-  contextMenus: { onClicked: event() },
+  contextMenus: { onClicked: menuEvent },
   action: { setBadgeBackgroundColor() {}, setBadgeText() {} },
   cookies: { getAll: async () => [] },
 };
@@ -277,5 +281,43 @@ vm.runInContext(fs.readFileSync("extension/background.js", "utf8"), context);
   await vm.runInContext(`mergeFileTypes(${JSON.stringify({ rev: 7, enabled: true, groups: groupsAt(true) })})`, context);
   assert.equal(sync.enabled, true, "and back on again");
 
-  console.log("Extension connection, fallback, file-type gate and sync checks passed");
+  // ---------- context menu: the scheme filter (Session 21, upstream e8b4b4e) ----------
+  // A right-click hands over the app's four link kinds — http, https, ftp
+  // and magnet (a magnet right-click used to draw the red "!" and never
+  // reach the app); anything else still flashes the badge without a handoff.
+  let badges = [], handed = [];
+  const realSetBadgeText = chrome.action.setBadgeText;
+  chrome.action.setBadgeText = (o) => badges.push(o.text);
+  native = async (_host, msg) => { handed.push(msg); return { ok: true }; };
+  delete store.api; // no port: the helper path is the one under observation
+  sync.enabled = true;
+  sync.fileTypes = undefined;
+  const click = (linkUrl) => menuListener({ linkUrl, pageUrl: "https://example.test/page" }, { id: 5 });
+  await click("magnet:?xt=urn:btih:abcdef");
+  await click("ftp://files.example/a.iso");
+  await click("https://example.test/ok.zip");
+  await click("javascript:alert(1)");
+  await click("file:///etc/passwd");
+  assert.equal(handed.length, 3, "only the app's link kinds hand over (magnet, ftp, http)");
+  assert.equal(handed[0].url, "magnet:?xt=urn:btih:abcdef", "a magnet right-click reaches the app");
+  assert.equal(handed[0].referrer, "https://example.test/page", "the page is the referrer");
+  assert.equal(handed[1].url, "ftp://files.example/a.iso", "an ftp right-click reaches the app");
+  assert.equal(handed[2].url, "https://example.test/ok.zip", "an https right-click still reaches the app");
+  assert.ok(badges.filter((b) => b === "!").length === 2, `non-app links flash the red "!": ${JSON.stringify(badges)}`);
+  assert.ok(badges.filter((b) => b === "✓").length === 3, `taken links flash the green check: ${JSON.stringify(badges)}`);
+  chrome.action.setBadgeText = realSetBadgeText;
+
+  // The "anyway" message path keeps the same four link kinds (Session 21:
+  // the widened filter applied there too, consistent with the app's set).
+  sync.fileTypes = undefined;
+  native = async (_host, msg) => { handed.push(msg); return { ok: true }; };
+  const anywayMagnet = await ask({ type: "anyway", url: "magnet:?xt=urn:btih:abcdef" });
+  assert.equal(anywayMagnet.ok, true, "anyway: a magnet link goes through");
+  const anywayFtp = await ask({ type: "anyway", url: "ftp://files.example/a.iso" });
+  assert.equal(anywayFtp.ok, true, "anyway: an ftp link goes through");
+  const anywayBad = await ask({ type: "anyway", url: "javascript:alert(1)" });
+  assert.equal(anywayBad.ok, false, "anyway: a non-app link is refused");
+  assert.ok(/not a web, ftp or magnet link/.test(anywayBad.error), `anyway says why: ${anywayBad.error}`);
+
+  console.log("Extension connection, fallback, file-type gate, sync and context-menu scheme checks passed");
 })().catch((e) => { console.error(e); process.exitCode = 1; });

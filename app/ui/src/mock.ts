@@ -142,7 +142,17 @@ declare global { interface Window { __video?: unknown } }
     get_state: () => ({ items: clone(), settings: { ...settings }, pending: [], version: "0.1.0 (preview)" }),
     probe_url: async ({ url }) => {
       if (!VIDEO) await new Promise((r) => setTimeout(r, 700));
-      const name = decodeURIComponent(new URL(url).pathname.split("/").filter(Boolean).pop() || "download.bin");
+      let name = decodeURIComponent(new URL(url).pathname.split("/").filter(Boolean).pop() || "download.bin");
+      // The engine infers an extension for extensionless media links from a
+      // content-type or query mime hint (Session 21 / upstream d857609);
+      // the mock mirrors that so the composer shows the inferred name too.
+      if (!/\.[a-z0-9]{2,5}$/i.test(name)) {
+        const u = new URL(url);
+        const raw = u.searchParams.get("mime_type") || u.searchParams.get("mime") || u.searchParams.get("content-type") || "";
+        const mime = raw.includes("/") ? raw : raw.replace("_", "/");
+        const ext = { "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov", "audio/mpeg": "mp3", "audio/mp4": "m4a", "image/jpeg": "jpg", "image/png": "png" }[mime];
+        if (ext) name = `${name}.${ext}`;
+      }
       const category = catFor(name);
       const size = VIDEO && /ubuntu/.test(name) ? 5.9 * GB : Math.round((40 + Math.random() * 900) * MB);
       return { filename: name, size, resumable: true, category, dir: dirFor(category) };

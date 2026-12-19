@@ -524,7 +524,8 @@ chrome.storage.session.get("checkedIn").then(({ checkedIn }) => {
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   const url = info.linkUrl || info.srcUrl;
-  if (!url || !/^https?:/i.test(url)) return flashBadge("!", "#dc4b4b", tab?.id);
+  // The links the app takes: web, ftp and magnet (torrents).
+  if (!url || !/^(https?|ftp|magnet):/i.test(url)) return flashBadge("!", "#dc4b4b", tab?.id);
   try {
     await sendToApp({ url, referrer: info.pageUrl || tab?.url });
     flashBadge("✓", "#2f9e6a", tab?.id);
@@ -599,7 +600,8 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
         // so it skips every gate (spec §3, §6).
         const { lastKept = {} } = await chrome.storage.local.get("lastKept");
         const url = msg.url || lastKept.url || "";
-        if (!/^https?:/i.test(url)) return { ok: false, error: "not an http(s) address" };
+        // The same four link kinds as the context menu and the app itself.
+        if (!/^(https?|ftp|magnet):/i.test(url)) return { ok: false, error: "not a web, ftp or magnet link" };
         try {
           await sendToApp({ url, referrer: msg.referrer || lastKept.referrer || "", filename: msg.filename || lastKept.name || "" });
           flashBadge("✓", "#2f9e6a", tabId);

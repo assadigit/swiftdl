@@ -1,0 +1,17 @@
+cargo test --workspace — Session 21 (the three upstream-mirror packs landed)
+rustc 1.100.1, CARGO_PROFILE_DEV_DEBUG=0, sysroot per SETUP-RUST-ENV.md
+
+     Running unittests src/main.rs (target/debug/build/swiftdl-app/5ea0a6bd1e47172e/out/swiftdl_app-5ea0a6bd1e47172e)
+test result: ok. 96 passed; 0 failed; 11 ignored; 0 measured; 0 filtered out; finished in 0.39s
+     Running unittests src/main.rs (target/debug/build/swiftdl-cli/9c8e7004d5c4ce81/out/swiftdl-9c8e7004d5c4ce81)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/debug/build/swiftdl-engine/1019cfbda464a2d0/out/swiftdl_engine-1019cfbda464a2d0)
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+The mirrored/new tests:
+test rpc::tests::takes_a_download_from_the_extension ... ok
+test probe::tests::infers_extension_from_content_type_and_query_hint ... ok
+test probe::tests::probe_appends_missing_extension_from_content_type ... ok
+
+Totals: 112 passed / 0 failed / 11 ignored (engine 16 + app 96; engine 14 -> 16 = the two ported probe.rs inference tests; the rpc.rs four-scheme assertions extend the existing swiftdl.download test).

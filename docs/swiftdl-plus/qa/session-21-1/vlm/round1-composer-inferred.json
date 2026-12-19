@@ -1,0 +1,14 @@
+{
+ "round": "1 (the one light check the spec asks for on A3's UI effect; A1/A2 are backend — no VLM required)",
+ "image": "composer-inferred-light.png",
+ "prompt": "New Download composer after pasting an extensionless CDN URL (https://cdn.example/videoplayback?mime_type=video_mp4): 1) filename shown? 2) category selected? 3) tile/category consistent with a video? 4) any layout/rendering defect?",
+ "answer": {
+  "1": "videoplayback.mp4",
+  "2": "Video",
+  "3": "Yes — film-strip icon, Video category, Downloads/Video folder all match video_mp4.",
+  "4": "The dialog renders cleanly; the flagged 'clipping' is the modal overlaying the dimmed background app (expected) and a background error-row's long text truncated by the 820px window width — a pre-existing row-rendering behavior, not a session-21 defect."
+ },
+ "verdict": "PASS — 0 Critical / 0 Major on the A3 surface (the inferred .mp4 extension, Video category and the Video tile/folder all read at a glance)",
+ "model": "glm-5.3-flash via z-ai vision CLI, thinking disabled",
+ "dom_truth": "ev-composer-inferred.json (filename 'videoplayback.mp4', chips Video + Downloads / Video)"
+}

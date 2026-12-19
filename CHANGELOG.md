@@ -4,6 +4,29 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- Right-clicking a magnet link (or an ftp:// one) in the browser now sends
+  it to SwiftDL through the extension's context menu, like a left-click on
+  a magnet link already did — previously it only flashed a red "!" on the
+  extension icon. The menu, and the popup's "Download with SwiftDL anyway"
+  path, now accept the same four link kinds the app itself takes: http,
+  https, ftp and magnet.
+- The local JSON-RPC API (`swiftdl.download`, the Remote-control page's
+  hand-off route) accepts ftp and magnet handovers too, and trims stray
+  whitespace around the URL before validating it — the native messaging
+  path and aria2.addUri already took all four link kinds.
+- Extensionless media links (such as CDN video URLs whose last path
+  segment carries no `.ext`) now get a sensible file extension: the probe
+  reads the content type — or, for generic `application/octet-stream`
+  answers, a `mime_type=`/`mime`/`content-type` query hint — and appends
+  the matching `.mp4`, `.webm`, `.mp3` and so on, so the filename, the
+  row's extension chip and the category folder (Video, Music, …) are no
+  longer blank or dumped into Other. The grabbed-media fallback names in
+  the page button and the popup learn the same mime-to-extension map, so
+  quicktime/mkv/avi/flv/wmv/mpeg/mp3/m4a handovers keep their extensions.
+
 ## [0.9.11] - 2026-12-19
 
 ### Changed

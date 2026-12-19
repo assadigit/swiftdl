@@ -1243,13 +1243,17 @@ async function probe() {
   try {
     const info = await invoke("probe_url", { url, headers: add.headers });
     if (seq !== add.seq) return;
-    add.info = info;
-    add.cat = info.category;
-    if (!add.dirTouched) add.dir = info.dir;
+    const suggested = /\.[a-z0-9]{2,5}$/i.test(add.suggest) ? add.suggest.split(/[\\/]/).pop()! : "";
+    const name = suggested || info.filename;
+    const category = suggested ? catOf(name, settings().categories) : info.category;
+    const resolved = suggested ? { ...info, filename: name, category, dir: catDir(settings(), category) } : info;
+    add.info = resolved;
+    add.cat = resolved.category;
+    if (!add.dirTouched) add.dir = resolved.dir;
     // A name from the extension (e.g. the video page's title) beats a
     // generic server name like "videoplayback".
-    $("add-filename").value = /\.[a-z0-9]{2,5}$/i.test(add.suggest) ? add.suggest : info.filename;
-    $("add-tile").innerHTML = ftile(info);
+    $("add-filename").value = name;
+    $("add-tile").innerHTML = ftile(resolved);
     $("add-sub").textContent = host(url);
     $("add-file").hidden = false;
     renderChips();
