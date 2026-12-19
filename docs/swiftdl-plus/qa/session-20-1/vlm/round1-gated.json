@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```json\n{\"verdict\": \"SHIP\", \"critical\": 0, \"major\": 0, \"minor\": 0, \"issues\": [], \"notes\": \"Both themes render the gated empty state correctly. Hero (outline inbox art, 'No downloads yet', helper copy, 44px green 'New download' CTA with Ctrl N kbd chip) is present and visually centered in the content column; no visible layout hole, orphan gap, or leftover empty row where the hidden 'Get the browser extension' link used to be — spacing between helper text and CTA looks natural, and the hero block's centering matches the ungated baseline. Sidebar (nav, Types list, Network 'No limit' card, Idle meter, Settings), top bar, search field, and update banner are identical to the ungated state in both themes; only the link is absent as intended. Dark theme token mapping is consistent with prior baseline.\"}\n```",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797639504,
+  "id": "20261219081819e520519dee8e4828",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261219081819e520519dee8e4828",
+  "usage": {
+    "completion_tokens": 196,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 6846,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 7042
+  }
+}

@@ -1,0 +1,36 @@
+{
+ "baseline": "main @ 72c454b (Session 19 shipped in v0.9.10) — the empty dashboard carried the Session-19 .btn scale",
+ "deltas": {
+  "#empty-add (hero CTA)": {
+   "pre_session_19": {"h": 30, "pad": 12, "r": 7, "fs": 13, "icon": 15, "kbd_h": 18, "kbd_fs": 11},
+   "session_19_landed": {"h": 32, "pad": 16, "r": 10},
+   "session_20_landed": {"h": 44, "pad": "0 20px", "r": 12, "fs": 15, "icon": 18, "kbd_h": 22, "kbd_fs": 12},
+   "live": {"h": 44.0, "w": 248.11, "radius": "12px", "padL": "20px", "padR": "20px", "fs": "15px"},
+   "footprint_vs_pre_19": 1.467,
+   "surface": "empty-light/empty-dark (both themes identical)"
+  },
+  "#empty-ext (extension pitch)": {
+   "pre_session_20": {"class": ".btn", "h": 32, "pad": 16, "r": 10, "w_live": 248.09, "icon": "globe 15px"},
+   "session_20_landed": {"class": ".link-btn (no .btn base)", "h": 30, "pad": "0 10px", "r": 8, "fs": 13, "weight": 550, "color": "var(--accent-text)", "hover": "underline + var(--accent-soft) tint", "icon": "dropped"},
+   "live": {"h": 30, "w": 214.09, "radius": "8px", "fs": "13px"},
+   "same_flow": "onclick -> openExtensionGuide(), unchanged"
+  },
+  "#empty-art (outline illustration)": {
+   "pre_session_20": {"element": ".empty-icon tile 56x56 r14 + 24px download glyph"},
+   "session_20_landed": {"w": 150, "h": 122.17, "alt": "", "files": "app/ui/public/empty/swiftdl-empty-outline-{light,dark}.png", "theme": "CSS swap on :root[data-theme] (theme.ts resolves system via its media listener)", "scope": "dashboard-empty state only"},
+   "live": {"w": 150, "h": 122.17, "x": 539, "y": 186.38, "gap_above_title": "22px margin-bottom"},
+   "state_gating": {"dashboardEmpty": "!q && !state.items.length", "no_results_keeps": "searchOff tile", "per_view_keep": "download tile + purposeful copy"}
+  },
+  "R3 gate (connected browser)": {
+   "rule": "ext = !q && !state.items.length && !connected, connected = (state.integration?.browsers || []).some(b => b.lastSeen)",
+   "gated_live": {"extHidden": true, "extBox": "0x0", "heroCenteredOnColumnCenter": true, "visibleActionChildren": 1},
+   "boot_re_render_probe": [
+    {"t": 0, "extHidden": false, "note": "boot render with integration still null"},
+    {"t": 300, "extHidden": true, "note": "loadIntegration() resolved connected -> re-render applied the gate"},
+    {"t": 1801, "extHidden": true, "note": "stable"}
+   ]
+  }
+ },
+ "contract": "tools/test_download_dialog.cjs §21 added, §12 amended (npm run check green, 11 groups incl. §1–§20)",
+ "build": "tsc --noEmit && vite build green (478ms); tools/test_extension.cjs exit 0; art byte-identical into dist/empty/"
+}

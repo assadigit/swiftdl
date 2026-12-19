@@ -51,12 +51,20 @@
           <div class="onboard" id="onboard" hidden></div>
           <div id="rows"></div>
           <div class="empty" id="empty" hidden>
+            <!-- Session 20 (R2): the owner's outline illustration replaces the
+                 tile on the dashboard-empty state alone; the art follows the
+                 app's own theme rule (theme.ts resolves "system" into
+                 data-theme on <html>, so the CSS swap below is exact). -->
+            <div class="empty-art" id="empty-art" hidden>
+              <img src="empty/swiftdl-empty-outline-light.png" alt="" id="empty-art-light">
+              <img src="empty/swiftdl-empty-outline-dark.png" alt="" id="empty-art-dark">
+            </div>
             <div class="empty-icon" id="empty-icon"><i data-icon="download"></i></div>
             <h2 id="empty-title">No downloads yet</h2>
             <p id="empty-text">Paste a link, drop one onto this window, or start a download in your browser.</p>
             <div class="empty-actions" id="empty-actions">
               <button class="btn primary" id="empty-add"><i data-icon="plus"></i>New download <kbd>Ctrl N</kbd></button>
-              <button class="btn" id="empty-ext"><i data-icon="globe"></i>Get the browser extension</button>
+              <button class="link-btn" id="empty-ext">Get the browser extension</button>
             </div>
             <div class="empty-actions" id="empty-search-actions" hidden>
               <button class="btn" id="empty-clear-search"><i data-icon="x"></i>Clear search</button>

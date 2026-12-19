@@ -1,0 +1,17 @@
+{
+ "state": "no-results (q set)",
+ "theme": "light",
+ "dpr": 2,
+ "title": "No results",
+ "text": "No downloads match \u201czzz-no-match\u201d.",
+ "artHidden": true,
+ "tile": {
+  "visible": true,
+  "w": 56,
+  "h": 56,
+  "glyphSwappedForSearch": true
+ },
+ "clearSearch": true,
+ "heroGroupHidden": true,
+ "extHidden": true
+}

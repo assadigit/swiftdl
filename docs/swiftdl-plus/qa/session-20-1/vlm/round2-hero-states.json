@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"verdict\": \"SHIP\", \"critical\": 0, \"major\": 0, \"minor\": 1, \"issues\": [\"The 'Get the browser extension' link is not present in any of the four crops — cannot be verified in this round (likely just outside the crop bounds)\"], \"notes\": \"Hover fills in both themes (crops 1–2) read as the same solid flat green family, one step deeper than resting #287C4D, with no gradient, glow, or texture. Keyboard-focus states (crops 3–4) show a fully visible 2px accent-green ring (#1F7A46 light / #4CAF7D dark) at 1px offset, tracking the 12px corner radius cleanly with no clipping; the expected thin lighter band between ring and fill edge is present and consistent with the ring/shadow token separation, and the subtle green-tinted drop shadow is visible under both focused buttons. Hover crops also retain the standard shadow. Only follow-up: confirm link styling in a wider crop.\"}",
+        "reasoning_content": "Four crops: hovered light, hovered dark, focused light, focused dark. Links not visible in crops? House says below button is link, but crops are close-ups—may not include link. Note it.\n\nHover fills: both appear solid green, fine. Focus rings visible, wrap corners, fine. Verdict SHIP.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797639556,
+  "id": "20261219081911b7badd384b6d4412",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261219081911b7badd384b6d4412",
+  "usage": {
+    "completion_tokens": 290,
+    "completion_tokens_details": {
+      "reasoning_tokens": 67
+    },
+    "prompt_tokens": 773,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 1063
+  }
+}

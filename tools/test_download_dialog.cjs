@@ -183,6 +183,11 @@ assert.ok(mts.includes('title = "No downloads yet"') && mts.includes("Paste a li
 assert.ok(!mts.includes('"Nothing here"'), "the generic pre-6.2 empty title must be replaced by the per-view states");
 assert.ok(/\$\("empty-actions"\)\.hidden = !add/.test(mts), "the actions group must be gated per state, not by the raw item count");
 assert.ok(/\$\("empty-ext"\)\.hidden = !ext/.test(mts), "the Get-the-extension action must stay exclusive to the first-run idiom");
+// Session 20 (R3, UX-REFRESH §4) amends this assertion's meaning: the
+// first-run idiom now ALSO requires no connected browser — main.ts must
+// compute the Settings panel's own `connected` signal and fold it in.
+assert.ok(/const connected = \(state\.integration\?\.browsers \|\| \[\]\)\.some\(\(b\) => b\.lastSeen\)/.test(mts), "the empty state must compute `connected` from integration (any browser lastSeen) — the R3 gate (Session 20)");
+assert.ok(/ext = !q && !state\.items\.length && !connected/.test(mts), "the extension pitch must fold the integration gate: ext = !q && !items && !connected (Session 20 R3)");
 assert.ok(/state\.view === "failed"\) \{[\s\S]{0,300}add = false/.test(mts), "the failed empty state must offer no New download action (nothing to add that helps)");
 assert.ok(mts.indexOf('title = "No results"') < mts.indexOf("else if (state.items.length)"), "the query branch must win before the per-view branches (searching inside any view — even an empty app — shows the no-results state)");
 
@@ -646,3 +651,75 @@ console.log("Per-download footer action row holds (Session 14.1: the run card's 
   assert.ok(dcss20.indexOf(".w-btn {") > 0, "the per-download window's button rules load after styles.css's :focus-visible (Session 19)");
 }
 console.log("Rounder, more spacious button system holds (Session 19: one radius ladder sm 9 / md 10-11 across both windows' button surfaces, spacious padding, square icons, §10 primary locks verbatim, exclusions untouched, focus rings follow the button radius)");
+
+// §21 — the redesigned empty dashboard (Session 20,
+//       UX-REFRESH-AND-UPSTREAM-MIRROR-SPEC §4): the first-run state
+//       becomes an inviting hero — the owner's outline art (dashboard-empty
+//       state ONLY; no-results and per-view keep the 6.2 tile+glyph), an
+//       oversized primary CTA at ≈1.5× the pre-Session-19 footprint (the
+//       ONE button off the §20 scale), and the extension pitch demoted
+//       from .btn to the borderless text-link idiom. §10's primary locks
+//       ride along: the hero keeps .btn.primary semantics (flat kit green,
+//       the one soft shadow) through the resize.
+{
+  const css21 = fs.readFileSync(path.join(root, "app", "ui", "src", "styles.css"), "utf8");
+  const html21 = fs.readFileSync(path.join(root, "app", "ui", "index.html"), "utf8");
+  const mts21 = fs.readFileSync(path.join(root, "app", "ui", "src", "main.ts"), "utf8");
+  const num21 = (r, prop) => Number(new RegExp(prop + "(\\d+(?:\\.\\d+)?)px").exec(r)?.[1] ?? NaN);
+  const rule21 = (sheet, sel) => {
+    const m = new RegExp("\\n" + sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + " \\{[^}]*\\}").exec(sheet);
+    assert.ok(m, `could not locate the ${sel} rule for the §21 empty-hero contract`);
+    return m[0];
+  };
+
+  // The hero CTA: ≈1.5× the pre-Session-19 30px linear footprint, keeping
+  // .btn.primary semantics (the markup keeps the class pair — the green,
+  // the soft shadow and the no-texture lock come from §10/§20 verbatim).
+  assert.ok(/class="btn primary" id="empty-add"/.test(html21), "the hero must keep .btn.primary semantics (Session 20 §4)");
+  const hero = rule21(css21, "#empty-add");
+  const heroH = num21(hero, "height: "), heroR = num21(hero, "border-radius: "), heroPad = num21(hero, "padding: 0 "), heroFs = num21(hero, "font-size: ");
+  assert.ok(heroH >= 42 && heroH <= 46, `#empty-add must be oversized at ≈1.5× the pre-19 footprint (height 44–45px), found ${heroH}px (Session 20)`);
+  assert.ok(heroR >= 11, `#empty-add radius must be ≥11px, found ${heroR}px (Session 20)`);
+  assert.ok(heroPad >= 20, `#empty-add horizontal padding must be 20px, found ${heroPad}px (Session 20)`);
+  assert.ok(heroFs >= 14.5, `#empty-add label must scale up with the hero (≈15px), found ${heroFs}px (Session 20)`);
+  const heroIc = rule21(css21, "#empty-add svg.ic");
+  assert.ok(num21(heroIc, "width: ") === 18 && num21(heroIc, "height: ") === 18, `#empty-add's icon must scale to 18px, found ${heroIc} (Session 20)`);
+  const heroKbd = rule21(css21, "#empty-add kbd");
+  assert.ok(num21(heroKbd, "height: ") > 18 && num21(heroKbd, "font-size: ") >= 12, `#empty-add's kbd must scale with the hero (h>18, fs≥12), found ${heroKbd} (Session 20)`);
+  assert.ok(css21.indexOf(":focus-visible") < css21.indexOf("\n#empty-add {"), "the hero rule must sit after :focus-visible's r6 so its focus ring follows the hero's own radius (Session 20)");
+
+  // Only the hero is oversized: the §20 .btn ladder stays the system scale
+  // (asserted in §20 above) — and no OTHER button got an ID-level resize.
+  assert.ok(!/\n#[a-z-]+ \{[^}]*height: 4[0-9]px/.test(css21.replace(/\n#empty-add \{[\s\S]*?\}/, "")), "#empty-add is the ONLY oversized button — no other ID rule may carry a 40s-px height (Session 20)");
+
+  // The pitch: demoted from .btn to the borderless text-link idiom.
+  assert.ok(/<button class="link-btn" id="empty-ext">/.test(html21), "#empty-ext must carry the link idiom with NO .btn base (Session 20 §4)");
+  const ext = rule21(css21, "#empty-ext");
+  assert.ok(num21(ext, "font-size: ") <= 14, `#empty-ext must read as a quiet text action (≈13px), found ${ext} (Session 20)`);
+  assert.ok(/color: var\(--accent-text\)/.test(ext), "#empty-ext must use the accent text color like the onboarding link idiom (Session 20)");
+  assert.ok(/#empty-ext:hover \{[^}]*text-decoration: underline/.test(css21), "#empty-ext's hover must underline (plus its whisper of tint) (Session 20)");
+  assert.ok(/\$\("empty-ext"\)\.onclick = \(\) => openExtensionGuide\(\);/.test(mts21), "#empty-ext must still open the same openExtensionGuide() flow (Session 20)");
+
+  // The art: the owner's outline pair, in the UI's public tree, both theme
+  // variants referenced, decorative (alt=""), ≈140–160px wide, and swapped
+  // by the app's own data-theme rule (theme.ts resolves "system").
+  for (const v of ["light", "dark"]) {
+    assert.ok(fs.existsSync(path.join(root, "app", "ui", "public", "empty", `swiftdl-empty-outline-${v}.png`)), `the owner's ${v} outline art must live under app/ui/public/empty/ (Session 20)`);
+    assert.ok(html21.includes(`empty/swiftdl-empty-outline-${v}.png`), `index.html must reference the ${v} art variant (Session 20)`);
+  }
+  const emptyBlock = html21.slice(html21.indexOf('id="empty-art"'), html21.indexOf('id="empty-search-actions"'));
+  assert.ok((emptyBlock.match(/alt=""/g) || []).length >= 2, "both art imgs must be decorative (alt=\"\") (Session 20)");
+  const artRule = rule21(css21, ".empty-art img");
+  const artW = num21(artRule, "width: ");
+  assert.ok(artW >= 140 && artW <= 160, `the art must render ≈140–160px wide, found ${artW}px (Session 20)`);
+  assert.ok(/:root\[data-theme="dark"\] #empty-art-dark \{ display: block; \}/.test(css21) && /#empty-art-dark \{ display: none; \}/.test(css21), "the art pair must swap on data-theme — the app's own theme rule (Session 20)");
+
+  // Dashboard-empty ONLY: the tile+glyph keeps every other empty state.
+  assert.ok(/dashboardEmpty = !q && !state\.items\.length/.test(mts21) && /\$\("empty-art"\)\.hidden = !dashboardEmpty/.test(mts21) && /\$\("empty-icon"\)\.hidden = dashboardEmpty/.test(mts21), "the art must be gated to the dashboard-empty state alone; every other state keeps the tile (Session 20)");
+  assert.ok(/\$\("empty-icon"\)\.innerHTML = q \? icon\("searchOff"\) : icon\("download"\)/.test(mts21), "the no-results state must still swap to the searchOff glyph (Session 20)");
+
+  // No layout hole when the pitch is gated: the stack centers the hero
+  // alone (flex column; the [hidden] display:none lock collapses the gap).
+  assert.ok(/\.empty-actions \{[^}]*flex-direction: column/.test(css21), "the empty actions must stack so a hidden pitch leaves no layout hole (Session 20)");
+}
+console.log("Redesigned empty dashboard holds (Session 20: hero CTA at ≈1.5× the pre-19 footprint keeping .btn.primary semantics, the borderless text-link pitch on the same openExtensionGuide flow, the owner's theme-following outline art on the dashboard-empty state alone, the R3 no-connected-browser gate, no layout hole when gated)");

@@ -438,12 +438,42 @@ kbd {
 .status { width: 16px; height: 16px; display: block; }
 
 /* empty */
+/* Session 20 (R2, UX-REFRESH-AND-UPSTREAM-MIRROR-SPEC §4): the first-run
+   dashboard becomes an inviting hero — the owner's outline art, an oversized
+   primary CTA (the ONE button allowed off the Session-19 scale, ≈1.5× the
+   pre-19 30px linear footprint) and a quiet text-link pitch. Every other
+   empty state keeps its tile+glyph exactly as Session 6.2 built it. */
 .empty { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 32px; }
+.empty-art { flex: none; margin-bottom: 22px; }
+.empty-art img { display: block; width: 150px; height: auto; }
+/* The art follows the app's own theme rule: theme.ts sets data-theme on
+   <html> (resolving "system" through its media listener exactly like every
+   other theme asset), so the pair swaps in CSS — no JS branch needed. */
+#empty-art-dark { display: none; }
+:root[data-theme="dark"] #empty-art-light { display: none; }
+:root[data-theme="dark"] #empty-art-dark { display: block; }
 .empty-icon { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; color: var(--muted); background: var(--panel); box-shadow: var(--shadow-card), 0 6px 16px -6px rgba(0, 0, 0, .12); margin-bottom: 18px; }
 .empty-icon svg.ic { width: 24px; height: 24px; }
 .empty h2 { margin: 0 0 6px; font: 600 16px/1.3 var(--font-display); letter-spacing: -.01em; }
 .empty p { margin: 0 0 20px; color: var(--muted); max-width: 340px; line-height: 1.55; }
-.empty-actions { display: flex; gap: 8px; pointer-events: auto; }
+/* The actions stack: the hero stands alone or with the text pitch below it
+   (§4's layout); hiding the pitch collapses the gap, never leaves a hole. */
+.empty-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: auto; }
+/* The hero CTA: ≈1.5× the pre-Session-19 footprint — 44px tall (30 → 44),
+   20px padding, radius 12, 15px label, 18px icon, kbd scaled with it. It
+   keeps .btn.primary semantics: the flat kit green, the one soft 0 1px 2px
+   shadow, no texture — §10's locks hold through the resize (ID specificity
+   beats the .btn classes, and the rule still sits after :focus-visible's
+   r6 so the focus ring follows the hero's own 12px radius). */
+#empty-add { height: 44px; padding: 0 20px; border-radius: 12px; font-size: 15px; gap: 9px; }
+#empty-add svg.ic { width: 18px; height: 18px; }
+#empty-add kbd { height: 22px; padding: 0 7px; border-radius: 5px; font-size: 12px; }
+/* The extension pitch, demoted from .btn to the borderless text action
+   (§4; the onboarding .link-btn is the reference idiom): accent color,
+   weight 550, ≈13px, hover = underline plus a whisper of tint. It opens
+   the same openExtensionGuide() flow. */
+#empty-ext { height: 30px; padding: 0 10px; border-radius: 8px; font-size: 13px; font-weight: 550; color: var(--accent-text); transition: background .1s; }
+#empty-ext:hover { background: var(--accent-soft); text-decoration: underline; }
 
 /* ============ Inspector ============ */
 .inspector { width: 360px; flex: none; border-left: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; animation: slide .16s ease-out; }

@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"verdict\": \"SHIP\", \"critical\": 0, \"major\": 0, \"minor\": 0, \"issues\": [], \"notes\": \"Empty state unchanged and correct in both frames. Rounded tile with search-slash glyph present; no outline illustration or 'New download' hero leaked in. Copy 'No results' / 'No downloads match \\\"zzz-no-match\\\".' matches spec, 'Clear search' button with × icon is present and centered. No clipping, misalignment, or regression; layout identical across both screenshots (cursor in search field is the only expected difference). Only observation: text uses curly quotes around the query, consistent with existing style, not a defect.\"}",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797639566,
+  "id": "2026121908192291d868ca19a74c8e",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026121908192291d868ca19a74c8e",
+  "usage": {
+    "completion_tokens": 144,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 6817,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 6961
+  }
+}

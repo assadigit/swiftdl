@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```json\n{\"verdict\":\"SHIP\",\"critical\":0,\"major\":0,\"minor\":1,\"issues\":[\"Minor: Failed empty state (dark) shows the download-arrow glyph in the tile, which matches the other states' idiom; note the glyph does not visually reflect 'failed' (e.g., alert icon), though this is consistent with the pre-existing tile+glyph pattern and not a regression.\"],\"notes\":\"All four empty states preserve the small 56px tile+glyph idiom centered in the pane — no outline art from Session 20's redesign leaked in. Titles are purposeful and state-specific ('Nothing in progress', 'No completed downloads', 'No failed downloads', 'No Images downloads'), each with appropriate supporting copy. Button presence matches spec: 'New download' with Ctrl N hint present on In progress, Completed, and Images; correctly absent on Failed. No extension/update promo links appear inside any empty state. Light/dark theming on the Failed view is coherent. Minor sidebar count inconsistencies across screenshots (e.g., All downloads 5/8/9, Images empty but Music/Programs counts shift) are simulated-state artifacts of the preview, not empty-state regressions.\"}\n```",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797639578,
+  "id": "2026121908193159089b240d8e42ff",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026121908193159089b240d8e42ff",
+  "usage": {
+    "completion_tokens": 249,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 13470,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 13719
+  }
+}

@@ -403,9 +403,16 @@ function renderList() {
     // while nothing is queued. Same visual language as "No downloads
     // yet" — the same glyph/title/text/actions slots, not a new design.
     const q = state.search.trim();
+    // Session 20 (R3, UX-REFRESH-AND-UPSTREAM-MIRROR-SPEC §4): once any
+    // browser extension is connected the user knows how to handle it from
+    // Settings — the empty dashboard's pitch hides. The same `connected`
+    // signal the Settings → Browser panel uses (any browser with a
+    // lastSeen), folded into the first-run gate exactly as the spec's code:
+    // with it, ext is true only for a truly empty app AND no connection.
+    const connected = (state.integration?.browsers || []).some((b) => b.lastSeen);
     let title = "No downloads yet";
     let text = "Paste a link, drop one onto this window, or start a download in your browser.";
-    let add = true, ext = true;
+    let add = true, ext = !q && !state.items.length && !connected;
     if (q) {
       title = "No results";
       text = `No downloads match “${q}”.`;
@@ -436,6 +443,11 @@ function renderList() {
     // a glance, not only by its text (spec §8's dedicated state): a search
     // glyph replaces the download arrow while a query is set.
     $("empty-icon").innerHTML = q ? icon("searchOff") : icon("download");
+    // Session 20 (R2): the owner's outline art carries the dashboard-empty
+    // state alone; every other state keeps the Session 6.2 tile+glyph.
+    const dashboardEmpty = !q && !state.items.length;
+    $("empty-art").hidden = !dashboardEmpty;
+    $("empty-icon").hidden = dashboardEmpty;
     // The no-results state offers its clear-search action (spec §8); the
     // other states offer New download only where it helps.
     $("empty-actions").hidden = !add;
@@ -570,6 +582,12 @@ function renderInspector() {
 let loadedOnce = false;
 async function loadIntegration() {
   const before = state.integration?.lastSeen || 0;
+  // Session 20 (R3): the empty dashboard's pitch is gated on no connected
+  // browser, so a change in that signal must re-render the empty state —
+  // boot resolution included (integration starts null, so a first status
+  // carrying a connection flips the gate and re-renders; an unchanged
+  // gate re-renders nothing).
+  const wasConnected = (state.integration?.browsers || []).some((b) => b.lastSeen);
   try { state.integration = await invoke("integration_status"); } catch { state.integration = null; }
   const now = state.integration;
   // The extension checks in as soon as it is added or reloaded: say so at once.
@@ -580,6 +598,7 @@ async function loadIntegration() {
   }
   loadedOnce = true;
   renderOnboard();
+  if ((state.integration?.browsers || []).some((b) => b.lastSeen) !== wasConnected) render();
   if ($("dlg-settings").open) renderBrowserPanel();
 }
 const installedBrowsers = (): BrowserStatus[] => (state.integration?.browsers || []).filter((b) => b.installed);

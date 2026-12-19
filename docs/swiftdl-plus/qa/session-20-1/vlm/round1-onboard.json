@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```json\n{\"verdict\": \"SHIP\", \"critical\": 0, \"major\": 0, \"minor\": 2, \"issues\": [\"Minor: 'Add the extension' link-button and dismiss X sit close together at the banner's right edge; tap-target spacing is tight but both are fully visible and non-overlapping in light and dark themes.\", \"Minor: helper text truncates with ellipsis ('...download but...') — appears intentional by design, but worth confirming truncation is the spec rather than an overflow artifact.\"], \"notes\": \"Onboarding banner is unchanged and intact in both themes: globe icon, bold 'Connect your browser' title, truncated helper text, accent-green borderless 'Add the extension' link-button, and dismiss X all render on a single row with no wrap, no clipping, no layout break. Rows behind it (Downloading 3, Paused 1, Failed 1, Completed 4) render normally with correct progress bars, badges, icons, and status colors in light and dark. Dark theme shows expected simulated download deltas (percentages/speeds) with no regressions. Session 20 change appears safely isolated to the empty state; banner untouched.\"}\n```",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797639589,
+  "id": "20261219081943022ee82a6379422c",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261219081943022ee82a6379422c",
+  "usage": {
+    "completion_tokens": 251,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 6803,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 7054
+  }
+}

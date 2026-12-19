@@ -1,0 +1,21 @@
+{
+ "rounds": {
+  "round1": {
+   "empty": {"verdict": "SHIP", "critical": 0, "major": 0, "minor": 2},
+   "gated": {"verdict": "SHIP", "critical": 0, "major": 0, "minor": 0},
+   "hero-states": {"verdict": "FIX", "critical": 1, "major": 1, "minor": 2,
+     "resolution": "both flags were prompt/crop artifacts, resolved by measurement + a round-2 re-review: (a) the 'missing hover state' was the full-window hover capture mixed among close-up crops — PIL proves the hovered fill is exactly the #237347 token (resting-green pixels 35720 -> 14, hover-token green present at the full 44px height); (b) the 'desaturated double focus ring' is two separate locked tokens: the 2px #1F7A46 outline (pixel-verified) at 1px offset wrapping at the hero's own 12px radius, and beneath it §10's 0 1px 2px primary shadow present on every primary button at rest"},
+   "search": {"verdict": "SHIP", "critical": 0, "major": 0, "minor": 0},
+   "views": {"verdict": "SHIP", "critical": 0, "major": 0, "minor": 1,
+     "resolution": "the minor note (failed view keeps the download-arrow glyph) is the pre-existing Session 6.2 tile idiom, explicitly unchanged by this session — not a regression"},
+   "onboard": {"verdict": "SHIP", "critical": 0, "major": 0, "minor": 2,
+     "resolution": "both minors (link/dismiss spacing, helper-text truncation) are the banner's pre-existing design, untouched by this session — verified identical to the session-19-1 banner captures"}
+  },
+  "round2": {
+   "hero-states": {"verdict": "SHIP", "critical": 0, "major": 0, "minor": 1,
+     "resolution": "the minor (extension link outside the crop bounds) is covered by round1-empty, where the link is fully visible and read as clearly secondary"}
+  }
+ },
+ "final": "0 Critical / 0 Major across all states after the round-1 flags were resolved by PIL measurement and the round-2 zoomed re-review; the remaining minors are spec-locked values (kbd chip contrast and link weight 550 come from §10/§4 locks) or pre-existing patterns outside this session's scope",
+ "verdict": "SHIP"
+}

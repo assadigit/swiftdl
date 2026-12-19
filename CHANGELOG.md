@@ -4,6 +4,32 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- The first-run empty dashboard is redesigned into an inviting hero
+  (UX-REFRESH-AND-UPSTREAM-MIRROR-SPEC §4, Session 20): the owner's
+  outline illustration replaces the generic tile under "No downloads
+  yet" (a 150px-wide art that follows the app theme — including the
+  "system" preference — through the same rule every other theme asset
+  uses), the "New download" call-to-action grows into the one oversized
+  button in the app (44px tall with 20px padding, 12px corners, a 15px
+  label, an 18px icon and a keyboard hint scaled to match — about 1.5×
+  its pre-Session-19 footprint, while keeping the solid kit green, the
+  subtle shadow and every other button on the Session-19 scale), and
+  "Get the browser extension" steps down from a full button to a quiet
+  borderless text link (accent green, hover underline) that opens the
+  same setup guide.
+
+### Fixed
+- The browser-extension pitch no longer appears on the empty dashboard
+  once any browser extension is connected: the user has it handled, and
+  Settings → Browser remains the place to manage it. The empty state
+  re-renders the moment the connection status resolves after startup,
+  and hiding the pitch leaves no layout hole — the call-to-action
+  centers alone. The no-results and per-view empty states, the search
+  glyph and the onboarding banner are unchanged.
+
 ## [0.9.10] - 2026-12-19
 
 ### Changed

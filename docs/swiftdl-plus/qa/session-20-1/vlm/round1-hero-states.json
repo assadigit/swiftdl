@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"verdict\":\"FIX\",\"critical\":1,\"major\":1,\"minor\":2,\"issues\":[\"Missing the light HOVERED state crop entirely — only light resting, dark resting, and focus states are shown, so the one-step-deeper #237347 hover fill cannot be verified against the spec\",\"Focus ring color reads as a dark/desaturated green rather than the specified accent green, and it appears rendered as a double-line (inner + outer) rather than a clean single 2px ring at offset 1px\"],\"notes\":\"Resting light and dark crops: geometry looks correct — flat solid green fill, ~44px height, large corner radius consistent with 12px at this scale, 18px plus icon, bold ~15px label, scaled kbd chip 'Ctrl N' with translucent fill, subtle low shadow only (no gradient or glow). Focus screenshot shows a ring wrapping the button following its own radius with nothing clipped by surrounding content, which satisfies the geometry requirement. Text link 'Get the browser extension' is accent green, no underline/box/background — reads correctly as secondary. To ship: supply the hovered crop showing exactly the one-step-deeper green with no other visual change, and correct the focus ring to a single 2px accent-green outline.\"}",
+        "reasoning_content": "Crops: light resting and dark resting show button, but no hover crop or distinct focus crop? The two full screenshots: one resting, one with focus ring (image 4 shows a ring). So hover state missing? Image 3 vs 4 — image 4 has ring, resting otherwise. No hovered state provided. Verdict FIX, critical: missing hover state crop; also focus ring appears dark/black-green, spec says accent-green — ring looks dark. Minor: kbd chip. Also crops of button: only two crops (light, dark resting) — no hovered crop.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797639519,
+  "id": "2026121908183144e8d6b4c190416a",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026121908183144e8d6b4c190416a",
+  "usage": {
+    "completion_tokens": 384,
+    "completion_tokens_details": {
+      "reasoning_tokens": 120
+    },
+    "prompt_tokens": 7214,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 7598
+  }
+}

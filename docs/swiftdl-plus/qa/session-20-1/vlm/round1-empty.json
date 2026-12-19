@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```json\n{\"verdict\": \"SHIP\", \"critical\": 0, \"major\": 0, \"minor\": 2, \"issues\": [\"Dark theme: 'Ctrl N' kbd chip contrast is low (dark grey chip on dark green button); readable but worth lightening\", \"'Get the browser extension' link renders semi-bold/heavier than a typical quiet text link; still clearly secondary to the CTA but slightly more prominent than spec suggests\"], \"notes\": \"Hero hierarchy is correct in both themes: single large green 'New download' CTA with kbd chip, borderless accent link below it. Outline illustration renders with visible strokes in light theme (dark strokes) and dark theme (light strokes), correctly re-themed, no broken-image icon, ~150px size with comfortable gap above 'No downloads yet'. No clipping, no misalignment, spacing between CTA and link is comfortable. Minor kbd-chip polish in dark theme only.\"}\n```",
+        "reasoning_content": "Both themes look correct. Art renders, strokes visible in both themes, gap fine. CTA green with Ctrl N chip; chip contrast in dark ok-ish. Link secondary, quiet green text. Minor: kbd chip contrast in dark theme; link text weight maybe slightly heavy? It appears bold-ish green — spec says quiet; it looks semi-bold. Minor.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797639492,
+  "id": "20261219081806a1e2280d456e415e",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261219081806a1e2280d456e415e",
+  "usage": {
+    "completion_tokens": 273,
+    "completion_tokens_details": {
+      "reasoning_tokens": 74
+    },
+    "prompt_tokens": 6914,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 7187
+  }
+}
