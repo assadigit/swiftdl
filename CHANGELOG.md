@@ -4,7 +4,7 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.9.12] - 2026-12-19
 
 ### Fixed
 - Right-clicking a magnet link (or an ftp:// one) in the browser now sends
@@ -910,7 +910,8 @@ uses [Semantic Versioning](https://semver.org/).
 - GitHub Actions for CI and tagged releases (Windows, macOS, Linux and the
   extension zip).
 
-[Unreleased]: https://github.com/assadigit/swiftdl/compare/v0.9.11...HEAD
+[0.9.12]: https://github.com/assadigit/swiftdl/compare/v0.9.11...v0.9.12
+[Unreleased]: https://github.com/assadigit/swiftdl/compare/v0.9.12...HEAD
 [0.9.11]: https://github.com/assadigit/swiftdl/compare/v0.9.10...v0.9.11
 [0.9.10]: https://github.com/assadigit/swiftdl/compare/v0.9.9...v0.9.10
 [0.9.9]: https://github.com/assadigit/swiftdl/compare/v0.9.8...v0.9.9
