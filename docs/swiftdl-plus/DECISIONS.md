@@ -2461,7 +2461,7 @@ at the repo root).
     test --workspace RUN (settings.rs + native_host.rs touched, the
     toolchain rebuilt in the recycled sandbox) and green at 125/0/11 —
     app 109, engine 16, identical counts to the 0.10.1 baseline.
-    QA under qa/session-25-1/: 14 DPR-2 mock captures light+dark, 14
+    QA under qa/session-25-1/: 14 DPR-2 mock captures light+dark, 12
     ev-*.json DOM truths, PIL PASS (non-blank, pairs ~187–189 apart, the
     fork label ink, the hover fill change 18.4/36.8 mean-abs, the
     catTorrent stroke ink), 8 VLM rounds to 0 Critical / 0 Major after

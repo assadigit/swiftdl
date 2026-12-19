@@ -52,7 +52,7 @@
   "about-fork-light/dark.png": "the About panel: the fork row above Debug log (the focus state was live when captured)",
   "about-fork-hover-light/dark.png": "the same with the pointer over View on GitHub (the fill change measured in pil-verification.json)",
   "crop-catTorrent-16px-light/dark.png": "the glyph standalone at 16px and 20px — the VLM round's input",
-  "ev-*.json": "14 DOM-truth files, one per capture (nav order, rows, values, computed styles, geometry)"
+  "ev-*.json": "12 DOM-truth files (the two filetypes-torrents-top captures record their visible-group list in this file instead) (nav order, rows, values, computed styles, geometry)"
  },
  "battery": {
   "npm run check": "green — tsc + test_filetypes.cjs + test_download_dialog.cjs, now 15 contract groups (§1–§24; §24 the new Session-25 group), the fixture truth table 20 rows (T12 flipped, T22/T23 added) — unit/npm-check.txt",

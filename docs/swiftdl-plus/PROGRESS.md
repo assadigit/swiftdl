@@ -602,7 +602,7 @@ first-run catch). vite build green.
 light+dark at 820x520 — the Queue tab (plus the scrolled timing-card
 variant), the slimmed Speed panel, the File types panel with the Torrents
 row and its open chip editor (plus the from-the-top variant; the two
-cover all six rows), and the About fork row (base + hover); 14 ev-*.json
+cover all six rows), and the About fork row (base + hover); 12 ev-*.json
 DOM truths; `pil-verification.json` PASS (all captures non-blank, every
 light/dark pair differs ~187–189, the fork label's ink, the hover fill
 change measured 18.4/36.8 mean-abs, the catTorrent glyph's stroke ink in
