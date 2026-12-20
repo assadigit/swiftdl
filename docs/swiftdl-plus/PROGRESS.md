@@ -618,8 +618,12 @@ pushed to `main`.
 
 **Risks / blockers:** the toolbar/status surfaces (Session 2) are what
 make these commands user-visible; until then they live behind the
-command surface only. The Actions capacity wall stands (report CI
-status honestly on push). No Windows/macOS in the sandbox — the
+command surface only. The Actions capacity wall stands, re-tested
+fresh at this session's push: no CI run was created for the commit and
+a manual `ci.yml` dispatch on `main` returned 422 "Actions has been
+disabled for this repository" (the same wall every session since
+v0.9.9 has recorded; the local full battery is the green evidence).
+No Windows/macOS in the sandbox — the
 engine/manager semantics are unit-tested; real-machine verification
 stays the owner's.
 
