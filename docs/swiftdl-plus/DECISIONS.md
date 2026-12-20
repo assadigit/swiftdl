@@ -2473,6 +2473,37 @@ at the repo root).
     Changed) on the owner's directive, via the §0.5 lane with the
     out-of-CI Windows installer path if the Actions wall still stands.
 
+64. **Session 25.3 — Release 0.11.0 cut and published on the owner's
+    "push commit release" directive.** The wrap-up directive of the
+    Session 25 handoff ships 25.1's batch (DECISIONS #63) as v0.11.0 —
+    two Added (the About "View on GitHub" fork button; the Torrents
+    file-type category) and one Changed (the Queue settings tab) —
+    exactly per the UX spec §7 lane, from a fresh re-clone after another
+    sandbox recycle (nothing unpushed; the remote carried 25.1/25.2
+    intact). The cut 8694e0c: version strings 0.10.1 -> 0.11.0 across
+    the five recorded places, the release_json_maps_to_the_update
+    fixture repositioned to v0.11.1, CHANGELOG [Unreleased] ->
+    [0.11.0] - 2026-12-20 with the compare-link pair; tag v0.11.0
+    pushed. Battery green at the cut state (build, npm check 15 groups,
+    extension harness, cargo 125/0/11 — identical to the 25.1 state).
+    The Actions wall re-tested on all EIGHT tags (the seven carried +
+    this one) — all 422, so the Windows installer was cross-built
+    out-of-CI from the v0.11.0 tag worktree exactly the 0.10.1 recipe
+    (the whole LLVM/xwin/NSIS toolchain rebuilt from scratch a third
+    time; the appindicator stub's Libs: -L line — 0.10.1's one new
+    wall — carried from the record and hit by nothing this time):
+    SwiftDL_0.11.0_x64-setup.exe 7,070,400 bytes PE32 GUI NSIS, sha256
+    e07e565a…73d3, the embedded frontend all six assets byte-exact
+    (the api chunk by its exact Rust-brotli 9.1.1 stream — stronger
+    than the 0.10.1 check), both extension legs verified inside the
+    installer (the Session-25 literal set included), the compiled
+    literals verified. Published live as latest with the four assets,
+    SHA256SUMS.txt from the API-re-downloaded draft, the public
+    download re-verified, and the honest pending-platforms note now
+    spanning v0.9.9–v0.11.0 (eight tags; the re-run lane stays the
+    owner's to trigger). NEXT-SESSION.md refreshed for the next
+    directive; no open directive remains.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

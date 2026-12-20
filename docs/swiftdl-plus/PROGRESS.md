@@ -546,6 +546,79 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 25.3 — Release 0.11.0 cut on the owner's "push commit release" directive (2026-12-20)
+
+The wrap-up directive of the Session 25 handoff ("give me prompt for the
+next session. wrap up this session. push commit release."): Session 25's
+work (25.1 feat + 25.2 docs, already green and pushed) ships as v0.11.0,
+exactly per the UX spec §7 flow the 0.9.9–0.10.1 cuts used. The sandbox
+had been recycled again with the Session 25 clone lost — the clone was
+re-created from origin (main at a6342d2, the Session 25 QA record fix),
+nothing unpushed was found, and the whole release ran from that fresh
+sync. The cut: the release chore 8694e0c (version strings 0.10.1 ->
+0.11.0 across workspace Cargo.toml, the three swiftdl-* Cargo.lock
+blocks, tauri.conf.json, extension/manifest.json; the
+release_json_maps_to_the_update fixture repositioned to v0.11.1, one
+version above the app again — the position the 0.10.1 cut had pre-set;
+CHANGELOG [Unreleased] -> [0.11.0] - 2026-12-20 with the compare-link
+pair), tag v0.11.0 pushed to origin.
+
+Battery green at the release state (the toolchain + GTK/WebKit sysroot
+rebuilt from scratch per SETUP-RUST-ENV.md, Rust 1.100.1): vite build
+green, npm run check 15 contract groups (§1–§24 with §24 carrying the
+Session 25 batch), the extension harness exit 0 (20 fixture rows), cargo
+test --workspace 125 passed / 0 failed / 11 ignored (app 109, engine 16)
+— counts identical to the 0.10.1 baseline and the 25.1 feature state.
+
+The Actions capacity wall re-tested at the cut on ALL EIGHT tags: the
+seven carried dispatches (v0.9.9/v0.9.10/v0.9.11/v0.9.12/v0.9.13/
+v0.10.0/v0.10.1) plus this tag's — all 422 "Actions has been disabled
+for this repository". The Windows installer cross-built out-of-CI from
+the v0.11.0 tag worktree exactly the 0.10.1 way, the whole toolchain
+rebuilt from scratch in the recycled sandbox (Arch-archive LLVM 20.1.8 —
+clang 20.1.8-2, lld, llvm, llvm-libs — with the libedit.so.0/
+libxml2.so.16 Debian-soname shims; the xwin 0.10.0 splat, SDK
+10.0.26100 with the default symlink layer (the windows.h case-collision
+symlink verified present); clang-cl driven through the MSVC INCLUDE/LIB
+env vars with clang's own intrinsic headers first; RC=llvm-rc;
+OPENSSL_NO_SSE2_FOR_TESTING; the appindicator stub .pc entries carrying
+the Libs: -L line (the 0.10.1 wall, avoided this time); CARGO_BUILD_JOBS=
+1; NSIS 3.11-1 via the Debian nsis + nsis-common packages on the
+NSISDIR/NSIS_PATH tree with the share-tree makensis symlink, nsis_
+tauri_utils v0.6.1 fetched by the tauri CLI itself; tauri-cli 2.13.1 via
+npx; the NSIS payload extracted with Debian's 7zip package for the legs
+verification): SwiftDL_0.11.0_x64-setup.exe, 7,070,400 bytes PE32 GUI
+NSIS (+1,516 over 0.10.1), sha256
+e07e565a35e33366f8144fc84bbdbd4e7aa76d971a07450db655152cfc7673d3,
+unsigned like the CI default; the embedded frontend verified — all six
+dist assets byte-exact inside the exe (five as identical brotli q9
+lgwin22 blobs; the api chunk by its exact Rust-brotli 9.1.1 stream,
+reproduced with the same crate's CompressorReader(4096, q9, lgwin22) —
+one level stronger than the 0.10.1 exact-content decompression); the
+extension legs verified inside the installer (both manifests 0.11.0, the
+chromium leg byte-identical to the tag source, the firefox manifest
+semantically identical to the release xpi's jq-built copy — build.rs
+pretty-prints, jq doesn't; the four-scheme filter and the "magnet"
+hand-off in both legs' background.js, MIME_EXT in both legs' content.js/
+popup.js, the Torrents group and the torrent chip in both legs'
+filetypes.js — the Session-25 literal set); the compiled literals
+verified (the Session-23 regression set — both assadigit/swiftdl URLs,
+harshsinghsv absent, up-to-date/skipped, update-progress, .part — plus
+Torrents/torrent/magnet:/0.11.0/com.swiftdl.app in the app binary).
+Published live as latest (release 489736683) with 4 assets: the exe, the
+extension zip, the firefox xpi, and SHA256SUMS.txt assembled from the
+API-re-downloaded draft assets — all three hashes match the local
+builds; the unauthenticated public download re-verified (200, 7,070,400
+bytes, the same sha256) — with the honest pending-platforms note now
+naming all EIGHT pending tags (v0.9.9 through v0.11.0).
+
+**Known issues / honest boundaries:** the macOS/Linux legs remain
+pending the account-level Actions hold (nothing to do with the code);
+nothing else new.
+
+**Risks / blockers:** none. The standing post-plan handoff continues —
+the owner's next directive is the next session.
+
 ## Session 25.1 — the owner's second post-plan batch: the About fork button, the Torrents gate group, the Queue settings tab (2026-12-20)
 
 Session 25 executed `docs/swiftdl-plus/SESSION-25-SPEC.md` (Session 24.3's
