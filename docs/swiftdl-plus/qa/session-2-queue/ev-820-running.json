@@ -1,0 +1,53 @@
+{
+ "viewport": "820x560",
+ "headerH": 91,
+ "wrap": "wrap",
+ "oneRow": false,
+ "searchOnTitleRow": true,
+ "iconOnly": true,
+ "statusText": "Running · 3 active · 0 waiting",
+ "statusClass": "q-status running",
+ "dotColor": "rgb(40, 124, 77)",
+ "dotHidden": false,
+ "clockHidden": true,
+ "live": "Queue Running",
+ "add": {
+  "x": 218,
+  "y": 62,
+  "w": 35,
+  "h": 30,
+  "disabled": false,
+  "title": "New download (Ctrl N)",
+  "aria": "New download"
+ },
+ "start": {
+  "x": 257,
+  "y": 62,
+  "w": 32,
+  "h": 30,
+  "disabled": true,
+  "title": "Start eligible queued downloads",
+  "aria": "Start queue"
+ },
+ "pause": {
+  "x": 293,
+  "y": 62,
+  "w": 32,
+  "h": 30,
+  "disabled": false,
+  "title": "Pause all active downloads and hold the queue",
+  "aria": "Pause queue"
+ },
+ "resume": {
+  "x": 329,
+  "y": 62,
+  "w": 32,
+  "h": 30,
+  "disabled": true,
+  "title": "Release the manual queue hold; schedule still applies",
+  "aria": "Resume queue"
+ },
+ "overflowX": false,
+ "rows": 9,
+ "empty": false
+}

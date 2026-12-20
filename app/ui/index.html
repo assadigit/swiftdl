@@ -30,9 +30,33 @@
     <main class="main">
       <header class="header" data-tauri-drag-region>
         <div class="h-title" data-tauri-drag-region><span class="h-icon" id="h-icon"></span><span id="h-name">All downloads</span><span class="h-count" id="h-count"></span></div>
+        <!-- Session 2 (queue-control pack, spec §3.1): the four-command
+             toolbar — New download plus the three always-visible queue
+             commands and the aggregate status. One row with the title and
+             Search on wide windows; wraps to a second level when the window
+             is narrower (Search stays on the title row); icon-only with
+             tooltips and accessible names at the narrowest widths. Never an
+             overflow menu, never a Stop queue command. The view-scoped
+             Pause all / Resume all bulk buttons that lived here are retired
+             (docs/swiftdl-plus/DECISIONS.md #67): the queue commands own
+             the header, and per-item bulk pause/resume stays available in
+             the command palette, the selection menu and the row actions. -->
+        <div class="h-queue" id="h-queue" data-tauri-drag-region>
+          <button class="btn primary sm q-btn" id="btn-q-add" title="New download (Ctrl N)" aria-label="New download"><i data-icon="compose"></i><span class="q-label">New download</span></button>
+          <button class="ghost-btn q-btn" id="btn-q-start" disabled title="Start eligible queued downloads" aria-label="Start queue"><i data-icon="play"></i><span class="q-label">Start queue</span></button>
+          <button class="ghost-btn q-btn" id="btn-q-pause" disabled title="Pause all active downloads and hold the queue" aria-label="Pause queue"><i data-icon="pause"></i><span class="q-label">Pause queue</span></button>
+          <button class="ghost-btn q-btn" id="btn-q-resume" disabled title="Release the manual queue hold; schedule still applies" aria-label="Resume queue"><i data-icon="play"></i><span class="q-label">Resume queue</span></button>
+          <span class="h-qsep" aria-hidden="true"></span>
+          <span class="q-status idle" id="q-status">
+            <span class="q-dot" id="q-dot" aria-hidden="true"></span>
+            <span class="q-clock" id="q-clock" aria-hidden="true" hidden></span>
+            <span id="q-text">Idle</span>
+          </span>
+        </div>
+        <!-- The state word alone rides a polite live region; the visible
+             counts update freely without narrating every tick. -->
+        <span class="sr-only" id="q-live" role="status" aria-live="polite"></span>
         <div class="h-actions">
-          <button class="ghost-btn" id="btn-pause-all"><i data-icon="pause"></i>Pause all</button>
-          <button class="ghost-btn" id="btn-resume-all"><i data-icon="play"></i>Resume all</button>
           <div class="h-search" id="h-search">
             <i data-icon="search"></i>
             <input id="h-search-input" type="search" placeholder="Search downloads" aria-label="Search downloads by name, extension or category" autocomplete="off" spellcheck="false">

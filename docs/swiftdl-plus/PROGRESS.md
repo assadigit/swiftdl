@@ -546,6 +546,97 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 2 — Queue-control pack: the main toolbar and the aggregate queue status (2026-12-20)
+
+Executed the pack's **Session 2 only** (resumed from the Session 1
+checkpoint `4780d2b` + the records tail `212a31f`, clean re-synced
+clone; the compile environment rebuilt from scratch per
+SETUP-RUST-ENV.md — rustc 1.100.1, the GTK/WebKit sysroot,
+`CARGO_PROFILE_DEV_DEBUG=0`; visual QA on the mock through vite at
+127.0.0.1:5179). UI-only, exactly as the blueprint's Session 2 brief
+and the audit's §5 plan pin it — **zero Rust bytes**:
+
+- **The four-command toolbar** — `#h-queue` between the title and
+  Search: New download (the primary green), Start queue, Pause queue,
+  Resume queue, a separator, and the aggregate status chip. Two levels
+  by default (the 1120×700 default window cannot hold one row); the
+  single row returns at ≥1650px — measured against the real app's
+  window controls and the longest status line after the first-draft
+  1420px breakpoint clipped the title in the VLM round. Below 960px the
+  group goes icon-only with tooltips and accessible names, layering
+  over the app's own pre-existing ≤920px narrow mode (untouched). The
+  status line is the flexible piece — it ellipsizes, never the title
+  or the commands. No Stop queue, no overflow menu.
+- **The aggregate status** — `Running` green (N active · M waiting),
+  `Paused` amber (0 active · M waiting, plus "· K paused" only when
+  user-paused work exists — held work is never counted as waiting),
+  `Scheduled` with the clock glyph and the next start time (the
+  start-at moment or the daily window's next opening, the later one
+  when both gate, day-named when it is another day), `Idle` neutral,
+  and `Pausing…`/`Resuming…` through the transitions. Transfers that
+  started before a window closed keep the queue honestly `Running`;
+  the no-actives case behind a closed window reads `Scheduled` — never
+  a false Running (§18b pins it).
+- **State-driven enablement, all visible, disabled when inapplicable**
+  — the spec §3.3 matrix, derived per render by the pure `queueView()`
+  in util.ts (the daily-window mirror of the Rust scheduler, run
+  directly by the new §18b contract matrix): Start only from
+  idle-with-waiting-work-and-open-schedule (its tooltip carries the
+  next start time when the schedule is what holds it back), Pause only
+  with actives and no hold, Resume only held-and-settled. A local
+  `qPending` guard rides the invoke round trip; the durable transition
+  state derives from the authority (hold set + actives still
+  acknowledging). The settings listener now re-renders (the hold
+  arrives on the settings event), so tray/scheduler-shaped external
+  changes move the toolbar — proven through the mock's bridge in
+  `ev-interactions.json`.
+- **Partial-failure truth** — Pause queue snapshots the actives; when
+  the transition settles, any that landed in Error instead of Paused
+  toast "N of M transfers paused, K failed".
+- **The retired bulk buttons** — the header's view-scoped
+  Pause all / Resume all are gone (DECISIONS #67b: the pack's exit
+  gate bans the duplicate/contradictory pause affordance; per-item
+  bulk stays in the palette, the selection menu and the rows).
+- **Palette sync** — Start queue / Pause queue / Resume queue join the
+  palette riding the same guarded `runQueue()`; the tray is untouched
+  (it exposes no queue actions today — the pack's
+  sync-only-where-infrastructure-exists rule).
+- **A11y** — accessible names on all four commands, the pack's fixed
+  tooltips, the polite sr-only live region that speaks the state word
+  alone (only on change — counts never narrate), the app's
+  `:focus-visible` ring, and the transition pulse resting under
+  `prefers-reduced-motion`.
+
+The QA round: 10 PIL-verified captures + 6 DOM-truth `ev-*.json`
+files in `docs/swiftdl-plus/qa/session-2-queue/` (1920 one-row ×
+running/paused/scheduled/idle light + running/paused dark; 1440
+two-level paused; 1120 default; 820 icon-only light+dark) and two VLM
+rounds. Round 1 found two real defects — the 1420px one-row breakpoint
+clipped the page title under the longest paused status, and an enabled
+command was not visually told apart from the disabled ones — both
+fixed (breakpoint 1650 with the status as the ellipsizing piece;
+enabled commands read `--text-2`, measured ink 145 vs 194 avg RGB) and
+re-verified in round 2 (all clean). Round 2's only remaining flag —
+the 70px search input at the narrowest widths — is the app's own
+pre-existing ≤920px narrow mode (styles.css line 910), not a Session 2
+change; recorded, left untouched per the no-unrelated-cleanup rule.
+Full battery green: `npm run build`, `npm run check` (the 15 prior
+contract groups + the new §18 toolbar source contract and §18b
+queueView behavioral matrix), `node tools/test_extension.cjs`,
+`cargo test --workspace` 136/0/11 (identical to Session 1 — zero Rust
+bytes). Committed as `feat(ui): add visible global queue toolbar
+controls`; pushed to `main`.
+
+**Risks / blockers:** the Resume-mid-transition stranding race is
+guarded in the UI (Resume disabled until the pause transition
+settles) but not yet hardened in Rust (`finish()` recording
+GlobalHold ownership after a concurrent resume cleared the hold would
+strand the item paused with no hold to resume — per-row resume still
+works; DECISIONS #67d records it for a later session). The Actions
+capacity wall stands (re-tested fresh at this session's push — see
+TEST-RESULTS). No Windows/macOS in the sandbox — the toolbar's real
+WebView2 rendering stays the owner's to spot-check.
+
 ## Session 1 — Queue-control pack: the authoritative global hold, pause ownership and the concurrency ceiling (2026-12-20)
 
 Executed the pack's **Session 1 only** (resumed from the Session 0

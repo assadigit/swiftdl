@@ -73,6 +73,25 @@ declare global { interface Window { __video?: unknown } }
     item("podcast-episode-212.mp3", 61 * MB, "completed", 4000),
   ];
 
+  // Session 2 (queue-control pack): ?queue=… previews the toolbar's states
+  // for the QA captures, the way ?noext/?updateerr preview their cases —
+  // paused (the manual hold on, its work settled), scheduled (a one-shot
+  // start-at two hours out, nothing started), idle/empty (no items). The
+  // default is the live preview (Running).
+  if (!VIDEO) {
+    const q = new URLSearchParams(location.search).get("queue");
+    if (q === "paused") {
+      settings.manualHold = true;
+      items.filter((i) => i.status === "downloading").forEach((i) => { i.status = "paused"; i.pauseOrigin = "globalhold"; i.speed = 0; i.connections = 0; });
+    } else if (q === "scheduled") {
+      settings.startAt = Date.now() + 2 * 3600 * 1000;
+      items.filter((i) => i.status === "downloading").forEach((i) => { i.status = "queued"; i.speed = 0; i.connections = 0; });
+    } else if (q === "idle") {
+      items.length = 0;
+      sims.clear();
+    }
+  }
+
   type Listener = (e: { payload: unknown }) => void;
   const listeners: Record<string, Listener[]> = {};
   const emit = (ev: string, payload: unknown) => (listeners[ev] || []).forEach((cb) => cb({ payload }));

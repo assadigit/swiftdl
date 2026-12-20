@@ -197,11 +197,72 @@ kbd {
   margin: 8px 8px 8px 0; border-radius: 12px; overflow: hidden;
   background: var(--panel); box-shadow: var(--shadow-card);
 }
-.header { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 8px 0 18px; border-bottom: 1px solid var(--border); flex: none; }
-.h-title { flex: 1; display: flex; align-items: center; gap: 9px; min-width: 0; font-weight: 600; font-size: 13.5px; white-space: nowrap; }
+/* Session 2 (queue-control pack, spec §3.1): the header is two levels by
+   default — the title row (title, Search, window controls) and the queue
+   toolbar row beneath it. The default 1120×700 window cannot hold title +
+   four commands + status + Search on one line, so the command group wraps
+   (wrap, never clip); wide windows ≥1650px (measured with the real app's
+   window controls and the longest status line) collapse back to the single
+   row, and narrow windows ≤960px trade the labels for icon-only buttons
+   that keep their tooltips and accessible names. The three queue
+   commands are never hidden in an overflow menu. */
+.header { display: flex; flex-wrap: wrap; align-items: center; align-content: start; column-gap: 12px; row-gap: 0; height: auto; min-height: 48px; padding: 0 8px 0 18px; border-bottom: 1px solid var(--border); flex: none; }
+.h-title { order: 1; flex: 1 1 auto; display: flex; align-items: center; gap: 9px; min-width: 0; height: 48px; font-weight: 600; font-size: 13.5px; white-space: nowrap; }
 .h-icon { display: grid; place-items: center; color: var(--muted); }
 .h-count { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
-.h-actions { display: flex; align-items: center; gap: 4px; }
+.h-actions { order: 2; margin-left: auto; display: flex; align-items: center; gap: 4px; height: 48px; }
+/* The queue command group: New download (the primary green) + Start /
+   Pause / Resume + the aggregate status, on the wrapped second level. */
+.h-queue { order: 3; flex: 1 1 100%; display: flex; align-items: center; gap: 4px; height: 42px; }
+.h-qsep { width: 1px; height: 16px; margin: 0 4px 0 6px; background: var(--border-2); flex: none; }
+.q-btn svg.ic { width: 14px; height: 14px; }
+/* Disabled stays discoverable (spec §3.1): clearly not actionable, but
+   legible enough to read the command — and the hover treatment rests. */
+.ghost-btn.q-btn:disabled { opacity: .55; }
+.ghost-btn.q-btn:disabled:hover { background: none; color: var(--muted); }
+/* Enabled queue commands read one step stronger than the resting ghost
+   (the sq-btn.bordered pair's own token step) so an enabled command is
+   told apart from the disabled ones at a glance — the VLM round's find. */
+.ghost-btn.q-btn:not(:disabled) { color: var(--text-2); }
+/* The aggregate status (spec §3.2): one quiet line — a state mark and the
+   word, then the counts. Running is green, Paused amber, Scheduled and
+   Idle neutral (the clock glyph is Scheduled's mark); the transition
+   words pulse softly until the engine acknowledges. The line is the
+   flexible piece of the group: if the window runs out of room the counts
+   ellipsize — never the title, never the commands. */
+.q-status { display: inline-flex; align-items: center; gap: 7px; padding-left: 8px; min-width: 0; flex: 0 1 auto; overflow: hidden; font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+#q-text { overflow: hidden; text-overflow: ellipsis; }
+.q-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex: none; }
+.q-status.running .q-dot { background: var(--green); }
+.q-status.paused .q-dot { background: var(--amber); }
+.q-status.pausing .q-dot, .q-status.resuming .q-dot { background: var(--muted); animation: q-pulse 1s ease-in-out infinite; }
+@keyframes q-pulse { 50% { opacity: .3; } }
+.q-clock { display: inline-flex; color: var(--muted); }
+.q-clock svg.ic { width: 13px; height: 13px; }
+/* The state word's polite live region (spec §9: announce changes without
+   narrating every count tick). */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* Wide windows: one row — title, the command group and the status inline,
+   Search and the window controls pushed to the right edge (spec §3.1).
+   The title never shrinks here; the status line is the group's own
+   flexible piece and ellipsizes if a longer line still overflows. */
+@media (min-width: 1650px) {
+  .header { flex-wrap: nowrap; height: 48px; }
+  .h-title { order: 0; flex: 0 0 auto; height: auto; }
+  .h-queue { order: 0; flex: 0 1 auto; height: auto; }
+  .h-actions { order: 0; height: auto; }
+}
+/* Narrow windows: icon-only commands, labels carried by the tooltips and
+   the accessible names (spec §2 decision 6 — never an overflow menu). The
+   queue group compacts first, at 960px — it is the densest element and the
+   status line needs the room — while the app's own pre-existing narrow
+   mode below (≤920px: the 200px sidebar, the 70px search input, every
+   other ghost label off) takes over from there; the two rules layer. */
+@media (max-width: 960px) {
+  .h-queue .q-label { display: none; }
+  .h-queue .ghost-btn.q-btn { padding: 0 9px; }
+  .h-queue .btn.q-btn { padding: 0 10px; }
+}
 .ghost-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 9px; color: var(--muted); font-weight: 500; white-space: nowrap; transition: background .08s, color .08s; }
 .ghost-btn:hover { background: var(--hover); color: var(--text); }
 .ghost-btn svg.ic { width: 14px; height: 14px; }
@@ -428,6 +489,9 @@ kbd {
   transition: width .2s ease-out;
 }
 @media (prefers-reduced-motion: reduce) { .up-progress { transition: none; } }
+/* Session 2: the status mark's transition pulse rests with the rest of the
+   motion surface (the 10.2 guard's family). */
+@media (prefers-reduced-motion: reduce) { .q-status.pausing .q-dot, .q-status.resuming .q-dot { animation: none; } }
 
 /* browser list */
 /* Browsers: their real logos, greyed when not installed. Status is text. */

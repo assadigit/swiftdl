@@ -1,3 +1,23 @@
+## Session 2 — the queue-toolbar battery (2026-12-20)
+
+The Session 2 battery (the four-command toolbar and the aggregate
+status — PROGRESS "Session 2", DECISIONS #67). Environment rebuilt
+from scratch in the recycled sandbox per SETUP-RUST-ENV.md: Node
+24.23.0, Rust 1.100.1 (stable), the GTK/WebKit sysroot with the
+libdbus shared-link fix, `CARGO_PROFILE_DEV_DEBUG=0`.
+
+| Command | Result |
+|---|---|
+| Baseline before the change | **PASS** — the same battery on the Session 1 checkpoint `212a31f` before any edit: build/check/extension green |
+| `npm run build` | **PASS** — tsc --noEmit + vite build green (521 ms; the toolbar markup, the util.ts queue helpers and the renderQueue binding type-check against the Session 1 command stubs) |
+| `npm run check` | **PASS** — tsc + the prior 15 contract groups unchanged and green, plus the NEW §18 (the toolbar's source contract: structure and order, no Stop queue, no overflow menu, the retired bulk buttons, the pack's tooltips and aria-labels, the live region, the responsive rules incl. the 1650/960 breakpoints, the ellipsizing status, the `--text-2` enabled step, the token colors, the reduced-motion guard) and §18b (the queueView behavioral matrix run directly against transpiled util.ts: the spec §3.3 enablement table across Idle/Running/Paused/Scheduled/transition/empty, the daily-window mirror of the Rust `daily_window_tests` row for row, next-start moments incl. overnight windows and both-gates-max, the counts incl. held-vs-waiting-vs-user-paused, and the no-false-Running-under-a-closed-schedule pin) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 (the extension harness is untouched by Session 2) |
+| `cargo test --workspace` | **PASS** — 136 passed / 0 failed / 11 ignored (app 120, engine 16), identical to Session 1: zero Rust bytes touched this session |
+| Visual QA (mock + agent-browser) | **PASS** — 10 PIL-verified captures (dimensions + non-blank content shares) + 6 DOM-truth ev-*.json + ev-interactions.json in `qa/session-2-queue/`: 1920 one-row running/paused/scheduled/idle light, 1920 running/paused dark, 1440 two-level paused, 1120 default window, 820 icon-only light+dark. The click path (Resume), the external-state path (pause_queue/resume_queue through the backend bridge), the palette entries, the focus ring and the live-region transitions all evidenced |
+| VLM round 1 | **2 REAL DEFECTS found and fixed** — (1) the one-row mode at the first-draft 1420px breakpoint clipped the page title under the longest paused status ("All download:" — the VLM read it; confirmed in the DOM: title box 113px vs scrollWidth 148): fixed by measuring the real app's geometry (the browser preview hides the window controls) — breakpoint 1650px, the title `flex: 0 0 auto` in one-row mode, the status line the flexible piece that ellipsizes; (2) an enabled queue command was not visually told apart from the disabled ones (the VLM read the enabled Resume as dimmed; measured ink avg RGB 155 vs 194 — too subtle): fixed with the `--text-2` enabled step (the sq-btn.bordered pair's own token), re-measured 145 vs 194 |
+| VLM round 2 | **PASS** — all four 1920 states and all five responsive/dark captures confirmed clean (one row, title complete, enabled stronger than disabled, amber/green/clock marks, two-level wrap, icon-only, dark contrast); the round's one remaining flag — the 70px search input at ≤920px — is the app's own pre-existing narrow mode (styles.css line 910, `@media (max-width: 920px)`), not a Session 2 change: recorded, left untouched per the no-unrelated-cleanup rule |
+| Push + CI | **PUSHED** to `main` (`feat(ui): add visible global queue toolbar controls`). The Actions capacity wall re-tested fresh at this push: no CI run was created for the commit and a manual `ci.yml` dispatch on `main` answered 422 "Actions has been disabled for this repository" — the same wall every session since v0.9.9 has recorded; the local full battery above is the green evidence |
+
 ## Session 1 — the queue-control battery (2026-12-20)
 
 The Session 1 battery (the pack's authoritative global hold, pause

@@ -7,6 +7,30 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- The main toolbar now carries the four queue commands: **New download**,
+  **Start queue**, **Pause queue** and **Resume queue**, with the
+  aggregate queue state beside them — `Running · 2 active · 5 waiting`,
+  `Paused · 0 active · 5 waiting`, `Scheduled · starts at 22:00` or
+  `Idle`. Running reads green, Paused amber, Scheduled shows a clock with
+  the next start time, and the counts come from the real queue, not the
+  visible rows. All three queue commands stay visible at every window
+  size and disable themselves when they cannot act; on narrow windows
+  they become icon-only with tooltips and accessible names, and the
+  header wraps to two levels instead of clipping. The command palette
+  (Ctrl K) gains Start queue, Pause queue and Resume queue.
+- Pausing the queue now reports a partial failure honestly: if a
+  transfer fails to pause, a notice states how many of them did pause
+  (for example "6 of 7 transfers paused, 1 failed").
+- The toolbar's status changes are announced politely to screen readers
+  (the state word alone, without narrating every count tick), and each
+  command carries a tooltip that also names the next scheduled start
+  time when the schedule is what holds the queue back.
+
+### Changed
+- The header's view-scoped "Pause all" / "Resume all" buttons are
+  retired, replaced by the always-visible queue commands; pausing or
+  resuming every download individually remains available in the command
+  palette, the selection menu and each row's actions.
 - The queue engine gains authoritative global queue commands — Pause
   queue, Resume queue and Start queue — behind the app's command
   surface. A pause made by Pause queue now persists across restarts:
@@ -26,8 +50,6 @@ uses [Semantic Versioning](https://semver.org/).
   global ceiling across every named queue: a named queue's own cap can
   only lower what it starts, never raise the total, and lowering the
   limit lets running downloads finish instead of interrupting them.
-  The toolbar buttons that expose the queue commands arrive in the
-  next release.
 
 ## [0.11.0] - 2026-12-20
 

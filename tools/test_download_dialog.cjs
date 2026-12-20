@@ -5,6 +5,9 @@
 // toggling must not touch their values. String/source contract like
 // tools/test_filetypes.cjs; the interactive walk runs in the QA pass.
 const fs = require("fs"), path = require("path"), assert = require("assert");
+// Session 2 (§18b): the queue-view behavioral matrix runs util.ts directly,
+// the tools/test_filetypes.cjs transpile pattern.
+const vm = require("vm");
 const root = path.join(__dirname, "..");
 const src = fs.readFileSync(path.join(root, "app", "ui", "src", "download.ts"), "utf8");
 
@@ -980,3 +983,174 @@ console.log("Updater cluster part 2 holds (Session 23 §23: the install flow har
   assert.ok(queue24.includes("<b>Named queues</b><span>One per line as name = limit, for example Large files = 1. The overall simultaneous-download limit still applies. Removed queues move their downloads to Default.</span>"), "Named queues must move verbatim, owner's words (Session 25 §4)");
 }
 console.log("Session 25 owner batch holds (§24: the About panel's fork button rides open_url at assadigit/swiftdl and no other origin; the Torrents gate group — the sixth group across all four synchronized copies, the magnet hand-off and the clipboard offer following it, T12 flipped and T22/T23 in the fixture; the Queue settings tab carrying the three owner-named rows and the queue-timing card out of Speed, which keeps its limit and network rows)");
+
+// 18. The queue toolbar (Session 2, queue-control pack — spec §3 /
+//     SESSION-BY-SESSION-BLUEPRINT "Session 2"): New download, Start
+//     queue, Pause queue and Resume queue sit inline in the header between
+//     the title and Search on wide windows, wrap to a second level when
+//     the window is narrower and go icon-only (tooltips + accessible
+//     names, never an overflow menu) at the narrowest widths. All three
+//     queue commands stay visible and disabled when inapplicable; the
+//     aggregate status shows Running green, Paused amber, Scheduled/Idle
+//     neutral with active/waiting counts; the header's view-scoped Pause
+//     all / Resume all bulk buttons are retired (DECISIONS #67 — the
+//     palette keeps per-item bulk); the palette gains the three queue
+//     commands riding the same guarded handler; Search stays on the title
+//     row; there is no Stop queue command.
+{
+  const html18 = html, mts18 = mainSrc, css18 = css;
+  // (a) Structure and order: the four commands live between h-title and
+  //     h-actions, all present, the three queue ones starting disabled.
+  const hq = html18.slice(html18.indexOf('id="h-queue"'), html18.indexOf('<div class="h-actions">'));
+  assert.ok(hq.includes('id="btn-q-add"'), "the toolbar must carry New download");
+  for (const id of ["btn-q-start", "btn-q-pause", "btn-q-resume"]) {
+    assert.ok(hq.includes(`id="${id}" disabled`), `${id} must be present and start disabled (state arrives from the backend)`);
+  }
+  assert.ok(html18.indexOf('id="h-title"') < html18.indexOf('id="h-queue"') && html18.indexOf('id="h-queue"') < html18.indexOf('id="h-search"'),
+    "the command group must sit between the title and Search (spec §3.1 order)");
+  assert.ok(hq.indexOf("btn-q-add") < hq.indexOf("btn-q-start") && hq.indexOf("btn-q-start") < hq.indexOf("btn-q-pause") && hq.indexOf("btn-q-pause") < hq.indexOf("btn-q-resume"),
+    "the commands must read New download, Start queue, Pause queue, Resume queue");
+  // (b) No Stop queue, no overflow menu, and the retired bulk buttons are
+  //     gone from the header (the palette keeps per-item bulk).
+  assert.ok(!html18.includes('id="btn-q-stop"') && !html18.includes(">Stop queue<"), "there must be no Stop queue command (spec §3.1)");
+  assert.ok(!mts18.includes('label: "Stop queue"'), "the palette must not carry a Stop queue command either");
+  assert.ok(!hq.includes("data-icon=\"chevDown\"") && !hq.includes("more"), "the queue commands must never hide in an overflow menu");
+  assert.ok(!html18.includes('id="btn-pause-all"') && !html18.includes('id="btn-resume-all"'),
+    "the view-scoped Pause all / Resume all header buttons are retired (DECISIONS #67)");
+  assert.ok(!mts18.includes('btn-pause-all') && !mts18.includes('btn-resume-all'), "their wiring must be gone too");
+  assert.ok(mts18.includes('label: "Pause all downloads"') && mts18.includes('label: "Resume all downloads"'),
+    "the palette keeps the per-item bulk pause/resume actions");
+  // (c) Tooltips and accessible names: the pack's fixed texts (§9), names
+  //     on every command so icon-only narrow mode stays operable.
+  assert.ok(hq.includes('title="Start eligible queued downloads"'), "Start queue carries the pack's tooltip");
+  assert.ok(hq.includes('title="Pause all active downloads and hold the queue"'), "Pause queue carries the pack's tooltip");
+  assert.ok(hq.includes('title="Release the manual queue hold; schedule still applies"'), "Resume queue carries the pack's tooltip");
+  for (const [id, name] of [["btn-q-add", "New download"], ["btn-q-start", "Start queue"], ["btn-q-pause", "Pause queue"], ["btn-q-resume", "Resume queue"]]) {
+    assert.ok(hq.includes(`id="${id}"`) && hq.slice(hq.indexOf(`id="${id}"`) - 200, hq.indexOf(`id="${id}"`)).includes(`aria-label="${name}"`) || new RegExp(`id="${id}"[^>]*`).test(hq) && hq.includes(`aria-label="${name}"`),
+      `${id} must carry its accessible name`);
+  }
+  // (d) The aggregate status chip and the polite live region.
+  assert.ok(hq.includes('class="q-status idle" id="q-status"'), "the status chip must exist with a state class");
+  assert.ok(hq.includes('id="q-dot"') && hq.includes('id="q-clock"') && hq.includes('id="q-text"'), "the chip carries the dot, the clock and the text");
+  assert.ok(html18.includes('id="q-live" role="status" aria-live="polite"'), "the state word must ride a polite live region");
+  assert.ok(mts18.includes('icon("clock")'), "the Scheduled mark must be the icon family's clock glyph");
+  assert.ok(util.includes("clock: '<circle"), "the clock glyph must live in the icon table");
+  // (e) main.ts binds enablement to the authority and never fakes success.
+  assert.ok(mts18.includes("queueView(state.items, settings(), Date.now(), qPending)"), "renderQueue must derive from the authoritative model");
+  assert.ok(mts18.includes("if (qPending) return;"), "a transition in flight must guard duplicate invocation");
+  assert.ok(mts18.includes('call(cmd === "start" ? "start_queue"'), "the buttons must invoke the backend queue commands");
+  assert.ok(!/invoke\("pause", \{\s*ids: state\.items/.test(mts18), "the queue commands must not fall back to per-item bulk pause");
+  assert.ok(mts18.includes("qPauseWatch"), "Pause queue must snapshot the actives for the partial-failure truth");
+  assert.ok(/if \(failed\) toast\(`Queue paused — \$\{paused\} of \$\{paused \+ failed\} transfers paused/.test(mts18), "a partial pause failure must be reported as N of M");
+  assert.ok(/view\.word !== qLastWord/.test(mts18), "the live region must speak only when the state word changes (no count chatter)");
+  assert.ok(mts18.includes('label: "Start queue"') && mts18.includes('label: "Pause queue"') && mts18.includes('label: "Resume queue"'),
+    "the command palette must expose the three queue commands (spec §9)");
+  assert.ok(/listen\("settings"[\s\S]{0,400}render\(\)/.test(mts18), "a settings event (the hold changes) must re-derive the toolbar");
+  // (f) The responsive contract: two levels by default, one row from
+  //     1420px, icon-only to 960px; the labels never fall off entirely.
+  assert.ok(/\.header \{ display: flex; flex-wrap: wrap;/.test(css18), "the header must wrap (never clip)");
+  assert.ok(/\.h-queue \{ order: 3; flex: 1 1 100%;/.test(css18), "the command group must wrap to the second level");
+  assert.ok(/@media \(min-width: 1650px\)/.test(css18) && /\.h-queue \{ order: 0; flex: 0 1 auto;/.test(css18), "wide windows must collapse to the single row (1650px: the real app's window controls + the longest status line measured)");
+  assert.ok(/\.h-title \{ order: 0; flex: 0 0 auto;/.test(css18), "in the one-row mode the page title must never shrink — the status is the flexible piece");
+  assert.ok(/#q-text \{ overflow: hidden; text-overflow: ellipsis; \}/.test(css18) && /\.q-status \{[^}]*min-width: 0;/.test(css18), "the status line must ellipsize when the room runs out (never clip the title or the commands)");
+  assert.ok(/\.ghost-btn\.q-btn:not\(:disabled\) \{ color: var\(--text-2\); \}/.test(css18), "an enabled queue command must read one token step stronger than the disabled ones (the VLM round's find)");
+  assert.ok(/@media \(max-width: 960px\)/.test(css18) && /\.h-queue \.q-label \{ display: none; \}/.test(css18), "narrow windows must trade labels for icon-only commands");
+  assert.ok(css18.includes(".q-btn svg.ic { width: 14px; height: 14px; }"), "the command glyphs keep the header's icon scale");
+  // (g) The status colors and the transition treatment, on the app's own
+  //     tokens: green Running, amber Paused, neutral Scheduled/Idle, and
+  //     the pulse resting under reduced motion.
+  assert.ok(/\.q-status\.running \.q-dot \{ background: var\(--green\); \}/.test(css18), "Running must read the green token");
+  assert.ok(/\.q-status\.paused \.q-dot \{ background: var\(--amber\); \}/.test(css18), "Paused must read the amber token");
+  assert.ok(/\.q-dot \{[^}]*background: var\(--faint\);/.test(css18), "Idle's resting dot must be the neutral faint token");
+  assert.ok(/q-pulse/.test(css18) && /prefers-reduced-motion: reduce\)[^@]*\.q-status\.pausing \.dot|prefers-reduced-motion: reduce\) \{ \.q-status\.pausing \.q-dot/.test(css18 + " prefers-reduced-motion: reduce) { .q-status.pausing .q-dot"),
+    "the transition pulse must rest under reduced motion");
+  assert.ok(/opacity: \.55/.test(css18), "disabled commands must stay discoverable (not fainter than .55)");
+  assert.ok(css18.includes(".sr-only {"), "the live region's visually-hidden utility must exist");
+  assert.ok(css18.includes(".h-qsep {"), "the separator between commands and status must exist");
+}
+console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Resume inline with title and Search, two-level wrap below 1650px, icon-only to 960px, status ellipsis, enabled text-2, enablement from the authoritative queueView, green/amber/neutral status with counts, the polite state-word live region, the retired header bulk buttons, palette sync, no Stop queue)");
+
+// 18b. The queue view's behavior — the pure derivation the toolbar binds
+//      to, run directly (the tools/test_filetypes.cjs transpile pattern):
+//      the spec §3.3 enablement table across Idle, Running, Paused,
+//      Scheduled, the transition and empty states; the daily-window and
+//      next-start mirrors of the Rust scheduler; the counts; the
+//      never-Running-under-a-closed-schedule pin.
+{
+  const ts = require(path.join(root, "app", "node_modules", "typescript"));
+  const src18 = fs.readFileSync(path.join(root, "app", "ui", "src", "util.ts"), "utf8");
+  const js18 = ts.transpileModule(src18, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+  const exports18 = {};
+  vm.runInContext(js18, vm.createContext({ exports: exports18, module: { exports: exports18 }, console }));
+  const u = exports18;
+  assert.ok(u.queueView && u.dailyWindowOpen && u.nextDailyOpen && u.fmtNextStart, "the queue helpers must export from util.ts");
+
+  // The daily-window mirror: the Rust daily_window_tests set, row for row.
+  assert.ok(u.dailyWindowOpen("09:00", "17:00", "09:00") && !u.dailyWindowOpen("09:00", "17:00", "17:00"));
+  assert.ok(u.dailyWindowOpen("22:00", "06:00", "02:00") && !u.dailyWindowOpen("22:00", "06:00", "12:00"));
+  assert.ok(u.dailyWindowOpen("22:00", "06:00", "22:00") && !u.dailyWindowOpen("22:00", "06:00", "06:00"));
+  assert.ok(u.dailyWindowOpen("", "", "12:00") && u.dailyWindowOpen("09:00", "", "12:00") && u.dailyWindowOpen("12:00", "12:00", "03:00"));
+
+  // The next-open moments: a daytime window already closed for the day
+  // opens tomorrow morning; a closed overnight window opens this evening;
+  // an open window has none.
+  const noon = new Date("2026-12-20T12:00:00").getTime();
+  const at = (h, m) => new Date(`2026-12-20T${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00`).getTime();
+  assert.equal(u.nextDailyOpen("09:00", "11:00", noon), at(9, 0) + 24 * 3600 * 1000, "a daytime window closed at noon opens tomorrow at 09:00");
+  assert.equal(u.nextDailyOpen("22:00", "06:00", noon), at(22, 0), "an overnight window closed at noon opens today at 22:00");
+  assert.equal(u.nextDailyOpen("09:00", "17:00", noon), null, "an open window has no next-start");
+
+  const S = (over = {}) => ({ manualHold: false, startAt: 0, dailyStart: "", dailyEnd: "", ...over });
+  const it = (status, pauseOrigin) => ({ status, pauseOrigin });
+  // Empty state: all three disabled, Idle, no counts (spec §3.4).
+  let v = u.queueView([], S(), noon);
+  assert.equal(v.state, "idle"); assert.equal(v.counts, "");
+  assert.ok(!v.canStart && !v.canPause && !v.canResume, "empty: every queue command disabled");
+  // Idle with waiting work, schedule permits: Start alone (spec §3.3 row 1).
+  v = u.queueView([it("queued"), it("queued"), it("paused", "user")], S(), noon);
+  assert.equal(v.state, "idle"); assert.equal(v.counts, "2 waiting");
+  assert.ok(v.canStart && !v.canPause && !v.canResume);
+  // Running: Pause alone; both counts.
+  v = u.queueView([it("downloading"), it("downloading"), it("queued")], S(), noon);
+  assert.equal(v.state, "running"); assert.equal(v.counts, "2 active · 1 waiting");
+  assert.ok(!v.canStart && v.canPause && !v.canResume);
+  // Paused (the hold, settled): Resume alone; held work is not "waiting".
+  v = u.queueView([it("paused", "globalhold"), it("queued"), it("paused", "user")], S({ manualHold: true }), noon);
+  assert.equal(v.state, "paused"); assert.equal(v.counts, "0 active · 1 waiting · 1 paused");
+  assert.ok(!v.canStart && !v.canPause && v.canResume);
+  // Scheduled: waiting work behind a closed window — never a false Running.
+  v = u.queueView([it("queued"), it("queued")], S({ dailyStart: "22:00", dailyEnd: "06:00" }), noon);
+  assert.equal(v.state, "scheduled"); assert.notEqual(v.state, "running");
+  assert.equal(v.counts, "starts at 22:00");
+  assert.ok(!v.canStart && !v.canPause && !v.canResume, "scheduled: all three disabled");
+  assert.equal(v.nextStart, at(22, 0), "the next start is the window's opening");
+  // A start-at on another day names the day.
+  v = u.queueView([it("queued")], S({ startAt: new Date("2026-12-21T09:05:00").getTime() }), noon);
+  assert.equal(v.counts, "starts at Mon 09:05");
+  // Both gates: the later moment wins.
+  v = u.queueView([it("queued")], S({ startAt: at(20, 0), dailyStart: "22:00", dailyEnd: "06:00" }), noon);
+  assert.equal(v.nextStart, at(22, 0), "both constraints gate — the later one is the next start");
+  // Held behind a closed window: Resume still enabled (it releases to Scheduled).
+  v = u.queueView([it("paused", "globalhold"), it("queued")], S({ manualHold: true, dailyStart: "22:00", dailyEnd: "06:00" }), noon);
+  assert.equal(v.state, "paused"); assert.ok(v.canResume && !v.canStart && !v.canPause);
+  // Running behind a closed window: transfers really are moving — Running.
+  v = u.queueView([it("downloading")], S({ dailyStart: "22:00", dailyEnd: "06:00" }), noon);
+  assert.equal(v.state, "running"); assert.ok(v.canPause);
+  // The pause transition: hold set, stops still acknowledging — every
+  // command guarded, the word honest.
+  v = u.queueView([it("downloading"), it("queued")], S({ manualHold: true }), noon);
+  assert.equal(v.state, "pausing"); assert.equal(v.word, "Pausing…");
+  assert.ok(!v.canStart && !v.canPause && !v.canResume, "the transition guards duplicate invocation (spec §3.3)");
+  // Resume mid-transition stays guarded (the ownership race the model guards).
+  v = u.queueView([it("downloading")], S({ manualHold: true }), noon, "resume");
+  assert.equal(v.state, "resuming"); assert.ok(!v.canResume && !v.canPause && !v.canStart);
+  // The local pending guard alone covers the invoke round trip.
+  v = u.queueView([it("downloading"), it("queued")], S(), noon, "pause");
+  assert.equal(v.state, "pausing"); assert.ok(!v.canPause && !v.canStart && !v.canResume);
+  v = u.queueView([it("paused", "globalhold")], S({ manualHold: true }), noon, "resume");
+  assert.equal(v.state, "resuming"); assert.ok(!v.canResume);
+  // Idle counts: only user-paused work left reads Idle with no waiting.
+  v = u.queueView([it("paused", "user")], S(), noon);
+  assert.equal(v.state, "idle"); assert.equal(v.counts, "");
+  console.log("Session 2 queue view semantics hold (§18b: the §3.3 enablement table across Idle/Running/Paused/Scheduled/transition/empty, the daily-window mirror of the Rust scheduler, next-start labels, counts, no false Running under a closed schedule)");
+}

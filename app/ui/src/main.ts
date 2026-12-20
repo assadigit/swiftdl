@@ -4,8 +4,8 @@
 import "./styles.css";
 import { invoke, listen, currentWindow, $ } from "./api";
 import type { Item, Settings, IntegrationStatus, BrowserStatus, Incoming, ProbeInfo, Header, Status, Commands, UpdateInfo, PhoneLink } from "./api";
-import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes } from "./util";
-import type { Category, FileTypeGroup } from "./util";
+import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, fmtNextStart } from "./util";
+import type { Category, FileTypeGroup, QueuePending } from "./util";
 
 const appWindow = currentWindow();
 const target = (e: Event) => e.target as HTMLElement;
@@ -219,13 +219,77 @@ function renderHeader(list: Item[]) {
   $("h-icon").innerHTML = v ? icon(v.icon) : typeIcon(state.view);
   $("h-name").textContent = v ? v.name : state.view;
   $("h-count").textContent = list.length ? String(list.length) : "";
-  $("btn-pause-all").hidden = !list.some(isActive);
-  $("btn-resume-all").hidden = !list.some((i) => i.status === "paused" || i.status === "error");
   // The live field stays in step with state.search however it changed (typed
   // here, cleared from the no-results state, reset by a view switch), and the
   // clear affordance appears only with a query to clear.
   if (document.activeElement !== searchInput) searchInput.value = state.search;
   searchClear.hidden = !state.search;
+}
+
+// ---------- queue toolbar (Session 2, queue-control pack spec §3) ----------
+// The aggregate status and the three commands' availability derive from the
+// authoritative model on every render — the items and settings the backend
+// last pushed, never a local mirror of the hold. `qPending` is only the
+// duplicate-invocation guard while a command's acknowledgement is in
+// flight; the durable transition state (Pausing…) derives from the hold
+// plus the transfers that have not acknowledged their stop yet.
+let qPending: QueuePending | null = null;
+// The downloads that were active when Pause queue was asked — when the
+// transition settles, comparing their landed statuses is the partial-
+// failure truth (spec §3.2: "6 of 7 paused", never a silent loss).
+let qPauseWatch: number[] | null = null;
+let qLastWord = "";
+const qBtn = { start: $("btn-q-start"), pause: $("btn-q-pause"), resume: $("btn-q-resume") } as const;
+$("q-clock").innerHTML = icon("clock");
+
+function renderQueue() {
+  if (!state.settings) return;
+  const view = queueView(state.items, settings(), Date.now(), qPending);
+  qBtn.start.disabled = !view.canStart;
+  qBtn.pause.disabled = !view.canPause;
+  qBtn.resume.disabled = !view.canResume;
+  // Tooltips: the pack's fixed texts, with the schedule's next start riding
+  // the Start tooltip while a closed window is what holds the queue back
+  // (spec §3.3's "disabled with next-start tooltip").
+  qBtn.start.title = view.nextStart !== null && !view.canStart
+    ? `Start eligible queued downloads — waiting for the schedule (starts at ${fmtNextStart(view.nextStart, Date.now())})`
+    : "Start eligible queued downloads";
+  const st = $("q-status");
+  st.className = `q-status ${view.state}`;
+  $("q-dot").hidden = view.state === "scheduled";
+  $("q-clock").hidden = view.state !== "scheduled";
+  $("q-text").textContent = view.counts ? `${view.word} · ${view.counts}` : view.word;
+  // The live region carries the state word alone, and only when it actually
+  // changed — the counts may tick freely without narrating every step
+  // (spec §9: no excessive live-region chatter).
+  if (view.word !== qLastWord) {
+    qLastWord = view.word;
+    $("q-live").textContent = `Queue ${view.word}`;
+  }
+  // The pause watch settles when the hold is set and every transfer has
+  // acknowledged its stop: report the partial truth only when a download
+  // failed to pause (a full success is what the status chip already says).
+  if (qPauseWatch && view.state === "paused") {
+    const settled = qPauseWatch.map((id) => byId(id)).filter((i): i is Item => !!i);
+    const paused = settled.filter((i) => i.status === "paused").length;
+    const failed = settled.filter((i) => i.status === "error").length;
+    if (failed) toast(`Queue paused — ${paused} of ${paused + failed} transfers paused, ${failed} failed`, "err");
+    qPauseWatch = null;
+  }
+}
+
+/** Run one of the three queue commands: snapshot, guard, invoke — and let
+ *  the authority answer. The settings/downloads events the backend emits
+ *  drive the re-render; nothing here flips a status on its own. */
+function runQueue(cmd: QueuePending) {
+  if (qPending) return;
+  qPending = cmd;
+  if (cmd === "pause") qPauseWatch = state.items.filter((i) => i.status === "downloading").map((i) => i.id);
+  else qPauseWatch = null;
+  renderQueue();
+  call(cmd === "start" ? "start_queue" : cmd === "pause" ? "pause_queue" : "resume_queue")
+    .catch(() => {})
+    .finally(() => { qPending = null; renderQueue(); });
 }
 
 // ---------- list ----------
@@ -729,6 +793,7 @@ function render() {
   const list = renderList();
   renderNav();
   renderHeader(list);
+  renderQueue();
   renderInspector();
 }
 
@@ -973,8 +1038,15 @@ $("nav").addEventListener("click", (e) => {
   // view starts unfiltered) — through setSearch so the field stays truthful.
   if (b) { searchInput.blur(); setSearch(""); state.view = b.dataset.view!; render(); }
 });
-$("btn-pause-all").onclick = () => pause(visible().filter(isActive).map((i) => i.id));
-$("btn-resume-all").onclick = () => resume(visible().filter((i: Item) => i.status === "paused" || i.status === "error").map((i) => i.id));
+// Session 2 (queue-control pack): the toolbar's four commands. The three
+// queue commands ride the same guarded runQueue() the palette uses; the
+// view-scoped Pause all / Resume all bulk buttons that lived here are
+// retired with the toolbar's arrival (DECISIONS #67) — per-item bulk
+// pause/resume stays in the palette, the selection menu and the rows.
+$("btn-q-add").onclick = () => openComposer();
+qBtn.start.onclick = () => runQueue("start");
+qBtn.pause.onclick = () => runQueue("pause");
+qBtn.resume.onclick = () => runQueue("resume");
 $("btn-add").onclick = $("empty-add").onclick = () => openComposer();
 $("btn-palette").onclick = () => openPalette();
 $("btn-settings").onclick = () => openSettings();
@@ -1085,6 +1157,14 @@ function paletteItems(q: string): PalLine[] {
   const out: PalLine[] = [];
   const actions: PalItem[] = [
     { icon: "plus", label: "New download", keys: ["Ctrl", "N"], run: () => openComposer() },
+    // Session 2 (queue-control pack, spec §9): the three queue commands ride
+    // the palette beside the toolbar — the same guarded runQueue() the
+    // buttons use, one authority for every surface. The per-item bulk
+    // entries below stay distinct: they pause/resume individual downloads,
+    // never the queue's hold.
+    { icon: "play", label: "Start queue", run: () => runQueue("start") },
+    { icon: "pause", label: "Pause queue", run: () => runQueue("pause") },
+    { icon: "play", label: "Resume queue", run: () => runQueue("resume") },
     { icon: "pause", label: "Pause all downloads", run: () => pause(state.items.filter(isActive).map((i) => i.id)) },
     { icon: "play", label: "Resume all downloads", run: () => resume(state.items.filter((i) => i.status === "paused" || i.status === "error").map((i) => i.id)) },
     ...LIMITS.map((k): PalItem => ({ icon: "gauge", label: k ? `Limit speed to ${bytes(k * 1024)}/s` : "Remove speed limit", run: () => setLimit(k) })),
@@ -2186,7 +2266,9 @@ async function boot() {
   scheduleUpdateChecks();
   await listen("downloads", (e) => ingest(e.payload));
   // A one-time setting finished (when-done fired, or the queue's start time came).
-  await listen("settings", (e) => { state.settings = e.payload; scheduleUpdateChecks(); if ($("dlg-settings").open) openSettings(); });
+  // Session 2: a settings event can also carry the queue hold (Pause/Resume
+  // queue persist it), so the toolbar re-derives from the new authority.
+  await listen("settings", (e) => { state.settings = e.payload; scheduleUpdateChecks(); if ($("dlg-settings").open) openSettings(); render(); });
   await listen("incoming", () => invoke("get_state").then((s) => { state.pending.push(...s.pending); nextPending(); }));
   // "Manage in SwiftDL" from the extension popup: a second launch passed
   // --filetypes to this window. Cold starts read the same wish at boot below.

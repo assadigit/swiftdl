@@ -1,0 +1,26 @@
+{
+  "resumeClick": {
+    "before": "Paused · 0 active · 1 waiting · 1 paused (Resume enabled, Start/Pause disabled)",
+    "action": "click Resume queue (find role button --name 'Resume queue')",
+    "after": "Running · 3 active · 0 waiting (Pause enabled, Start/Resume disabled, live region 'Queue Running')"
+  },
+  "externalStateChange": {
+    "action": "window.__TAURI__.core.invoke('pause_queue') / ('resume_queue') directly through the backend bridge — the tray/scheduler path shape (a state change that did not come from the toolbar buttons)",
+    "pauseResult": "Paused · 0 active · 0 waiting · 1 paused — live region 'Queue Paused', Resume enabled",
+    "resumeResult": "Running · 3 active · 0 waiting"
+  },
+  "palette": {
+    "action": "Ctrl+K",
+    "firstItems": ["New download (Ctrl N)", "Start queue", "Pause queue", "Resume queue", "Pause all downloads", "Resume all downloads", "..."],
+    "note": "the three queue commands ride the same guarded runQueue() as the toolbar buttons; the per-item bulk entries stay distinct"
+  },
+  "focus": {
+    "action": "focus() on btn-q-pause (enabled)",
+    "result": "focused=btn-q-pause, outline 2px solid rgb(76,175,125) — the app's :focus-visible ring",
+    "disabledNote": "btn-q-start in Running state is disabled and not focusable — the guard"
+  },
+  "liveRegion": {
+    "transitions": ["Queue Running", "Queue Paused", "Queue Running"],
+    "note": "the word alone rides #q-live (role=status, aria-live=polite); counts tick without announcements"
+  }
+}

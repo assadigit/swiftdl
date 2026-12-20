@@ -1,7 +1,7 @@
 # SwiftDL+ — Next Session Prompt
 
 > **Active directive: the queue-control implementation pack — execute
-> Session 2 next.** The owner placed
+> Session 3 next.** The owner placed
 > `SWIFTDL-QUEUE-CONTROL-IMPLEMENTATION-PACK.zip` in the repo root
 > (commit `f82e37b`, 2026-12-20) and directed its seven-session
 > autonomous execution. **Session 0 (audit) is COMPLETE** —
@@ -13,15 +13,23 @@
 > tests, typed command stubs only in the UI bridge) is COMPLETE** at
 > `feat(queue): add persistent global hold and concurrency ceiling`
 > (PROGRESS Session 1, DECISIONS #66, TEST-RESULTS "Session 1" —
-> battery 136/0/11). **The next session is the pack's Session 2 only:
-> the four-command toolbar (New download, Start queue, Pause queue,
-> Resume queue) and the aggregate global queue status inline in the
-> existing title/search toolbar, with responsive two-level wrapping —
-> no UI redesign beyond it, mock.ts stays in lockstep, visual QA with
-> the mock + VLM.** Work main-only, resume from the Session 1 commit,
-> rebuild the compile environment per SETUP-RUST-ENV.md (the full
-> battery is mandatory again), and follow the pack's EXECUTION-RULES +
-> this file's standing rules.
+> battery 136/0/11). **Session 2 (the four-command toolbar — New
+> download, Start queue, Pause queue, Resume queue — and the aggregate
+> global queue status inline in the title/search toolbar, responsive
+> two-level wrapping, icon-only narrow mode, palette sync, a11y; the
+> header's view-scoped Pause all / Resume all retired; zero Rust
+> bytes) is COMPLETE** at `feat(ui): add visible global queue toolbar
+> controls` (PROGRESS Session 2, DECISIONS #67, TEST-RESULTS
+> "Session 2" — battery 136/0/11, VLM two rounds with both round-1
+> defects fixed). **The next session is the pack's Session 3 only:
+> the unified download list — one continuous list (no Active/Queued
+> group headings), real Queued #N positions, drag-and-drop for waiting
+> downloads only, accessible Move up/Move down/Move to front through
+> the same scheduler API, reorder persistence and race guards.** Work
+> main-only, resume from the Session 2 commit, rebuild the compile
+> environment per SETUP-RUST-ENV.md (the full battery is mandatory
+> again), and follow the pack's EXECUTION-RULES + this file's standing
+> rules.
 >
 > **If the owner says "release it" during the pack:** whatever
 > `[Unreleased]` has accumulated cuts per the flow below — the note
@@ -29,8 +37,8 @@
 >
 > **If the owner says "release it" again (the standing note):** whatever the next directive
 > accumulates in CHANGELOG `[Unreleased]` (which the queue-control
-> line has opened — Session 1 took the first entries) cuts per the
-> UX-REFRESH-AND-UPSTREAM-MIRROR-
+> line has opened — Sessions 1 and 2 took the first entries) cuts per
+> the UX-REFRESH-AND-UPSTREAM-MIRROR-
 > SPEC §7 flow the 0.9.9–0.11.0 cuts used — bump versions, move
 > `[Unreleased]` to the dated heading, tag, build, publish, and record
 > in DECISIONS/PROGRESS/TEST-RESULTS — including the honest
@@ -68,8 +76,10 @@ latest, 4 assets: the out-of-CI Windows installer byte-verified, both
 extension legs, SHA256SUMS). The battery's last recorded green counts
 at the release state: npm check (15 contract groups §1–§24), extension
 harness (20 fixture rows + the magnet-case sims), cargo 125/0/11 —
-advanced by the queue-control line to cargo 136/0/11 at Session 1 (the
-same npm check groups and extension harness, unchanged).
+advanced by the queue-control line to cargo 136/0/11 at Session 1
+(identical at Session 2 — zero Rust bytes) and npm check's contract
+family by the Session 2 §18 toolbar source contract + §18b queueView
+behavioral matrix.
 
 **The one carried item:** the account-level Actions capacity wall —
 every dispatch 422 since v0.9.9, re-tested on all eight tags at every
@@ -80,24 +90,32 @@ on each tag when capacity returns (the installers then attach
 automatically and the notes come off). This remains the one open
 re-run lane and stays the owner's to trigger.
 
+**The Session 2 carried risk (for the earliest fitting session):**
+the Resume-mid-transition stranding race is guarded in the UI (Resume
+disabled until the pause transition settles) but not hardened in Rust
+— `finish()` recording GlobalHold ownership after a concurrent resume
+cleared the hold would strand the item paused with no hold to resume
+(per-row resume still works). DECISIONS #67d records the shape.
+
 ## Repository state
 
 - Branch `main`, direct commits, no force-push (DECISIONS #1). HEAD at
-  the queue-control Session 1 commit
-  (`feat(queue): add persistent global hold and concurrency ceiling`,
-  on the Session 0 audit `99fcaf2`, on the 25.3 records). The tree was
-  clean and synced at each push.
+  the queue-control Session 2 commit
+  (`feat(ui): add visible global queue toolbar controls`, on the
+  Session 1 pair `4780d2b`/`212a31f`, on the Session 0 audit
+  `99fcaf2`, on the 25.3 records). The tree was clean and synced at
+  each push.
 - The engine, browser integration, native messaging, persistence,
-  queueing and resume are never replaced (Session 1 extended the
-  manager/scheduler's own state model — the engine crate is untouched);
-  every internal identifier
+  queueing and resume are never replaced (Sessions 1–2 extended the
+  manager's own state model and the UI's own render surface — the
+  engine crate is untouched); every internal identifier
   (com.swiftdl.app, extension/native-messaging IDs, app-data paths,
   registry keys, updater identifiers, tauri.conf productName/bundle
   identifiers) is unchanged; user-facing labels read SwiftDL+.
 - The user-facing changelog is `CHANGELOG.md` (`[Unreleased]` carries
   the queue-control line's entries since Session 1 — the owner's next
   cut takes them). The full session history lives in `PROGRESS.md`
-  (newest-first section list) and `DECISIONS.md` (numbered, #66 the
+  (newest-first section list) and `DECISIONS.md` (numbered, #67 the
   latest at this writing).
 
 ## The standing rules (every future session)

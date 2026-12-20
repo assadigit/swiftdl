@@ -64,6 +64,9 @@ const P: Record<string, string> = {
   doc: '<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h6"/>',
   image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="m20.5 15.5-4.5-4.5-9.5 8.5"/>',
   file: '<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/>',
+  // Session 2 (queue-control pack): the Scheduled state's quiet clock —
+  // the neutral "waiting for the allowed time" mark on the queue status.
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
 };
 export type IconName = keyof typeof P | string;
 /** `small` picks the 16 px variant when one exists (bigger fold wedge, no
@@ -266,4 +269,129 @@ export function segBar(el: HTMLElement, size: number | null, segments: [number, 
   if (el.childElementCount !== fills.length + marks.length) el.innerHTML = "<i></i>".repeat(fills.length) + "<b></b>".repeat(marks.length);
   fills.forEach(([l, w], k) => { const i = el.children[k] as HTMLElement; i.style.left = `${l}%`; i.style.width = `${w}%`; });
   marks.forEach((l, k) => { (el.children[fills.length + k] as HTMLElement).style.left = `${l}%`; });
+}
+
+// ---------- Session 2 (queue-control pack): the toolbar's queue state ----------
+// Pure derivation of the aggregate queue view the main toolbar shows. The
+// model is the backend's own: the items and settings the manager last
+// pushed (api.ts mirrors). These functions stay standalone — no DOM, no
+// imports — so the contract test runs them directly the way
+// tools/test_filetypes.cjs runs the gate classifier, and the mock, the
+// real backend and the tests all agree on one semantics.
+
+/** The item fields the queue view reads. `pauseOrigin` arrives with
+ *  Session 1's state; an older payload without it reads as "user". */
+export interface QueueItemLike { status: string; pauseOrigin?: string }
+/** The settings fields the queue view reads (api.ts `Settings`). */
+export interface QueueSettingsLike { manualHold?: boolean; startAt: number; dailyStart: string; dailyEnd: string }
+/** A queue command still awaiting the backend's acknowledgement. */
+export type QueuePending = "start" | "pause" | "resume";
+
+/** `HH:MM` of a moment, the shape the daily window and the Start-at picker
+ *  speak. */
+export const hhmmOf = (ms: number): string =>
+  `${String(new Date(ms).getHours()).padStart(2, "0")}:${String(new Date(ms).getMinutes()).padStart(2, "0")}`;
+
+/** Whether the daily download window is open — the exact mirror of the
+ *  Rust scheduler's `daily_window_open` (manager.rs): empty or invalid
+ *  times leave the queue unrestricted, `start == end` means always open,
+ *  and a window that crosses midnight wraps. */
+export function dailyWindowOpen(start: string, end: string, hhmm: string): boolean {
+  const minute = (s: string): number | null => {
+    const m = /^(\d{2}):(\d{2})$/.exec(s || "");
+    if (!m) return null;
+    const h = Number(m[1]), min = Number(m[2]);
+    return h < 24 && min < 60 ? h * 60 + min : null;
+  };
+  const s = minute(start), e = minute(end), n = minute(hhmm);
+  if (s === null || e === null || n === null || s === e) return true;
+  return s < e ? n >= s && n < e : n >= s || n < e;
+}
+
+/** The next moment a closed daily window opens, in ms since epoch — the
+ *  start time's next occurrence after `now`. Null when the window is open
+ *  or unset (nothing to wait for). */
+export function nextDailyOpen(start: string, end: string, now: number): number | null {
+  if (dailyWindowOpen(start, end, hhmmOf(now))) return null;
+  const m = /^(\d{2}):(\d{2})$/.exec(start || "");
+  if (!m) return null;
+  const d = new Date(now);
+  d.setHours(Number(m[1]), Number(m[2]), 0, 0);
+  if (d.getTime() <= now) d.setDate(d.getDate() + 1);
+  return d.getTime();
+}
+
+export type QueueState = "running" | "paused" | "scheduled" | "idle" | "pausing" | "resuming";
+export interface QueueView {
+  state: QueueState;
+  /** The state word alone (Running / Paused / …) — the live-region text. */
+  word: string;
+  /** The aggregate counts after the state word ("" when there is nothing
+   *  to add — Idle with no work, the transition words). */
+  counts: string;
+  active: number; waiting: number; userPaused: number;
+  /** The next moment the schedule allows a start, when one gates (ms). */
+  nextStart: number | null;
+  /** The three commands' availability (spec §3.3). */
+  canStart: boolean; canPause: boolean; canResume: boolean;
+}
+
+const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+/** The next-start label: the time on the day it lands, the weekday too
+ *  when it is another day (the Settings Start-at hint's own shape). */
+export function fmtNextStart(ms: number, now: number): string {
+  const d = new Date(ms);
+  const t = hhmmOf(ms);
+  return d.toDateString() === new Date(now).toDateString() ? t : `${WD[d.getDay()]} ${t}`;
+}
+
+/** Derive the toolbar's aggregate queue view (queue-control pack spec
+ *  §3.2/§3.3). Pure — a function of the authoritative items, settings,
+ *  the clock and the local transition guard. Transition states come
+ *  first: a pause is in flight while the hold is set and transfers are
+ *  still acknowledging their stop (the engine's checkpoint, never a UI
+ *  guess), and success is never announced before it happened. Running
+ *  means transfers are actually moving — a closed schedule with nothing
+ *  running reads Scheduled, never a false Running. */
+export function queueView(items: QueueItemLike[], s: QueueSettingsLike, now: number, pending: QueuePending | null = null): QueueView {
+  const active = items.filter((i) => i.status === "downloading").length;
+  const waiting = items.filter((i) => i.status === "queued").length;
+  const userPaused = items.filter((i) => i.status === "paused" && (i.pauseOrigin ?? "user") === "user").length;
+  const held = !!s.manualHold;
+  const startAtHeld = s.startAt > now;
+  const windowClosed = !dailyWindowOpen(s.dailyStart, s.dailyEnd, hhmmOf(now));
+  // Both constraints must pass before a start is allowed, so the next
+  // allowed moment is the later of the two when both gate.
+  const gates: number[] = [];
+  if (startAtHeld) gates.push(s.startAt);
+  const dailyNext = nextDailyOpen(s.dailyStart, s.dailyEnd, now);
+  if (dailyNext !== null) gates.push(dailyNext);
+  const nextStart = gates.length ? Math.max(...gates) : null;
+  const busy = pending !== null;
+
+  let state: QueueState;
+  if (pending === "resume") state = "resuming";
+  else if (pending === "pause" || (held && active > 0)) state = "pausing";
+  else if (held) state = "paused";
+  else if (active > 0) state = "running";
+  else if (waiting > 0 && (startAtHeld || windowClosed)) state = "scheduled";
+  else state = "idle";
+
+  let counts = "";
+  if (state === "running") counts = `${active} active · ${waiting} waiting`;
+  else if (state === "paused") counts = `0 active · ${waiting} waiting${userPaused ? ` · ${userPaused} paused` : ""}`;
+  else if (state === "scheduled" && nextStart !== null) counts = `starts at ${fmtNextStart(nextStart, now)}`;
+  else if (state === "idle" && waiting) counts = `${waiting} waiting`;
+
+  // The three commands (spec §3.3): all visible, each enabled only where
+  // it can act, and every one guarded while a transition is in flight.
+  // Resume also waits out the pause transition — releasing the hold while
+  // stops are still acknowledging would land their ownership after the
+  // release and strand them (the race the state model's table guards).
+  const canPause = !held && active > 0 && !busy;
+  const canResume = held && active === 0 && !busy;
+  const canStart = !held && active === 0 && waiting > 0 && !startAtHeld && !windowClosed && !busy;
+
+  const word = { running: "Running", paused: "Paused", scheduled: "Scheduled", idle: "Idle", pausing: "Pausing…", resuming: "Resuming…" }[state];
+  return { state, word, counts, active, waiting, userPaused, nextStart, canStart, canPause, canResume };
 }
