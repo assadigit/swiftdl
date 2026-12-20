@@ -4,6 +4,31 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- The queue engine gains authoritative global queue commands — Pause
+  queue, Resume queue and Start queue — behind the app's command
+  surface. A pause made by Pause queue now persists across restarts:
+  after reopening SwiftDL, the queue stays held until you resume it. A
+  download that was active when the queue was paused returns to
+  waiting on Resume queue, while downloads you paused yourself stay
+  paused; the queue's waiting order never changes through any of it.
+  The schedule (Start queue at, the daily download window) and the
+  simultaneous-downloads limit still decide what may actually start —
+  Resume queue on a closed window leaves everything Scheduled rather
+  than silently running.
+- An explicit Start download in the New download window now releases
+  the global hold and lets the held work return to waiting; Download
+  later keeps the hold. Your own per-download pauses are never resumed
+  by any of the queue commands.
+- The simultaneous-downloads limit is now pinned by tests as one
+  global ceiling across every named queue: a named queue's own cap can
+  only lower what it starts, never raise the total, and lowering the
+  limit lets running downloads finish instead of interrupting them.
+  The toolbar buttons that expose the queue commands arrive in the
+  next release.
+
 ## [0.11.0] - 2026-12-20
 
 ### Added

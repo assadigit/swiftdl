@@ -37,6 +37,10 @@ export interface Item {
   verified?: boolean;
   peers?: number | null;
   seeds?: number | null;
+  /** Session 1 (queue-control pack): pause ownership — who set the
+   *  current pause. Only meaningful while status is "paused"; an older
+   *  backend omits it, which reads as "user". */
+  pauseOrigin?: "user" | "globalhold";
 }
 
 export interface Settings {
@@ -72,6 +76,11 @@ export interface Settings {
   startAt: number;
   dailyStart: string;
   dailyEnd: string;
+  /** Session 1 (queue-control pack): the manual global hold — the
+   *  persisted "Pause queue" state, restored before any dispatch after
+   *  a restart. Only the queue commands and the New download window's
+   *  Start download clear it; an older backend omits it (no hold). */
+  manualHold?: boolean;
   /** Proxy for downloads, like http://127.0.0.1:8080; empty follows the system's. */
   proxy: string;
   /** Send downloads out from this local address only (a VPN adapter's). */
@@ -165,6 +174,12 @@ export interface Commands {
   add_download: [{ req: AddRequest }, number];
   pause: [Ids, void];
   resume: [Ids, void];
+  // Session 1 (queue-control pack): the three global queue commands.
+  // The manager's state under its lock is the authority — the UI binds to
+  // the settings/downloads events these change, never a local guess.
+  pause_queue: [void, void];
+  resume_queue: [void, void];
+  start_queue: [void, void];
   restart: [Ids, void];
   remove: [Ids & { deleteFiles: boolean }, void];
   open_file: [{ id: number }, void];

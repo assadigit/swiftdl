@@ -19,7 +19,7 @@ declare global { interface Window { __video?: unknown } }
   let settings: Settings = {
     downloadDir: "C:\\Users\\you\\Downloads", connections: 8, maxConcurrent: 3, queues: {}, speedLimitKib: 0,
     sortIntoCategories: true, categories: defaultCategories(), fileTypeGroups: defaultFileTypeGroups(), fileTypesRev: 0, takeOverDownloads: true, askBeforeDownload: true, notifyOnComplete: true, notifySounds: true,
-    offerExtension: true, onboardingDismissed: false, showProgressWindow: true, closeToTray: true, theme: "system", seedUntil: "stop", whenDone: "nothing", startAt: 0, dailyStart: "", dailyEnd: "", proxy: "", bindAddress: "", watchClipboard: false, runAtStartup: true, extractArchives: false, debridProvider: "realdebrid", debridToken: "", uiScale: 100, videoDefault: "ask", videoSubtitles: "", videoSponsorblock: "off", videoEmbedInfo: true, apiEnabled: false, apiPort: 6800, apiSecret: "", apiLan: false, autoCheckUpdates: true, updateIntervalHours: 12, skippedUpdateVersion: "",
+    offerExtension: true, onboardingDismissed: false, showProgressWindow: true, closeToTray: true, theme: "system", seedUntil: "stop", whenDone: "nothing", startAt: 0, dailyStart: "", dailyEnd: "", manualHold: false, proxy: "", bindAddress: "", watchClipboard: false, runAtStartup: true, extractArchives: false, debridProvider: "realdebrid", debridToken: "", uiScale: 100, videoDefault: "ask", videoSubtitles: "", videoSponsorblock: "off", videoEmbedInfo: true, apiEnabled: false, apiPort: 6800, apiSecret: "", apiLan: false, autoCheckUpdates: true, updateIntervalHours: 12, skippedUpdateVersion: "",
   };
   if (VIDEO) Object.assign(settings, { downloadDir: "C:\\Users\\Harsh\\Downloads", onboardingDismissed: true });
   // A stand-in QR code: a grid with a few dark squares.
@@ -47,7 +47,7 @@ declare global { interface Window { __video?: unknown } }
       id: nextId++, url: `https://downloads.example.com/files/${encodeURIComponent(filename)}`, filename,
       path: `${dirFor(category)}\\${filename}`, size, downloaded: status === "completed" ? size : 0, status, error: null, category, queue: "",
       addedAt: now - ago * 60000, completedAt: status === "completed" ? now - ago * 60000 + 90000 : null,
-      resumable: true, headers: [], remaining: [], segments: [], speed: 0, connections: 0, format: null, torrentFiles: null, note: null, ...rest,
+      resumable: true, headers: [], remaining: [], segments: [], speed: 0, connections: 0, format: null, torrentFiles: null, note: null, pauseOrigin: "user", ...rest,
     };
     if (status !== "completed" && size) sims.set(it.id, makeSegs(size, settings.connections, frac));
     sync(it);
@@ -83,7 +83,9 @@ declare global { interface Window { __video?: unknown } }
     const time = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
     const { dailyStart: start, dailyEnd: end } = settings;
     const outside = start && end && start !== end && (start < end ? time < start || time >= end : time < start && time >= end);
-    if (settings.startAt > Date.now() || outside) return;
+    // Session 1 (queue-control pack): the manual global hold gates every
+    // start, exactly like the Rust scheduler's manual_hold.
+    if (settings.manualHold || settings.startAt > Date.now() || outside) return;
     let running = items.filter((i) => i.status === "downloading").length;
     const active: Record<string, number> = {};
     items.filter((i) => i.status === "downloading").forEach((i) => { active[i.queue] = (active[i.queue] || 0) + 1; });
@@ -158,12 +160,38 @@ declare global { interface Window { __video?: unknown } }
       return { filename: name, size, resumable: true, category, dir: dirFor(category) };
     },
     add_download: ({ req }) => {
+      // Session 1: an explicit Start download releases the manual global
+      // hold and the work it held; "Download later" keeps both.
+      if (req.start) {
+        settings.manualHold = false;
+        items.filter((i) => i.status === "paused" && i.pauseOrigin === "globalhold").forEach((i) => { i.status = "queued"; });
+        emit("settings", { ...settings });
+      }
       const it = item(req.filename, Math.round((120 + Math.random() * 600) * MB), req.start ? "queued" : "paused", 0);
       it.url = req.url; it.path = `${req.dir}\\${req.filename}`; it.addedAt = Date.now();
       items.push(it); schedule(); return it.id;
     },
-    pause: ({ ids }) => items.filter((i) => ids.includes(i.id) && ["downloading", "queued"].includes(i.status)).forEach((i) => { i.status = "paused"; i.speed = 0; }),
+    pause: ({ ids }) => items.filter((i) => ids.includes(i.id) && ["downloading", "queued"].includes(i.status)).forEach((i) => { i.status = "paused"; i.pauseOrigin = "user"; i.speed = 0; }),
     resume: ({ ids }) => { items.filter((i) => ids.includes(i.id) && ["paused", "error"].includes(i.status)).forEach((i) => { i.status = "queued"; i.error = null; }); schedule(); },
+    // Session 1 (queue-control pack): the three global queue commands,
+    // mirroring the Rust manager's semantics — the hold persists in the
+    // settings object (the simulated settings.json), pause ownership
+    // separates the hold's work from the user's own pauses, and Resume
+    // queue never resumes a download the user paused individually.
+    pause_queue: () => {
+      settings.manualHold = true;
+      items.filter((i) => i.status === "downloading").forEach((i) => { i.status = "paused"; i.pauseOrigin = "globalhold"; i.speed = 0; i.connections = 0; });
+      emit("settings", { ...settings });
+      emit("downloads", clone());
+    },
+    resume_queue: () => {
+      settings.manualHold = false;
+      items.filter((i) => i.status === "paused" && i.pauseOrigin === "globalhold").forEach((i) => { i.status = "queued"; });
+      emit("settings", { ...settings });
+      schedule();
+      emit("downloads", clone());
+    },
+    start_queue: () => { schedule(); emit("downloads", clone()); },
     restart: ({ ids }) => { items.filter((i) => ids.includes(i.id) && ["paused", "error"].includes(i.status) && !i.format && !i.torrentFiles).forEach((i) => { i.status = "queued"; i.error = null; i.downloaded = 0; i.remaining = []; i.segments = []; }); schedule(); },
     remove: ({ ids }) => { for (const id of ids) { const k = items.findIndex((i) => i.id === id); if (k >= 0) items.splice(k, 1); sims.delete(id); } },
     set_settings: ({ settings: s }) => { settings = s; schedule(); },

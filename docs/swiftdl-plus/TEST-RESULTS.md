@@ -1,3 +1,21 @@
+## Session 1 — the queue-control battery (2026-12-20)
+
+The Session 1 battery (the pack's authoritative global hold, pause
+ownership, Start-download override and the concurrency-ceiling tests —
+PROGRESS "Session 1", DECISIONS #66). Environment rebuilt from scratch
+in the recycled sandbox per SETUP-RUST-ENV.md: Node 24.23.0, Rust
+1.100.1 (stable), the GTK/WebKit sysroot with the libdbus shared-link
+fix, `CARGO_PROFILE_DEV_DEBUG=0`.
+
+| Command | Result |
+|---|---|
+| `npm run build` | **PASS** — tsc --noEmit + vite build green (512 ms; the api/mock changes for the three queue commands and the `manualHold`/`pauseOrigin` fields type-check against the updated `Commands`/`Settings`/`Item` mirrors) |
+| `npm run check` | **PASS** — tsc + all 15 contract groups (§1–§24) green and unchanged; the queue-tab contract group untouched by this session |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 (20 fixture rows; the extension harness is untouched by Session 1) |
+| `cargo test --workspace` | **PASS** — 136 passed / 0 failed / 11 ignored. App 120 = the 109 baseline + 11 new: the 10 `manager::queue_hold_tests` plus the `settings` manual-hold round-trip/migration test. Together they cover: global pause across three queues, the sticky-user ownership race, no start through the pause transition, the hold surviving restart (incl. the in-flight crash case) and releasing only held work, resume respecting a closed window, Start-download clearing the hold while the start-at/daily schedule and the ceiling still gate, Download later preserving the hold, the two-queue ceiling race, subordinate per-queue caps, and lowering the cap never interrupting active work. Engine 16, unchanged |
+| Baseline before the change | **PASS** — the same battery on the Session 0 checkpoint `99fcaf2` before any edit: build/check/extension green, `cargo test --workspace` 125/0/11 |
+| `cargo fmt` | **NOT RUN, deliberately** — `cargo fmt --check` on clean HEAD `99fcaf2` shows the tree was never rustfmt-clean under rustfmt 1.100.1 (it wants to reformat 32 untouched files); running it would violate the no-unrelated-formatting rule. Hand style matched instead (DECISIONS #66e) |
+
 ## Session 25.1 / 25.3 — the battery at the release state (2026-12-20)
 
 The 0.11.0 cut battery (the owner's second post-plan batch — the About

@@ -136,6 +136,24 @@ pub fn resume(m: Mgr, ids: Vec<u64>) {
     m.resume(&ids);
 }
 
+/// Session 1 (QUEUE-STATE-AND-POWER-ACTION-MODEL §3): the three global
+/// queue commands. The manager's state under its lock is the authority;
+/// an item shows Paused only after its engine task really stopped.
+#[tauri::command]
+pub fn pause_queue(m: Mgr) {
+    m.pause_queue();
+}
+
+#[tauri::command]
+pub fn resume_queue(m: Mgr) {
+    m.resume_queue();
+}
+
+#[tauri::command]
+pub fn start_queue(m: Mgr) {
+    m.start_queue();
+}
+
 #[tauri::command]
 pub fn restart(m: Mgr, ids: Vec<u64>) {
     m.restart(&ids);

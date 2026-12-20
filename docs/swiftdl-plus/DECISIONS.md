@@ -2531,6 +2531,44 @@ at the repo root).
     stays empty for the audit commit (no user-facing change; the pack's
     behavior changes open `[Unreleased]` from Session 1).
 
+66. **Queue-control Session 1 — the global hold, pause ownership and the
+    ceiling's shape.** Implemented per the pack's model doc on top of
+    the Session 0 audit: (a) the manual global hold is `Settings.manual_hold`
+    (serde-default false), set by `pause_queue` and cleared by
+    `resume_queue` or the Start-download override — `set_settings`
+    preserves the authoritative value because the hold is queue-control
+    state, not a preference, so a Settings save with a stale copy can't
+    flip it; (b) pause ownership is `Item.pause_origin`
+    (`user`/`globalhold`, serde-default `user`) plus a sticky
+    `cancel_origin` on the running task — a user pause always wins the
+    ownership race in either order, and `finish()` writes the origin
+    only when the engine task actually stops (the checkpoint
+    acknowledgement, never an optimistic status). A download still
+    marked `Downloading` on disk while the hold was persisted belongs
+    to the hold at startup (a pause in flight when the app stopped);
+    every other crash-restored pause stays the user's, exactly the
+    pre-Session-1 behavior. The model doc's `shutdown` origin is left
+    for Session 5, which owns that flow; (c) `AddRequest.start` is the
+    Start-download override hook, as the audit pinned — every
+    start-now path (the New download window's Start, the quiet browser
+    handoff, the unattended/MCP and playlist and Metalink adds) releases
+    the hold, because each is an explicit intent to start now;
+    "Download later" is born paused as the user's own; (d) no new
+    concurrency mechanism: the existing global reservation was
+    extracted into `free_start_slots`/`plan_starts` (still one atomic
+    step under the single mutex) and pinned by the `queue_hold_tests`
+    invariants — per-queue caps subordinate, lowering never interrupts,
+    two queues can't take the last slot; (e) `cargo fmt` is NOT run on
+    this tree: the whole workspace was never rustfmt-clean under the
+    current toolchain (rustfmt 1.100.1 wants to reformat 32 untouched
+    files — verified on a clean HEAD), so formatting follows the
+    surrounding hand style per EXECUTION-RULES §1 (code authoritative)
+    and §6 (no unrelated formatting churn); CONTRIBUTING's `cargo fmt`
+    line predates the hand-style sessions and stays unreconciled until
+    the owner directs a formatting pass. aria2 `pauseAll`/`unpauseAll`
+    keep their per-item semantics (the fourth pause surface stays
+    distinct from the hold), and the EventGate stays notifications-only.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

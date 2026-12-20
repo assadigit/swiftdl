@@ -546,6 +546,83 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 1 — Queue-control pack: the authoritative global hold, pause ownership and the concurrency ceiling (2026-12-20)
+
+Executed the pack's **Session 1 only** (resumed from the Session 0
+checkpoint `99fcaf2`, clean re-synced clone; the compile environment
+rebuilt from scratch per SETUP-RUST-ENV.md — rustc 1.100.1, the
+GTK/WebKit sysroot, `CARGO_PROFILE_DEV_DEBUG=0`). The Rust state and
+tests first, no UI redesign, exactly as the pack's Session 1 brief and
+the audit's §5 plan pin it:
+
+- **The manual global hold** — `Settings.manual_hold` (serde-default,
+  the established migration pattern; older settings.json load false)
+  plus the `pause_queue`/`resume_queue`/`start_queue` Tauri commands
+  (registered in main.rs, mirrored as typed stubs in api.ts and
+  implemented in mock.ts so the bridge and dev-mode previews stay in
+  lockstep). `pause_queue` sets the hold and cancels every active
+  download across every named queue in one critical section; the hold
+  gates all dispatch inside `schedule()` (`starts_held` joins the
+  existing start-at/daily-window holds); `resume_queue` clears it and
+  releases only the hold's own work; `start_queue` is a plain nudge —
+  never a hold bypass. Both hold-changing commands persist and emit
+  `settings` so every surface stays in step (the same sync
+  `check_start_time` has always used).
+- **Pause ownership** — `Item.pause_origin` (`user`/`globalhold`,
+  serde-default `user`, so every pre-Session-1 pause stays user-paused)
+  and a `cancel_origin` on the running task: a user pause is sticky
+  (Pause queue never claims a download the user already asked to
+  pause), `finish()` records the pause with its owner when the engine
+  task really stops — the checkpoint acknowledgement, never a status
+  written optimistically. Resume queue / Start queue / Start download
+  never release a user pause; aria2 `pauseAll`/`unpauseAll` keep their
+  per-item semantics unchanged. Startup: a download still marked
+  active on disk while the hold was persisted belongs to the hold (a
+  pause that was in flight when the app stopped) — otherwise the
+  crash-restored pause stays the user's, exactly as before.
+- **The explicit Start download override** — `add()` with
+  `AddRequest.start == true` (the New download window's Start, and every
+  other start-now path) releases the hold and the hold's work in the
+  same critical section, then persists immediately; "Download later"
+  is born paused as the user's own and never touches the hold.
+- **The concurrency ceiling pinned, not rebuilt** — per the audit, the
+  global `max_concurrent − running.len()` reservation already held
+  across queues; it was extracted into `free_start_slots` + a
+  `plan_starts` decision pass (still one atomic step under the single
+  mutex) and pinned by tests instead of a new mechanism. Named-queue
+  caps stay subordinate; lowering the limit never interrupts active
+  work.
+- **set_settings** now preserves the authoritative hold — it is
+  queue-control state, not a preference, so a Settings save carrying a
+  stale copy can't silently flip it.
+
+Eleven new tests (the `queue_hold_tests` module + settings round-trips)
+drive the same pure decision functions the command paths use — global
+pause across three queues, the sticky-user race, no start through the
+pause transition, hold surviving restart (including the in-flight
+crash case), resume releasing only the held work, the Start-download
+override respecting the start-at/daily-window schedule and the
+ceiling, Download later preserving the hold, the two-queue ceiling
+race, subordinate per-queue caps, and lowering-the-cap behavior. Full
+battery green (see TEST-RESULTS.md "Session 1"): `npm run build`,
+`npm run check` (15 contract groups), `node tools/test_extension.cjs`,
+`cargo test --workspace` 136/0/11 (app 120 = 109 + 11 new, engine 16).
+`cargo fmt` was NOT run — the tree was never rustfmt-clean under the
+current toolchain (rustfmt 1.100.1 wants to reformat 32 untouched
+files); formatting follows the surrounding hand style per
+EXECUTION-RULES §1/§6 and the recorded convention (DECISIONS #66).
+CHANGELOG `[Unreleased]` opened with the queue-engine semantics
+(the toolbar buttons arrive with Session 2's release). Committed as
+`feat(queue): add persistent global hold and concurrency ceiling`;
+pushed to `main`.
+
+**Risks / blockers:** the toolbar/status surfaces (Session 2) are what
+make these commands user-visible; until then they live behind the
+command surface only. The Actions capacity wall stands (report CI
+status honestly on push). No Windows/macOS in the sandbox — the
+engine/manager semantics are unit-tested; real-machine verification
+stays the owner's.
+
 ## Session 0 — Queue-control pack: repository audit, architecture map & Session-1 contract (2026-12-20)
 
 The owner placed `SWIFTDL-QUEUE-CONTROL-IMPLEMENTATION-PACK.zip` in the

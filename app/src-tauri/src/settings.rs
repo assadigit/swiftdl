@@ -178,6 +178,14 @@ pub struct Settings {
     /// Optional local daily window for starting queued downloads (HH:MM).
     pub daily_start: String,
     pub daily_end: String,
+    /// Session 1 (QUEUE-STATE-AND-POWER-ACTION-MODEL §1/§4): the manual
+    /// global queue hold — the persisted "Pause queue" reason, distinct
+    /// from the schedule holds above (which are computed at dispatch) and
+    /// from a per-download pause. True survives restart and gates every
+    /// new start across all named queues until "Resume queue" or an
+    /// explicit Start download clears it. Older settings files default
+    /// to false, like every field before it.
+    pub manual_hold: bool,
     /// Proxy for downloads, e.g. "http://127.0.0.1:8080". Empty follows the
     /// system's. Downloads use a change after SwiftDL restarts.
     pub proxy: String,
@@ -247,6 +255,7 @@ impl Default for Settings {
             start_at: 0,
             daily_start: String::new(),
             daily_end: String::new(),
+            manual_hold: false,
             proxy: String::new(),
             bind_address: String::new(),
             watch_clipboard: false,
@@ -402,9 +411,24 @@ mod tests {
         assert!(s.queues.is_empty());
         assert_eq!(s.daily_start, "");
         assert_eq!(s.daily_end, "");
+        assert!(!s.manual_hold, "an older settings file loads with no manual hold");
         assert!(s.auto_check_updates);
         assert_eq!(s.update_interval_hours, 12);
         assert_eq!(s.skipped_update_version, "");
+    }
+
+    #[test]
+    fn the_manual_hold_persists_in_camel_case_and_round_trips() {
+        // Session 1: Pause queue persists its hold in settings.json; a
+        // restart restores it before any dispatch.
+        let s = Settings { manual_hold: true, ..Default::default() };
+        let json = serde_json::to_string(&s).unwrap();
+        assert!(json.contains(r#""manualHold":true"#), "{json}");
+        let back: Settings = serde_json::from_str(&json).unwrap();
+        assert!(back.manual_hold);
+        // And an explicit false survives too (Resume queue persisted it).
+        let back: Settings = serde_json::from_str(&json.replace("manualHold\":true", "manualHold\":false")).unwrap();
+        assert!(!back.manual_hold);
     }
 
     #[test]

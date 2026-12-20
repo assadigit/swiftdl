@@ -1,29 +1,36 @@
 # SwiftDL+ — Next Session Prompt
 
 > **Active directive: the queue-control implementation pack — execute
-> Session 1 next.** The owner placed
+> Session 2 next.** The owner placed
 > `SWIFTDL-QUEUE-CONTROL-IMPLEMENTATION-PACK.zip` in the repo root
 > (commit `f82e37b`, 2026-12-20) and directed its seven-session
-> autonomous execution. **Session 0 (audit, architecture map,
-> capability matrix, Sessions 1–6 code-touchpoint plan) is COMPLETE** —
-> see `docs/swiftdl-plus/QUEUE-CONTROL-SESSION-0-AUDIT.md`, the
-> PROGRESS.md Session 0 entry and DECISIONS #65. **The next session is
-> the pack's Session 1 only: the authoritative global manual queue
-> hold/resume semantics, pause ownership, persistence across restart,
-> Start-queue vs Resume-queue, the explicit Start-download override and
-> the global concurrency ceiling across named queues — Rust state and
-> tests first, no UI redesign yet.** Work main-only, resume from the
-> Session 0 commit, rebuild the compile environment per SETUP-RUST-ENV.md
-> (the full battery is mandatory again from Session 1: it changes Rust),
-> and follow the pack's EXECUTION-RULES + this file's standing rules.
+> autonomous execution. **Session 0 (audit) is COMPLETE** —
+> `docs/swiftdl-plus/QUEUE-CONTROL-SESSION-0-AUDIT.md`, DECISIONS #65.
+> **Session 1 (the authoritative global manual hold/resume semantics,
+> pause ownership, persistence across restart, Start queue vs Resume
+> queue, the explicit Start-download override, and the global
+> concurrency ceiling pinned across named queues — Rust state and
+> tests, typed command stubs only in the UI bridge) is COMPLETE** at
+> `feat(queue): add persistent global hold and concurrency ceiling`
+> (PROGRESS Session 1, DECISIONS #66, TEST-RESULTS "Session 1" —
+> battery 136/0/11). **The next session is the pack's Session 2 only:
+> the four-command toolbar (New download, Start queue, Pause queue,
+> Resume queue) and the aggregate global queue status inline in the
+> existing title/search toolbar, with responsive two-level wrapping —
+> no UI redesign beyond it, mock.ts stays in lockstep, visual QA with
+> the mock + VLM.** Work main-only, resume from the Session 1 commit,
+> rebuild the compile environment per SETUP-RUST-ENV.md (the full
+> battery is mandatory again), and follow the pack's EXECUTION-RULES +
+> this file's standing rules.
 >
 > **If the owner says "release it" during the pack:** whatever
 > `[Unreleased]` has accumulated cuts per the flow below — the note
 > stands unchanged.
 >
 > **If the owner says "release it" again (the standing note):** whatever the next directive
-> accumulates in CHANGELOG `[Unreleased]` (empty at this writing —
-> v0.11.0 took its entry) cuts per the UX-REFRESH-AND-UPSTREAM-MIRROR-
+> accumulates in CHANGELOG `[Unreleased]` (which the queue-control
+> line has opened — Session 1 took the first entries) cuts per the
+> UX-REFRESH-AND-UPSTREAM-MIRROR-
 > SPEC §7 flow the 0.9.9–0.11.0 cuts used — bump versions, move
 > `[Unreleased]` to the dated heading, tag, build, publish, and record
 > in DECISIONS/PROGRESS/TEST-RESULTS — including the honest
@@ -60,7 +67,9 @@ queue-timing card out of Speed — all shipped as **v0.11.0** (live,
 latest, 4 assets: the out-of-CI Windows installer byte-verified, both
 extension legs, SHA256SUMS). The battery's last recorded green counts
 at the release state: npm check (15 contract groups §1–§24), extension
-harness (20 fixture rows + the magnet-case sims), cargo 125/0/11.
+harness (20 fixture rows + the magnet-case sims), cargo 125/0/11 —
+advanced by the queue-control line to cargo 136/0/11 at Session 1 (the
+same npm check groups and extension harness, unchanged).
 
 **The one carried item:** the account-level Actions capacity wall —
 every dispatch 422 since v0.9.9, re-tested on all eight tags at every
@@ -74,19 +83,22 @@ re-run lane and stays the owner's to trigger.
 ## Repository state
 
 - Branch `main`, direct commits, no force-push (DECISIONS #1). HEAD at
-  the Session 25.3 records commit (the v0.11.0 release chore `8694e0c`
-  + the DECISIONS #64 / PROGRESS / TEST-RESULTS / NEXT-SESSION
-  refresh). The tree was clean and synced at each push.
+  the queue-control Session 1 commit
+  (`feat(queue): add persistent global hold and concurrency ceiling`,
+  on the Session 0 audit `99fcaf2`, on the 25.3 records). The tree was
+  clean and synced at each push.
 - The engine, browser integration, native messaging, persistence,
-  queueing and resume are never touched; every internal identifier
+  queueing and resume are never replaced (Session 1 extended the
+  manager/scheduler's own state model — the engine crate is untouched);
+  every internal identifier
   (com.swiftdl.app, extension/native-messaging IDs, app-data paths,
   registry keys, updater identifiers, tauri.conf productName/bundle
   identifiers) is unchanged; user-facing labels read SwiftDL+.
-- The user-facing changelog is `CHANGELOG.md` (`[Unreleased]` is empty
-  — the owner's next cut takes its entry from whatever ships next).
-  The full session history lives in `PROGRESS.md` (newest-first
-  section list) and `DECISIONS.md` (numbered, #64 the latest at this
-  writing).
+- The user-facing changelog is `CHANGELOG.md` (`[Unreleased]` carries
+  the queue-control line's entries since Session 1 — the owner's next
+  cut takes them). The full session history lives in `PROGRESS.md`
+  (newest-first section list) and `DECISIONS.md` (numbered, #66 the
+  latest at this writing).
 
 ## The standing rules (every future session)
 

@@ -24,6 +24,27 @@ pub enum Status {
     Error,
 }
 
+/// Session 1 (QUEUE-STATE-AND-POWER-ACTION-MODEL §1): pause ownership —
+/// WHO paused a download, so a global command can release exactly the
+/// work it held. The status stays `Paused` for all of them; only the
+/// origin tells a user's own pause from the queue's hold. Conceptually
+/// the model doc also names a `shutdown` origin for the scheduled
+/// shutdown flow — that arrives with Session 5, which owns it.
+#[derive(Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Debug, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum PauseOrigin {
+    /// Paused by the user for this download — the per-item Pause action,
+    /// a born-paused "Download later", or a crash-restored download.
+    /// Nothing but the user resumes it: never Resume queue, never Start
+    /// queue, never a Start download on another file (invariant 5).
+    #[default]
+    User,
+    /// Was active when the user paused the entire queue ("Pause queue").
+    /// "Resume queue" and an explicit Start download release it; it
+    /// survives restart paired with the persisted manual hold.
+    GlobalHold,
+}
+
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Item {
@@ -35,6 +56,13 @@ pub struct Item {
     pub downloaded: u64,
     pub status: Status,
     pub error: Option<String>,
+    /// Session 1: pause ownership — who set the current pause. Only
+    /// meaningful while `status == Paused` (and, while a pause is in
+    /// flight, as the origin the running task will record). Older
+    /// downloads.json files load as `user`, the established migration
+    /// pattern, which keeps every pre-Session-1 pause user-paused.
+    #[serde(default)]
+    pub pause_origin: PauseOrigin,
     pub category: String,
     /// Empty is the default queue.
     #[serde(default)]
@@ -166,6 +194,11 @@ struct Running {
     last: (u64, Instant),
     speed: f64,
     note: crate::media::Note,
+    /// Session 1: the pause origin of the cancel this task's end records
+    /// — `None` until something asks for a pause. A user pause always
+    /// overwrites it (sticky, invariant 5); the global hold only takes
+    /// downloads nobody else asked to pause.
+    cancel_origin: Option<PauseOrigin>,
 }
 
 struct Inner {
@@ -219,7 +252,7 @@ impl DownloadManager {
             settings.download_dir = default_download_dir;
         }
         let mut items: Vec<Item> = load_json(&data_dir.join("downloads.json")).unwrap_or_default();
-        tidy_loaded_items(&mut items, &settings.queues);
+        tidy_loaded_items(&mut items, &settings.queues, settings.manual_hold);
         for item in &mut items {
             if item.status != Status::Completed && item.remaining.is_empty() {
                 item.remaining = swiftdl_engine::saved_remaining(&item.path).unwrap_or_default();
@@ -312,6 +345,17 @@ impl DownloadManager {
         let category = self.category(&filename);
         let id = {
             let mut g = self.inner.lock().unwrap();
+            if req.start {
+                // Session 1 (QUEUE-STATE-AND-POWER-ACTION-MODEL §3, explicit
+                // Start download): a start request releases the manual
+                // global hold and the work it held — individually paused
+                // downloads keep their pause, and the schedule window and
+                // the global concurrency ceiling still gate what may
+                // actually start. One critical section, before the item
+                // joins the queue, so nothing can start mid-override.
+                g.settings.manual_hold = false;
+                release_globally_held(&mut g.items);
+            }
             let id = g.next_id;
             g.next_id += 1;
             g.items.push(Item {
@@ -324,6 +368,9 @@ impl DownloadManager {
                 size: req.size,
                 downloaded: 0,
                 status: if req.start { Status::Queued } else { Status::Paused },
+                // "Download later" is born paused as the user's choice —
+                // Resume queue must never release it (invariant 5/§3).
+                pause_origin: PauseOrigin::User,
                 error: None,
                 added_at: now_ms(),
                 completed_at: None,
@@ -350,6 +397,11 @@ impl DownloadManager {
             id
         };
         self.changed();
+        if req.start {
+            // The hold change must outlive a crash: persist it (and the
+            // new item) right away, like Pause/Resume queue do.
+            self.save();
+        }
         self.schedule();
         id
     }
@@ -359,10 +411,15 @@ impl DownloadManager {
             let mut g = self.inner.lock().unwrap();
             let mut stopped_waiting: Vec<u64> = vec![];
             for id in ids {
-                if let Some(r) = g.running.get(id) {
+                if let Some(r) = g.running.get_mut(id) {
+                    // Session 1: a user pause owns the pause it starts,
+                    // over any earlier in-flight ask (sticky — invariant 5:
+                    // Resume queue can never release it).
+                    r.cancel_origin = Some(PauseOrigin::User);
                     r.cancel.cancel(); // the task marks it paused when it stops
                 } else if let Some(item) = g.items.iter_mut().find(|i| i.id == *id && i.status == Status::Queued) {
                     item.status = Status::Paused;
+                    item.pause_origin = PauseOrigin::User;
                     stopped_waiting.push(*id);
                 }
             }
@@ -389,6 +446,55 @@ impl DownloadManager {
             }
         }
         self.changed();
+        self.schedule();
+    }
+
+    /// Session 1 (QUEUE-STATE-AND-POWER-ACTION-MODEL §3): Pause queue.
+    /// One critical section persists the manual global hold — blocking new
+    /// starts before anything else can run — then pauses every active
+    /// download across every named queue as the hold's own work (the
+    /// running task's end, `finish()`, is the pause/checkpoint
+    /// acknowledgement; an item shows Paused only after its transfer
+    /// really stopped with its state saved). Waiting items keep waiting:
+    /// the hold is what stops their starts, so the waiting order is
+    /// untouched. A download the user already asked to pause keeps the
+    /// user's ownership.
+    pub fn pause_queue(self: &Arc<Self>) {
+        {
+            let mut g = self.inner.lock().unwrap();
+            g.settings.manual_hold = true;
+            mark_running_globally_held(&mut g.running);
+        }
+        self.changed();
+        self.save();
+        let _ = self.app.emit("settings", self.settings());
+    }
+
+    /// Session 1 (model doc §3): Resume queue. Clears the manual hold
+    /// (persisted) and releases only the work the global pause held, back
+    /// to waiting in place — a download paused by the user stays paused,
+    /// whatever its queue. The scheduler then decides what may actually
+    /// start: the start-at/daily-window schedule and the global
+    /// concurrency ceiling still apply, so a closed window means
+    /// Scheduled, never a silent start.
+    pub fn resume_queue(self: &Arc<Self>) {
+        {
+            let mut g = self.inner.lock().unwrap();
+            g.settings.manual_hold = false;
+            release_globally_held(&mut g.items);
+        }
+        self.changed();
+        self.save();
+        let _ = self.app.emit("settings", self.settings());
+        self.schedule();
+    }
+
+    /// Session 1 (model doc §3): Start queue — a nudge, never a bypass.
+    /// It only ever starts eligible waiting work: the manual hold stays,
+    /// the start-at/daily-window schedule stays, and the global
+    /// concurrency ceiling decides how much. (Resume queue is the
+    /// command that clears a manual hold.)
+    pub fn start_queue(self: &Arc<Self>) {
         self.schedule();
     }
 
@@ -481,6 +587,11 @@ impl DownloadManager {
         let sounds_on = settings.notify_sounds;
         {
             let mut g = self.inner.lock().unwrap();
+            // Session 1: the manual global hold is queue-control state, not
+            // a preference — only the queue commands and the explicit Start
+            // download override change it. A Settings save carrying a copy
+            // from before Pause/Resume queue must not silently flip it.
+            settings.manual_hold = g.settings.manual_hold;
             clear_removed_queues(&mut g.items, &settings.queues);
             g.settings = settings;
         }
@@ -817,23 +928,27 @@ impl DownloadManager {
         let (to_start, fired): (Vec<(u64, Request, Kind, Arc<Progress>, crate::media::Note, CancellationToken)>, Vec<(u64, String, DownloadEvent)>) = {
             let mut g = self.inner.lock().unwrap();
             let Inner { items, running, settings, restart, events, .. } = &mut *g;
-            // A start time in the future holds the whole queue.
-            let held = settings.start_at > now_ms() || !daily_window_open(&settings.daily_start, &settings.daily_end, chrono::Local::now().format("%H:%M").to_string().as_str());
-            let free = if held { 0 } else { settings.max_concurrent.max(1).saturating_sub(running.len()) };
+            // Session 1 (model doc §5): one global reservation across every
+            // named queue — the manual hold and the start-at/daily-window
+            // schedule gate it to zero, and it counts what is running
+            // everywhere, so two queues can never both take the last slot.
+            let now_hhmm = chrono::Local::now().format("%H:%M").to_string();
+            let free = free_start_slots(settings, running.len(), now_ms(), &now_hhmm);
             let connections = settings.connections;
             let mut active: HashMap<String, usize> = HashMap::new();
             for item in items.iter().filter(|i| i.status == Status::Downloading) {
                 *active.entry(item.queue.clone()).or_default() += 1;
             }
             let mut fired: Vec<(u64, String, DownloadEvent)> = vec![];
-            let to_start = items
-                .iter_mut()
-                .filter(|i| {
-                    if i.status != Status::Queued { return false; }
-                    claim_queue_slot(&mut active, &settings.queues, settings.max_concurrent, &i.queue)
-                })
-                .take(free)
-                .map(|item| {
+            // Session 1: the plan is decided first, inside this same
+            // critical section — the constraint check and the slot
+            // reservation are one atomic step under the single mutex —
+            // then applied to the chosen items in queue order.
+            let start_ids = plan_starts(items, &mut active, &settings.queues, settings.max_concurrent, free);
+            let to_start = start_ids
+                .into_iter()
+                .filter_map(|id| {
+                    let item = items.iter_mut().find(|i| i.id == id)?;
                     let id = item.id;
                     item.status = Status::Downloading;
                     // Session 8.2 (NOTIFICATIONS-SPEC §3): the real start or
@@ -866,6 +981,7 @@ impl DownloadManager {
                             last: (item.downloaded, Instant::now()),
                             speed: 0.0,
                             note: note.clone(),
+                            cancel_origin: None,
                         },
                     );
                     let kind = match (&item.torrent_files, &item.format) {
@@ -874,7 +990,7 @@ impl DownloadManager {
                         (None, Some(format)) => Kind::Media(format.clone()),
                         (None, None) => Kind::File,
                     };
-                    (id, req, kind, progress, note, cancel)
+                    Some((id, req, kind, progress, note, cancel))
                 })
                 .collect();
             (to_start, fired)
@@ -1023,6 +1139,11 @@ impl DownloadManager {
                         }
                         Ok(Outcome::Paused) => {
                             item.status = Status::Paused;
+                            // Session 1: the pause keeps its owner — the user
+                            // who asked for this download's pause, or the
+                            // global hold that took it (invariant 5: only
+                            // the owner's release resumes it).
+                            item.pause_origin = running.as_ref().map_or(PauseOrigin::User, origin_of_cancelled);
                             transition = Some((Status::Paused, None, item.filename.clone()));
                         }
                         Err(e) => {
@@ -1413,11 +1534,20 @@ pub fn to_header_map(headers: &[(String, String)]) -> HeaderMap {
     map
 }
 
-fn tidy_loaded_items(items: &mut [Item], queues: &std::collections::BTreeMap<String, usize>) {
+fn tidy_loaded_items(items: &mut [Item], queues: &std::collections::BTreeMap<String, usize>, manual_hold: bool) {
     for item in items.iter_mut() {
         // The app was closed mid-download: leave it paused, like IDM.
         if item.status == Status::Downloading {
             item.status = Status::Paused;
+            // Session 1 (model doc §4): a download still marked active on
+            // disk while the manual hold was persisted can only be a
+            // global pause that was in flight when the app stopped — it
+            // belongs to the hold, so Resume queue can release it. With
+            // no hold persisted, the crash-restored pause stays the
+            // user's, exactly as before.
+            if manual_hold {
+                item.pause_origin = PauseOrigin::GlobalHold;
+            }
         }
     }
     clear_removed_queues(items, queues);
@@ -1465,6 +1595,80 @@ fn claim_queue_slot(active: &mut HashMap<String, usize>, limits: &std::collectio
     if *count >= limit { return false; }
     *count += 1;
     true
+}
+
+// ---------- Session 1: the global queue state (QUEUE-STATE-AND-POWER-ACTION-MODEL) ----------
+
+/// (model doc §1/§4) Whether new starts are on hold right now: a start-at
+/// time still in the future, the daily window closed, or the persisted
+/// manual global hold ("Pause queue"). Holds gate new starts only — a
+/// running transfer is never interrupted here.
+fn starts_held(settings: &Settings, now: u64, now_hhmm: &str) -> bool {
+    settings.start_at > now
+        || !daily_window_open(&settings.daily_start, &settings.daily_end, now_hhmm)
+        || settings.manual_hold
+}
+
+/// (model doc §5) How many new starts the one global ceiling across
+/// every named queue allows right now: `max_concurrent` minus what is
+/// running everywhere, and nothing at all while a hold is on. This is
+/// the reservation schedule() takes under its single mutex — the check
+/// and the claim are one step, so no two queues can take the last slot.
+/// Lowering the ceiling below the running count yields zero: active
+/// work is never interrupted, nothing new starts until the count falls
+/// below the cap again.
+fn free_start_slots(settings: &Settings, running: usize, now: u64, now_hhmm: &str) -> usize {
+    if starts_held(settings, now, now_hhmm) { 0 } else { settings.max_concurrent.max(1).saturating_sub(running) }
+}
+
+/// (model doc §5) The dispatch plan: which waiting downloads may start,
+/// in queue order, within `free` global slots and the per-queue caps.
+/// The caps stay subordinate — a queue's cap can lower what it starts,
+/// never raise the total past the global ceiling `free` came from.
+/// Claiming a slot mutates `active`; two queues planning against the
+/// same `active` cannot exceed their limits.
+fn plan_starts(items: &[Item], active: &mut HashMap<String, usize>, queues: &std::collections::BTreeMap<String, usize>, max_concurrent: usize, free: usize) -> Vec<u64> {
+    items.iter()
+        .filter(|i| i.status == Status::Queued)
+        .filter(|i| claim_queue_slot(active, queues, max_concurrent, &i.queue))
+        .take(free)
+        .map(|i| i.id)
+        .collect()
+}
+
+/// (model doc §3) The work Pause queue held, back to waiting in place —
+/// queue order is the items' order, so every position is stable through
+/// hold and release. Only origin-GlobalHold items move: a download
+/// paused by the user keeps its pause, so Resume queue never releases
+/// what it never held (invariant 5).
+fn release_globally_held(items: &mut [Item]) {
+    for item in items.iter_mut() {
+        if item.status == Status::Paused && item.pause_origin == PauseOrigin::GlobalHold {
+            item.status = Status::Queued;
+        }
+    }
+}
+
+/// (model doc §3) Pause queue's marking pass over the running set: every
+/// active download across every named queue is cancelled into the hold's
+/// ownership. A download the user already asked to pause keeps the
+/// user's ownership (sticky — invariant 5). The cancelled task's end
+/// (finish) records Paused with that origin — the engine's own
+/// checkpoint acknowledgement, never a status written optimistically.
+fn mark_running_globally_held(running: &mut HashMap<u64, Running>) {
+    for r in running.values_mut() {
+        if r.cancel_origin.is_none() {
+            r.cancel_origin = Some(PauseOrigin::GlobalHold);
+            r.cancel.cancel();
+        }
+    }
+}
+
+/// The origin a cancelled task's end records: whoever asked for the
+/// pause. The engine only pauses through the cancel token, and an
+/// unowned stop reads as the user's, like every pre-Session-1 pause.
+fn origin_of_cancelled(r: &Running) -> PauseOrigin {
+    r.cancel_origin.unwrap_or(PauseOrigin::User)
 }
 
 // ---------- Session 8.2: download events (NOTIFICATIONS-SPEC §3/§4) ----------
@@ -1681,8 +1885,11 @@ mod queue_tests {
         )
         .unwrap();
         let queues = std::collections::BTreeMap::from([("Keep".to_string(), 1usize)]);
-        tidy_loaded_items(&mut items, &queues);
+        // No persisted hold at startup: a crash-restored download keeps
+        // the user's pause, exactly as before Session 1.
+        tidy_loaded_items(&mut items, &queues, false);
         assert_eq!(items[0].status, Status::Paused);
+        assert_eq!(items[0].pause_origin, PauseOrigin::User);
         assert_eq!(items[0].queue, "");
         assert_eq!(items[1].queue, "", "orphaned queue cleared on startup");
         assert_eq!(items[2].queue, "Keep");
@@ -1702,6 +1909,290 @@ mod queue_tests {
         // Removing a queue moves its items back to Default ("").
         clear_removed_queues(&mut items, &std::collections::BTreeMap::new());
         assert!(items.iter().all(|i| i.queue.is_empty()));
+    }
+}
+
+/// Session 1 — the global queue state (QUEUE-STATE-AND-POWER-ACTION-MODEL
+/// §1–§5): the manual hold, pause ownership, the Start-download override
+/// and the global concurrency ceiling, driven through the same pure
+/// decision functions the manager's command paths use. The
+/// pause/checkpoint acknowledgement is modelled by `task_ends_paused`,
+/// which mirrors finish()'s Paused arm: the Paused status is only ever
+/// written by the engine task's end, never optimistically.
+#[cfg(test)]
+mod queue_hold_tests {
+    use super::*;
+
+    /// (id, status, queue, pauseOrigin) — origin "user"/"globalhold"/"none".
+    type Spec = (u64, &'static str, &'static str, &'static str);
+    fn items(specs: &[Spec]) -> Vec<Item> {
+        let arr: Vec<String> = specs
+            .iter()
+            .map(|(id, status, queue, origin)| {
+                // A non-paused item carries no origin to record; "user" is
+                // the serde default, which the deserializer fills in for a
+                // missing field — emit that instead of an explicit null,
+                // which a plain (non-Option) enum refuses.
+                let origin = if *origin == "none" { "user" } else { origin };
+                format!(
+                    r#"{{"id":{id},"url":"https://a/{id}.bin","filename":"{id}.bin","path":"{id}.bin","size":100,"downloaded":10,"status":"{status}","error":null,"category":"Other","queue":"{queue}","pauseOrigin":"{origin}","addedAt":{id},"completedAt":null,"resumable":true}}"#
+                )
+            })
+            .collect();
+        serde_json::from_str(&format!("[{}]", arr.join(","))).unwrap()
+    }
+    fn status(items: &[Item], id: u64) -> Status {
+        items.iter().find(|i| i.id == id).unwrap().status
+    }
+    fn origin(items: &[Item], id: u64) -> PauseOrigin {
+        items.iter().find(|i| i.id == id).unwrap().pause_origin
+    }
+    fn running_entry() -> Running {
+        Running {
+            path: PathBuf::from("x.bin"),
+            cancel: CancellationToken::new(),
+            progress: Arc::new(Progress::default()),
+            last: (0, Instant::now()),
+            speed: 0.0,
+            note: crate::media::Note::default(),
+            cancel_origin: None,
+        }
+    }
+    /// finish()'s Paused arm: the task ended cancelled, so the item
+    /// records the pause with the cancel's owner.
+    fn task_ends_paused(items: &mut [Item], running: &HashMap<u64, Running>) {
+        for (id, r) in running {
+            if let Some(item) = items.iter_mut().find(|i| i.id == *id) {
+                item.status = Status::Paused;
+                item.pause_origin = origin_of_cancelled(r);
+            }
+        }
+    }
+
+    #[test]
+    fn global_pause_takes_every_active_download_across_named_queues() {
+        let mut items = items(&[
+            (1, "downloading", "Large", "none"),
+            (2, "downloading", "Small", "none"),
+            (3, "downloading", "", "none"),
+            (4, "queued", "Small", "none"),
+            (5, "paused", "Large", "user"),
+        ]);
+        let mut running = HashMap::from([(1u64, running_entry()), (2, running_entry()), (3, running_entry())]);
+        mark_running_globally_held(&mut running);
+        // Every active download — in Large, in Small and in the default
+        // queue — is cancelled into the hold's ownership...
+        for id in [1u64, 2, 3] {
+            assert!(running[&id].cancel.is_cancelled(), "download {id} was asked to stop");
+            assert_eq!(running[&id].cancel_origin, Some(PauseOrigin::GlobalHold));
+        }
+        // ...and the engine task's end is what records the pause.
+        task_ends_paused(&mut items, &running);
+        for id in [1u64, 2, 3] {
+            assert_eq!(status(&items, id), Status::Paused);
+            assert_eq!(origin(&items, id), PauseOrigin::GlobalHold);
+        }
+        // Waiting work keeps waiting — the hold stops starts, not the
+        // waiting list — and the user's own pause is untouched.
+        assert_eq!(status(&items, 4), Status::Queued);
+        assert_eq!(status(&items, 5), Status::Paused);
+        assert_eq!(origin(&items, 5), PauseOrigin::User);
+        // The queue position of the waiting item never moved.
+        assert_eq!(items.iter().map(|i| i.id).collect::<Vec<_>>(), vec![1, 2, 3, 4, 5]);
+    }
+
+    #[test]
+    fn a_user_pause_during_the_pause_queue_transition_keeps_ownership() {
+        // The user paused 7 (the ask is in flight, the task still
+        // running), then Pause queue arrives:
+        let mut running = HashMap::from([(7u64, running_entry()), (8u64, running_entry())]);
+        running.get_mut(&7).unwrap().cancel_origin = Some(PauseOrigin::User);
+        running.get_mut(&7).unwrap().cancel.cancel();
+        mark_running_globally_held(&mut running);
+        assert_eq!(running[&7].cancel_origin, Some(PauseOrigin::User), "the user's ask keeps the pause (invariant 5)");
+        assert_eq!(running[&8].cancel_origin, Some(PauseOrigin::GlobalHold));
+        // The other order — Pause queue first, the user's per-download
+        // pause after — overwrites the origin the same way: the user's
+        // pause is sticky in both directions (pause() always sets User).
+        let mut running = HashMap::from([(9u64, running_entry())]);
+        running.get_mut(&9).unwrap().cancel_origin = Some(PauseOrigin::GlobalHold);
+        running.get_mut(&9).unwrap().cancel_origin = Some(PauseOrigin::User);
+        assert_eq!(origin_of_cancelled(&running[&9]), PauseOrigin::User);
+        // An engine stop nobody asked for still reads as the user's, like
+        // every pre-Session-1 pause.
+        assert_eq!(origin_of_cancelled(&running_entry()), PauseOrigin::User);
+    }
+
+    #[test]
+    fn no_start_slips_through_during_the_pause_transition() {
+        // The hold is set in the same critical section that cancels the
+        // active work, so the free reservation is zero from that instant —
+        // even while the cancelled tasks are still winding down
+        // (running > 0), a queued download cannot start.
+        let settings = Settings { manual_hold: true, ..Default::default() };
+        assert_eq!(free_start_slots(&settings, 0, 0, "12:00"), 0, "nothing queued may start");
+        assert_eq!(free_start_slots(&settings, 3, 0, "12:00"), 0, "nothing starts mid-transition either");
+        let items = items(&[(1, "queued", "Large", "none")]);
+        let mut active: HashMap<String, usize> = HashMap::new();
+        assert!(plan_starts(&items, &mut active, &settings.queues, settings.max_concurrent, 0).is_empty(), "and the dispatch plan is empty");
+    }
+
+    #[test]
+    fn the_hold_survives_restart_and_resume_releases_only_its_work() {
+        // What Pause queue left on disk: the hold in settings.json, one
+        // download still marked active (its pause was in flight at the
+        // crash), one already paused by the hold, one paused by the user,
+        // one waiting.
+        let settings = Settings { manual_hold: true, ..Default::default() };
+        let json = serde_json::to_string(&settings).unwrap();
+        let restored: Settings = serde_json::from_str(&json).unwrap();
+        assert!(restored.manual_hold, "the hold persists across restart");
+        let mut items = items(&[
+            (1, "downloading", "Large", "none"),
+            (2, "paused", "Small", "globalhold"),
+            (3, "paused", "Large", "user"),
+            (4, "queued", "Small", "none"),
+        ]);
+        let queues = std::collections::BTreeMap::from([("Large".to_string(), 2usize), ("Small".to_string(), 2usize)]);
+        tidy_loaded_items(&mut items, &queues, restored.manual_hold);
+        assert_eq!(status(&items, 1), Status::Paused);
+        assert_eq!(origin(&items, 1), PauseOrigin::GlobalHold, "an in-flight pause belongs to the hold");
+        assert_eq!(origin(&items, 2), PauseOrigin::GlobalHold);
+        assert_eq!(origin(&items, 3), PauseOrigin::User);
+        assert_eq!(status(&items, 4), Status::Queued);
+        // The restored hold gates the first dispatch after startup.
+        assert_eq!(free_start_slots(&restored, 0, 0, "12:00"), 0);
+        // Resume queue: only the hold's work returns to waiting, in place.
+        let released = Settings { manual_hold: false, ..restored.clone() };
+        release_globally_held(&mut items);
+        assert_eq!(status(&items, 1), Status::Queued);
+        assert_eq!(status(&items, 2), Status::Queued);
+        assert_eq!(status(&items, 3), Status::Paused, "the user's pause is not the queue's to release");
+        assert_eq!(status(&items, 4), Status::Queued);
+        assert_eq!(items.iter().map(|i| i.id).collect::<Vec<_>>(), vec![1, 2, 3, 4], "every queue position is stable");
+        assert_eq!(free_start_slots(&released, 0, 0, "12:00"), released.max_concurrent, "with the hold gone and the window open, work flows");
+    }
+
+    #[test]
+    fn resume_queue_respects_a_closed_window() {
+        // The hold is cleared, but the daily window decides — no false
+        // Running, no silent start (model doc §3: show Scheduled).
+        let settings = Settings { manual_hold: false, daily_start: "09:00".into(), daily_end: "17:00".into(), ..Default::default() };
+        assert_eq!(free_start_slots(&settings, 0, 0, "18:00"), 0, "outside the window nothing starts");
+        assert_eq!(free_start_slots(&settings, 0, 0, "09:00"), settings.max_concurrent, "inside it, work flows");
+        // An overnight window opens across midnight.
+        let overnight = Settings { daily_start: "22:00".into(), daily_end: "06:00".into(), ..Default::default() };
+        assert_eq!(free_start_slots(&overnight, 0, 0, "23:30"), overnight.max_concurrent);
+        assert_eq!(free_start_slots(&overnight, 0, 0, "12:00"), 0);
+    }
+
+    #[test]
+    fn start_download_clears_the_hold_but_respects_schedule_and_concurrency() {
+        // The New download "Start download" override (add's critical
+        // section when AddRequest.start is true): release the hold and
+        // its work; individually paused downloads keep their pause.
+        let mut settings = Settings { manual_hold: true, max_concurrent: 2, ..Default::default() };
+        let mut items = items(&[
+            (1, "paused", "Large", "globalhold"),
+            (2, "paused", "Large", "user"),
+        ]);
+        settings.manual_hold = false;
+        release_globally_held(&mut items);
+        assert!(!settings.manual_hold);
+        assert_eq!(status(&items, 1), Status::Queued, "the hold's work is eligible again");
+        assert_eq!(status(&items, 2), Status::Paused, "the user's pause survives the override");
+        // ...but the start-at schedule still gates the actual start:
+        settings.start_at = 2_000_000_000_000;
+        assert_eq!(free_start_slots(&settings, 0, 1_000_000_000_000, "12:00"), 0);
+        // ...and so does a closed daily window:
+        settings.start_at = 0;
+        settings.daily_start = "09:00".into();
+        settings.daily_end = "17:00".into();
+        assert_eq!(free_start_slots(&settings, 0, 0, "18:00"), 0);
+        // ...and the global ceiling: with both slots taken, even the new
+        // download waits.
+        settings.daily_start = String::new();
+        settings.daily_end = String::new();
+        assert_eq!(free_start_slots(&settings, 2, 0, "12:00"), 0, "at the ceiling already");
+        assert_eq!(free_start_slots(&settings, 1, 0, "12:00"), 1);
+    }
+
+    #[test]
+    fn download_later_preserves_the_hold() {
+        // "Download later" never touches the hold, and the item is born
+        // paused as the user's own choice — so neither the hold's dispatch
+        // gate nor a later Resume queue mistakes it for the hold's work.
+        let settings = Settings { manual_hold: true, ..Default::default() };
+        let mut items = items(&[(1, "paused", "", "user")]); // born paused, like add(start: false)
+        assert!(settings.manual_hold, "the hold is untouched");
+        assert_eq!(free_start_slots(&settings, 0, 0, "12:00"), 0, "nothing starts while held");
+        release_globally_held(&mut items);
+        assert_eq!(status(&items, 1), Status::Paused, "a born-paused download is not the hold's to release");
+    }
+
+    #[test]
+    fn the_global_ceiling_binds_across_named_queues_dispatching_together() {
+        let mut settings = Settings { max_concurrent: 3, ..Default::default() };
+        settings.queues = std::collections::BTreeMap::from([("Large".to_string(), 2usize), ("Small".to_string(), 2usize)]);
+        let items = items(&[
+            (1, "queued", "Large", "none"),
+            (2, "queued", "Large", "none"),
+            (3, "queued", "Small", "none"),
+            (4, "queued", "Small", "none"),
+        ]);
+        // One Large download already running; the first schedule pass
+        // takes a global reservation over everything running everywhere:
+        let mut active: HashMap<String, usize> = HashMap::from([("Large".to_string(), 1usize)]);
+        let free = free_start_slots(&settings, 1, 0, "12:00");
+        assert_eq!(free, 2);
+        let first = plan_starts(&items, &mut active, &settings.queues, settings.max_concurrent, free);
+        // Queue order, within the global free 2 and Large's own cap: Large
+        // already runs one, so its cap of 2 admits one more (id 1); its
+        // second (id 2) waits, and the remaining global slot flows to
+        // Small (id 3) — a queue's cap lowers only its own share.
+        assert_eq!(first, vec![1, 3]);
+        // The reservation is serialized under one mutex: what just
+        // started counts as running everywhere, so the next queue's pass
+        // sees the tighter ceiling and cannot take a third slot.
+        let running = 1 + first.len();
+        assert_eq!(free_start_slots(&settings, running, 0, "12:00"), 0, "the ceiling is global, not per-queue");
+        let mut active_after: HashMap<String, usize> = HashMap::from([("Large".to_string(), 3usize)]);
+        let second = plan_starts(&items, &mut active_after, &settings.queues, settings.max_concurrent, free_start_slots(&settings, running, 0, "12:00"));
+        assert!(second.is_empty());
+        assert!(1 + first.len() + second.len() <= settings.max_concurrent, "never more than the ceiling in flight");
+    }
+
+    #[test]
+    fn per_queue_caps_stay_subordinate_to_the_global_ceiling() {
+        let mut settings = Settings { max_concurrent: 2, ..Default::default() };
+        settings.queues = std::collections::BTreeMap::from([("Small".to_string(), 1usize)]);
+        let small_items = items(&[(1, "queued", "Small", "none"), (2, "queued", "Small", "none")]);
+        // Small's cap of 1 lowers what it may start under a free 2...
+        let mut active: HashMap<String, usize> = HashMap::new();
+        assert_eq!(plan_starts(&small_items, &mut active, &settings.queues, settings.max_concurrent, 2), vec![1]);
+        // ...but a cap above the global ceiling never raises the total:
+        settings.queues = std::collections::BTreeMap::from([("Big".to_string(), 9usize)]);
+        let big_items = items(&[(1, "queued", "Big", "none"), (2, "queued", "Big", "none"), (3, "queued", "Big", "none")]);
+        let mut active: HashMap<String, usize> = HashMap::new();
+        let free = free_start_slots(&settings, 0, 0, "12:00");
+        assert_eq!(free, 2);
+        assert_eq!(plan_starts(&big_items, &mut active, &settings.queues, settings.max_concurrent, free), vec![1, 2], "the global ceiling wins over the queue's 9");
+    }
+
+    #[test]
+    fn lowering_the_ceiling_never_interrupts_active_work() {
+        let settings = Settings { max_concurrent: 2, ..Default::default() };
+        // Five running while the ceiling is 2: nothing new starts...
+        assert_eq!(free_start_slots(&settings, 5, 0, "12:00"), 0);
+        // ...and the dispatch plan only ever *starts* waiting work —
+        // there is no stop path in the scheduler, so the five keep
+        // running until they finish.
+        let items = items(&[(1, "queued", "Large", "none")]);
+        let mut active: HashMap<String, usize> = HashMap::from([("Large".to_string(), 5usize)]);
+        assert!(plan_starts(&items, &mut active, &settings.queues, settings.max_concurrent, 0).is_empty());
+        // Once work finishes and the count falls below the cap, the
+        // freed slots dispatch again.
+        assert_eq!(free_start_slots(&settings, 1, 0, "12:00"), 1);
     }
 }
 
