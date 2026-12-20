@@ -253,7 +253,37 @@ declare global { interface Window { __video?: unknown } }
     open_store: () => {}, open_extensions_page: () => {}, open_log: () => {},
     get_item: ({ id }) => JSON.parse(JSON.stringify(items.find((i) => i.id === id) || null)),
     confirm_info: () => (location.search.includes("torrent") ? { url: "magnet:?xt=urn:btih:dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c&dn=Blender+Open+Movies", filename: "" } : VIDEO && !location.search.includes("yt") ? { url: "https://releases.ubuntu.com/26.04.1/ubuntu-26.04.1-desktop-amd64.iso", filename: "", referrer: "https://ubuntu.com/download/desktop" } : location.search.includes("yt") ? { url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ", filename: "" } : { url: "https://cdn.example.net/releases/Obsidian-2.4.1-setup.exe", filename: "", referrer: "https://obsidian.example.net/download" }),
-    forget_confirm: () => {}, probe_note: () => null, set_url: () => {}, download_next: () => true, set_queue: ({ id, queue }) => { const it = items.find((i) => i.id === id); if (it) it.queue = queue; schedule(); }, add_metalink: async () => ["ubuntu.iso", 3],
+    forget_confirm: () => {}, probe_note: () => null, set_url: () => {},
+    // Session 3 (queue-control pack): the reorder semantics of the Rust
+    // manager — only waiting downloads move, the position is 0-based
+    // among the waiting (clamped to the end), everything else keeps its
+    // relative order, and a download that stopped waiting (it started
+    // mid-drag) is refused. Download next keeps its own command, same
+    // move-to-front semantics as the manager's.
+    download_next: ({ id }) => {
+      const at = items.findIndex((i) => i.id === id && i.status === "queued");
+      if (at < 0) return false;
+      const first = items.findIndex((i) => i.status === "queued");
+      items.splice(first, 0, items.splice(at, 1)[0]);
+      emit("downloads", clone());
+      return true;
+    },
+    reorder_queue: ({ id, pos }) => {
+      const at = items.findIndex((i) => i.id === id && i.status === "queued");
+      if (at < 0) throw new Error("Only waiting downloads can be reordered.");
+      const waiting = items.filter((i) => i.status === "queued");
+      const to = Math.max(0, Math.min(pos, waiting.length - 1));
+      const cur = waiting.findIndex((i) => i.id === id);
+      if (to !== cur) {
+        const moved = items.splice(at, 1)[0];
+        const rest = items.filter((i) => i.status === "queued");
+        const at2 = to < rest.length ? items.indexOf(rest[to]) : items.indexOf(rest[rest.length - 1]) + 1;
+        items.splice(at2, 0, moved);
+      }
+      emit("downloads", clone());
+      return to;
+    },
+    set_queue: ({ id, queue }) => { const it = items.find((i) => i.id === id); if (it) it.queue = queue; schedule(); }, add_metalink: async () => ["ubuntu.iso", 3],
     is_playlist_url: ({ url }: { url: string }) => /playlist\?list=/.test(url),
     probe_playlist: async () => ({ title: "Popular Music Videos", entries: [
       { url: "https://www.youtube.com/watch?v=a1", title: "BELLAKEO (Video Oficial) - Peso Pluma, Anitta", duration: 235 },

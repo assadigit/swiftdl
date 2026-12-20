@@ -162,6 +162,13 @@ export interface Commands {
   add_playlist: [{ entries: { url: string; title: string }[]; mode: string }, number];
   set_url: [{ id: number; url: string }, void];
   download_next: [{ id: number }, boolean];
+  // Session 3 (queue-control pack): the one authoritative reorder command
+  // drag-and-drop, Move up/Move down and the drag handle's arrow keys
+  // share. `pos` is 0-based among the waiting downloads (clamped to the
+  // end); the result is the landed position, and a download that is not
+  // waiting any more is refused — the race answer for a drop whose drag
+  // outlived a dispatch.
+  reorder_queue: [{ id: number; pos: number }, number];
   set_queue: [{ id: number; queue: string }, void];
   add_metalink: [{ url: string }, [string, number]];
   grab_page: [{ url: string }, { url: string; name: string }[]];

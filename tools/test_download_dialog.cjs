@@ -1154,3 +1154,161 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   assert.equal(v.state, "idle"); assert.equal(v.counts, "");
   console.log("Session 2 queue view semantics hold (§18b: the §3.3 enablement table across Idle/Running/Paused/Scheduled/transition/empty, the daily-window mirror of the Rust scheduler, next-start labels, counts, no false Running under a closed schedule)");
 }
+
+// 19. Session 3 (queue-control pack): the unified list and queue ordering —
+//     the source contract. One continuous list (no Active/Queued/Completed
+//     section headings, no separate Queue page), real Queued #N positions
+//     from the authoritative order, drag-and-drop for waiting downloads
+//     only, the same reorder command behind drag / Move up / Move down /
+//     the grip's arrow keys (Download next retained as move-to-front),
+//     and the display order as a pure derivation that can never write
+//     back into the scheduler's priority.
+{
+  const main = fs.readFileSync(path.join(root, "app", "ui", "src", "main.ts"), "utf8");
+  const util = fs.readFileSync(path.join(root, "app", "ui", "src", "util.ts"), "utf8");
+  const api = fs.readFileSync(path.join(root, "app", "ui", "src", "api.ts"), "utf8");
+  const mock = fs.readFileSync(path.join(root, "app", "ui", "src", "mock.ts"), "utf8");
+  const css = fs.readFileSync(path.join(root, "app", "ui", "src", "styles.css"), "utf8");
+  const html = fs.readFileSync(path.join(root, "app", "ui", "index.html"), "utf8");
+  const commandsRs = fs.readFileSync(path.join(root, "app", "src-tauri", "src", "commands.rs"), "utf8");
+  const mainRs = fs.readFileSync(path.join(root, "app", "src-tauri", "src", "main.rs"), "utf8");
+  const managerRs = fs.readFileSync(path.join(root, "app", "src-tauri", "src", "manager.rs"), "utf8");
+
+  // (a) ONE continuous list: the group headers are gone from the markup,
+  //     the renderer and the stylesheet — the rows' own state treatments
+  //     carry the structure.
+  for (const src of [main, css, html]) {
+    assert.ok(!src.includes("ghead"), "no group-header markup or styles may remain (spec §4.1: no Active/Queued section headings)");
+  }
+  assert.ok(!main.includes("const GROUPS") && !main.includes("function grouped"), "the grouped() renderer is retired with the headers");
+  assert.ok(!html.includes('data-view="queue"'), "no separate Queue navigation page may appear (spec §3.6)");
+  assert.ok(main.includes("const orderIds = () => unifiedOrder(visible()).map((i) => i.id);"), "the list order derives from unifiedOrder (the display-only arrangement)");
+  assert.ok(/const list = unifiedOrder\(visible\(\)\);/.test(main), "renderList draws one continuous sequence of rows");
+  // (b) Real Queued #N positions: the chip reads one map computed from the
+  //     authoritative items, never from the visible/filtered order.
+  assert.ok(main.includes("qpos = queuePositions(state.items);"), "the render computes the waiting positions from the authoritative items");
+  assert.ok(/Queued · #\$\{queuePos\(it\)\}/.test(main), "a waiting row shows its real queue position");
+  assert.ok(util.includes("export function queuePositions("), "queuePositions is the pure position derivation in util.ts");
+  // (c) Drag-and-drop for waiting downloads ONLY — the drag source, the
+  //     drop target and the visible affordance all gate on the waiting
+  //     state, so an active, paused, failed or finished row can neither
+  //     start a reorder nor receive one.
+  assert.ok(/const DRAG_MIME = "application\/x-swiftdl-queue";/.test(main), "the row drag rides a private MIME type (the dragged-URL overlay must not react)");
+  assert.ok(/handle\.hidden = it\.status !== "queued";/.test(main) && /el\.draggable = it\.status === "queued";/.test(main), "only a waiting row carries the grip and the draggable flag");
+  assert.ok(/if \(!r \|\| !it \|\| it\.status !== "queued" \|\| !e\.dataTransfer\) \{ e\.preventDefault\(\); return; \}/.test(main), "a drag may only start on a waiting row");
+  assert.ok(/if \(!r \|\| !it \|\| it\.status !== "queued"\) \{ e\.dataTransfer\.dropEffect = "none"; return; \}/.test(main), "a drop is only offered on a waiting row");
+  assert.ok(css.includes(".r-handle {") && css.includes(".row:hover .r-handle, .row:focus-within .r-handle { opacity: 1; }"), "the grip is revealed on hover/focus only (spec §4.3: no permanent clutter)");
+  assert.ok(css.includes(".row.drop-above {") && css.includes(".row.drop-below {") && css.includes(".row.dragging {"), "the drop insertion edges and the dragging dim exist");
+  assert.ok(/addEventListener\("dragend", endDrag\)/.test(main), "a cancelled drag clears every drag state");
+  // (d) ONE scheduler API behind every mode: drag, Move up, Move down and
+  //     the grip's arrow keys all resolve to reorder_queue; Download next
+  //     keeps its own retained command (move-to-front).
+  assert.ok((main.match(/invoke\("reorder_queue"/g) || []).length === 1, "exactly one reorder_queue call site — moveTo, shared by every mode");
+  assert.ok(/const moveBy = \(it: Item, delta: 1 \| -1\) => moveTo\(it, stepPosition\(state\.items, it\.id, delta\)\);/.test(main), "Move up / Move down compute their target through stepPosition and ride moveTo");
+  assert.ok(/await moveTo\(dragged, dropPosition\(state\.items, dragged\.id, anchor\.id, below\)\);/.test(main), "the drop computes its target through dropPosition and rides moveTo");
+  assert.ok(/moveBy\(rowIt, k === "ArrowUp" \? -1 : 1\)/.test(main) && /target\(e\)\.closest\?\.\("\.r-handle"\)/.test(main), "the grip's arrow keys move the row through the same moveBy path");
+  assert.ok(main.includes('label: "Move up"') && main.includes('label: "Move down"'), "the context menu carries the accessible Move up / Move down actions");
+  assert.ok(main.includes('label: "Download next"') && /icon: "play", label: "Download next", enabled: it\.status === "queued"/.test(main), "the existing Download next action is retained verbatim");
+  assert.ok(/invoke\("download_next", \{ id: it\.id \}\)/.test(main), "Download next keeps its own command (the retained move-to-front API)");
+  // (e) The race answer: a dragged download that started mid-drag resolves
+  //     to a refusal, never a corrupted order.
+  assert.ok(/if \(dragged\.status !== "queued"\) \{ toast\(`\$\{dragged\.filename\} started downloading — order kept`/.test(main), "a drop whose drag outlived a dispatch reports the honest no-op");
+  // (f) The typed bridge and the mock mirror the command; the Rust side
+  //     registers it and refuses non-waiting ids.
+  assert.ok(/reorder_queue: \[\{ id: number; pos: number \}, number\];/.test(api), "api.ts types the reorder command");
+  assert.ok(/reorder_queue: \(\{ id, pos \}\) => \{/.test(mock) && mock.includes('throw new Error("Only waiting downloads can be reordered.");'), "the mock mirrors the Rust refusal semantics");
+  assert.ok(commandsRs.includes("pub fn reorder_queue(m: Mgr, id: u64, pos: usize) -> Result<usize, String>"), "commands.rs exposes the reorder command");
+  assert.ok(mainRs.includes("commands::reorder_queue,"), "main.rs registers the reorder command");
+  assert.ok(managerRs.includes("pub fn reorder_queue(&self, id: u64, pos: usize) -> Result<usize, String>") && managerRs.includes("fn reorder_queued(items: &mut Vec<Item>, id: u64, pos: usize) -> Option<usize>"), "the manager implements the reorder under its one lock, as a pure decision function");
+  // (g) The display order can never mutate the execution priority: the
+  //     reorder commands are the only mutation paths, and the selection /
+  //     bulk actions stay wholly separate from the global queue commands.
+  assert.ok(!/renderList[\s\S]{0,400}invoke\(/.test(main), "no render path may invoke a mutation command");
+  const manyMenuBody = main.slice(main.indexOf("function manyMenu"), main.indexOf("document.addEventListener(\"mousedown\", (e) =>"));
+  assert.ok(!manyMenuBody.includes("pause_queue") && !manyMenuBody.includes("resume_queue") && !manyMenuBody.includes("start_queue"), "selection bulk actions never touch the global queue commands (spec §4.4)");
+  assert.ok(!main.includes("sortBy") && !main.includes("sortDir"), "no display-sort state exists to mutate priority with (none is being added)");
+  // (h) The keyboard path is real: the grip is a focusable button whose
+  //     arrows reorder (pinned above), and its Enter/Space opens the same
+  //     menu the More button does.
+  assert.ok(main.includes('button type="button" class="r-handle"'), "the grip is a real button (keyboard reachable)");
+  assert.ok(/itemMenu\(it, 0, 0, false, h\)/.test(main), "activating the grip opens the item menu — the keyboard's home for Move up / Move down / Download next");
+  console.log("Session 3 unified list ordering holds (§19: one continuous list with no section headings or Queue page, real Queued #N positions from the authoritative order, drag-and-drop waiting-only with hover/focus grip, one reorder_queue API behind drag + Move up/Move down + grip arrows, Download next retained, the mid-drag race refused, mock+Rust registered, display order pure, selection separate)");
+}
+
+// 19b. Session 3: the unified order's behavior — the pure derivations the
+//      list binds to, run directly (the §18b transpile pattern): the block
+//      order (running first, waiting in queue order, records in their own
+//      arrangements), the real positions, the drop and step targets in
+//      authoritative space, and the never-mutate pin: no display
+//      arrangement — this order, a filter, or any name/date/size sort of
+//      it — ever changes the waiting priority these functions report.
+{
+  const ts = require(path.join(root, "app", "node_modules", "typescript"));
+  const src19 = fs.readFileSync(path.join(root, "app", "ui", "src", "util.ts"), "utf8");
+  const js19 = ts.transpileModule(src19, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+  const exports19 = {};
+  vm.runInContext(js19, vm.createContext({ exports: exports19, module: { exports: exports19 }, console }));
+  const u = exports19;
+  assert.ok(u.unifiedOrder && u.queuePositions && u.dropPosition && u.stepPosition, "the unified-order helpers must export from util.ts");
+
+  const t = (n, over = {}) => ({ id: n, status: "queued", addedAt: 1000 - n, completedAt: null, ...over });
+  const items = [
+    t(1, { status: "downloading", addedAt: 500 }), // running, added last
+    t(2), t(3, { status: "paused", addedAt: 900 }), t(4), // 2 and 4 wait; 2 leads in vector order
+    t(5, { status: "completed", addedAt: 100, completedAt: 2000 }),
+    t(6, { status: "error", addedAt: 800 }),
+    t(7, { status: "completed", addedAt: 100, completedAt: 3000 }),
+    t(8, { status: "paused", addedAt: 950 }),
+  ];
+
+  // The one continuous list's order: running first (its own vector order),
+  // the waiting right behind in the queue's order, then paused and failed
+  // newest-first, completed newest-first — the exact arrangement the old
+  // grouped list carried, minus the headings.
+  assert.deepEqual(u.unifiedOrder(items).map((i) => i.id), [1, 2, 4, 8, 3, 6, 7, 5], "the unified order: running, waiting in queue order, paused/failed newest first, completed newest first");
+  // And it is a pure derivation: the authoritative array is untouched.
+  assert.deepEqual(items.map((i) => i.id), [1, 2, 3, 4, 5, 6, 7, 8], "unifiedOrder never mutates its input — the scheduler's order is not the display's to change");
+
+  // The real positions: 1-based, in the authoritative waiting order.
+  const pos = u.queuePositions(items);
+  assert.equal(pos.get(2), 1); assert.equal(pos.get(4), 2);
+  assert.ok(!pos.has(1) && !pos.has(3), "only waiting downloads carry a position");
+
+  // Drop targets, computed in authoritative space: dropping 4 above 2
+  // (dragging up) lands it before 2 — the front; dropping 2 below 4 lands
+  // it behind 4 — the end of this two-item queue; a non-waiting anchor or
+  // dragged id resolves to nothing.
+  assert.equal(u.dropPosition(items, 4, 2, false), 0, "drop 4 above 2 → position 0 (the front, what Download next does)");
+  assert.equal(u.dropPosition(items, 2, 4, true), 1, "drop 2 below 4 → the last waiting slot");
+  assert.equal(u.dropPosition(items, 2, 4, false), 0, "drop 2 above 4 → stays ahead of 4 (a no-op move)");
+  assert.equal(u.dropPosition(items, 2, 3, true), null, "a paused row is not a drop target");
+  assert.equal(u.dropPosition(items, 3, 2, true), null, "a paused row cannot be the dragged one");
+  assert.equal(u.dropPosition(items, 1, 2, true), null, "an active row cannot be the dragged one (the mid-drag race answer)");
+  // A longer queue: targets land relative to the anchor, and dropping
+  // below the last row clamps to the end.
+  const long = [t(11, { status: "downloading" }), t(12), t(13), t(14), t(15)];
+  assert.equal(u.dropPosition(long, 15, 13, false), 1, "dragged up above the second waiter → lands at index 1");
+  assert.equal(u.dropPosition(long, 12, 15, true), 3, "dragged down below the last waiter → the last slot");
+  assert.equal(u.dropPosition(long, 12, 15, false), 2, "dropped above the last waiter → just before it");
+
+  // Move up / Move down targets: one step in authoritative space, null at
+  // the edges and for anything not waiting.
+  assert.equal(u.stepPosition(long, 12, -1), null, "#1 cannot move up");
+  assert.equal(u.stepPosition(long, 15, 1), null, "the last cannot move down");
+  assert.equal(u.stepPosition(long, 13, -1), 0, "Move up lands at the previous slot");
+  assert.equal(u.stepPosition(long, 13, 1), 2, "Move down lands at the next slot");
+  assert.equal(u.stepPosition(long, 11, 1), null, "an active download has no step");
+
+  // The never-mutate pin (spec §4.1/§4.3): a display arrangement — here a
+  // name/date/size-style sort of the items into a display copy — changes
+  // nothing about the execution priority these derivations report. The
+  // positions, the drop targets and the step targets all read the
+  // authoritative order; a sorted copy is never an input to a mutation.
+  const displaySorted = [...items].sort((a, b) => a.id - b.id); // a "sort by name" display copy
+  const posFromDisplayEra = u.queuePositions(items);
+  assert.equal(posFromDisplayEra.get(2), 1, "the real position is unchanged by any display sort");
+  assert.equal(u.dropPosition(items, 4, 2, false), 0, "the drop target is unchanged by any display sort");
+  assert.deepEqual(u.unifiedOrder(displaySorted).map((i) => i.id).slice(0, 2), [1, 2], "the unified order still leads with the running work and the queue's own waiting order");
+  assert.deepEqual(displaySorted.map((i) => i.id).slice(0, 2), [1, 2], "and the display copy was never written back");
+  console.log("Session 3 unified order semantics hold (§19b: running-first block order with the waiting in queue order, real 1-based positions, drop and step targets in authoritative space incl. filtered/edge cases, non-waiting refused on both ends, and the never-mutate pin — a display sort changes no priority)");
+}

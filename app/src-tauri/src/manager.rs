@@ -676,6 +676,31 @@ impl DownloadManager {
         moved
     }
 
+    /// Session 3 (queue-control pack, model doc §6): the one authoritative
+    /// reorder operation every surface shares — drag-and-drop in the main
+    /// list, the menu's Move up / Move down, the drag handle's arrow keys.
+    /// Moves the waiting download `id` to `pos` (0-based among the waiting
+    /// set, clamped to the end), persists the new order through the same
+    /// `save()` every queue change uses, and returns the position it
+    /// landed at. An id that is not waiting any more — unknown, active,
+    /// paused, finished — is refused: that is the race answer for a drop
+    /// whose drag outlived a dispatch (the item started mid-drag), where
+    /// the honest outcome is "no change, the authority re-renders the
+    /// list", never a reordered active transfer. The move happens under
+    /// the one mutex `schedule()` plans its starts under, so a reorder can
+    /// never interleave with a dispatch: either the item was still waiting
+    /// and lands at its new position before the next dispatch reads the
+    /// order, or it had already started and the reorder refuses.
+    pub fn reorder_queue(&self, id: u64, pos: usize) -> Result<usize, String> {
+        let landed = {
+            let mut g = self.inner.lock().unwrap();
+            reorder_queued(&mut g.items, id, pos).ok_or_else(|| "Only waiting downloads can be reordered.".to_string())?
+        };
+        self.changed();
+        self.save();
+        Ok(landed)
+    }
+
     /// Move a stopped or queued item to a configured queue.
     pub fn set_queue(self: &Arc<Self>, id: u64, queue: String) -> Result<(), String> {
         let queue = queue.trim().to_string();
@@ -1574,6 +1599,39 @@ fn move_to_front_queued(items: &mut Vec<Item>, id: u64) -> bool {
     }
 }
 
+/// Session 3 (model doc §6): move the waiting download `id` to `pos`
+/// (0-based among the waiting set, clamped to the last position) while
+/// every other item — waiting or not — keeps its relative order: the
+/// queue priority is the items-vector order among the waiting, so a move
+/// rewrites exactly one waiting item's priority and leaves the records
+/// around it (completed, failed, paused, active) in their own order.
+/// Returns the landed position, or `None` when `id` is not a waiting
+/// download — unknown, active, paused or finished — which is how a drag
+/// that outlived a dispatch is resolved safely instead of corrupting the
+/// order. `pos == 0` is exactly `move_to_front_queued` (Download next);
+/// the equivalence is pinned by test.
+fn reorder_queued(items: &mut Vec<Item>, id: u64, pos: usize) -> Option<usize> {
+    let dragged_at = items.iter().position(|i| i.id == id && i.status == Status::Queued)?;
+    // The waiting set before the move: the clamp bounds `pos` to a real
+    // final position (0..=waiting.len()-1, the dragged item included).
+    let waiting: Vec<usize> = items.iter().enumerate().filter(|(_, i)| i.status == Status::Queued).map(|(n, _)| n).collect();
+    let pos = pos.min(waiting.len() - 1);
+    if pos == waiting.iter().position(|&n| n == dragged_at)? {
+        return Some(pos); // already there — an honest no-op, like Download next on #1
+    }
+    let item = items.remove(dragged_at);
+    // Where the moved item lands in vector space: before the `pos`-th of
+    // the remaining waiting items, or right after the last one when the
+    // move is to the end of the queue.
+    let remaining: Vec<usize> = items.iter().enumerate().filter(|(_, i)| i.status == Status::Queued).map(|(n, _)| n).collect();
+    let insert_at = match remaining.get(pos) {
+        Some(&before) => before,
+        None => remaining.last().map_or(items.len(), |&last| last + 1),
+    };
+    items.insert(insert_at, item);
+    Some(pos)
+}
+
 fn mark_restart(items: &mut [Item], ids: &[u64]) -> Vec<u64> {
     let mut marked = vec![];
     for item in items.iter_mut().filter(|i| ids.contains(&i.id)) {
@@ -2193,6 +2251,141 @@ mod queue_hold_tests {
         // Once work finishes and the count falls below the cap, the
         // freed slots dispatch again.
         assert_eq!(free_start_slots(&settings, 1, 0, "12:00"), 1);
+    }
+}
+
+/// Session 3 — the unified list's reordering (QUEUE-STATE-AND-POWER-ACTION-
+/// MODEL §6): the one reorder operation every surface shares, driven as the
+/// pure decision function the manager's command path uses. The reorder
+/// semantics pinned here: waiting items only, every other record's order
+/// untouched, `pos == 0` ≡ Download next, the order persisting across
+/// restart through the same downloads.json the manager saves, and the
+/// mid-drag race (a queued item becomes active while the drag is in
+/// flight) resolving to "refuse, never corrupt".
+#[cfg(test)]
+mod queue_reorder_tests {
+    use super::*;
+
+    fn spec(id: u64, status: &str) -> String {
+        format!(r#"{{"id":{id},"url":"https://a/{id}.bin","filename":"{id}.bin","path":"{id}.bin","size":100,"downloaded":10,"status":"{status}","error":null,"category":"Other","addedAt":{id},"completedAt":null,"resumable":true}}"#)
+    }
+    fn items(specs: &[(u64, &str)]) -> Vec<Item> {
+        let arr: Vec<String> = specs.iter().map(|(id, status)| spec(*id, status)).collect();
+        serde_json::from_str(&format!("[{}]", arr.join(","))).unwrap()
+    }
+    fn ids(items: &[Item]) -> Vec<u64> {
+        items.iter().map(|i| i.id).collect()
+    }
+    fn waiting(items: &[Item]) -> Vec<u64> {
+        items.iter().filter(|i| i.status == Status::Queued).map(|i| i.id).collect()
+    }
+
+    #[test]
+    fn drag_reordering_updates_priority_and_persists_across_restart() {
+        // A mixed list in vector order — the vector order among the
+        // waiting IS the execution priority.
+        let mut items = items(&[(1, "downloading"), (2, "queued"), (3, "completed"), (4, "queued"), (5, "queued"), (6, "paused")]);
+        assert_eq!(waiting(&items), vec![2, 4, 5]);
+        // Drag 5 above 2 (target position 0 among the waiting):
+        assert_eq!(reorder_queued(&mut items, 5, 0), Some(0));
+        assert_eq!(waiting(&items), vec![5, 2, 4], "the scheduler priority follows the drag");
+        // A mid-queue move: 2 to the last waiting position.
+        assert_eq!(reorder_queued(&mut items, 2, 9), Some(2), "a position past the end clamps to the last slot");
+        assert_eq!(waiting(&items), vec![5, 4, 2]);
+        // The move rewrote one waiting priority; every other record kept
+        // its own relative order (the completed record 3 still trails the
+        // active 1 and leads the paused 6 in the vector's non-waiting
+        // sequence, and the actives/paused never moved at all).
+        let non_waiting: Vec<u64> = items.iter().filter(|i| i.status != Status::Queued).map(|i| i.id).collect();
+        assert_eq!(non_waiting, vec![1, 3, 6], "completed/failed/paused/active records keep their order");
+        // Persistence: the items vector is what save() writes to
+        // downloads.json and what startup loads back — the reordered
+        // priority survives the round trip.
+        let json = serde_json::to_string(&items).unwrap();
+        let restored: Vec<Item> = serde_json::from_str(&json).unwrap();
+        assert_eq!(waiting(&restored), vec![5, 4, 2], "the queue order persists across restart");
+        assert_eq!(ids(&restored), ids(&items));
+    }
+
+    #[test]
+    fn move_to_front_matches_existing_download_next_behavior() {
+        let mut by_reorder = items(&[(1, "downloading"), (2, "queued"), (3, "paused"), (4, "queued")]);
+        let mut by_next = by_reorder.clone();
+        assert_eq!(reorder_queued(&mut by_reorder, 4, 0), Some(0));
+        assert!(move_to_front_queued(&mut by_next, 4));
+        assert_eq!(ids(&by_reorder), ids(&by_next), "reorder to 0 and Download next land on the same vector order");
+        assert_eq!(waiting(&by_reorder), vec![4, 2]);
+        // The no-op case reads the same on both paths: #1 stays #1.
+        assert_eq!(reorder_queued(&mut by_reorder, 4, 0), Some(0));
+        assert!(move_to_front_queued(&mut by_next, 4));
+        assert_eq!(ids(&by_reorder), ids(&by_next));
+        // And a non-waiting id is refused by both.
+        assert_eq!(reorder_queued(&mut by_reorder, 1, 0), None);
+        assert!(!move_to_front_queued(&mut by_next, 1));
+    }
+
+    #[test]
+    fn only_waiting_downloads_can_be_reordered() {
+        let mut items = items(&[(1, "downloading"), (2, "queued"), (3, "paused"), (4, "error"), (5, "completed")]);
+        let before = ids(&items);
+        for id in [1u64, 3, 4, 5, 99] {
+            assert_eq!(reorder_queued(&mut items, id, 0), None, "id {id} is not waiting — the reorder refuses");
+        }
+        assert_eq!(ids(&items), before, "a refused reorder never touches the list");
+    }
+
+    #[test]
+    fn an_item_that_started_mid_drag_is_never_reordered() {
+        // The race the model doc §6 names: a queued item becomes active
+        // while its drag is in flight. Order (a): the dispatch won — the
+        // item is Downloading when the drop's reorder lands, so the
+        // reorder refuses and the order it would have written never
+        // happens.
+        let (started_mid_drag, moved_first) = (items(&[(1, "queued"), (2, "queued"), (3, "queued")]), items(&[(1, "queued"), (2, "queued"), (3, "queued")]));
+        let mut items = started_mid_drag;
+        items[0].status = Status::Downloading; // the dispatch flipped 1 to active
+        assert_eq!(reorder_queued(&mut items, 1, 2), None, "the now-active item is not reorderable");
+        assert_eq!(waiting(&items), vec![2, 3], "and the waiting order is untouched");
+        assert_eq!(items[0].status, Status::Downloading);
+        // Order (b): the reorder won — it landed under the same mutex the
+        // dispatcher plans under, so the next dispatch reads the new
+        // order: with one free slot, the moved item is what starts.
+        let mut moved_first = moved_first;
+        assert_eq!(reorder_queued(&mut moved_first, 3, 0), Some(0));
+        let mut active: HashMap<String, usize> = HashMap::new();
+        let settings = Settings { max_concurrent: 1, ..Default::default() };
+        let started = plan_starts(&moved_first, &mut active, &settings.queues, settings.max_concurrent, 1);
+        assert_eq!(started, vec![3], "the dispatcher reads the reordered priority");
+        // The now-active item cannot be reordered again by a second drop.
+        moved_first.iter_mut().find(|i| i.id == 3).unwrap().status = Status::Downloading;
+        assert_eq!(reorder_queued(&mut moved_first, 3, 2), None);
+        assert_eq!(waiting(&moved_first), vec![1, 2]);
+    }
+
+    #[test]
+    fn reordering_never_disturbs_the_surrounding_records() {
+        // Waiting items interleaved with finished records: the queue
+        // priority is defined only among the waiting, so moving 4 to the
+        // front may reseat the vector but the records' own order — and
+        // every other waiting item's priority — is exactly what it was.
+        let mut items = items(&[(1, "completed"), (2, "queued"), (3, "error"), (4, "queued"), (5, "completed"), (6, "queued")]);
+        assert_eq!(reorder_queued(&mut items, 4, 0), Some(0));
+        assert_eq!(waiting(&items), vec![4, 2, 6], "only the dragged item's priority changed");
+        let finished: Vec<u64> = items.iter().filter(|i| matches!(i.status, Status::Completed | Status::Error)).map(|i| i.id).collect();
+        assert_eq!(finished, vec![1, 3, 5], "the completed/failed records keep their order");
+        // Moving to the end seats the item after the last waiting one,
+        // wherever the records sit.
+        assert_eq!(reorder_queued(&mut items, 4, 2), Some(2));
+        assert_eq!(waiting(&items), vec![2, 6, 4]);
+        assert_eq!(finished, vec![1, 3, 5]);
+    }
+
+    #[test]
+    fn a_single_waiting_download_is_stationary() {
+        let mut items = items(&[(1, "downloading"), (2, "queued"), (3, "completed")]);
+        assert_eq!(reorder_queued(&mut items, 2, 0), Some(0));
+        assert_eq!(reorder_queued(&mut items, 2, 5), Some(0), "clamped to the only waiting slot");
+        assert_eq!(ids(&items), vec![1, 2, 3]);
     }
 }
 

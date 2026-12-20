@@ -1,0 +1,43 @@
+{
+  "session": "3 (queue-control pack — unified list queue ordering)",
+  "surface": "mock backend through vite at 127.0.0.1:5199, live agent-browser interaction pass",
+  "environment": "the list frozen deterministically with the real pause_queue command (the mock's live simulation otherwise promotes waiting rows mid-capture); the waiting line was seeded through the real add_download command",
+  "verified": [
+    {
+      "what": "one continuous list, no section headings",
+      "evidence": "document.querySelectorAll('#rows .ghead').length === 0; the mixed model renders as one sequence — waiting, paused, failed and completed rows in the same list (ev-unified-order.json, ev-final-state.json)"
+    },
+    {
+      "what": "real Queued #N positions",
+      "evidence": "queued rows show 'Queued · #1' / 'Queued · #2' (m-state), derived per render from the authoritative items order (queuePositions); the numbers renumber correctly after every reorder below"
+    },
+    {
+      "what": "drag-and-drop reorders waiting rows through the scheduler",
+      "evidence": "native HTML5 drag of row 17 (qa-drag-five, Queued · #2) onto row 16 (above-half drop): row 17 lands at 'Queued · #1', row 16 at 'Queued · #2' — the drop indicator ('drop-below' class) was observed on the target row during dragover; the raw-CDS mouse path fires dragover but ends with dragend only, so the landing drop was driven with the drag command (the below-half arithmetic is pinned by the §19b matrix)"
+    },
+    {
+      "what": "only waiting rows are draggable",
+      "evidence": "draggable === true and handle not hidden on the 2 queued rows; draggable === false and handle hidden on every paused / failed / completed row (ev-final-state.json rows table)"
+    },
+    {
+      "what": "illegal drags are refused",
+      "evidence": "drag of a paused row (id 1) onto a queued row: no reorder, no toast (dragstart prevented); drag of a queued row onto a completed row (id 6): no reorder, no toast (drop target not waiting)"
+    },
+    {
+      "what": "keyboard reorder on the focused grip",
+      "evidence": "focus row 16's .r-handle, press ArrowUp: row 16 moves to 'Queued · #1', toast 'Moved to Queued #1', and focus stays on the grip across the DOM move"
+    },
+    {
+      "what": "menu Move up / Move down / Download next",
+      "evidence": "grip click opens the item menu; on the last waiting row 'Move up' is enabled, 'Move down' is disabled (the queue edge), 'Download next' present; clicking Move up moves the row to #1 with the same toast"
+    },
+    {
+      "what": "Download next retained",
+      "evidence": "invoke('download_next', { id: 16 }) while 16 is #2 returns true and moves 16 to 'Queued · #1' — the retained move-to-front command, same landing position reorder_queue(…, 0) gives (pinned equal by the Rust test move_to_front_matches_existing_download_next_behavior)"
+    },
+    {
+      "what": "the hold never reorders",
+      "evidence": "pause_queue froze 5 in-flight items into Paused without touching the waiting line's order; resume later returns them to waiting in place (the Session 1 semantics this session inherits)"
+    }
+  ]
+}

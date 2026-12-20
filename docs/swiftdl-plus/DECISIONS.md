@@ -2659,6 +2659,76 @@ at the repo root).
     (145 vs 194 avg RGB); the state word rides a polite sr-only live
     region that speaks only on word changes, never count ticks.
 
+68. **Queue-control Session 3 — the unified list, the one reorder
+    operation, and what retired with the headings.** Implemented per
+    the pack's spec §4 / model doc §6 and the audit's §5 plan:
+    (a) ONE continuous list — the five `ghead` status sections (and
+    their element pool, counts, aggregate sizes) are retired; the
+    display order (`unifiedOrder`, a pure util.ts derivation run
+    directly by the new §19b matrix) keeps each block's old
+    arrangement — running first in vector order, the waiting line in
+    the queue's own order right behind it, paused/failed newest-first,
+    completed newest-first — because the spec's default operational
+    ordering wants running work identifiable and the waiting order
+    explicit, and because keeping the prior arrangements is the
+    smallest honest change. (b) ONE reorder operation: a new
+    `reorder_queue(id, pos)` command (manager.rs `reorder_queued`,
+    0-based among the waiting, clamped to the end, under the same
+    mutex `schedule()` plans under, persisted through the existing
+    `save()`) is the single API behind drag-and-drop, the menu's
+    Move up/Move down and the grip's arrow keys — one `invoke`
+    call site in main.ts (`moveTo`), pinned by §19; `download_next`
+    is retained verbatim as the move-to-front command (the pack's
+    "Move to front / Download next" pair is one behavior — two menu
+    entries doing the same thing would be the duplicate affordance
+    the pack bans elsewhere), and the Rust test
+    `move_to_front_matches_existing_download_next_behavior` pins
+    `reorder_queued(…, 0)` ≡ `move_to_front_queued` order-for-order.
+    The mid-drag race (model doc §6/§10) resolves as a refusal on
+    both ends: `reorder_queued` returns None for anything not
+    waiting (the dispatch won), and the UI's drop handler checks the
+    dragged item's current status for the honest toast — never a
+    reordered active transfer, never a corrupted order; the
+    serialization is structural (the single mutex), pinned by the
+    both-orders test. (c) The drag affordance: a six-dot grip button
+    absolutely positioned in the row's left padding lane (revealed on
+    hover/focus only, per the pack's no-permanent-clutter rule, never
+    shifting the columns), the whole waiting row natively draggable
+    (`draggable` arrives and leaves with the waiting state), a
+    private `application/x-swiftdl-queue` MIME so the app's own
+    dragged-URL overlay never mistakes a row drag for a dropped
+    link, and insertion edges as accent inset lines on the target
+    row (above/below the pointer's half). The grip is a real button:
+    focused arrow keys move the row (the global keydown handler
+    scopes them to the grip before the list navigation), Enter/Space
+    opens the same item menu — the keyboard path §19 pins. The
+    VLM round-1 find (the dots inheriting the icon set's
+    fill="none" outline, rendering as broken sub-pixel rings at
+    11px) is fixed with solid filled dots at a 14×17 scale,
+    pixel-verified as a crisp 2×3 grid. (d) The never-mutate pin:
+    `queuePositions`/`dropPosition`/`stepPosition` compute every
+    target in the AUTHORITATIVE items order (never the visible one —
+    a view filter or search cannot misnumber or misplace a move),
+    `unifiedOrder` is a pure non-mutating derivation, and no
+    display-sort state exists (none added); §19 pins that the only
+    `reorder_queue`/`download_next` call sites are the interaction
+    handlers and that render paths never invoke a mutation, and
+    §19b pins that a display-sorted copy changes no priority. The
+    selection bulk menu stays wholly separate from the global queue
+    commands (§19 pins it never calls pause_queue/resume_queue/
+    start_queue). (e) Retired with the headings: the Completed
+    group's "Clear" button (removal stays per row and per selection
+    — the row menu, Del; the same retire-and-document move Session
+    2 made for the header bulk buttons, recorded in the CHANGELOG's
+    Changed section) and the "Drag reordering… downloads.json"
+    round-trip semantics now live where they always did — the items
+    vector order IS the priority, so reorder persistence needed no
+    new state and no migration. (f) The Queued · #N chip keeps its
+    established wording; the positions come from one `qpos` map
+    computed per render from the authoritative items (§19b), so the
+    chip, the menu enablement and the toasts all report the same
+    numbers.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

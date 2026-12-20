@@ -307,24 +307,10 @@ kbd {
 .list { flex: 1; min-width: 0; overflow-y: auto; position: relative; container-type: inline-size; }
 @container (max-width: 560px) { .r-meta .m-when { display: none; } }
 
-/* group header — an understated section label: smaller, lighter and quieter
-   than the file rows so the rows stay the dominant element (spec §4.1: the
-   item is "more prominent in typographic weight and content than the group
-   label" — so the label stays at or below row weight, muted, sentence case).
-   The count stays a quiet secondary indicator and the trailing summary
-   (aggregate speed / total size) keeps normal sentence case. */
-.ghead {
-  position: sticky; top: 0; z-index: 2;
-  display: flex; align-items: center; gap: 8px;
-  height: 32px; padding: 0 18px; background: var(--group);
-  border-bottom: 1px solid var(--border);
-  font-size: 11.5px; font-weight: 500; color: var(--muted);
-  backdrop-filter: blur(12px);
-}
-.ghead { background: color-mix(in srgb, var(--group) 92%, transparent); }
-.ghead .status { width: 14px; height: 14px; }
-.ghead .gc { color: var(--muted); font-weight: 500; font-size: 11px; font-variant-numeric: tabular-nums; }
-.ghead .gr { margin-left: auto; color: var(--muted); font-weight: 500; font-size: 11px; font-variant-numeric: tabular-nums; }
+/* Session 3 (queue-control pack, spec §4.1): ONE continuous list — the
+   group headers are retired (no Active/Queued/Completed headings). The
+   rows' own state treatments carry the structure: the status glyph, the
+   progress bar, the Queued #N chip and the quieter completed rows. */
 
 /* rows */
 /* Wide two-line row (spec §4.3, DECISIONS.md #5): line 1 = filename with the
@@ -360,6 +346,39 @@ kbd {
   .row.with-bar { grid-template-columns: 34px minmax(0, 1fr) auto; }
 }
 .row:hover { background: var(--hover); }
+/* Session 3 (queue-control pack, spec §4.3): the waiting rows' drag
+   affordance. The grip sits in the row's left padding lane — absolutely
+   positioned, so revealing it never shifts the row's columns — and stays
+   hidden until the row is hovered or focused, per the pack's "subtle
+   handle revealed on hover/focus; do not permanently clutter every row".
+   It is a real button: the keyboard path (arrow keys move the row, Enter
+   opens the menu) rides the app's own :focus-visible ring. Only waiting
+   rows carry it — updateRow clears it with the waiting state, so an
+   active, paused, failed or finished row has no affordance to drag. */
+.r-handle {
+  position: absolute; left: 3px; top: 50%; transform: translateY(-50%);
+  z-index: 3; width: 14px; height: 26px;
+  display: grid; place-items: center; padding: 0;
+  border: 0; background: none; border-radius: 5px;
+  color: var(--muted); cursor: grab; opacity: 0;
+  transition: opacity .08s;
+}
+.r-handle svg.ic { width: 14px; height: 17px; }
+.row:hover .r-handle, .row:focus-within .r-handle { opacity: 1; }
+.r-handle:focus-visible { opacity: 1; outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.r-handle:hover { color: var(--text-2); }
+/* A waiting row reads as movable while its grip is visible; the row being
+   dragged dims, and the drop target's insertion edge is a quiet accent
+   line on the row's own border rhythm — above the target's top edge or
+   below its bottom edge, the two places the moved row can land. */
+.row[draggable="true"] { cursor: default; }
+.row:hover[draggable="true"] .r-handle { cursor: grab; }
+.row.dragging { opacity: .45; }
+.row.drop-above { box-shadow: inset 0 2px 0 0 var(--accent); }
+.row.drop-below { box-shadow: inset 0 -2px 0 0 var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  .r-handle { transition: none; }
+}
 .row.sel { background: var(--active); }
 /* The file-identity tile (spec §4.2): the existing category family on the
    app's tile idiom (as .ftile and the download window's .tile), sized for
@@ -956,9 +975,6 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
    (it can still be added — that's explicit intent). */
 .grab-row .gk { display: inline-flex; align-items: center; gap: 4px; flex: none; height: 20px; padding: 0 8px; border-radius: 10px; background: var(--btn-bg); color: var(--muted); font-size: 11px; }
 .grab-row .gk .ic { width: 11px; height: 11px; }
-
-.gclear { margin-left: 10px; padding: 0 7px; height: 20px; border-radius: 5px; font-size: 11.5px; font-weight: 500; color: var(--muted); }
-.gclear:hover { background: var(--active); color: var(--text); }
 
 /* Settings → Categories (#30) */
 .cats-edit { gap: 6px; padding-top: 4px; }

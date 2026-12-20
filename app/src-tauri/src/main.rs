@@ -195,6 +195,7 @@ fn main() {
             commands::grab_page,
             commands::add_metalink,
             commands::download_next,
+            commands::reorder_queue,
             commands::set_queue,
             commands::open_in_browser,
             commands::is_media_url,

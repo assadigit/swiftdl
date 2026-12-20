@@ -4,7 +4,7 @@
 import "./styles.css";
 import { invoke, listen, currentWindow, $ } from "./api";
 import type { Item, Settings, IntegrationStatus, BrowserStatus, Incoming, ProbeInfo, Header, Status, Commands, UpdateInfo, PhoneLink } from "./api";
-import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, fmtNextStart } from "./util";
+import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, fmtNextStart, unifiedOrder, queuePositions, dropPosition, stepPosition } from "./util";
 import type { Category, FileTypeGroup, QueuePending } from "./util";
 
 const appWindow = currentWindow();
@@ -44,8 +44,14 @@ function statusIcon(it: StatusLike) {
 
 const pct = (it: StatusLike) => (it.size ? Math.min(100, (it.downloaded / it.size) * 100) : it.status === "completed" ? 100 : 0);
 const eta = (it: Item) => (it.speed > 0 && it.size ? (it.size - it.downloaded) / it.speed : Infinity);
-// Place in the waiting line (1 = next).
-const queuePos = (it: Item) => state.items.filter((i) => i.status === "queued").findIndex((i) => i.id === it.id) + 1;
+// Session 3 (queue-control pack): the waiting positions are computed once
+// per render from the authoritative items (their order among the waiting
+// IS the scheduler's execution priority) — `queuePositions` in util.ts.
+// meta()'s `Queued #N` chip, the menu's Move enablement and the drag
+// handle's aria all read this map, so every surface reports the same
+// numbers the backend would.
+let qpos: Map<number, number> = new Map();
+const queuePos = (it: Item) => qpos.get(it.id) || 0;
 const isActive = (it: Item) => it.status === "downloading" || it.status === "queued";
 const ext = (name: string) => (/\.([a-z0-9]{1,5})$/i.exec(name || "") || [])[1]?.toUpperCase() || "";
 const STATUS: Record<Status, string> = { downloading: "Downloading", queued: "Queued", paused: "Paused", completed: "Completed", error: "Failed" };
@@ -89,21 +95,17 @@ function visible() {
   const q = state.search.trim().toLowerCase();
   return state.items.filter((it) => (v ? v.test(it) : it.category === state.view) && matchesSearch(it, q));
 }
-const GROUPS: [Status, string][] = [
-  ["downloading", "Downloading"], ["queued", "Queued"], ["paused", "Paused"], ["error", "Failed"], ["completed", "Completed"],
-];
-function grouped(list: Item[]) {
-  return GROUPS.map(([s, title]) => {
-    const items = list.filter((i) => i.status === s);
-    // Waiting downloads are listed in the order they will start.
-    const queue = new Map(state.items.map((i, n) => [i.id, n]));
-    items.sort(s === "completed" ? (a, b) => (b.completedAt || 0) - (a.completedAt || 0)
-      : s === "queued" ? (a, b) => (queue.get(a.id) || 0) - (queue.get(b.id) || 0)
-      : (a, b) => b.addedAt - a.addedAt);
-    return { s, title, items };
-  }).filter((g) => g.items.length);
-}
-const orderIds = () => grouped(visible()).flatMap((g) => g.items.map((i) => i.id));
+// Session 3 (queue-control pack, spec §4.1): ONE continuous list — no
+// Active/Queued/Completed section headings, no separate Queue page. The
+// display order (unifiedOrder in util.ts) puts running work first and the
+// waiting work right behind it in the queue's own order, each block
+// keeping the arrangement the old grouped list had. It is a pure
+// derivation of the authoritative items: no view, search or future
+// display sort can ever write back into the scheduler's priority — the
+// only mutations are the reorder commands (reorder_queue /
+// download_next), which the backend acknowledges by pushing the next
+// items event.
+const orderIds = () => unifiedOrder(visible()).map((i) => i.id);
 
 // ---------- charts ----------
 function areaChart(canvas: HTMLCanvasElement, data: number[], { grid = false, fill = true } = {}) {
@@ -293,8 +295,16 @@ function runQueue(cmd: QueuePending) {
 }
 
 // ---------- list ----------
+// Session 3 (queue-control pack): one continuous list — the old status
+// section headers and their element pool are retired entirely with the
+// pack's "no section headings" rule; rows are keyed by download id.
 interface RowEl extends HTMLDivElement { _c: HTMLElement[]; _k: string[] }
-const rowEls = new Map<number, RowEl>(), headEls = new Map<string, HTMLDivElement>();
+const rowEls = new Map<number, RowEl>();
+// The drag-and-drop wire (spec §4.3): a private MIME type, so the app's
+// own dragged-URL drop overlay never mistakes a row drag for a dropped
+// link, and only waiting rows ever start one.
+const DRAG_MIME = "application/x-swiftdl-queue";
+let dragId: number | null = null;
 function makeRow(id: number): RowEl {
   const el = document.createElement("div") as RowEl;
   el.className = "row"; el.dataset.id = String(id);
@@ -306,10 +316,16 @@ function makeRow(id: number): RowEl {
   // full-width progress bar below. Completed rows keep the compact 2.2
   // single-line form (no bar — the corner check is the success indication).
   // The .r-act pill floats over the reserved right zone, covering no text.
-  el.innerHTML = `<span class="r-tile"><span class="r-type"></span><span class="r-status"></span></span><div class="r-lines"><div class="r-main"></div><div class="r-meta"></div></div><div class="r-bar" hidden></div><div class="r-act"></div>`;
-  const tile = el.firstElementChild as HTMLElement;
-  const lines = el.children[1] as HTMLElement;
-  el._c = [tile.children[0] as HTMLElement, tile.children[1] as HTMLElement, lines.children[0] as HTMLElement, lines.children[1] as HTMLElement, el.children[2] as HTMLElement, el.children[3] as HTMLElement]; el._k = [];
+  // The .r-handle grip (Session 3) is the waiting rows' drag affordance —
+  // revealed on hover/focus only, a real button so the keyboard path rides
+  // the same reorder command as the mouse (arrow keys move, Enter opens the
+  // menu).
+  el.innerHTML = `<button type="button" class="r-handle" hidden title="Reorder in queue — drag, or use the arrow keys">${icon("grip")}</button><span class="r-tile"><span class="r-type"></span><span class="r-status"></span></span><div class="r-lines"><div class="r-main"></div><div class="r-meta"></div></div><div class="r-bar" hidden></div><div class="r-act"></div>`;
+  const handle = el.firstElementChild as HTMLElement;
+  const tile = el.children[1] as HTMLElement;
+  const lines = el.children[2] as HTMLElement;
+  handle.setAttribute("aria-label", "Reorder in queue — drag, or use the arrow keys");
+  el._c = [tile.children[0] as HTMLElement, tile.children[1] as HTMLElement, lines.children[0] as HTMLElement, lines.children[1] as HTMLElement, el.children[3] as HTMLElement, el.children[4] as HTMLElement]; el._k = [];
   return el;
 }
 function set(el: RowEl, i: number, html: string) { if (el._k[i] !== html) { el._k[i] = html; el._c[i].innerHTML = html; } }
@@ -401,7 +417,15 @@ function updateRow(el: RowEl, it: Item) {
   // steps down to the secondary text ramp — still 7.0:1 light / 5.7:1 dark on
   // the row surface, so it stays comfortably legible.
   el.classList.toggle("done", it.status === "completed");
-  (el.firstElementChild as HTMLElement).title = it.category;
+  // Session 3 (spec §4.3): only waiting rows carry the drag affordance —
+  // the grip and the native draggable flag arrive and leave with the
+  // waiting state, so an active, paused, failed or finished row can never
+  // start a reorder drag (and a row that started mid-drag loses its own
+  // handle on the next authoritative render).
+  const handle = el.firstElementChild as HTMLElement;
+  handle.hidden = it.status !== "queued";
+  el.draggable = it.status === "queued";
+  (el.children[1] as HTMLElement).title = it.category;
   // The family glyph renders in the row tile's neutral muted grey
   // (owner decision, DECISIONS.md #39 — per-category colour tints were
   // retired), so the list reads as one surface.
@@ -422,37 +446,32 @@ function updateRow(el: RowEl, it: Item) {
   }
 }
 function renderList() {
-  const list = visible();
-  const nodes = [];
-  for (const g of grouped(list)) {
-    let h = headEls.get(g.s);
-    if (!h) { h = document.createElement("div"); h.className = "ghead"; headEls.set(g.s, h); }
-    // The Downloading aggregate speed is off the band (S3-3): the sidebar
-    // Network widget shows that same aggregate persistently, so relocating it
-    // would only duplicate it again and the header stays quiet (spec §4.1).
-    // The Completed total size stays — the accumulated size exists nowhere
-    // else.
-    const right = g.s === "completed" ? bytes(g.items.reduce((s, i) => s + (i.size || 0), 0)) : "";
-    const html = `${statusIcon({ status: g.s, size: 4, downloaded: 3 })}<span class="gt">${g.title}</span><span class="gc">${g.items.length}</span><span class="gr">${right}</span>${g.s === "completed" ? `<button type="button" class="gclear" data-clear title="Remove finished downloads from the list (the files stay)">Clear</button>` : ""}`;
-    if (h.innerHTML !== html) h.innerHTML = html;
-    nodes.push(h);
-    for (const it of g.items) {
-      let el = rowEls.get(it.id);
-      if (!el) { el = makeRow(it.id); rowEls.set(it.id, el); }
-      updateRow(el, it);
-      nodes.push(el);
-    }
+  // Session 3: the real waiting positions for this render — one map from
+  // the authoritative items, read by the Queued #N chip and the Move
+  // enablement (never recomputed from the visible order: a filtered view
+  // must not renumber the queue).
+  qpos = queuePositions(state.items);
+  const list = unifiedOrder(visible());
+  const nodes: HTMLElement[] = [];
+  for (const it of list) {
+    let el = rowEls.get(it.id);
+    if (!el) { el = makeRow(it.id); rowEls.set(it.id, el); }
+    updateRow(el, it);
+    nodes.push(el);
   }
   for (const id of rowEls.keys()) if (!byId(id)) rowEls.delete(id);
   const root = $("rows");
   if (root.children.length !== nodes.length || nodes.some((n, i) => root.children[i] !== n)) {
-    // Moving a row between groups re-inserts its element, which would drop a
-    // focused row action to the body — carry the focus across the move.
-    const btn = document.activeElement instanceof HTMLElement && document.activeElement.closest(".r-act") ? document.activeElement : null;
-    const slot = btn ? [...btn.parentElement!.children].indexOf(btn) : -1;
+    // A reorder re-inserts row elements, which would drop a focused row
+    // action to the body — carry the focus across the move.
+    const btn = document.activeElement instanceof HTMLElement && document.activeElement.closest(".r-act, .r-handle") ? document.activeElement : null;
     const rowOf = btn?.closest(".row") as HTMLElement | null;
     root.replaceChildren(...nodes);
-    if (rowOf && slot >= 0) (rowOf.querySelectorAll(".r-act button")[slot] as HTMLElement | undefined)?.focus();
+    if (rowOf && btn?.classList.contains("r-handle")) (rowOf.querySelector(".r-handle") as HTMLElement | undefined)?.focus();
+    else if (rowOf && btn) {
+      const slot = [...btn.parentElement!.children].indexOf(btn);
+      (rowOf.querySelectorAll(".r-act button")[slot] as HTMLElement | undefined)?.focus();
+    }
   }
 
   $("empty").hidden = list.length > 0;
@@ -943,6 +962,72 @@ async function downloadNext(it: Item) {
   const ok = await invoke("download_next", { id: it.id }).catch(() => false);
   toast(ok ? "Will download next" : "It's not waiting in the queue", ok ? "ok" : undefined);
 }
+// ---------- Session 3 (queue-control pack, spec §4.3): reordering ----------
+// Every mode — drag-and-drop, the menu's Move up / Move down, the drag
+// handle's arrow keys — resolves to ONE scheduler command, reorder_queue,
+// with Download next (move to front) keeping its own retained command.
+// The backend is the authority: it moves the item, persists the order and
+// pushes the next items event, and this UI only computes the target
+// position from the authoritative array (stepPosition / dropPosition in
+// util.ts) — so no display arrangement (view filter, search, the unified
+// block order itself) can ever leak into the execution priority.
+async function moveTo(it: Item, pos: number | null, silent = false) {
+  if (pos === null) return; // not waiting, or already at the edge — nothing to ask
+  try {
+    const landed = await invoke("reorder_queue", { id: it.id, pos });
+    if (!silent) toast(`Moved to Queued #${landed + 1}`, "ok");
+  } catch (e) {
+    // The refusal is the race answer: the item stopped waiting (it started
+    // while the drag or the menu was open) — the queue kept its order.
+    toast(esc(String(e)), "err");
+  }
+}
+const moveBy = (it: Item, delta: 1 | -1) => moveTo(it, stepPosition(state.items, it.id, delta));
+// The drag wire: only a waiting row ever starts a drag (updateRow clears
+// draggable with the waiting state); the drop target must be a waiting
+// row too. The custom MIME type keeps the app's own dragged-URL overlay
+// out of it, and every drag state is cleared in endDrag — on drop, on
+// dragend (cancel) and on the render that follows a backend push.
+function endDrag() {
+  dragId = null;
+  for (const el of $("rows").querySelectorAll(".dragging, .drop-above, .drop-below")) el.classList.remove("dragging", "drop-above", "drop-below");
+}
+$("rows").addEventListener("dragstart", (e) => {
+  const r = target(e).closest<HTMLElement>(".row");
+  const it = r ? byId(Number(r.dataset.id)) : undefined;
+  if (!r || !it || it.status !== "queued" || !e.dataTransfer) { e.preventDefault(); return; } // waiting rows only
+  dragId = it.id;
+  e.dataTransfer.setData(DRAG_MIME, String(it.id));
+  e.dataTransfer.effectAllowed = "move";
+  r.classList.add("dragging");
+});
+$("rows").addEventListener("dragover", (e) => {
+  if (dragId === null || !e.dataTransfer) return;
+  for (const el of $("rows").querySelectorAll(".drop-above, .drop-below")) el.classList.remove("drop-above", "drop-below");
+  const r = target(e).closest<HTMLElement>(".row");
+  const it = r ? byId(Number(r.dataset.id)) : undefined;
+  if (!r || !it || it.status !== "queued") { e.dataTransfer.dropEffect = "none"; return; } // waiting rows only
+  e.preventDefault();
+  e.dataTransfer.dropEffect = "move";
+  const rect = r.getBoundingClientRect();
+  r.classList.add(e.clientY > rect.top + rect.height / 2 ? "drop-below" : "drop-above");
+});
+$("rows").addEventListener("drop", async (e) => {
+  if (dragId === null) return;
+  e.preventDefault();
+  const r = target(e).closest<HTMLElement>(".row");
+  const below = r?.classList.contains("drop-below") ?? false;
+  const dragged = byId(dragId);
+  const anchor = r ? byId(Number(r.dataset.id)) : undefined;
+  endDrag();
+  if (!r || !dragged || !anchor) return;
+  // The race guard (model doc §6): if the dragged download started while
+  // the drag was in flight, there is nothing to reorder — the backend
+  // would refuse it anyway; the local check just keeps the toast honest.
+  if (dragged.status !== "queued") { toast(`${dragged.filename} started downloading — order kept`, "err"); return; }
+  await moveTo(dragged, dropPosition(state.items, dragged.id, anchor.id, below));
+});
+$("rows").addEventListener("dragend", endDrag);
 // A link that expired: copy the fresh one, then this carries on where it stopped.
 async function replaceLink(it: Item) {
   const url = await readClip();
@@ -961,6 +1046,14 @@ function itemMenu(it: Item, x: number, y: number, above = false, invoker?: HTMLE
     isActive(it) ? { icon: "pause", label: "Pause", keys: ["Space"], run: () => pause([it.id]) }
       : { icon: it.status === "error" ? "retry" : "play", label: it.status === "error" ? "Retry" : "Resume", keys: ["Space"], enabled: it.status !== "completed", run: () => resume([it.id]) },
     { icon: "retry", label: "Start over", enabled: it.status === "error" && !it.format && !it.torrentFiles, run: () => restart([it.id]) },
+    // Session 3 (spec §4.3): the queue-ordering actions, waiting rows
+    // only — Move up / Move down ride the same reorder_queue command as
+    // drag-and-drop, and Download next stays the retained move-to-front
+    // (the pack's "Move to front / Download next" pair, one behavior).
+    // The enablement reads the real waiting positions (qpos), so the
+    // entries grey out at the queue's edges.
+    { icon: "chevUp", label: "Move up", enabled: it.status === "queued" && queuePos(it) > 1, run: () => moveBy(it, -1) },
+    { icon: "chevDown", label: "Move down", enabled: it.status === "queued" && queuePos(it) < state.items.filter((i) => i.status === "queued").length, run: () => moveBy(it, 1) },
     { icon: "play", label: "Download next", enabled: it.status === "queued", run: () => downloadNext(it) },
     { icon: "open", label: "Download in browser", enabled: it.status === "error", run: () => act("browser", it) },
     { icon: "link", label: "Replace link from clipboard", enabled: it.status === "error" || it.status === "paused", run: () => replaceLink(it) },
@@ -973,16 +1066,10 @@ document.addEventListener("mousedown", (e) => { if (!target(e).closest<HTMLEleme
 document.addEventListener("contextmenu", (e) => { if (!target(e).closest<HTMLElement>("input, textarea")) e.preventDefault(); });
 
 // ---------- events ----------
-// Double-click is read from mousedown's click count: a live row's details
-// are replaced every half second, and "dblclick" doesn't fire when the
-// element under the first click is gone by the second.
-$("rows").addEventListener("click", async (e) => {
-  if (!target(e).closest<HTMLElement>("[data-clear]")) return;
-  const ids = state.items.filter((i) => i.status === "completed").map((i) => i.id);
-  if (!ids.length) return;
-  await call("remove", { ids, deleteFiles: false });
-  toast(`Cleared ${ids.length} from the list`, "ok");
-});
+// Session 3: the Completed group header's Clear button is retired with
+// the group headers themselves (the pack's one-continuous-list rule);
+// removing finished downloads stays available per row and per selection
+// (the row's context menu, Del on a selection, the selection menu).
 // Hover/focus row actions run the same act() paths as the context menu and
 // inspector (spec §4.4) — they only pick the command up from the button.
 $("rows").addEventListener("click", (e) => {
@@ -992,8 +1079,19 @@ $("rows").addEventListener("click", (e) => {
   const it = r ? byId(Number(r.dataset.id)) : undefined;
   if (it) act(b.dataset.a!, it, b);
 });
+// The drag handle opens the same item menu the row's More button does —
+// the keyboard path's discoverable home, with Move up / Move down /
+// Download next right at the top for a waiting row.
+$("rows").addEventListener("click", (e) => {
+  const h = target(e).closest<HTMLElement>(".r-handle");
+  if (!h || h.hidden) return;
+  const r = h.closest<HTMLElement>(".row");
+  const it = r ? byId(Number(r.dataset.id)) : undefined;
+  if (it) itemMenu(it, 0, 0, false, h);
+});
 $("rows").addEventListener("mousedown", (e) => {
   if (target(e).closest<HTMLElement>(".r-act")) return; // the buttons act on the row; don't also select it
+  if (target(e).closest<HTMLElement>(".r-handle")) return; // the grip reorders (drag or click), never selects
   const r = target(e).closest<HTMLElement>(".row"), it = r ? byId(Number(r.dataset.id)) : undefined;
   if (!it || e.button !== 0) return;
   if (e.detail === 2) { if (it.status === "completed") act("open", it); else toggle(it); return; }
@@ -1013,7 +1111,7 @@ $("rows").addEventListener("mousedown", (e) => {
   select(it.id, false);
 });
 $("rows").addEventListener("contextmenu", (e) => { const r = target(e).closest<HTMLElement>(".row"); const it = r ? byId(Number(r.dataset.id)) : undefined; if (it && state.picked.size > 1 && state.picked.has(it.id)) { e.preventDefault(); manyMenu(chosen(), e.clientX, e.clientY); } else if (it) { e.preventDefault(); itemMenu(it, e.clientX, e.clientY); } });
-$("list").addEventListener("mousedown", (e) => { if (!target(e).closest<HTMLElement>(".row") && !target(e).closest<HTMLElement>(".ghead") && !target(e).closest<HTMLElement>(".empty") && state.selected != null) { state.selected = null; render(); } });
+$("list").addEventListener("mousedown", (e) => { if (!target(e).closest<HTMLElement>(".row") && !target(e).closest<HTMLElement>(".empty") && state.selected != null) { state.selected = null; render(); } });
 $("inspector").addEventListener("change", async (e) => {
   const input = target(e) as HTMLSelectElement;
   const it = byId(state.selected);
@@ -1107,6 +1205,18 @@ document.addEventListener("keydown", (e) => {
     if (k === "ArrowDown" || k === "ArrowUp" || k === "Home" || k === "End") { e.preventDefault(); menuKey(k); return; }
   }
   if (document.querySelector("dialog[open]") || target(e).closest?.("input, textarea, select")) return;
+  // Session 3 (spec §4.3): the drag handle's keyboard path — with the grip
+  // focused, the arrow keys move the waiting row through the same
+  // reorder_queue command a drag resolves to, instead of walking the list.
+  // They take the handle's focus as their scope, exactly like the menu's
+  // own arrow handling above.
+  const grip = target(e).closest?.(".r-handle") as HTMLElement | null;
+  if (grip && !grip.hidden && (k === "ArrowUp" || k === "ArrowDown")) {
+    e.preventDefault();
+    const rowIt = byId(Number(grip.closest<HTMLElement>(".row")?.dataset.id));
+    if (rowIt) moveBy(rowIt, k === "ArrowUp" ? -1 : 1);
+    return;
+  }
   // A focused button (row action, header Clear) handles Space/Enter with its
   // native activation; firing the selected row's shortcut too would act on
   // two rows at once.

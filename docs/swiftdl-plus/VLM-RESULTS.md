@@ -1,3 +1,40 @@
+## Session 3 (queue-control pack) — two rounds on the unified list and its reorder affordances (2026-12-20)
+
+Round 1 (light 1920 running, glm-5.3-flash) flagged four finds on the
+first draft: (1) the drag grip rendered as "clipped/stunted dot
+fragments" — REAL: the grip's dots inherited the icon set's fill="none"
+outline treatment, and a 1.35-unit dot stroked at 1.6 scaled into the
+11px icon is a broken sub-pixel ring; fixed with solid filled dots
+(r 1.5) at a 14x17 icon scale, pixel-verified as a crisp 2x3 dot grid
+(three y-clusters, two columns in the capture). (2) "grips visible on
+one waiting row but not the other" — BY DESIGN: the grip is
+hover/focus-revealed, so exactly the hovered row shows it (round 2
+confirmed "grip handle visible only on hovered row"). (3) "completed
+rows not visually quieter" — REFUTED with computed styles: the
+completed filename reads --text-2 rgb(78,86,79) against the active
+--text rgb(46,52,47), the deliberate readable-but-quieter 4.1 step.
+(4) the error text "truncated mid-word" — REFUTED: the trailing "..." is
+the .r-err CSS ellipsis at its 46%/300px cap (the pre-existing 2.2
+treatment; round 2 read the same text as "truncates cleanly with
+ellipsis").
+
+Round 2 (after the grip fix; dark 1920 running, light 820, light 1120,
+light 1920 paused, light 1440): all five captures clean — continuous
+list with no headings, Queued #N positions, icon-only toolbar at 820
+with every command still visible, graphite dark with readable
+green/amber, no overlap or clipping. Two flags triaged: (a) round 2a's
+"grip dots visible on non-hovered waiting rows" — REFUTED with DOM +
+pixel parity: the non-hovered handles compute opacity 0, and the grip
+zone's dark-pixel count on a non-hovered waiting row (6) equals a
+downloading row's (6) — the ink the VLM read is the row's own bar/tile
+treatment, not a grip; (b) round 2c's "the Paused chip says 1 paused
+but four rows are paused" — REFUTED as the documented Session 2 count
+semantics (DECISIONS #67): the chip's "· K paused" counts only
+user-paused work (lofi-sessions, the one the user paused); the three
+global-held rows are the hold's own work, reported by the chip's Paused
+state itself, never recounted as waiting or paused (ev-final-state.json
+carries the same shape: 2 waiting · 1 paused beside four paused rows).
+
 ## Session 24.1 — two compare rounds on the owner's empty-dashboard pass (2026-12-20)
 
 The pass's own VLM record (folded into this file with the 24.2 cut;

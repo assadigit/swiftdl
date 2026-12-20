@@ -389,6 +389,15 @@ pub fn download_next(m: Mgr, id: u64) -> bool {
     m.download_next(id)
 }
 
+/// Session 3 (queue-control pack): moves a waiting download to a position
+/// in the queue (0-based among the waiting, clamped to the end) — the one
+/// reorder operation drag-and-drop, Move up/Move down and the drag
+/// handle's arrow keys all share. Refuses anything that is not waiting.
+#[tauri::command]
+pub fn reorder_queue(m: Mgr, id: u64, pos: usize) -> Result<usize, String> {
+    m.reorder_queue(id, pos)
+}
+
 /// Assigns a waiting download to a named queue (empty means default).
 #[tauri::command]
 pub fn set_queue(m: Mgr, id: u64, queue: String) -> Result<(), String> {

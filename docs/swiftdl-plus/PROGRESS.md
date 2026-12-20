@@ -546,6 +546,111 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 3 — Queue-control pack: the unified list, queue positions and reordering (2026-12-20)
+
+Executed the pack's **Session 3 only** (resumed from the Session 2
+checkpoint `74953f2`, clean re-synced clone; the compile environment
+rebuilt from scratch per SETUP-RUST-ENV.md — rustc 1.100.1, the
+GTK/WebKit sysroot with the libdbus fix, `CARGO_PROFILE_DEV_DEBUG=0`;
+visual QA on the mock through vite at 127.0.0.1:5199):
+
+- **One continuous list** — the five `ghead` status sections are
+  retired (markup, renderer, element pool and styles); the list is
+  one sequence of rows whose own treatments carry the state, ordered
+  by the pure `unifiedOrder` derivation (util.ts, run directly by
+  the new §19b contract matrix): running work first in vector
+  order, the waiting line right behind it in the queue's own order,
+  then paused/failed newest-first and completed newest-first — each
+  block keeping exactly the arrangement the grouped list had. No
+  Active/Queued headings, no separate Queue page (§19 pins both).
+- **Real Queued #N positions** — one `qpos` map per render from
+  `queuePositions(state.items)` (the authoritative order, never the
+  visible one), read by the `Queued · #N` chip, the menu's Move
+  enablement and the toasts; a search, a view filter or a narrow
+  window never renumbers the queue (§19b).
+- **The one reorder operation** — a new `reorder_queue(id, pos)`
+  Rust command: `reorder_queued` moves a waiting item to a 0-based
+  position among the waiting (clamped to the end), preserves every
+  other record's relative order, runs under the same mutex
+  `schedule()` plans under, and persists through the existing
+  `save()` — the items-vector order IS the priority, so no new
+  state, no migration. Drag-and-drop, Move up/Move down and the
+  grip's arrow keys all resolve to this one command (one `invoke`
+  call site, `moveTo`, pinned by §19); `download_next` is retained
+  verbatim as move-to-front, and the Rust test pins
+  `reorder_queued(…, 0)` ≡ `move_to_front_queued` order-for-order.
+- **Drag for waiting rows only** — a six-dot grip button in the
+  row's left padding lane, revealed on hover/focus (never shifting
+  the columns); `draggable` and the grip arrive and leave with the
+  waiting state, the drop target must be a waiting row too, and the
+  drag rides a private MIME type so the app's dragged-URL overlay
+  never reacts. Insertion edges render as accent lines on the
+  target row (above/below the pointer's half); a cancelled drag
+  clears every state.
+- **The mid-drag race** — resolved as a refusal on both ends:
+  `reorder_queued` returns `None` for anything not waiting (the
+  dispatch won the lock first) and the drop handler checks the
+  dragged item's live status for the honest "started downloading —
+  order kept" toast; the serialization is structural (the single
+  mutex), and the both-orders race is pinned in Rust
+  (`an_item_that_started_mid_drag_is_never_reordered`).
+- **Keyboard + menu** — the grip is a real button: focused arrow
+  keys move the row through `moveBy` (scoped ahead of the list
+  navigation in the global keydown), Enter/Space opens the same
+  item menu; the menu gains Move up / Move down (chevrons, enabled
+  at the queue's edges from the real positions) beside the retained
+  Download next.
+- **Display sort can never mutate priority** — `unifiedOrder` is a
+  pure non-mutating derivation, `dropPosition`/`stepPosition`
+  compute targets in authoritative space, no display-sort state
+  exists (none added); §19 pins the reorder call sites and the
+  render paths' purity, §19b pins the display-sort-never-mutates
+  invariant behaviorally. The selection bulk menu stays wholly
+  separate from the global queue commands (§19).
+- **Retired with the headings** — the Completed group's Clear
+  button (removal stays per row and per selection: the row menu,
+  Del) — DECISIONS #68e, CHANGELOG Changed.
+- **Mock fidelity** — `reorder_queue` and a truthful `download_next`
+  implemented in mock.ts with the manager's semantics (waiting
+  only, clamp, refuse, emit), so dev-mode QA exercises the same
+  behavior the Rust side pins.
+
+The QA round: the live mock's schedule was frozen with the real
+`pause_queue` command for deterministic interaction evidence (the
+simulation otherwise promotes waiting rows mid-capture), the waiting
+line seeded through the real `add_download`. 8 PIL-verified captures
+in `docs/swiftdl-plus/qa/session-3-queue/` (1920 running light+dark
+with the hovered grip, 1920 paused light+dark, 1440, 1120, 820
+light+dark) plus 4 DOM-truth files (ev-unified-order,
+ev-final-state, ev-interactions with the full interaction matrix:
+native drag renumber, grip-arrow keyboard move with focus preserved,
+menu Move up/down edge enablement, Download next landing, illegal
+drags refused on both source and target). VLM round 1 found one real
+defect — the grip's dots inherited the icon set's `fill="none"`
+outline and rendered as broken sub-pixel rings at 11px — fixed with
+solid filled dots at a 14×17 scale and pixel-verified as a crisp 2×3
+grid; its other three flags were refuted with computed styles and
+pixel parity (VLM-RESULTS "Session 3"). Round 2 across the five
+remaining captures: clean, with its two flags refuted on the record
+(non-hovered grips are opacity 0 with byte-identical grip-zone ink;
+the "1 paused" count is the Session 2 user-paused-only semantics).
+Full battery green: `npm run build`, `npm run check` (the 15 prior
+contract groups + the new §19 unified-list source contract and §19b
+behavioral matrix), `node tools/test_extension.cjs` (exit 0 from the
+repo root — the harness is cwd-sensitive, CI runs it there),
+`cargo test --workspace` **142/0/11** (app 126 = the Session 2's 120
++ the 6 new `queue_reorder_tests`; engine 16). Committed as
+`feat(queue-ui): support unified list queue ordering`; pushed to
+`main`.
+
+**Risks / blockers:** the Session 2 carried risk stands unchanged
+(the Resume-mid-transition stranding race is UI-guarded, not yet
+Rust-hardened — DECISIONS #67d; per-row resume still works). The
+Actions capacity wall was re-tested fresh at this push (see
+TEST-RESULTS). No Windows/macOS in the sandbox — the drag gesture's
+real WebView2 feel stays the owner's to spot-check.
+
+
 ## Session 2 — Queue-control pack: the main toolbar and the aggregate queue status (2026-12-20)
 
 Executed the pack's **Session 2 only** (resumed from the Session 1

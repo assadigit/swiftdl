@@ -17,6 +17,13 @@ const P: Record<string, string> = {
   chevron: '<path d="m9.5 6 6 6-6 6"/>',
   chevDown: '<path d="m6 9.5 6 6 6-6"/>',
   chevUp: '<path d="m6 14.5 6-6 6 6"/>',
+  // Session 3 (queue-control pack): the waiting rows' drag handle — a
+  // six-dot grip, the established "this row moves" mark. The dots are
+  // SOLID (fill overrides the icon set's fill=none stroke outline: an
+  // outlined 1.4-unit dot stroked at 1.6 renders as a broken sub-pixel
+  // ring at the grip's 14px scale — the VLM round's find) and sized to
+  // stay crisp dots, not specks, at that scale.
+  grip: '<g fill="currentColor" stroke="none"><circle cx="9" cy="5.75" r="1.5"/><circle cx="15" cy="5.75" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18.25" r="1.5"/><circle cx="15" cy="18.25" r="1.5"/></g>',
   x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   folder: '<path d="M3.5 7.5A2 2 0 0 1 5.5 5.5H9l2 2h7.5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
   open: '<path d="M14 4.5h5.5V10M19.5 4.5 11 13M18 14v4a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 18V8a1.5 1.5 0 0 1 1.5-1.5h4"/>',
@@ -394,4 +401,75 @@ export function queueView(items: QueueItemLike[], s: QueueSettingsLike, now: num
 
   const word = { running: "Running", paused: "Paused", scheduled: "Scheduled", idle: "Idle", pausing: "Pausing…", resuming: "Resuming…" }[state];
   return { state, word, counts, active, waiting, userPaused, nextStart, canStart, canPause, canResume };
+}
+
+// ---------- Session 3 (queue-control pack): the unified list's order ----------
+// Pure derivations of the one continuous list's display order and the
+// waiting queue's real positions — functions of the authoritative items
+// the backend last pushed, never of the DOM. They stay standalone like
+// the Session 2 queue helpers so the contract test (§19b) runs them
+// directly, and main.ts only binds DOM to them. Two invariants live
+// here, both pinned by tests: the waiting order these functions read is
+// the scheduler's own execution priority (the items-vector order among
+// the waiting — queuePositions/dropPosition/stepPosition all compute in
+// that space), and NO display arrangement — this block order, a view
+// filter, a search, or any future sort — ever writes back: the only
+// mutation paths are the reorder commands (spec §4.1/§4.3).
+
+/** The item fields the order derivations read. */
+export interface OrderItem { id: number; status: string; addedAt: number; completedAt: number | null }
+
+/** The one continuous list's display order (spec §4.1): currently
+ *  running work first so it is easy to identify, the waiting work right
+ *  behind it in its explicit queue order (the execution priority itself),
+ *  then the stopped and finished records — each block keeping the
+ *  arrangement the old grouped list had (paused/failed newest first,
+ *  completed newest first). No section headings: the rows' own state
+ *  treatments carry the structure. */
+export function unifiedOrder<T extends OrderItem>(items: T[]): T[] {
+  const rank = (s: string) => s === "downloading" ? 0 : s === "queued" ? 1 : s === "paused" ? 2 : s === "error" ? 3 : 4;
+  const vec = new Map(items.map((i, n) => [i.id, n]));
+  return [...items].sort((a, b) => {
+    const ra = rank(a.status), rb = rank(b.status);
+    if (ra !== rb) return ra - rb;
+    if (a.status === "completed") return (b.completedAt || 0) - (a.completedAt || 0);
+    if (a.status === "downloading" || a.status === "queued") return (vec.get(a.id) || 0) - (vec.get(b.id) || 0);
+    return b.addedAt - a.addedAt;
+  });
+}
+
+/** The real waiting positions, 1-based, in the scheduler's own order —
+ *  the `Queued #N` chip's truth. Derived from the authoritative items
+ *  array (its order among the waiting IS the execution priority), so a
+ *  re-render after any display arrangement reports the same numbers. */
+export function queuePositions(items: { id: number; status: string }[]): Map<number, number> {
+  const pos = new Map<number, number>();
+  let n = 0;
+  for (const i of items) if (i.status === "queued") pos.set(i.id, ++n);
+  return pos;
+}
+
+/** The target position (0-based among the waiting) for a drop of
+ *  `draggedId` onto the `anchorId` row — `below` when the pointer sat in
+ *  the anchor's lower half. Computed in the authoritative waiting order
+ *  (not the visible one), so a view filter or search hiding rows between
+ *  the two cannot misplace the move. Null when either id is not waiting
+ *  any more — the mid-drag race answer: the drop resolves to nothing
+ *  rather than corrupting the order. */
+export function dropPosition(items: { id: number; status: string }[], draggedId: number, anchorId: number, below: boolean): number | null {
+  if (!items.some((i) => i.id === draggedId && i.status === "queued") || !items.some((i) => i.id === anchorId && i.status === "queued")) return null;
+  const without = items.filter((i) => i.status === "queued" && i.id !== draggedId);
+  const at = without.findIndex((i) => i.id === anchorId);
+  return at < 0 ? null : at + (below ? 1 : 0);
+}
+
+/** The target position (0-based among the waiting) for one Move up
+ *  (delta -1) or Move down (delta +1) step, in the authoritative order.
+ *  Null when the item is not waiting, or already at the step's edge. */
+export function stepPosition(items: { id: number; status: string }[], id: number, delta: 1 | -1): number | null {
+  const waiting = items.filter((i) => i.status === "queued");
+  const cur = waiting.findIndex((i) => i.id === id);
+  if (cur < 0) return null;
+  const to = cur + delta;
+  return to >= 0 && to < waiting.length ? to : null;
 }

@@ -7,6 +7,28 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- The main download list is now **one continuous list**: the
+  Downloading / Queued / Paused / Failed / Completed section headings
+  are gone, and every row carries its state in its own treatment —
+  the progress bar, speed and ETA while downloading, the amber pause
+  bars, the quieter completed rows — with currently running work at
+  the top and the waiting line right behind it in the exact order the
+  queue will start it.
+- Waiting downloads can now be **reordered right in the list**: drag a
+  waiting row by the six-dot grip that appears on hover or keyboard
+  focus (a green line marks where it will land), or use the new
+  **Move up** / **Move down** entries in the row's menu. The grip is a
+  real button: focus it and the arrow keys move the row, Enter opens
+  the same menu. **Download next** stays as the move-to-front action.
+  Every one of these paths rides the same scheduler operation, which
+  refuses anything that is not waiting any more — a download that
+  started while you were dragging simply keeps its place and the list
+  tells you so — and the new order is saved with the queue, so it
+  survives restarting SwiftDL.
+- Waiting rows show their real place in line, `Queued · #N`, computed
+  from the queue's own order — never from the visible list, so a
+  search, a category view or a smaller window never renumbers the
+  queue.
 - The main toolbar now carries the four queue commands: **New download**,
   **Start queue**, **Pause queue** and **Resume queue**, with the
   aggregate queue state beside them — `Running · 2 active · 5 waiting`,
@@ -27,6 +49,10 @@ uses [Semantic Versioning](https://semver.org/).
   time when the schedule is what holds the queue back.
 
 ### Changed
+- The "Clear" button that sat on the Completed section heading is
+  retired with the headings themselves: removing finished downloads
+  stays available per row (the context menu's Remove, or select rows
+  and press Del) — nothing else about the completed rows changes.
 - The header's view-scoped "Pause all" / "Resume all" buttons are
   retired, replaced by the always-visible queue commands; pausing or
   resuming every download individually remains available in the command
