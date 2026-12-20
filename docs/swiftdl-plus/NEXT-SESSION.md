@@ -1,16 +1,27 @@
 # SwiftDL+ — Next Session Prompt
 
-> **Active directive: none open — Release 0.11.0 shipped.** The owner's
-> second post-plan directive batch (the About fork button, the Torrents
-> magnet category, the Queue settings tab) was executed in Session 25.1
-> per `docs/swiftdl-plus/SESSION-25-SPEC.md` ("Shipped", commit
-> `8718ab2`) and **released as v0.11.0** in Session 25.3 on the owner's
-> "push commit release" wrap-up directive (commit `8694e0c`, tag
-> `v0.11.0`, release 489736683 — live, latest, 4 assets, DECISIONS
-> #64). **The next session works only on what the owner next
-> directs.**
+> **Active directive: the queue-control implementation pack — execute
+> Session 1 next.** The owner placed
+> `SWIFTDL-QUEUE-CONTROL-IMPLEMENTATION-PACK.zip` in the repo root
+> (commit `f82e37b`, 2026-12-20) and directed its seven-session
+> autonomous execution. **Session 0 (audit, architecture map,
+> capability matrix, Sessions 1–6 code-touchpoint plan) is COMPLETE** —
+> see `docs/swiftdl-plus/QUEUE-CONTROL-SESSION-0-AUDIT.md`, the
+> PROGRESS.md Session 0 entry and DECISIONS #65. **The next session is
+> the pack's Session 1 only: the authoritative global manual queue
+> hold/resume semantics, pause ownership, persistence across restart,
+> Start-queue vs Resume-queue, the explicit Start-download override and
+> the global concurrency ceiling across named queues — Rust state and
+> tests first, no UI redesign yet.** Work main-only, resume from the
+> Session 0 commit, rebuild the compile environment per SETUP-RUST-ENV.md
+> (the full battery is mandatory again from Session 1: it changes Rust),
+> and follow the pack's EXECUTION-RULES + this file's standing rules.
 >
-> **If the owner says "release it" again:** whatever the next directive
+> **If the owner says "release it" during the pack:** whatever
+> `[Unreleased]` has accumulated cuts per the flow below — the note
+> stands unchanged.
+>
+> **If the owner says "release it" again (the standing note):** whatever the next directive
 > accumulates in CHANGELOG `[Unreleased]` (empty at this writing —
 > v0.11.0 took its entry) cuts per the UX-REFRESH-AND-UPSTREAM-MIRROR-
 > SPEC §7 flow the 0.9.9–0.11.0 cuts used — bump versions, move

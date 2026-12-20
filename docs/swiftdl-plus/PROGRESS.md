@@ -546,6 +546,57 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 0 — Queue-control pack: repository audit, architecture map & Session-1 contract (2026-12-20)
+
+The owner placed `SWIFTDL-QUEUE-CONTROL-IMPLEMENTATION-PACK.zip` in the
+repo root (commit `f82e37b`, on top of the 25.3 records) — the approved
+IDM-inspired queue-control direction (visible Start/Pause/Resume queue
+toolbar commands, persistent global hold with pause ownership, the
+global concurrency ceiling, main-list drag reordering, Settings → Queue
+power scheduling, and a safe scheduled shutdown). This session executed
+the pack's **Session 0 only**: extracted and read all nine pack
+documents, re-cloned `main` (clean, synced), and audited the actual
+implementation end-to-end — engine pause/checkpoint path
+(`crates/engine` `.swiftdl`/`.part` machinery), the manager/scheduler
+(`manager.rs` `schedule()`/`tick()`/`finish()`/`power()`, single-mutex
+dispatch), queue data flow UI → commands → manager → engine, settings
+persistence (settings.json/downloads.json serde-default migration
+pattern), tray/lifecycle, the main-window surfaces, and the CI/release
+workflows. Findings, the existing-vs-required capability matrix, the
+confirmed state/persistence design, and the code-touchpoint plan mapped
+to the pack's Sessions 1–6 live in
+`docs/swiftdl-plus/QUEUE-CONTROL-SESSION-0-AUDIT.md`.
+
+Key audit truths: the global simultaneous-download ceiling **already
+exists in code** (`free = max_concurrent − running.len()` at dispatch,
+per-queue caps subordinate) and needs tests + primary UI framing, not
+a new mechanism; the global manual hold and pause ownership **do not
+exist** (Status::Paused conflates all origins); the main list is
+currently **status-grouped with headers** (the pack's end state is one
+continuous list — Session 3's structural change); `when_done` fires
+while paused/failed items exist with no failure review; `power()` is a
+direct process spawn with no injectable boundary (scheduled shutdown is
+entirely new); README's "Settings → Speed" named-queues line was stale
+(fixed this session — the blueprint's one permitted docs-only
+correction) and `main.ts`'s queue validation still calls
+`showTab("speed")` although the fields live on Queue (recorded; a code
+fix scheduled for Session 4).
+
+Checks at baseline `f82e37b`: `npm run check` PASS (15 contract
+groups), `node tools/test_extension.cjs` PASS, `cargo test -p
+swiftdl-engine` 16/16 PASS (rustc 1.100.1 installed this session). Full
+`cargo test --workspace` deferred to Session 1 (no behavior changed; the
+app crate needs the SETUP-RUST-ENV.md sysroot). CHANGELOG untouched —
+`[Unreleased]` stays empty per convention (no user-facing change).
+Committed as `docs(queue): map current architecture and implementation
+plan`; pushed to `main`.
+
+**Risks / blockers:** the standing Actions capacity wall (report CI
+status honestly); no Windows/macOS in the sandbox (platform power code
+verified by unit tests with fakes; real-machine checks stay the
+owner's).
+
+
 ## Session 25.3 — Release 0.11.0 cut on the owner's "push commit release" directive (2026-12-20)
 
 The wrap-up directive of the Session 25 handoff ("give me prompt for the

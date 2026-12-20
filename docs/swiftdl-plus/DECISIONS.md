@@ -2504,6 +2504,33 @@ at the repo root).
     owner's to trigger). NEXT-SESSION.md refreshed for the next
     directive; no open directive remains.
 
+65. **Queue-control Session 0 — the owner's queue-control
+    implementation pack accepted as the active plan; audit recorded.**
+    The owner placed `SWIFTDL-QUEUE-CONTROL-IMPLEMENTATION-PACK.zip` in
+    the repo root (commit `f82e37b`, 2026-12-20) and directed its
+    seven-session autonomous execution starting with Session 0. The pack
+    is the governing product contract for the queue-control line (its
+    README/DECISIONS/spec are the owner-approved decisions); its
+    EXECUTION-RULES fit the house rules (resume from repo state, main
+    only, honest QA, scheduler authoritative, no engine replacement).
+    Session 0 audited the real code and recorded the map, capability
+    matrix, confirmed state/persistence design and the Sessions 1–6
+    code-touchpoint plan in
+    `docs/swiftdl-plus/QUEUE-CONTROL-SESSION-0-AUDIT.md` (PROGRESS
+    Session 0 entry same commit). Material audit resolutions: the
+    global `max_concurrent` ceiling already exists in `schedule()` (keep
+    it; add invariant tests and make it primary in the Queue tab copy);
+    the continuous-list end state means replacing the current
+    status-group headers (Session 3, per the visual direction);
+    `when_done` must stop firing with paused/failed items and gain a
+    failure review gate (Session 5); the scheduled shutdown is new and
+    gets an injectable power adapter (never a live power call in
+    tests); the one stale README named-queues line was corrected
+    docs-only per the blueprint's allowance; the `showTab("speed")`
+    queue-validation leftover was recorded for Session 4. CHANGELOG
+    stays empty for the audit commit (no user-facing change; the pack's
+    behavior changes open `[Unreleased]` from Session 1).
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no
