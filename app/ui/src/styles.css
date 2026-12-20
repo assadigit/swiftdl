@@ -863,6 +863,15 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 .custom { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
 .custom input { width: 90px; height: 28px; padding: 0 9px; border: 0; border-radius: 7px; box-shadow: inset 0 0 0 1px var(--border-2); background: none; outline: none; font-weight: 550; user-select: text; }
 .custom input:focus { box-shadow: inset 0 0 0 1px var(--accent-text), 0 0 0 3px var(--accent-soft); }
+/* Session 4 (queue-control pack): the scheduled shutdown's date+time
+   needs the wider field a datetime-local value is; the disabled state
+   keeps the remembered moment visible while the switch is off. */
+.custom input[type="datetime-local"] { width: 185px; font-weight: 500; color: var(--text-2); }
+.custom input[type="datetime-local"]:disabled { color: var(--muted); opacity: .7; }
+/* The queue-order explainer's borderless return link (the onboarding
+   .link-btn is the reference idiom). */
+.q-note .link-btn { flex: none; height: 26px; padding: 0 8px; border-radius: 6px; color: var(--accent-text); font-weight: 550; white-space: nowrap; }
+.q-note .link-btn:hover { background: var(--accent-soft); }
 
 /* extension install guide */
 .guide { width: 480px; }

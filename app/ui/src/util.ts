@@ -328,6 +328,48 @@ export function nextDailyOpen(start: string, end: string, now: number): number |
   return d.getTime();
 }
 
+// Session 4 (queue-control pack, spec §5.4): the scheduled shutdown's
+// local date/time, as pure derivations the Settings form stages and the
+// §20b matrix runs — never a second copy of the moment in the DOM.
+
+/** The value a datetime-local input carries for a moment, in the user's
+ *  local time: `YYYY-MM-DDTHH:mm`, or "" for no moment. */
+export function localInputOf(ms: number): string {
+  if (!ms) return "";
+  const d = new Date(ms);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/** The moment a datetime-local value names, interpreted as LOCAL time
+ *  (the input never carries an offset). 0 when the value is blank or
+ *  does not name a real moment. */
+export function parseLocalInput(v: string): number {
+  const t = Date.parse(v);
+  return Number.isNaN(t) ? 0 : t;
+}
+
+/** The scheduled shutdown's save-time problem, or null when the staged
+ *  form may save: an armed schedule needs a real future local time —
+ *  a past one can never fire, so the user is asked to move it or clear
+ *  the switch, never silently saved as a shutdown that will not happen. */
+export function shutdownProblem(on: boolean, at: number, now: number): string | null {
+  if (!on) return null;
+  if (!at) return "Pick a date and time for the scheduled shutdown, or turn it off.";
+  if (at <= now) return "That time has already passed. Pick a new one, or turn the switch off.";
+  return null;
+}
+
+/** The Date and time row's hint under the scheduled shutdown: the armed
+ *  moment in the user's own words for their own clock, or what the row
+ *  is waiting for. */
+export function shutdownHint(on: boolean, at: number, now: number): string {
+  if (!on) return "Your local time — SwiftDL+ turns the computer off once, at this moment";
+  if (!at) return "Pick a local date and time";
+  if (at <= now) return "That time has passed — pick a new one";
+  return `At ${new Date(at).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })} — SwiftDL+ pauses every download and turns the computer off`;
+}
+
 export type QueueState = "running" | "paused" | "scheduled" | "idle" | "pausing" | "resuming";
 export interface QueueView {
   state: QueueState;

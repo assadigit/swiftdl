@@ -1,0 +1,51 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "file": "vlm/round1-queue-light.json",
+      "findings": [
+        {
+          "severity": "real defect",
+          "what": "the 'Maximum simultaneous downloads' explanation was ellipsis-truncated by .sr-text span's nowrap ('\u2026across every \u2026')",
+          "fix": "the .wrap idiom on the row's sr-text"
+        },
+        {
+          "severity": "real defect",
+          "what": "the 'Queue order' note was ellipsis-truncated and crowded the Show the main list link",
+          "fix": "the same .wrap idiom"
+        },
+        {
+          "severity": "not a defect (pre-existing)",
+          "what": "settings sidebar/panel tonal boundary; seg flush against the card edge; scroll occlusion at the footer \u2014 all unchanged v0.11.0 settings idioms, out of Session 4's scope"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "file": "vlm/round2-verify.json",
+      "findings": [
+        {
+          "severity": "verified fixed",
+          "what": "'Maximum simultaneous downloads' ends 'across every queue'; 'Queue order' ends 'down in its menu' \u2014 full sentences, no ellipsis"
+        },
+        {
+          "severity": "verified",
+          "what": "armed shutdown renders: switch on, datetime field filled and wide enough, hint readable ending 'and turns the computer off'"
+        },
+        {
+          "severity": "verified",
+          "what": "dark scrolled view: the shutdown, date/time, start-at and daily-window groups render cleanly; only the pre-existing footer scroll occlusion noted"
+        }
+      ]
+    }
+  ],
+  "verdict": "both round-1 defects fixed and pixel-verified in round 2; no remaining Session-4 defects",
+  "captures": [
+    "queue-tab-light.png",
+    "queue-tab-dark.png",
+    "queue-tab-dark-scrolled.png",
+    "shutdown-armed-light.png",
+    "validation-light.png"
+  ],
+  "reviewed_at": "2026-12-20T10:28:47.005644Z"
+}

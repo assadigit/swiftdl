@@ -977,10 +977,16 @@ console.log("Updater cluster part 2 holds (Session 23 §23: the install flow har
     assert.ok(speed24.includes(`id="${id}"`), `the Speed panel must keep ${id} (Session 25 §4)`);
   }
   assert.ok(!speed24.includes("<h2>Automation</h2>"), "the retired Automation heading must be gone from Speed (Session 25 §4)");
-  // The owner's three rows move verbatim — the words are the owner's own.
-  assert.ok(queue24.includes("<b>Connections per download</b><span>More connections are faster on servers that limit each one</span>"), "Connections per download must move verbatim, owner's words (Session 25 §4)");
-  assert.ok(queue24.includes("<b>Simultaneous downloads</b><span>Others wait in the queue</span>"), "Simultaneous downloads must move verbatim, owner's words (Session 25 §4)");
-  assert.ok(queue24.includes("<b>Named queues</b><span>One per line as name = limit, for example Large files = 1. The overall simultaneous-download limit still applies. Removed queues move their downloads to Default.</span>"), "Named queues must move verbatim, owner's words (Session 25 §4)");
+  // The owner's three rows moved verbatim in v0.11.0 — Session 4 of the
+  // queue-control pack (spec §5.1) then superseded the wording: the
+  // pack's own product contract makes Maximum simultaneous downloads the
+  // PRIMARY section with its human explanation, states the named-queue
+  // subordination outright, and separates connections-per-download as its
+  // own group so it is never confused with how many downloads run at once.
+  // The rows (and their owner-named ids) stayed; the words are the pack's.
+  assert.ok(queue24.includes("<b>Maximum simultaneous downloads</b><span>Maximum downloads running at the same time, across every queue</span>"), "the primary section is the pack §5.1 wording (Session 4 superseded the v0.11.0 'Simultaneous downloads' label)");
+  assert.ok(queue24.includes("<b>Connections per download</b><span>More connections are faster on servers that limit each one. This is how many pieces one download splits into — separate from how many downloads run at once</span>"), "Connections per download stays, with the distinct-concept clarifier the pack §5.1/Session 4 asks for");
+  assert.ok(queue24.includes("<b>Named queues</b><span>One per line as name = limit, for example Large files = 1. A queue's limit can lower this maximum for its own downloads, never raise it. Removed queues move their downloads to Default.</span>"), "Named queues states the subordinate-cap relationship outright (Session 4 superseded 'The overall simultaneous-download limit still applies')");
 }
 console.log("Session 25 owner batch holds (§24: the About panel's fork button rides open_url at assadigit/swiftdl and no other origin; the Torrents gate group — the sixth group across all four synchronized copies, the magnet hand-off and the clipboard offer following it, T12 flipped and T22/T23 in the fixture; the Queue settings tab carrying the three owner-named rows and the queue-timing card out of Speed, which keeps its limit and network rows)");
 
@@ -1311,4 +1317,156 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   assert.deepEqual(u.unifiedOrder(displaySorted).map((i) => i.id).slice(0, 2), [1, 2], "the unified order still leads with the running work and the queue's own waiting order");
   assert.deepEqual(displaySorted.map((i) => i.id).slice(0, 2), [1, 2], "and the display copy was never written back");
   console.log("Session 3 unified order semantics hold (§19b: running-first block order with the waiting in queue order, real 1-based positions, drop and step targets in authoritative space incl. filtered/edge cases, non-waiting refused on both ends, and the never-mutate pin — a display sort changes no priority)");
+}
+
+// 20. Session 4 (queue-control pack — spec §5 / SESSION-BY-SESSION-
+//     BLUEPRINT "Session 4"): the Settings → Queue tab. The existing tab
+//     (v0.11.0) is extended, never recreated or moved: Maximum
+//     simultaneous downloads becomes the primary section as the one
+//     global ceiling across named queues (the per-queue caps say so
+//     outright), connections-per-download stays a distinct concept in
+//     its own group, the When-all-downloads-finish selector is reused,
+//     a SEPARATE enable + local date/time scheduled-shutdown setting is
+//     added (the lifecycle itself is Session 5's), Start queue at / the
+//     daily window are retained, queue ordering gets an explanatory
+//     note pointing back to the main list — and no second order editor.
+//     Includes the Session 0 audit's stale-tab fix: queue validation
+//     switches to the Queue panel, never Speed.
+{
+  const html = fs.readFileSync(path.join(root, "app", "ui", "index.html"), "utf8");
+  const main = fs.readFileSync(path.join(root, "app", "ui", "src", "main.ts"), "utf8");
+  const api = fs.readFileSync(path.join(root, "app", "ui", "src", "api.ts"), "utf8");
+  const mock = fs.readFileSync(path.join(root, "app", "ui", "src", "mock.ts"), "utf8");
+  const util = fs.readFileSync(path.join(root, "app", "ui", "src", "util.ts"), "utf8");
+  const css = fs.readFileSync(path.join(root, "app", "ui", "src", "styles.css"), "utf8");
+  const settingsRs = fs.readFileSync(path.join(root, "app", "src-tauri", "src", "settings.rs"), "utf8");
+  const managerRs = fs.readFileSync(path.join(root, "app", "src-tauri", "src", "manager.rs"), "utf8");
+  const queue = html.slice(html.indexOf('data-panel="queue"'), html.indexOf('data-panel="browser"'));
+
+  // (a) The primary section: the global ceiling's row is the FIRST row of
+  //     the panel's first group, ahead of the named queues, carrying the
+  //     spec §5.1 human explanation and the same 1–10 stepper.
+  const firstGroup = queue.slice(queue.indexOf('<div class="set-group">'), queue.indexOf("</div>\n          <div class=\"set-group\">"));
+  assert.ok(firstGroup.includes("<b>Maximum simultaneous downloads</b>"), "the primary section leads the Queue tab (spec §5.1)");
+  assert.ok(firstGroup.includes("Maximum downloads running at the same time, across every queue"), "the global-ceiling explanation is the pack's own");
+  assert.ok(firstGroup.includes('id="set-concurrent"') && firstGroup.includes('min="1" max="10"'), "the existing stepper stays the control");
+  assert.ok(firstGroup.indexOf("set-concurrent") < firstGroup.indexOf("set-queues"), "the ceiling is stated before the named queues it governs");
+  assert.ok(firstGroup.includes("<b>Named queues</b>") && firstGroup.includes("A queue's limit can lower this maximum for its own downloads, never raise it"), "the subordinate-cap relationship is stated outright (spec §5.1)");
+  // (b) Connections per download: its own group, distinct-concept copy —
+  //     never confused with the count of downloads.
+  const groups = queue.split('<div class="set-group">').slice(1);
+  const connsGroup = groups.find((g) => g.includes("set-conns"));
+  assert.ok(connsGroup, "Connections per download stays on the Queue tab");
+  assert.ok(!connsGroup.includes("set-concurrent") && !connsGroup.includes("set-queues"), "connections sits in its own group, apart from the ceiling");
+  assert.ok(connsGroup.includes("separate from how many downloads run at once"), "the distinct-concept clarifier the blueprint asks for");
+  assert.ok(groups.indexOf(connsGroup) > 0, "connections is no longer the first group — the ceiling is primary");
+  // (c) The reorder explainer: one note + the way back to the main list,
+  //     and NO second order editor anywhere in the settings dialog.
+  const dlg = html.slice(html.indexOf('id="dlg-settings"'), html.indexOf('<div id="palette-root"'));
+  const note = groups.find((g) => g.includes("set-queue-list"));
+  assert.ok(note && note.includes("<b>Queue order</b>") && note.includes("reordered right in the main list"), "the explanatory note points at the main list (spec §5.2)");
+  assert.ok(note.includes(">Show the main list</button>"), "the note carries the way back to the main list");
+  assert.ok(!note.includes("draggable") && !note.includes("r-handle"), "the note is not an order editor");
+  assert.ok(!dlg.includes("draggable") && !dlg.includes('class="r-handle"') && !dlg.includes("dragstart"), "no second queue-order editor may exist in Settings (spec §5.2)");
+  assert.ok((main.match(/invoke\("reorder_queue"/g) || []).length === 1, "the one reorder call site stays in the list's interaction handlers");
+  assert.ok(main.includes('$("set-queue-list").onclick') && main.includes('state.view = "all"'), "the explainer's link closes Settings and shows the unified list");
+  assert.ok(/\$\("set-queue-list"\)\.onclick[\s\S]{0,140}state\.search = "";\s*\$\("h-search-input"\)\.value = "";/.test(main), "the link clears the search too, so the waiting rows are the first thing seen");
+  // (d) When all downloads finish: the existing selector reused verbatim
+  //     — same four options, the once-then-nothing copy.
+  const wdGroup = groups.find((g) => g.includes("set-whendone"));
+  assert.ok(wdGroup, "the When all downloads finish selector stays");
+  for (const v of ["nothing", "close", "sleep", "shutdown"]) assert.ok(wdGroup.includes(`data-v="${v}"`), `the ${v} option is retained`);
+  assert.ok(wdGroup.includes("Runs once after the last download finishes"), "the completion-triggered copy is refined, not re-scoped");
+  // (e) The scheduled shutdown: its own group, enable + local date/time —
+  //     separate from the finish action and from the schedule rows.
+  const sdGroup = groups.find((g) => g.includes("set-shutdown"));
+  assert.ok(sdGroup, "the scheduled shutdown setting exists");
+  assert.ok(sdGroup.includes('type="checkbox" id="set-shutdown"') && sdGroup.includes('aria-label="Shut down computer at a set time"'), "the enable switch carries its accessible name");
+  assert.ok(sdGroup.includes('id="set-shutdown-at" type="datetime-local"') && sdGroup.includes('aria-label="Scheduled shutdown date and time"'), "the local date/time control carries its accessible name");
+  assert.ok(sdGroup.includes('id="set-shutdown-clear"') && sdGroup.includes('id="set-shutdown-hint"'), "the Clear action and the hint row exist");
+  assert.ok(sdGroup.includes("A specific time, separate from the finish action above"), "the time-triggered action is stated as separate from the completion-triggered one (spec §5.4)");
+  assert.ok(groups.indexOf(sdGroup) > groups.indexOf(wdGroup), "the shutdown group follows the finish action it must not be confused with");
+  const schedGroup = groups.find((g) => g.includes("set-startat"));
+  assert.ok(groups.indexOf(sdGroup) < groups.indexOf(schedGroup), "Start queue at / the daily window are retained below");
+  assert.ok(schedGroup.includes("Downloads wait until this time, once") && schedGroup.includes("Queued downloads start only between these times"), "the start-at / daily-window copy is unchanged");
+  assert.ok(css.includes('.custom input[type="datetime-local"] { width: 185px;'), "the datetime field is wide enough not to clip");
+  assert.ok(css.includes('.custom input[type="datetime-local"]:disabled'), "the disabled state keeps the remembered moment visible while the switch is off");
+  // (f) The stale-tab fix: queue validation opens the Queue panel.
+  assert.ok(!main.includes('showTab("speed")'), "no queue-tab validation may switch to Speed (the Session 0 audit find)");
+  for (const [needle, why] of [
+    [/if \(\!\!\$\("set-daily-start"\)\.value !== !!\$\("set-daily-end"\)\.value\) \{[\s\S]{0,120}showTab\("queue"\)/, "the daily-window validation opens the Queue panel"],
+    [/Object\.hasOwn\(queues, name\)\) \{[\s\S]{0,120}showTab\("queue"\)/, "the named-queues validation opens the Queue panel"],
+    [/const shutdownErr = shutdownProblem\(setShutdownOn, setShutdownAt, Date\.now\(\)\);[\s\S]{0,160}showTab\("queue"\)/, "the shutdown validation runs the shared pure problem fn and opens the Queue panel"],
+  ]) {
+    assert.ok(needle.test(main), why);
+  }
+  // (g) The staged form: openSettings re-seeds from the saved settings,
+  //     the handlers only stage (nothing reaches the backend before
+  //     Save), and the payload carries both fields.
+  assert.ok(main.includes("setShutdownOn = !!s.shutdownEnabled;") && main.includes("setShutdownAt = s.shutdownAt || 0;"), "opening Settings seeds the staged shutdown from the saved settings");
+  assert.ok(/let setShutdownOn = false, setShutdownAt = 0;/.test(main), "the staged form starts disarmed");
+  assert.ok(/\$\("set-shutdown"\)\.addEventListener\("change", \(\) => \{ setShutdownOn = \$\("set-shutdown"\)\.checked; renderShutdown\(\); \}\);/.test(main), "the switch only stages");
+  assert.ok(/\$\("set-shutdown-at"\)\.addEventListener\("change", \(\) => \{ setShutdownAt = parseLocalInput\(\$\("set-shutdown-at"\)\.value\); renderShutdown\(\); \}\);/.test(main), "the picker only stages, through the shared parse");
+  assert.ok(/\$\("set-shutdown-clear"\)\.addEventListener\("click", \(\) => \{ setShutdownAt = 0; renderShutdown\(\); \}\);/.test(main), "Clear only stages");
+  assert.ok(/renderShutdown\(\) \{[\s\S]{0,400}\$\("set-shutdown-at"\)\.disabled = !setShutdownOn;/.test(main), "the date/time control is disabled while the switch is off (the remembered moment stays visible)");
+  const sdHandlers = main.slice(main.indexOf("let setShutdownOn = false"), main.indexOf("function renderSeed"));
+  assert.ok(!sdHandlers.includes("invoke("), "no staged shutdown handler may invoke the backend");
+  assert.ok(main.includes("shutdownEnabled: setShutdownOn,") && main.includes("shutdownAt: setShutdownAt,"), "the save payload carries both scheduled-shutdown fields");
+  assert.ok((main.match(/call\("set_settings"/g) || []).length === 1, "the one set_settings call site is the save itself — unsaved edits can never arm a power action");
+  // (h) The bridge and the authoritative store: typed both ends, camelCase
+  //     serde defaults (the proven migration pattern), tidy on both load
+  //     paths, and the mock mirrors the same defaults.
+  assert.ok(/shutdownEnabled: boolean;/.test(api) && /shutdownAt: number;/.test(api), "api.ts types the scheduled shutdown settings");
+  assert.ok(settingsRs.includes("pub shutdown_enabled: bool") && settingsRs.includes("pub shutdown_at: u64"), "settings.rs carries both fields");
+  assert.ok(/pub fn tidy_shutdown\(&mut self\) \{[\s\S]{0,220}if self\.shutdown_enabled && self\.shutdown_at == 0 \{\s*self\.shutdown_enabled = false;/.test(settingsRs), "tidy disarms a schedule armed without a time, and never rewrites a set one");
+  assert.ok((managerRs.match(/settings\.tidy_shutdown\(\);/g) || []).length === 2, "tidy runs on the startup load and on every set_settings save");
+  assert.ok(mock.includes("shutdownEnabled: false, shutdownAt: 0,"), "the mock mirrors the disarmed defaults");
+  assert.ok(mock.includes('q === "shutdown"'), "the mock's ?queue=shutdown preview knob arms the staged shape for the QA captures");
+  assert.ok(util.includes("export function shutdownProblem(") && util.includes("export function localInputOf(") && util.includes("export function parseLocalInput(") && util.includes("export function shutdownHint("), "the pure derivations live in util.ts, shared by the form and the matrix");
+  console.log("Session 4 queue settings hold (§20: the global ceiling primary with the named-queue subordination stated, connections its own distinct concept, the reorder explainer with the way back and no second editor, the when-finish selector reused, the separate enable + local date/time scheduled shutdown, start-at/daily-window retained, the stale showTab fix, staging that cannot arm anything before Save, both bridge ends typed + tidied + mocked)");
+}
+
+// 20b. Session 4: the scheduled shutdown's pure derivations, run directly
+//      (the §18b transpile pattern) — the local date/time round trip the
+//      form stages through, the save-time problem matrix, and the hint's
+//      four states.
+{
+  const ts = require(path.join(root, "app", "node_modules", "typescript"));
+  const src20 = fs.readFileSync(path.join(root, "app", "ui", "src", "util.ts"), "utf8");
+  const js20 = ts.transpileModule(src20, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+  const exports20 = {};
+  vm.runInContext(js20, vm.createContext({ exports: exports20, module: { exports: exports20 }, console }));
+  const u = exports20;
+  assert.ok(u.localInputOf && u.parseLocalInput && u.shutdownProblem && u.shutdownHint, "the scheduled-shutdown helpers must export from util.ts");
+
+  // The round trip: a datetime-local value names one local moment, and
+  // that moment renders back as the same value — no second copy of the
+  // moment ever drifts (an empty moment is the empty value).
+  assert.equal(u.localInputOf(0), "", "no moment is the empty value");
+  for (const v of ["2026-12-20T23:59", "2027-01-01T00:00", "2026-02-28T09:05"]) {
+    assert.equal(u.localInputOf(u.parseLocalInput(v)), v, `the round trip is stable for ${v}`);
+  }
+  assert.equal(u.parseLocalInput(""), 0, "a blank picker is no moment");
+  assert.equal(u.parseLocalInput("not a date"), 0, "an unparseable value is no moment, never a lucky guess");
+  assert.equal(u.parseLocalInput("2026-12-21T22:30"), new Date(2026, 11, 21, 22, 30).getTime(), "a datetime-local value is interpreted as LOCAL time");
+
+  // The save-time problem matrix: the switch alone is the state, and an
+  // armed schedule needs a real future local moment — anything else is
+  // refused with an actionable message, never silently saved.
+  const noon = new Date(2026, 11, 20, 12, 0).getTime();
+  const soon = noon + 90 * 60000;
+  assert.equal(u.shutdownProblem(false, 0, noon), null, "off with no time saves");
+  assert.equal(u.shutdownProblem(false, soon, noon), null, "off keeps its remembered time without complaint");
+  assert.equal(u.shutdownProblem(true, 0, noon), "Pick a date and time for the scheduled shutdown, or turn it off.", "armed with no time is refused");
+  assert.equal(u.shutdownProblem(true, noon, noon), "That time has already passed. Pick a new one, or turn the switch off.", "armed at this very moment is refused");
+  assert.equal(u.shutdownProblem(true, noon - 1, noon), "That time has already passed. Pick a new one, or turn the switch off.", "armed in the past is refused");
+  assert.equal(u.shutdownProblem(true, soon, noon), null, "armed at a future local moment saves");
+
+  // The hint's four states — the same inputs the form renders.
+  assert.ok(u.shutdownHint(false, soon, noon).startsWith("Your local time"), "off: the row explains what it stores");
+  assert.equal(u.shutdownHint(true, 0, noon), "Pick a local date and time", "on with no time asks for one");
+  assert.equal(u.shutdownHint(true, noon - 1, noon), "That time has passed — pick a new one", "a passed moment is said so honestly");
+  const armed = u.shutdownHint(true, soon, noon);
+  assert.ok(armed.startsWith("At ") && armed.includes("pauses every download"), "armed: the local moment and what will happen");
+  console.log("Session 4 shutdown semantics hold (§20b: the datetime-local round trip and its LOCAL interpretation, blank/garbage refused, the save-time problem matrix — off saves, armed needs a future moment — and the hint's four states)");
 }

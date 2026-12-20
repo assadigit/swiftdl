@@ -2729,6 +2729,79 @@ at the repo root).
     chip, the menu enablement and the toasts all report the same
     numbers.
 
+69. **Queue-control Session 4 — Settings → Queue: the global ceiling
+    as the primary section, the separate time-triggered shutdown
+    setting, and what moved where.** Implemented per the pack's spec
+    §5 / SESSION-BY-SESSION-BLUEPRINT "Session 4" and the audit's §5
+    plan (matrix #12): (a) The panel keeps the v0.11.0 tab, nav
+    position and every row id; the reorganization makes **Maximum
+    simultaneous downloads** the first group's first row with the
+    spec §5.1 human explanation ("Maximum downloads running at the
+    same time, across every queue") on the same 1–10 stepper
+    (set-concurrent) — no new mechanism, because Session 1 already
+    pinned `max_concurrent` as the enforced global ceiling
+    (`free_start_slots`/`plan_starts` + the
+    `the_global_ceiling_binds_across_named_queues_dispatching_together`
+    and `per_queue_caps_stay_subordinate_to_the_global_ceiling`
+    tests); Session 4's job was to make that relationship SAY so,
+    which the named-queues copy now does ("A queue's limit can lower
+    this maximum for its own downloads, never raise it") and §24
+    Part C's verbatim asserts were amended to pin (the pack's
+    product contract supersedes the v0.11.0 owner wording it moved;
+    the amendment is recorded in the harness comment). (b)
+    Connections per download keeps its row verbatim in title and
+    stepper but moves to its own group at the panel's end with the
+    blueprint's distinct-concept clarifier — it is not a queue
+    control, and sitting beside the ceiling invited the §5.1
+    "connections ≠ simultaneous downloads" confusion. (c) The
+    time-triggered shutdown: two new serde-default Settings fields
+    `shutdown_enabled`/`shutdown_at` (camelCase
+    `shutdownEnabled`/`shutdownAt`; the field pair, not a sentinel 0,
+    because the switch is the state and the remembered moment must
+    survive the switch being off), a `tidy_shutdown` that only ever
+    disarms an armed-without-a-time state (never rewrites a set
+    time — the stale-moment reconciliation is Session 5's
+    lifecycle), wired into both load paths (startup `new()` and
+    `set_settings`) like every tidy before it; the UI stages them
+    exactly like Start-at (openSettings re-seeds on every open, the
+    handlers only stage, the one `set_settings` call site is the
+    form's Save), the datetime-local value's local-time parse/format
+    and the save-time problem/hint texts live as pure util.ts
+    derivations (`localInputOf`/`parseLocalInput`/
+    `shutdownProblem`/`shutdownHint`) so the §20b matrix runs them
+    directly — and Save refuses an armed schedule with no time or a
+    past one with the same inline-error idiom the daily window uses,
+    on the Queue tab (the Session 0 audit's stale `showTab("speed")`
+    bug, fixed for all three queue validations and pinned by §20f).
+    The switch's description states the lifecycle honestly but the
+    countdown/cancel behavior itself is deliberately NOT shipped
+    here — it is Session 5's blueprint session, and nothing in
+    Session 4 fires, pauses or powers anything. (d) The reorder
+    explainer: a `q-note` row ("Queue order — Waiting downloads are
+    reordered right in the main list…") plus the borderless
+    `link-btn` "Show the main list" (the onboarding link idiom)
+    that closes the dialog and lands on the All downloads view with
+    the search cleared — §20c pins no draggable/grip/dragstart
+    markup exists anywhere in the settings dialog and that the one
+    `reorder_queue` call site stays in the list. (e) The retained
+    rows are untouched: the When-all-downloads-finish selector keeps
+    its four options and gains only the "after the last download
+    finishes" completion-trigger phrasing; Start queue at and the
+    daily window keep their ids, controls and copy byte-for-byte.
+    (f) QA: five PIL-verified captures + DOM truths in
+    `qa/session-4-queue/`; the VLM round-1 find (both long
+    descriptions ellipsis-truncated by `.sr-text span`'s nowrap) was
+    fixed with the established `.sr-text.wrap` idiom and
+    re-verified in round 2; the settings sidebar/panel tonal
+    boundary and the footer's scroll occlusion are pre-existing
+    v0.11.0 idioms left alone. The new harness groups: §20 (the
+    source contract above) and §20b (the datetime round trip, the
+    LOCAL interpretation, blank/garbage refusal, the problem
+    matrix, the hint's four states); three new settings.rs tests
+    (older-file migration, camelCase round-trip + off-keeps-time,
+    tidy's disarm-only rule) take the app crate to 129 passed /
+    0 failed / 11 ignored.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

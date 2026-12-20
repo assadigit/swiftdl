@@ -546,6 +546,86 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 4 — Queue-control pack: Settings → Queue, the global ceiling primary and the scheduled-shutdown setting (2026-12-20)
+
+Executed the pack's **Session 4 only** (resumed from the Session 3
+checkpoint `48493db`, clean re-synced clone; the compile environment
+rebuilt per SETUP-RUST-ENV.md — rustc 1.100.1, the GTK/WebKit
+sysroot, `CARGO_PROFILE_DEV_DEBUG=0`; visual QA on the mock through
+vite at 127.0.0.1:5179):
+
+- **The primary section** — the Queue tab keeps its v0.11.0 nav
+  position, panel and every row id, but the first group's first row
+  is now **Maximum simultaneous downloads** on the same 1–10
+  stepper, with the spec §5.1 human explanation ("Maximum downloads
+  running at the same time, across every queue"). No new mechanism:
+  Session 1 already enforced and pinned `max_concurrent` as the
+  global ceiling; this session made the UI SAY it, and the
+  named-queues help text now states the subordination outright
+  ("A queue's limit can lower this maximum for its own downloads,
+  never raise it"). §24 Part C's verbatim asserts were amended to
+  the new pack wording (the amendment recorded in the harness
+  comment).
+- **Connections per download, a distinct concept** — the row keeps
+  its title and stepper verbatim but moves to its own group at the
+  panel's end, with the clarifier that it is how many pieces ONE
+  download splits into — separate from how many downloads run at
+  once (blueprint task 4).
+- **The scheduled shutdown setting (spec §5.4)** — a separate
+  "Shut down computer at" switch + a local date/time field (+
+  Clear) + a live hint, in its own group after When all downloads
+  finish so the time-triggered and completion-triggered actions
+  cannot be confused. Two new serde-default Settings fields
+  (`shutdownEnabled`/`shutdownAt` — the pair, not a sentinel, so
+  the remembered moment survives the switch being off), a
+  `tidy_shutdown` that disarms only the armed-without-a-time state
+  and never rewrites a set time (the stale-moment reconciliation is
+  Session 5's), wired into both load paths like every tidy before
+  it. Three new settings.rs tests: older-file migration, camelCase
+  round-trip with off-keeps-time, tidy's disarm-only rule.
+- **The staged form** — exactly the Start-at idiom: openSettings
+  re-seeds from the saved settings on every open, the switch /
+  picker / Clear handlers only stage (nothing reaches the backend
+  before Save — the one `set_settings` call site is the form's
+  Save), Save refuses an armed schedule with no time or a past one
+  on the Queue tab with the daily-window inline-error idiom, and
+  the datetime parse/format + problem/hint texts live as pure
+  util.ts derivations (`localInputOf`/`parseLocalInput`/
+  `shutdownProblem`/`shutdownHint`) run directly by the new §20b
+  matrix. Nothing in this session fires, pauses or powers
+  anything — the lifecycle is Session 5's blueprint session.
+- **The reorder explainer (spec §5.2)** — a Queue order note
+  ("Waiting downloads are reordered right in the main list…")
+  beside the borderless "Show the main list" link that closes
+  Settings and lands on the All downloads view with the search
+  cleared; §20c pins no draggable/grip/dragstart markup exists
+  anywhere in the settings dialog and that the one `reorder_queue`
+  call site stays in the list's handlers. NOT a second order
+  editor.
+- **The stale-tab fix** — all three queue validations (daily
+  window, named queues, the new shutdown problem) now `showTab
+  ("queue")`; the stale Speed-tab switch the Session 0 audit
+  recorded is gone (§20f pins no `showTab("speed")` remains).
+- **Retained verbatim** — When all downloads finish keeps its four
+  options (only its copy gains "after the last download finishes"),
+  and Start queue at / the daily download window keep their ids,
+  controls and copy byte-for-byte.
+- **Tests** — the new §20 (source contract) and §20b (behavioral
+  matrix) harness groups; mock defaults + a `?queue=shutdown`
+  preview knob for the armed captures; api.ts types both fields.
+  Battery at the Session 4 checkpoint: npm build + check green
+  (the full harness incl. §20/§20b), extension harness green,
+  cargo test --workspace 145/0/11 (129 app incl. the three new
+  settings tests + 16 engine).
+- **QA** — five PIL-verified captures + DOM truths in
+  `qa/session-4-queue/` (light/dark Queue tab, dark scrolled, the
+  armed shutdown, the validation refusal), VLM two rounds: both
+  round-1 defects (the two long descriptions ellipsis-truncated by
+  `.sr-text span`'s nowrap) fixed with the established
+  `.sr-text.wrap` idiom and verified in round 2; the pre-existing
+  sidebar/panel boundary and footer scroll-occlusion idioms were
+  left alone (recorded, not Session 4 regressions).
+
 ## Session 3 — Queue-control pack: the unified list, queue positions and reordering (2026-12-20)
 
 Executed the pack's **Session 3 only** (resumed from the Session 2

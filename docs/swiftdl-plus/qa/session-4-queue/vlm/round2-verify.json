@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "# Round 2 QA Report — Settings → Queue\n\n## Image 1 (light, top of tab)\n- **\"Maximum simultaneous downloads\" description** — full sentence visible, no ellipsis. Ends: *\"across every queue\"*.\n- **\"Queue order\" description** — full three lines visible, no truncation. Ends: *\"down in its menu\"*.\n- **\"Shut down computer at\" / \"Date and time\" rows** — not visible in this scroll position (tab ends at \"When all downloads finish\", whose description is partially clipped by the dialog footer — expected scroll behavior, not a defect).\n- No other issues; stepper and text have clean spacing.\n\n## Image 2 (dark, scrolled down)\n- **Groups visible:** When all downloads finish · Shut down computer at · Date and time · Start the queue at · Daily download window (only its heading/description top edge visible).\n- **\"Shut down computer at\" switch** — off, renders correctly.\n- **\"Date and time\" field** — placeholder `mm/dd/yyyy, --:-- --` fully readable; Clear button aligned; no overlap with the description text.\n- **\"Start the queue at\"** — time field and Clear button fine.\n- **\"Daily download window\"** — the two time input chips at the card's bottom edge are cut off by the footer (\"to\" between them visible but inputs clipped mid-height). This is scroll-position cutoff, not a layout bug — the footer overlaps them though, so scrolling reveals content awkwardly behind the footer gradient. Minor.\n- Dark theme contrast is acceptable throughout; no unreadable text.\n\n## Image 3 (light, shutdown armed)\n- **Switch** — ON (green), correct.\n- **Date/time field** — filled `12/20/2026, 11:57 AM`, wide enough, no clipping; Clear button intact.\n- **Hint sentence** — fully readable across three lines, ends: *\"and turns the computer off\"*.\n- No clipping, overlap, or cramped spacing found.\n\n## Problems found\n1. (Minor) In Image 2, the \"Daily download window\" time inputs sit under the footer edge at this scroll position — cosmetic scroll occlusion only; no true layout defects found.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797762507,
+  "id": "20261220182818816ff0cbbd7f4ca7",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261220182818816ff0cbbd7f4ca7",
+  "usage": {
+    "completion_tokens": 470,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 5374,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 5844
+  }
+}

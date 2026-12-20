@@ -47,8 +47,30 @@ uses [Semantic Versioning](https://semver.org/).
   (the state word alone, without narrating every count tick), and each
   command carries a tooltip that also names the next scheduled start
   time when the schedule is what holds the queue back.
+- Settings → Queue gained a separate **scheduled shutdown** setting:
+  turn on **Shut down computer at** and pick a local date and time. It
+  is kept apart from **When all downloads finish** — one fires at a
+  moment you choose, the other when the last download finishes — and
+  turning the switch off remembers the moment for next time. Saving
+  with the switch on but no time (or a time already past) is refused
+  with a clear message instead of quietly storing a shutdown that can
+  never happen.
 
 ### Changed
+- Settings → Queue is reorganized around the queue's own priorities:
+  **Maximum simultaneous downloads** is now the primary setting, stated
+  as the one ceiling across every queue, with the named-queues editor
+  right under it saying outright that a queue's limit can only lower
+  that maximum for its own downloads, never raise it. **Connections
+  per download** moves to its own group at the end with a note that it
+  is how many pieces one download splits into — separate from how many
+  downloads run at once. **Start queue at** and the **daily download
+  window** are unchanged.
+- Settings → Queue now explains that waiting downloads are reordered
+  right in the main list (drag a row by its grip, or use Move up /
+  Move down in its menu), with a **Show the main list** link that
+  closes Settings and takes you there — Settings holds no second
+  order editor.
 - The "Clear" button that sat on the Completed section heading is
   retired with the headings themselves: removing finished downloads
   stays available per row (the context menu's Remove, or select rows
@@ -76,6 +98,13 @@ uses [Semantic Versioning](https://semver.org/).
   global ceiling across every named queue: a named queue's own cap can
   only lower what it starts, never raise the total, and lowering the
   limit lets running downloads finish instead of interrupting them.
+
+### Fixed
+- Saving Settings with a Queue-tab mistake (a half-filled daily window,
+  an unreadable named-queues line, or a scheduled shutdown armed with
+  no time) now keeps you on the Queue tab with the message and the
+  offending field — it used to jump to the Speed tab, a leftover from
+  before these settings moved to Queue.
 
 ## [0.11.0] - 2026-12-20
 

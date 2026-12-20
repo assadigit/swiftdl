@@ -1,0 +1,35 @@
+{
+  "captures": {
+    "queue-tab-dark-scrolled.png": {
+      "size": "1440x900",
+      "non_white_ratio": 0.9998,
+      "dark_pixel_ratio": 0.9676,
+      "verdict": "ok"
+    },
+    "queue-tab-dark.png": {
+      "size": "1440x900",
+      "non_white_ratio": 1.0,
+      "dark_pixel_ratio": 0.973,
+      "verdict": "ok"
+    },
+    "queue-tab-light.png": {
+      "size": "1440x900",
+      "non_white_ratio": 0.8076,
+      "dark_pixel_ratio": 0.0028,
+      "verdict": "ok"
+    },
+    "shutdown-armed-light.png": {
+      "size": "1440x900",
+      "non_white_ratio": 0.7972,
+      "dark_pixel_ratio": 0.0029,
+      "verdict": "ok"
+    },
+    "validation-light.png": {
+      "size": "1440x900",
+      "non_white_ratio": 0.8001,
+      "dark_pixel_ratio": 0.0029,
+      "verdict": "ok"
+    }
+  },
+  "all_ok": true
+}

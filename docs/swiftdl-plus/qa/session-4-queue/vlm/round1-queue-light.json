@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**1) Reading order (bold group titles, top to bottom):**\n1. Maximum simultaneous downloads\n2. Named queues\n3. Queue order\n4. When all downloads finish\n\n**2) Clipped / overlapping / wrapping / misalignment:**\n- \"Maximum simultaneous downloads\" description is truncated with ellipsis: \"…across every …\" — text clipped before the stepper.\n- \"Queue order\" description truncated: \"…reordered right in the main li…\", and it crowds the \"Show the main list\" link.\n- No overlap or bad wrapping observed in the Named queues textarea or segmented control.\n\n**3) Maximum simultaneous downloads as first/primary section:**\nYes — it is the first card, with a bold title and a −/3/+ stepper control on the right.\n\n**4) Scheduled-shutdown section:**\n- No scheduled-shutdown section with a switch and date/time field exists. The related section is \"When all downloads finish,\" which offers segmented options (Nothing / Quit SwiftDL+ / Sleep / Shut down) with no switch or date/time input. So the wide-enough-field question does not apply.\n\n**5) Visual defects:**\n- Modal overlay dims the background app correctly; no stray artifacts.\n- Settings sidebar and Queue panel share the same background tone with only a faint divider — the sidebar/panel boundary is weak (low contrast separation between \"Queue\" highlighted item panel and content area).\n- The \"Named queues\" textarea placeholder (gray, \"Large files = 1\") is low-contrast but acceptable as placeholder.\n- \"When all downloads finish\" segmented control: last segment \"Shut down\" sits flush against the card edge with minimal padding — spacing is tight but not broken.\n- Dialog scrolls (bottom card partially near footer) but Cancel/Save footer is intact; no overlap with content.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797762419,
+  "id": "20261220182652d61b2abdc58542d3",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261220182652d61b2abdc58542d3",
+  "usage": {
+    "completion_tokens": 378,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 1878,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2256
+  }
+}

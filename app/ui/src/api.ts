@@ -81,6 +81,13 @@ export interface Settings {
    *  a restart. Only the queue commands and the New download window's
    *  Start download clear it; an older backend omits it (no hold). */
   manualHold?: boolean;
+  /** Session 4 (queue-control pack, spec §5.4): the time-triggered
+   *  "Shut down computer at" schedule — separate from whenDone (which
+   *  fires on completion) and from startAt/the daily window (which hold
+   *  the queue). The switch is the state; the remembered local time
+   *  (ms since epoch, 0 = none) survives while it is off. */
+  shutdownEnabled: boolean;
+  shutdownAt: number;
   /** Proxy for downloads, like http://127.0.0.1:8080; empty follows the system's. */
   proxy: string;
   /** Send downloads out from this local address only (a VPN adapter's). */

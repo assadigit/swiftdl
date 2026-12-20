@@ -186,6 +186,16 @@ pub struct Settings {
     /// explicit Start download clears it. Older settings files default
     /// to false, like every field before it.
     pub manual_hold: bool,
+    /// Session 4 (queue-control pack, spec §5.4): the time-triggered
+    /// "Shut down computer at" schedule — the enable switch beside its
+    /// own local date/time, kept separate from `when_done` above (which
+    /// is completion-triggered) and from `start_at`/the daily window
+    /// (which hold the queue). `shutdown_at` is ms since epoch in the
+    /// user's local time; 0 means no time picked. Turning the switch off
+    /// keeps the remembered time so it can come back on; the shutdown
+    /// lifecycle that fires at the moment is Session 5's.
+    pub shutdown_enabled: bool,
+    pub shutdown_at: u64,
     /// Proxy for downloads, e.g. "http://127.0.0.1:8080". Empty follows the
     /// system's. Downloads use a change after SwiftDL restarts.
     pub proxy: String,
@@ -256,6 +266,8 @@ impl Default for Settings {
             daily_start: String::new(),
             daily_end: String::new(),
             manual_hold: false,
+            shutdown_enabled: false,
+            shutdown_at: 0,
             proxy: String::new(),
             bind_address: String::new(),
             watch_clipboard: false,
@@ -310,6 +322,20 @@ impl Settings {
     pub fn tidy_update_interval(&mut self) {
         if !matches!(self.update_interval_hours, 1 | 6 | 12 | 24) {
             self.update_interval_hours = 12;
+        }
+    }
+
+    /// Session 4 (queue-control pack, spec §5.4): an armed scheduled
+    /// shutdown without a date/time cannot ever fire, so it loads/saves
+    /// disarmed — the Settings form refuses that state, and this keeps
+    /// a hand-edited or API-written settings.json just as honest. A
+    /// disarmed schedule keeps its remembered time (the switch can come
+    /// back on), and a set time is never rewritten here: the stale-time
+    /// reconciliation (an armed time that passed while the app was
+    /// closed) is the lifecycle's job, Session 5's.
+    pub fn tidy_shutdown(&mut self) {
+        if self.shutdown_enabled && self.shutdown_at == 0 {
+            self.shutdown_enabled = false;
         }
     }
 
@@ -429,6 +455,65 @@ mod tests {
         // And an explicit false survives too (Resume queue persisted it).
         let back: Settings = serde_json::from_str(&json.replace("manualHold\":true", "manualHold\":false")).unwrap();
         assert!(!back.manual_hold);
+    }
+
+    #[test]
+    fn older_settings_load_with_no_scheduled_shutdown() {
+        // Session 4: a pre-queue-pack settings.json (and any file written
+        // by the Session 1–3 states) omits both shutdown fields and loads
+        // disarmed with no time — nothing is lost, nothing fires.
+        let s: Settings = serde_json::from_str(r#"{"sortIntoCategories":true,"whenDone":"shutdown","startAt":1700000000000,"dailyStart":"09:00","dailyEnd":"17:00","manualHold":true}"#).unwrap();
+        assert!(!s.shutdown_enabled);
+        assert_eq!(s.shutdown_at, 0);
+        // The neighbours the Queue tab shares a panel with stay intact.
+        assert_eq!(s.when_done, "shutdown");
+        assert_eq!(s.start_at, 1_700_000_000_000);
+        assert_eq!(s.daily_start, "09:00");
+        assert_eq!(s.daily_end, "17:00");
+        assert!(s.manual_hold);
+    }
+
+    #[test]
+    fn the_scheduled_shutdown_persists_in_camel_case_and_round_trips() {
+        // Session 4: the time-triggered schedule persists beside its
+        // enable switch; a restart reads the same armed moment back.
+        let s = Settings { shutdown_enabled: true, shutdown_at: 1_768_000_000_000, ..Default::default() };
+        let json = serde_json::to_string(&s).unwrap();
+        assert!(json.contains(r#""shutdownEnabled":true"#), "{json}");
+        assert!(json.contains(r#""shutdownAt":1768000000000"#), "{json}");
+        let back: Settings = serde_json::from_str(&json).unwrap();
+        assert!(back.shutdown_enabled && back.shutdown_at == 1_768_000_000_000);
+        // An explicit off keeps the remembered time (the switch alone is
+        // the state; turning it off is not forgetting the moment).
+        let off = json.replace("shutdownEnabled\":true", "shutdownEnabled\":false");
+        let back: Settings = serde_json::from_str(&off).unwrap();
+        assert!(!back.shutdown_enabled);
+        assert_eq!(back.shutdown_at, 1_768_000_000_000, "a disarmed schedule keeps its time");
+    }
+
+    #[test]
+    fn tidy_disarms_a_scheduled_shutdown_without_a_time() {
+        // Armed but no time: cannot fire, so it disarms (the Settings
+        // form refuses this; hand-edited files are tidied the same way).
+        let mut s = Settings { shutdown_enabled: true, shutdown_at: 0, ..Default::default() };
+        s.tidy_shutdown();
+        assert!(!s.shutdown_enabled);
+        // Disarmed with a time: the time is remembered, not cleared.
+        let mut s = Settings { shutdown_enabled: false, shutdown_at: 1_768_000_000_000, ..Default::default() };
+        s.tidy_shutdown();
+        assert!(!s.shutdown_enabled && s.shutdown_at == 1_768_000_000_000);
+        // Armed with a time — including one already in the past, which
+        // the lifecycle (Session 5) reconciles, never this tidy — stays
+        // exactly as saved.
+        for at in [1u64, 1_768_000_000_000] {
+            let mut s = Settings { shutdown_enabled: true, shutdown_at: at, ..Default::default() };
+            s.tidy_shutdown();
+            assert!(s.shutdown_enabled && s.shutdown_at == at, "tidy never rewrites a set time");
+        }
+        // And an ordinary save with the switch off never arms it.
+        let mut s = Settings { shutdown_enabled: false, shutdown_at: 0, ..Default::default() };
+        s.tidy_shutdown();
+        assert!(!s.shutdown_enabled);
     }
 
     #[test]

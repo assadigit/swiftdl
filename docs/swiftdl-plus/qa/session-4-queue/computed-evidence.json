@@ -1,0 +1,15 @@
+{
+  "captures": "5 PNGs, PIL-verified in pil-verification.json (1440x900, non-blank, dark capture 97% dark pixels)",
+  "dom_truths": [
+    "openSettings seeds setShutdownOn/setShutdownAt from state.settings; renderShutdown disables set-shutdown-at + set-shutdown-clear while the switch is off",
+    "the off-state hint reads 'Your local time \u2014 SwiftDL+ turns the computer off once, at this moment'",
+    "?queue=shutdown arms the staged shape: switch checked, datetime '2026-12-20T11:57', hint 'At Sun, Dec 20, 11:57 AM \u2014 SwiftDL+ pauses every download and turns the computer off'",
+    "saving an armed schedule with no time: set-err = 'Pick a date and time for the scheduled shutdown, or turn it off.' with the active tab data-tab=queue (the stale speed switch fixed, verified live)",
+    "Save \u2192 reopen re-seeds the stored arm (2026-12-20T23:30) \u2014 the set_settings round trip through the mock",
+    "Cancel discards staged edits: after staging off+2026-12-25T08:00 and cancelling, reopen shows the stored on+23:30 unchanged",
+    "set-queue-list closes the dialog and lands on view 'all' (dialogOpen=false, view=all)",
+    "the wrap idiom restored full descriptions after the VLM round-1 find: computed white-space normal on both rows"
+  ],
+  "harness": "tools/test_download_dialog.cjs green \u2014 20 summary lines incl. the new \u00a720 source contract and \u00a720b behavioral matrix",
+  "battery": "npm run build/check + tools/test_extension.cjs + cargo test --workspace recorded in TEST-RESULTS.md"
+}

@@ -281,17 +281,28 @@
         <section data-panel="queue" hidden>
           <h2>Queue</h2>
           <div class="set-group">
-            <div class="set-row"><div class="sr-text"><b>Connections per download</b><span>More connections are faster on servers that limit each one</span></div><div class="stepper" data-for="set-conns"><button type="button" data-d="-1" aria-label="Decrease connections per download">−</button><input id="set-conns" type="number" min="1" max="32" aria-label="Connections per download"><button type="button" data-d="1" aria-label="Increase connections per download">+</button></div></div>
-            <div class="set-row"><div class="sr-text"><b>Simultaneous downloads</b><span>Others wait in the queue</span></div><div class="stepper" data-for="set-concurrent"><button type="button" data-d="-1" aria-label="Decrease simultaneous downloads">−</button><input id="set-concurrent" type="number" min="1" max="10" aria-label="Simultaneous downloads"><button type="button" data-d="1" aria-label="Increase simultaneous downloads">+</button></div></div>
-            <div class="set-row col"><div class="sr-text"><b>Named queues</b><span>One per line as name = limit, for example Large files = 1. The overall simultaneous-download limit still applies. Removed queues move their downloads to Default.</span></div><textarea id="set-queues" class="queue-editor" rows="3" aria-label="Named queues and limits" placeholder="Large files = 1"></textarea></div>
+            <div class="set-row"><div class="sr-text wrap"><b>Maximum simultaneous downloads</b><span>Maximum downloads running at the same time, across every queue</span></div><div class="stepper" data-for="set-concurrent"><button type="button" data-d="-1" aria-label="Decrease maximum simultaneous downloads">−</button><input id="set-concurrent" type="number" min="1" max="10" aria-label="Maximum simultaneous downloads"><button type="button" data-d="1" aria-label="Increase maximum simultaneous downloads">+</button></div></div>
+            <div class="set-row col"><div class="sr-text"><b>Named queues</b><span>One per line as name = limit, for example Large files = 1. A queue's limit can lower this maximum for its own downloads, never raise it. Removed queues move their downloads to Default.</span></div><textarea id="set-queues" class="queue-editor" rows="3" aria-label="Named queues and limits" placeholder="Large files = 1"></textarea></div>
           </div>
           <div class="set-group">
-            <div class="set-row col"><div class="sr-text"><b>When all downloads finish</b><span>Happens once, then goes back to doing nothing</span></div>
+            <div class="set-row q-note"><div class="sr-text wrap"><b>Queue order</b><span>Waiting downloads are reordered right in the main list: drag a row by its grip, or use Move up / Move down in its menu</span></div><button type="button" class="link-btn" id="set-queue-list">Show the main list</button></div>
+          </div>
+          <div class="set-group">
+            <div class="set-row col"><div class="sr-text"><b>When all downloads finish</b><span>Runs once after the last download finishes, then goes back to doing nothing</span></div>
               <div class="seg" id="set-whendone"><button type="button" data-v="nothing">Nothing</button><button type="button" data-v="close">Quit SwiftDL+</button><button type="button" data-v="sleep">Sleep</button><button type="button" data-v="shutdown">Shut down</button></div></div>
+          </div>
+          <div class="set-group">
+            <label class="set-row"><div class="sr-text wrap"><b>Shut down computer at</b><span>A specific time, separate from the finish action above: SwiftDL+ pauses every download, saves its progress and turns the computer off, after a warning you can cancel</span></div><span class="switch"><input type="checkbox" id="set-shutdown" aria-label="Shut down computer at a set time"><i></i></span></label>
+            <div class="set-row"><div class="sr-text wrap"><b>Date and time</b><span id="set-shutdown-hint">Your local time</span></div><span class="custom"><input id="set-shutdown-at" type="datetime-local" aria-label="Scheduled shutdown date and time"> <button type="button" class="btn sm" id="set-shutdown-clear">Clear</button></span></div>
+          </div>
+          <div class="set-group">
             <div class="set-row"><div class="sr-text"><b>Start the queue at</b><span id="set-startat-hint">Downloads wait until this time, once</span></div>
               <span class="custom"><input id="set-startat" type="time" aria-label="Start queue at"> <button type="button" class="btn sm" id="set-startat-clear">Clear</button></span></div>
             <div class="set-row col"><div class="sr-text"><b>Daily download window</b><span>Queued downloads start only between these times. Running downloads continue after the window ends. Leave both empty for anytime.</span></div>
               <span class="custom"><input id="set-daily-start" type="time" aria-label="Daily window start"> to <input id="set-daily-end" type="time" aria-label="Daily window end"></span></div>
+          </div>
+          <div class="set-group">
+            <div class="set-row"><div class="sr-text wrap"><b>Connections per download</b><span>More connections are faster on servers that limit each one. This is how many pieces one download splits into — separate from how many downloads run at once</span></div><div class="stepper" data-for="set-conns"><button type="button" data-d="-1" aria-label="Decrease connections per download">−</button><input id="set-conns" type="number" min="1" max="32" aria-label="Connections per download"><button type="button" data-d="1" aria-label="Increase connections per download">+</button></div></div>
           </div>
         </section>
         <section data-panel="browser" hidden>

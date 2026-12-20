@@ -4,7 +4,7 @@
 import "./styles.css";
 import { invoke, listen, currentWindow, $ } from "./api";
 import type { Item, Settings, IntegrationStatus, BrowserStatus, Incoming, ProbeInfo, Header, Status, Commands, UpdateInfo, PhoneLink } from "./api";
-import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, fmtNextStart, unifiedOrder, queuePositions, dropPosition, stepPosition } from "./util";
+import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, fmtNextStart, unifiedOrder, queuePositions, dropPosition, stepPosition, localInputOf, parseLocalInput, shutdownProblem, shutdownHint } from "./util";
 import type { Category, FileTypeGroup, QueuePending } from "./util";
 
 const appWindow = currentWindow();
@@ -1688,6 +1688,29 @@ function renderStartAt() {
 }
 $("set-startat").addEventListener("change", () => { setStartAt = $("set-startat").value ? nextTime($("set-startat").value) : 0; renderStartAt(); });
 $("set-startat-clear").addEventListener("click", () => { setStartAt = 0; renderStartAt(); });
+// Session 4 (queue-control pack, spec §5.4): the time-triggered "Shut
+// down computer at" schedule, staged exactly like Start-at above — the
+// switch is the state, the remembered local moment survives while it is
+// off, and nothing reaches the backend until Save. The pure derivations
+// (input value, parse, hint, the save-time problem) live in util.ts,
+// run by the §20b matrix.
+let setShutdownOn = false, setShutdownAt = 0;
+function renderShutdown() {
+  $("set-shutdown").checked = setShutdownOn;
+  $("set-shutdown-at").value = localInputOf(setShutdownAt);
+  $("set-shutdown-at").disabled = !setShutdownOn;
+  $("set-shutdown-clear").disabled = !setShutdownOn;
+  $("set-shutdown-hint").textContent = shutdownHint(setShutdownOn, setShutdownAt, Date.now());
+}
+$("set-shutdown").addEventListener("change", () => { setShutdownOn = $("set-shutdown").checked; renderShutdown(); });
+$("set-shutdown-at").addEventListener("change", () => { setShutdownAt = parseLocalInput($("set-shutdown-at").value); renderShutdown(); });
+$("set-shutdown-clear").addEventListener("click", () => { setShutdownAt = 0; renderShutdown(); });
+// Session 4 (spec §5.2): the queue-order explainer's way back to the one
+// ordering surface — close the dialog (the close handler restores the
+// theme/scale preview exactly like Cancel, so nothing staged here is
+// saved) and show the unified list, cleared of view filters and search so
+// the waiting rows (and their grips) are the first thing seen.
+$("set-queue-list").onclick = () => { $("dlg-settings").close(); state.view = "all"; state.search = ""; $("h-search-input").value = ""; render(); };
 function renderSeed() {
   $("set-seed").querySelectorAll<HTMLElement>("[data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === setSeed));
 }
@@ -1716,6 +1739,12 @@ function openSettings(tab = "general") {
   renderWhenDone();
   $("set-queues").value = Object.entries(s.queues || {}).map(([name, limit]) => `${name} = ${limit}`).join("\n");
   setStartAt = s.startAt || 0;
+  // Session 4: the scheduled shutdown re-seeds from the saved settings on
+  // every open — unsaved edits (and the staged form itself) never survive
+  // a Cancel, so a cancelled dialog can never arm or disarm a shutdown.
+  setShutdownOn = !!s.shutdownEnabled;
+  setShutdownAt = s.shutdownAt || 0;
+  renderShutdown();
   $("set-daily-start").value = s.dailyStart || "";
   $("set-daily-end").value = s.dailyEnd || "";
   renderStartAt();
@@ -2050,8 +2079,20 @@ async function saveSettings(s: Settings) {
 $("form-settings").addEventListener("submit", async (e) => {
   e.preventDefault();
   $("set-err").textContent = "";
+  // Session 4 (spec §5.4): the time-triggered shutdown saves only a real
+  // future local moment — never a switch armed with nothing to fire, never
+  // a moment already gone. The Queue panel is where the fields live — the
+  // stale Speed-tab switch the Session 0 audit recorded is gone for every
+  // queue validation below too.
+  const shutdownErr = shutdownProblem(setShutdownOn, setShutdownAt, Date.now());
+  if (shutdownErr) {
+    showTab("queue");
+    $("set-err").textContent = shutdownErr;
+    (setShutdownAt ? $("set-shutdown-at") : $("set-shutdown")).focus();
+    return;
+  }
   if (!!$("set-daily-start").value !== !!$("set-daily-end").value) {
-    showTab("speed");
+    showTab("queue");
     $("set-err").textContent = "Set both daily window times, or clear both.";
     ($("set-daily-start").value ? $("set-daily-end") : $("set-daily-start")).focus();
     return;
@@ -2061,7 +2102,7 @@ $("form-settings").addEventListener("submit", async (e) => {
     const match = /^(.*?)\s*=\s*(\d+)$/.exec(line);
     const name = match ? match[1].trim() : "";
     if (!match || !name || name.length > 60 || Number(match[2]) < 1 || Number(match[2]) > 10 || Object.hasOwn(queues, name)) {
-      showTab("speed");
+      showTab("queue");
       $("set-err").textContent = "Use one unique queue per line: name = limit (1–10).";
       $("set-queues").focus();
       return;
@@ -2109,6 +2150,8 @@ $("form-settings").addEventListener("submit", async (e) => {
     startAt: setStartAt,
     dailyStart: $("set-daily-start").value,
     dailyEnd: $("set-daily-end").value,
+    shutdownEnabled: setShutdownOn,
+    shutdownAt: setShutdownAt,
     autoCheckUpdates: $("set-auto-check-updates").checked,
     updateIntervalHours: setUpdateInterval,
     skippedUpdateVersion: settings().skippedUpdateVersion,
