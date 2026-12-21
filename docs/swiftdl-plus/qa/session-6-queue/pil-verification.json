@@ -1,0 +1,90 @@
+{
+  "captures": {
+    "countdown-1440-light.png": {
+      "size": "1440x900",
+      "non_white_ratio": 0.9464,
+      "dark_pixel_ratio": 0.0129,
+      "verdict": "ok"
+    },
+    "grip-1440-light.png": {
+      "size": "1440x900",
+      "non_white_ratio": 0.998,
+      "dark_pixel_ratio": 0.0019,
+      "verdict": "ok"
+    },
+    "idle-1440-light.png": {
+      "size": "1440x900",
+      "non_white_ratio": 0.9997,
+      "dark_pixel_ratio": 0.0013,
+      "verdict": "ok"
+    },
+    "paused-1440-dark.png": {
+      "size": "1440x900",
+      "non_white_ratio": 0.9998,
+      "dark_pixel_ratio": 0.9761,
+      "verdict": "ok"
+    },
+    "paused-1440-light.png": {
+      "size": "1440x900",
+      "non_white_ratio": 0.9998,
+      "dark_pixel_ratio": 0.0015,
+      "verdict": "ok"
+    },
+    "review-1440-light.png": {
+      "size": "1440x900",
+      "non_white_ratio": 0.9367,
+      "dark_pixel_ratio": 0.0104,
+      "verdict": "ok"
+    },
+    "running-1440-dark.png": {
+      "size": "1440x900",
+      "non_white_ratio": 0.9998,
+      "dark_pixel_ratio": 0.9745,
+      "verdict": "ok"
+    },
+    "running-1440-light.png": {
+      "size": "1440x900",
+      "non_white_ratio": 0.9998,
+      "dark_pixel_ratio": 0.0018,
+      "verdict": "ok"
+    },
+    "scheduled-1440-light.png": {
+      "size": "1440x900",
+      "non_white_ratio": 0.9998,
+      "dark_pixel_ratio": 0.0015,
+      "verdict": "ok"
+    },
+    "settings-queue-1440-light.png": {
+      "size": "1440x900",
+      "non_white_ratio": 0.8076,
+      "dark_pixel_ratio": 0.0107,
+      "verdict": "ok"
+    },
+    "toolbar-820-dark.png": {
+      "size": "820x900",
+      "non_white_ratio": 1.0,
+      "dark_pixel_ratio": 0.9703,
+      "verdict": "ok"
+    },
+    "toolbar-820-light.png": {
+      "size": "820x900",
+      "non_white_ratio": 1.0,
+      "dark_pixel_ratio": 0.0032,
+      "verdict": "ok"
+    }
+  },
+  "light_dark_pairs": {
+    "running-1440-light.png vs running-1440-dark.png": {
+      "materially_different": true,
+      "delta": 0.994
+    },
+    "paused-1440-light.png vs paused-1440-dark.png": {
+      "materially_different": true,
+      "delta": 0.9942
+    },
+    "toolbar-820-light.png vs toolbar-820-dark.png": {
+      "materially_different": true,
+      "delta": 0.9956
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "captured": "2026-12-21T18:34:01.096Z",
+  "states": {
+    "running": {
+      "status": "Running · 3 active · 0 waiting",
+      "dotClass": "q-dot",
+      "clock": null,
+      "rows": 9,
+      "start": true,
+      "pause": false,
+      "resume": true,
+      "add": false,
+      "runningRows": 3
+    },
+    "paused": {
+      "status": "Paused · 0 active · 1 waiting · 1 paused",
+      "dotClass": "q-dot",
+      "clock": null,
+      "rows": 9,
+      "start": true,
+      "pause": true,
+      "resume": false,
+      "add": false,
+      "pausedOrigin": 9,
+      "heldChip": "Paused · 0 active · 1 waiting · 1 paused"
+    },
+    "scheduled": {
+      "status": "Scheduled · starts at 20:33",
+      "dotClass": "q-dot",
+      "clock": "",
+      "rows": 9,
+      "start": true,
+      "pause": true,
+      "resume": true,
+      "add": false,
+      "queuedChips": 3
+    },
+    "idle": {
+      "status": "Idle",
+      "dotClass": "q-dot",
+      "clock": null,
+      "rows": 0,
+      "start": true,
+      "pause": true,
+      "resume": true,
+      "add": false,
+      "emptyState": true,
+      "onboard": true
+    },
+    "countdown": {
+      "status": "Idle",
+      "dotClass": "q-dot",
+      "clock": null,
+      "rows": 9,
+      "start": true,
+      "pause": true,
+      "resume": true,
+      "add": false,
+      "dlg": true,
+      "warn": "Turning off this computer Every download is paused and its progress saved. SwiftDL+ turns this computer off at 06:33:39 "
+    },
+    "review": {
+      "status": "Idle",
+      "dotClass": "q-dot",
+      "clock": null,
+      "rows": 9,
+      "start": true,
+      "pause": true,
+      "resume": true,
+      "add": false,
+      "dlg": true,
+      "title": "Shut down anyway?"
+    },
+    "toolbar820": {
+      "status": "Running · 3 active · 0 waiting",
+      "dotClass": "q-dot",
+      "clock": null,
+      "rows": 9,
+      "start": true,
+      "pause": false,
+      "resume": true,
+      "add": false,
+      "labelsHidden": true,
+      "btnWidths": [
+        35,
+        32,
+        32,
+        32
+      ],
+      "toolbarClips": false
+    },
+    "toolbar820dark": {
+      "status": "Running · 3 active · 0 waiting",
+      "dotClass": "q-dot",
+      "clock": null,
+      "rows": 9,
+      "start": true,
+      "pause": false,
+      "resume": true,
+      "add": false,
+      "labelsHidden": true
+    },
+    "settingsQueue": {
+      "queueTabOn": true,
+      "maxRow": true,
+      "shutdownRow": true,
+      "noteText": "Queue orderWaiting downloads are reordered right in the main list: drag a row by its grip,"
+    }
+  }
+}

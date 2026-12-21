@@ -1,0 +1,38 @@
+{
+  "session": "6 (queue-control pack) — the ACCEPTANCE-AND-TEST-PLAN §10 matrix review",
+  "date": "2026-12-22",
+  "captures": "12 matrix captures + 1 scrolled evidence capture, 1440x900 (wide) and 820x900 (minimum width), DPR 1, live mock through vite at 127.0.0.1:5179",
+  "rounds": [
+    {
+      "round": 1,
+      "batches": ["round1-batch1.json (running light/dark, paused light)", "round1-batch2.json (scheduled, idle, settings-queue, grip)", "round1-batch3.json (countdown, review, toolbar-820 light/dark)"],
+      "major_claims": 6,
+      "refutations": [
+        "Paused '· 1 paused' count vs 3 paused rows — the suffix counts USER-paused items only (util.ts queueView(): 'user-paused appended only when it exists'); the hold's own work is the Paused state word itself, pinned by the §18b harness matrix. REFUTED (source).",
+        "Paused Pause/Resume enablement 'inverted' — DOM truth: #btn-q-pause disabled with lighter ink rgb(99,107,100), #btn-q-resume enabled with darker ink rgb(78,86,79) — the VLM misread which button was which. REFUTED (DOM + computed colors).",
+        "Settings → Queue 'When all downloads finish' clipped / 'Connections per download' missing — the panel scrolls by design (scrollHeight 1037 in a 483px viewport, styled 10px scrollbar); both groups present in the DOM; the scrolled capture shows the Connections group fully rendered. The same by-design scroll boundary refuted at Session 23 (the General panel). REFUTED (DOM + scrolled capture).",
+        "Countdown dialog 'missing scrim' — the native <dialog> renders on .modal::backdrop rgba(34,36,33,.35) (computed live); the background measures 29.7% dimmed in the capture (mean luminance 245.1 → 172.3). REFUTED (CSS + pixels).",
+        "Review dialog 'missing scrim' — same backdrop, same 29.7% measured dim. REFUTED (CSS + pixels).",
+        "820px 'search field clipped at the window edge' — the input's right edge sits at x=800 of the 820px viewport, fully inside; only the placeholder text truncates (native input behavior at 70px width). REFUTED (DOM geometry)."
+      ],
+      "minor_claims_refuted": [
+        "failed row's frozen red percent/bar — the designed failed treatment (frozen at the failure point)",
+        "row error-text ellipsis — pre-existing idiom in every prior session's captures",
+        "running status line not naming paused/failed rows — designed: user-paused suffix only in the Paused state (§18b pinned)",
+        "Cancel outlined vs Postpone green — the Session 5 designed hierarchy (Postpone the constructive default, Cancel the plain way out)",
+        "plain near-black countdown counter — the designed reduced-motion-safe plain tabular-seconds live region",
+        "secondary meta centered under filename — the pre-existing two-line row layout",
+        "grip visible on an unhovered row (scheduled capture) — .r-handle rest opacity is 0 (CSS); the capture's pointer rested there from the prior shot",
+        "'dark dot at the 0% bar origin' — the track is pixel-uniform grey (116,122,114) left and middle; the queued row's full-width neutral track is the designed queued idiom; the 'dot' is the grip",
+        "Retry/Remove identical neutral styling — the Session 5 designed four-resolution row",
+        "pause/resume icons adjacent at 820 — tooltips + accessible names per the §18 contract"
+      ]
+    },
+    {
+      "round": 2,
+      "batch": "round2-verify.json (the scrolled Settings panel, the countdown dialog, the 820 toolbar — with the verified facts stated as ground truth)",
+      "verdict": "0 Critical / 0 Major / 0 Minor — all three contested regions pass; every round-1 claim closed by evidence or design"
+    }
+  ],
+  "final": "0 Critical / 0 Major remaining. The §10 matrix reads coherent against VISUAL-DIRECTION.md: the four-command toolbar with the aggregate status at wide and minimum widths, one continuous list with running-first order and real Queued · #N chips, the hover grip, the Settings → Queue tab, and both Session 5 dialogs on their scrim."
+}

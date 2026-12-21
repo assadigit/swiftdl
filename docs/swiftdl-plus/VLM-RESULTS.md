@@ -1,3 +1,75 @@
+## Session 6 (queue-control pack) — the §10 integration matrix, six Major refutations to 0C/0M (2026-12-22)
+
+Thirteen captures in `qa/session-6-queue/` (the ACCEPTANCE-AND-
+TEST-PLAN §10 matrix: Running / Paused / Scheduled / Idle / the
+hover grip / Settings → Queue / the countdown / the review gate /
+the 820px toolbar, light + dark where the matrix asks, 1440×900 and
+820×900, DPR 1, the mock's `?queue=` knobs; dark via
+`window.setTheme('dark')` after load; plus the scrolled Settings
+capture kept as evidence).
+
+- **Round 1** (three batches over the twelve matrix captures) — six
+  Major claims, **every one refuted with evidence**:
+  1. *"Paused · 0 active · 1 waiting · 1 paused" undercounts the
+     three paused rows* — the suffix counts USER-paused items only
+     (util.ts queueView()'s paused branch: `user-paused appended
+     only when it exists`); the two globalhold-origin rows are the
+     Paused state word's own work, and the semantics are pinned by
+     the §18b harness matrix. REFUTED (source + harness).
+  2. *Pause/Resume enablement "inverted" in the paused state* — the
+     DOM truth is the opposite of the claim: `#btn-q-pause`
+     disabled with the lighter ink rgb(99,107,100), `#btn-q-resume`
+     enabled with the darker rgb(78,86,79) — the VLM read the pair
+     backwards. REFUTED (DOM + computed colors).
+  3. *Settings → Queue "clipped" When-all-downloads-finish and
+     "missing" Connections per download* — the Queue panel scrolls
+     by design (scrollHeight 1037 in the 483px viewport, the styled
+     10px scrollbar), both groups are in the DOM, and the scrolled
+     capture (`settings-queue-1440-light-scrolled.png`) shows the
+     Connections group rendered whole — the same by-design scroll
+     boundary class refuted at Session 23 (the General panel).
+     REFUTED (DOM + scrolled capture).
+  4. *Countdown dialog "missing scrim"* — the native `<dialog>`
+     renders on `.modal::backdrop` rgba(34,36,33,.35) (computed
+     live); the capture's background measures 29.7% dimmed (mean
+     luminance 245.1 → 172.3 over a rows region clear of the
+     dialog). REFUTED (CSS + pixels).
+  5. *Review dialog "missing scrim"* — the same backdrop, the same
+     measured 29.7% dim. REFUTED (CSS + pixels).
+  6. *820px "search field clipped at the window edge"* — the
+     input's right edge sits at x=800 of the 820px viewport, fully
+     inside; only the placeholder text truncates inside the 70px
+     input (native input behavior). REFUTED (DOM geometry).
+  Ten Minor claims were also refuted as designed or pre-existing:
+  the frozen failed-row red percent and bar (the designed failed
+  treatment), the row error-text ellipsis (the pre-existing idiom
+  in every prior session's captures), the Running line not naming
+  paused/failed rows (designed — the user-paused suffix exists
+  only in the Paused state, §18b), Cancel outlined vs the green
+  Postpone (the Session 5 designed hierarchy), the plain
+  near-black countdown counter (the designed reduced-motion-safe
+  plain tabular-seconds live region), the meta centered under the
+  filename (the pre-existing two-line row layout), the grip
+  "visible" on an unhovered scheduled row (`.r-handle` rest
+  opacity is 0 — the capture pointer rested there from the prior
+  shot), the "dark dot at the 0% bar origin" (the track is
+  pixel-uniform grey 116,122,114 left and middle; the queued row's
+  full-width neutral track is the designed queued idiom and the
+  "dot" is the grip), Retry/Remove sharing neutral styling (the
+  designed four-resolution row), and the adjacent pause/resume
+  icons at 820px (tooltips + accessible names per the §18
+  contract).
+- **Round 2 — the verify pass** (the scrolled Settings panel, the
+  countdown dialog, the 820px toolbar, with the verified facts
+  stated as ground truth): **0 Critical / 0 Major / 0 Minor** —
+  the Connections group whole above the footer, the dialog copy
+  wrapping cleanly with both buttons inside, the icon-only toolbar
+  evenly spaced with the status legible, "background rows dim
+  uniformly — consistent with the verified ::backdrop scrim".
+
+**Verdict: SHIP — the queue-control pack's §10 matrix reads
+coherent against VISUAL-DIRECTION.md with no remaining defect.**
+
 ## Session 5 (queue-control pack) — the shutdown warning + the review gate, three rounds to 0C/0M (2026-12-22)
 
 Six captures in `qa/session-5-queue/` (countdown / held / review ×

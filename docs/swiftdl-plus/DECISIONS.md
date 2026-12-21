@@ -2893,6 +2893,50 @@ at the repo root).
     tests take the battery to cargo 162/0/11 (app 146, engine 16), npm
     check 22 groups, extension harness green.
 
+
+71. **Queue-control Session 6 — the integration close-out: the full
+    battery re-run, the §10 screenshot matrix, the VLM refutation
+    record, and the pack's exit gate declared.** Executed per the
+    blueprint's final session (integration, regression, VLM review,
+    delivery): (a) **The battery at the integration state** — npm
+    build green (1.00 s), npm check green (22 contract groups),
+    extension harness exit 0, cargo 162/0/11 (app 146, engine 16) —
+    identical counts to the Session 5 checkpoint: the whole pack
+    (Sessions 0–6) holds with no regression. (b) **The §10 matrix**
+    captured from the live mock (12 captures, 1440×900 wide and
+    820×900 minimum, DPR 1, + one scrolled Settings capture as
+    evidence): every state of the pack — Running/Paused/Scheduled/
+    Idle, the hover grip, Settings → Queue, the countdown warning,
+    the failure-review gate, the narrow toolbar in both themes —
+    PIL-verified non-blank, the light/dark pairs materially
+    different (delta ≈ 0.99), and the per-state DOM truths
+    (`computed-evidence.json`) verifying the §3.3 enablement table
+    live, including the 820px icon-only toolbar (labels hidden,
+    35/32/32/32 px, no overflow). (c) **VLM review to 0C/0M**: six
+    round-1 Major claims, all refuted with evidence — the "1 paused"
+    count is the designed user-paused-only suffix (queueView's
+    paused branch), the Pause/Resume ink claim was backwards (DOM:
+    Pause disabled rgb(99,107,100), Resume enabled rgb(78,86,79)),
+    the Settings → Queue "missing" groups are behind the panel's
+    by-design scroll (1037px in 483px, both groups present, the
+    scrolled capture shows the Connections group whole — the same
+    scroll-boundary class refuted at Session 23), both dialogs sit
+    on the real `.modal::backdrop` scrim (rgba(34,36,33,.35),
+    measured 29.7% background dimming, 245.1 → 172.3), and the
+    820px "clipped" search input's right edge is at x=800 of 820
+    (native placeholder truncation only); ten minors refuted as
+    designed or pre-existing idioms (the frozen failed-row red, the
+    error ellipsis, the plain reduced-motion-safe counter, the
+    at-rest grip opacity 0, the pixel-uniform queued track); round 2
+    verify: 0 Critical / 0 Major. (d) **The safety audit** (blueprint
+    task 7): `OsPower` is constructed only at the production manager
+    (manager.rs:414); every lifecycle test rides `FakePower`. (e)
+    **The exit gate**: the §1–§9 acceptance lists are pinned by the
+    §18–§21b harness groups plus the live matrix evidence; no
+    deferred issue remains. **The queue-control pack is complete**
+    (Sessions 0–6, DECISIONS #65–#71); the owner's wrap-up directive
+    continues with the v0.12.0 release cut in the same session.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

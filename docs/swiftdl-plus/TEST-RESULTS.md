@@ -1,3 +1,42 @@
+## Session 6 — the queue-control pack's integration battery (2026-12-22)
+
+The Session 6 close-out state (queue-control pack complete), run in
+the rebuilt sandbox (rustc 1.100.1, the SETUP-RUST-ENV.md sysroot,
+`CARGO_PROFILE_DEV_DEBUG=0`):
+
+- `cd app && npm run build` — **green** (tsc --noEmit + vite, 1.00 s).
+- `cd app && npm run check` — **green**: the 22 contract groups (§1–§24
+  with the queue line's §18/§18b/§19/§19b/§20/§20b/§21/§21b all
+  carrying their packs).
+- `node tools/test_extension.cjs` — **PASS** (exit 0).
+- `cargo test --workspace` — **PASS**: 162 passed / 0 failed / 11
+  ignored (app 146, engine 16) — identical to the Session 5
+  checkpoint, the counts the whole pack has held since Session 5.
+- QA captures (`qa/session-6-queue/`): the ACCEPTANCE-AND-TEST-PLAN
+  §10 matrix — 12 captures from the live mock (Running light+dark,
+  Paused light+dark, Scheduled, Idle/empty, the hover grip, Settings →
+  Queue, the countdown warning, the failure review, the 820px minimum
+  width toolbar light+dark; 1440×900 / 820×900, DPR 1) + the scrolled
+  Settings capture kept as round-1 refutation evidence.
+- PIL (`pil-verification.json`) — **all green**: every capture
+  non-blank; the three light/dark pairs materially different
+  (running 0.994, paused 0.9942, toolbar-820 0.9956).
+- DOM truths (`computed-evidence.json`) — the §3.3 enablement table
+  verified live per state (Running → Pause enabled, Start/Resume
+  disabled; Paused → Resume enabled; Scheduled → clock + starts-at,
+  commands gated; Idle → all three disabled, the empty state art;
+  the 820px toolbar icon-only with labels display:none, widths
+  35/32/32/32, `scrollWidth` within `clientWidth`); both Session 5
+  dialogs present with their copy (the precise local time in the
+  warning, the review title).
+- VLM (`qa/session-6-queue/vlm/`) — round 1 in three batches, round 2
+  the verify: six Major claims refuted with evidence, ten minors
+  refuted as designed/pre-existing, **round 2: 0 Critical / 0 Major**
+  (the full record in VLM-RESULTS.md "Session 6").
+- Platform-adapter safety: `OsPower` constructed only at the
+  production manager (manager.rs:414); all lifecycle tests on
+  `FakePower`.
+
 ## Session 5 — the scheduled-shutdown + review-gate battery (2026-12-22)
 
 The Session 5 checkpoint state (queue-control pack), run in the

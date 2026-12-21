@@ -546,6 +546,78 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 6 — Queue-control pack: the integration close-out — the full battery, the §10 matrix, VLM to 0C/0M, the pack complete (2026-12-22)
+
+Executed the pack's **Session 6 only** (the final integration
+session; resumed from the Session 5 checkpoint `3c9ef81`, clean
+re-synced clone; the compile environment rebuilt per
+SETUP-RUST-ENV.md — rustc 1.100.1, the GTK/WebKit sysroot,
+`CARGO_PROFILE_DEV_DEBUG=0`; visual QA on the mock through vite at
+127.0.0.1:5179, dark captures via `window.setTheme('dark')` after
+load):
+
+- **The full battery at the integration state** — npm build green
+  (tsc --noEmit + vite, 1.00 s), npm check green (**22 contract
+  groups**, §1–§24 all carrying their packs), the extension harness
+  exit 0, `cargo test --workspace` **162 passed / 0 failed / 11
+  ignored** (app 146, engine 16) — counts identical to the Session 5
+  checkpoint: no regression anywhere across the six sessions.
+- **The §10 screenshot matrix** (ACCEPTANCE-AND-TEST-PLAN) captured
+  from the live mock — 12 captures at 1440×900 wide / 820×900 (the
+  minimum supported width), DPR 1: Running light+dark, globally
+  Paused light+dark, Scheduled with the clock + next start, the
+  Idle/empty state, the waiting row's hover grip, Settings → Queue,
+  the shutdown countdown warning, the failure-review gate, and the
+  820px toolbar light+dark — plus one scrolled Settings capture as
+  round-1 refutation evidence. All PIL-verified non-blank with the
+  three light/dark pairs materially different (delta ≈ 0.99); the
+  per-state DOM truths in `computed-evidence.json` verify the §3.3
+  enablement table live (Running → Pause enabled, Start/Resume
+  disabled; Paused → Resume enabled; Scheduled → all gated; Idle →
+  all three disabled with the empty state art; the 820px toolbar
+  icon-only with labels hidden, widths 35/32/32/32, no overflow).
+- **VLM review against VISUAL-DIRECTION.md** — round 1 in three
+  batches over the matrix, round 2 the verify pass: **all six
+  round-1 Major claims refuted with evidence** (the "1 paused"
+  count is the designed user-paused-only suffix; the Pause/Resume
+  ink is the DOM truth — Pause disabled at the lighter
+  rgb(99,107,100), Resume enabled at the darker rgb(78,86,79), the
+  VLM read the pair backwards; the Settings panel scrolls by design
+  — 1037px of content in the 483px viewport, both contested groups
+  present, the scrolled capture shows the Connections group whole;
+  both dialogs sit on the real `.modal::backdrop` scrim
+  rgba(34,36,33,.35) — the background measures 29.7% dimmed,
+  245.1 → 172.3 mean luminance; the 820px search input's right edge
+  sits at x=800 of 820, fully inside, only the native placeholder
+  truncates), ten minors refuted as designed or pre-existing
+  (the frozen failed-row red, the error ellipsis, the plain
+  reduced-motion-safe counter, the at-rest grip opacity 0 — the
+  scheduled capture's "residue" was the pointer resting there, the
+  pixel-uniform queued track the "0% dot" claim misread as the
+  grip); **round 2: 0 Critical / 0 Major** — details and verdicts in
+  VLM-RESULTS.md "Session 6".
+- **The platform-adapter safety audit** (blueprint task 7): `OsPower`
+  is constructed only at the production manager (manager.rs:414);
+  every lifecycle test rides `FakePower` — no test can power off the
+  machine it runs on; the per-platform argument lists stay pinned by
+  the §21 source contract.
+- **The regression sweep** (blueprint task 3): named queues, queue
+  timing, connection counts, speed settings, tray, palette,
+  extension handoff, per-download pause/resume and resume after
+  restart are all held green by the §1–§24 contract groups and the
+  146 app tests at this state; the engine crate remains untouched
+  since the pack began (16/16).
+- **The exit gate**: the §1–§9 acceptance lists are pinned by the
+  harness groups plus the live matrix evidence above; **no deferred
+  issue remains — the queue-control pack is COMPLETE** (Sessions 0–6,
+  DECISIONS #65–#71). The owner's wrap-up directive (commit, push,
+  deploy, release) continues with the v0.12.0 cut in this session.
+
+**Checkpoint:** `docs(queue): record Session 6` on main, pushed;
+the QA evidence in `qa/session-6-queue/` (13 captures,
+pil-verification.json, computed-evidence.json, vlm/ rounds +
+summary).
+
 ## Session 5 — Queue-control pack: the scheduled-shutdown lifecycle, the safe power boundary, the hardened after-finish action (2026-12-22)
 
 Executed the pack's **Session 5 only** (resumed from the Session 4
