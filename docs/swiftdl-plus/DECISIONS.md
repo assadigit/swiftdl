@@ -2937,6 +2937,55 @@ at the repo root).
     (Sessions 0–6, DECISIONS #65–#71); the owner's wrap-up directive
     continues with the v0.12.0 release cut in the same session.
 
+
+72. **Release 0.12.0 — the queue-control pack ships.** Cut on the
+    owner's "wrap up this session commit push deploy release"
+    directive (the UX spec's release lane, the standing post-plan
+    handoff), in the same session as the Session 6 close-out: the
+    whole pack (Sessions 0–6, DECISIONS #65–#71) is v0.12.0 —
+    published live, latest, release 491723771, 4 assets. (a) **The
+    cut**: version strings 0.11.0 → 0.12.0 in the five places, the
+    release_json_maps_to_the_update fixture repositioned to v0.12.1,
+    CHANGELOG [Unreleased] → [0.12.0] - 2026-12-22 with the
+    compare-link pair; battery green at the cut state (vite 647 ms,
+    npm check 22 groups, extension exit 0, cargo 162/0/11 — the
+    repositioned fixture green on the first pass). (b) **The Actions
+    capacity wall re-tested fresh on ALL NINE tags** (the v0.12.0
+    dispatch + the eight carried ones, all 422) — the macOS/Linux
+    installers stay honestly pending with the re-run path recorded
+    in the release notes. (c) **The Windows installer cross-built
+    out-of-CI from the tag worktree** — the 0.11.0 recipe with one
+    honest toolchain delta: this sandbox cannot reach archive.org,
+    so the same upstream LLVM 20.1.8 came from apt.llvm.org's
+    trixie pool (the 20 line had returned); the xwin splat pinned
+    VC 14.44.17.14 + SDK 10.0.26100, clang-cl through the MSVC
+    INCLUDE/LIB env vars, RC=llvm-rc, OPENSSL_NO_SSE2_FOR_TESTING,
+    the appindicator stub .pc, CARGO_BUILD_JOBS=1, NSIS 3.11-1,
+    tauri-cli 2.13.1: SwiftDL_0.12.0_x64-setup.exe, 7,097,568 bytes
+    PE32 GUI NSIS, sha256 b1aa563ca5f86775…af330909, the release
+    cargo build 10m 53s. (d) **The verification** went one level
+    deeper than the house standard: all EIGHT dist files byte-exact
+    inside the shipped exe (the NSIS payload extracted with 7zip;
+    the six assets — five as identical brotli q9 lgwin22 blobs, the
+    api chunk by its exact codegen BrotliCompress stream reproduced
+    with the same brotli 9.1.1 crate; both HTML files by the
+    codegen's own dom_query parse+serialize transform, reproduced
+    exactly); the extension legs verified inside the installer
+    (both manifests 0.12.0, the chromium leg byte-identical to the
+    tag source, the firefox manifest semantically identical to the
+    release xpi, the four-scheme filter + magnet hand-off +
+    MIME_EXT + the Torrents group in both legs); the compiled
+    literals verified (the Session-23 regression set plus the whole
+    queue-control literal set in the embedded frontend). (e)
+    **Published live (latest), 4 assets** — the installer, both
+    extension zips and SHA256SUMS.txt assembled exactly as the
+    checksums job would (the API-re-downloaded assets hash-identical
+    to the local builds, GitHub's upload digests agreeing); the
+    unauthenticated public download re-verified after publishing
+    (200, 7,097,568 bytes, the same sha256). PROGRESS 6.2,
+    TEST-RESULTS "Session 6 / 6.2"; NEXT-SESSION.md's record points
+    at v0.12.0 with the nine-tag carried item.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

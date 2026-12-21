@@ -546,6 +546,88 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 6.2 — Release 0.12.0 cut on the owner's "wrap up this session commit push deploy release" directive (2026-12-22)
+
+The queue-control pack's release, cut in the same session as the
+Session 6 close-out (the UX spec's release lane, the standing
+post-plan handoff): **the whole pack ships as v0.12.0** (published
+live, latest, release 491723771, 4 assets).
+
+- **The cut mechanics** — the version strings 0.11.0 → 0.12.0 across
+  the five places (workspace Cargo.toml, the three swiftdl-*
+  Cargo.lock blocks, tauri.conf.json, extension/manifest.json), the
+  release_json_maps_to_the_update fixture repositioned one version
+  above the app again (v0.12.1 — the position the 0.11.0 cut had
+  pre-set for its successor), CHANGELOG [Unreleased] → [0.12.0] -
+  2026-12-22 with the compare-link pair. Battery green at the cut
+  state: vite build 647 ms, npm check 22 contract groups, extension
+  harness exit 0, cargo test --workspace 162/0/11 (app 146, engine
+  16) — the repositioned fixture green on the first pass.
+- **The Actions capacity wall re-tested fresh at the cut on ALL NINE
+  tags** — the v0.12.0 dispatch and the carried v0.9.9/v0.9.10/
+  v0.9.11/v0.9.12/v0.9.13/v0.10.0/v0.10.1/v0.11.0 completion
+  dispatches all 422 "Actions has been disabled for this repository"
+  — the wall now spans nine tags; every carried release keeps its
+  honest pending-platforms note.
+- **The Windows installer cross-built out-of-CI from the v0.12.0 tag
+  worktree** — the 0.11.0 recipe with one honest toolchain delta:
+  this sandbox cannot reach archive.org (the Arch archive's file
+  downloads redirect there), so the same upstream **LLVM 20.1.8**
+  came from apt.llvm.org's trixie pool (clang-20/clang-tools-20/
+  lld-20/llvm-20 + the libclang-cpp20/libllvm20/libclang-common-20
+  runtimes — apt.llvm.org's 20 line had returned, un-pruning what
+  the 0.9.13 session recorded); everything else exactly the 0.11.0
+  way: the xwin 0.10.0 splat pinned VC 14.44.17.14 + SDK 10.0.26100
+  with the default symlink layer, clang-cl through the MSVC
+  INCLUDE/LIB env vars with clang's own intrinsic headers first,
+  RC=llvm-rc, OPENSSL_NO_SSE2_FOR_TESTING, the appindicator stub
+  .pc carrying the Libs: -L line, CARGO_BUILD_JOBS=1, NSIS 3.11-1
+  via the Debian nsis + nsis-common packages through the NSISDIR/
+  NSIS_PATH tree with the share-tree makensis symlink, nsis_tauri_
+  utils fetched by the tauri CLI, tauri-cli 2.13.1 via npx:
+  **SwiftDL_0.12.0_x64-setup.exe, 7,097,568 bytes PE32 GUI NSIS
+  (+27,168 over 0.11.0), sha256 b1aa563ca5f86775ae6e3559806ae118f2
+  6034f99f8ff86d6334a69daf330909**, unsigned like the CI default;
+  the release cargo build 10m 53s (0.11.0: 10m 44s).
+- **The embedded frontend verified one level deeper than the house
+  standard** — all EIGHT dist files byte-exact inside the shipped
+  exe (the payload extracted with 7zip first): the six assets
+  (five as identical brotli q9 lgwin22 blobs; the api chunk by its
+  exact codegen stream — BrotliCompress with the codegen's
+  BrotliEncoderParams{quality:9}, reproduced with the same brotli
+  9.1.1 crate the app builds with) and both HTML files by the
+  codegen's own dom_query parse+serialize transform (serialized
+  37,867 / 1,494 bytes → 8,627 / 617-byte streams, byte-exact in
+  the exe — the "tauri-injected at build time" note of the 0.10.0
+  record, now reproduced exactly).
+- **The extension legs verified inside the installer** — both
+  manifests 0.12.0, the chromium leg byte-identical to the tag
+  source, the firefox manifest semantically identical to the
+  release xpi's jq-built copy, the four-scheme filter + the magnet
+  hand-off + MIME_EXT + the Torrents group and torrent chip in both
+  legs. The compiled literals verified (the Session-23 regression
+  set — both assadigit/swiftdl URLs, harshsinghsv absent,
+  update-progress, .part — plus com.swiftdl.app, the 0.12.0
+  version, the Rust notification title, and the whole queue-control
+  literal set — Start/Pause/Resume queue, Postpone 10 minutes,
+  Cancel shutdown, the shutdown warning — in the embedded
+  frontend).
+- **Published live (latest, release 491723771), 4 assets** —
+  SwiftDL_0.12.0_x64-setup.exe + swiftdl-extension.zip +
+  swiftdl-firefox.xpi + SHA256SUMS.txt (assembled exactly as the
+  checksums job would, from the API-re-downloaded assets — all
+  three hashes match the local builds, and GitHub's own upload
+  digests agree); the unauthenticated public download re-verified
+  after publishing: 200, 7,097,568 bytes, the same sha256. The
+  macOS/Linux installers honestly pending the nine-tag Actions
+  wall with the re-run path recorded in the release notes.
+- DECISIONS #72; TEST-RESULTS fold-in ("Session 6 / 6.2 — the
+  battery at the release state"); NEXT-SESSION.md's record now
+  points at v0.12.0 with the nine-tag carried item and its re-run
+  path. The queue-control pack is complete and shipped; the
+  owner's next directive is the next session.
+
+
 ## Session 6 — Queue-control pack: the integration close-out — the full battery, the §10 matrix, VLM to 0C/0M, the pack complete (2026-12-22)
 
 Executed the pack's **Session 6 only** (the final integration

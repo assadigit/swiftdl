@@ -1,3 +1,28 @@
+## Session 6 / 6.2 — the battery at the release state; the pack ships as v0.12.0 (2026-12-22)
+
+The 0.12.0 cut battery (the queue-control pack, Sessions 0–6,
+DECISIONS #71/#72 — shipped as v0.12.0 per the owner's wrap-up
+directive). Environment: Node 24.23.0, Rust 1.100.1 (stable), the
+SETUP-RUST-ENV.md sysroot rebuilt for the Linux battery, and the
+cross-build toolchain rebuilt for the Windows leg (one honest delta
+over the 0.11.0 recipe: this sandbox cannot reach archive.org, so
+the same upstream LLVM 20.1.8 came from apt.llvm.org's trixie pool
+— clang-20/clang-tools-20/lld-20/llvm-20 + their runtime libs; the
+xwin 0.10.0 splat pinned VC 14.44.17.14 + SDK 10.0.26100, NSIS
+3.11-1 via the Debian packages, tauri-cli 2.13.1 via npx).
+
+| Command | Result |
+|---|---|
+| `npm run check` | **PASS** — 22 contract groups at the Session 6 state and again at the 0.12.0 cut state (§1–§24 with the queue line's §18/§18b/§19/§19b/§20/§20b/§21/§21b) |
+| `cargo test --workspace` | **PASS** — 162 passed / 0 failed / 11 ignored (app 146, engine 16), identical at the Session 6 state and the cut state; the repositioned fixture (v0.12.1) green on the first pass |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| vite build | **PASS** — tsc --noEmit + vite green (1.00 s at the integration state, 647 ms at the cut) |
+| QA captures | **PASS** — the §10 matrix in `qa/session-6-queue/`: 12 captures (1440×900 wide / 820×900 minimum, DPR 1) + the scrolled Settings evidence capture; PIL all green (every capture non-blank, the three light/dark pairs materially different at delta ≈ 0.99); `computed-evidence.json` carries the per-state DOM truths (the §3.3 enablement table live, the icon-only 820px toolbar, both Session 5 dialogs) |
+| VLM | **PASS** — round 1 in three batches (six Major claims, every one refuted with source/DOM/pixel/geometry evidence; ten minors refuted as designed or pre-existing), round 2 verify **0 Critical / 0 Major** (the full record in VLM-RESULTS.md "Session 6") |
+| Platform-adapter safety | **PASS** — `OsPower` only at the production manager (manager.rs:414); every lifecycle test on `FakePower` |
+| Local windows-latest leg | **PASS** — the cross-compile from the v0.12.0 tag worktree green (release cargo build 10m 53s) + the NSIS bundle: SwiftDL_0.12.0_x64-setup.exe, 7,097,568 bytes PE32 GUI NSIS (+27,168 over 0.11.0), sha256 b1aa563ca5f86775ae6e3559806ae118f26034f99f8ff86d6334a69daf330909, unsigned like the CI default; the embedded frontend verified one level deeper than the house standard — all EIGHT dist files byte-exact inside the shipped exe (the NSIS payload extracted with 7zip; the six assets: five as identical brotli q9 lgwin22 blobs, the api chunk by its exact codegen BrotliCompress stream reproduced with the same brotli 9.1.1 crate; both HTML files by the codegen's own dom_query parse+serialize transform — serialized 37,867 / 1,494 bytes, streams 8,627 / 617 bytes); the extension legs verified inside the installer (both manifests 0.12.0, the chromium leg byte-identical to the tag source, the firefox manifest semantically identical to the release xpi, the four-scheme filter + magnet hand-off + MIME_EXT + the Torrents group/torrent chip in both legs); the compiled literals verified (the Session-23 regression set — both assadigit/swiftdl URLs, harshsinghsv absent, update-progress, .part — plus com.swiftdl.app, 0.12.0, and the queue-control literal set: Start/Pause/Resume queue, Postpone 10 minutes, Cancel shutdown, the shutdown warning in the embedded frontend) |
+| Published release | **v0.12.0 live (latest, release 491723771)** — 4 assets: SwiftDL_0.12.0_x64-setup.exe + swiftdl-extension.zip + swiftdl-firefox.xpi + SHA256SUMS.txt (assembled exactly as the checksums job would, from the API-re-downloaded assets — all three hashes match the local builds and GitHub's upload digests agree; the unauthenticated public download re-verified: 200, 7,097,568 bytes, the same sha256); the macOS/Linux installers honestly pending the Actions capacity wall (the wall re-tested fresh on ALL NINE tags — the v0.12.0 dispatch and the carried v0.9.9–v0.11.0 completion dispatches all 422 "Actions has been disabled for this repository") with the re-run path recorded in the release notes |
+
 ## Session 6 — the queue-control pack's integration battery (2026-12-22)
 
 The Session 6 close-out state (queue-control pack complete), run in
