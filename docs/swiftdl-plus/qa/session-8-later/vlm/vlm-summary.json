@@ -1,0 +1,36 @@
+{
+ "session": "8 (DOWNLOAD-LATER-BASKET-SPEC §6) — the later-basket QA review",
+ "date": "2026-12-22",
+ "captures": "8 captures at 1440x900, light + dark (dark set with window.setTheme('dark') AFTER the load, per the trap list), live mock through vite at 127.0.0.1:5179; the owner's exact scenario (?queue=later), the default preview, the two redefined views, the row pill, the live Move-to-later interaction, and the held state (?queue=paused).",
+ "rounds": [
+  {
+   "round": 1,
+   "batch": "round1.json (later-1440-light, moved-running-1440-light, paused-1440-dark)",
+   "verdict": "0 Critical / 0 Major",
+   "claims": [
+    "Start queue enabled with Idle · 1 waiting and the single download-later row — CONFIRMED (the owner's dead-button fix, verified against computed-evidence.json laterScenario: startDisabled=false).",
+    "Running with Start enabled while 2 transfers run — CONFIRMED (movedRunning: startDisabled=false, 'Running · 2 active · 1 waiting') — decision b.",
+    "Held: Start greyed, Resume enabled — CONFIRMED (heldPaused).",
+    "'status says 1 waiting while two rows are visibly Paused' (moved-running) — REFUTED with the model: the moved row is the basket (waiting); the lofi row is a user pause, and the Running line never counts user pauses (the pack's pinned §3.2 counts, util.ts queueView).",
+    "'status 1 paused but 2+ rows Paused' (held) — REFUTED with the model: the suffix counts user-paused work only; the hold's own rows are the Paused state word itself — the same refutation the Session 6 round recorded.",
+    "'In progress count 1 while status says 0 active' (held) — REFUTED with the redefinition: In progress = transferring + temporary pauses (the owner's weighting); the lofi row is the user pause, 0 active = 0 transferring.",
+    "'a tiny dot artifact under the 0% paused row' (later) — REFUTED with source+geometry: styles.css .rbar i { min-width: 3px; /* a 0% fill still shows its state at a glance */ } — intended, pre-existing, unchanged; DOM probe: fill style width 0%, computed 3px.",
+    "'hover buttons on one row, bare buttons on others' — the pill's hover/focus reveal (spec §4.4), the VLM itself noted 'likely hover state'."
+   ]
+  },
+  {
+   "round": 2,
+   "batch": "round2.json (views-1440-light, later-view-1440-light, inprogress-view-1440-light, row-later-button-1440-light)",
+   "verdict": "0 Critical / 0 Major",
+   "claims": [
+    "All sidebar labels readable, Download later positioned between In progress and Completed — CONFIRMED.",
+    "In progress view: 4 rows (3 transferring + 1 paused), matching count 4 — CONFIRMED (the redefined membership).",
+    "'Download later has no count badge while others show one' — REFUTED with the capture state: the default preview auto-started all three (maxConcurrent 3), so the later count was honestly 0 and counts hide at zero everywhere in this app (the established `${n || ''}` idiom).",
+    "The first later-view capture showed the empty state — a capture-time race (the queued row had auto-started), not a defect; the populated view was retaken from ?queue=scheduled: header 'Download later', 3 rows, count 3, emptyState=false. The empty-state capture itself proved the new 'Nothing for later' state renders.",
+    "'the pill partially covers the progress bar's right end' — by design (the .r-act pill floats over the reserved right zone and covers no text, spec §4.2/§4.3).",
+    "'403 error text truncates with an ellipsis' — pre-existing; the full text rides the span's title tooltip."
+   ]
+  }
+ ],
+ "summary": "Two rounds, 0 Critical / 0 Major. Every claim refuted with model, source, geometry or DOM evidence; every confirmation cross-checked against computed-evidence.json. The owner's exact scenario (one download-later item → Start queue lights) is verified live in both the DOM evidence and the captures, light and dark."
+}

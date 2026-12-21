@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) Yes — \"Start queue\" appears as dark, normal-contrast text (enabled) while status shows \"Idle · 1 waiting\". Both Pause queue and Resume queue are greyed.\n\n2) Yes — \"Download later\" shows count 1; \"In progress\" has no count badge. Note: \"All downloads\" shows 1 and the paused row also shows \"Paused\" + 0%, consistent.\n\n3) Start queue: yes, enabled (dark text) alongside enabled Pause queue. Paused/in-basket rows: two rows show amber \"Paused\" (ubuntu-26.04 ISO, lofi-sessions-vol3 FLAC) with amber paused bars. However, the sidebar shows \"Download later: 1\" with the green In progress dot = 3 (2 active + 1 waiting presumably); the two paused rows appear in the All downloads list even though they're counted in Download later — plausible, but note the status says \"1 waiting\" while two rows are visibly Paused, an internal inconsistency worth flagging.\n\n4) Yes — \"Start queue\" and \"Pause queue\" are greyed; \"Resume queue\" is dark/enabled. Status reads \"Paused · 0 active · 1 waiting · 1 paused\" with amber dot, and rows show \"Queued · #1\" / \"Paused\".\n\n5) Visual defects found:\n- Image 1: none obvious — the paused row's progress bar has only a tiny dot of fill at 0%, which looks like a stray dot artifact under the row rather than a proper bar start.\n- Image 2: the 403 error text is truncated with \"ex...\" mid-word (\"may have ex…\") — acceptable ellipsis but it truncates very early given available space.\n- Image 2: first row (Big_Buck_Bunny) has hover action buttons visible (pause/clock/folder/…) while other rows show a bare play button — row action area is inconsistent between rows (though likely hover state).\n- Image 3: status \"1 paused\" but two-plus rows display \"Paused\" (ubuntu, Big_Buck_Bunny, lofi all amber/Paused) — count mismatch with visible states.\n- Image 3: In progress count = 1 while status says \"0 active\" — sidebar/status inconsistency.\n- No overlapping text, clipped labels, or duplicated elements observed; dark-theme contrast is readable throughout.",
+        "reasoning_content": "Answer per captures.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797886200,
+  "id": "20261222044950d98eaa6456f8444c",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261222044950d98eaa6456f8444c",
+  "usage": {
+    "completion_tokens": 500,
+    "completion_tokens_details": {
+      "reasoning_tokens": 5
+    },
+    "prompt_tokens": 5414,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 5914
+  }
+}

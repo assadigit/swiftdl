@@ -546,6 +546,69 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 8 — The download-later basket: the dead Start button fixed, the pause-vs-postpone weighting, and the two redefined sidebar views (2026-12-22)
+
+The owner's bug report and design directive (chat, 2026-12-22): a
+download added with "Download later" left Start queue dark, and the
+directive — download later is queue work; the sidebar needs
+All downloads / In progress (actively downloading) / Download later
+(aka queue) / Completed; a temporary pause stays in In progress but a
+deliberate postpone (a new per-download button, even on progressing
+downloads) moves the item into the Download later basket. The analysis
+reply offered five judgement calls (a)–(e); the owner's answer: "go
+with your recommendations." Shipped to spec
+(DOWNLOAD-LATER-BASKET-SPEC.md, DECISIONS #74, this session's commits):
+
+- **The model** — a fourth pause origin `later`: born-later items carry
+  it (the pack's born-paused/user assignment retired for that class —
+  the owner's model replaces it); `move_to_later` (new command; row
+  pill, item menu, bulk menu) stops a transfer into the basket with
+  the checkpoint acknowledgement a pause has, parks waiting work, or
+  takes over user/globalhold pauses; user pauses keep invariant 5.
+  Release events: Start queue, Resume queue, and the schedule's
+  opening — `Inner.sched_gate_prev` observes the (start-at AND window)
+  gate each `schedule()` run and only the observed false→true edge
+  releases, never a boot into an open window, never under the hold or
+  a live shutdown operation. `pause_lands`: later always lands Paused
+  (sticky, per-item). No migration: old born-later items stay
+  user-paused; `"later"` on disk is forward-only (the shutdown seam).
+- **Decision d's mechanic** — `add` with Start no longer clears the
+  hold or releases its work; it rides the transient `Inner.expedite`
+  set (a second start budget: hold ignored, schedule/shutdown/ceiling
+  kept, zero unless the hold stands; consumed by the start, discarded
+  by pause/move/remove, never persisted).
+- **The UI** — `queueView`'s waiting = queued + later and `canStart`
+  drops `active === 0` (decision b); the pure `inProgressView` /
+  `laterView` / `laterable` derivations in util.ts; the Download later
+  sidebar view between In progress and Completed with its counts and
+  its own empty state; In progress reworded (transferring + temporary
+  pauses); the clock-glyph Move-to-Download-later button and menu
+  entries; Start's tooltip now names the basket; mock parity incl. the
+  `?queue=later` preview (the owner's exact scenario).
+- **Battery** — baseline re-established in a fresh sandbox (162/0/11
+  cargo, 22 check groups, extension 0) → after: **165/0/11** cargo (5
+  new tests, 2 rewritten), **23** check groups (§18b's running-state
+  Start pin flipped honestly; the new §22 group), extension exit 0,
+  vite build green. Engine crate and every identifier untouched.
+- **QA** (qa/session-8-later/) — 8 PIL-verified captures (1440×900,
+  light + dark), DOM computed evidence (the owner's scenario:
+  `startDisabled: false` with Idle · 1 waiting; Running · 2 active ·
+  1 waiting with Start lit; the held state; the full button matrix),
+  VLM two rounds 0 Critical / 0 Major — every claim refuted with
+  model/source/geometry evidence (details in TEST-RESULTS.md and
+  VLM-RESULTS.md "Session 8").
+- **No release** — [Unreleased] carries the user-facing entries; the
+  owner said nothing about a release, so nothing was cut (the
+  `release_json_maps_to_the_update` fixture stays at v0.12.1 for the
+  next real cut).
+
+**Known issues / honest boundaries:** old saves' download-later items
+read as user-paused and stay that way (no migration, by decision);
+the expedite ask does not survive a crash (the item waits as ordinary
+queued work under the hold — Start queue is the way out).
+
+**Risks / blockers:** none.
+
 ## Session 7 — the post-0.12.0 wrap-up: nothing to cut, the wall re-tested fresh, the re-run lane's defect pinned (2026-12-22)
 
 The owner's standing wrap-up directive ("commit push deploy release"),

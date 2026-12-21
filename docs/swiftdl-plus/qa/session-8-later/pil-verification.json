@@ -1,0 +1,76 @@
+{
+ "captures": {
+  "inprogress-view-1440-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "non_white_ratio": 0.2441,
+   "dark_pixel_ratio": 0.0014,
+   "verdict": "ok"
+  },
+  "later-1440-dark.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "non_white_ratio": 0.9998,
+   "dark_pixel_ratio": 0.9897,
+   "verdict": "ok"
+  },
+  "later-1440-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "non_white_ratio": 0.1772,
+   "dark_pixel_ratio": 0.0009,
+   "verdict": "ok"
+  },
+  "later-view-1440-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "non_white_ratio": 0.191,
+   "dark_pixel_ratio": 0.0013,
+   "verdict": "ok"
+  },
+  "moved-running-1440-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "non_white_ratio": 0.3091,
+   "dark_pixel_ratio": 0.0017,
+   "verdict": "ok"
+  },
+  "paused-1440-dark.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "non_white_ratio": 0.9998,
+   "dark_pixel_ratio": 0.9757,
+   "verdict": "ok"
+  },
+  "row-later-button-1440-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "non_white_ratio": 0.3101,
+   "dark_pixel_ratio": 0.0017,
+   "verdict": "ok"
+  },
+  "views-1440-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "non_white_ratio": 0.2253,
+   "dark_pixel_ratio": 0.0017,
+   "verdict": "ok"
+  }
+ }
+}

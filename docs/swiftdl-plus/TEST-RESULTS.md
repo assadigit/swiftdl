@@ -1,3 +1,27 @@
+## Session 8 — the download-later basket battery (2026-12-22)
+
+The owner's bug report + design directive, shipped per
+DOWNLOAD-LATER-BASKET-SPEC.md (DECISIONS #74). Sandbox rebuilt from
+scratch per SETUP-RUST-ENV.md (rustup stable, 80-deb sysroot incl. ALSA,
+gtk OK/webkit OK/alsa OK, npm ci).
+
+| Check | Result |
+|---|---|
+| Baseline (before any change, HEAD `861da4d`) | **PASS** — vite build 549 ms / 10 modules; npm check 22 contract groups; extension harness exit 0; cargo 162/0/11 (app 146, engine 16) — matches the standing green record exactly |
+| `npm run build` after | **PASS** — 571 ms, tsc clean |
+| `npm run check` after | **PASS** — **23 contract groups**: the new §22 (In-progress/Download-later bucket derivations exhaustive and disjoint over every active-or-paused state, errors/completed in neither; the Move-to-later eligibility matrix; sidebar/pill/menu wiring; command bridge; mock parity) and §18b extended (the owner's exact scenario pinned: one `paused/later` item → `canStart` true with "1 waiting"; later + downloading → Running with Start lit — decision b; held → Resume alone; waiting+later one set) |
+| Honest pin flips | §18b's running-state Start pin (`!v.canStart`) flipped to `v.canStart` — the model changed by owner directive; §18(c)'s Start tooltip pin reworded ("Start the queue — waiting and Download later downloads", index.html + main.ts); the §12 empty-state copy pin reworded for the redefined In-progress membership + the later view's own copy; §21's pauseOrigin union pin gains `"later"` |
+| `node tools/test_extension.cjs` | **PASS** — exit 0, unchanged |
+| `cargo test --workspace` after | **PASS** — **165/0/11** (app 149, engine 16; was 162/0/11): 5 new tests (`start_download_under_the_hold_rides_expedite_and_the_hold_stays`, `download_later_is_born_into_the_basket_and_released_by_the_queue`, `the_schedules_opening_releases_the_basket_but_a_boot_or_hold_does_not`, `move_to_later_takes_active_waiting_and_reowned_pauses_only`, `the_later_origin_round_trips_through_the_record`), 2 rewritten for the new model (the old `start_download_clears_the_hold…` and `download_later_preserves_the_hold` — both pinned the pack's Session-1 semantics the owner's directive replaces) |
+| Engine crate | untouched (`crates/engine` — no diff) |
+
+Two test-side notes for future sessions: (1) the agent-browser daemon
+resolves relative screenshot paths against ITS start cwd, not the shell
+cwd — pass absolute paths; (2) the mock's default preview auto-starts
+all three work items (maxConcurrent 3), so "a queued row" evidence must
+use `?queue=scheduled` (the auto-start race cost one retake, recorded
+honestly in computed-evidence.json's buttonMatrixNote).
+
 ## Session 7 — the wrap-up wall re-test; nothing to cut (2026-12-22)
 
 The post-0.12.0 wrap-up (docs-only session — no code changed, so no

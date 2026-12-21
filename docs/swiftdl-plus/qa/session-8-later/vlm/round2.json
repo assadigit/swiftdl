@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**1) Sidebar (image 1):** Yes — all labels are fully readable (All downloads, In progress, Download later, Completed, Failed, plus Types group). Ordering is correct: Download later sits between In progress and Completed. Minor issue: **Download later has no count badge** while every other view shows one (9, 4, 4, 1) — inconsistent even if intentional (0 items).\n\n**2) Header/row consistency:**\n- **Image 3 (In progress):** Consistent — 4 rows (3 transferring: ubuntu, Big Buck Bunny, blender; 1 paused: lofi-sessions-vol3), matching the count 4 and the \"3 active · 0 waiting\" status.\n- **Image 2 (Download later):** **Inconsistent with your spec** — the header matches, but the view shows an *empty state* (\"Nothing for later\"), not the one queued row you described. If a queued item was expected, it's missing (or was moved out between captures). Empty state itself renders correctly.\n\n**3) Action pill (image 4):** Yes — the pill on the hovered ubuntu row shows pause, clock, folder, and more buttons, with the clock (Move to Download later) present. No tooltip is rendered in the capture (only implied affordance via hover), which is acceptable. The pill sits at the row's right edge next to the 39% label — no overlap with the filename/progress text; it does partially cover the progress bar's right end but not any text.\n\n**4) Visual defects:**\n- No clipping, overlap, or misalignment found across the four captures.\n- The 403 error message on dataset-images-2026.tar truncates with an ellipsis (\"link may have ex...\") — readable but could show a tooltip for the full text.\n- Minor nit: sidebar count badge colors/spacing are consistent; the update banner in images 3/4 pushes rows down but doesn't clip anything.\n\nOverall: clean build; the only substantive flag is the missing queued row in the Download later view vs. your expected state, plus the missing Download later count badge.",
+        "reasoning_content": "Image 2 says \"Nothing for later\" — contradicts \"one queued row visible\". Also Download later count missing in sidebar in image 2/3? Image 2 sidebar: Download later no count shown; image 1 also no count for Download later. Flag.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797886248,
+  "id": "2026122204503668d1e5b25d0041e9",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026122204503668d1e5b25d0041e9",
+  "usage": {
+    "completion_tokens": 504,
+    "completion_tokens_details": {
+      "reasoning_tokens": 56
+    },
+    "prompt_tokens": 7108,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 7612
+  }
+}

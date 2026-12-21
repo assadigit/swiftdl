@@ -3005,6 +3005,76 @@ at the repo root).
     extension exit 0, cargo 162/0/11) covers this tree, f67590f and
     this commit being docs-only on top.
 
+74. **Session 8 — the download-later basket: "Download later" joins
+    the queue's class, the pause-vs-postpone weighting, and the two
+    redefined sidebar views** (DOWNLOAD-LATER-BASKET-SPEC.md, this
+    commit). The owner's bug report and design directive, verbatim
+    core: *"Download later= queue, so queue items must be activated
+    for every item that is either in queue or download later
+    selected"*; the sidebar *"All Downloads / In progress (currently
+    being downloaded actively) / Download Later (aka queue) /
+    Completed"*; and the weighting: *"if download is temporarily
+    paused, it must remain on the in progress … but if user changed
+    their mind and they want to postpone this download to some later
+    time in future it must go to download later (queue) section. so
+    even progressing downloads, when getting paused, a new button must
+    appear that make user able to move this download to download later
+    basket."* The analysis reply offered five judgement calls (a)–(e);
+    the owner answered **"go with your recommendations"**. The bug
+    first: a download-later item was born `paused`/`user` (the pack's
+    invariant 5, DECISIONS #66) so `queueView`'s `waiting`
+    (queued-only) never counted it — Start queue stayed dark, the
+    toolbar read Idle, and the sidebar filed it under In progress;
+    the owner's model (later = queue membership) replaces the pack's
+    (later = your protected pause) for that class. The shipped model:
+    **(1) a fourth pause origin `later`** — born-later items carry it;
+    `move_to_later(ids)` (a new command, in the row pill, the item
+    menu and the bulk menu) stops a transfer into the basket with the
+    same checkpoint acknowledgement a pause has, parks a waiting item
+    there, or takes over a user/globalhold pause; user pauses keep
+    their protection (invariant 5 now guards only them). **(2) The
+    basket's release events**: Start queue (release + nudge, never a
+    bypass — hold, schedule, ceiling all stay), Resume queue (with the
+    hold's work), and the schedule's opening — `schedule()` remembers
+    its previous gate observation in `Inner.sched_gate_prev` and the
+    observed false→true edge of (start-at passed AND window open) with
+    no hold and no live shutdown operation releases the basket; a boot
+    into an open window initializes the memory and releases nothing.
+    **(3) Decision b**: `canStart` drops `active === 0` — Start lights
+    whenever waiting (queued + later) > 0, even while transfers run.
+    **(4) Decision d**: `add` no longer clears the manual hold or
+    releases the hold's work — an explicit Start download rides the
+    transient `Inner.expedite` set instead (a second start budget
+    computed with the hold ignored but the schedule, shutdown and
+    ceiling kept; zero unless the hold stands, so no double counting;
+    consumed by the start, discarded by pause/move/remove, never
+    persisted). **(5) The views**: `inProgressView` (downloading +
+    paused user/shutdown) and `laterView` (queued + paused
+    later/globalhold) as pure util.ts derivations — display buckets
+    only, nothing writes back into the execution priority; In
+    progress's empty-state copy reworded, the later view gets its own.
+    **(6) `pause_lands`**: a later stop always lands Paused (sticky,
+    like a user pause — a per-item intent, not a revocable global
+    hold; a Start press racing the stop leaves it parked with the lit
+    Start button as the way out). **(7) No migration** (decision e):
+    old saves' born-later items read as user-paused forever (cannot
+    be told apart); a new save's `"later"` origin fails an older
+    backend's deserializer — the same forward-only seam `shutdown`
+    opened. Battery: baseline 162/0/11 → **165/0/11** cargo (5 new
+    tests, 2 rewritten for the new model), npm check **23 groups**
+    (§18b's running-state Start pin honestly flipped, the new §22
+    group: bucket derivations exhaustive-and-disjoint, eligibility
+    matrix, wiring), extension exit 0, vite build green; QA
+    qa/session-8-later/ — 8 PIL-verified captures light+dark, DOM
+    computed evidence (the owner's exact scenario: one download-later
+    item → `startDisabled: false`; Running · 2 active · 1 waiting with
+    Start lit; the held state; the full button matrix incl. the
+    queued-row no-button case), VLM two rounds **0 Critical / 0
+    Major** with every claim refuted by model/source/geometry
+    evidence. Engine crate untouched; every identifier untouched.
+    [Unreleased] holds the user-facing entries — no release cut (the
+    owner said nothing about one; the fixture stays at v0.12.1).
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

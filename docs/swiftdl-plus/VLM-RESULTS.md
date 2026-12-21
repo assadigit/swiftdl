@@ -1,3 +1,38 @@
+## Session 8 (download-later basket) — two rounds on the redefined views and the lit Start button, 0C/0M (2026-12-22)
+
+Eight captures in `qa/session-8-later/` (1440×900, light + dark —
+dark set with `window.setTheme('dark')` AFTER the load, per the trap
+list; live mock through vite at 127.0.0.1:5179): the owner's exact
+scenario (`?queue=later` — one download-later item, nothing else), the
+default preview's sidebar, the populated Download later view (from
+`?queue=scheduled` — the first attempt captured the auto-start race,
+which usefully proved the new "Nothing for later" empty state renders),
+the redefined In progress view, the hovered row pill with the clock
+glyph, the live Move-to-later interaction (Running · 2 active ·
+1 waiting with Start lit), and the held state. All PIL-verified
+(pil-verification.json; the populated later view re-verified after
+the retake); the DOM truth in computed-evidence.json (startDisabled/
+pauseDisabled/resumeDisabled per state, the view counts, the button
+matrix incl. the queued-row no-button case, the new tooltips).
+
+Round 1 (round1.json): the three confirmations the directive was
+about — Start enabled with Idle · 1 waiting; Start enabled while
+transfers run; held → Start greyed, Resume enabled. Four refutations,
+each with model/source/geometry evidence: "1 waiting while two rows
+read Paused" (the basket IS the waiting count; user pauses never ride
+the Running line — the pack's pinned §3.2 counts); "1 paused vs 2+
+Paused rows" (the suffix counts user-paused only — the Session 6
+refutation again); "In progress 1 while 0 active" (the redefinition:
+transferring + temporary pauses); the "0% bar dot" (styles.css
+`.rbar i { min-width: 3px; /* a 0% fill still shows its state at a
+glance */ }` — intended, pre-existing; DOM probe: style width 0%,
+computed 3px). Round 2 (round2.json): sidebar order and readability
+confirmed; "Download later has no count badge" refuted (honest 0 —
+the mock auto-started all three; counts hide at zero everywhere);
+the pill-covers-the-bar claim is the designed floating pill (covers
+no text); the 403 ellipsis rides its title tooltip. **0 Critical /
+0 Major both rounds** (vlm/vlm-summary.json).
+
 ## Session 6 (queue-control pack) — the §10 integration matrix, six Major refutations to 0C/0M (2026-12-22)
 
 Thirteen captures in `qa/session-6-queue/` (the ACCEPTANCE-AND-

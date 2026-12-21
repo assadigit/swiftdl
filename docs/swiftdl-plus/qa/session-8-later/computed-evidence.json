@@ -1,0 +1,18 @@
+{
+ "captured": "2026-12-21T20:49:21.792275+00:00",
+ "states": {
+  "laterScenario": "{\"status\":\"Idle \u00b7 1 waiting\",\"startDisabled\":false,\"pauseDisabled\":true,\"resumeDisabled\":true,\"laterCount\":\"1\",\"activeCount\":\"\",\"rows\":1,\"laterViewRows\":1,\"startTitle\":\"Start the queue \u2014 waiting and Download later downloads\"}",
+  "defaultViews": "{\"status\":\"Running \u00b7 3 active \u00b7 0 waiting\",\"startDisabled\":true,\"laterCount\":\"\",\"activeCount\":\"4\",\"rowCount\":9}",
+  "buttonMatrix": "{\"laterButtonOnDownloading\":true,\"laterButtonOnPausedUser\":true,\"laterButtonOnCompleted\":false,\"laterButtonOnQueued\":true,\"laterButtonOnError\":false}",
+  "movedRunning": "{\"status\":\"Running \u00b7 2 active \u00b7 1 waiting\",\"startDisabled\":false,\"pauseDisabled\":false,\"laterCount\":\"1\",\"activeCount\":\"3\"}",
+  "heldPaused": "{\"status\":\"Paused \u00b7 0 active \u00b7 1 waiting \u00b7 1 paused\",\"startDisabled\":true,\"resumeDisabled\":false,\"laterCount\":\"3\",\"activeCount\":\"1\"}",
+  "scheduledQueued": {
+   "queuedRowHasLaterButton": false,
+   "status": "Scheduled \u00b7 starts at 22:49",
+   "laterCount": "3",
+   "startDisabled": true,
+   "startTitle": "Start the queue \u2014 waiting for the schedule (starts at 22:49)"
+  },
+  "buttonMatrixNote": "the queued probe ran after the mock auto-started item 3 (it read a downloading row); the honest queued reading is scheduledQueued.queuedRowHasLaterButton=false"
+ }
+}
