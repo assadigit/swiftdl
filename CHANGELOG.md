@@ -7,6 +7,30 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- The **scheduled shutdown now runs its full course safely**. At the
+  moment you picked, SwiftDL+ pauses every download through the engine
+  itself, waits for each one to acknowledge that its progress is saved,
+  and only then warns you: an in-app countdown with the exact local time
+  it will turn the computer off, a system notification, and two ways out —
+  **Cancel shutdown** and **Postpone 10 minutes**. Cancelling releases
+  only what the shutdown paused: a download you paused yourself stays
+  paused, a queue you paused yourself stays held, and anything else
+  resumes only as your schedule allows. Postponing moves the moment ten
+  minutes out and lets work continue in the meantime. If a download
+  cannot be paused safely, or the computer refuses the power request,
+  nothing turns off — the downloads stay safely paused and the warning
+  says exactly what went wrong.
+- **When all downloads finish** now waits for a genuinely finished
+  batch. Paused downloads block the action (a held download is not a
+  finished one), and if anything failed, the action stops at a review
+  gate listing the failures with the file names and reasons, and three
+  explicit ways forward: **Retry failed**, **Remove failed**, or
+  acknowledge them and **Shut down anyway** / **Sleep anyway** / **Close
+  SwiftDL+ anyway**. Nothing fires on a timer, and simply closing the
+  notice cancels the action rather than running it.
+- Restarting SwiftDL+ with a scheduled shutdown whose time passed while
+  it was closed no longer fires anything: the schedule is disarmed (the
+  remembered time is kept, as always) and a notice says so.
 - The main download list is now **one continuous list**: the
   Downloading / Queued / Paused / Failed / Completed section headings
   are gone, and every row carries its state in its own treatment —

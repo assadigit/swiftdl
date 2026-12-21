@@ -388,6 +388,40 @@
     </form>
   </dialog>
 
+  <!-- Session 5 (queue-control pack, model doc §8.8): the scheduled
+       shutdown's in-app warning — the precise local time, a plain
+       (reduced-motion safe) seconds counter, Cancel and Postpone. The
+       held states (a pause fault, an OS refusal) reuse the dialog with
+       Cancel as the way out. -->
+  <dialog id="dlg-shutdown" class="modal confirm" aria-labelledby="sd-title">
+    <form method="dialog">
+      <h3 id="sd-title">Turning off this computer</h3>
+      <p id="sd-text"></p>
+      <p class="sd-count" id="sd-count" role="status" aria-live="polite"></p>
+      <div class="confirm-foot">
+        <button value="cancel" class="btn" id="sd-cancel">Cancel shutdown</button>
+        <button value="postpone" class="btn primary" id="sd-postpone">Postpone 10 minutes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Session 5 (model doc §7): the after-finish action's failure review
+       gate — the failures listed, and the three resolutions plus the way
+       out. Nothing here fires on a timeout. -->
+  <dialog id="dlg-review" class="modal confirm" aria-labelledby="rv-title">
+    <form method="dialog">
+      <h3 id="rv-title">Shut down anyway?</h3>
+      <p id="rv-text"></p>
+      <div class="rv-list" id="rv-list"></div>
+      <div class="confirm-foot">
+        <button value="cancel" class="btn" id="rv-cancel">Don't shut down</button>
+        <button value="retry" class="btn">Retry failed</button>
+        <button value="remove" class="btn">Remove failed</button>
+        <button value="proceed" class="btn danger" id="rv-proceed">Shut down anyway</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="dlg-ai" class="modal confirm phone ai">
     <form method="dialog">
       <h3>Connect an AI assistant</h3>

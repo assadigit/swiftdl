@@ -14,6 +14,7 @@ mod batch;
 mod debrid;
 mod extract;
 mod ftp;
+mod power;
 mod rpc;
 mod phone;
 mod mcp;
@@ -197,6 +198,9 @@ fn main() {
             commands::download_next,
             commands::reorder_queue,
             commands::set_queue,
+            commands::cancel_shutdown,
+            commands::postpone_shutdown,
+            commands::resolve_when_done,
             commands::open_in_browser,
             commands::is_media_url,
             commands::is_torrent_url,

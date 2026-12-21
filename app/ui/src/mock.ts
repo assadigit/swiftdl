@@ -92,10 +92,32 @@ declare global { interface Window { __video?: unknown } }
     } else if (q === "shutdown") {
       // Session 4: previews Settings → Queue with the scheduled shutdown
       // armed — the switch on and a moment 90 minutes out. Nothing fires
-      // in the preview (the lifecycle is Session 5); only the staged
-      // settings shape is captured.
+      // in the preview; only the staged settings shape is captured.
       settings.shutdownEnabled = true;
       settings.shutdownAt = Date.now() + 90 * 60000;
+    } else if (q === "countdown") {
+      // Session 5: previews the countdown warning the moment the schedule
+      // fires — every download paused by the operation (pauseOrigin
+      // "shutdown"), the deadline a full minute out. The dialog opens on
+      // the boot-time shutdown-op event below; Cancel/Postpone answer
+      // through the mocked commands.
+      settings.shutdownEnabled = true;
+      settings.shutdownAt = Date.now();
+      items.filter((i) => ["downloading", "queued"].includes(i.status)).forEach((i) => { i.status = "paused"; i.pauseOrigin = "shutdown"; i.speed = 0; i.connections = 0; });
+    } else if (q === "held") {
+      // Session 5: previews the safely-held fault state — a transfer
+      // failed to pause, so the power request was cancelled and the
+      // warning switched to the error surface with Cancel as the way out.
+      settings.shutdownEnabled = true;
+      settings.shutdownAt = Date.now();
+      items.filter((i) => i.status === "downloading").forEach((i) => { i.status = "paused"; i.pauseOrigin = "shutdown"; i.speed = 0; i.connections = 0; });
+    } else if (q === "review") {
+      // Session 5: previews the after-finish failure review gate — the
+      // batch otherwise done (the running work completed), the failed
+      // item listed, the parked action "shutdown".
+      items.filter((i) => i.status === "downloading").forEach((i) => { i.status = "completed"; i.downloaded = i.size || 0; i.completedAt = Date.now(); sims.delete(i.id); });
+      items.filter((i) => i.status === "queued").forEach((i) => { i.status = "completed"; i.downloaded = i.size || 0; i.completedAt = Date.now(); });
+      settings.whenDone = "shutdown";
     }
   }
 
@@ -218,6 +240,37 @@ declare global { interface Window { __video?: unknown } }
       emit("downloads", clone());
     },
     start_queue: () => { schedule(); emit("downloads", clone()); },
+    // Session 5 (queue-control pack): the countdown warning's two ways
+    // out and the review gate's resolutions, mirroring the Rust manager
+    // — cancel releases only the operation's pauses and disarms the
+    // passed schedule; postpone moves the moment ten minutes out; the
+    // resolutions re-derive the batch under them.
+    cancel_shutdown: () => {
+      settings.shutdownEnabled = false;
+      items.filter((i) => i.status === "paused" && i.pauseOrigin === "shutdown").forEach((i) => { i.status = "queued"; });
+      emit("settings", { ...settings });
+      schedule();
+      emit("downloads", clone());
+    },
+    postpone_shutdown: () => {
+      settings.shutdownAt = Date.now() + 10 * 60000;
+      items.filter((i) => i.status === "paused" && i.pauseOrigin === "shutdown").forEach((i) => { i.status = "queued"; });
+      emit("settings", { ...settings });
+      schedule();
+      emit("downloads", clone());
+    },
+    resolve_when_done: ({ action }) => {
+      if (action === "retry") {
+        items.filter((i) => i.status === "error").forEach((i) => { i.status = "queued"; i.error = null; });
+        schedule();
+      } else if (action === "remove") {
+        for (let k = items.length - 1; k >= 0; k--) if (items[k].status === "error") { sims.delete(items[k].id); items.splice(k, 1); }
+      } else if (action === "cancel") {
+        settings.whenDone = "nothing";
+        emit("settings", { ...settings });
+      }
+      emit("downloads", clone());
+    },
     restart: ({ ids }) => { items.filter((i) => ids.includes(i.id) && ["paused", "error"].includes(i.status) && !i.format && !i.torrentFiles).forEach((i) => { i.status = "queued"; i.error = null; i.downloaded = 0; i.remaining = []; i.segments = []; }); schedule(); },
     remove: ({ ids }) => { for (const id of ids) { const k = items.findIndex((i) => i.id === id); if (k >= 0) items.splice(k, 1); sims.delete(id); } },
     set_settings: ({ settings: s }) => { settings = s; schedule(); },
@@ -360,6 +413,21 @@ declare global { interface Window { __video?: unknown } }
     },
     event: { listen: async (ev: string, cb: Listener) => { (listeners[ev] ||= []).push(cb); return () => {}; } },
   };
+
+  // Session 5: the preview knobs' boot-time events, deferred until the
+  // app's listeners are registered (boot's awaits resolve first). The
+  // payloads mirror the backend's ShutdownEvent/WhenDoneReviewEvent
+  // serde shapes exactly.
+  if (!VIDEO) {
+    const q = new URLSearchParams(location.search).get("queue");
+    if (q === "countdown") {
+      setTimeout(() => emit("shutdown-op", { phase: "countdown", at: settings.shutdownAt, deadline: Date.now() + 60_000, reason: null, priorHold: false, postponeMs: 600_000 }), 400);
+    } else if (q === "held") {
+      setTimeout(() => emit("shutdown-op", { phase: "held", at: settings.shutdownAt, deadline: 0, reason: "A download could not be paused safely, so the computer will not turn off. Downloads stay paused.", priorHold: false, postponeMs: 600_000 }), 400);
+    } else if (q === "review") {
+      setTimeout(() => emit("when-done-review", { kind: "shutdown" }), 400);
+    }
+  }
 
   if (!VIDEO) document.addEventListener("DOMContentLoaded", () => {
     const b = document.createElement("div");

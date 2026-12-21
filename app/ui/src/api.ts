@@ -39,8 +39,10 @@ export interface Item {
   seeds?: number | null;
   /** Session 1 (queue-control pack): pause ownership — who set the
    *  current pause. Only meaningful while status is "paused"; an older
-   *  backend omits it, which reads as "user". */
-  pauseOrigin?: "user" | "globalhold";
+   *  backend omits it, which reads as "user". Session 5 adds "shutdown":
+   *  the scheduled-shutdown operation's own pause, released by Cancel
+   *  shutdown / Postpone alone. */
+  pauseOrigin?: "user" | "globalhold" | "shutdown";
 }
 
 export interface Settings {
@@ -177,6 +179,16 @@ export interface Commands {
   // outlived a dispatch.
   reorder_queue: [{ id: number; pos: number }, number];
   set_queue: [{ id: number; queue: string }, void];
+  // Session 5 (queue-control pack, model doc §8): the countdown warning's
+  // two ways out. Cancel removes only the shutdown hold and disarms the
+  // passed schedule; Postpone moves the moment a named ten minutes out.
+  cancel_shutdown: [void, void];
+  postpone_shutdown: [void, void];
+  // Session 5 (model doc §7): the after-finish review gate's resolution —
+  // retry the failures, remove them, acknowledge-and-proceed, or cancel
+  // the action. An affirmative action every one; nothing fires on a
+  // timeout.
+  resolve_when_done: [{ action: "retry" | "remove" | "proceed" | "cancel" }, void];
   add_metalink: [{ url: string }, [string, number]];
   grab_page: [{ url: string }, { url: string; name: string }[]];
   open_in_browser: [{ url: string }, void];
@@ -232,6 +244,17 @@ export interface Events {
   // Session 22 (UX-REFRESH §6 / upstream a863fe86): the streamed update
   // install's progress, phase by phase, to the main window's banner.
   "update-progress": { phase: "downloading" | "verifying" | "starting"; downloaded: number; total: number | null };
+  // Session 5 (queue-control pack, model doc §8.8): the scheduled
+  // shutdown's warning/lifecycle surface. countdown = warn now, power at
+  // deadline; held = safely stopped with the reason (a pause fault or an
+  // OS refusal) and Cancel as the way out; off = the OS request went out
+  // (its own grace is the final backstop); stale = startup disarmed a
+  // schedule whose moment passed while the app was closed.
+  "shutdown-op": { phase: "countdown" | "held" | "off" | "stale"; at: number; deadline: number; reason: string | null; priorHold: boolean; postponeMs: number };
+  // Session 5 (model doc §7): the after-finish action parked at the
+  // failure review gate. The failed list itself derives from the
+  // authoritative items the app already holds.
+  "when-done-review": { kind: string };
 }
 
 // ---------- the Tauri globals (withGlobalTauri) ----------

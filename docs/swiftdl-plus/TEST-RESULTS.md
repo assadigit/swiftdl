@@ -1,3 +1,60 @@
+## Session 5 — the scheduled-shutdown + review-gate battery (2026-12-22)
+
+The Session 5 checkpoint state (queue-control pack), run in the
+rebuilt sandbox (rustc 1.100.1, the SETUP-RUST-ENV.md sysroot,
+`CARGO_PROFILE_DEV_DEBUG=0`):
+
+- `cd app && npm run build` — **green** (tsc --noEmit + vite, 555 ms).
+- `cd app && npm run check` — **green**: the 20 prior contract groups
+  plus the new **§21** (the Session 5 source contract: the typed
+  injectable power adapter with fixed argument lists + the fake, the
+  token-idempotent Pausing→Countdown→Firing machine that waits for
+  every pause acknowledgement and never powers off over a fault, token
+  revalidation before the OS call, cancel/postpone touching only the
+  operation's own hold incl. the #67d landing-rule fix, the
+  paused-blocks + failure-review when-done gate with typed
+  resolutions, startup reconciliation, both dialogs, both bridge ends
+  typed + mirrored + previewed) and **§21b** (the warning line's
+  pause-and-save + precise local time, the counter's ceiling — never
+  0 while a second remains, the singular at 1 — and the review
+  labels' kind matrix incl. the unknown-kind fallback). 22 summary
+  lines.
+- `node tools/test_extension.cjs` — **exit 0** (unchanged; the
+  extension is untouched this session).
+- `cargo test --workspace` — **162 passed / 0 failed / 11 ignored**
+  (app 146, engine 16; the Session 4 baseline was 145 total). The 17
+  new tests: 14 `manager::shutdown_tests` — the full lifecycle over
+  the pure step machine with a `FakePower` (begin-once, wait for
+  every acknowledgement, arm at the named 60 s, fire exactly once,
+  retire on Ok), double ticker delivery, the pause-fault hold (never
+  powers off), the OS-refusal hold (items stay paused, a stale answer
+  for a cancelled op changes nothing), cancel releasing only the
+  operation's own work (user/GlobalHold/queued untouched), the
+  operation's marking pass keeping a user ask sticky, the #67d
+  landing-rule matrix, the due-conditions matrix, the shutdown hold
+  gating every start, the restart reconciliation (stale disarmed
+  never fired + the dead operation's pauses released), the
+  when-done eligibility matrix (paused/queued/running block; failures
+  review; clean fires), the four review resolutions re-deriving the
+  batch under them, the `shutdown` origin round-tripping through
+  downloads.json (and older files loading as `user`), and the named
+  durations — plus 3 `power::tests` (the fake records and powers
+  nothing, the refusal path, the typed-action contract).
+- Visual QA: `qa/session-5-queue/` — six PIL-verified captures
+  (countdown/held/review × light/dark, 1440×900, non-blank, dark
+  captures 97–98% dark pixels), DOM truths incl. the interaction
+  paths (Cancel releases and toasts, Postpone moves, Retry re-queues),
+  and three VLM rounds to 0 Critical / 0 Major (both real review-foot
+  finds fixed with geometry evidence; see VLM-RESULTS).
+
+Operational notes: the review-foot bug family is worth remembering —
+a right-justified flex row that does not fit overflows LEFTWARD, and
+`scrollWidth` cannot see it (clientW == scrollW == 460 while the
+button sat 119px outside the dialog); only `getBoundingClientRect`
+against the container told the truth. The mock's `?queue=held` knob
+and the deferred boot-time events (400 ms after `listen` resolves)
+are the pattern for previewing event-driven surfaces.
+
 ## Session 4 — the Settings → Queue battery (2026-12-20)
 
 The Session 4 battery (the global ceiling made the primary section,

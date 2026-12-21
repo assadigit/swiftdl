@@ -1,0 +1,40 @@
+{
+  "captures": {
+    "countdown-dark.png": {
+      "size": "1440x900",
+      "non_white_ratio": 0.9998,
+      "dark_pixel_ratio": 0.979,
+      "verdict": "ok"
+    },
+    "countdown-light.png": {
+      "size": "1440x900",
+      "non_white_ratio": 0.9464,
+      "dark_pixel_ratio": 0.0021,
+      "verdict": "ok"
+    },
+    "held-dark.png": {
+      "size": "1440x900",
+      "non_white_ratio": 1.0,
+      "dark_pixel_ratio": 0.983,
+      "verdict": "ok"
+    },
+    "held-light.png": {
+      "size": "1440x900",
+      "non_white_ratio": 0.9525,
+      "dark_pixel_ratio": 0.0023,
+      "verdict": "ok"
+    },
+    "review-dark.png": {
+      "size": "1440x900",
+      "non_white_ratio": 0.9998,
+      "dark_pixel_ratio": 0.9821,
+      "verdict": "ok"
+    },
+    "review-light.png": {
+      "size": "1440x900",
+      "non_white_ratio": 0.9367,
+      "dark_pixel_ratio": 0.0019,
+      "verdict": "ok"
+    }
+  }
+}

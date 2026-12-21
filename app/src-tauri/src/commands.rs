@@ -1,6 +1,6 @@
 //! Functions the UI calls through `invoke(...)`.
 
-use crate::manager::{AddRequest, DownloadManager, Incoming, Item, to_header_map};
+use crate::manager::{AddRequest, DownloadManager, Incoming, Item, WhenDoneResolution, to_header_map};
 use crate::settings::Settings;
 use serde::Serialize;
 use std::path::PathBuf;
@@ -396,6 +396,31 @@ pub fn download_next(m: Mgr, id: u64) -> bool {
 #[tauri::command]
 pub fn reorder_queue(m: Mgr, id: u64, pos: usize) -> Result<usize, String> {
     m.reorder_queue(id, pos)
+}
+
+/// Session 5 (queue-control pack, model doc §8 "Cancel/postpone"): the
+/// countdown warning's Cancel — removes only the shutdown hold, restores
+/// the pre-operation state (a manual pause stays) and disarms the passed
+/// schedule so it cannot re-fire.
+#[tauri::command]
+pub fn cancel_shutdown(m: Mgr) {
+    m.cancel_shutdown();
+}
+
+/// Session 5: the countdown warning's Postpone — moves the scheduled
+/// moment a named ten minutes out and cancels the armed countdown.
+#[tauri::command]
+pub fn postpone_shutdown(m: Mgr) {
+    m.postpone_shutdown();
+}
+
+/// Session 5 (model doc §7): the after-finish review gate's resolution —
+/// retry the failures, remove them, acknowledge-and-proceed, or cancel
+/// the action. An affirmative action every one; nothing fires on a
+/// timeout.
+#[tauri::command]
+pub fn resolve_when_done(m: Mgr, action: WhenDoneResolution) {
+    m.resolve_when_done(action);
 }
 
 /// Assigns a waiting download to a named queue (empty means default).

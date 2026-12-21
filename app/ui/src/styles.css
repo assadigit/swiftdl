@@ -898,6 +898,24 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 .check input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
 .confirm-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 
+/* Session 5 (queue-control pack): the shutdown countdown + the failure
+   review gate. The counter is a plain text update — no animated ring or
+   bar, so reduced motion needs no separate rule. The review dialog is a
+   notch wider than the confirm base so its four resolutions sit on ONE
+   row (the VLM round-1 find: a wrapped, right-justified two-row foot
+   reads as an accident, not a layout). */
+.sd-count { margin: 0 0 14px; font: 600 26px/1.2 var(--font-display); color: var(--text); font-variant-numeric: tabular-nums; }
+.rv-list { display: flex; flex-direction: column; gap: 6px; margin: 0 0 14px; max-height: 200px; overflow-y: auto; }
+.rv-row { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; border-radius: 8px; background: var(--btn-bg); }
+.rv-name { font-size: 12.5px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rv-err { font-size: 11.5px; color: var(--red); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#dlg-review { width: 680px; }
+/* The four resolutions are explicit labels (~620px with gaps); the
+   confirm base's 420px would overflow — and a right-justified flex row
+   overflows LEFTWARD (invisible to scrollWidth), clipping the first
+   button outside the modal. The composer's own 680px width is the
+   in-system size that holds them on one row. */
+
 /* ============ Menu, toast, drop ============ */
 .menu {
   position: fixed; z-index: 60; min-width: 220px; padding: 5px;

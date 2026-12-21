@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**Both images: FAIL — same defect in each.**\n\n**1) Button row:** The four buttons are on one row and right-aligned, but the first button (\"Don't shut down\") is **not fully inside the modal** — its left portion is cut off at the dialog's left edge, leaving only a sliver showing \"…wn\" with a green outline. The row effectively overflows the dialog's left boundary instead of fitting within the 500px width.\n\n**2) Overlap/clipping:** Confirmed clipping: the \"Don't shut down\" button's label is unreadable (only \"wn\" visible); the button is clipped by/overlapping the modal's left edge. Retry failed / Remove failed / Shut down anyway render fully and are legible. No other clipping or unreadable text in the dialog body (title, description, and the failed-item box with the 403 error are all fine).\n\n**3) Shadow under modal (dark capture):** The darkening beneath the modal is a soft, even gradient consistent with a normal drop shadow — no broken or duplicated shadow shapes, so not reportable.\n\n**Per image:**\n- `swift-dl-light.png` (light): **FAIL** — footer row overflows left; \"Don't shut down\" clipped to \"…wn\", label unreadable.\n- `swift-dl-dark.png` (dark): **FAIL** — identical clipping of \"Don't shut down\"; shadow area is a normal soft shadow (not a defect).\n\nSuggested fix: reduce button padding/labels, add gap tightening, or widen the dialog slightly further so all four buttons fit inside the modal bounds.",
+        "reasoning_content": "Both images: footer shows a green-outlined button clipped by dialog left edge — \"…wn\" visible, i.e. \"Don't shut down\" button is cut off/overlapping the dialog edge. That's a defect: first button overflows left edge, text truncated to \"wn\". So both fail.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797876256,
+  "id": "202612220204086fbe8db57ec8410c",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612220204086fbe8db57ec8410c",
+  "usage": {
+    "completion_tokens": 405,
+    "completion_tokens_details": {
+      "reasoning_tokens": 65
+    },
+    "prompt_tokens": 3621,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 4026
+  }
+}

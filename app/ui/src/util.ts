@@ -370,6 +370,33 @@ export function shutdownHint(on: boolean, at: number, now: number): string {
   return `At ${new Date(at).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })} — SwiftDL+ pauses every download and turns the computer off`;
 }
 
+// Session 5 (queue-control pack, model doc §8): the countdown warning's
+// pure derivations — the phrase under the precise local time and the
+// live seconds counter, run by the §21b matrix and bound to the DOM by
+// main.ts (never a second copy of the moment in the DOM: the deadline
+// arrives on the shutdown-op event and the clock reads it).
+
+/** The countdown dialog's explanatory line: what happened and the exact
+ *  local moment the computer turns off. */
+export function shutdownWarningText(at: number): string {
+  return `Every download is paused and its progress saved. SwiftDL+ turns this computer off at ${new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}.`;
+}
+
+/** The countdown's seconds phrase — the ceiling of the remaining time so
+ *  the counter never reads 0 while a second remains. */
+export function countdownText(remainingMs: number): string {
+  const s = Math.max(0, Math.ceil(remainingMs / 1000));
+  return s === 1 ? "in 1 second" : `in ${s} seconds`;
+}
+
+/** The review gate's kind-driven labels (model doc §7): the title and the
+ *  two resolutions whose wording depends on the parked action. */
+export function reviewLabels(kind: string): { title: string; proceed: string; cancel: string } {
+  if (kind === "close") return { title: "Close SwiftDL+ anyway?", proceed: "Close anyway", cancel: "Don't close" };
+  if (kind === "sleep") return { title: "Sleep anyway?", proceed: "Sleep anyway", cancel: "Don't sleep" };
+  return { title: "Shut down anyway?", proceed: "Shut down anyway", cancel: "Don't shut down" };
+}
+
 export type QueueState = "running" | "paused" | "scheduled" | "idle" | "pausing" | "resuming";
 export interface QueueView {
   state: QueueState;

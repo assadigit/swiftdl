@@ -1470,3 +1470,140 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   assert.ok(armed.startsWith("At ") && armed.includes("pauses every download"), "armed: the local moment and what will happen");
   console.log("Session 4 shutdown semantics hold (§20b: the datetime-local round trip and its LOCAL interpretation, blank/garbage refused, the save-time problem matrix — off saves, armed needs a future moment — and the hint's four states)");
 }
+
+// 21. Session 5 (queue-control pack): the scheduled shutdown lifecycle +
+//     the safe power integration — a source contract over both sides of
+//     the bridge. The power boundary is an injectable adapter with typed
+//     actions and fixed argument lists (no shell string built from user
+//     data); the lifecycle waits for the engine's pause/checkpoint
+//     acknowledgements, warns with Cancel/Postpone, revalidates the
+//     operation token before the OS call, and never powers off over a
+//     pause fault. The after-finish action blocks on paused work and
+//     parks at a review gate on failures (retry / remove /
+//     acknowledge-and-proceed — never a timeout). Startup reconciles an
+//     armed-but-past schedule without firing.
+{
+  const html = fs.readFileSync(path.join(root, "app", "ui", "index.html"), "utf8");
+  const main = fs.readFileSync(path.join(root, "app", "ui", "src", "main.ts"), "utf8");
+  const api = fs.readFileSync(path.join(root, "app", "ui", "src", "api.ts"), "utf8");
+  const mock = fs.readFileSync(path.join(root, "app", "ui", "src", "mock.ts"), "utf8");
+  const util = fs.readFileSync(path.join(root, "app", "ui", "src", "util.ts"), "utf8");
+  const css = fs.readFileSync(path.join(root, "app", "ui", "src", "styles.css"), "utf8");
+  const managerRs = fs.readFileSync(path.join(root, "app", "src-tauri", "src", "manager.rs"), "utf8");
+  const powerRs = fs.readFileSync(path.join(root, "app", "src-tauri", "src", "power.rs"), "utf8");
+  const commandsRs = fs.readFileSync(path.join(root, "app", "src-tauri", "src", "commands.rs"), "utf8");
+  const mainRs = fs.readFileSync(path.join(root, "app", "src-tauri", "src", "main.rs"), "utf8");
+
+  // (a) The power boundary: an injectable adapter, typed actions, the
+  //     real platform commands extracted verbatim, and a fake that
+  //     records and powers nothing. No test path can shut a machine off.
+  assert.ok(powerRs.includes("pub enum PowerAction"), "power actions are typed, not strings");
+  assert.ok(powerRs.includes("pub trait PowerAdapter: Send + Sync"), "the power boundary is an injectable trait");
+  assert.ok(powerRs.includes("pub struct OsPower;") && powerRs.includes("pub struct FakePower"), "the real adapter and the test fake both exist");
+  for (const fixed of ['c.args(["/s", "/t", "60"])', 'c.args(["powrprof.dll,SetSuspendState", "0,1,0"])', 'c.arg("poweroff")', 'c.arg("suspend")']) {
+    assert.ok(powerRs.includes(fixed), `the platform argument lists stay fixed literals (${fixed})`);
+  }
+  assert.ok(powerRs.includes("cmd.status()"), "the real adapter waits on the helper and reports a refusal as Err");
+  assert.ok(!/format!\(.*Command::new/.test(powerRs) && !powerRs.includes(".arg(&"), "no user data is ever interpolated into a power command");
+  assert.ok(managerRs.includes("power: Box<dyn PowerAdapter>") && managerRs.includes("power: Box::new(OsPower)"), "the manager goes through the adapter, OsPower by default");
+  assert.ok(managerRs.includes("this.power.invoke(action)"), "every power call rides the adapter");
+
+  // (b) The lifecycle: named durations, the token-idempotent state
+  //     machine, and the acknowledgement discipline.
+  assert.ok(managerRs.includes("pub const SHUTDOWN_COUNTDOWN_MS: u64 = 60_000;"), "the countdown is the pack's named 60 seconds");
+  assert.ok(managerRs.includes("pub const SHUTDOWN_POSTPONE_MS: u64 = 10 * 60_000;"), "postpone is a named ten minutes");
+  for (const phase of ["Pausing", "Countdown { ends_at: u64 }", "Firing", "Held { fault: ShutdownFault }"]) {
+    assert.ok(managerRs.includes(phase), `the operation phase machine carries ${phase}`);
+  }
+  assert.ok(managerRs.includes("fn shutdown_step("), "the step decision is a pure function the tests drive directly");
+  assert.ok(/check_shutdown\(\);/.test(managerRs) && /this\.check_shutdown\(\);/.test(managerRs), "the lifecycle rides the 500 ms ticker");
+  assert.ok(managerRs.includes("ShutdownPhase::Pausing if running == 0"), "the countdown arms only after every pause acknowledgement (never UI state)");
+  assert.ok(managerRs.includes("if op.faulted.is_empty()") && managerRs.includes("ShutdownFault::PauseFailed"), "a pause/checkpoint fault holds safely and cancels the power request");
+  assert.ok(managerRs.includes("op.phase == ShutdownPhase::Firing"), "the firing thread revalidates the token and phase before the OS call");
+  assert.ok(managerRs.includes("fn power_outcome("), "the adapter's answer lands through one tested transition (Ok retires, Err holds with the reason)");
+  assert.ok(/tidy_loaded_items\(&mut items, &settings\.queues, settings\.manual_hold, false\);/.test(managerRs), "startup runs the tidy with no live operation");
+  assert.ok(managerRs.includes("fn reconcile_stale_shutdown(") && managerRs.includes("reconcile_stale_shutdown(&mut settings, now_ms())"), "a restart reconciles the armed schedule (a passed moment disarms, never fires)");
+
+  // (c) Cancel/Postpone semantics: only the operation's hold is removed.
+  assert.ok(managerRs.includes("fn release_shutdown_paused("), "the cancel path has its own release (shutdown-origin pauses only)");
+  assert.ok(/Cancel shutdown[\s\S]{0,900}g\.settings\.shutdown_enabled = false;/.test(managerRs), "cancel disarms the passed schedule so it cannot re-fire");
+  assert.ok(/pub fn postpone_shutdown\(self[\s\S]{0,520}g\.settings\.shutdown_at = now_ms\(\) \+ SHUTDOWN_POSTPONE_MS;/.test(managerRs), "postpone moves the moment by the named constant and cancels the countdown");
+  assert.ok(managerRs.includes("enum PauseOrigin") && managerRs.includes("Shutdown,"), "the operation's pauses carry their own origin");
+  assert.ok(/PauseOrigin::GlobalHold if manual_hold => LandsAs::Paused,[\s\S]{0,220}PauseOrigin::GlobalHold => LandsAs::Queued,/.test(managerRs), "the landing rule fixes the Session 2 stranding race (#67d): a hold-origin pause lands only while its hold exists");
+
+  // (d) The after-finish hardening: paused blocks, failures review.
+  assert.ok(managerRs.includes("enum WhenDoneState { NotComplete, Review, Fire }"), "the eligibility view is a pure tested decision");
+  assert.ok(/Status::Queued \| Status::Paused \| Status::Downloading/.test(managerRs), "running, waiting and PAUSED items all block the action (model doc §7)");
+  assert.ok(managerRs.includes("WhenDoneState::Review =>"), "failures park the action at the review gate");
+  assert.ok(managerRs.includes("pub enum WhenDoneResolution"), "the resolutions are typed");
+  assert.ok(managerRs.includes("fn resolve_review("), "every resolution re-derives the batch under it");
+  assert.ok(!/setTimeout|thread::sleep\(Duration::from_secs\(60/.test(managerRs.slice(managerRs.indexOf("fn resolve_when_done"), managerRs.indexOf("fn resolve_when_done") + 2400)), "no resolution path acts on a timeout");
+  assert.ok(managerRs.includes('let _ = self.app.emit("when-done-review", WhenDoneReviewEvent { kind })'), "the gate opening reaches the UI as an event");
+
+  // (e) The commands and the bridge: registered, typed both ends,
+  //     mirrored in the mock, previewed for QA.
+  for (const cmd of ["cancel_shutdown", "postpone_shutdown", "resolve_when_done"]) {
+    assert.ok(commandsRs.includes(`pub fn ${cmd}`), `${cmd} exists as a command`);
+    assert.ok(mainRs.includes(`commands::${cmd},`), `${cmd} is registered`);
+    assert.ok(api.includes(`${cmd}:`), `${cmd} is typed in api.ts`);
+    assert.ok(mock.includes(`${cmd}:`), `${cmd} is mirrored in the mock`);
+  }
+  assert.ok(api.includes('"shutdown-op"') && api.includes('"when-done-review"'), "both events are typed");
+  assert.ok(api.includes('"user" | "globalhold" | "shutdown"'), "the pause origin carries the shutdown variant");
+  assert.ok(mock.includes('q === "countdown"') && mock.includes('q === "held"') && mock.includes('q === "review"'), "the QA preview knobs exist (countdown + held + review)");
+
+  // (f) The warning dialog: the precise local time, a plain reduced-motion
+  //     safe counter, Cancel and Postpone; the review dialog: the failed
+  //     list and the four resolutions.
+  const sd = html.slice(html.indexOf('id="dlg-shutdown"'), html.indexOf('id="dlg-ai"'));
+  assert.ok(sd.includes('id="sd-title"') && sd.includes("Turning off this computer"), "the warning dialog exists");
+  assert.ok(sd.includes('id="sd-count"') && sd.includes('aria-live="polite"'), "the counter is a polite live region");
+  assert.ok(sd.includes('value="cancel" class="btn" id="sd-cancel">Cancel shutdown') && sd.includes('id="sd-postpone">Postpone 10 minutes'), "Cancel and Postpone are the two ways out");
+  assert.ok(css.includes(".sd-count") && css.includes("font-variant-numeric: tabular-nums"), "the counter is a plain tabular text update — no animated ring, so reduced motion needs no separate rule");
+  const rv = html.slice(html.indexOf('id="dlg-review"'), html.indexOf('</dialog>', html.indexOf('id="dlg-review"')));
+  for (const v of ["cancel", "retry", "remove", "proceed"]) assert.ok(rv.includes(`value="${v}"`), `the review gate carries the ${v} resolution`);
+  assert.ok(rv.includes('id="rv-list"') && rv.includes('id="rv-title"'), "the review lists the failures under its kind-driven title");
+  assert.ok(main.includes('reviewLabels(kind)') && main.includes("renderReviewList()"), "the dialog renders from the pure labels and the authoritative items");
+  assert.ok(main.includes('if ($("dlg-review").open) renderReviewList();'), "an open gate re-derives its list on every downloads event (a late failure shows up on its own)");
+  assert.ok(main.includes('call("cancel_shutdown")') && main.includes('call("postpone_shutdown")'), "the warning's buttons answer through the commands");
+  assert.ok(main.includes('call("resolve_when_done", { action: "cancel" })'), "Esc and the Don't-X button drop the action — closing a dialog never fires it");
+  assert.ok(util.includes("export function shutdownWarningText(") && util.includes("export function countdownText(") && util.includes("export function reviewLabels("), "the pure derivations live in util.ts for the §21b matrix");
+  console.log("Session 5 shutdown lifecycle holds (§21: the injectable typed power adapter with fixed argument lists + the fake, the token-idempotent Pausing→Countdown→Firing machine that waits for every pause acknowledgement and never powers off over a fault, token revalidation before the OS call, cancel/postpone touching only the operation's own hold incl. the #67d landing-rule fix, the paused-blocks + failure-review when-done gate with typed resolutions, startup reconciliation, both dialogs with the precise local time and the four resolutions, both bridge ends typed + mirrored + previewed)");
+}
+
+// 21b. Session 5: the warning's pure derivations, run directly (the
+//      §18b/§20b transpile pattern) — the warning line's precise local
+//      time, the counter's ceiling, and the review labels' kind matrix.
+{
+  const ts = require(path.join(root, "app", "node_modules", "typescript"));
+  const src21 = fs.readFileSync(path.join(root, "app", "ui", "src", "util.ts"), "utf8");
+  const js21 = ts.transpileModule(src21, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+  const exports21 = {};
+  vm.runInContext(js21, vm.createContext({ exports: exports21, module: { exports: exports21 }, console }));
+  const u = exports21;
+  assert.ok(u.shutdownWarningText && u.countdownText && u.reviewLabels, "the Session 5 helpers must export from util.ts");
+
+  // The warning line: what happened + the exact local time with seconds.
+  const at = new Date(2026, 11, 22, 15, 4, 5).getTime();
+  const line = u.shutdownWarningText(at);
+  assert.ok(line.startsWith("Every download is paused and its progress saved."), "the warning states the pause-and-save first");
+  assert.ok(/3:04:?0?5 PM|15:04:05/.test(line), `the warning carries the precise local time with seconds (${line})`);
+
+  // The counter: the ceiling of the remaining time, never 0 while a
+  // second remains, and a real 0 at the end.
+  assert.equal(u.countdownText(60_000), "in 60 seconds");
+  assert.equal(u.countdownText(59_999), "in 60 seconds", "the ceiling keeps the last second alive");
+  assert.equal(u.countdownText(45_250), "in 46 seconds");
+  assert.equal(u.countdownText(1_000), "in 1 second", "the singular");
+  assert.equal(u.countdownText(999), "in 1 second", "sub-second still counts as the second it is in");
+  assert.equal(u.countdownText(0), "in 0 seconds");
+  assert.equal(u.countdownText(-5_000), "in 0 seconds", "never negative");
+
+  // The review labels: one pair per parked action, an explicit wording
+  // for the unknown kind too (it reads as shutdown).
+  assert.deepEqual(u.reviewLabels("close"), { title: "Close SwiftDL+ anyway?", proceed: "Close anyway", cancel: "Don't close" });
+  assert.deepEqual(u.reviewLabels("sleep"), { title: "Sleep anyway?", proceed: "Sleep anyway", cancel: "Don't sleep" });
+  assert.deepEqual(u.reviewLabels("shutdown"), { title: "Shut down anyway?", proceed: "Shut down anyway", cancel: "Don't shut down" });
+  assert.deepEqual(u.reviewLabels("anything-else"), { title: "Shut down anyway?", proceed: "Shut down anyway", cancel: "Don't shut down" }, "an unknown kind reads as shutdown, never a blank button");
+  console.log("Session 5 warning semantics hold (§21b: the warning line's pause-and-save + precise local time, the counter's ceiling (never 0 while a second remains, the singular at 1), and the review labels' kind matrix incl. the unknown-kind fallback)");
+}

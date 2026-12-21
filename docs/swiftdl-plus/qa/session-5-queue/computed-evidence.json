@@ -1,0 +1,13 @@
+{
+  "captures": "6 PNGs, PIL-verified in pil-verification.json (1440x900, non-blank, dark captures 97-98% dark pixels)",
+  "dom_truths": [
+    "countdown: dlg-shutdown open, title 'Turning off this computer', text 'Every download is paused and its progress saved. SwiftDL+ turns this computer off at 06:01:35 PM.', live counter 'in 56 seconds' and counting, Cancel shutdown + Postpone 10 minutes present, cancel tooltip 'Downloads resume as the schedule allows'",
+    "countdown-dark: same dialog open under window.setTheme('dark') after load, counter 'in 59 seconds', data-theme=dark",
+    "held: title 'Shutdown stopped', text 'A download could not be paused safely, so the computer will not turn off. Downloads stay paused. Nothing will turn off.', Postpone and the counter hidden, the single button reads 'Keep downloads paused'",
+    "review: dlg-review open, title 'Shut down anyway?', text '1 download failed. Retry it, remove it from the list, or acknowledge it and run the action anyway.', the failed row 'dataset-images-2026.tar.gz | Server returned 403 Forbidden (link may have expired)', four buttons Don't shut down / Retry failed / Remove failed / Shut down anyway",
+    "interactions: Cancel shutdown closes the dialog, toasts 'Shutdown cancelled — downloads resume as the schedule allows', the paused rows return to downloading; Postpone 10 minutes closes it and toasts 'Shutdown postponed — the countdown is off'; Retry failed closes the review gate, toasts 'Retrying 1 failed download', no failed rows remain",
+    "the review foot fix, DOM-pinned: at 420px the four buttons overflowed leftward (first.left=351 vs dialog.left=470 — invisible to scrollWidth); at 680px one row fully inside (first.left=441.5, oneRow=true)"
+  ],
+  "harness": "tools/test_download_dialog.cjs green — 22 summary lines incl. the new §21 source contract and §21b behavioral matrix",
+  "battery": "npm run build/check + tools/test_extension.cjs + cargo test --workspace recorded in TEST-RESULTS.md"
+}

@@ -1,3 +1,36 @@
+## Session 5 (queue-control pack) — the shutdown warning + the review gate, three rounds to 0C/0M (2026-12-22)
+
+Six captures in `qa/session-5-queue/` (countdown / held / review ×
+light / dark, 1440×900, DPR 1, the mock's new `?queue=countdown|
+held|review` knobs; dark via `window.setTheme('dark')` after load).
+
+- **Round 1** (all six): the four PASS (both countdown captures — the
+  precise-time warning, the tabular counter, Cancel + the green
+  Postpone; both held captures — the single Keep-downloads-paused
+  way out) and one real defect family: the review dialog's four
+  resolution buttons had wrapped into two right-justified rows that
+  read as an accident (row starts offset ~32px), both themes.
+  Triage: real — the `.confirm` base is 420px, the four explicit
+  labels need ~620px; the `flex-wrap` crutch was wrong.
+- **Round 2** (the review pair, after widening to 500px): FAIL —
+  "Don't shut down" clipped to "…wn" OUTSIDE the modal's left edge.
+  Triage: real, and the DOM geometry proved the mechanism: a
+  right-justified flex row overflows LEFTWARD when it does not fit,
+  and `scrollWidth` cannot see it (clientW == scrollW == 460 while
+  the first button's left sat 119px outside the dialog). Only
+  `getBoundingClientRect` told the truth.
+- **Round 3** (the review pair, after widening to the composer's own
+  680px): **PASS both** — all four buttons on one row fully inside
+  the modal (DOM-pinned before capture: first.left 441.5 ≥
+  dialog.left + 20, oneRow true), no clipping, contrast adequate in
+  both themes; the soft darkening under the dark modal confirmed as
+  the app's standard drop shadow (refuted as an artifact in the
+  round-2 prompt, agreed in round 3).
+
+Net: 0 Critical / 0 Major standing. The one defect family was real
+twice-over and each fix was pinned by DOM geometry before the
+re-capture, not by eye alone.
+
 ## Session 3 (queue-control pack) — two rounds on the unified list and its reorder affordances (2026-12-20)
 
 Round 1 (light 1920 running, glm-5.3-flash) flagged four finds on the

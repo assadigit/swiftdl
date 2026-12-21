@@ -546,6 +546,82 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 5 — Queue-control pack: the scheduled-shutdown lifecycle, the safe power boundary, the hardened after-finish action (2026-12-22)
+
+Executed the pack's **Session 5 only** (resumed from the Session 4
+checkpoint `df43c49`, clean re-synced clone; the compile environment
+rebuilt per SETUP-RUST-ENV.md — rustc 1.100.1, the GTK/WebKit
+sysroot, `CARGO_PROFILE_DEV_DEBUG=0`; visual QA on the mock through
+vite at 127.0.0.1:5179, dark captures via `window.setTheme('dark')`
+after load):
+
+- **The power boundary** (`power.rs`, new) — `PowerAction` typed,
+  `PowerAdapter` injectable, `OsPower` carrying the exact per-platform
+  fixed argument lists out of the old inline `power()` (now waiting on
+  the helper's exit so an OS refusal is a real `Err` that keeps work
+  safely paused and surfaces), and `FakePower` recording asks /
+  refusing on demand so no test can power off the machine it runs on
+  (blueprint task 10, EXECUTION-RULES §4).
+- **The lifecycle** — `ShutdownOp`/`ShutdownPhase` (Pausing →
+  Countdown → Firing, plus safely-Held fault states), transient by
+  design, token-idempotent, driven from the 500 ms ticker through the
+  pure `shutdown_step()`; the named constants `SHUTDOWN_COUNTDOWN_MS`
+  (the pack's 60 s) and `SHUTDOWN_POSTPONE_MS` (10 min); the shutdown
+  hold gates `free_start_slots` (a fifth hold); every active transfer
+  is cancelled into the new `PauseOrigin::Shutdown` ownership; the
+  countdown arms only when every pause/checkpoint acknowledgement
+  landed (`running` empty, fault list empty); a transfer that dies
+  mid-pause cancels the power request and parks the operation Held;
+  the firing thread revalidates token+phase before the adapter call;
+  `power_outcome()` lands the answer (Ok retires, Err holds with the
+  reason). Double ticker delivery is structurally a no-op.
+- **Cancel/Postpone** — `release_shutdown_paused()` returns exactly
+  the operation's own pauses to waiting; the manual hold is never
+  touched (the captured `prior_manual_hold` is the UI's honest toast
+  copy); Cancel disarms the passed schedule (off-keeps-time);
+  Postpone (refused outside a live countdown) moves the moment ten
+  minutes out.
+- **DECISIONS #67d fixed** — `finish()`'s landing rule
+  (`pause_lands()`): a hold-origin pause lands only while its hold
+  exists; a Resume queue or a cancelled shutdown that arrived while
+  the stop was still acknowledging returns the item to waiting. The
+  Session 2 stranding race is over (pinned by test).
+- **Startup reconciliation** — `reconcile_stale_shutdown()` disarms an
+  armed schedule whose moment passed while the app was closed (time
+  kept, `shutdown-op`/`stale` toast, never fires);
+  `tidy_loaded_items` releases the dead operation's on-disk
+  Shutdown-origin pauses back to waiting.
+- **The after-finish hardening** (model doc §7) — paused and held
+  downloads block the action (`when_done_state()`), failures open the
+  review gate (`when-done-review` event; the list re-derives while
+  open), and the typed `resolve_when_done` command carries Retry /
+  Remove / Proceed / Cancel through the pure `resolve_review()`: no
+  timeout anywhere, closing the dialog is Cancel, the once-per-batch
+  and empty-startup protections stay.
+- **The UI** — the countdown warning `dlg-shutdown` (the precise
+  local time via `shutdownWarningText()`, a plain tabular-seconds
+  polite live region that is reduced-motion safe by construction,
+  Cancel + the backend-constant Postpone label) and the review gate
+  `dlg-review` (the kind-driven `reviewLabels()`, the failed list,
+  the four resolutions, the composer-width 680px foot); api.ts typed,
+  mock.ts mirrored with `?queue=countdown|held|review` preview knobs.
+
+**Battery:** npm build green; npm check green (22 contract groups —
+the prior 20 + the new §21 source contract and §21b behavioral
+matrix); extension harness exit 0; `cargo test --workspace` **162
+passed / 0 failed / 11 ignored** (app 146 = +14 shutdown_tests, engine
+16; +3 more in power.rs — 145→162 against the Session 4 baseline).
+**QA:** six PIL-verified captures + DOM truths + three VLM rounds in
+`qa/session-5-queue/` — both real review-foot defects (the accidental
+two-row wrap, then the first button clipped outside the modal by a
+right-justified flex row's leftward overflow, which `scrollWidth`
+cannot even see) fixed with DOM-geometry evidence and verified in
+round 3 (0 Critical / 0 Major remaining).
+**Checkpoint:** `feat(power): add safe scheduled shutdown and
+completion review` on main, pushed. Session 6 (integration, the
+§10 screenshot matrix, VLM against VISUAL-DIRECTION.md, delivery) is
+next per the blueprint.
+
 ## Session 4 — Queue-control pack: Settings → Queue, the global ceiling primary and the scheduled-shutdown setting (2026-12-20)
 
 Executed the pack's **Session 4 only** (resumed from the Session 3

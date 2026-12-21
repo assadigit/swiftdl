@@ -1,0 +1,18 @@
+{
+  "rounds": 3,
+  "round1": {
+    "captures": ["countdown-light", "countdown-dark", "held-light", "held-dark", "review-light", "review-dark"],
+    "verdicts": "4 PASS (both countdown, both held); review-light and review-dark DEFECT — the four resolution buttons wrapped into two right-justified rows that read as an accidental wrap, not a layout (row starts offset ~32px)",
+    "triage": "real — the .confirm base is 420px, the four explicit labels need ~620px; flex-wrap was the wrong crutch"
+  },
+  "round2": {
+    "change": "#dlg-review widened 420 -> 500px, wrap removed",
+    "verdicts": "both review captures FAIL — 'Don't shut down' clipped to '…wn' OUTSIDE the modal's left edge",
+    "triage": "real, and the geometry proved it: a right-justified flex row overflows LEFTWARD when too wide (scrollWidth cannot see it — clientW == scrollW == 460 while the button's left sat 119px outside the dialog). 500px was still not enough for ~623px of buttons + gaps; the DOM measurement pinned first.left=351 vs dialog.left=470"
+  },
+  "round3": {
+    "change": "#dlg-review widened to 680px — the composer's own established width; DOM-verified one row, first button inside (first.left=441.5 >= dialog.left+20) before capture",
+    "verdicts": "PASS both — all four buttons on one row fully inside the modal, no clipping, contrast adequate; the soft darkening under the dark modal confirmed as the app's standard drop shadow, not an artifact (refuted in round 2's prompt)"
+  },
+  "final": "6 captures PIL-verified (1440x900, non-blank, dark captures 97-98% dark pixels); the one real defect family (the review foot) fixed with evidence at every step"
+}

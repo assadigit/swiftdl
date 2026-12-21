@@ -4,7 +4,7 @@
 import "./styles.css";
 import { invoke, listen, currentWindow, $ } from "./api";
 import type { Item, Settings, IntegrationStatus, BrowserStatus, Incoming, ProbeInfo, Header, Status, Commands, UpdateInfo, PhoneLink } from "./api";
-import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, fmtNextStart, unifiedOrder, queuePositions, dropPosition, stepPosition, localInputOf, parseLocalInput, shutdownProblem, shutdownHint } from "./util";
+import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, fmtNextStart, unifiedOrder, queuePositions, dropPosition, stepPosition, localInputOf, parseLocalInput, shutdownProblem, shutdownHint, shutdownWarningText, countdownText, reviewLabels } from "./util";
 import type { Category, FileTypeGroup, QueuePending } from "./util";
 
 const appWindow = currentWindow();
@@ -2395,6 +2395,127 @@ listen("update-progress", (e) => {
     }
   }
 }).catch(() => {});
+
+// ---------- Session 5 (queue-control pack): the shutdown warning + the failure review ----------
+// The backend owns the whole lifecycle (the countdown event carries the
+// deadline and the postpone step); the dialog only renders it. The pure
+// phrases (the warning line, the seconds counter, the review labels) live
+// in util.ts and run in the §21b matrix.
+let sdDeadline = 0;
+let sdTimer: number | null = null;
+function renderSdCount() {
+  const left = sdDeadline - Date.now();
+  $("sd-count").textContent = countdownText(left);
+  // Reduced motion keeps the count a plain text update (never an animated
+  // ring or bar); it is content, not animation, and it needs no motion.
+  if (left <= 0) { $("sd-count").textContent = "turning off…"; stopSdTimer(); }
+}
+function stopSdTimer() {
+  if (sdTimer !== null) { clearInterval(sdTimer); sdTimer = null; }
+}
+function openShutdownWarning(at: number, deadline: number, priorHold: boolean, postponeMs: number) {
+  sdDeadline = deadline;
+  $("sd-title").textContent = "Turning off this computer";
+  $("sd-text").textContent = shutdownWarningText(at);
+  $("sd-cancel").textContent = "Cancel shutdown";
+  // The postpone label rides the backend's named constant, and the button
+  // carries the honest restore note: a prior manual hold stays held.
+  $("sd-postpone").textContent = `Postpone ${Math.round(postponeMs / 60000)} minutes`;
+  $("sd-postpone").hidden = false;
+  $("sd-count").hidden = false;
+  renderSdCount();
+  stopSdTimer();
+  sdTimer = window.setInterval(renderSdCount, 250);
+  const dlg = $("dlg-shutdown");
+  dlg.returnValue = "";
+  // The pre-countdown queue state tells the user what a cancel restores.
+  $("sd-cancel").title = priorHold ? "The queue stays paused — it was paused before the shutdown" : "Downloads resume as the schedule allows";
+  dlg.onclose = () => {
+    stopSdTimer();
+    // Esc ("" ) reads as Cancel too: the safe direction — an accidental
+    // keypress must never be what powers off the machine.
+    if (dlg.returnValue === "postpone") {
+      call("postpone_shutdown");
+      toast("Shutdown postponed — the countdown is off", "ok");
+    } else {
+      call("cancel_shutdown");
+      toast(priorHold ? "Shutdown cancelled — the queue stays paused" : "Shutdown cancelled — downloads resume as the schedule allows", "ok");
+    }
+  };
+  dlg.showModal();
+}
+function openShutdownHeld(reason: string) {
+  stopSdTimer();
+  $("sd-title").textContent = "Shutdown stopped";
+  $("sd-text").textContent = `${reason} Nothing will turn off.`;
+  $("sd-cancel").textContent = "Keep downloads paused";
+  $("sd-postpone").hidden = true;
+  $("sd-count").hidden = true;
+  const dlg = $("dlg-shutdown");
+  dlg.returnValue = "";
+  dlg.onclose = () => {
+    // The only way out of a held fault: cancel (which releases the
+    // operation's own pauses back to waiting).
+    call("cancel_shutdown");
+    toast("Shutdown cancelled — downloads resume as the schedule allows", "ok");
+  };
+  dlg.showModal();
+}
+listen("shutdown-op", (e) => {
+  const op = e.payload;
+  if (op.phase === "countdown") openShutdownWarning(op.at, op.deadline, op.priorHold, op.postponeMs);
+  else if (op.phase === "held") openShutdownHeld(op.reason || "The shutdown could not continue.");
+  else if (op.phase === "off") {
+    // The OS request is out (its own grace is the final backstop); close
+    // the warning and say so.
+    stopSdTimer();
+    if ($("dlg-shutdown").open) $("dlg-shutdown").close();
+    toast("Turning off this computer…", "info");
+  } else if (op.phase === "stale") {
+    toast("The scheduled shutdown time passed while SwiftDL+ was closed — it was cancelled", "info");
+  }
+}).catch(() => {});
+
+// The after-finish review gate (model doc §7): the failed list derives
+// from the authoritative items, re-derived on every downloads event while
+// the gate is open, so a failure that appeared after the gate opened
+// shows up on its own.
+function renderReviewList() {
+  const failed = state.items.filter((i) => i.status === "error");
+  $("rv-text").textContent = failed.length === 1
+    ? "1 download failed. Retry it, remove it from the list, or acknowledge it and run the action anyway."
+    : `${failed.length} downloads failed. Retry them, remove them from the list, or acknowledge them and run the action anyway.`;
+  $("rv-list").innerHTML = failed.map((i) => `<div class="rv-row"><span class="rv-name">${esc(i.filename)}</span><span class="rv-err">${esc(i.error || "Failed")}</span></div>`).join("");
+}
+function openReview(kind: string) {
+  const labels = reviewLabels(kind);
+  $("rv-title").textContent = labels.title;
+  $("rv-proceed").textContent = labels.proceed;
+  $("rv-cancel").textContent = labels.cancel;
+  renderReviewList();
+  const dlg = $("dlg-review");
+  dlg.returnValue = "";
+  dlg.onclose = () => {
+    const v = dlg.returnValue || "cancel";
+    if (v === "retry") {
+      const n = state.items.filter((i) => i.status === "error").length;
+      call("resolve_when_done", { action: "retry" });
+      toast(`Retrying ${n} failed download${n === 1 ? "" : "s"}`, "ok");
+    } else if (v === "remove") {
+      call("resolve_when_done", { action: "remove" });
+      toast("Failed downloads removed", "ok");
+    } else if (v === "proceed") {
+      call("resolve_when_done", { action: "proceed" });
+    } else {
+      // Esc and the Don't-X button both drop the action honestly —
+      // nothing fires because a dialog closed.
+      call("resolve_when_done", { action: "cancel" });
+      toast("The after-finish action was cancelled", "info");
+    }
+  };
+  dlg.showModal();
+}
+listen("when-done-review", (e) => openReview(e.payload.kind)).catch(() => {});
 async function boot() {
   hydrate();
   const s = await invoke("get_state");
@@ -2417,7 +2538,7 @@ async function boot() {
   document.addEventListener("visibilitychange", () => { if (!document.hidden && hiddenDirty) { hiddenDirty = false; render(); } });
   await migrateSkippedUpdate();
   scheduleUpdateChecks();
-  await listen("downloads", (e) => ingest(e.payload));
+  await listen("downloads", (e) => { ingest(e.payload); if ($("dlg-review").open) renderReviewList(); });
   // A one-time setting finished (when-done fired, or the queue's start time came).
   // Session 2: a settings event can also carry the queue hold (Pause/Resume
   // queue persist it), so the toolbar re-derives from the new authority.

@@ -2802,6 +2802,97 @@ at the repo root).
     tidy's disarm-only rule) take the app crate to 129 passed /
     0 failed / 11 ignored.
 
+
+70. **Queue-control Session 5 — the scheduled-shutdown lifecycle, the
+    safe power boundary, and the hardened after-finish action.**
+    Implemented per the pack's SESSION-BY-SESSION-BLUEPRINT "Session 5"
+    and QUEUE-STATE-AND-POWER-ACTION-MODEL §7/§8 (plus the audit §5 plan,
+    matrix #13/#14): (a) **The power boundary** is now an injectable
+    adapter (`power.rs`): `PowerAction::{Sleep, Shutdown}` typed, fixed
+    per-platform argument lists carried verbatim out of the old inline
+    `power()` (Windows `shutdown /s /t 60` + `rundll32` sleep, macOS
+    `pmset`/`osascript`, Linux `systemctl`), and — one honest behavioral
+    improvement the pack asked for — the commands now wait on the
+    helper's exit (`status()`) so an OS refusal is a real `Err` that
+    keeps downloads safely paused and surfaces, instead of a spawned
+    process nobody listened to. `OsPower` is the real adapter; `FakePower`
+    records asks (and can refuse) so every lifecycle test runs against
+    it and no test can power off the machine it runs on. (b) **The
+    lifecycle** is a transient, token-idempotent operation state machine
+    (`ShutdownOp`/`ShutdownPhase` in manager.rs, driven by the pure
+    `shutdown_step()` from the 500 ms ticker): at the armed local moment
+    a token is minted, the prior manual-hold state captured, the
+    shutdown hold engaged (gating `free_start_slots` — a fifth hold
+    beside manual/start-at/daily-window/concurrency), and every active
+    transfer cancelled into a new `PauseOrigin::Shutdown` ownership. The
+    countdown (the pack's named 60 s, `SHUTDOWN_COUNTDOWN_MS`) arms only
+    when `running` is empty AND the fault list is — i.e. only after the
+    engine's own pause/checkpoint acknowledgements (each task's
+    `finish()`), never a UI status; a transfer that dies mid-pause
+    lands on the fault list and the operation goes safely `Held`
+    (nothing powers off, the error surface with Cancel is the way out).
+    At expiry the phase moves to `Firing` once and the firing thread
+    revalidates token+phase right before the adapter call, so a Cancel
+    that raced the countdown wins; the honest residue (the microseconds
+    between the check and the call) is backstopped by the OS-level
+    grace the notification has always named (`shutdown /a`). The
+    adapter's answer lands through `power_outcome()`: Ok retires the
+    operation, Err parks it `Held` with the reason. Double ticker
+    delivery is structurally a no-op (the phase moved). (c) **Cancel/
+    Postpone** remove only the operation's own hold: `release_shutdown_
+    paused()` returns exactly the Shutdown-origin pauses to waiting (a
+    user pause stays, GlobalHold work stays — the manual hold was never
+    touched, which is what the captured `prior_manual_hold` records for
+    the UI's honest toast), the scheduler then admits only what the
+    window/ceiling/hold allow; Cancel additionally disarms the passed
+    schedule (off-keeps-time, so the next tick cannot re-fire it), and
+    Postpone (refused outside a live countdown) moves the moment the
+    named `SHUTDOWN_POSTPONE_MS` ten minutes out. (d) **The Session 2
+    carried risk (DECISIONS #67d) is fixed here**: `finish()`'s landing
+    rule (`pause_lands()`) — a hold-origin pause LANDS only while its
+    hold exists; a Resume queue or a cancelled shutdown that arrived
+    while the stop was still acknowledging returns the item to waiting
+    (the release came after the ask, so the release wins), ending the
+    stranding race; a user's own pause always lands (sticky). (e)
+    **Startup reconciliation**: the operation is transient by design, so
+    a restart ends it; `reconcile_stale_shutdown()` disarms an armed
+    schedule whose moment passed while the app was closed (time kept,
+    surfaced by a toast via the `shutdown-op` event's `stale` phase,
+    never fired), and `tidy_loaded_items` releases the dead operation's
+    on-disk Shutdown-origin pauses back to waiting (nothing left
+    stranded). (f) **The after-finish hardening** (model doc §7): the
+    pure `when_done_state()` now reads paused and held downloads as
+    NotComplete (they block the action — a held download is not a
+    finished one), a terminal batch with failures opens the review gate
+    (`when_done_review` + the `when-done-review` event; the failed list
+    derives from the authoritative items and re-derives while the gate
+    is open), and the typed `resolve_when_done` command carries the four
+    affirmative resolutions through the pure `resolve_review()`: Retry
+    re-queues (the action stays armed for the retried batch), Remove
+    clears (firing at once when the rest is complete), Proceed fires on
+    any terminal batch (the acknowledge), Cancel drops; no path acts on
+    a timeout, and closing the dialog is Cancel, never a trigger. The
+    once-per-batch protection stays (when_done consumed only at fire or
+    Cancel) and the empty-startup protection stays (a completion in
+    this run is still the precondition). (g) **The UI**: the countdown
+    warning (`dlg-shutdown` — the precise local time via the pure
+    `shutdownWarningText()`, a plain tabular-seconds counter that is
+    reduced-motion safe by construction, Cancel + the backend-constant
+    Postpone label) and the review gate (`dlg-review` — the kind-driven
+    `reviewLabels()` titles, the failed list, the four resolutions);
+    both commands typed in api.ts and mirrored in mock.ts with
+    `?queue=countdown|held|review` preview knobs. QA: six PIL-verified
+    captures + DOM truths in `qa/session-5-queue/`; VLM three rounds —
+    both real round-1/2 finds (the review foot's accidental two-row
+    wrap, then the first button clipped outside the modal by the
+    right-justified flex row's leftward overflow — pinned by geometry,
+    `scrollWidth` cannot see it) fixed by the composer-width 680px
+    dialog and verified in round 3. New harness groups §21 (the source
+    contract over both sides) and §21b (the warning line, the counter's
+    ceiling, the review label matrix); 14 new manager tests + 3 power
+    tests take the battery to cargo 162/0/11 (app 146, engine 16), npm
+    check 22 groups, extension harness green.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

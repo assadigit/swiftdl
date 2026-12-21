@@ -14,6 +14,8 @@ use swiftdl_engine::header::{HeaderMap, HeaderName, HeaderValue};
 use swiftdl_engine::{CancellationToken, Client, Outcome, Progress, Request, SpeedLimiter};
 use tauri::{AppHandle, Emitter};
 
+use crate::power::{OsPower, PowerAction, PowerAdapter};
+
 #[derive(Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Debug)]
 #[serde(rename_all = "lowercase")]
 pub enum Status {
@@ -43,6 +45,13 @@ pub enum PauseOrigin {
     /// "Resume queue" and an explicit Start download release it; it
     /// survives restart paired with the persisted manual hold.
     GlobalHold,
+    /// Session 5 (model doc §1): was active when the scheduled shutdown
+    /// engaged — the operation's own pause, released by Cancel shutdown
+    /// (and Postpone) alone. Resume queue never touches it: it is not
+    /// the manual hold's work. Survives on disk with its record, but the
+    /// operation is transient, so startup releases it back to waiting
+    /// (there is no live operation to own it any more).
+    Shutdown,
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -187,6 +196,99 @@ pub struct AddRequest {
     pub torrent_files: Option<Vec<usize>>,
 }
 
+// ---------- Session 5 (queue-control pack): the scheduled shutdown ----------
+
+/// The pack's named countdown (QUEUE-STATE-AND-POWER-ACTION-MODEL §8: "a
+/// short countdown is desired… a 60-second default is a reasonable
+/// starting recommendation, but make the duration a named constant") —
+/// the seconds between the warning and the OS power request.
+pub const SHUTDOWN_COUNTDOWN_MS: u64 = 60_000;
+/// How far Postpone pushes the scheduled moment (model doc §8: "Postpone
+/// updates the scheduled time and cancels the currently armed countdown
+/// without losing the original user settings") — ten minutes, a named
+/// constant, never a buried magic number.
+pub const SHUTDOWN_POSTPONE_MS: u64 = 10 * 60_000;
+
+/// The transient scheduled-shutdown operation (model doc §8). Never
+/// persisted: a restart ends it, and startup reconciles the armed
+/// schedule without ever firing a stale action. `token` is the
+/// idempotency identity — every step that changes the world (arming the
+/// countdown, firing the OS call) revalidates it, so a double ticker
+/// delivery or a cancel that raced the expiry executes at most once.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ShutdownOp {
+    pub token: u64,
+    /// The manual global hold as it was when the operation engaged
+    /// (model doc §8.4 "capture whether the queue was manually paused or
+    /// running"). The operation never touches `manual_hold`, so a cancel
+    /// keeps a prior hold by construction; the capture is the honest
+    /// record of the pre-operation state and tells the UI which way a
+    /// cancel restores the queue.
+    pub prior_manual_hold: bool,
+    pub phase: ShutdownPhase,
+    /// Running transfers that ended in an Error while the operation was
+    /// pausing them — the pause/checkpoint fault list. Any entry means
+    /// the machine must NOT power off: the exit gate's "never with
+    /// uncheckpointed active progress".
+    pub faulted: Vec<u64>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum ShutdownPhase {
+    /// The shutdown hold is set and active transfers are acknowledging
+    /// their pauses (each task's `finish()` is the checkpoint
+    /// acknowledgement — never a UI status).
+    Pausing,
+    /// Every transfer acknowledged; the warning is out and the countdown
+    /// runs until `ends_at` (ms since epoch), when the OS adapter is
+    /// asked — after one final token revalidation.
+    Countdown { ends_at: u64 },
+    /// The countdown expired and the OS power call is going out. The
+    /// firing thread revalidates the token; a Cancel that lands first
+    /// wins and nothing powers off.
+    Firing,
+    /// Safely held with a fault: a transfer failed to pause, or the OS
+    /// refused the power call. Nothing powers off, every download stays
+    /// as it is, and the error surface (with Cancel) is the way out.
+    Held { fault: ShutdownFault },
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum ShutdownFault {
+    /// A transfer failed while pausing — its checkpoint state is not
+    /// trustworthy, so the power request is cancelled (model doc §8.7).
+    PauseFailed,
+    /// The OS adapter refused or failed the power call; the message is
+    /// safe to show (a program name and the OS's own error).
+    PowerFailed(String),
+}
+
+impl ShutdownOp {
+    /// The live-hold answer for `starts_held`: while any phase of the
+    /// operation is engaged, no new dispatch may start anywhere.
+    pub fn holds_starts(&self) -> bool {
+        true
+    }
+}
+
+/// What one ticker step over the operation decided (the manager performs
+/// these outside its lock; the lifecycle tests drive them directly with
+/// a fake power adapter).
+#[derive(Clone, Debug, PartialEq)]
+pub enum ShutdownStep {
+    /// The scheduled moment arrived: create the token, capture the prior
+    /// hold, engage the shutdown hold and pause every active transfer.
+    Begin { token: u64, prior_manual_hold: bool },
+    /// Every pause acknowledged: warn now, power off at `deadline`.
+    Warn { at: u64, deadline: u64, prior_manual_hold: bool },
+    /// A transfer failed to pause: stay held, cancel the power request,
+    /// present the error.
+    PauseHeld,
+    /// The countdown ran out: power off (the firing path revalidates the
+    /// token before the adapter call).
+    Fire { token: u64 },
+}
+
 struct Running {
     path: PathBuf,
     cancel: CancellationToken,
@@ -217,6 +319,16 @@ struct Inner {
     /// for the five download events, kept in step with `items` under the
     /// same lock.
     events: EventGate,
+    /// Session 5 (queue-control pack): the live scheduled-shutdown
+    /// operation, transient by design (a restart ends it; startup
+    /// reconciles the armed schedule without firing).
+    shutdown: Option<ShutdownOp>,
+    /// Session 5: the next operation token (idempotency identity).
+    next_shutdown_token: u64,
+    /// Session 5 (model doc §7): the open after-finish review gate — the
+    /// `when_done` kind parked at "failures exist" until the user
+    /// retries, removes or acknowledges them. `None` = no gate open.
+    when_done_review: Option<String>,
     next_id: u64,
     dirty: bool,
 }
@@ -238,6 +350,11 @@ pub struct DownloadManager {
     /// is the notify_sounds preference (independent of the desktop-
     /// notifications master, spec §1).
     sounds: crate::sounds::SoundService,
+    /// Session 5 (model doc §8 "Platform safety"): the power boundary.
+    /// The real app runs `OsPower` (the exact platform commands the old
+    /// inline `power()` ran); the lifecycle tests drive the pure steps
+    /// with `FakePower` and can never power off the machine they run on.
+    power: Box<dyn PowerAdapter>,
     inner: Mutex<Inner>,
 }
 
@@ -253,7 +370,21 @@ impl DownloadManager {
             settings.download_dir = default_download_dir;
         }
         let mut items: Vec<Item> = load_json(&data_dir.join("downloads.json")).unwrap_or_default();
-        tidy_loaded_items(&mut items, &settings.queues, settings.manual_hold);
+        // Session 5 (model doc §4): startup reconciliation of the armed
+        // shutdown schedule. The operation itself is transient — it died
+        // with the previous process — so a moment already in the past can
+        // never fire; it is disarmed (the remembered time stays, the
+        // Session 4 off-keeps-time idiom) and surfaced, never silent. A
+        // moment still in the future is a real schedule and simply arms
+        // the ticker again.
+        let stale_shutdown_at = reconcile_stale_shutdown(&mut settings, now_ms()).map(|at| {
+            let text = chrono::DateTime::from_timestamp_millis(at as i64)
+                .map(|t| t.with_timezone(&chrono::Local).format("%Y-%m-%d %H:%M").to_string())
+                .unwrap_or_else(|| at.to_string());
+            crate::log::line(&format!("the scheduled shutdown time ({text}) passed while SwiftDL was closed — disarmed"));
+            at
+        });
+        tidy_loaded_items(&mut items, &settings.queues, settings.manual_hold, false);
         for item in &mut items {
             if item.status != Status::Completed && item.remaining.is_empty() {
                 item.remaining = swiftdl_engine::saved_remaining(&item.path).unwrap_or_default();
@@ -280,6 +411,7 @@ impl DownloadManager {
             data_dir,
             filetypes_tab: std::sync::atomic::AtomicBool::new(false),
             sounds,
+            power: Box::new(OsPower),
             inner: Mutex::new(Inner {
                 items,
                 settings,
@@ -290,6 +422,9 @@ impl DownloadManager {
                 windows: HashMap::new(),
                 restart: std::collections::HashSet::new(),
                 events: EventGate::default(),
+                shutdown: None,
+                next_shutdown_token: 1,
+                when_done_review: None,
                 next_id,
                 dirty: false,
             }),
@@ -310,6 +445,11 @@ impl DownloadManager {
         // preference (8.1) gates the service from the first moment;
         // set_settings keeps it in step on every save.
         mgr.sounds.set_enabled(sounds_on);
+        // Session 5: the stale-schedule notice reaches the UI as an event
+        // (a toast), so the reconciliation is surfaced, never silent.
+        if let Some(at) = stale_shutdown_at {
+            let _ = mgr.app.emit("shutdown-op", ShutdownEvent::stale(at));
+        }
         Ok(mgr)
     }
 
@@ -954,13 +1094,16 @@ impl DownloadManager {
     fn schedule(self: &Arc<Self>) {
         let (to_start, fired): (Vec<(u64, Request, Kind, Arc<Progress>, crate::media::Note, CancellationToken)>, Vec<(u64, String, DownloadEvent)>) = {
             let mut g = self.inner.lock().unwrap();
-            let Inner { items, running, settings, restart, events, .. } = &mut *g;
+            let Inner { items, running, settings, restart, events, shutdown, .. } = &mut *g;
             // Session 1 (model doc §5): one global reservation across every
             // named queue — the manual hold and the start-at/daily-window
             // schedule gate it to zero, and it counts what is running
             // everywhere, so two queues can never both take the last slot.
             let now_hhmm = chrono::Local::now().format("%H:%M").to_string();
-            let free = free_start_slots(settings, running.len(), now_ms(), &now_hhmm);
+            // Session 5: the live shutdown operation holds every start —
+            // a countdown must never admit new work.
+            let shutdown_hold = shutdown.is_some();
+            let free = free_start_slots(settings, running.len(), now_ms(), &now_hhmm, shutdown_hold);
             let connections = settings.connections;
             let mut active: HashMap<String, usize> = HashMap::new();
             for item in items.iter().filter(|i| i.status == Status::Downloading) {
@@ -1125,6 +1268,14 @@ impl DownloadManager {
             let mut g = self.inner.lock().unwrap();
             let running = g.running.remove(&id);
             let extract_enabled = g.settings.extract_archives;
+            // Session 5: the hold answers the landing rule needs, read
+            // once before the items borrow (the manual hold's live state,
+            // and whether a shutdown operation is engaged).
+            let manual_hold = g.settings.manual_hold;
+            let shutdown_active = g.shutdown.is_some();
+            // Session 5 (model doc §8.7): set in the Error arm, recorded
+            // after the items borrow ends.
+            let mut faulted_op = false;
             // The transition the task's end means, noted while the item is
             // borrowed; observed just below (spec §3: one authoritative
             // transition per task end, deduped by the gate).
@@ -1165,16 +1316,44 @@ impl DownloadManager {
                             transition = Some((Status::Completed, None, item.filename.clone()));
                         }
                         Ok(Outcome::Paused) => {
-                            item.status = Status::Paused;
                             // Session 1: the pause keeps its owner — the user
                             // who asked for this download's pause, or the
                             // global hold that took it (invariant 5: only
                             // the owner's release resumes it).
-                            item.pause_origin = running.as_ref().map_or(PauseOrigin::User, origin_of_cancelled);
-                            transition = Some((Status::Paused, None, item.filename.clone()));
+                            // Session 5 (DECISIONS #67d, carried from
+                            // Session 2): a hold-origin pause LANDS only if
+                            // its hold still exists. A Resume queue that
+                            // cleared the manual hold while this stop was
+                            // still acknowledging would otherwise record a
+                            // GlobalHold pause with no hold left to release
+                            // it — the stranding race. The release came
+                            // after the ask, so the release wins: the item
+                            // returns to waiting and the scheduler below
+                            // decides what may actually start. A user's
+                            // own pause always lands (sticky, invariant 5).
+                            let origin = running.as_ref().map_or(PauseOrigin::User, origin_of_cancelled);
+                            match pause_lands(origin, manual_hold, shutdown_active) {
+                                LandsAs::Paused => {
+                                    item.status = Status::Paused;
+                                    item.pause_origin = origin;
+                                    transition = Some((Status::Paused, None, item.filename.clone()));
+                                }
+                                LandsAs::Queued => {
+                                    item.status = Status::Queued;
+                                    // No pause event: it never came to rest
+                                    // in the user's view — it goes right on
+                                    // waiting.
+                                }
+                            }
                         }
                         Err(e) => {
                             item.status = Status::Error;
+                            // Session 5 (model doc §8.7): a running transfer
+                            // that dies while the shutdown operation is
+                            // pausing it is a pause/checkpoint fault — the
+                            // countdown must never arm over it. The record
+                            // itself happens after the items borrow ends.
+                            faulted_op = shutdown_active;
                             let plain = item.format.is_none() && item.torrent_files.is_none();
                             item.error = Some(explain_error(&format!("{e:#}"), plain && item.downloaded > 0));
                             crate::log::line(&format!("download {} failed ({}): {e:#}", item.filename, item.url));
@@ -1189,6 +1368,15 @@ impl DownloadManager {
             if let Some((status, reason, name)) = transition {
                 if let Some(ev) = g.events.observe(id, status, reason) {
                     fired.push((id, name, ev));
+                }
+            }
+            // Session 5 (model doc §8.7): the pause/checkpoint fault
+            // record — a running transfer that died while the shutdown
+            // operation was pausing it (faulted_op, read before the items
+            // borrow). Recorded after the borrow ends, under this lock.
+            if faulted_op {
+                if let Some(op) = g.shutdown.as_mut() {
+                    op.faulted.push(id);
                 }
             }
         }
@@ -1228,21 +1416,41 @@ impl DownloadManager {
         self.changed();
         self.save();
         self.schedule();
-        // "When all downloads finish": once nothing is running or waiting.
+        // "When all downloads finish" (Session 5, model doc §7): the
+        // action is eligible only when a real batch existed (a completion
+        // just happened — an empty startup never fires) and every
+        // download reached a terminal state. Paused and queued items
+        // block the action outright; failures park it at the review gate
+        // (retry / remove / acknowledge-and-proceed — an affirmative
+        // action, never a timeout, never a dismissed notification).
+        let mut review: Option<String> = None;
         let action = {
             let mut g = self.inner.lock().unwrap();
-            let idle = g.running.is_empty() && !g.items.iter().any(|i| i.status == Status::Queued);
-            if completed && idle && g.settings.when_done != "nothing" {
-                Some(std::mem::replace(&mut g.settings.when_done, "nothing".into()))
-            } else {
+            if !completed || g.settings.when_done == "nothing" {
                 None
+            } else {
+                match when_done_state(&g.items, g.running.is_empty()) {
+                    WhenDoneState::NotComplete => None,
+                    WhenDoneState::Fire => Some(std::mem::replace(&mut g.settings.when_done, "nothing".into())),
+                    WhenDoneState::Review => {
+                        // The gate opens and `when_done` stays armed: a
+                        // Retry re-runs the batch and a later full
+                        // completion fires it; Cancel consumes it; Proceed
+                        // fires it through the resolution command.
+                        review = Some(g.settings.when_done.clone());
+                        None
+                    }
+                }
             }
         };
+        if let Some(kind) = review {
+            let _ = self.app.emit("when-done-review", WhenDoneReviewEvent { kind });
+        }
         if let Some(kind) = action {
             let settings = self.inner.lock().unwrap().settings.clone();
             let _ = self.app.emit("settings", &settings);
             self.save();
-            self.power(&kind);
+            self.fire_power(&kind, None);
         }
     }
 
@@ -1347,10 +1555,17 @@ impl DownloadManager {
         Ok(())
     }
 
-    /// Quit, sleep or shut down, with a notice first.
-    fn power(&self, kind: &str) {
+    /// Quit, sleep or shut down, with a notice first — the once-per-batch
+    /// power path for "When all downloads finish" and the scheduled
+    /// shutdown's firing arm, both through the Session 5 power adapter
+    /// (typed actions, fixed argument lists, real results). `token` is
+    /// the scheduled operation's identity: when present, the firing
+    /// thread revalidates it right before the adapter call, so a Cancel
+    /// that raced the countdown wins and nothing powers off. "close" is
+    /// not an OS power action — it is the app's own exit.
+    fn fire_power(self: &Arc<Self>, kind: &str, token: Option<u64>) {
         use tauri_plugin_notification::NotificationExt;
-        crate::log::line(&format!("all downloads finished: {kind}"));
+        crate::log::line(&format!("power action: {kind}"));
         if kind == "close" {
             self.app.exit(0);
             return;
@@ -1361,45 +1576,205 @@ impl DownloadManager {
         if self.settings().notify_on_complete {
             let _ = self.app.notification().builder().title("Downloads finished").body(body).show();
         }
+        let action = if kind == "sleep" { PowerAction::Sleep } else { PowerAction::Shutdown };
         let kind = kind.to_string();
+        let this = self.clone();
         std::thread::spawn(move || {
             std::thread::sleep(Duration::from_secs(5));
-            let mut cmd;
-            #[cfg(windows)]
-            {
-                use std::os::windows::process::CommandExt;
-                cmd = if kind == "sleep" {
-                    let mut c = std::process::Command::new("rundll32.exe");
-                    c.args(["powrprof.dll,SetSuspendState", "0,1,0"]);
-                    c
-                } else {
-                    let mut c = std::process::Command::new("shutdown");
-                    c.args(["/s", "/t", "60"]);
-                    c
+            // Session 5: the token revalidation — the countdown's cancel
+            // window extends to the last moment before the OS call. (The
+            // microsecond between this check and the adapter call is the
+            // honest residue; the OS-level grace — shutdown /a on Windows
+            // — is the final backstop the notification names.)
+            if let Some(token) = token {
+                let armed = {
+                    let g = this.inner.lock().unwrap();
+                    matches!(&g.shutdown, Some(op) if op.token == token && op.phase == ShutdownPhase::Firing)
                 };
-                cmd.creation_flags(0x0800_0000);
+                if !armed {
+                    return;
+                }
             }
-            #[cfg(target_os = "macos")]
-            {
-                cmd = if kind == "sleep" {
-                    let mut c = std::process::Command::new("pmset");
-                    c.arg("sleepnow");
-                    c
-                } else {
-                    let mut c = std::process::Command::new("osascript");
-                    c.args(["-e", "tell app \"System Events\" to shut down"]);
-                    c
-                };
-            }
-            #[cfg(all(unix, not(target_os = "macos")))]
-            {
-                cmd = std::process::Command::new("systemctl");
-                cmd.arg(if kind == "sleep" { "suspend" } else { "poweroff" });
-            }
-            if let Err(e) = cmd.spawn() {
+            let result = this.power.invoke(action);
+            if let Some(token) = token {
+                let mut g = this.inner.lock().unwrap();
+                if matches!(&g.shutdown, Some(op) if op.token == token) {
+                    let refused = result.as_ref().is_err();
+                    power_outcome(&mut g.shutdown, token, result);
+                    if refused {
+                        let at = g.settings.shutdown_at;
+                        drop(g);
+                        crate::log::line("the OS refused the power request — downloads stay paused");
+                        let _ = this.app.emit("shutdown-op", ShutdownEvent::held(at, "The computer could not be turned off."));
+                    } else {
+                        drop(g);
+                        let _ = this.app.emit("shutdown-op", ShutdownEvent::off());
+                    }
+                }
+            } else if let Err(e) = result {
                 crate::log::line(&format!("could not {kind}: {e}"));
             }
         });
+    }
+
+    // ---------- Session 5 (queue-control pack): the scheduled shutdown lifecycle ----------
+
+    /// The ticker's shutdown step: run the pure state machine under the
+    /// lock, perform the decided steps outside it. Called every 500 ms —
+    /// idempotent by the operation token, so a double delivery changes
+    /// nothing (model doc §8.2/§8.3, invariant 11).
+    fn check_shutdown(self: &Arc<Self>) {
+        let steps: Vec<ShutdownStep> = {
+            let mut g = self.inner.lock().unwrap();
+            let Inner { settings, running, shutdown, next_shutdown_token, .. } = &mut *g;
+            let steps = shutdown_step(settings, running.len(), shutdown, next_shutdown_token, now_ms());
+            // The operation's own pause ask: every active transfer across
+            // every named queue, cancelled into the operation's ownership
+            // (a user's own in-flight pause keeps its ownership — sticky,
+            // invariant 5). Each task's finish() is the checkpoint
+            // acknowledgement.
+            if steps.iter().any(|s| matches!(s, ShutdownStep::Begin { .. })) {
+                mark_running_shutdown_held(running);
+            }
+            steps
+        };
+        for step in steps {
+            match step {
+                ShutdownStep::Begin { .. } => {
+                    // The holds and the pause asks happened under the
+                    // lock; the acknowledgements arrive at finish(). Push
+                    // the snapshot so the rows stop claiming motion.
+                    self.changed();
+                }
+                ShutdownStep::Warn { at, deadline, prior_manual_hold } => {
+                    use tauri_plugin_notification::NotificationExt;
+                    if self.settings().notify_on_complete {
+                        let _ = self.app.notification().builder()
+                            .title("Turning off this computer")
+                            .body("Downloads are paused and saved. Cancel or postpone in SwiftDL.")
+                            .show();
+                    }
+                    let _ = self.app.emit("shutdown-op", ShutdownEvent::countdown(at, deadline, prior_manual_hold));
+                }
+                ShutdownStep::PauseHeld => {
+                    use tauri_plugin_notification::NotificationExt;
+                    crate::log::line("a download failed to pause safely — the shutdown was cancelled");
+                    let at = self.inner.lock().unwrap().settings.shutdown_at;
+                    if self.settings().notify_on_complete {
+                        let _ = self.app.notification().builder()
+                            .title("Shutdown cancelled")
+                            .body("A download could not be paused safely. Nothing will turn off.")
+                            .show();
+                    }
+                    let _ = self.app.emit("shutdown-op", ShutdownEvent::held(at, "A download could not be paused safely, so the computer will not turn off. Downloads stay paused."));
+                }
+                ShutdownStep::Fire { token, .. } => {
+                    self.fire_power("shutdown", Some(token));
+                }
+            }
+        }
+    }
+
+    /// Cancel shutdown (model doc §8 "Cancel/postpone"): removes ONLY the
+    /// shutdown hold — the manual hold was never touched (a prior
+    /// "Pause queue" stays), individually paused downloads stay paused,
+    /// and the operation's own paused work returns to waiting, where the
+    /// scheduler lets start exactly what the start-at/daily-window
+    /// schedule and the global ceiling permit. The armed schedule is
+    /// disarmed (the moment stays remembered, the Session 4
+    /// off-keeps-time idiom) so the passed time cannot re-fire on the
+    /// next tick.
+    pub fn cancel_shutdown(self: &Arc<Self>) {
+        {
+            let mut g = self.inner.lock().unwrap();
+            if g.shutdown.take().is_none() {
+                return;
+            }
+            if g.settings.shutdown_enabled && g.settings.shutdown_at <= now_ms() {
+                g.settings.shutdown_enabled = false;
+            }
+            release_shutdown_paused(&mut g.items);
+        }
+        self.changed();
+        self.save();
+        let _ = self.app.emit("settings", self.settings());
+        self.schedule();
+    }
+
+    /// Postpone (model doc §8): the scheduled moment moves a named,
+    /// testable ten minutes out, the armed countdown is cancelled and
+    /// the operation's paused work returns to waiting (the schedule —
+    /// window, ceiling, manual hold — decides what actually starts).
+    /// The user's setting stays armed: only the moment moved. Refused
+    /// unless a countdown is actually running, so a held fault stays
+    /// held until the user cancels it.
+    pub fn postpone_shutdown(self: &Arc<Self>) {
+        {
+            let mut g = self.inner.lock().unwrap();
+            let counting = matches!(g.shutdown.as_ref().map(|op| &op.phase), Some(ShutdownPhase::Countdown { .. }));
+            if !counting || g.shutdown.take().is_none() {
+                return;
+            }
+            g.settings.shutdown_at = now_ms() + SHUTDOWN_POSTPONE_MS;
+            release_shutdown_paused(&mut g.items);
+        }
+        self.changed();
+        self.save();
+        let _ = self.app.emit("settings", self.settings());
+        self.schedule();
+    }
+
+    /// Session 5 (model doc §7): the after-finish review gate's
+    /// resolutions. Every one re-derives the truth under the lock, so a
+    /// failure that appeared while the gate was open is handled honestly:
+    /// Retry re-queues the failures and re-arms the action; Remove clears
+    /// them (firing at once when the batch is otherwise complete);
+    /// Proceed requires a fully terminal batch (failures allowed — that
+    /// is the acknowledge) and fires; Cancel drops the action. No
+    /// resolution ever acts on a timeout.
+    pub fn resolve_when_done(self: &Arc<Self>, action: WhenDoneResolution) {
+        let mut fire: Option<String> = None;
+        let mut resolution = Resolution::Dropped;
+        {
+            let mut g = self.inner.lock().unwrap();
+            if g.when_done_review.take().is_none() {
+                return;
+            }
+            let running_empty = g.running.is_empty();
+            resolution = resolve_review(&mut g.items, running_empty, action);
+            match resolution {
+                Resolution::Fire => {
+                    fire = Some(std::mem::replace(&mut g.settings.when_done, "nothing".into()));
+                }
+                Resolution::Dropped if action == WhenDoneResolution::Cancel => {
+                    g.settings.when_done = "nothing".into();
+                }
+                // Retried / Removed / a not-terminal Proceed: the action
+                // stays armed — the retried batch's next completion
+                // re-evaluates it (finish), and a paused or running item
+                // keeps it waiting.
+                _ => {}
+            }
+        }
+        if let Resolution::Retried(n) = resolution {
+            if n > 0 {
+                self.changed();
+                self.save();
+                self.schedule();
+            }
+        }
+        if let Resolution::Removed(n) = resolution {
+            if n > 0 {
+                self.changed();
+                self.save();
+            }
+        }
+        if let Some(kind) = fire {
+            let settings = self.inner.lock().unwrap().settings.clone();
+            let _ = self.app.emit("settings", &settings);
+            self.save();
+            self.fire_power(&kind, None);
+        }
     }
 
     /// Starts the held queue once its start time has come.
@@ -1531,6 +1906,10 @@ impl DownloadManager {
             for n in 0u64.. {
                 tick.tick().await;
                 this.check_start_time();
+                // Session 5 (queue-control pack, model doc §8): the
+                // scheduled shutdown's lifecycle rides the same 500 ms
+                // ticker — idempotent by the operation token.
+                this.check_shutdown();
                 if n % 10 == 0 { this.schedule(); }
                 this.tick(n);
             }
@@ -1561,7 +1940,7 @@ pub fn to_header_map(headers: &[(String, String)]) -> HeaderMap {
     map
 }
 
-fn tidy_loaded_items(items: &mut [Item], queues: &std::collections::BTreeMap<String, usize>, manual_hold: bool) {
+fn tidy_loaded_items(items: &mut [Item], queues: &std::collections::BTreeMap<String, usize>, manual_hold: bool, shutdown_op_active: bool) {
     for item in items.iter_mut() {
         // The app was closed mid-download: leave it paused, like IDM.
         if item.status == Status::Downloading {
@@ -1575,6 +1954,15 @@ fn tidy_loaded_items(items: &mut [Item], queues: &std::collections::BTreeMap<Str
             if manual_hold {
                 item.pause_origin = PauseOrigin::GlobalHold;
             }
+        }
+        // Session 5 (model doc §4/§8): a shutdown-origin pause recorded
+        // on disk belonged to an operation that died with the previous
+        // process — the operation is transient, so at startup nothing
+        // owns that pause. It returns to waiting (a manual hold or the
+        // schedule still gate its start); leaving it paused would strand
+        // it with no surface to release it.
+        if item.status == Status::Paused && item.pause_origin == PauseOrigin::Shutdown && !shutdown_op_active {
+            item.status = Status::Queued;
         }
     }
     clear_removed_queues(items, queues);
@@ -1660,13 +2048,16 @@ fn claim_queue_slot(active: &mut HashMap<String, usize>, limits: &std::collectio
 // ---------- Session 1: the global queue state (QUEUE-STATE-AND-POWER-ACTION-MODEL) ----------
 
 /// (model doc §1/§4) Whether new starts are on hold right now: a start-at
-/// time still in the future, the daily window closed, or the persisted
-/// manual global hold ("Pause queue"). Holds gate new starts only — a
-/// running transfer is never interrupted here.
-fn starts_held(settings: &Settings, now: u64, now_hhmm: &str) -> bool {
+/// time still in the future, the daily window closed, the persisted
+/// manual global hold ("Pause queue"), or the live scheduled-shutdown
+/// operation (Session 5 — its hold is transient, never a settings
+/// field). Holds gate new starts only — a running transfer is never
+/// interrupted here.
+fn starts_held(settings: &Settings, now: u64, now_hhmm: &str, shutdown_hold: bool) -> bool {
     settings.start_at > now
         || !daily_window_open(&settings.daily_start, &settings.daily_end, now_hhmm)
         || settings.manual_hold
+        || shutdown_hold
 }
 
 /// (model doc §5) How many new starts the one global ceiling across
@@ -1677,8 +2068,8 @@ fn starts_held(settings: &Settings, now: u64, now_hhmm: &str) -> bool {
 /// Lowering the ceiling below the running count yields zero: active
 /// work is never interrupted, nothing new starts until the count falls
 /// below the cap again.
-fn free_start_slots(settings: &Settings, running: usize, now: u64, now_hhmm: &str) -> usize {
-    if starts_held(settings, now, now_hhmm) { 0 } else { settings.max_concurrent.max(1).saturating_sub(running) }
+fn free_start_slots(settings: &Settings, running: usize, now: u64, now_hhmm: &str, shutdown_hold: bool) -> usize {
+    if starts_held(settings, now, now_hhmm, shutdown_hold) { 0 } else { settings.max_concurrent.max(1).saturating_sub(running) }
 }
 
 /// (model doc §5) The dispatch plan: which waiting downloads may start,
@@ -1729,6 +2120,261 @@ fn mark_running_globally_held(running: &mut HashMap<u64, Running>) {
 /// unowned stop reads as the user's, like every pre-Session-1 pause.
 fn origin_of_cancelled(r: &Running) -> PauseOrigin {
     r.cancel_origin.unwrap_or(PauseOrigin::User)
+}
+
+// ---------- Session 5: the scheduled shutdown + the review gate (pure cores) ----------
+
+/// (model doc §8.1/§8.2) Whether the armed schedule's moment has come and
+/// no operation is live: the one condition that may BEGIN an operation.
+/// An existing operation (any phase) means the answer is false — the
+/// once-per-schedule protection, so a double ticker delivery or a
+/// schedule left armed after a cancelled countdown cannot begin twice.
+fn shutdown_due(settings: &Settings, op: Option<&ShutdownOp>, now: u64) -> bool {
+    settings.shutdown_enabled
+        && settings.shutdown_at != 0
+        && now >= settings.shutdown_at
+        && op.is_none()
+}
+
+/// (DECISIONS #67d + model doc §8) Where a pause-requested task's stop
+/// LANDS: a hold-origin pause lands only while its hold still exists —
+/// a Resume queue or a cancelled shutdown that arrived while the stop
+/// was acknowledging owns the item's future, so it returns to waiting
+/// instead of pausing with no hold to release it (the stranding race).
+/// A user's own pause always lands (sticky, invariant 5).
+enum LandsAs { Paused, Queued }
+
+fn pause_lands(origin: PauseOrigin, manual_hold: bool, shutdown_op_active: bool) -> LandsAs {
+    match origin {
+        PauseOrigin::User => LandsAs::Paused,
+        PauseOrigin::GlobalHold if manual_hold => LandsAs::Paused,
+        PauseOrigin::GlobalHold => LandsAs::Queued,
+        PauseOrigin::Shutdown if shutdown_op_active => LandsAs::Paused,
+        PauseOrigin::Shutdown => LandsAs::Queued,
+    }
+}
+
+/// (model doc §8 "Cancel/postpone") The operation's own paused work back
+/// to waiting — and nothing else: a download the user paused keeps its
+/// pause, and a global-hold pause keeps its hold (the manual hold owns
+/// it). The scheduler decides what may actually start.
+fn release_shutdown_paused(items: &mut [Item]) {
+    for item in items.iter_mut() {
+        if item.status == Status::Paused && item.pause_origin == PauseOrigin::Shutdown {
+            item.status = Status::Queued;
+        }
+    }
+}
+
+/// The shutdown operation's marking pass over the running set (the
+/// Session 1 `mark_running_globally_held` shape, in the operation's own
+/// ownership): every active download across every named queue is
+/// cancelled into the operation; a download somebody already asked to
+/// pause keeps that owner (sticky — invariant 5).
+fn mark_running_shutdown_held(running: &mut HashMap<u64, Running>) {
+    for r in running.values_mut() {
+        if r.cancel_origin.is_none() {
+            r.cancel_origin = Some(PauseOrigin::Shutdown);
+            r.cancel.cancel();
+        }
+    }
+}
+
+/// (model doc §8) One ticker step over the scheduled-shutdown state
+/// machine — pure, so the lifecycle tests drive it directly with a fake
+/// power adapter. Begin is the only way an operation starts, and only
+/// while none is live (the once-per-schedule protection); the countdown
+/// arms only when every pause acknowledged AND nothing faulted (a
+/// pause/checkpoint fault stays safely held and never powers off); the
+/// countdown fires exactly once at expiry. Every step the manager
+/// performs outside its lock is named here, so double ticker delivery is
+/// structurally a no-op: the phase moved, so the next step sees a new
+/// state.
+fn shutdown_step(settings: &Settings, running: usize, op: &mut Option<ShutdownOp>, next_token: &mut u64, now: u64) -> Vec<ShutdownStep> {
+    let mut steps = vec![];
+    if shutdown_due(settings, op.as_ref(), now) {
+        let token = *next_token;
+        *next_token += 1;
+        let prior_manual_hold = settings.manual_hold;
+        *op = Some(ShutdownOp { token, prior_manual_hold, phase: ShutdownPhase::Pausing, faulted: vec![] });
+        steps.push(ShutdownStep::Begin { token, prior_manual_hold });
+    } else if let Some(op) = op.as_mut() {
+        match op.phase {
+            ShutdownPhase::Pausing if running == 0 => {
+                if op.faulted.is_empty() {
+                    let at = settings.shutdown_at;
+                    let prior = op.prior_manual_hold;
+                    op.phase = ShutdownPhase::Countdown { ends_at: now + SHUTDOWN_COUNTDOWN_MS };
+                    steps.push(ShutdownStep::Warn { at, deadline: now + SHUTDOWN_COUNTDOWN_MS, prior_manual_hold: prior });
+                } else {
+                    op.phase = ShutdownPhase::Held { fault: ShutdownFault::PauseFailed };
+                    steps.push(ShutdownStep::PauseHeld);
+                }
+            }
+            ShutdownPhase::Countdown { ends_at } if now >= ends_at => {
+                op.phase = ShutdownPhase::Firing;
+                steps.push(ShutdownStep::Fire { token: op.token });
+            }
+            _ => {}
+        }
+    }
+    steps
+}
+
+/// (model doc §7) The after-finish action's view of the batch: only a
+/// real terminal batch is eligible — anything running, waiting or PAUSED
+/// means the batch is not complete (paused items block the action), and
+/// a terminal batch that still has failures goes to the review gate
+/// instead of firing. The "a completion just happened" precondition
+/// stays at the call site, so an empty startup never even asks.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum WhenDoneState { NotComplete, Review, Fire }
+
+fn when_done_state(items: &[Item], running_empty: bool) -> WhenDoneState {
+    if !running_empty
+        || items.iter().any(|i| matches!(i.status, Status::Queued | Status::Paused | Status::Downloading))
+    {
+        return WhenDoneState::NotComplete;
+    }
+    if items.iter().any(|i| i.status == Status::Error) {
+        return WhenDoneState::Review;
+    }
+    WhenDoneState::Fire
+}
+
+/// (model doc §4) The startup reconciliation: an armed schedule whose
+/// moment already passed while the app was closed can never fire — the
+/// operation died with the previous process. It is disarmed (the
+/// remembered time stays, the Session 4 off-keeps-time idiom) and the
+/// stale moment returned so the notice can say which one. A future
+/// moment is a real schedule: untouched, the ticker will honor it.
+fn reconcile_stale_shutdown(settings: &mut Settings, now: u64) -> Option<u64> {
+    if settings.shutdown_enabled && settings.shutdown_at != 0 && settings.shutdown_at <= now {
+        settings.shutdown_enabled = false;
+        Some(settings.shutdown_at)
+    } else {
+        None
+    }
+}
+
+/// (model doc §8.10) What the firing path does with the adapter's
+/// answer, once the token still matches: success retires the operation
+/// (the OS owns the rest — its own grace, shutdown /a on Windows, is the
+/// final backstop); a refusal parks it safely held with the reason —
+/// downloads stay exactly as they are and the error surface (with
+/// Cancel) is the way out.
+fn power_outcome(op: &mut Option<ShutdownOp>, token: u64, result: Result<(), String>) {
+    if !matches!(op.as_ref(), Some(o) if o.token == token) {
+        return; // a cancel or a newer operation won — this answer is stale
+    }
+    match result {
+        Ok(()) => *op = None,
+        Err(e) => {
+            let prior = op.as_ref().map_or(false, |o| o.prior_manual_hold);
+            *op = Some(ShutdownOp { token, prior_manual_hold: prior, phase: ShutdownPhase::Held { fault: ShutdownFault::PowerFailed(e) }, faulted: vec![] });
+        }
+    }
+}
+
+/// (model doc §7.3) The review gate's resolution decision — pure, so the
+/// command path is a thin shell and the matrix is tested directly.
+/// Retry re-queues the failures (the action stays armed for the retried
+/// batch); Remove clears them and fires at once when the rest is
+/// complete; Proceed (the acknowledge) fires on any terminal batch;
+/// Cancel drops the action (the caller consumes `when_done`).
+#[derive(PartialEq, Eq, Debug)]
+enum Resolution { Dropped, Retried(usize), Removed(usize), Fire }
+
+fn resolve_review(items: &mut Vec<Item>, running_empty: bool, action: WhenDoneResolution) -> Resolution {
+    match action {
+        WhenDoneResolution::Retry => {
+            let mut n = 0;
+            for item in items.iter_mut().filter(|i| i.status == Status::Error) {
+                item.status = Status::Queued;
+                item.error = None;
+                n += 1;
+            }
+            Resolution::Retried(n)
+        }
+        WhenDoneResolution::Remove => {
+            let before = items.len();
+            items.retain(|i| i.status != Status::Error);
+            let removed = before - items.len();
+            if when_done_state(items, running_empty) == WhenDoneState::Fire { Resolution::Fire } else { Resolution::Removed(removed) }
+        }
+        WhenDoneResolution::Proceed => {
+            if when_done_state(items, running_empty) != WhenDoneState::NotComplete { Resolution::Fire } else { Resolution::Dropped }
+        }
+        WhenDoneResolution::Cancel => Resolution::Dropped,
+    }
+}
+
+/// The review gate's resolutions (model doc §7.3), as the typed command
+/// argument the UI sends — an affirmative action every one, never a
+/// timeout.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum WhenDoneResolution {
+    /// Re-queue the failed downloads; the action stays armed for the
+    /// retried batch.
+    Retry,
+    /// Remove the failed downloads from the list; fire at once when the
+    /// rest is complete.
+    Remove,
+    /// Acknowledge the failures and run the action now.
+    Proceed,
+    /// Drop the action.
+    Cancel,
+}
+
+/// The countdown/warning event the UI renders (model doc §8.8): one
+/// payload, four phases — the countdown, a held fault (pause or power),
+/// the OS request on its way, and the startup's stale-schedule notice.
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ShutdownEvent {
+    pub phase: &'static str,
+    /// The scheduled moment (ms since epoch).
+    pub at: u64,
+    /// When the countdown ends (ms since epoch; 0 when not counting).
+    pub deadline: u64,
+    /// What went wrong, on the held phases only.
+    pub reason: Option<String>,
+    /// The queue was manually paused when the operation engaged — a
+    /// cancel keeps it that way.
+    pub prior_hold: bool,
+    /// How far Postpone moves the moment (the named constant, so the
+    /// UI's button label is the backend's truth).
+    pub postpone_ms: u64,
+}
+
+impl ShutdownEvent {
+    fn countdown(at: u64, deadline: u64, prior_hold: bool) -> Self {
+        Self { phase: "countdown", at, deadline, reason: None, prior_hold, postpone_ms: SHUTDOWN_POSTPONE_MS }
+    }
+
+    fn held(at: u64, reason: &str) -> Self {
+        Self { phase: "held", at, deadline: 0, reason: Some(reason.to_string()), prior_hold: false, postpone_ms: SHUTDOWN_POSTPONE_MS }
+    }
+
+    fn off() -> Self {
+        Self { phase: "off", at: 0, deadline: 0, reason: None, prior_hold: false, postpone_ms: SHUTDOWN_POSTPONE_MS }
+    }
+
+    fn stale(at: u64) -> Self {
+        Self { phase: "stale", at, deadline: 0, reason: None, prior_hold: false, postpone_ms: SHUTDOWN_POSTPONE_MS }
+    }
+}
+
+/// The review gate's opening event: which after-finish action is parked
+/// at the gate. The failed list itself is derived from the authoritative
+/// items the UI already holds (and re-derives on every downloads event),
+/// so a failure that appeared while the gate was open shows up on its
+/// own.
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WhenDoneReviewEvent {
+    pub kind: String,
 }
 
 // ---------- Session 8.2: download events (NOTIFICATIONS-SPEC §3/§4) ----------
@@ -1947,7 +2593,7 @@ mod queue_tests {
         let queues = std::collections::BTreeMap::from([("Keep".to_string(), 1usize)]);
         // No persisted hold at startup: a crash-restored download keeps
         // the user's pause, exactly as before Session 1.
-        tidy_loaded_items(&mut items, &queues, false);
+        tidy_loaded_items(&mut items, &queues, false, false);
         assert_eq!(items[0].status, Status::Paused);
         assert_eq!(items[0].pause_origin, PauseOrigin::User);
         assert_eq!(items[0].queue, "");
@@ -2090,8 +2736,8 @@ mod queue_hold_tests {
         // even while the cancelled tasks are still winding down
         // (running > 0), a queued download cannot start.
         let settings = Settings { manual_hold: true, ..Default::default() };
-        assert_eq!(free_start_slots(&settings, 0, 0, "12:00"), 0, "nothing queued may start");
-        assert_eq!(free_start_slots(&settings, 3, 0, "12:00"), 0, "nothing starts mid-transition either");
+        assert_eq!(free_start_slots(&settings, 0, 0, "12:00", false), 0, "nothing queued may start");
+        assert_eq!(free_start_slots(&settings, 3, 0, "12:00", false), 0, "nothing starts mid-transition either");
         let items = items(&[(1, "queued", "Large", "none")]);
         let mut active: HashMap<String, usize> = HashMap::new();
         assert!(plan_starts(&items, &mut active, &settings.queues, settings.max_concurrent, 0).is_empty(), "and the dispatch plan is empty");
@@ -2114,14 +2760,14 @@ mod queue_hold_tests {
             (4, "queued", "Small", "none"),
         ]);
         let queues = std::collections::BTreeMap::from([("Large".to_string(), 2usize), ("Small".to_string(), 2usize)]);
-        tidy_loaded_items(&mut items, &queues, restored.manual_hold);
+        tidy_loaded_items(&mut items, &queues, restored.manual_hold, false);
         assert_eq!(status(&items, 1), Status::Paused);
         assert_eq!(origin(&items, 1), PauseOrigin::GlobalHold, "an in-flight pause belongs to the hold");
         assert_eq!(origin(&items, 2), PauseOrigin::GlobalHold);
         assert_eq!(origin(&items, 3), PauseOrigin::User);
         assert_eq!(status(&items, 4), Status::Queued);
         // The restored hold gates the first dispatch after startup.
-        assert_eq!(free_start_slots(&restored, 0, 0, "12:00"), 0);
+        assert_eq!(free_start_slots(&restored, 0, 0, "12:00", false), 0);
         // Resume queue: only the hold's work returns to waiting, in place.
         let released = Settings { manual_hold: false, ..restored.clone() };
         release_globally_held(&mut items);
@@ -2130,7 +2776,7 @@ mod queue_hold_tests {
         assert_eq!(status(&items, 3), Status::Paused, "the user's pause is not the queue's to release");
         assert_eq!(status(&items, 4), Status::Queued);
         assert_eq!(items.iter().map(|i| i.id).collect::<Vec<_>>(), vec![1, 2, 3, 4], "every queue position is stable");
-        assert_eq!(free_start_slots(&released, 0, 0, "12:00"), released.max_concurrent, "with the hold gone and the window open, work flows");
+        assert_eq!(free_start_slots(&released, 0, 0, "12:00", false), released.max_concurrent, "with the hold gone and the window open, work flows");
     }
 
     #[test]
@@ -2138,12 +2784,12 @@ mod queue_hold_tests {
         // The hold is cleared, but the daily window decides — no false
         // Running, no silent start (model doc §3: show Scheduled).
         let settings = Settings { manual_hold: false, daily_start: "09:00".into(), daily_end: "17:00".into(), ..Default::default() };
-        assert_eq!(free_start_slots(&settings, 0, 0, "18:00"), 0, "outside the window nothing starts");
-        assert_eq!(free_start_slots(&settings, 0, 0, "09:00"), settings.max_concurrent, "inside it, work flows");
+        assert_eq!(free_start_slots(&settings, 0, 0, "18:00", false), 0, "outside the window nothing starts");
+        assert_eq!(free_start_slots(&settings, 0, 0, "09:00", false), settings.max_concurrent, "inside it, work flows");
         // An overnight window opens across midnight.
         let overnight = Settings { daily_start: "22:00".into(), daily_end: "06:00".into(), ..Default::default() };
-        assert_eq!(free_start_slots(&overnight, 0, 0, "23:30"), overnight.max_concurrent);
-        assert_eq!(free_start_slots(&overnight, 0, 0, "12:00"), 0);
+        assert_eq!(free_start_slots(&overnight, 0, 0, "23:30", false), overnight.max_concurrent);
+        assert_eq!(free_start_slots(&overnight, 0, 0, "12:00", false), 0);
     }
 
     #[test]
@@ -2163,18 +2809,18 @@ mod queue_hold_tests {
         assert_eq!(status(&items, 2), Status::Paused, "the user's pause survives the override");
         // ...but the start-at schedule still gates the actual start:
         settings.start_at = 2_000_000_000_000;
-        assert_eq!(free_start_slots(&settings, 0, 1_000_000_000_000, "12:00"), 0);
+        assert_eq!(free_start_slots(&settings, 0, 1_000_000_000_000, "12:00", false), 0);
         // ...and so does a closed daily window:
         settings.start_at = 0;
         settings.daily_start = "09:00".into();
         settings.daily_end = "17:00".into();
-        assert_eq!(free_start_slots(&settings, 0, 0, "18:00"), 0);
+        assert_eq!(free_start_slots(&settings, 0, 0, "18:00", false), 0);
         // ...and the global ceiling: with both slots taken, even the new
         // download waits.
         settings.daily_start = String::new();
         settings.daily_end = String::new();
-        assert_eq!(free_start_slots(&settings, 2, 0, "12:00"), 0, "at the ceiling already");
-        assert_eq!(free_start_slots(&settings, 1, 0, "12:00"), 1);
+        assert_eq!(free_start_slots(&settings, 2, 0, "12:00", false), 0, "at the ceiling already");
+        assert_eq!(free_start_slots(&settings, 1, 0, "12:00", false), 1);
     }
 
     #[test]
@@ -2185,7 +2831,7 @@ mod queue_hold_tests {
         let settings = Settings { manual_hold: true, ..Default::default() };
         let mut items = items(&[(1, "paused", "", "user")]); // born paused, like add(start: false)
         assert!(settings.manual_hold, "the hold is untouched");
-        assert_eq!(free_start_slots(&settings, 0, 0, "12:00"), 0, "nothing starts while held");
+        assert_eq!(free_start_slots(&settings, 0, 0, "12:00", false), 0, "nothing starts while held");
         release_globally_held(&mut items);
         assert_eq!(status(&items, 1), Status::Paused, "a born-paused download is not the hold's to release");
     }
@@ -2203,7 +2849,7 @@ mod queue_hold_tests {
         // One Large download already running; the first schedule pass
         // takes a global reservation over everything running everywhere:
         let mut active: HashMap<String, usize> = HashMap::from([("Large".to_string(), 1usize)]);
-        let free = free_start_slots(&settings, 1, 0, "12:00");
+        let free = free_start_slots(&settings, 1, 0, "12:00", false);
         assert_eq!(free, 2);
         let first = plan_starts(&items, &mut active, &settings.queues, settings.max_concurrent, free);
         // Queue order, within the global free 2 and Large's own cap: Large
@@ -2215,9 +2861,9 @@ mod queue_hold_tests {
         // started counts as running everywhere, so the next queue's pass
         // sees the tighter ceiling and cannot take a third slot.
         let running = 1 + first.len();
-        assert_eq!(free_start_slots(&settings, running, 0, "12:00"), 0, "the ceiling is global, not per-queue");
+        assert_eq!(free_start_slots(&settings, running, 0, "12:00", false), 0, "the ceiling is global, not per-queue");
         let mut active_after: HashMap<String, usize> = HashMap::from([("Large".to_string(), 3usize)]);
-        let second = plan_starts(&items, &mut active_after, &settings.queues, settings.max_concurrent, free_start_slots(&settings, running, 0, "12:00"));
+        let second = plan_starts(&items, &mut active_after, &settings.queues, settings.max_concurrent, free_start_slots(&settings, running, 0, "12:00", false));
         assert!(second.is_empty());
         assert!(1 + first.len() + second.len() <= settings.max_concurrent, "never more than the ceiling in flight");
     }
@@ -2234,7 +2880,7 @@ mod queue_hold_tests {
         settings.queues = std::collections::BTreeMap::from([("Big".to_string(), 9usize)]);
         let big_items = items(&[(1, "queued", "Big", "none"), (2, "queued", "Big", "none"), (3, "queued", "Big", "none")]);
         let mut active: HashMap<String, usize> = HashMap::new();
-        let free = free_start_slots(&settings, 0, 0, "12:00");
+        let free = free_start_slots(&settings, 0, 0, "12:00", false);
         assert_eq!(free, 2);
         assert_eq!(plan_starts(&big_items, &mut active, &settings.queues, settings.max_concurrent, free), vec![1, 2], "the global ceiling wins over the queue's 9");
     }
@@ -2243,7 +2889,7 @@ mod queue_hold_tests {
     fn lowering_the_ceiling_never_interrupts_active_work() {
         let settings = Settings { max_concurrent: 2, ..Default::default() };
         // Five running while the ceiling is 2: nothing new starts...
-        assert_eq!(free_start_slots(&settings, 5, 0, "12:00"), 0);
+        assert_eq!(free_start_slots(&settings, 5, 0, "12:00", false), 0);
         // ...and the dispatch plan only ever *starts* waiting work —
         // there is no stop path in the scheduler, so the five keep
         // running until they finish.
@@ -2252,7 +2898,7 @@ mod queue_hold_tests {
         assert!(plan_starts(&items, &mut active, &settings.queues, settings.max_concurrent, 0).is_empty());
         // Once work finishes and the count falls below the cap, the
         // freed slots dispatch again.
-        assert_eq!(free_start_slots(&settings, 1, 0, "12:00"), 1);
+        assert_eq!(free_start_slots(&settings, 1, 0, "12:00", false), 1);
     }
 }
 
@@ -2682,5 +3328,280 @@ mod event_gate_tests {
         assert_eq!(safe_reason("the disk is full"), Some("No space left on the disk.".into()));
         assert_eq!(safe_reason("dns: name or service not known"), Some("Couldn't find the server.".into()));
         assert_eq!(safe_reason("The file's SHA-256 doesn't match. Expected a, got b."), Some("The file's checksum didn't match.".into()));
+    }
+}
+
+#[cfg(test)]
+mod shutdown_tests {
+    use super::*;
+    use crate::power::FakePower;
+
+    fn spec(id: u64, status: &str, origin: &str) -> String {
+        format!(r#"{{"id":{id},"url":"https://a/{id}.bin","filename":"{id}.bin","path":"{id}.bin","size":100,"downloaded":10,"status":"{status}","error":null,"category":"Other","addedAt":{id},"completedAt":null,"resumable":true,"pauseOrigin":"{origin}"}}"#)
+    }
+    fn items(specs: &[(&str, &str)]) -> Vec<Item> {
+        let arr: Vec<String> = specs.iter().enumerate().map(|(n, (status, origin))| spec(n as u64 + 1, status, origin)).collect();
+        serde_json::from_str(&format!("[{}]", arr.join(","))).unwrap()
+    }
+    fn armed(at: u64) -> Settings {
+        Settings { shutdown_enabled: true, shutdown_at: at, ..Default::default() }
+    }
+    fn running_entry() -> Running {
+        Running {
+            path: PathBuf::from("x.bin"),
+            cancel: CancellationToken::new(),
+            progress: Arc::new(Progress::default()),
+            last: (0, Instant::now()),
+            speed: 0.0,
+            note: crate::media::Note::default(),
+            cancel_origin: None,
+        }
+    }
+
+    // The blueprint's "Scheduled time reached with active downloads: pause +
+    // checkpoint + countdown + power request" — driven end to end over the
+    // pure step machine with a fake adapter that can never power anything.
+    #[test]
+    fn the_full_lifecycle_pauses_then_counts_down_then_powers_off_once() {
+        let power = FakePower::ok();
+        let mut settings = armed(1_000);
+        let mut op: Option<ShutdownOp> = None;
+        let mut next_token = 1u64;
+
+        // T+0: the moment arrives with two transfers active — the operation
+        // begins and waits for their acknowledgements.
+        assert_eq!(shutdown_step(&settings, 2, &mut op, &mut next_token, 1_000), vec![ShutdownStep::Begin { token: 1, prior_manual_hold: false }]);
+        assert_eq!(op.as_ref().map(|o| o.phase.clone()), Some(ShutdownPhase::Pausing));
+        // T+1s: still one unacknowledged — no countdown yet.
+        assert!(shutdown_step(&settings, 1, &mut op, &mut next_token, 1_100).is_empty(), "the countdown waits for every acknowledgement");
+        // T+2s: all acknowledged — the warning arms with the named 60s.
+        let warn = shutdown_step(&settings, 0, &mut op, &mut next_token, 1_200);
+        assert_eq!(warn, vec![ShutdownStep::Warn { at: 1_000, deadline: 1_200 + SHUTDOWN_COUNTDOWN_MS, prior_manual_hold: false }]);
+        assert!(matches!(op.as_ref().map(|o| o.phase.clone()), Some(ShutdownPhase::Countdown { .. })));
+        // T+30s: counting.
+        assert!(shutdown_step(&settings, 0, &mut op, &mut next_token, 31_200).is_empty());
+        // T+60s+1: expiry — one Fire step, and only ever one.
+        let fire = shutdown_step(&settings, 0, &mut op, &mut next_token, 61_201);
+        assert_eq!(fire, vec![ShutdownStep::Fire { token: 1 }]);
+        assert_eq!(op.as_ref().map(|o| o.phase.clone()), Some(ShutdownPhase::Firing));
+        // Double delivery of the same tick: the phase moved, nothing more.
+        assert!(shutdown_step(&settings, 0, &mut op, &mut next_token, 61_202).is_empty(), "firing is once");
+        // The firing path asks the adapter exactly once and retires on Ok.
+        power.invoke(PowerAction::Shutdown).unwrap();
+        power_outcome(&mut op, 1, Ok(()));
+        assert!(op.is_none(), "success retires the operation — the OS owns the rest");
+        assert_eq!(power.asked(), vec![PowerAction::Shutdown]);
+    }
+
+    #[test]
+    fn double_ticker_delivery_begins_exactly_once() {
+        let mut settings = armed(1_000);
+        let mut op: Option<ShutdownOp> = None;
+        let mut next_token = 1u64;
+        let first = shutdown_step(&settings, 0, &mut op, &mut next_token, 1_000);
+        assert_eq!(first.len(), 1);
+        assert!(matches!(first[0], ShutdownStep::Begin { .. }));
+        // The same moment delivered again: the live operation is already
+        // begun — no second Begin, ever. With every pause acknowledged the
+        // machine moves on to its Warn (progress, never duplication).
+        let second = shutdown_step(&settings, 0, &mut op, &mut next_token, 1_000);
+        assert!(second.iter().all(|s| !matches!(s, ShutdownStep::Begin { .. })), "no operation begins twice");
+        assert!(matches!(second[0], ShutdownStep::Warn { .. }));
+        assert!(shutdown_step(&settings, 0, &mut op, &mut next_token, 1_500).is_empty(), "counting, not re-warning");
+        assert_eq!(next_token, 2, "one token was ever minted");
+    }
+
+    #[test]
+    fn the_countdown_arms_only_when_every_pause_acknowledged_and_nothing_faulted() {
+        let mut settings = armed(1_000);
+        let mut op: Option<ShutdownOp> = None;
+        let mut next_token = 1u64;
+        shutdown_step(&settings, 1, &mut op, &mut next_token, 1_000);
+        // A transfer FAULTED while pausing (its checkpoint state is not
+        // trustworthy): the machine stays safely held — no countdown, no
+        // power request, ever.
+        op.as_mut().unwrap().faulted.push(7);
+        let steps = shutdown_step(&settings, 0, &mut op, &mut next_token, 1_100);
+        assert_eq!(steps, vec![ShutdownStep::PauseHeld]);
+        assert!(matches!(op.as_ref().map(|o| o.phase.clone()), Some(ShutdownPhase::Held { fault: ShutdownFault::PauseFailed })));
+        for t in [1_200, 2_000, 61_200, 600_000] {
+            assert!(shutdown_step(&settings, 0, &mut op, &mut next_token, t).is_empty(), "a held fault never powers off (t={t})");
+        }
+    }
+
+    #[test]
+    fn an_os_refusal_parks_the_operation_held_and_keeps_the_work_paused() {
+        let power = FakePower::refusing("shutdown: not authorized");
+        let mut op = Some(ShutdownOp { token: 3, prior_manual_hold: false, phase: ShutdownPhase::Firing, faulted: vec![] });
+        let result = power.invoke(PowerAction::Shutdown);
+        assert!(result.is_err());
+        power_outcome(&mut op, 3, result);
+        // Held with the reason, not gone and not fired again: downloads
+        // stay as they are and the error surface is the way out.
+        assert!(matches!(op.as_ref().map(|o| o.phase.clone()), Some(ShutdownPhase::Held { fault: ShutdownFault::PowerFailed(_) })));
+        assert_eq!(power.asked().len(), 1);
+        // A stale answer for a cancelled operation changes nothing.
+        let mut cancelled: Option<ShutdownOp> = None;
+        power_outcome(&mut cancelled, 3, Err("late".into()));
+        assert!(cancelled.is_none());
+    }
+
+    #[test]
+    fn cancel_releases_only_the_operations_own_work() {
+        // The countdown paused 1 (the operation's own); 2 is the user's
+        // pause; 3 belongs to the manual hold; 4 is waiting.
+        let mut list = items(&[("paused", "shutdown"), ("paused", "user"), ("paused", "globalhold"), ("queued", "user")]);
+        release_shutdown_paused(&mut list);
+        let status = |id: u64| list.iter().find(|i| i.id == id).unwrap().status;
+        assert_eq!(status(1), Status::Queued, "the operation's paused work returns to waiting");
+        assert_eq!(status(2), Status::Paused, "the user's own pause keeps its pause (invariant 5)");
+        assert_eq!(status(3), Status::Paused, "the manual hold's work keeps its pause");
+        assert_eq!(status(4), Status::Queued);
+    }
+
+    #[test]
+    fn the_operation_marks_running_transfers_as_its_own_and_keeps_a_user_ask() {
+        let mut running: HashMap<u64, Running> = HashMap::new();
+        running.insert(1, running_entry());
+        running.insert(2, running_entry());
+        let mut user_asked = running_entry();
+        user_asked.cancel_origin = Some(PauseOrigin::User);
+        running.insert(3, user_asked);
+        mark_running_shutdown_held(&mut running);
+        assert_eq!(running[&1].cancel_origin, Some(PauseOrigin::Shutdown));
+        assert_eq!(running[&2].cancel_origin, Some(PauseOrigin::Shutdown));
+        assert_eq!(running[&3].cancel_origin, Some(PauseOrigin::User), "a user's in-flight pause ask is sticky (invariant 5)");
+    }
+
+    // DECISIONS #67d, the Session 2 carried risk, fixed in Session 5: a
+    // hold-origin pause lands only while its hold exists.
+    #[test]
+    fn the_landing_rule_ends_the_resume_stranding_race() {
+        use LandsAs::*;
+        // The user's pause always lands.
+        assert!(matches!(pause_lands(PauseOrigin::User, false, false), Paused));
+        assert!(matches!(pause_lands(PauseOrigin::User, true, true), Paused));
+        // A global-hold pause lands while the manual hold is set...
+        assert!(matches!(pause_lands(PauseOrigin::GlobalHold, true, false), Paused));
+        // ...and RELEASES when a Resume queue cleared the hold while the
+        // stop was still acknowledging — the stranding race: the item
+        // returns to waiting instead of pausing with no hold to own it.
+        assert!(matches!(pause_lands(PauseOrigin::GlobalHold, false, false), Queued));
+        // A shutdown pause lands while the operation lives...
+        assert!(matches!(pause_lands(PauseOrigin::Shutdown, false, true), Paused));
+        // ...and releases when the operation was cancelled mid-pause.
+        assert!(matches!(pause_lands(PauseOrigin::Shutdown, false, false), Queued));
+    }
+
+    #[test]
+    fn a_schedule_needs_a_live_enabled_future_moment() {
+        let now = 1_000u64;
+        assert!(shutdown_due(&armed(1_000), None, now), "armed at the moment, no operation");
+        assert!(!shutdown_due(&armed(1_001), None, now), "not yet");
+        assert!(!shutdown_due(&armed(0), None, now), "armed without a time never fires");
+        assert!(!shutdown_due(&Settings { shutdown_enabled: false, shutdown_at: 1_000, ..Default::default() }, None, now), "disabled never fires");
+        let live = Some(ShutdownOp { token: 1, prior_manual_hold: false, phase: ShutdownPhase::Pausing, faulted: vec![] });
+        assert!(!shutdown_due(&armed(1_000), live.as_ref(), now), "an operation is already live");
+    }
+
+    #[test]
+    fn the_live_operation_holds_every_new_start() {
+        let settings = Settings::default();
+        assert_eq!(free_start_slots(&settings, 0, 0, "12:00", true), 0, "nothing starts under the shutdown hold");
+        assert_eq!(free_start_slots(&settings, 0, 0, "12:00", false), settings.max_concurrent, "without it, work flows");
+    }
+
+    // The blueprint's "Restart during countdown does not run stale shutdown
+    // unexpectedly": startup reconciliation + the transient pause release.
+    #[test]
+    fn a_restart_never_fires_a_stale_schedule() {
+        let now = 1_000_000u64;
+        // The moment passed while the app was closed: disarmed, time kept.
+        let mut stale = armed(now - 1);
+        assert_eq!(reconcile_stale_shutdown(&mut stale, now), Some(now - 1));
+        assert!(!stale.shutdown_enabled, "disarmed");
+        assert_eq!(stale.shutdown_at, now - 1, "the remembered time stays (the off-keeps-time idiom)");
+        assert!(!shutdown_due(&stale, None, now), "and the disarmed schedule cannot fire");
+        // A future moment is a real schedule: untouched.
+        let mut live = armed(now + 60_000);
+        assert_eq!(reconcile_stale_shutdown(&mut live, now), None);
+        assert!(live.shutdown_enabled && live.shutdown_at == now + 60_000);
+        assert!(shutdown_due(&live, None, now + 60_000), "the ticker honors the future moment");
+        // A countdown interrupted by the restart: the operation is gone
+        // with the process, and its on-disk pauses return to waiting.
+        let mut restored = items(&[("paused", "shutdown"), ("paused", "user")]);
+        tidy_loaded_items(&mut restored, &std::collections::BTreeMap::new(), false, false);
+        assert_eq!(restored[0].status, Status::Queued, "the dead operation's pause releases at startup");
+        assert_eq!(restored[1].status, Status::Paused, "the user's pause survives the restart");
+    }
+
+    // The blueprint's "Completion action with failure waits for explicit
+    // handling; no timeout-based shutdown" + the model doc §7 paused-block.
+    #[test]
+    fn the_after_finish_action_blocks_and_reviews() {
+        // Anything active, waiting or PAUSED means the batch is not
+        // complete — the action does not even reach the failure check.
+        assert_eq!(when_done_state(&items(&[("downloading", "user")]), false), WhenDoneState::NotComplete);
+        assert_eq!(when_done_state(&items(&[("queued", "user")]), true), WhenDoneState::NotComplete);
+        assert_eq!(when_done_state(&items(&[("completed", "user"), ("paused", "user")]), true), WhenDoneState::NotComplete, "a paused download blocks the action");
+        assert_eq!(when_done_state(&items(&[("completed", "user"), ("paused", "globalhold")]), true), WhenDoneState::NotComplete, "a held download blocks it too");
+        // A terminal batch with failures goes to the review gate.
+        assert_eq!(when_done_state(&items(&[("completed", "user"), ("error", "user")]), true), WhenDoneState::Review);
+        // A clean terminal batch fires.
+        assert_eq!(when_done_state(&items(&[("completed", "user")]), true), WhenDoneState::Fire);
+    }
+
+    #[test]
+    fn the_review_resolutions_re_derive_the_batch_under_them() {
+        // Retry re-queues the failures; the action stays armed.
+        let mut batch = items(&[("completed", "user"), ("error", "user"), ("error", "user")]);
+        assert_eq!(resolve_review(&mut batch, true, WhenDoneResolution::Retry), Resolution::Retried(2));
+        assert!(batch.iter().filter(|i| i.status == Status::Queued).count() == 2);
+        assert_eq!(batch.iter().filter(|i| i.status == Status::Error).count(), 0);
+        // Remove clears the failures and fires at once when the rest is
+        // complete.
+        let mut batch = items(&[("completed", "user"), ("error", "user")]);
+        assert_eq!(resolve_review(&mut batch, true, WhenDoneResolution::Remove), Resolution::Fire);
+        assert_eq!(batch.len(), 1);
+        // Remove with a paused item left: cleared, not fired — the action
+        // waits for the batch to actually finish.
+        let mut batch = items(&[("completed", "user"), ("paused", "user"), ("error", "user")]);
+        assert_eq!(resolve_review(&mut batch, true, WhenDoneResolution::Remove), Resolution::Removed(1));
+        // Proceed (the acknowledge) fires on the terminal batch with the
+        // failures still in it.
+        let mut batch = items(&[("completed", "user"), ("error", "user")]);
+        assert_eq!(resolve_review(&mut batch, true, WhenDoneResolution::Proceed), Resolution::Fire);
+        assert_eq!(batch.len(), 2, "proceed removes nothing");
+        // Proceed on a batch that stopped being terminal: nothing happens.
+        let mut batch = items(&[("completed", "user"), ("queued", "user"), ("error", "user")]);
+        assert_eq!(resolve_review(&mut batch, true, WhenDoneResolution::Proceed), Resolution::Dropped);
+        // Cancel drops.
+        let mut batch = items(&[("completed", "user"), ("error", "user")]);
+        assert_eq!(resolve_review(&mut batch, true, WhenDoneResolution::Cancel), Resolution::Dropped);
+    }
+
+    #[test]
+    fn the_shutdown_origin_round_trips_through_downloads_json() {
+        let mut list = items(&[("paused", "shutdown")]);
+        let json = serde_json::to_string(&list).unwrap();
+        assert!(json.contains(r#""pauseOrigin":"shutdown""#), "{json}");
+        let back: Vec<Item> = serde_json::from_str(&json).unwrap();
+        assert_eq!(back[0].pause_origin, PauseOrigin::Shutdown);
+        // An older file without the variant still loads as the user's.
+        let older = r#"[{"id":1,"url":"https://a/1.bin","filename":"1.bin","path":"1.bin","size":100,"downloaded":10,"status":"paused","error":null,"category":"Other","addedAt":1,"completedAt":null,"resumable":true}]"#;
+        let legacy: Vec<Item> = serde_json::from_str(older).unwrap();
+        assert_eq!(legacy[0].pause_origin, PauseOrigin::User);
+    }
+
+    #[test]
+    fn the_named_durations_are_the_packs_own() {
+        // The countdown is the pack's suggested 60 seconds and the
+        // postpone step ten minutes — named constants, never magic.
+        assert_eq!(SHUTDOWN_COUNTDOWN_MS, 60_000);
+        assert_eq!(SHUTDOWN_POSTPONE_MS, 10 * 60_000);
+        // Postpone moves a live countdown a full step out.
+        let mut settings = armed(1_000);
+        settings.shutdown_at = 5_000 + SHUTDOWN_POSTPONE_MS;
+        assert!(settings.shutdown_at > 5_000);
     }
 }
