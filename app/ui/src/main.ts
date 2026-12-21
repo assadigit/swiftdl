@@ -4,7 +4,7 @@
 import "./styles.css";
 import { invoke, listen, currentWindow, $ } from "./api";
 import type { Item, Settings, IntegrationStatus, BrowserStatus, Incoming, ProbeInfo, Header, Status, Commands, UpdateInfo, PhoneLink } from "./api";
-import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, fmtNextStart, unifiedOrder, queuePositions, dropPosition, stepPosition, localInputOf, parseLocalInput, shutdownProblem, shutdownHint, shutdownWarningText, countdownText, reviewLabels } from "./util";
+import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, fmtNextStart, inProgressView, laterView, laterable, unifiedOrder, queuePositions, dropPosition, stepPosition, localInputOf, parseLocalInput, shutdownProblem, shutdownHint, shutdownWarningText, countdownText, reviewLabels } from "./util";
 import type { Category, FileTypeGroup, QueuePending } from "./util";
 
 const appWindow = currentWindow();
@@ -73,7 +73,11 @@ const settings = (): Settings => state.settings as Settings;
 interface View { name: string; icon: string; test: (i: Item) => boolean }
 const VIEWS: Record<string, View> = {
   all: { name: "All downloads", icon: "inbox", test: () => true },
-  active: { name: "In progress", icon: "arrowDown", test: (i) => i.status !== "completed" && i.status !== "error" },
+  // Session 8 (DOWNLOAD-LATER-BASKET-SPEC §4): In progress is the
+  // actively-transferring view plus the owner's temporary pauses; the
+  // waiting and postponed work moved to the later view below.
+  active: { name: "In progress", icon: "arrowDown", test: inProgressView },
+  later: { name: "Download later", icon: "clock", test: laterView },
   completed: { name: "Completed", icon: "doneCircle", test: (i) => i.status === "completed" },
   failed: { name: "Failed", icon: "alert", test: (i) => i.status === "error" },
 };
@@ -186,6 +190,7 @@ function renderNav() {
     `<button class="nav-item ${state.view === view ? "on" : ""}" data-view="${view}"><span class="ni-icon">${ic}</span><span class="ni-label">${label}</span>${extra}<span class="ni-count">${n || ""}</span></button>`;
   let html = item("all", "All downloads", icon("inbox"), state.items.length) +
     item("active", "In progress", icon("arrowDown"), count(VIEWS.active.test), live ? '<span class="ni-live"></span>' : "") +
+    item("later", "Download later", icon("clock"), count(VIEWS.later.test)) +
     item("completed", "Completed", icon("doneCircle"), count(VIEWS.completed.test));
   const failed = count(VIEWS.failed.test);
   if (failed || state.view === "failed") html += item("failed", "Failed", icon("alert"), failed);
@@ -254,8 +259,8 @@ function renderQueue() {
   // the Start tooltip while a closed window is what holds the queue back
   // (spec §3.3's "disabled with next-start tooltip").
   qBtn.start.title = view.nextStart !== null && !view.canStart
-    ? `Start eligible queued downloads — waiting for the schedule (starts at ${fmtNextStart(view.nextStart, Date.now())})`
-    : "Start eligible queued downloads";
+    ? `Start the queue — waiting for the schedule (starts at ${fmtNextStart(view.nextStart, Date.now())})`
+    : "Start the queue — waiting and Download later downloads";
   const st = $("q-status");
   st.className = `q-status ${view.state}`;
   $("q-dot").hidden = view.state === "scheduled";
@@ -403,13 +408,21 @@ function updateBar(el: RowEl, it: Item) {
 // action, Show in folder and More — every one an existing act()/itemMenu
 // command path, and never an action the row's state cannot run (no Pause on
 // a completed row). Icon-only, so each carries title + aria-label.
+// Session 8 (DOWNLOAD-LATER-BASKET-SPEC §4): the deliberate postpone —
+// one command behind the row pill, the item menu and the bulk menu,
+// eligible exactly where `laterable` says (transferring, or paused for
+// the moment by its user or the hold).
+function moveLater(ids: number[]) {
+  call("move_to_later", { ids }).catch(() => {});
+}
 function actions(it: Item) {
   const b = (a: string, label: string, ic: string) => `<button type="button" data-a="${a}" title="${label}" aria-label="${label}">${icon(ic)}</button>`;
   const first = it.status === "completed" ? b("open", "Open", "open")
     : it.status === "error" ? b("resume", "Retry", "retry")
     : isActive(it) ? b("pause", "Pause", "pause")
     : b("resume", "Resume", "play");
-  return `${first}${b("folder", "Show in folder", "folder")}${b("more", "More", "more")}`;
+  const later = laterable(it) ? b("later", "Move to Download later", "clock") : "";
+  return `${first}${later}${b("folder", "Show in folder", "folder")}${b("more", "More", "more")}`;
 }
 function updateRow(el: RowEl, it: Item) {
   el.classList.toggle("sel", state.selected === it.id || state.picked.has(it.id));
@@ -506,7 +519,10 @@ function renderList() {
       ext = false;
       if (state.view === "active") {
         title = "Nothing in progress";
-        text = "Anything you start, queue or pause will show up here until it finishes or fails.";
+        text = "Anything you start or pause for the moment shows up here while it transfers.";
+      } else if (state.view === "later") {
+        title = "Nothing for later";
+        text = "Downloads you postpone — Download later, or Move to Download later on a row — wait here for the queue.";
       } else if (state.view === "completed") {
         title = "No completed downloads";
         text = "Finished downloads will show up here.";
@@ -889,10 +905,14 @@ function manyMenu(items: Item[], x: number, y: number) {
   // Resume something halted (paused or failed) to resume.
   const anyActive = items.some(isActive);
   const anyHalted = items.some((i) => i.status === "paused" || i.status === "error");
+  // Session 8 (spec §4): the bulk postpone rides the same command, where
+  // any selected download is eligible for it.
+  const anyLaterable = items.some(laterable);
   showMenu(x, y, [
     { title: `${items.length} downloads selected` },
     { icon: "pause", label: `Pause ${items.length}`, enabled: anyActive, run: () => pause(ids) },
     { icon: "play", label: `Resume ${items.length}`, enabled: anyHalted, run: () => resume(ids) },
+    { icon: "clock", label: `Move ${items.length} to Download later`, enabled: anyLaterable, run: () => moveLater(ids) },
     "-",
     { icon: "trash", label: `Remove ${items.length}…`, danger: true, run: () => askDeleteMany(items) },
   ]);
@@ -904,6 +924,7 @@ function act(name: string, it: Item | null | undefined, anchor?: HTMLElement) {
     case "folder": return void call("open_folder", { id: it.id });
     case "pause": return pause([it.id]);
     case "resume": return resume([it.id]);
+    case "later": return moveLater([it.id]);
     case "browser": return void call("open_in_browser", { url: it.url });
     case "copy": return void copy(it.url, "Link copied");
     case "copy-path": return void copy(it.path, "Path copied");
@@ -1045,6 +1066,9 @@ function itemMenu(it: Item, x: number, y: number, above = false, invoker?: HTMLE
     "-",
     isActive(it) ? { icon: "pause", label: "Pause", keys: ["Space"], run: () => pause([it.id]) }
       : { icon: it.status === "error" ? "retry" : "play", label: it.status === "error" ? "Retry" : "Resume", keys: ["Space"], enabled: it.status !== "completed", run: () => resume([it.id]) },
+    // Session 8 (spec §4): the deliberate postpone — eligible exactly
+    // where the row pill offers it, so the two surfaces never disagree.
+    { icon: "clock", label: "Move to Download later", enabled: laterable(it), run: () => moveLater([it.id]) },
     { icon: "retry", label: "Start over", enabled: it.status === "error" && !it.format && !it.torrentFiles, run: () => restart([it.id]) },
     // Session 3 (spec §4.3): the queue-ordering actions, waiting rows
     // only — Move up / Move down ride the same reorder_queue command as

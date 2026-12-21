@@ -31,6 +31,10 @@ declare global { interface Window { __video?: unknown } }
   // Each simulated download keeps a list of segments {pos, end} like the engine.
   interface Seg { start: number; pos: number; end: number; rate: number }
   const sims = new Map<number, Seg[]>();
+  // Session 8 (DOWNLOAD-LATER-BASKET-SPEC §2): the expedite set — an
+  // explicit Start download under the manual hold may claim a start slot
+  // (mirroring the Rust manager's Inner.expedite).
+  const expedite = new Set<number>();
   function makeSegs(size: number, n: number, doneFrac = 0): Seg[] {
     const chunk = size / n, segs: Seg[] = [];
     for (let i = 0; i < n; i++) {
@@ -89,6 +93,14 @@ declare global { interface Window { __video?: unknown } }
     } else if (q === "idle") {
       items.length = 0;
       sims.clear();
+    } else if (q === "later") {
+      // Session 8: the owner's exact scenario — one download-later item,
+      // nothing else; Start queue lights for the later basket.
+      items.length = 0;
+      sims.clear();
+      const it = item("office-2027-pro-plus.iso", 4.6 * GB, "paused", 2);
+      it.pauseOrigin = "later";
+      items.push(it);
     } else if (q === "shutdown") {
       // Session 4: previews Settings → Queue with the scheduled shutdown
       // armed — the switch on and a moment 90 minutes out. Nothing fires
@@ -131,16 +143,19 @@ declare global { interface Window { __video?: unknown } }
     const time = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
     const { dailyStart: start, dailyEnd: end } = settings;
     const outside = start && end && start !== end && (start < end ? time < start || time >= end : time < start && time >= end);
-    // Session 1 (queue-control pack): the manual global hold gates every
-    // start, exactly like the Rust scheduler's manual_hold.
-    if (settings.manualHold || settings.startAt > Date.now() || outside) return;
+    if (settings.startAt > Date.now() || outside) return;
+    // Session 8 (spec §2): the manual hold gates every start except an
+    // expedited one (an explicit Start download under the hold) — like
+    // the Rust scheduler's expedite budget.
+    const held = settings.manualHold;
     let running = items.filter((i) => i.status === "downloading").length;
     const active: Record<string, number> = {};
     items.filter((i) => i.status === "downloading").forEach((i) => { active[i.queue] = (active[i.queue] || 0) + 1; });
     for (const it of items) {
       if (running >= settings.maxConcurrent) break;
+      if (held && !expedite.has(it.id)) continue;
       const limit = settings.queues[it.queue] || settings.maxConcurrent;
-      if (it.status === "queued" && (active[it.queue] || 0) < limit) { it.status = "downloading"; active[it.queue] = (active[it.queue] || 0) + 1; running++; }
+      if (it.status === "queued" && (active[it.queue] || 0) < limit) { it.status = "downloading"; expedite.delete(it.id); active[it.queue] = (active[it.queue] || 0) + 1; running++; }
     }
   }
 
@@ -208,19 +223,32 @@ declare global { interface Window { __video?: unknown } }
       return { filename: name, size, resumable: true, category, dir: dirFor(category) };
     },
     add_download: ({ req }) => {
-      // Session 1: an explicit Start download releases the manual global
-      // hold and the work it held; "Download later" keeps both.
-      if (req.start) {
-        settings.manualHold = false;
-        items.filter((i) => i.status === "paused" && i.pauseOrigin === "globalhold").forEach((i) => { i.status = "queued"; });
-        emit("settings", { ...settings });
-      }
+      // Session 8 (spec §2): "Download later" births into the queue's
+      // basket (origin later); an explicit Start download keeps the hold
+      // and its work paused and rides the expedite set instead — instant
+      // work is not queue work, and Resume queue owns the hold's release.
       const it = item(req.filename, Math.round((120 + Math.random() * 600) * MB), req.start ? "queued" : "paused", 0);
       it.url = req.url; it.path = `${req.dir}\\${req.filename}`; it.addedAt = Date.now();
+      if (!req.start) it.pauseOrigin = "later";
+      if (req.start && settings.manualHold) expedite.add(it.id);
       items.push(it); schedule(); return it.id;
     },
-    pause: ({ ids }) => items.filter((i) => ids.includes(i.id) && ["downloading", "queued"].includes(i.status)).forEach((i) => { i.status = "paused"; i.pauseOrigin = "user"; i.speed = 0; }),
+    pause: ({ ids }) => { ids.forEach((id) => expedite.delete(id)); items.filter((i) => ids.includes(i.id) && ["downloading", "queued"].includes(i.status)).forEach((i) => { i.status = "paused"; i.pauseOrigin = "user"; i.speed = 0; }); },
     resume: ({ ids }) => { items.filter((i) => ids.includes(i.id) && ["paused", "error"].includes(i.status)).forEach((i) => { i.status = "queued"; i.error = null; }); schedule(); },
+    // Session 8 (spec §2): the deliberate postpone, mirroring the Rust
+    // manager — an active download stops into the basket, a waiting one
+    // parks there, a user/hold pause changes hands into it; work already
+    // in the basket, the shutdown operation's pauses, errors and
+    // completed downloads are untouched.
+    move_to_later: ({ ids }) => {
+      ids.forEach((id) => expedite.delete(id));
+      items.filter((i) => ids.includes(i.id)).forEach((i) => {
+        if (i.status === "downloading") { i.status = "paused"; i.pauseOrigin = "later"; i.speed = 0; i.connections = 0; }
+        else if (i.status === "queued") { i.status = "paused"; i.pauseOrigin = "later"; }
+        else if (i.status === "paused" && (i.pauseOrigin === "user" || i.pauseOrigin === "globalhold")) i.pauseOrigin = "later";
+      });
+      emit("downloads", clone());
+    },
     // Session 1 (queue-control pack): the three global queue commands,
     // mirroring the Rust manager's semantics — the hold persists in the
     // settings object (the simulated settings.json), pause ownership
@@ -234,12 +262,18 @@ declare global { interface Window { __video?: unknown } }
     },
     resume_queue: () => {
       settings.manualHold = false;
-      items.filter((i) => i.status === "paused" && i.pauseOrigin === "globalhold").forEach((i) => { i.status = "queued"; });
+      items.filter((i) => i.status === "paused" && (i.pauseOrigin === "globalhold" || i.pauseOrigin === "later")).forEach((i) => { i.status = "queued"; });
       emit("settings", { ...settings });
       schedule();
       emit("downloads", clone());
     },
-    start_queue: () => { schedule(); emit("downloads", clone()); },
+    start_queue: () => {
+      // Session 8 (spec §2): the basket's own button — release the later
+      // basket to waiting, then the nudge (the schedule and the ceiling
+      // still gate what actually starts).
+      items.filter((i) => i.status === "paused" && i.pauseOrigin === "later").forEach((i) => { i.status = "queued"; });
+      schedule(); emit("downloads", clone());
+    },
     // Session 5 (queue-control pack): the countdown warning's two ways
     // out and the review gate's resolutions, mirroring the Rust manager
     // — cancel releases only the operation's pauses and disarms the

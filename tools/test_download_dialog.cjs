@@ -172,7 +172,12 @@ assert.ok(/!visible\(\)\.some\(\(i\) => i\.id === state\.selected\)/.test(mts), 
 //     nothing is queued.
 for (const s of [
   "Nothing in progress",
-  "Anything you start, queue or pause will show up here until it finishes or fails.",
+  // Session 8 (DOWNLOAD-LATER-BASKET-SPEC §4): the redefined membership
+  // — transferring + the temporary pauses; the waiting and postponed
+  // work moved to the later view's own copy below.
+  "Anything you start or pause for the moment shows up here while it transfers.",
+  "Nothing for later",
+  "Downloads you postpone — Download later, or Move to Download later on a row — wait here for the queue.",
   "No completed downloads",
   "Finished downloads will show up here.",
   "No failed downloads",
@@ -1028,7 +1033,7 @@ console.log("Session 25 owner batch holds (§24: the About panel's fork button r
     "the palette keeps the per-item bulk pause/resume actions");
   // (c) Tooltips and accessible names: the pack's fixed texts (§9), names
   //     on every command so icon-only narrow mode stays operable.
-  assert.ok(hq.includes('title="Start eligible queued downloads"'), "Start queue carries the pack's tooltip");
+  assert.ok(hq.includes('title="Start the queue — waiting and Download later downloads"'), "Start queue carries the Session 8 tooltip (the basket is its domain)");
   assert.ok(hq.includes('title="Pause all active downloads and hold the queue"'), "Pause queue carries the pack's tooltip");
   assert.ok(hq.includes('title="Release the manual queue hold; schedule still applies"'), "Resume queue carries the pack's tooltip");
   for (const [id, name] of [["btn-q-add", "New download"], ["btn-q-start", "Start queue"], ["btn-q-pause", "Pause queue"], ["btn-q-resume", "Resume queue"]]) {
@@ -1116,10 +1121,29 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   v = u.queueView([it("queued"), it("queued"), it("paused", "user")], S(), noon);
   assert.equal(v.state, "idle"); assert.equal(v.counts, "2 waiting");
   assert.ok(v.canStart && !v.canPause && !v.canResume);
-  // Running: Pause alone; both counts.
+  // Session 8 (DOWNLOAD-LATER-BASKET-SPEC §2): the later basket counts as
+  // waiting — the owner's exact scenario: one download-later item,
+  // nothing else, Start lit.
+  v = u.queueView([it("paused", "later")], S(), noon);
+  assert.equal(v.state, "idle"); assert.equal(v.counts, "1 waiting");
+  assert.ok(v.canStart, "a download-later item lights Start (the dead-button fix)");
+  // Later + active work: Start lights while transfers run (decision b —
+  // instant work is not queue work).
+  v = u.queueView([it("downloading"), it("paused", "later")], S(), noon);
+  assert.equal(v.state, "running"); assert.equal(v.counts, "1 active · 1 waiting");
+  assert.ok(v.canStart && v.canPause, "Start lights even while instant work runs");
+  // Waiting and later count as one waiting set.
+  v = u.queueView([it("queued"), it("paused", "later")], S(), noon);
+  assert.equal(v.counts, "2 waiting");
+  // Held: the basket rides with Resume queue (the hold's work and the
+  // basket release together; the user's pause stays its own count).
+  v = u.queueView([it("paused", "later"), it("paused", "user")], S({ manualHold: true }), noon);
+  assert.equal(v.state, "paused"); assert.equal(v.counts, "0 active · 1 waiting · 1 paused");
+  assert.ok(v.canResume && !v.canStart && !v.canPause, "held: Resume alone releases");
+  // Running: Pause and Start together now; both counts.
   v = u.queueView([it("downloading"), it("downloading"), it("queued")], S(), noon);
   assert.equal(v.state, "running"); assert.equal(v.counts, "2 active · 1 waiting");
-  assert.ok(!v.canStart && v.canPause && !v.canResume);
+  assert.ok(v.canStart && v.canPause && !v.canResume, "running with waiting work: Start lights too (Session 8 decision b)");
   // Paused (the hold, settled): Resume alone; held work is not "waiting".
   v = u.queueView([it("paused", "globalhold"), it("queued"), it("paused", "user")], S({ manualHold: true }), noon);
   assert.equal(v.state, "paused"); assert.equal(v.counts, "0 active · 1 waiting · 1 paused");
@@ -1158,7 +1182,7 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   // Idle counts: only user-paused work left reads Idle with no waiting.
   v = u.queueView([it("paused", "user")], S(), noon);
   assert.equal(v.state, "idle"); assert.equal(v.counts, "");
-  console.log("Session 2 queue view semantics hold (§18b: the §3.3 enablement table across Idle/Running/Paused/Scheduled/transition/empty, the daily-window mirror of the Rust scheduler, next-start labels, counts, no false Running under a closed schedule)");
+  console.log("Session 2+8 queue view semantics hold (§18b: the §3.3 enablement table across Idle/Running/Paused/Scheduled/transition/empty, the daily-window mirror of the Rust scheduler, next-start labels, counts, no false Running under a closed schedule; the later basket counts as waiting — Start lights for download-later work, even while transfers run)");
 }
 
 // 19. Session 3 (queue-control pack): the unified list and queue ordering —
@@ -1549,7 +1573,7 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
     assert.ok(mock.includes(`${cmd}:`), `${cmd} is mirrored in the mock`);
   }
   assert.ok(api.includes('"shutdown-op"') && api.includes('"when-done-review"'), "both events are typed");
-  assert.ok(api.includes('"user" | "globalhold" | "shutdown"'), "the pause origin carries the shutdown variant");
+  assert.ok(api.includes('"user" | "later" | "globalhold" | "shutdown"'), "the pause origin carries the shutdown variant (Session 5) and the later basket (Session 8)");
   assert.ok(mock.includes('q === "countdown"') && mock.includes('q === "held"') && mock.includes('q === "review"'), "the QA preview knobs exist (countdown + held + review)");
 
   // (f) The warning dialog: the precise local time, a plain reduced-motion
@@ -1606,4 +1630,74 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   assert.deepEqual(u.reviewLabels("shutdown"), { title: "Shut down anyway?", proceed: "Shut down anyway", cancel: "Don't shut down" });
   assert.deepEqual(u.reviewLabels("anything-else"), { title: "Shut down anyway?", proceed: "Shut down anyway", cancel: "Don't shut down" }, "an unknown kind reads as shutdown, never a blank button");
   console.log("Session 5 warning semantics hold (§21b: the warning line's pause-and-save + precise local time, the counter's ceiling (never 0 while a second remains, the singular at 1), and the review labels' kind matrix incl. the unknown-kind fallback)");
+}
+
+// 22. Session 8 (DOWNLOAD-LATER-BASKET-SPEC): the later basket — the two
+//     redefined sidebar buckets, the Move-to-later eligibility matrix, and
+//     the wiring of the row pill, the item menu, the bulk menu and the
+//     mock's parity (the §18b transpile pattern for the derivations, the
+//     source-contract pattern for the wiring).
+{
+  const ts = require(path.join(root, "app", "node_modules", "typescript"));
+  const src22 = fs.readFileSync(path.join(root, "app", "ui", "src", "util.ts"), "utf8");
+  const js22 = ts.transpileModule(src22, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+  const exports22 = {};
+  vm.runInContext(js22, vm.createContext({ exports: exports22, module: { exports: exports22 }, console }));
+  const u = exports22;
+  assert.ok(u.inProgressView && u.laterView && u.laterable, "the Session 8 bucket helpers must export from util.ts");
+
+  const it = (status, pauseOrigin) => ({ status, pauseOrigin });
+  // In progress: transferring + the temporary pauses (user, shutdown) —
+  // the owner's weighting: "paused for 5 minutes" stays, postponed work
+  // moved out.
+  for (const i of [it("downloading"), it("paused", "user"), it("paused", undefined), it("paused", "shutdown")]) {
+    assert.ok(u.inProgressView(i), `${i.status}/${i.pauseOrigin} is in progress`);
+  }
+  for (const i of [it("queued"), it("paused", "later"), it("paused", "globalhold"), it("error"), it("completed")]) {
+    assert.ok(!u.inProgressView(i), `${i.status}/${i.pauseOrigin} is not in progress`);
+  }
+  // Download later: waiting its turn, the basket, the hold's work while
+  // it holds.
+  for (const i of [it("queued"), it("paused", "later"), it("paused", "globalhold")]) {
+    assert.ok(u.laterView(i), `${i.status}/${i.pauseOrigin} is in the later view`);
+  }
+  for (const i of [it("downloading"), it("paused", "user"), it("paused", "shutdown"), it("error"), it("completed")]) {
+    assert.ok(!u.laterView(i), `${i.status}/${i.pauseOrigin} is not in the later view`);
+  }
+  // The bucket split is exhaustive and disjoint over the states the two
+  // views compete for — downloading, queued and every paused origin:
+  // nothing active-or-paused is invisible and nothing reads twice.
+  // Errors and completed work belong to their own views (Failed,
+  // Completed) and correctly read in neither.
+  assert.ok([it("downloading"), it("queued"), it("paused", "user"), it("paused", undefined), it("paused", "later"), it("paused", "globalhold"), it("paused", "shutdown")]
+    .every((i) => u.inProgressView(i) !== u.laterView(i)), "every active-or-paused state reads in exactly one of the two views");
+  assert.ok([it("error"), it("completed")].every((i) => !u.inProgressView(i) && !u.laterView(i)), "errors and completed work read in neither — their own views own them");
+  // Eligibility for Move to Download later: transferring + user/hold
+  // pauses only — never work already in the basket, the shutdown
+  // operation's, waiting, failed or completed.
+  for (const i of [it("downloading"), it("paused", "user"), it("paused", undefined), it("paused", "globalhold")]) {
+    assert.ok(u.laterable(i), `${i.status}/${i.pauseOrigin} is laterable`);
+  }
+  for (const i of [it("queued"), it("paused", "later"), it("paused", "shutdown"), it("error"), it("completed")]) {
+    assert.ok(!u.laterable(i), `${i.status}/${i.pauseOrigin} is not laterable`);
+  }
+
+  // The wiring (source contract): the sidebar row, the pill button, both
+  // menus, and the command itself.
+  const main22 = fs.readFileSync(path.join(root, "app", "ui", "src", "main.ts"), "utf8");
+  assert.ok(main22.includes('later: { name: "Download later", icon: "clock", test: laterView }'), "the later view derives from laterView");
+  assert.ok(main22.includes('active: { name: "In progress", icon: "arrowDown", test: inProgressView }'), "In progress derives from inProgressView");
+  assert.ok(main22.includes('item("later", "Download later", icon("clock")'), "the sidebar carries the Download later view between In progress and Completed");
+  assert.ok(main22.includes('b("later", "Move to Download later", "clock")'), "the row pill carries the Move-to-later button");
+  assert.ok(main22.includes('case "later": return moveLater([it.id]);'), "act() wires the pill to the command");
+  assert.ok(main22.includes('label: "Move to Download later", enabled: laterable(it)'), "the item menu carries the same eligibility");
+  assert.ok(main22.includes("Move ${items.length} to Download later"), "the bulk menu carries the bulk postpone");
+  assert.ok(main22.includes('call("move_to_later", { ids })'), "the UI invokes move_to_later");
+  const api22 = fs.readFileSync(path.join(root, "app", "ui", "src", "api.ts"), "utf8");
+  assert.ok(api22.includes("move_to_later: [Ids, void];"), "the command bridge declares move_to_later");
+  assert.ok(api22.includes('"user" | "later" | "globalhold" | "shutdown"'), "pauseOrigin includes later");
+  const mock22 = fs.readFileSync(path.join(root, "app", "ui", "src", "mock.ts"), "utf8");
+  assert.ok(mock22.includes("move_to_later:") && mock22.includes('it.pauseOrigin = "later"'), "the mock mirrors the basket");
+  assert.ok(mock22.includes('q === "later"'), "the owner's scenario has a preview case");
+  console.log("Session 8 later-basket contract holds (§22: In-progress/Download-later bucket derivations exhaustive and disjoint across every state and origin, the Move-to-later eligibility matrix, sidebar/pill/menu wiring, command bridge, mock parity)");
 }

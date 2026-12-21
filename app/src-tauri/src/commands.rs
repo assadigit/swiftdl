@@ -136,6 +136,15 @@ pub fn resume(m: Mgr, ids: Vec<u64>) {
     m.resume(&ids);
 }
 
+/// Session 8 (DOWNLOAD-LATER-BASKET-SPEC §2): the deliberate postpone —
+/// move downloads into the queue's later basket. The manager's state
+/// under its lock is the authority; an active item shows Paused only
+/// after its engine task really stopped.
+#[tauri::command]
+pub fn move_to_later(m: Mgr, ids: Vec<u64>) {
+    m.move_to_later(&ids);
+}
+
 /// Session 1 (QUEUE-STATE-AND-POWER-ACTION-MODEL §3): the three global
 /// queue commands. The manager's state under its lock is the authority;
 /// an item shows Paused only after its engine task really stopped.

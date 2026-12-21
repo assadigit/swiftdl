@@ -210,6 +210,7 @@ fn main() {
             commands::add_download,
             commands::pause,
             commands::resume,
+            commands::move_to_later,
             commands::pause_queue,
             commands::resume_queue,
             commands::start_queue,

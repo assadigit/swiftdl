@@ -431,7 +431,12 @@ export function fmtNextStart(ms: number, now: number): string {
  *  running reads Scheduled, never a false Running. */
 export function queueView(items: QueueItemLike[], s: QueueSettingsLike, now: number, pending: QueuePending | null = null): QueueView {
   const active = items.filter((i) => i.status === "downloading").length;
-  const waiting = items.filter((i) => i.status === "queued").length;
+  // Session 8 (DOWNLOAD-LATER-BASKET-SPEC §2): the queue's own work is
+  // what Start queue acts on — waiting downloads plus the later basket
+  // (paused/later). The hold's work stays out of "waiting" (the pack's
+  // pinned reading: held is held, not waiting) and the user's pauses
+  // stay their own count.
+  const waiting = items.filter((i) => i.status === "queued" || (i.status === "paused" && i.pauseOrigin === "later")).length;
   const userPaused = items.filter((i) => i.status === "paused" && (i.pauseOrigin ?? "user") === "user").length;
   const held = !!s.manualHold;
   const startAtHeld = s.startAt > now;
@@ -459,17 +464,63 @@ export function queueView(items: QueueItemLike[], s: QueueSettingsLike, now: num
   else if (state === "scheduled" && nextStart !== null) counts = `starts at ${fmtNextStart(nextStart, now)}`;
   else if (state === "idle" && waiting) counts = `${waiting} waiting`;
 
-  // The three commands (spec §3.3): all visible, each enabled only where
-  // it can act, and every one guarded while a transition is in flight.
-  // Resume also waits out the pause transition — releasing the hold while
-  // stops are still acknowledging would land their ownership after the
-  // release and strand them (the race the state model's table guards).
+  // The three commands (spec §3.3 + Session 8's decision b): all
+  // visible, each enabled only where it can act, and every one guarded
+  // while a transition is in flight. Start no longer requires an empty
+  // queue — instant work is not queue work, so the button lights
+  // whenever the queue class has work, even while transfers run; the
+  // ceiling still decides how many actually start. Resume also waits
+  // out the pause transition — releasing the hold while stops are
+  // still acknowledging would land their ownership after the release
+  // and strand them (the race the state model's table guards).
   const canPause = !held && active > 0 && !busy;
   const canResume = held && active === 0 && !busy;
-  const canStart = !held && active === 0 && waiting > 0 && !startAtHeld && !windowClosed && !busy;
+  const canStart = !held && waiting > 0 && !startAtHeld && !windowClosed && !busy;
 
   const word = { running: "Running", paused: "Paused", scheduled: "Scheduled", idle: "Idle", pausing: "Pausing…", resuming: "Resuming…" }[state];
   return { state, word, counts, active, waiting, userPaused, nextStart, canStart, canPause, canResume };
+}
+
+// ---------- Session 8 (DOWNLOAD-LATER-BASKET-SPEC §4): the sidebar's buckets ----------
+// Pure derivations of the two redefined views, so the contract test runs
+// them directly (the §18b pattern) and main.ts only binds DOM to them.
+// Display buckets only — no arrangement here ever writes back into the
+// execution priority (the pack's §4.1 rule).
+
+/** The item fields the bucket derivations read. */
+export interface BucketItem { status: string; pauseOrigin?: string | null }
+
+/** In progress (spec §4): actively transferring, or stopped only for the
+ *  moment by its user (the owner's "paused 5 minutes") or by the live
+ *  shutdown operation. Waiting and postponed work live in the later
+ *  view — "only shows items that are currently being actively
+ *  downloaded", plus the temporary pauses the owner weighted to stay. */
+export function inProgressView(i: BucketItem): boolean {
+  if (i.status === "downloading") return true;
+  if (i.status !== "paused") return false;
+  const o = i.pauseOrigin ?? "user";
+  return o === "user" || o === "shutdown";
+}
+
+/** Download later (spec §4): the queue's basket — work waiting its turn
+ *  (queued), work postponed into the basket (born there or moved there),
+ *  and work the manual hold stopped while it stands. The hold's work
+ *  returns to In progress only by starting again; while it holds, this
+ *  is where the queue's stopped work reads. */
+export function laterView(i: BucketItem): boolean {
+  return i.status === "queued" || (i.status === "paused" && (i.pauseOrigin === "later" || i.pauseOrigin === "globalhold"));
+}
+
+/** The row-pill/menu eligibility for Move to Download later (spec §4):
+ *  transferring work and paused-for-the-moment work (the user's or the
+ *  hold's — a deliberate postpone takes either). Work already in the
+ *  basket, the shutdown operation's pauses, waiting, failed and
+ *  completed work are not eligible. */
+export function laterable(i: BucketItem): boolean {
+  if (i.status === "downloading") return true;
+  if (i.status !== "paused") return false;
+  const o = i.pauseOrigin ?? "user";
+  return o === "user" || o === "globalhold";
 }
 
 // ---------- Session 3 (queue-control pack): the unified list's order ----------

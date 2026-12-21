@@ -35,15 +35,22 @@ pub enum Status {
 #[derive(Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Debug, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum PauseOrigin {
-    /// Paused by the user for this download — the per-item Pause action,
-    /// a born-paused "Download later", or a crash-restored download.
-    /// Nothing but the user resumes it: never Resume queue, never Start
-    /// queue, never a Start download on another file (invariant 5).
+    /// Paused by the user for this download — the per-item Pause action
+    /// or a crash-restored download. Nothing but the user resumes it:
+    /// never Resume queue, never Start queue (invariant 5).
     #[default]
     User,
+    /// Session 8 (DOWNLOAD-LATER-BASKET-SPEC §2): the queue's basket —
+    /// a born-paused "Download later", or a download deliberately
+    /// postponed into the basket. The queue's own class: Start queue,
+    /// Resume queue and the schedule's opening release it; a per-row
+    /// Resume takes it out to waiting.
+    Later,
     /// Was active when the user paused the entire queue ("Pause queue").
-    /// "Resume queue" and an explicit Start download release it; it
-    /// survives restart paired with the persisted manual hold.
+    /// "Resume queue" releases it; it survives restart paired with the
+    /// persisted manual hold. (An explicit Start download no longer
+    /// releases it — Session 8 decision d: instant work is not queue
+    /// work.)
     GlobalHold,
     /// Session 5 (model doc §1): was active when the scheduled shutdown
     /// engaged — the operation's own pause, released by Cancel shutdown
@@ -329,6 +336,19 @@ struct Inner {
     /// `when_done` kind parked at "failures exist" until the user
     /// retries, removes or acknowledges them. `None` = no gate open.
     when_done_review: Option<String>,
+    /// Session 8 (DOWNLOAD-LATER-BASKET-SPEC §2): downloads added with an
+    /// explicit Start under the manual hold — they may claim a start
+    /// slot while the hold stands (the schedule and the ceiling still
+    /// gate them). Transient by design: consumed by the start, discarded
+    /// by any stop, never persisted (a restart re-derives nothing — the
+    /// item simply waits as ordinary queued work under the hold).
+    expedite: std::collections::HashSet<u64>,
+    /// Session 8 (spec §2): the schedule gate's previous observation —
+    /// start-at passed AND the daily window open. The false→true edge is
+    /// the schedule's opening, one of the later basket's release events.
+    /// `None` until the first observation (a boot into an open window is
+    /// not an opening). Never persisted.
+    sched_gate_prev: Option<bool>,
     next_id: u64,
     dirty: bool,
 }
@@ -425,6 +445,8 @@ impl DownloadManager {
                 shutdown: None,
                 next_shutdown_token: 1,
                 when_done_review: None,
+                expedite: std::collections::HashSet::new(),
+                sched_gate_prev: None,
                 next_id,
                 dirty: false,
             }),
@@ -486,19 +508,19 @@ impl DownloadManager {
         let category = self.category(&filename);
         let id = {
             let mut g = self.inner.lock().unwrap();
-            if req.start {
-                // Session 1 (QUEUE-STATE-AND-POWER-ACTION-MODEL §3, explicit
-                // Start download): a start request releases the manual
-                // global hold and the work it held — individually paused
-                // downloads keep their pause, and the schedule window and
-                // the global concurrency ceiling still gate what may
-                // actually start. One critical section, before the item
-                // joins the queue, so nothing can start mid-override.
-                g.settings.manual_hold = false;
-                release_globally_held(&mut g.items);
-            }
+            // Session 8 (DOWNLOAD-LATER-BASKET-SPEC §2, decision d): an
+            // explicit Start download no longer releases the manual hold
+            // or the work it held — instant work is not queue work, and
+            // Resume queue owns that release. But under the hold the
+            // scheduler would never start it, so the item rides the
+            // expedite set: it may claim a start slot while the hold
+            // stands (the schedule and the global ceiling still gate it,
+            // exactly as the pack's Start download did under them).
             let id = g.next_id;
             g.next_id += 1;
+            if req.start && g.settings.manual_hold {
+                g.expedite.insert(id);
+            }
             g.items.push(Item {
                 id,
                 url: req.url,
@@ -509,9 +531,11 @@ impl DownloadManager {
                 size: req.size,
                 downloaded: 0,
                 status: if req.start { Status::Queued } else { Status::Paused },
-                // "Download later" is born paused as the user's choice —
-                // Resume queue must never release it (invariant 5/§3).
-                pause_origin: PauseOrigin::User,
+                // Session 8 (spec §2): "Download later" is born into the
+                // queue's basket — the later origin, released by the
+                // queue's own events (invariant 5 keeps protecting only
+                // the user's own pauses now).
+                pause_origin: if req.start { PauseOrigin::User } else { PauseOrigin::Later },
                 error: None,
                 added_at: now_ms(),
                 completed_at: None,
@@ -539,8 +563,8 @@ impl DownloadManager {
         };
         self.changed();
         if req.start {
-            // The hold change must outlive a crash: persist it (and the
-            // new item) right away, like Pause/Resume queue do.
+            // Persist the new item right away — a start ask must survive
+            // a crash, like the queue commands' own writes.
             self.save();
         }
         self.schedule();
@@ -552,6 +576,9 @@ impl DownloadManager {
             let mut g = self.inner.lock().unwrap();
             let mut stopped_waiting: Vec<u64> = vec![];
             for id in ids {
+                // Session 8 (spec §2): a stop discards any expedite ask —
+                // the newest intent owns what happens next.
+                g.expedite.remove(id);
                 if let Some(r) = g.running.get_mut(id) {
                     // Session 1: a user pause owns the pause it starts,
                     // over any earlier in-flight ask (sticky — invariant 5:
@@ -590,6 +617,37 @@ impl DownloadManager {
         self.schedule();
     }
 
+    /// Session 8 (DOWNLOAD-LATER-BASKET-SPEC §2, the owner's weighting):
+    /// Move to Download later — the deliberate postpone. A running
+    /// download stops into the basket (the running task's end is the
+    /// pause/checkpoint acknowledgement, exactly like a pause — an item
+    /// shows Paused only after its transfer really stopped); a waiting
+    /// one parks there directly; a user-paused or hold-paused one
+    /// changes hands into the basket. Work already in the basket, the
+    /// shutdown operation's pauses, errors and completed downloads are
+    /// untouched. A temporary user pause stays what it was — this is the
+    /// other half of the weighting, not a rename of Pause.
+    pub fn move_to_later(self: &Arc<Self>, ids: &[u64]) {
+        {
+            let mut g = self.inner.lock().unwrap();
+            for id in ids {
+                // The newest intent owns what happens next.
+                g.expedite.remove(id);
+            }
+            mark_running_later(&mut g.running, ids);
+            let stopped = mark_items_later(&mut g.items, ids);
+            // The same stop accounting pause() keeps: a waiting download
+            // that never transferred counts as stopped, so its first
+            // transfer later reads as a resume, not a start. (An active
+            // one's pause lands in finish(), with the real transition.)
+            for id in &stopped {
+                g.events.observe(*id, Status::Paused, None);
+            }
+        }
+        self.changed();
+        self.save();
+    }
+
     /// Session 1 (QUEUE-STATE-AND-POWER-ACTION-MODEL §3): Pause queue.
     /// One critical section persists the manual global hold — blocking new
     /// starts before anything else can run — then pauses every active
@@ -611,18 +669,20 @@ impl DownloadManager {
         let _ = self.app.emit("settings", self.settings());
     }
 
-    /// Session 1 (model doc §3): Resume queue. Clears the manual hold
-    /// (persisted) and releases only the work the global pause held, back
-    /// to waiting in place — a download paused by the user stays paused,
-    /// whatever its queue. The scheduler then decides what may actually
-    /// start: the start-at/daily-window schedule and the global
-    /// concurrency ceiling still apply, so a closed window means
-    /// Scheduled, never a silent start.
+    /// Session 1 (model doc §3) + Session 8 (spec §2): Resume queue.
+    /// Clears the manual hold (persisted) and releases the work the
+    /// global pause held **and the later basket**, back to waiting in
+    /// place — a download paused by the user stays paused, whatever its
+    /// queue. The scheduler then decides what may actually start: the
+    /// start-at/daily-window schedule and the global concurrency ceiling
+    /// still apply, so a closed window means Scheduled, never a silent
+    /// start.
     pub fn resume_queue(self: &Arc<Self>) {
         {
             let mut g = self.inner.lock().unwrap();
             g.settings.manual_hold = false;
             release_globally_held(&mut g.items);
+            release_later(&mut g.items);
         }
         self.changed();
         self.save();
@@ -630,12 +690,20 @@ impl DownloadManager {
         self.schedule();
     }
 
-    /// Session 1 (model doc §3): Start queue — a nudge, never a bypass.
-    /// It only ever starts eligible waiting work: the manual hold stays,
-    /// the start-at/daily-window schedule stays, and the global
-    /// concurrency ceiling decides how much. (Resume queue is the
-    /// command that clears a manual hold.)
+    /// Session 1 (model doc §3) + Session 8 (spec §2): Start queue —
+    /// the later basket's own button. It releases the basket to waiting
+    /// (in place), then nudges: never a bypass. The manual hold stays
+    /// (Resume queue clears it), the start-at/daily-window schedule
+    /// stays, and the global concurrency ceiling decides how much.
     pub fn start_queue(self: &Arc<Self>) {
+        let released = {
+            let mut g = self.inner.lock().unwrap();
+            release_later(&mut g.items)
+        };
+        if released > 0 {
+            self.save();
+            self.changed();
+        }
         self.schedule();
     }
 
@@ -655,6 +723,9 @@ impl DownloadManager {
         let removed: Vec<Item> = {
             let mut g = self.inner.lock().unwrap();
             for id in ids {
+                // Session 8 (spec §2): a removed download takes its
+                // expedite ask with it.
+                g.expedite.remove(id);
                 if let Some(r) = g.running.get(id) {
                     r.cancel.cancel();
                 }
@@ -1092,9 +1163,9 @@ impl DownloadManager {
 
     /// Starts queued downloads until `max_concurrent` are running.
     fn schedule(self: &Arc<Self>) {
-        let (to_start, fired): (Vec<(u64, Request, Kind, Arc<Progress>, crate::media::Note, CancellationToken)>, Vec<(u64, String, DownloadEvent)>) = {
+        let (to_start, fired, released_later): (Vec<(u64, Request, Kind, Arc<Progress>, crate::media::Note, CancellationToken)>, Vec<(u64, String, DownloadEvent)>, usize) = {
             let mut g = self.inner.lock().unwrap();
-            let Inner { items, running, settings, restart, events, shutdown, .. } = &mut *g;
+            let Inner { items, running, settings, restart, events, shutdown, expedite, sched_gate_prev, .. } = &mut *g;
             // Session 1 (model doc §5): one global reservation across every
             // named queue — the manual hold and the start-at/daily-window
             // schedule gate it to zero, and it counts what is running
@@ -1103,7 +1174,23 @@ impl DownloadManager {
             // Session 5: the live shutdown operation holds every start —
             // a countdown must never admit new work.
             let shutdown_hold = shutdown.is_some();
-            let free = free_start_slots(settings, running.len(), now_ms(), &now_hhmm, shutdown_hold);
+            // Session 8 (spec §2): the schedule's own opening is a release
+            // event for the later basket — the start-at schedule firing or
+            // the daily window opening releases basket work to waiting, so
+            // it starts with the queue, never before it. Only the observed
+            // false→true edge releases: a boot into an open window is not
+            // an opening (the first look initializes the memory), and the
+            // manual hold and a live shutdown operation are not schedule
+            // events — Resume queue and Cancel shutdown own those.
+            let now = now_ms();
+            let gate_open = schedule_gate_open(settings, now, &now_hhmm);
+            let gate_prev = sched_gate_prev.replace(gate_open);
+            let mut released_later = 0;
+            if schedule_opened(gate_prev, gate_open, settings.manual_hold, shutdown_hold) {
+                released_later = release_later(items);
+            }
+            let free = free_start_slots(settings, running.len(), now, &now_hhmm, shutdown_hold);
+            let free_expedite = free_expedite_slots(settings, running.len(), now, &now_hhmm, shutdown_hold);
             let connections = settings.connections;
             let mut active: HashMap<String, usize> = HashMap::new();
             for item in items.iter().filter(|i| i.status == Status::Downloading) {
@@ -1114,13 +1201,17 @@ impl DownloadManager {
             // critical section — the constraint check and the slot
             // reservation are one atomic step under the single mutex —
             // then applied to the chosen items in queue order.
-            let start_ids = plan_starts(items, &mut active, &settings.queues, settings.max_concurrent, free);
+            let start_ids = plan_starts(items, &mut active, &settings.queues, settings.max_concurrent, free, expedite, free_expedite);
             let to_start = start_ids
                 .into_iter()
                 .filter_map(|id| {
                     let item = items.iter_mut().find(|i| i.id == id)?;
                     let id = item.id;
                     item.status = Status::Downloading;
+                    // Session 8 (spec §2): the start consumes the expedite
+                    // ask — it lives exactly until the transfer it asked
+                    // for begins.
+                    expedite.remove(&id);
                     // Session 8.2 (NOTIFICATIONS-SPEC §3): the real start or
                     // resume — a queued/waiting download actually enters
                     // active transfer (creating the record, or showing the
@@ -1163,7 +1254,7 @@ impl DownloadManager {
                     Some((id, req, kind, progress, note, cancel))
                 })
                 .collect();
-            (to_start, fired)
+            (to_start, fired, released_later)
         };
         for (id, name, ev) in fired {
             // Session 9.1 (NOTIFICATIONS-SPEC §5): the same gate-fired
@@ -1175,7 +1266,17 @@ impl DownloadManager {
             self.show_event(id, &name, ev);
         }
         if to_start.is_empty() {
+            // Session 8 (spec §2): a schedule-opening release must outlive
+            // the early return — the basket moved even when no slot was
+            // free to start anything.
+            if released_later > 0 {
+                self.save();
+                self.changed();
+            }
             return;
+        }
+        if released_later > 0 {
+            self.save();
         }
         self.open_progress_windows(&to_start.iter().map(|t| t.0).collect::<Vec<_>>());
         for (id, req, kind, progress, note, cancel) in to_start {
@@ -2072,17 +2173,68 @@ fn free_start_slots(settings: &Settings, running: usize, now: u64, now_hhmm: &st
     if starts_held(settings, now, now_hhmm, shutdown_hold) { 0 } else { settings.max_concurrent.max(1).saturating_sub(running) }
 }
 
+/// Session 8 (DOWNLOAD-LATER-BASKET-SPEC §2): the schedule gate —
+/// start-at passed AND the daily window open. `schedule()` observes it
+/// on every run; the false→true edge is the schedule's opening.
+fn schedule_gate_open(settings: &Settings, now: u64, now_hhmm: &str) -> bool {
+    settings.start_at <= now && daily_window_open(&settings.daily_start, &settings.daily_end, now_hhmm)
+}
+
+/// Session 8 (spec §2): the schedule-opening edge — the observed
+/// false→true transition of the schedule gate, with no manual hold and
+/// no live shutdown operation standing. This is what releases the later
+/// basket; a first observation (`None`) is a boot into whatever state,
+/// not an opening, and the hold and the shutdown operation are not
+/// schedule events (Resume queue and Cancel shutdown own those
+/// releases).
+fn schedule_opened(prev: Option<bool>, gate_open: bool, manual_hold: bool, shutdown_hold: bool) -> bool {
+    prev == Some(false) && gate_open && !manual_hold && !shutdown_hold
+}
+
+/// Session 8 (spec §2, decision d): the expedited-start budget — the
+/// same gates as `free_start_slots` minus the manual hold itself: an
+/// explicit Start download may begin while the hold stands, but the
+/// schedule, a live shutdown operation and the global ceiling still
+/// gate it. Zero unless the hold stands, so a holdless dispatch never
+/// sees a second budget (no double counting).
+fn free_expedite_slots(settings: &Settings, running: usize, now: u64, now_hhmm: &str, shutdown_hold: bool) -> usize {
+    if !settings.manual_hold || shutdown_hold || !schedule_gate_open(settings, now, now_hhmm) {
+        0
+    } else {
+        settings.max_concurrent.max(1).saturating_sub(running)
+    }
+}
+
 /// (model doc §5) The dispatch plan: which waiting downloads may start,
 /// in queue order, within `free` global slots and the per-queue caps.
 /// The caps stay subordinate — a queue's cap can lower what it starts,
 /// never raise the total past the global ceiling `free` came from.
 /// Claiming a slot mutates `active`; two queues planning against the
 /// same `active` cannot exceed their limits.
-fn plan_starts(items: &[Item], active: &mut HashMap<String, usize>, queues: &std::collections::BTreeMap<String, usize>, max_concurrent: usize, free: usize) -> Vec<u64> {
+/// Session 8 (DOWNLOAD-LATER-BASKET-SPEC §2): an expedited download
+/// (an explicit Start download under the manual hold) claims from its
+/// own budget instead — the hold's zero does not reach it, but the
+/// per-queue caps and the ceiling it came from still do. The expedite
+/// budget is zero unless the hold stands, so without a hold everyone
+/// claims normal slots and the total stays `free`.
+fn plan_starts(items: &[Item], active: &mut HashMap<String, usize>, queues: &std::collections::BTreeMap<String, usize>, max_concurrent: usize, free: usize, expedite: &std::collections::HashSet<u64>, free_expedite: usize) -> Vec<u64> {
+    let mut normal = free;
+    let mut expedited = free_expedite;
     items.iter()
         .filter(|i| i.status == Status::Queued)
-        .filter(|i| claim_queue_slot(active, queues, max_concurrent, &i.queue))
-        .take(free)
+        .filter(|i| {
+            // An expedited item claims its own budget while one exists
+            // (the hold standing); otherwise it is ordinary waiting work
+            // on the normal budget — under a hold that budget is zero,
+            // so a spent expedite budget simply waits like everyone else.
+            let is_exp = expedite.contains(&i.id);
+            let budget = if is_exp && free_expedite > 0 { &mut expedited } else { &mut normal };
+            if *budget == 0 { return false; }
+            if !claim_queue_slot(active, queues, max_concurrent, &i.queue) { return false; }
+            *budget -= 1;
+            true
+        })
+        .take(free + free_expedite)
         .map(|i| i.id)
         .collect()
 }
@@ -2098,6 +2250,64 @@ fn release_globally_held(items: &mut [Item]) {
             item.status = Status::Queued;
         }
     }
+}
+
+/// Session 8 (DOWNLOAD-LATER-BASKET-SPEC §2): the later basket's
+/// release — every basket download back to waiting, in place, the same
+/// positional stability the hold's release has. Only origin-Later items
+/// move: a user pause keeps its pause (invariant 5), the hold's work
+/// stays the hold's, the shutdown operation's pauses stay its own.
+/// Returns how many moved, so the callers can persist and emit exactly
+/// when something did.
+fn release_later(items: &mut [Item]) -> usize {
+    let mut released = 0;
+    for item in items.iter_mut() {
+        if item.status == Status::Paused && item.pause_origin == PauseOrigin::Later {
+            item.status = Status::Queued;
+            released += 1;
+        }
+    }
+    released
+}
+
+/// Session 8 (spec §2): Move-to-later's marking pass over the running
+/// set — sticky over any earlier in-flight ask, like a user pause: the
+/// basket owns the stop this starts. The cancelled task's end (finish)
+/// records Paused with that origin — the same checkpoint
+/// acknowledgement every pause has, never a status written
+/// optimistically.
+fn mark_running_later(running: &mut HashMap<u64, Running>, ids: &[u64]) {
+    for (id, r) in running.iter_mut() {
+        if ids.contains(id) {
+            r.cancel_origin = Some(PauseOrigin::Later);
+            r.cancel.cancel();
+        }
+    }
+}
+
+/// Session 8 (spec §2): Move-to-later's pass over the records — a
+/// waiting download parks in the basket; a user-paused or hold-paused
+/// one changes hands into it. Work already in the basket, the shutdown
+/// operation's pauses, errors and completed downloads are untouched.
+/// Returns the waiting ids that parked, for the stop accounting pause()
+/// keeps (a never-transferred download's first transfer later reads as
+/// a resume, not a start).
+fn mark_items_later(items: &mut [Item], ids: &[u64]) -> Vec<u64> {
+    let mut stopped_waiting = vec![];
+    for item in items.iter_mut().filter(|i| ids.contains(&i.id)) {
+        match item.status {
+            Status::Queued => {
+                item.status = Status::Paused;
+                item.pause_origin = PauseOrigin::Later;
+                stopped_waiting.push(item.id);
+            }
+            Status::Paused if matches!(item.pause_origin, PauseOrigin::User | PauseOrigin::GlobalHold) => {
+                item.pause_origin = PauseOrigin::Later;
+            }
+            _ => {}
+        }
+    }
+    stopped_waiting
 }
 
 /// (model doc §3) Pause queue's marking pass over the running set: every
@@ -2147,6 +2357,12 @@ enum LandsAs { Paused, Queued }
 fn pause_lands(origin: PauseOrigin, manual_hold: bool, shutdown_op_active: bool) -> LandsAs {
     match origin {
         PauseOrigin::User => LandsAs::Paused,
+        // Session 8 (spec §2): the later basket is a per-item deliberate
+        // intent — sticky like a user pause, unlike the revocable global
+        // hold. If a Start queue press lands while the stop is still
+        // acknowledging, the download parks in the basket and the lit
+        // Start button releases it on the next press — never stranded.
+        PauseOrigin::Later => LandsAs::Paused,
         PauseOrigin::GlobalHold if manual_hold => LandsAs::Paused,
         PauseOrigin::GlobalHold => LandsAs::Queued,
         PauseOrigin::Shutdown if shutdown_op_active => LandsAs::Paused,
@@ -2740,7 +2956,7 @@ mod queue_hold_tests {
         assert_eq!(free_start_slots(&settings, 3, 0, "12:00", false), 0, "nothing starts mid-transition either");
         let items = items(&[(1, "queued", "Large", "none")]);
         let mut active: HashMap<String, usize> = HashMap::new();
-        assert!(plan_starts(&items, &mut active, &settings.queues, settings.max_concurrent, 0).is_empty(), "and the dispatch plan is empty");
+        assert!(plan_starts(&items, &mut active, &settings.queues, settings.max_concurrent, 0, &std::collections::HashSet::new(), 0).is_empty(), "and the dispatch plan is empty");
     }
 
     #[test]
@@ -2793,47 +3009,140 @@ mod queue_hold_tests {
     }
 
     #[test]
-    fn start_download_clears_the_hold_but_respects_schedule_and_concurrency() {
-        // The New download "Start download" override (add's critical
-        // section when AddRequest.start is true): release the hold and
-        // its work; individually paused downloads keep their pause.
-        let mut settings = Settings { manual_hold: true, max_concurrent: 2, ..Default::default() };
+    fn start_download_under_the_hold_rides_expedite_and_the_hold_stays() {
+        // Session 8 (DOWNLOAD-LATER-BASKET-SPEC §2, decision d): an
+        // explicit Start download no longer releases the manual hold or
+        // the work it held — instant work is not queue work. The new
+        // download rides the expedite budget instead: the hold ignored,
+        // the schedule, a live shutdown operation and the global
+        // ceiling kept.
+        let settings = Settings { manual_hold: true, max_concurrent: 2, ..Default::default() };
         let mut items = items(&[
             (1, "paused", "Large", "globalhold"),
             (2, "paused", "Large", "user"),
+            (3, "queued", "", "none"), // the explicit Start download
         ]);
-        settings.manual_hold = false;
-        release_globally_held(&mut items);
-        assert!(!settings.manual_hold);
-        assert_eq!(status(&items, 1), Status::Queued, "the hold's work is eligible again");
-        assert_eq!(status(&items, 2), Status::Paused, "the user's pause survives the override");
-        // ...but the start-at schedule still gates the actual start:
-        settings.start_at = 2_000_000_000_000;
-        assert_eq!(free_start_slots(&settings, 0, 1_000_000_000_000, "12:00", false), 0);
+        // The add released nothing: the hold's work and the user's pause
+        // keep their pauses (no release call at all — that is the change),
+        // and the hold's dispatch gate stays zero.
+        assert_eq!(free_start_slots(&settings, 0, 0, "12:00", false), 0);
+        assert_eq!(status(&items, 1), Status::Paused, "the hold's work is not the add's to release");
+        assert_eq!(status(&items, 2), Status::Paused, "the user's pause survives");
+        // The expedite budget: the hold ignored, so the explicit start
+        // may begin even while the queue is paused...
+        assert_eq!(free_expedite_slots(&settings, 0, 0, "12:00", false), 2);
+        let mut active: HashMap<String, usize> = HashMap::new();
+        let expedite = std::collections::HashSet::from([3u64]);
+        let started = plan_starts(&items, &mut active, &settings.queues, settings.max_concurrent, free_start_slots(&settings, 0, 0, "12:00", false), &expedite, free_expedite_slots(&settings, 0, 0, "12:00", false));
+        assert_eq!(started, vec![3], "the explicit start begins; nothing else does");
+        // ...but the start-at schedule still gates the expedited start:
+        let scheduled = Settings { start_at: 2_000_000_000_000, ..settings.clone() };
+        assert_eq!(free_expedite_slots(&scheduled, 0, 1_000_000_000_000, "12:00", false), 0, "an explicit start waits for the schedule, like before");
         // ...and so does a closed daily window:
-        settings.start_at = 0;
-        settings.daily_start = "09:00".into();
-        settings.daily_end = "17:00".into();
-        assert_eq!(free_start_slots(&settings, 0, 0, "18:00", false), 0);
+        let nightly = Settings { daily_start: "09:00".into(), daily_end: "17:00".into(), ..settings.clone() };
+        assert_eq!(free_expedite_slots(&nightly, 0, 0, "18:00", false), 0);
         // ...and the global ceiling: with both slots taken, even the new
         // download waits.
-        settings.daily_start = String::new();
-        settings.daily_end = String::new();
-        assert_eq!(free_start_slots(&settings, 2, 0, "12:00", false), 0, "at the ceiling already");
-        assert_eq!(free_start_slots(&settings, 1, 0, "12:00", false), 1);
+        assert_eq!(free_expedite_slots(&settings, 2, 0, "12:00", false), 0, "at the ceiling already");
+        assert_eq!(free_expedite_slots(&settings, 1, 0, "12:00", false), 1);
+        // Without the hold there is no second budget — one pool for
+        // everyone, so nothing is ever double-counted.
+        assert_eq!(free_expedite_slots(&Settings { manual_hold: false, ..settings.clone() }, 0, 0, "12:00", false), 0);
+        assert_eq!(free_start_slots(&Settings { manual_hold: false, ..settings.clone() }, 0, 0, "12:00", false), 2, "the normal gate covers everyone");
     }
 
     #[test]
-    fn download_later_preserves_the_hold() {
-        // "Download later" never touches the hold, and the item is born
-        // paused as the user's own choice — so neither the hold's dispatch
-        // gate nor a later Resume queue mistakes it for the hold's work.
+    fn download_later_is_born_into_the_basket_and_released_by_the_queue() {
+        // Session 8 (spec §2): "Download later" births into the queue's
+        // basket (origin later) — not the hold's work, not the user's
+        // pause. The hold's release never touches it; the basket's own
+        // release (Start queue, Resume queue, the schedule's opening)
+        // returns it to waiting.
         let settings = Settings { manual_hold: true, ..Default::default() };
-        let mut items = items(&[(1, "paused", "", "user")]); // born paused, like add(start: false)
+        let mut items = items(&[(1, "paused", "", "later")]); // born later, like add(start: false)
         assert!(settings.manual_hold, "the hold is untouched");
         assert_eq!(free_start_slots(&settings, 0, 0, "12:00", false), 0, "nothing starts while held");
         release_globally_held(&mut items);
-        assert_eq!(status(&items, 1), Status::Paused, "a born-paused download is not the hold's to release");
+        assert_eq!(status(&items, 1), Status::Paused, "the hold's release is not the basket's");
+        assert_eq!(release_later(&mut items), 1, "the basket's release returns it to waiting");
+        assert_eq!(status(&items, 1), Status::Queued);
+    }
+
+    #[test]
+    fn the_schedules_opening_releases_the_basket_but_a_boot_or_hold_does_not() {
+        // Session 8 (spec §2): the schedule's opening is a basket release
+        // event — but only the observed false→true edge, never a boot
+        // into an open window, and never while the manual hold or a live
+        // shutdown operation stands.
+        let mut items = items(&[(1, "paused", "", "later"), (2, "paused", "", "user")]);
+        assert!(!schedule_opened(None, true, false, false), "a boot into an open window is not an opening");
+        assert!(!schedule_opened(None, false, false, false), "nor a boot into a closed one");
+        assert!(schedule_opened(Some(false), true, false, false), "the window opening while the app runs is");
+        assert_eq!(release_later(&mut items), 1);
+        assert_eq!(status(&items, 1), Status::Queued, "the basket releases");
+        assert_eq!(status(&items, 2), Status::Paused, "the user's pause does not");
+        assert!(!schedule_opened(Some(false), true, true, false), "the manual hold is not a schedule event");
+        assert!(!schedule_opened(Some(false), true, false, true), "nor is a live shutdown operation");
+        assert!(!schedule_opened(Some(true), true, false, false), "an already-open window has no edge");
+        // The start-at schedule's fire is the same edge: the gate reads
+        // closed while start_at is in the future, open once it clears.
+        assert!(!schedule_gate_open(&Settings { start_at: 2_000_000_000_000, ..Default::default() }, 1_000_000_000_000, "12:00"));
+        assert!(schedule_gate_open(&Settings { start_at: 0, ..Default::default() }, 1_000_000_000_000, "12:00"));
+        assert!(!schedule_gate_open(&Settings { daily_start: "09:00".into(), daily_end: "17:00".into(), ..Default::default() }, 0, "18:00"), "the daily window closes the gate");
+    }
+
+    #[test]
+    fn move_to_later_takes_active_waiting_and_reowned_pauses_only() {
+        // The owner's weighting: a temporary pause stays the user's; the
+        // deliberate postpone moves the download into the basket.
+        let mut items = items(&[
+            (1, "downloading", "", "none"),
+            (2, "queued", "", "none"),
+            (3, "paused", "", "user"),
+            (4, "paused", "", "globalhold"),
+            (5, "paused", "", "later"),
+            (6, "paused", "", "shutdown"),
+            (7, "error", "", "none"),
+            (8, "completed", "", "none"),
+        ]);
+        // An in-flight user pause on the active download: the move is the
+        // newer intent, sticky like a pause is over an earlier ask.
+        let mut running = HashMap::from([(1u64, running_entry())]);
+        running.get_mut(&1).unwrap().cancel_origin = Some(PauseOrigin::User);
+        mark_running_later(&mut running, &[1, 2]);
+        assert_eq!(origin_of_cancelled(&running[&1]), PauseOrigin::Later);
+        // finish()'s Paused arm — the checkpoint acknowledgement:
+        task_ends_paused(&mut items, &running);
+        assert_eq!(status(&items, 1), Status::Paused);
+        assert_eq!(origin(&items, 1), PauseOrigin::Later, "the active download stops into the basket");
+        let stopped = mark_items_later(&mut items, &[2, 3, 4, 5, 6, 7, 8]);
+        assert_eq!(stopped, vec![2], "only the waiting download parked");
+        assert_eq!(origin(&items, 2), PauseOrigin::Later);
+        assert_eq!(origin(&items, 3), PauseOrigin::Later, "a user pause changes hands into the basket");
+        assert_eq!(origin(&items, 4), PauseOrigin::Later, "so does the hold's");
+        assert_eq!(origin(&items, 5), PauseOrigin::Later, "already in the basket — a no-op");
+        assert_eq!(origin(&items, 6), PauseOrigin::Shutdown, "the shutdown operation's pause is not re-owned");
+        assert_eq!(status(&items, 7), Status::Error, "an error is not postponed");
+        assert_eq!(status(&items, 8), Status::Completed, "nor is completed work");
+        // And everything the basket now holds comes back together (the
+        // four that moved in, plus the one that was already there):
+        assert_eq!(release_later(&mut items), 5);
+        for id in [1u64, 2, 3, 4, 5] {
+            assert_eq!(status(&items, id), Status::Queued, "basket item {id} returns to waiting");
+        }
+        assert_eq!(status(&items, 6), Status::Paused, "the operation's pause still stands");
+    }
+
+    #[test]
+    fn the_later_origin_round_trips_through_the_record() {
+        // The origin the UI reads and the disk keeps — the same seam the
+        // pack's shutdown origin opened (an older backend reading a
+        // newer save fails its deserialization; updates run forward).
+        let items = items(&[(1, "paused", "", "later")]);
+        let json = serde_json::to_string(&items).unwrap();
+        assert!(json.contains(r#""pauseOrigin":"later""#), "{json}");
+        let restored: Vec<Item> = serde_json::from_str(&json).unwrap();
+        assert_eq!(restored[0].pause_origin, PauseOrigin::Later);
     }
 
     #[test]
@@ -2851,7 +3160,7 @@ mod queue_hold_tests {
         let mut active: HashMap<String, usize> = HashMap::from([("Large".to_string(), 1usize)]);
         let free = free_start_slots(&settings, 1, 0, "12:00", false);
         assert_eq!(free, 2);
-        let first = plan_starts(&items, &mut active, &settings.queues, settings.max_concurrent, free);
+        let first = plan_starts(&items, &mut active, &settings.queues, settings.max_concurrent, free, &std::collections::HashSet::new(), 0);
         // Queue order, within the global free 2 and Large's own cap: Large
         // already runs one, so its cap of 2 admits one more (id 1); its
         // second (id 2) waits, and the remaining global slot flows to
@@ -2863,7 +3172,7 @@ mod queue_hold_tests {
         let running = 1 + first.len();
         assert_eq!(free_start_slots(&settings, running, 0, "12:00", false), 0, "the ceiling is global, not per-queue");
         let mut active_after: HashMap<String, usize> = HashMap::from([("Large".to_string(), 3usize)]);
-        let second = plan_starts(&items, &mut active_after, &settings.queues, settings.max_concurrent, free_start_slots(&settings, running, 0, "12:00", false));
+        let second = plan_starts(&items, &mut active_after, &settings.queues, settings.max_concurrent, free_start_slots(&settings, running, 0, "12:00", false), &std::collections::HashSet::new(), 0);
         assert!(second.is_empty());
         assert!(1 + first.len() + second.len() <= settings.max_concurrent, "never more than the ceiling in flight");
     }
@@ -2875,14 +3184,14 @@ mod queue_hold_tests {
         let small_items = items(&[(1, "queued", "Small", "none"), (2, "queued", "Small", "none")]);
         // Small's cap of 1 lowers what it may start under a free 2...
         let mut active: HashMap<String, usize> = HashMap::new();
-        assert_eq!(plan_starts(&small_items, &mut active, &settings.queues, settings.max_concurrent, 2), vec![1]);
+        assert_eq!(plan_starts(&small_items, &mut active, &settings.queues, settings.max_concurrent, 2, &std::collections::HashSet::new(), 0), vec![1]);
         // ...but a cap above the global ceiling never raises the total:
         settings.queues = std::collections::BTreeMap::from([("Big".to_string(), 9usize)]);
         let big_items = items(&[(1, "queued", "Big", "none"), (2, "queued", "Big", "none"), (3, "queued", "Big", "none")]);
         let mut active: HashMap<String, usize> = HashMap::new();
         let free = free_start_slots(&settings, 0, 0, "12:00", false);
         assert_eq!(free, 2);
-        assert_eq!(plan_starts(&big_items, &mut active, &settings.queues, settings.max_concurrent, free), vec![1, 2], "the global ceiling wins over the queue's 9");
+        assert_eq!(plan_starts(&big_items, &mut active, &settings.queues, settings.max_concurrent, free, &std::collections::HashSet::new(), 0), vec![1, 2], "the global ceiling wins over the queue's 9");
     }
 
     #[test]
@@ -2895,7 +3204,7 @@ mod queue_hold_tests {
         // running until they finish.
         let items = items(&[(1, "queued", "Large", "none")]);
         let mut active: HashMap<String, usize> = HashMap::from([("Large".to_string(), 5usize)]);
-        assert!(plan_starts(&items, &mut active, &settings.queues, settings.max_concurrent, 0).is_empty());
+        assert!(plan_starts(&items, &mut active, &settings.queues, settings.max_concurrent, 0, &std::collections::HashSet::new(), 0).is_empty());
         // Once work finishes and the count falls below the cap, the
         // freed slots dispatch again.
         assert_eq!(free_start_slots(&settings, 1, 0, "12:00", false), 1);
@@ -3002,7 +3311,7 @@ mod queue_reorder_tests {
         assert_eq!(reorder_queued(&mut moved_first, 3, 0), Some(0));
         let mut active: HashMap<String, usize> = HashMap::new();
         let settings = Settings { max_concurrent: 1, ..Default::default() };
-        let started = plan_starts(&moved_first, &mut active, &settings.queues, settings.max_concurrent, 1);
+        let started = plan_starts(&moved_first, &mut active, &settings.queues, settings.max_concurrent, 1, &std::collections::HashSet::new(), 0);
         assert_eq!(started, vec![3], "the dispatcher reads the reordered priority");
         // The now-active item cannot be reordered again by a second drop.
         moved_first.iter_mut().find(|i| i.id == 3).unwrap().status = Status::Downloading;

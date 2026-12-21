@@ -4,6 +4,35 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Download later is the queue's own work now.** A download added with
+  "Download later" — or moved there with the new per-download
+  **Move to Download later** action (the row's action pill, the context
+  menu and the bulk-selection menu, on transferring and paused downloads
+  alike) — counts as waiting work: **Start queue** lights up for it and
+  starts it, **Resume queue** releases it together with a paused queue,
+  and the schedule opening (the "Start the queue at" time arriving, or
+  the daily window opening) picks it up with the queue. A temporary
+  pause stays what it always was — yours, protected, shown in In
+  progress; the deliberate postpone is the move.
+- A **Download later** view in the sidebar, between In progress and
+  Completed: everything waiting its turn, postponed into the basket, or
+  stopped by Pause queue while it holds. **In progress** now shows only
+  what is actually transferring, plus downloads paused for the moment —
+  the two views are the pause-vs-postpone weighting.
+
+### Changed
+- **Start queue no longer needs an empty queue.** It lights whenever
+  there is waiting or Download-later work, even while other downloads
+  run; the simultaneous-download limit still decides how many start.
+- **Start download no longer releases a paused queue.** A download
+  started with "Start download" begins right away even while the queue
+  is held, but the paused queue and the work it holds stay paused —
+  Resume queue releases them. (Before, starting any download silently
+  un-paused the whole queue.)
+
 ## [0.12.0] - 2026-12-22
 
 ### Added

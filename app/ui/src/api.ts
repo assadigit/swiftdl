@@ -39,10 +39,12 @@ export interface Item {
   seeds?: number | null;
   /** Session 1 (queue-control pack): pause ownership — who set the
    *  current pause. Only meaningful while status is "paused"; an older
-   *  backend omits it, which reads as "user". Session 5 adds "shutdown":
-   *  the scheduled-shutdown operation's own pause, released by Cancel
-   *  shutdown / Postpone alone. */
-  pauseOrigin?: "user" | "globalhold" | "shutdown";
+   *  backend omits it, which reads as "user". Session 5 adds "shutdown"
+   *  (the scheduled-shutdown operation's own pause, released by Cancel
+   *  shutdown / Postpone alone); Session 8 adds "later" — the queue's
+   *  basket, released by Start queue / Resume queue / the schedule's
+   *  opening. */
+  pauseOrigin?: "user" | "later" | "globalhold" | "shutdown";
 }
 
 export interface Settings {
@@ -200,6 +202,10 @@ export interface Commands {
   add_download: [{ req: AddRequest }, number];
   pause: [Ids, void];
   resume: [Ids, void];
+  // Session 8 (DOWNLOAD-LATER-BASKET-SPEC §2): the deliberate postpone —
+  // move downloads into the queue's later basket. An active item shows
+  // Paused only after its transfer really stopped.
+  move_to_later: [Ids, void];
   // Session 1 (queue-control pack): the three global queue commands.
   // The manager's state under its lock is the authority — the UI binds to
   // the settings/downloads events these change, never a local guess.
