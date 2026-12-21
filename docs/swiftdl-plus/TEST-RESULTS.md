@@ -1,3 +1,41 @@
+## Session 7 — the wrap-up wall re-test; nothing to cut (2026-12-22)
+
+The post-0.12.0 wrap-up (docs-only session — no code changed, so no
+battery was re-run; the standing green record at the 0.12.0 cut state,
+"Session 6 / 6.2" below, covers this tree: vite 647 ms, npm check 22
+contract groups, extension exit 0, cargo 162/0/11). The fresh evidence
+this session — the Actions capacity wall, re-tested per the standing
+note on all nine carried tags (release.yml workflow_dispatch, input
+`tag`, ref main):
+
+| Tag | Dispatch answer |
+|---|---|
+| v0.9.9 | **422** — "Actions has been disabled for this repository" |
+| v0.9.10 | **422** — same message |
+| v0.9.11 | **422** — same |
+| v0.9.12 | **422** — same |
+| v0.9.13 | **422** — same |
+| v0.10.0 | **422** — same |
+| v0.10.1 | **422** — same |
+| v0.11.0 | **422** — same |
+| v0.12.0 | **422** — same |
+
+The macOS/Linux installers of v0.9.9–v0.12.0 stay honestly pending.
+Reading release.yml for this test surfaced the re-run lane's defect,
+then pinned it with a live probe: POST /releases on a tag whose
+published release exists answers **201 with a parallel empty draft**
+(probed on v0.9.9 and v0.12.0; the two stray drafts deleted at once,
+204 both, state verified back to exact — both tags and every published
+release untouched). Consequence for the re-run lane: a
+capacity-returned dispatch would attach the installers to the
+parallel draft (the app jobs ride the create-release id) while the
+tag-resolved extension/checksums jobs keep serving the published
+release — the installers never reach the published release the
+pending notes promise. The create-or-get repair (resolve the tag's
+existing release first; POST only when none exists) is recorded as
+the first task of the capacity-returned session (DECISIONS #73) —
+not shipped unverifiable in this wrap-up.
+
 ## Session 6 / 6.2 — the battery at the release state; the pack ships as v0.12.0 (2026-12-22)
 
 The 0.12.0 cut battery (the queue-control pack, Sessions 0–6,

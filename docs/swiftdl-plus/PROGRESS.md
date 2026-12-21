@@ -546,6 +546,50 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 7 — the post-0.12.0 wrap-up: nothing to cut, the wall re-tested fresh, the re-run lane's defect pinned (2026-12-22)
+
+The owner's standing wrap-up directive ("commit push deploy release"),
+arriving with `[Unreleased]` empty and no code changed since the 0.12.0
+cut — the session's honest shape was verification, the one open deploy
+lane, and the records (DECISIONS #73; docs-only, no battery re-run: the
+standing green record at the cut state covers this tree unchanged).
+
+- **No release cut** — the directive's standing shape is "cut whatever
+  CHANGELOG [Unreleased] has accumulated"; that is nothing (the whole
+  queue-control pack is v0.12.0, live since the day before). An empty
+  0.12.1 would offer every user an update with nothing behind it. The
+  `release_json_maps_to_the_update` fixture stays pre-positioned at
+  v0.12.1 for the next real cut.
+- **The wall re-tested fresh on all nine carried tags** — release.yml
+  dispatched per tag (v0.9.9, v0.9.10, v0.9.11, v0.9.12, v0.9.13,
+  v0.10.0, v0.10.1, v0.11.0, v0.12.0): all nine 422 "Actions has been
+  disabled for this repository". The macOS/Linux installers stay
+  honestly pending; every release keeps its note.
+- **The re-run lane's defect pinned live** — release.yml's
+  create-release job POSTs a NEW draft release for the dispatched tag,
+  and a live probe proved GitHub answers 201 with a parallel empty
+  draft even when the tag's published release exists (not the assumed
+  422). A capacity-returned dispatch would therefore strand the
+  installers on a parallel draft while the tag-resolved extension and
+  checksums jobs keep serving the published release — the documented
+  "attach automatically" path does not hold. First task of the
+  capacity-returned session: the create-or-get fix in release.yml,
+  verified by the first live dispatch, then the nine dispatches, then
+  the manual pending-note removal (DECISIONS #73). The probe's two
+  stray drafts (491745101 v0.12.0, 491745093 v0.9.9) were deleted at
+  once and the state verified back to exact (the pre-existing drafts,
+  every published release, both tags untouched).
+- **The sweep** — no open issues or PRs; three stale non-main branches
+  (docs/filetype-gate, feature/filetype-gate-s1,
+  docs-reverify-2026-12-16) and two pre-SwiftDL+ draft releases
+  (v0.9.4, v0.9.6) observed and left for the owner; the duplicated
+  DECISIONS #66 entry (introduced by the Session 2 commit 74953f2)
+  deduplicated to its corrected copy.
+- NEXT-SESSION.md refreshed: v0.12.0 stays the standing record, the
+  re-run lane's first task recorded, the owner's next directive is
+  the next session.
+
+
 ## Session 6.2 — Release 0.12.0 cut on the owner's "wrap up this session commit push deploy release" directive (2026-12-22)
 
 The queue-control pack's release, cut in the same session as the

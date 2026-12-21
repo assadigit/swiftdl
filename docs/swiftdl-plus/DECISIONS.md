@@ -2532,44 +2532,6 @@ at the repo root).
     behavior changes open `[Unreleased]` from Session 1).
 
 66. **Queue-control Session 1 — the global hold, pause ownership and the
-    ceiling's shape.** Implemented per the pack's model doc on top of
-    the Session 0 audit: (a) the manual global hold is `Settings.manual_hold`
-    (serde-default false), set by `pause_queue` and cleared by
-    `resume_queue` or the Start-download override — `set_settings`
-    preserves the authoritative value because the hold is queue-control
-    state, not a preference, so a Settings save with a stale copy can't
-    flip it; (b) pause ownership is `Item.pause_origin`
-    (`user`/`globalhold`, serde-default `user`) plus a sticky
-    `cancel_origin` on the running task — a user pause always wins the
-    ownership race in either order, and `finish()` writes the origin
-    only when the engine task actually stops (the checkpoint
-    acknowledgement, never an optimistic status). A download still
-    marked `Downloading` on disk while the hold was persisted belongs
-    to the hold at startup (a pause in flight when the app stopped);
-    every other crash-restored pause stays the user's, exactly the
-    pre-Session-1 behavior. The model doc's `shutdown` origin is left
-    for Session 5, which owns that flow; (c) `AddRequest.start` is the
-    Start-download override hook, as the audit pinned — every
-    start-now path (the New download window's Start, the quiet browser
-    handoff, the unattended/MCP and playlist and Metalink adds) releases
-    the hold, because each is an explicit intent to start now;
-    "Download later" is born paused as the user's own; (d) no new
-    concurrency mechanism: the existing global reservation was
-    extracted into `free_start_slots`/`plan_starts` (still one atomic
-    step under the single mutex) and pinned by the `queue_hold_tests`
-    invariants — per-queue caps subordinate, lowering never interrupts,
-    two queues can't take the last slot; (e) `cargo fmt` is NOT run on
-    this tree: the whole workspace was never rustfmt-clean under the
-    current toolchain (rustfmt 1.100.1 wants to reformat 32 untouched
-    files — verified on a clean HEAD), so formatting follows the
-    surrounding hand style per EXECUTION-RULES §1 (code authoritative)
-    and §6 (no unrelated formatting churn); CONTRIBUTING's `cargo fmt`
-    line predates the hand-style sessions and stays unreconciled until
-    the owner directs a formatting pass. aria2 `pauseAll`/`unpauseAll`
-    keep their per-item semantics (the fourth pause surface stays
-    distinct from the hold), and the EventGate stays notifications-only.
-
-66. **Queue-control Session 1 — the global hold, pause ownership and the
     ceiling's shape.** Implemented per the pack's model doc on top of the
     Session 0 audit: (a) the manual global hold is `Settings.manual_hold`
     (serde-default false), set by `pause_queue` and cleared by
@@ -2985,6 +2947,63 @@ at the repo root).
     (200, 7,097,568 bytes, the same sha256). PROGRESS 6.2,
     TEST-RESULTS "Session 6 / 6.2"; NEXT-SESSION.md's record points
     at v0.12.0 with the nine-tag carried item.
+
+
+73. **Session 7 — the empty-[Unreleased] wrap-up: no release cut, the
+    wall re-tested fresh on all nine tags, and the re-run lane's
+    live-evidenced defect found.** On the owner's standing wrap-up
+    directive ("commit push deploy release") with the queue-control
+    pack already live as v0.12.0: **no release was cut** — the
+    directive's standing shape is "cut whatever CHANGELOG [Unreleased]
+    has accumulated", and [Unreleased] is empty (the whole pack cut as
+    v0.12.0; this session changed no code before the records — its
+    only prior work was the session-start re-sync and the standing
+    record's verification against the live release). An empty 0.12.1
+    would offer every 0.12.0 user an update with nothing behind it, so
+    the honest cut is none; the `release_json_maps_to_the_update`
+    fixture stays pre-positioned at v0.12.1 for the next real cut.
+    (a) **The deploy leg ran the one open lane fresh**: release.yml
+    dispatched on all nine carried tags (v0.9.9–v0.12.0, the
+    workflow_dispatch `tag` input, ref main) — all nine 422 "Actions
+    has been disabled for this repository", the same answer as every
+    test since the v0.9.9 cut; the macOS/Linux installers stay
+    honestly pending. (b) **The re-run lane's defect, found reading
+    release.yml for this test and pinned by a live probe**: the
+    create-release job POSTs a NEW draft release for the dispatched
+    tag — and the live probe (POST /releases with tag_name v0.9.9 and
+    v0.12.0, tags whose published releases exist) answered **201 with
+    a parallel empty draft**, not the assumed 422 already_exists. So a
+    capacity-returned dispatch would create a parallel draft, the app
+    matrix would attach the installers to THAT draft (the jobs ride
+    the create-release id), and the extension/checksums jobs — which
+    resolve the tag, and drafts are not tag-resolvable — would keep
+    operating on the published release: the installers never reach
+    the published release the notes promise, and a stray draft
+    accumulates. The repair is a create-or-get in release.yml
+    (resolve the tag's existing release first and use its id; POST
+    only when none exists), verified live by the first successful
+    dispatch, then the nine dispatches, then the manual pending-note
+    removal — recorded as the first task of whatever session finds
+    capacity returned, deliberately NOT shipped in this wrap-up (a
+    workflow change unverifiable end-to-end while the wall stands is
+    not an honest ship). The probe itself was designed to fail safely
+    and did not: the two parallel drafts it created (491745101
+    v0.12.0, 491745093 v0.9.9, both empty) were deleted at once (204
+    both) and the state verified back to exact — the two pre-existing
+    drafts (v0.9.6, v0.9.4), every published release, and both tags
+    untouched. (c) **The wrap-up sweep**: no open issues or PRs; three
+    stale non-main branches observed (docs/filetype-gate,
+    feature/filetype-gate-s1, docs-reverify-2026-12-16 — left
+    untouched, the repo is main-only); the two pre-SwiftDL+ draft
+    releases observed and left for the owner; the duplicated #66
+    DECISIONS entry repaired (the Session 1 record landed twice — the
+    second copy arrived with the Session 2 commit 74953f2 carrying
+    the "exactly as the" wording fix — deduplicated to the corrected
+    single entry). (d) **Docs-only session**: no battery re-run —
+    nothing compilable changed; the standing green record at the
+    0.12.0 cut state (c7dc4d6: vite 647 ms, npm check 22 groups,
+    extension exit 0, cargo 162/0/11) covers this tree, f67590f and
+    this commit being docs-only on top.
 
 ## Architecture map (Session 0.1 audit)
 
