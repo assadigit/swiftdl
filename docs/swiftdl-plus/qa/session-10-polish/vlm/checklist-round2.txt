@@ -1,0 +1,9 @@
+Round 2 of a visual verification. Round 1 raised two FAILs; both captures were defective and have been remade. Answer each claim with PASS/FAIL plus one sentence of visual evidence.
+
+Image 1 (indeterminate-1440-light.png): the bottom-most row of the list is 'probe-indeterminate-upload.bin', an unknown-size download.
+R-C7: That bottom row shows NO percent number anywhere on it (while the rows above it each show a large right-hand percent), and its bar reads as a single flat band travelling left-to-right — NOT diagonal two-green stripes — with no percent glyph hidden anywhere on the row.
+
+Image 2 (vlm-round2-cta-hover-zoom.png): a zoomed 4x side-by-side of the same green 'Download' button — top at rest, bottom hovered.
+R-G4: The BOTTOM (hovered) button reads as a clearly DARKER green step than the TOP (rest) button — same hue family, visibly deeper — demonstrating a distinct hover step rather than an opacity change or a different color.
+
+Answer R-C7 and R-G4 each with PASS/FAIL + evidence.

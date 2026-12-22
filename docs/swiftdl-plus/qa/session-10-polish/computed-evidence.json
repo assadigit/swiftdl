@@ -1,0 +1,192 @@
+{
+ "session": "Session 10 — qa/session-10-polish (the ROW-CTA-GUIDE-POLISH-SPEC §7 evidence)",
+ "source": "the live vite mock preview at 127.0.0.1:5179 (agent-browser/Chromium, DPR 1), computed styles via getComputedStyle",
+ "rows": {
+  "states": {
+   "downloading": {
+    "name": "ubuntu-26.04-desktop-amd64",
+    "bar": {
+     "height": "8px",
+     "radius": "999px",
+     "track": "rgb(217, 217, 217)",
+     "trackShadow": "rgba(0, 0, 0, 0.07) 0px 1px 2px 0px inset, rgba(0, 0, 0, 0.05) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.1) 0px 0"
+    },
+    "fill": {
+     "image": "repeating-linear-gradient(150deg, rgb(23, 120, 68) 0px, rgb(23, 120, 68) 9px, rgb(45, 215, 124) 10px, rgb(45, 215, 124) 19px, rgb(",
+     "color": "rgb(23, 120, 68)",
+     "animation": "lpb-stripes 1s",
+     "width": "404.781px"
+    },
+    "pct": {
+     "text": "34%",
+     "digitsFont": "38px/900",
+     "signFont": "20px/650",
+     "color": "rgb(31, 122, 70)",
+     "blockRight": 1294
+    }
+   },
+   "paused": {
+    "name": "lofi-sessions-vol3",
+    "bar": {
+     "height": "8px",
+     "radius": "999px",
+     "track": "rgb(217, 217, 217)",
+     "trackShadow": "rgba(0, 0, 0, 0.07) 0px 1px 2px 0px inset, rgba(0, 0, 0, 0.05) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.1) 0px 0"
+    },
+    "fill": {
+     "image": "repeating-linear-gradient(150deg, rgb(143, 98, 9) 0px, rgb(143, 98, 9) 9px, rgb(180, 119, 14) 10px, rgb(180, 119, 14) 19px, rgb(14",
+     "color": "rgb(143, 98, 9)",
+     "animation": "none 0s",
+     "width": "355.469px"
+    },
+    "pct": {
+     "text": "30%",
+     "digitsFont": "38px/900",
+     "signFont": "20px/650",
+     "color": "rgb(143, 98, 9)",
+     "blockRight": 1294
+    }
+   },
+   "failed": {
+    "name": "dataset-images-2026.tar",
+    "bar": {
+     "height": "8px",
+     "radius": "999px",
+     "track": "rgb(217, 217, 217)",
+     "trackShadow": "rgba(0, 0, 0, 0.07) 0px 1px 2px 0px inset, rgba(0, 0, 0, 0.05) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.1) 0px 0"
+    },
+    "fill": {
+     "image": "repeating-linear-gradient(150deg, rgb(163, 47, 43) 0px, rgb(163, 47, 43) 9px, rgb(194, 59, 54) 10px, rgb(194, 59, 54) 19px, rgb(16",
+     "color": "rgb(163, 47, 43)",
+     "animation": "none 0s",
+     "width": "313.266px"
+    },
+    "pct": {
+     "text": "27%",
+     "digitsFont": "38px/900",
+     "signFont": "20px/650",
+     "color": "rgb(194, 59, 54)",
+     "blockRight": 1294
+    }
+   }
+  },
+  "completedRow": {
+   "pctRendered": false,
+   "barRendered": false,
+   "nameW": 130
+  },
+  "btnPrimary": {
+   "surface": "toolbar New download (rest)",
+   "bg": "linear-gradient(rgb(70, 130, 95), rgb(58, 113, 82))",
+   "shadow": "rgb(44, 88, 66) 0px 0px 0px 1px inset, rgba(58, 113, 82, 0.32) 0px 2px 4px 0px",
+   "h": "30px"
+  },
+  "rowGeometry": {
+   "tracks": "34px 1002px 100px",
+   "minH": "62px"
+  }
+ },
+ "ctaHoverPair": {
+  "surface": "toolbar New download (hover)",
+  "bg": "linear-gradient(rgb(66, 122, 89), rgb(51, 104, 77))"
+ },
+ "noOcclusionPin": {
+  "pill": {
+   "left": 1304,
+   "width": 116,
+   "opacity": "0",
+   "note": "synthetic mouseover dispatch measures the same geometry but cannot set :hover (opacity 0) — the real-hover numbers are in realHoverCapture"
+  },
+  "pctBlock": {
+   "right": 1294,
+   "width": 86
+  },
+  "gapPx": 10,
+  "occluded": false,
+  "realHoverCapture": {
+   "pill": {
+    "left": 1304,
+    "width": 116,
+    "opacity": "1"
+   },
+   "pctBlock": {
+    "right": 1294,
+    "width": 86
+   },
+   "gapPx": 10,
+   "occluded": false,
+   "note": "the real-mouse hover that produced hover-pill-1440-light.png: the pill revealed at opacity 1 in its widest 4-button form (116px) leaves the % block 10px clear — the 8px margin anchor holds, no calibration needed (#47-#53 precedent not triggered)"
+  }
+ },
+ "guide": {
+  "open": {
+   "open": true,
+   "x": {
+    "present": true,
+    "title": "Close (Esc)",
+    "aria": "Close the extension guide",
+    "w": 27,
+    "h": 27,
+    "insideDialog": true,
+    "glyph": true
+   }
+  },
+  "exitByX": {
+   "raw": "after X click: open=false"
+  },
+  "exitByEsc": {
+   "raw": "after Esc: open=false"
+  },
+  "exitByDone": {
+   "raw": "after Done: open=false"
+  },
+  "connectAutoClose": "not exercisable live (the noext mock never connects) — pinned in the source contract §23 and loadIntegration's auto-close (main.ts), unchanged"
+ },
+ "indeterminateProbe": {
+  "fill": {
+   "bg": "rgb(40, 124, 77)",
+   "image": "none",
+   "animation": "indet-travel"
+  },
+  "pct": {
+   "empty": true,
+   "display": "none"
+  },
+  "aria": "probe-indeterminate-upload.bin progress unknown",
+  "note": "row-exact clone flipped to the updateBar size:null shape; removed after the capture (the (d) precedent — the mock always sets a size)"
+ },
+ "inspectorExclusion": {
+  "paused": {
+   "cls": "ins-bar rbar paused",
+   "h": "4px",
+   "r": "2px",
+   "track": "rgba(46, 52, 47, 0.08)",
+   "fillBG": "rgb(143, 98, 9)",
+   "fillImage": "none",
+   "foot": "Resume"
+  },
+  "downloading": {
+   "cls": "ins-bar rbar dl",
+   "fillBG": "rgb(40, 124, 77)",
+   "fillImage": "none",
+   "glow": "color(srgb 0.156863 0.486275 0.301961 / 0.45) 0px 0px 6px 0px",
+   "sheen": "\"\" sheen"
+  }
+ },
+ "queuedPreview": {
+  "queuedRows": 3,
+  "sample": {
+   "name": "ubuntu-26.04-desktop",
+   "fillImage": "linear-gradient(0deg, rgba(240, 240, 236, 0.2), rgba(240, 240, 236, 0) 2.5px), linear-grad",
+   "animation": "none",
+   "pct": "33%",
+   "pctColor": "rgb(99, 107, 100)",
+   "gripVisible": true
+  }
+ },
+ "narrowMode": {
+  "viewport": 860,
+  "tracks": "34px 558px 0px",
+  "nameW": 194
+ }
+}

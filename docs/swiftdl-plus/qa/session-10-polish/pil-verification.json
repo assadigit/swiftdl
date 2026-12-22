@@ -1,0 +1,306 @@
+{
+ "captures": {
+  "list-1440-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    239.55,
+    239.99,
+    233.43
+   ],
+   "nonwhite": 0.2894,
+   "nonblack": 1.0
+  },
+  "list-1440-dark.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    45.89,
+    46.28,
+    45.44
+   ],
+   "nonwhite": 0.9998,
+   "nonblack": 1.0
+  },
+  "hover-pill-1440-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    240.04,
+    240.09,
+    233.71
+   ],
+   "nonwhite": 0.3254,
+   "nonblack": 1.0
+  },
+  "queued-1440-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    241.69,
+    240.57,
+    234.88
+   ],
+   "nonwhite": 0.284,
+   "nonblack": 1.0
+  },
+  "indeterminate-1440-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    238.29,
+    239.28,
+    232.45
+   ],
+   "nonwhite": 0.3016,
+   "nonblack": 1.0
+  },
+  "cta-toolbar-hover-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    239.37,
+    239.97,
+    233.37
+   ],
+   "nonwhite": 0.289,
+   "nonblack": 1.0
+  },
+  "empty-hero-1440-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    244.14,
+    243.78,
+    238.12
+   ],
+   "nonwhite": 0.2199,
+   "nonblack": 1.0
+  },
+  "empty-hero-1440-dark.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    43.58,
+    44.15,
+    43.84
+   ],
+   "nonwhite": 0.9996,
+   "nonblack": 1.0
+  },
+  "guide-open-1440-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    189.58,
+    190.35,
+    186.81
+   ],
+   "nonwhite": 0.8233,
+   "nonblack": 0.9999
+  },
+  "guide-open-1440-dark.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    26.77,
+    27.16,
+    26.96
+   ],
+   "nonwhite": 1.0,
+   "nonblack": 0.9947
+  },
+  "cta-composer-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    181.59,
+    182.31,
+    178.27
+   ],
+   "nonwhite": 0.8634,
+   "nonblack": 1.0
+  },
+  "cta-composer-hover-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    181.78,
+    182.52,
+    178.37
+   ],
+   "nonwhite": 0.8465,
+   "nonblack": 1.0
+  },
+  "cta-inspector-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    238.32,
+    239.17,
+    232.52
+   ],
+   "nonwhite": 0.3099,
+   "nonblack": 1.0
+  },
+  "cta-inspector-hover-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    239.46,
+    239.68,
+    233.34
+   ],
+   "nonwhite": 0.3033,
+   "nonblack": 1.0
+  },
+  "cta-settings-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    192.25,
+    192.95,
+    188.91
+   ],
+   "nonwhite": 0.781,
+   "nonblack": 1.0
+  },
+  "cta-settings-hover-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    192.23,
+    192.94,
+    188.89
+   ],
+   "nonwhite": 0.781,
+   "nonblack": 1.0
+  },
+  "cta-shutdown-postpone-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    173.8,
+    174.08,
+    169.37
+   ],
+   "nonwhite": 0.946,
+   "nonblack": 1.0
+  },
+  "cta-download-window-light.png": {
+   "size": [
+    560,
+    520
+   ],
+   "mean": [
+    240.92,
+    241.6,
+    237.2
+   ],
+   "nonwhite": 0.1525,
+   "nonblack": 1.0
+  },
+  "cta-download-window-hover-light.png": {
+   "size": [
+    560,
+    520
+   ],
+   "mean": [
+    240.81,
+    241.43,
+    237.09
+   ],
+   "nonwhite": 0.1525,
+   "nonblack": 1.0
+  },
+  "cta-composer-enabled-rest-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    181.8,
+    182.55,
+    178.4
+   ],
+   "nonwhite": 0.8465,
+   "nonblack": 1.0
+  },
+  "narrow-860-light.png": {
+   "size": [
+    860,
+    900
+   ],
+   "mean": [
+    239.98,
+    239.46,
+    233.33
+   ],
+   "nonwhite": 0.3143,
+   "nonblack": 1.0
+  }
+ },
+ "pairs": {
+  "list-1440-light.png vs list-1440-dark.png": "mean-abs-channel delta 192.52 \u2014 materially different",
+  "empty-hero-1440-light.png vs empty-hero-1440-dark.png": "mean-abs-channel delta 198.92 \u2014 materially different",
+  "guide-open-1440-light.png vs guide-open-1440-dark.png": "mean-abs-channel delta 162.96 \u2014 materially different"
+ },
+ "verdicts": [
+  "list-1440-light.png: non-blank (nonwhite 0.2894, mean (239.55, 239.99, 233.43))",
+  "list-1440-dark.png: non-blank (nonwhite 0.9998, mean (45.89, 46.28, 45.44))",
+  "hover-pill-1440-light.png: non-blank (nonwhite 0.3254, mean (240.04, 240.09, 233.71))",
+  "queued-1440-light.png: non-blank (nonwhite 0.284, mean (241.69, 240.57, 234.88))",
+  "indeterminate-1440-light.png: non-blank (nonwhite 0.3016, mean (238.29, 239.28, 232.45))",
+  "cta-toolbar-hover-light.png: non-blank (nonwhite 0.289, mean (239.37, 239.97, 233.37))",
+  "empty-hero-1440-light.png: non-blank (nonwhite 0.2199, mean (244.14, 243.78, 238.12))",
+  "empty-hero-1440-dark.png: non-blank (nonwhite 0.9996, mean (43.58, 44.15, 43.84))",
+  "guide-open-1440-light.png: non-blank (nonwhite 0.8233, mean (189.58, 190.35, 186.81))",
+  "guide-open-1440-dark.png: non-blank (nonwhite 1.0, mean (26.77, 27.16, 26.96))",
+  "cta-composer-light.png: non-blank (nonwhite 0.8634, mean (181.59, 182.31, 178.27))",
+  "cta-composer-hover-light.png: non-blank (nonwhite 0.8465, mean (181.78, 182.52, 178.37))",
+  "cta-inspector-light.png: non-blank (nonwhite 0.3099, mean (238.32, 239.17, 232.52))",
+  "cta-inspector-hover-light.png: non-blank (nonwhite 0.3033, mean (239.46, 239.68, 233.34))",
+  "cta-settings-light.png: non-blank (nonwhite 0.781, mean (192.25, 192.95, 188.91))",
+  "cta-settings-hover-light.png: non-blank (nonwhite 0.781, mean (192.23, 192.94, 188.89))",
+  "cta-shutdown-postpone-light.png: non-blank (nonwhite 0.946, mean (173.8, 174.08, 169.37))",
+  "cta-download-window-light.png: non-blank (nonwhite 0.1525, mean (240.92, 241.6, 237.2))",
+  "cta-download-window-hover-light.png: non-blank (nonwhite 0.1525, mean (240.81, 241.43, 237.09))",
+  "cta-composer-enabled-rest-light.png: non-blank (nonwhite 0.8465, mean (181.8, 182.55, 178.4))",
+  "narrow-860-light.png: non-blank (nonwhite 0.3143, mean (239.98, 239.46, 233.33))"
+ ],
+ "all_ok": true
+}

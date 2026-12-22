@@ -1,54 +1,40 @@
 # SwiftDL+ — Next Session Prompt
 
-> **The open directive: implement
-> `docs/swiftdl-plus/ROW-CTA-GUIDE-POLISH-SPEC.md` (Session 10).**
-> Session 9 (DECISIONS #76) authored it from the owner's four-finding
-> report (chat, 2026-12-22, with the `ff.png` main-window screenshot;
-> the `147.png` CTA style reference and `2.png` downloads-window
-> screenshot decoded by this session's VLM pass):
+> **The open directive: none standing — Session 10 shipped the row, CTA
+> and guide polish, and the tree waits on the owner.** The two lanes the
+> owner may open, in either order:
 >
-> 1. the extension-setup guide window (`dlg-ext`) has no close button —
->    add one (the settings-close v0.9.1 precedent: an always-visible
->    corner X);
-> 2. the main row's progress line is too narrow — the striped bar
->    version at the middle scale: **8px pill** (between today's 4px and
->    the window's 12px), the window's living striped calibration;
-> 3. the CTAs are too flat — the 147.png style (subtle vertical
->    gradient, thin darker edge ring, soft drop shadow) in a **milder
->    green** (saturation 51% → 30-32%, every ratio verified in the
->    spec's §5 table);
-> 4. the row's `%` is too small — **38px/700 digits + 20px/650 sign**
->    (3.04x), its own right-hand block, the most important information
->    on the row.
->
-> The spec is the governing document: its §0 is the session contract
-> (all four changes in `app/ui` alone — zero Rust, zero extension,
-> cargo **165/0/11** as the no-Rust-change guard; full battery before
-> and after; QA `qa/session-10-polish/` light + dark with the
-> no-occlusion hover pin and a VLM round; `[Unreleased]` filled;
-> records as DECISIONS **#77**). No release, no version bump — the
-> fixture stays pre-set at **v0.13.1**; the owner's next "release it"
-> cuts whatever `[Unreleased]` holds then, per the UX-REFRESH §7 lane
-> (the Session 7 empty-cut precedent applies).
->
-> **If the owner says "release it" instead:** cut per the UX-REFRESH
-> §7 flow the 0.9.9-0.13.0 cuts used — but only whatever `[Unreleased]`
-> has accumulated by then. The mechanics: bump the five version places
-> (workspace Cargo.toml, the three swiftdl-* Cargo.lock blocks,
-> tauri.conf.json, extension/manifest.json), reposition the
-> `release_json_maps_to_the_update` fixture one version above, move
-> `[Unreleased]` to the dated heading with the compare-link pair, tag,
-> dispatch `release.yml` on the tag fresh (read the answer — the wall
-> below), and fall back to the out-of-CI Windows path while it stands
-> (the 0.13.0 recipe is recorded in TEST-RESULTS "Session 8 / 8.2" and
-> DECISIONS #75, including the new walls: ';'-separated INCLUDE/LIB,
-> the 7z absolute-path rule, makensis's NSISDIR override, the
-> octet-stream-only asset re-download, resolve-not-POST at the
-> publish), then record in DECISIONS/PROGRESS/TEST-RESULTS.
+> 1. **The real-machine pass on the polish** (the owner's acceptance
+>    check, as ever): the four changes live in v0.13.0's successor-in-
+>    waiting — the guide's corner X, the 8px striped row bar, the big
+>    38px %, the milder-gradient CTA. Two calibration bands are
+>    pre-worked for that pass: the %'s digits can step **38 → 44px**
+>    (3.5x) if the owner reads 38px as still too small
+>    (ROW-CTA-GUIDE-POLISH-SPEC §4), and the CTA pair can be redrawn
+>    from the spec's §5 table (every ratio already verified). The
+>    hover-pill clearance needs NO calibration — the widest pill leaves
+>    the % a 10px measured gap.
+> 2. **"Release it"** — cut whatever `[Unreleased]` holds then per the
+>    UX-REFRESH §7 flow (currently the four polish entries, so the cut
+>    would be v0.13.1; the Session 7 empty-cut precedent applies if
+>    the owner cuts with nothing new). The mechanics: bump the five
+>    version places (workspace Cargo.toml, the three swiftdl-*
+>    Cargo.lock blocks, tauri.conf.json, extension/manifest.json),
+>    reposition the `release_json_maps_to_the_update` fixture one
+>    version above (it is pre-set at **v0.13.1** — move it to v0.13.2
+>    for this cut), move `[Unreleased]` to the dated heading with the
+>    compare-link pair, tag, dispatch `release.yml` on the tag fresh
+>    (read the answer — the wall below), and fall back to the
+>    out-of-CI Windows path while it stands (the 0.13.0 recipe is
+>    recorded in TEST-RESULTS "Session 8 / 8.2" and DECISIONS #75,
+>    including the walls: ';'-separated INCLUDE/LIB, the 7z
+>    absolute-path rule, makensis's NSISDIR override, the
+>    octet-stream-only asset re-download, resolve-not-POST at the
+>    publish), then record in DECISIONS/PROGRESS/TEST-RESULTS.
 
 ---
 
-## The standing record (what came before Session 10)
+## The standing record (what came before the next session)
 
 **The SwiftDL+ implementation plan is COMPLETE** (Sessions 0.1 through
 10.3, green and published), the five-session UX refresh & upstream
@@ -56,23 +42,31 @@ mirror plan closed with **v0.10.0** (DECISIONS #55–#59), the post-plan
 owner passes ran through **v0.11.0** (Sessions 24–25.3, DECISIONS
 #60–#64), the seven-session queue-control pack shipped as **v0.12.0**
 (Sessions 0–6, DECISIONS #65–#72), Session 7 wrapped up without a cut
-(DECISIONS #73), Session 8 (DECISIONS #74,
-`DOWNLOAD-LATER-BASKET-SPEC.md`) shipped the download-later basket,
-which **Session 8.2 released as v0.13.0** (DECISIONS #75), and
-**Session 9 (DECISIONS #76) authored the row, CTA and guide polish
-spec** — a docs-only session; no code changed since the v0.13.0 cut
-state, whose standing green battery (cargo **165/0/11** — app 149,
-engine 16; npm check **23 contract groups**; extension harness green)
-therefore still covers this tree exactly.
+(DECISIONS #73), Session 8 (DECISIONS #74) shipped the download-later
+basket, which **Session 8.2 released as v0.13.0** (DECISIONS #75),
+Session 9 (DECISIONS #76) authored the row/CTA/guide polish spec, and
+**Session 10 (DECISIONS #77) implemented it**: the owner's four
+findings each fixed in `app/ui` alone — the guide's always-visible
+corner X (the settings-close precedent), the row bar's striped 8px
+pill at the window's living calibration (DECISIONS #44's freeze lifted
+for the row alone; the inspector's `.ins-bar` keeps the frozen 3.1),
+the big 38px % as the row's own right-hand block (the 3.1 hierarchy
+rule superseded by the owner's ranking; the hover pill leaves it a
+10px measured gap), and the `.btn.primary` milder-green restyle (the
+one owner-directed gradient exception; both windows, one class-level
+change). Full battery green before and after — **cargo 165/0/11** the
+no-Rust-change guard, npm check with the honest §6/§10/§20 pin flips
+plus the new §23 group, extension harness green — QA in
+`qa/session-10-polish/` (21 PIL-verified captures, computed evidence,
+a two-round VLM pass to 0C/0M after two capture defects were remade
+honestly).
 
 **The one carried item:** the account-level Actions capacity wall —
 every dispatch 422 since v0.9.9, re-tested fresh at the v0.13.0 cut —
 now spans **ten tags** (v0.9.9 through v0.13.0) and holds their
 macOS/Linux installers pending. Each release body carries its honest
-pending-platforms note; the v0.13.0 note states the honest lane (the
-older notes' "attach automatically" claim was disproved by the Session
-7 probe and is not repeated). **When capacity returns:** first land
-the small create-or-get fix in release.yml (resolve the tag's existing
+pending-platforms note. **When capacity returns:** first land the
+small create-or-get fix in release.yml (resolve the tag's existing
 release first and use its id; POST only when none exists), verify it
 with the first live dispatch, then dispatch the ten tags, then remove
 each release's pending note by hand. The lane stays the owner's to
@@ -91,28 +85,27 @@ item waits as ordinary queued work under the hold).
 ## Repository state
 
 - Branch `main`, direct commits, no force-push (DECISIONS #1). HEAD at
-  the Session 9 records (this commit) on the Session 8.2 records
-  `78ccea7` on the release chore `7747e5c` (tag `v0.13.0`, pushed), on
-  the Session 8 records `fe4b393`, on the Session 8 feature `7bb573f`,
-  on the Session 7 wrap-up records `861da4d`, on the 0.12.0 release
-  record `f67590f`, on the chore(release) commit `c7dc4d6`. The tree
-  was clean and synced at each push.
+  the Session 10 records (this commit) on the Session 10 feature
+  commit, on the Session 9 records `d0e0d0e` (the polish spec) on the
+  Session 8.2 records `78ccea7` on the release chore `7747e5c` (tag
+  `v0.13.0`, pushed). The tree was clean and synced at each push.
 - The engine, browser integration, native messaging, persistence,
   queueing and resume were never replaced; every internal identifier
   (com.swiftdl.app, extension/native-messaging IDs, app-data paths,
   registry keys, updater identifiers, tauri.conf productName/bundle
   identifiers) is unchanged; user-facing labels read SwiftDL+.
-- The user-facing changelog is `CHANGELOG.md` — **`[Unreleased]` is
-  empty** (Session 10 fills it with the four polish entries); the
-  fixture pre-sets **v0.13.1**. The full session history lives in
-  `PROGRESS.md` and `DECISIONS.md` (numbered, **#76** the latest at
-  this writing). The latest QA dir is `qa/session-8-later/`; Session
-  10 creates `qa/session-10-polish/`.
+- The user-facing changelog is `CHANGELOG.md` — **`[Unreleased]` holds
+  the four Session 10 polish entries** (the guide's close button, the
+  striped row bar, the big %, the softer CTA); the
+  `release_json_maps_to_the_update` fixture pre-sets **v0.13.1**. The
+  full session history lives in `PROGRESS.md` and `DECISIONS.md`
+  (numbered, **#77** the latest at this writing). The latest QA dir is
+  `qa/session-10-polish/`.
 - **v0.13.0 is live** (latest, release 492145065,
   https://github.com/assadigit/swiftdl/releases/tag/v0.13.0): 4 assets,
   the public download re-verified byte-identical.
 - Sandbox: the whole clone was lost to another recycle before Session
-  9 — it re-cloned from origin at `78ccea7` (identity + token
+  10 — it re-cloned from origin at `d0e0d0e` (identity + token
   re-established; the token lives out-of-repo at
   `/home/z/my-project/.github-token`, never echoed, never committed).
   If the clone is gone again, the re-clone is the first act of the
@@ -120,10 +113,10 @@ item waits as ordinary queued work under the hold).
 
 ## The standing rules (every future session)
 
-1. Read the governing spec (for Session 10:
-   `ROW-CTA-GUIDE-POLISH-SPEC.md` — or, for a release, the UX spec §7
-   lane plus the standing record above), the tail of `DECISIONS.md`
-   and the latest `qa/session-*` dir first; re-sync before any work
+1. Read the governing spec (for a release: the UX spec §7 lane plus
+   this standing record; for any new owner ask: the spec that session
+   authors first), the tail of `DECISIONS.md` and the latest
+   `qa/session-*` dir first; re-sync before any work
    (`git pull --ff-only origin main`).
 2. Rebuild the sandbox environment per
    `docs/swiftdl-plus/SETUP-RUST-ENV.md` when compiling, and run the
@@ -144,12 +137,19 @@ item waits as ordinary queued work under the hold).
    scrollWidth cannot see it — measure with getBoundingClientRect; the
    sandbox cannot reach archive.org — the LLVM 20.1.8 cross-build line
    comes from apt.llvm.org's trixie pool; zstd is not preinstalled —
-   extract it from the Debian deb before unpacking Arch packages).
-   The out-of-CI Windows build's own walls are in DECISIONS #75:
-   ';'-separated INCLUDE/LIB for clang-cl/lld-link; 7-Zip by absolute
-   path (a bare `7z` loses its codecs); makensis honors NSISDIR; asset
-   re-downloads need octet-stream Accept alone plus -L; resolve the
-   existing draft, never POST a parallel one.
+   extract it from the Debian deb before unpacking Arch packages;
+   `renderList`'s `replaceChildren` wipes non-model DOM nodes every
+   tick — a QA probe row must ride a MutationObserver to survive the
+   screenshot round-trip (Session 10); a CTA hover capture must first
+   make sure the button is ENABLED — the composer's Download sits
+   disabled with an empty URL and `:hover:not(:disabled)` cannot
+   engage (Session 10); the download window needs
+   `?confirm=<token>` to boot its views). The out-of-CI Windows
+   build's own walls are in DECISIONS #75: ';'-separated INCLUDE/LIB
+   for clang-cl/lld-link; 7-Zip by absolute path (a bare `7z` loses
+   its codecs); makensis honors NSISDIR; asset re-downloads need
+   octet-stream Accept alone plus -L; resolve the existing draft,
+   never POST a parallel one.
 3. Preserve the engine and identifiers; keep the frozen checkpoints
    frozen unless the owner explicitly directs; honest, evidence-backed
    QA (PIL-verified captures + VLM rounds for visual work); direct

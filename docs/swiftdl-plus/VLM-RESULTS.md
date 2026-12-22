@@ -1,3 +1,73 @@
+## Session 10 (row, CTA and guide polish) — round 1 found two capture defects, both remade, round 2 to 0C/0M (2026-12-22)
+
+Twenty-one captures in `qa/session-10-polish/` (1440×900 light + dark
+— dark set with `window.setTheme('dark')` AFTER the reload, per the
+trap list; live mock through vite at 127.0.0.1:5179; the narrow
+capture at 860×900, the per-download window at 560×520): the four row
+states with the striped bar and the big % (list light + dark), the
+hover no-occlusion pin, the `?queue=scheduled` queued preview, the
+indeterminate probe row, every CTA surface at rest and hover
+(toolbar, empty-state hero light + dark, composer, inspector footer,
+Settings Save, the shutdown dialog's Postpone, the per-download
+window's Start download), the guide open with the X in both themes,
+and the 860px narrow mode. All PIL-verified (pil-verification.json:
+every capture non-blank, the three light/dark pairs materially
+different at mean channel deltas 192.5 / 198.9 / 163.0); the DOM
+truth in computed-evidence.json.
+
+Round 1 ran against two written checklists (vlm/checklist-round1-list
+.txt + checklist-round1-cta.txt) — 10 row claims (C1-C10) and 10
+CTA/guide claims (G1-G10): **18 PASS, 2 FAIL — and both FAILs were
+capture defects, not product defects**, found by the round exactly as
+the QA process intends:
+
+- **C7 FAIL (the indeterminate row absent from its capture):** the
+  probe row was appended and its computed values verified (flat
+  var(--accent) band, no stripes, indet-travel, % empty + display
+  none), but `renderList`'s `replaceChildren` reconciliation wipes
+  non-model nodes on every mock tick — faster than the screenshot
+  round-trip — so the frame showed the plain list. Fixed honestly per
+  the (d) precedent: the row-exact clone is re-appended through a
+  MutationObserver, verified alive at capture time, removed after.
+- **G4 FAIL (the hover step invisible):** the composer hover capture
+  was shot over the Download button in its DISABLED state (empty URL
+  — `:hover:not(:disabled)` cannot engage), so the frame carried the
+  resting pair; pixel comparison of the two captures confirmed the
+  identical region. Fixed honestly: the capture remade with a real
+  URL (the button enabled), the deeper pair `#427A59 → #33684D`
+  computed BEFORE and AFTER the shot (rgb(66,122,89) → rgb(51,104,77)),
+  the pixel delta confirmed (−4.5/−7/−4.5 on the button region), plus
+  a 4x zoom rest-vs-hover pair (vlm-round2-cta-hover-zoom.png) so the
+  subtle-by-design step (a ~5-6 lightness-point delta, the reference's
+  own idiom) is legible to the reviewer.
+
+The round-1 passes with their evidence: C1 (the striped 8px pill reads
+as diagonal two-green bands on a grey rail, "obviously not a
+hairline"), C2 (amber/red state-distinct from the green), C3 (the %
+reads ~3× the filename with a visibly smaller sign — the owner's
+ranking landed), C4 (state colours tracked), C5 (the pill leaves the
+% fully readable — matches the measured 10px gap), C6 (queued grey
+neutral + muted numbers), C8 (dark legibility + the visible rail),
+C9 (the 860px geometry holds with graceful ellipsis only), C10 (no
+overlap/clipping/debug text anywhere); G1-G3 (the gradient + shadow +
+thin darker edge read on the CTA family; the mild sage green; white
+labels legible), G5-G10 (the composer intact; the X visible at the
+guide's top-right in BOTH themes, reading as a conventional quiet
+close that shifted nothing; the per-download window and Settings
+riding the same family; no broken rendering — the VLM even read the
+composer's 40%-opacity Download correctly as the disabled state).
+
+Round 2 (vlm/checklist-round2.txt, over the two remade captures):
+R-C7 **PASS** ("no percent number anywhere on that row… a single flat
+green band… no diagonal stripes"), R-G4 **PASS** ("a visibly darker,
+deeper green in the same hue family… a distinct hover step rather than
+an opacity change"). **0 Critical / 0 Major after round 2.** The
+motion claims (the crawl, the indeterminate travel, the reduced-motion
+park) stay honestly outside a still frame: their computed truth is in
+computed-evidence.json (lpb-stripes / indet-travel animation names)
+and the §23 source pins; the real-machine read stays the owner's
+acceptance check, as ever.
+
 ## Session 8 (download-later basket) — two rounds on the redefined views and the lit Start button, 0C/0M (2026-12-22)
 
 Eight captures in `qa/session-8-later/` (1440×900, light + dark —

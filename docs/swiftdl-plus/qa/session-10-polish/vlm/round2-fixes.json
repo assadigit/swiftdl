@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**R-C7: PASS** — The bottom row 'probe-indeterminate-upload.bin' shows no percent number at its right edge (unlike the 43%, 70%, 95%, 38%, 31% rows above), and its progress bar is a single flat green band extending left-to-right with no diagonal stripes or percent glyph anywhere on the row.\n\n**R-G4: PASS** — The bottom (hovered) button is a visibly darker, deeper green in the same hue family as the top (rest) button (gradient #427A59→#33684D vs #46825F→#3A7152), reading as a distinct hover step rather than an opacity change.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797938396,
+  "id": "202612221919538481456c852c49f9",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612221919538481456c852c49f9",
+  "usage": {
+    "completion_tokens": 149,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 2555,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2704
+  }
+}

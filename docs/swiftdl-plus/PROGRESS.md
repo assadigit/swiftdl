@@ -546,6 +546,76 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 10 — the row, CTA and guide polish implemented (2026-12-22)
+
+The spec's own working session: ROW-CTA-GUIDE-POLISH-SPEC.md §2-§5
+shipped in one pass, all four owner findings fixed in `app/ui` alone
+(index.html, styles.css, main.ts, download.css) — zero Rust, zero
+extension, every identifier untouched; DECISIONS #77 holds the record
+and every implementation call.
+
+- **The guide's corner X** (§2): `sq-btn guide-x` at the
+  settings-close geometry (absolute top 10 / right 12, the form
+  position:relative), the standard X glyph, one onclick line —
+  Esc, Done and the connect auto-close all verified live (each
+  exit `open → false` in computed-evidence.json), the guide's
+  steps/path untouched.
+- **The striped row bar** (§3): the window's living 18.1 calibration
+  verbatim at the owner's middle scale — 8px pill, the
+  `#177844/#2DD77C` 150deg 20px-period stripes with the 1s/40px
+  crawl (copied into styles.css as `lpb-stripes`), the static gloss,
+  the quiet `#D9D9D9/#505050` rail, the paused/failed/queued pairs
+  static; the travelling sheen and 6px glow retired for the row and
+  re-scoped to `.ins-bar` (the inspector's frozen 3.1 verified
+  intact: 4px/2px/--track, flat fills, dl glow + sheen); DECISIONS
+  #44's freeze lifted for the row alone, the addendum recorded in
+  download.css; with-bar rows 58 → 62px; reduced-motion parks the
+  crawl.
+- **The big %** (§4): its own right-hand block (r-lines → row flex,
+  `.r-text` stack + `.rpct`), 38px/700 display digits + 20px/650
+  sign, 86px min-width, state colours kept, `nameLine` drops the
+  inline %; the 3.1 hierarchy clause superseded by the owner's
+  ranking (DECISIONS #77); the pill-clearance anchor held with **no
+  calibration** — the widest hover pill (116px, opacity 1) leaves
+  the % block a 10px measured gap.
+- **The milder CTA** (§5): one class-level restyle of `.btn.primary`
+  — the `#46825F → #3A7152` resting pair, `#427A59 → #33684D` hover
+  step, `#2C5842` edge ring, `0 2px 4px rgba(58,113,82,.32)` shadow,
+  tokens shrunk to the pair mids (#407A59/#3A7153); every surface
+  rides it incl. the per-download window's Start download (its
+  `.d-foot` override keeps only the size rung, verified unforked);
+  the owner-directed gradient exception is stated in the rewritten
+  header/§6 comments; danger/neutral/ghost stay flat.
+- **Battery** — before AND after, green: npm build (524 ms before /
+  567 ms after), npm check exit 0 both sides — the §6/§10/§20 pins
+  flipped honestly in their groups + the NEW §23 Session-10 source
+  contract (the X + all exits, the % markup/split/state classes +
+  the never-invented rule, the striped values + crawl + park + the
+  .ins-bar exclusion, the with-bar geometry, the download.css
+  addendum); extension harness exit 0 both sides; **cargo 165/0/11
+  both sides** (app 149, engine 16 — the no-Rust-change guard held).
+- **QA** (qa/session-10-polish/) — 21 PIL-verified captures light +
+  dark (the four row states, the hover no-occlusion pin, the queued
+  preview, the indeterminate probe row, every CTA surface at rest
+  and hover, the guide open with the X in both themes, the 860px
+  narrow mode), the computed-evidence JSON, and a two-round VLM pass
+  against written checklists: round 1 = 18/20 PASS with two capture
+  DEFECTS (the render-loop race ate the indeterminate probe from its
+  frame; the composer hover was shot over a disabled button so
+  `:hover:not(:disabled)` never engaged) — both remade honestly
+  (MutationObserver-persisted probe; enabled-button capture with the
+  pair computed before and after the shot + a 4x zoom pair) —
+  **round 2: both PASS, 0 Critical / 0 Major**.
+
+No release, no version bump: `[Unreleased]` now holds the four
+user-facing entries for the owner's next "release it" (the fixture
+stays pre-set at v0.13.1). Sandbox note: recycled again before the
+session — re-cloned from origin at `d0e0d0e`, token re-established
+out-of-repo, environment rebuilt per SETUP-RUST-ENV.md.
+
+**Risks / blockers:** none.
+
+
 ## Session 9 — the row, CTA and guide polish spec authored for Session 10 (2026-12-22)
 
 A spec-authoring session, per the owner's directive: "Create Spec for

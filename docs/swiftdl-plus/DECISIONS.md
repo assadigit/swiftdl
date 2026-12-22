@@ -3212,6 +3212,102 @@ at the repo root).
     until Session 10 fills it. Records: PROGRESS "Session 9",
     NEXT-SESSION rewritten (the next session implements the spec).
 
+77. **Session 10 — the row, CTA and guide polish shipped: the owner's
+    four findings each fixed in `app/ui` alone, per
+    ROW-CTA-GUIDE-POLISH-SPEC.md §2-§5.** Zero Rust, zero extension,
+    every identifier untouched — the cargo count stayed **165/0/11**
+    (app 149, engine 16) before and after, the no-Rust-change guard;
+    the extension harness stayed green; npm check green with the pins
+    flipped honestly (§6/§10/§20 explained in their groups, never
+    silently) and a NEW **§23 group** pinning the four changes. The
+    implementation calls, each per the spec's letter:
+    **the guide X** (§2): `sq-btn guide-x` at the settings-close
+    geometry, `#dlg-ext form { position: relative }`, the standard
+    `icon("x")` glyph hydrated by the boot pass, one onclick line —
+    Esc (method=dialog), Done and the connect auto-close all verified
+    live, X/Esc/Done each `open → false` (computed-evidence.json).
+    **the row bar** (§3): `.row .rbar` rides the window's living 18.1
+    calibration verbatim at 8px pill / radius 999 / the quiet
+    `#D9D9D9`–`#505050` rail with its inset whispers + hairline ring;
+    the travelling sheen and the 6px glow are RETIRED for the row
+    (re-scoped to `.ins-bar`, which keeps its frozen 3.1 treatment
+    — the inspector's failed fill, which rode the deleted shared
+    rule, is now stated explicitly at the same computed values: red,
+    opacity .75; its computed evidence: 4px/2px/--track, flat fills,
+    dl glow + travelling sheen intact); the indeterminate band keeps
+    the clean-band idiom — flat var(--accent), never striped, and
+    (matching the window's 11.3 decision) the travelling sheen does
+    not ride the row's indeterminate band either, where the old
+    shared rule did — the window's own indeterminate band carries no
+    sheen, so the row now matches the window exactly; `lpb-stripes`
+    copies into styles.css (download.css isn't loaded by the main
+    window); the crawl parks under the end-of-sheet reduced-motion
+    guard; with-bar rows grow 58 → 62px; download.css's DECISIONS #44
+    paragraph carries the honest Session 10 addendum (the freeze
+    lifted for the row alone, the window's 12px stays).
+    **the big %** (§4): `r-lines` restructures to the row flex
+    (`r-text` stack + the `.rpct` block, align-items center);
+    `rowEl._c` grows to seven slots (type, status, r-main, r-meta,
+    rpct, bar, act) with `updatePct` driving digits + state class
+    from one cached key (a state flip at the same number still
+    recolors); `nameLine` drops the inline % entirely — the 3.1
+    "never larger than the filename" clause and main.ts's "muted
+    hierarchy kept" note are superseded by the owner's ranking, stated
+    in the rewritten comments; 38px/700 display digits + 20px/650
+    sign, 86px min-width ("100%"-sized), text-align right,
+    `.rpct:empty { display: none }` so completed/unknown-size rows
+    keep their exact old geometry; the pill-clearance anchor held —
+    **no calibration needed**: the measured hover pill at its widest
+    (4 buttons, 116px, opacity 1) leaves the % block a 10px clear
+    gap (the 8px margin anchor, measured live; the #47-#53 margin
+    step was not triggered).
+    **the milder CTA** (§5): one class-level change — the resting
+    pair `#46825F → #3A7152` straight on `.btn.primary`, the hover
+    pair one step deeper `#427A59 → #33684D`, active dips to hover
+    with the shadow flattened to 0 1px 2px (opacity .9 stays), the
+    edge ring `inset 0 0 0 1px #2C5842` and the drop shadow
+    `0 2px 4px rgba(58,113,82,.32)` on both; the tokens shrink to
+    the pair mids (`--primary-bg #407A59`, `--primary-hover #3A7153`,
+    both themes) recorded as the family's flat reference points;
+    download.css's `.d-foot .btn.primary` override keeps only its
+    size rung — the per-download window's Start download inherits the
+    family (computed live: the same pair, ring and shadow, no fork);
+    `.btn.danger` and the neutral/ghost families stay flat; the
+    header "No gradients" clause and §6's "never a gradient" line
+    gained the owner-directed exception for this family alone, stated
+    in both rewritten comments.
+    **QA** (qa/session-10-polish/): 21 PIL-verified captures (all
+    non-blank; the three light/dark pairs materially different at
+    deltas 163-199), the DOM computed-evidence JSON (per-state bar
+    height/radius/track/fill, the % digits-vs-sign sizes and state
+    colours, the CTA pair at rest and hover, the no-occlusion
+    geometry, the guide exits, the indeterminate probe, the
+    inspector exclusion, the queued preview, the 860px narrow
+    geometry), and a VLM round against a written checklist that
+    found **two capture defects, both fixed honestly**: round 1's
+    C7 (the indeterminate row absent from its capture) was the
+    render-loop race — `renderList`'s `replaceChildren` wipes
+    non-model nodes each tick, faster than the screenshot round-trip;
+    the probe is now re-appended through a MutationObserver so it
+    survives the frame (verified alive at capture time, removed
+    after); round 1's G4 (hover step invisible) was the composer's
+    Download button sitting DISABLED with the empty URL —
+    `:hover:not(:disabled)` cannot engage; the capture was remade
+    with a real URL (the button enabled, the deeper pair computed
+    before AND after the shot, the pixel delta −4.5/−7/−4.5
+    confirmed) plus a 4x zoom pair for the round; **round 2: both
+    PASS — 0 Critical / 0 Major**. The reduced-motion crawl park and
+    the striping's computed truth were verified in the battery's
+    source pins (§23) and the computed evidence; the real-machine
+    crawl/dark reads stay the owner's acceptance check, as ever.
+    Records: CHANGELOG `[Unreleased]` (the four user-facing
+    entries), PROGRESS "Session 10", TEST-RESULTS "Session 10",
+    VLM-RESULTS "Session 10", NEXT-SESSION rewritten. No release, no
+    version bump — `[Unreleased]` accumulates for the owner's next
+    "release it" per the UX-REFRESH §7 lane; the
+    `release_json_maps_to_the_update` fixture stays pre-positioned
+    at v0.13.1.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

@@ -1,0 +1,25 @@
+SwiftDL+ Session 10 visual verification — ROW LIST CHECKLIST. You are reviewing QA captures of a desktop download manager's main list view after a UI polish pass. Answer EVERY numbered claim below with PASS or FAIL (or NOT VERIFIABLE) plus one sentence of concrete visual evidence (what you see: sizes, colors, alignment, occlusion). Static captures cannot prove animation — for those claims answer from the visual character only (stripes present, band present) and say motion is not provable.
+
+Context: (1) The extension row progress bar was re-designed from a ~4px flat hairline to an 8px pill with diagonal stripes (deep emerald #177844 / bright mint #2DD77C, ~10px bands) on a light-grey rail; paused = static amber stripes, failed = static red stripes, queued = a vertical grey gradient. (2) The row's percent number was re-designed from a small 12.5px inline number into the row's dominant right-hand element: big ~38px bold digits with a much smaller ~20% percent sign, state-colored (green while downloading, amber paused, grey queued, red failed), with the filename staying smaller on the left. (3) Hovering a row reveals an action pill at the row's right edge which must NOT cover the percent number.
+
+Images, in order:
+1. list-1440-light.png — light theme, four row states.
+2. list-1440-dark.png — same, dark theme.
+3. hover-pill-1440-light.png — a hovered downloading row with its action pill revealed.
+4. queued-1440-light.png — a preview where every waiting row is queued (grey bars).
+5. indeterminate-1440-light.png — the bottom-most row is an unknown-size download (indeterminate).
+6. narrow-860-light.png — a narrow 860px window.
+
+Claims:
+C1. The downloading rows' progress bars read as stripes (diagonal two-green bands), not a flat solid fill, and the bar is a wide rounded pill clearly thicker than a hairline (~8px), on a quiet grey rail.
+C2. The paused row's bar reads amber and static-looking, and the failed row's bar reads red; both are clearly state-distinct from the downloading green.
+C3. The percent number on each downloading/paused/queued/failed row is a LARGE right-hand element — clearly bigger than the filename text, roughly the row's dominant number — with its % sign visibly smaller than the digits.
+C4. The percent number's color tracks its row's state (green on downloading, amber on paused, grey on queued, red on failed).
+C5. In the hover capture, the revealed action pill at the row's right does NOT cover or clip the percent number — the number stays fully readable.
+C6. In the queued capture, the queued rows' bars read as neutral grey (not green/amber/red), and their percent numbers read grey/muted.
+C7. In the indeterminate capture, the bottom indeterminate row shows a band-style bar and NO percent number anywhere on that row, while other rows keep theirs.
+C8. In the dark capture, the bars, stripes, and percent numbers remain clearly visible and the row bar's track reads as a visible grey rail against the dark card.
+C9. In the narrow capture, the rows keep their two-line + bar layout without the filename or percent being clipped or colliding; nothing looks broken or overlapped.
+C10. Overall: no text overlaps another element, no obviously clipped controls, no placeholder or debug text anywhere in these captures.
+
+Answer as a numbered list C1..C10, each with PASS/FAIL/NOT-VERIFIABLE + evidence.

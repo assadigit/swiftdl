@@ -1,3 +1,48 @@
+## Session 10 — the row, CTA and guide polish battery (2026-12-22)
+
+ROW-CTA-GUIDE-POLISH-SPEC.md §2-§5 implemented in `app/ui` alone; the
+spec §0 contract ran in full — battery before AND after, cargo as the
+no-Rust-change guard. Sandbox rebuilt from scratch per
+SETUP-RUST-ENV.md after another recycle (re-clone at `d0e0d0e`, token
+re-established out-of-repo; rustup stable, 80-deb sysroot,
+gtk OK / webkit OK / alsa OK, npm install).
+
+| Check | Result |
+|---|---|
+| Baseline (before any change, HEAD `d0e0d0e`) | **PASS** — vite build 524 ms / 10 modules; npm run check exit 0 (all contract groups green, incl. the §10 flat-CTA contract and the §6 `--primary-bg #287C4D` pins as they stood); tools/test_extension.cjs exit 0; cargo **165/0/11** (app 149, engine 16) — matches the standing green record at the v0.13.0 cut state exactly |
+| `npm run build` after | **PASS** — 567 ms, tsc clean |
+| `npm run check` after | **PASS** — exit 0 with the honest pin flips in their groups (the §18-family pattern, never silent): §6's `--primary-bg` pins flip to the milder pair's mid `#407A59` with the flip explained in the group comment (`--accent`/`--green` keep `#287C4D`); §10's Start/Download button contract flips from "flat token green, no gradient" to the 147.png-style milder pair — the exact gradient stops, the `#2C5842` ring, the `0 2px 4px rgba(58,113,82,.32)` shadow, the deeper hover pair, the kbd translucency kept, the `.d-foot` override holding only its size rung with no forked shadow; §20's Session-19 primary locks flip likewise (the url()-texture ban kept, the gradient named as the one owner-directed exception); and a NEW **§23 Session-10 group**: the guide X markup + `.guide-x` geometry + the one-liner wiring + every other exit intact (Esc via method=dialog, the Done button, the connect auto-close); the % markup (r-lines/r-text/rpct restructure, nameLine free of the %, the digit/sign split, the per-status class, never on completed/unknown-size rows, the cached slot); the % type (38px/700 display, 20px/650 sign, 86px min-width, :empty collapse, the state colours); the row bar (the 8px/999px pill, `#D9D9D9`/`#505050` rails, the verbatim `#177844/#2DD77C` 150deg stripes + `lpb-stripes` 1s/40px crawl + the static gloss, the amber/red/neutral pairs, the retired sheen/glow rules, the shared-skeleton `.rbar`, the explicit `.ins-bar.failed` preservation, the guard's re-scoped rules + the row crawl park, the 62px with-bar min-height, download.css's #44 addendum) |
+| `node tools/test_extension.cjs` after | **PASS** — exit 0, unchanged |
+| `cargo test --workspace` after | **PASS** — **165/0/11** (app 149, engine 16), identical to the baseline: the no-Rust-change regression guard held — nothing outside `app/ui` differs |
+| Engine crate + identifiers | untouched (`crates/engine` — no diff; com.swiftdl.app, extension/native-messaging IDs, app-data paths, registry keys, updater identifiers, tauri.conf productName/bundle identifiers all unchanged) |
+
+QA evidence lives in `qa/session-10-polish/` (the spec §7 shape): 21
+PIL-verified captures — all non-blank, the three light/dark pairs
+materially different (mean channel deltas 192.5 / 198.9 / 163.0) —
+covering the four row states with the striped bar and the big %
+(light + dark), the hover no-occlusion pin, the `?queue=scheduled`
+queued preview, the indeterminate probe row, every CTA surface at
+rest and hover (toolbar, empty-state hero, composer, inspector
+footer, Settings Save, the shutdown dialog's Postpone, the
+per-download window's Start download), the guide open with the X in
+both themes, and the 860px narrow mode; the DOM
+`computed-evidence.json` (per-state bar height/radius/track/fill,
+the % digits-vs-sign sizes and state colours, the CTA pair at rest
+and hover, the no-occlusion geometry at a 10px measured gap, the
+guide's three exits, the indeterminate probe, the inspector
+exclusion, the queued preview, the narrow tracks); and the VLM
+rounds in `vlm/` (details in VLM-RESULTS "Session 10").
+
+Two test-side notes for future sessions, added to the trap list: (1)
+`renderList`'s `replaceChildren` reconciliation wipes non-model DOM
+nodes on every downloads tick — a QA probe row must be re-appended
+through a MutationObserver (or captured within one tick) or it will
+be gone before the screenshot round-trip; (2) hovering a CTA capture
+must first make sure the button is ENABLED (the composer's Download
+sits disabled with an empty URL; `:hover:not(:disabled)` cannot
+engage, and the frame silently captures the resting pair) — verify
+the computed pair before AND after the shot.
+
 ## Session 8 / 8.2 — the battery at the release state; the basket ships as v0.13.0 (2026-12-22)
 
 The download-later basket's release, cut per the UX spec §7 lane on the

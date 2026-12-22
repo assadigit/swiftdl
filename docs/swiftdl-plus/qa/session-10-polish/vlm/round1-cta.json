@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**G1. PASS** — The hero \"New download\" and \"Start download\" buttons show a top-lighter/bottom-deeper green fill with a soft shadow beneath (visible against the light background below the hero button and the footer button edge).\n\n**G2. PASS** — The green is a muted sage/emerald (e.g., the toolbar \"New download\" and \"Save\" buttons read as desaturated forest green), and the white \"Download\", \"Start download\", and \"Save\" labels are clearly legible.\n\n**G3. PASS** — Each green button shows a thin, slightly darker green outline (visible around the hero button and \"Open extension folder\") rather than a chunky frame.\n\n**G4. FAIL** — Captures 1 and 2 are visually near-identical: the hovered \"Download\" button in the hover capture shows no discernibly deeper green step compared to its resting state (or the other green buttons), so the hover distinction is not demonstrated.\n\n**G5. PASS** — The composer dialog shows the \"Paste a link…\" field, Advanced options row, and footer with \"Paste from clipboard\", \"Find files on a page\", neutral gray \"Download later\", and the green \"Download\" all aligned and unclipped.\n\n**G6. PASS** — Both guide captures (light #6 and dark #7) show a small circular X button at the dialog's top-right corner, aligned with the \"Add the browser extension\" heading row.\n\n**G7. PASS** — The X is a quiet outlined button with a plain X glyph, sits clear of the heading text with comfortable spacing, and the four numbered steps, path field, and callout boxes below all read normally in both themes.\n\n**G8. PASS** — The per-download window's \"Start download\" button (#4) uses the same muted sage green fill, darker edge, and subtle shading as the composer/hero buttons — clearly one family.\n\n**G9. PASS** — The Settings dialog footer shows \"Save\" in the same green treatment next to neutral \"Cancel\", with the footer row intact and properly aligned at the dialog's bottom edge.\n\n**G10. PASS** — All captures render cleanly: text is complete, controls don't overlap (content faintly visible behind dialogs is normal backdrop dimming, not an artifact), and the low-contrast \"Download\" button in the composer is consistent with a disabled/empty-field state rather than broken rendering.",
+        "reasoning_content": "Verify each claim from images.\n\nG1: buttons show gradient/shadow — plausible, subtle; PASS with evidence (visible shading on New download hero, Start download).\nG2: mild sage green — PASS.\nG3: thin darker border — PASS.\nG4: hover capture — images 1 and 2 look nearly identical; the hovered Download button in image 2 doesn't appear deeper... compare: image 2's Download button looks slightly deeper? Hard to tell; they look the same. I'd say the hover state isn't visually distinct — FAIL or NOT VERIFIABLE. The two captures appear pixel-identical, so hover step is not distinguishable → FAIL (no visible step).\nG5: composer intact; Download later neutral. But in image 1, the Download button appears semi-transparent/washed (Ctrl ↵ badge) — it looks faded, maybe disabled because no link pasted? \"Paste a link...\" is placeholder, so button likely disabled state — could be considered intact. Secondary stays neutral gray — PASS.\nG6: X visible top-right in both — PASS.\nG7: X quiet button, no crowding, steps read — PASS.\nG8: Start download green matches — PASS.\nG9: Save green in intact footer — footer partially overlapping the content behind? The settings footer shows Cancel/Save at bottom; content behind cut off (\"Show a New download before...\") — that's the dialog over background. Footer intact — PASS.\nG10: artifacts? In image 7 (dark), background empty-state text shows through dimmed area (\"No downloads yet\" visible behind dialog) — that's backdrop transparency; could be normal dimming. In image 6, hero text \"start a\" visible behind too — normal overlay. Composer Download button looks washed/low contrast (light green with light text?) — in image 1/2 Download label appears light gray on light green, low contrast — could flag as artifact? It's likely a disabled state. I'll note PASS with caveat. Actually G10: no broken rendering — PASS.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797938249,
+  "id": "202612221917087e930216437a4381",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612221917087e930216437a4381",
+  "usage": {
+    "completion_tokens": 930,
+    "completion_tokens_details": {
+      "reasoning_tokens": 424
+    },
+    "prompt_tokens": 11418,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 12348
+  }
+}

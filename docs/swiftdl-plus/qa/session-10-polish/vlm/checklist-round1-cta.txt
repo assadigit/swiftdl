@@ -1,0 +1,26 @@
+SwiftDL+ Session 10 visual verification — CTA + GUIDE CHECKLIST. You are reviewing QA captures of a desktop download manager after a CTA restyle and a dialog close-button addition. Answer EVERY numbered claim with PASS / FAIL (or NOT VERIFIABLE) plus one sentence of concrete visual evidence.
+
+Context: (1) Primary CTA buttons ("New download", "Download", "Start download", "Save", "Resume", "Open extension folder", "Postpone 10 minutes", the big empty-state "New download") were restyled from a flat saturated green to a MILDER green with: a subtle vertical gradient (lighter top, deeper bottom), a thin darker edge border of the same hue, and a soft drop shadow below. Hover = a slightly deeper green step. (2) An extension-install guide dialog gained a small X close button at its top-right corner.
+
+Images, in order:
+1. cta-composer-light.png — the New download composer dialog; its green "Download" button is the primary CTA.
+2. cta-composer-hover-light.png — same dialog with the pointer over the Download button (hover state).
+3. empty-hero-1440-light.png — the empty dashboard with the big green hero "New download" button and a text link below.
+4. cta-download-window-light.png — a small separate window whose green "Start download" button is the primary action in its footer.
+5. cta-settings-light.png — the Settings dialog; "Save" is the green primary in its footer.
+6. guide-open-1440-light.png — the "Add the browser extension" guide dialog.
+7. guide-open-1440-dark.png — the same guide in dark theme.
+
+Claims:
+G1. The green CTA buttons do NOT read as flat: you can see a subtle vertical gradient (lighter top → deeper bottom) and a soft drop shadow beneath them.
+G2. The green reads as a relatively mild/desaturated green (an organic sage/emerald), not a loud saturated green; the white label text stays readable.
+G3. The buttons have a crisp thin darker edge (a hairline border in the same hue family) rather than a heavy frame.
+G4. In the hover capture, the hovered Download button reads as a slightly DEEPER green than the resting buttons visible in the same dialog or other captures — a distinct step, not a different color family.
+G5. The composer dialog, its fields, and the footer layout look intact — nothing clipped, no misaligned buttons, the secondary "Download later" stays neutral.
+G6. In the guide captures, a small X close button is visible at the dialog's TOP-RIGHT corner, near the "Add the browser extension" heading, in BOTH light and dark themes.
+G7. The X reads as a conventional close affordance (an X glyph in a quiet button), does not overlap or crowd the heading text, and did not shift the guide's layout (the steps list below still reads normally).
+G8. The per-download window's Start download button matches the SAME green treatment as the composer's Download button (one family, not forked).
+G9. In the settings capture, the Save button carries the same green treatment and sits in an intact footer.
+G10. No capture shows broken rendering: no missing text, no overlapping controls, no artifacts.
+
+Answer as a numbered list G1..G10, each with PASS/FAIL/NOT-VERIFIABLE + evidence.
