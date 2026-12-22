@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"claims\":[{\"id\":\"C1\",\"verdict\":\"PASS\",\"note\":\"Image 1 shows 'Download later (24.0 GB)' with the parenthetical in red directly after the name and the grey count '2' at the row's right edge.\"},{\"id\":\"C2\",\"verdict\":\"PASS\",\"note\":\"Image 6 reads 'Download later (4.60 GB)' with count 1, and the sidebar Queue downloads card shows Remaining 4.60 GB matching the item's full size.\"},{\"id\":\"C3\",\"verdict\":\"PASS\",\"note\":\"Image 2 has no red parenthetical, and the card shows Queue downloads —, Downloaded 0 B, Remaining — with no invented values.\"},{\"id\":\"C4\",\"verdict\":\"PASS\",\"note\":\"Image 3 keeps the red '(24.0 GB)' parenthetical on the Download later nav item while only the Network card appears at the bottom, with no Queue progress card.\"},{\"id\":\"C5\",\"verdict\":\"PASS\",\"note\":\"Image 4 shows no parenthetical on the nav item, only the Network card in the sidebar stack, and an empty-state message ('No downloads yet') in the main area.\"},{\"id\":\"C6\",\"verdict\":\"PASS\",\"note\":\"Image 5 at 860px shows plain 'Download later' with grey count 2 and no red parenthetical or clipped fragment, while the compact Queue downloads card above Network retains 24.2 GB / 200 MB / 24.0 GB / 0.8%.\"}],\"summary\":\"All six claims match the captures: the red size parenthetical appears only for known-size selections, is omitted for unknown-size and empty states, persists on the nav item when other views are selected, and is cleanly dropped in the narrow layout without clipping.\"}",
+        "reasoning_content": "C1: image 1 shows \"(24.0 GB)\" in red after name, count 2 grey at right — but note also card Remaining 24.0 GB. PASS. Wait, claim says count distinct grey — yes \"2\" at right. PASS.\n\nC2: image 6 \"(4.60 GB)\" count 1, card Remaining 4.60 GB. PASS.\n\nC3: image 2 no parenthetical, card Queue downloads —, Downloaded 0 B, Remaining —. Claim says card reads \"Queue downloads — / Downloaded 0 B / Remaining —\" — image shows Queue downloads row value is \"—\", yes. PASS.\n\nC4: image 3 red parenthetical present, only Network card. PASS.\n\nC5: image 4 no parenthetical, only Network, empty state. PASS.\n\nC6: image 5 nav reads \"Download later 2\" with no parenthetical, no clipped red, card full values. PASS.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797949803,
+  "id": "20261222222954918f5d4ffd5e4ac3",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261222222954918f5d4ffd5e4ac3",
+  "usage": {
+    "completion_tokens": 585,
+    "completion_tokens_details": {
+      "reasoning_tokens": 207
+    },
+    "prompt_tokens": 9776,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 10361
+  }
+}

@@ -105,9 +105,11 @@ declare global { interface Window { __video?: unknown } }
       // Session 11: the owner's sidebar example — a fuller later basket,
       // 24.2 GB across two postponed items with 200 MB already on disk,
       // so the Queue progress card reads exactly like the ask that named
-      // it (Queue downloads 24.2 GB / Downloaded 200 MB / 0.8%). Frozen
-      // like the later knob: the fixed preview carries no live sim, so
-      // the captured numbers are byte-stable.
+      // it (Queue downloads 24.2 GB / Downloaded 200 MB / 0.8%). Session
+      // 13 adds the Remaining row and the nav parenthetical the same
+      // numbers make (Remaining 24.0 GB / "Download later (24.0 GB)").
+      // Frozen like the later knob: the fixed preview carries no live
+      // sim, so the captured numbers are byte-stable.
       items.length = 0;
       sims.clear();
       const mk = (filename: string, size: number, done: number) => {
@@ -125,8 +127,9 @@ declare global { interface Window { __video?: unknown } }
       // Session 11: the honest-boundary preview — one later item with an
       // unknown size (a magnet awaiting its metadata): the card shows the
       // real Downloaded bytes but never invents a total or a percent
-      // (Queue downloads —, Downloaded 0 B, the percent — on the muted
-      // ramp, the bar flat).
+      // (Queue downloads —, Downloaded 0 B, Remaining —, the percent — on
+      // the muted ramp, the bar flat) and the nav item carries
+      // no parenthetical — the Session 13 rule reads the same basket.
       items.length = 0;
       sims.clear();
       const it = item("magnet-batch-2026.torrent", 0, "paused", 2);

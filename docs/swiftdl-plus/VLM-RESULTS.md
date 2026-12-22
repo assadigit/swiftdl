@@ -1,3 +1,71 @@
+## Session 13 (the compact card + Remaining + the nav's red parenthetical) — one round in two parts, 12/12 PASS, 0C/0M, no round 2 (2026-12-22)
+
+Eight captures in `qa/session-13-queue-remaining/` (1440×900 light +
+dark — dark set with `window.setTheme('dark')` AFTER the reload, per
+the trap list; live mock through vite at 127.0.0.1:5179, every
+section forcing its theme and recording it in the evidence; the 860px
+narrow capture at 860×700; the later-view captures driven by clicking
+the `data-view="later"` nav item): the owner's example with the
+compacted card and the red parenthetical (laterset light + dark:
+24.2 GB / 200 MB / 24.0 GB / 0.8% and "Download later (24.0 GB)"),
+the Session 8 single-item knob (4.60 GB fully remaining — the owner's
+"a file is 200mb → 200mb remaining" case), the honest boundary
+(laterunk: the card reads — / 0 B / — / — with the muted-ramp percent,
+no parenthetical), the queued basket (a live ticking moment), the
+scoping pair (the parenthetical stays on the nav under All-downloads
+while the card hides; the empty basket hides both), and the 860px
+narrow mode (the parenthetical retired per the ≤920px rule, the
+compact card intact). All PIL-verified (pil-verification.json: every
+capture non-blank, the light/dark pair materially different at mean
+channel deltas 201.6 / 200.6 / 195.4); the DOM truth in
+computed-evidence.json — the 78px card against the 132px net widget
+with every compact term measured, the parenthetical's colour in both
+themes, the no-overflow label fit at wide, and the zero-overflow
+display:none retirement at 860px (the pre-fix probe measured the 35px
+overflow first; the narrow rule landed before the round).
+
+One round against two written checklists
+(vlm/checklist-round1-card.txt + checklist-round1-nav.txt), run on
+the captures themselves:
+
+- **Part 1 — the compact card + the Remaining row (6 claims, 4
+  images)**: C1 the card above Network reads exactly three
+  label-value rows (Queue downloads / Downloaded / Remaining) with NO
+  heading row, then the thin bar with its right-aligned percent —
+  **PASS**; C2 the laterset values read 24.2 GB / 200 MB / 24.0 GB /
+  0.8%, the Remaining row stating 24.0 GB (not 0 B) — **PASS**; C3
+  the card reads visibly tighter and shorter than the Network card
+  below it, a compact metadata card without a title — **PASS**; C4
+  the dark capture keeps the same rows/values fully legible, nothing
+  washed out — **PASS**; C5 the queued-basket capture's three values
+  and percent internally consistent (the live moment had ticked to
+  32% — 7.30 − 2.39 ≈ 4.90 GB remaining, the bar sliver matching the
+  percent; the checker noted the checklist's "sub-30%" wording was
+  slightly off and judged the consistency PASS on its own numbers) —
+  **PASS**; C6 no overlapping text, no clipped labels, no
+  debug/placeholder text in the sidebar (the Preview badge named as
+  expected UI) — **PASS**. **6/6.**
+- **Part 2 — the red parenthetical + the honesty boundaries (6
+  claims, 6 images)**: C1 the Download later item reads "Download
+  later (24.0 GB)" with the parenthetical in red right after the
+  name, distinct from the grey count at the row's right — **PASS**;
+  C2 the single-item capture reads (4.60 GB) with the card's
+  Remaining also 4.60 GB — the full size stated as remaining —
+  **PASS**; C3 the unknown-size capture shows NO parenthetical and
+  the card reads — / 0 B / — with the muted "—" percent, no invented
+  values — **PASS**; C4 under All-downloads the red parenthetical
+  STAYS on the nav while the Queue progress card is absent (only
+  Network in the bottom stack) — **PASS**; C5 the empty basket shows
+  no parenthetical, no card, and the empty-state message — **PASS**;
+  C6 the 860px narrow capture reads plain "Download later" with its
+  count — no parenthetical, no half-clipped red fragment — while the
+  compact card keeps the full values — **PASS**. **6/6.**
+
+**12/12 PASS, 0 Critical / 0 Major, no round 2 needed.** The one nit
+across both parts: the queued-basket claim's live capture had ticked
+to 32% — internally consistent, judged on its own numbers; the
+frozen knobs (laterset/later/laterunk) are byte-stable by design.
+
 ## Session 12 — no VLM round: the session changed no pixels (2026-12-22)
 
 The README-fork-statement + Release 0.13.2 session: docs and version

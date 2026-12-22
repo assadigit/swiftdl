@@ -181,6 +181,19 @@ kbd {
 .ni-type svg.ic { width: 16px; height: 16px; }
 .ni-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ni-count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* Session 13 (the owner's ask): the Download later item carries its
+   not-yet-downloaded weight as a red parenthetical right after the
+   name — "Download later (20.2 GB)". The red is the error ramp's own
+   token (--red, the 4.5:1-cleared pair from the Session 10.2 a11y
+   pass), sized to the count's band at 11px, tabular like every
+   sidebar number; it renders only while every basket item's size is
+   known (the card's honesty rule — a weight is never invented), and
+   never replaces the item count beside it. The wide sidebar's label
+   clamp keeps any overflow graceful; the narrow ≤920px sidebar retires
+   it outright (the 920px media block) — a clipped parenthetical would
+   read as a truncated, misleading weight, and the card still states
+   the full number while the later view is selected. */
+.ni-w { font-size: 11px; color: var(--red); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ni-live { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 
 .side-bottom { flex: none; display: flex; flex-direction: column; gap: 6px; }
@@ -216,16 +229,27 @@ kbd {
    the view for In progress), so a crawl would imply traffic the model
    has none; unknown sizes render "—" for the total and the percent (a %
    must never be invented), and the card hides entirely while the
-   basket is empty or another view is selected. */
-.qmeta { padding: 12px 12px 10px; border-radius: 10px; background: var(--panel); box-shadow: var(--shadow-card); }
-.qm-head { margin-bottom: 8px; color: var(--muted); font-size: 12px; font-weight: 550; }
-.qm-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 11.5px; }
-.qm-row b { font: 600 12.5px/1.4 var(--font-display); font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
-.qm-prog { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
-.qm-bar { flex: 1; height: 6px; border-radius: 999px; background: #D9D9D9; overflow: hidden; }
+   basket is empty or another view is selected.
+   Session 13 (the owner's follow-up) — the card compacts: the heading
+   row is retired (the region keeps its accessible name in the markup;
+   the three labeled rows speak for themselves), the rows step to the
+   10.5px label / 11.5px value band with a 1.35 line box, the padding
+   tightens 12/12/10 → 8/10/7 and the bar 6px → 4px with the percent
+   12px → 11px — the card that held two rows and a heading now holds
+   THREE rows (Queue downloads / Downloaded / Remaining) in less
+   height than it held two. Remaining is the owner's own read: a
+   200 MB file with nothing on disk must state 200 MB remaining, not
+   the 0 B of the Downloaded row alone — the sum of the basket's
+   not-yet-downloaded weight, honest under the same Session-11 rule
+   (unknown sizes read —, never an invented sum). */
+.qmeta { padding: 8px 10px 7px; border-radius: 10px; background: var(--panel); box-shadow: var(--shadow-card); }
+.qm-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 10.5px; line-height: 1.35; }
+.qm-row b { font: 600 11.5px/1.35 var(--font-display); font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
+.qm-prog { display: flex; align-items: center; gap: 7px; margin-top: 5px; }
+.qm-bar { flex: 1; height: 4px; border-radius: 999px; background: #D9D9D9; overflow: hidden; }
 :root[data-theme="dark"] .qm-bar { background: #505050; }
 .qm-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--accent); transition: width .3s ease; }
-.qm-pct { flex: none; min-width: 34px; text-align: right; font: 650 12px/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--accent-text); }
+.qm-pct { flex: none; min-width: 30px; text-align: right; font: 650 11px/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--accent-text); }
 .qm-pct.unk { color: var(--muted); font-weight: 550; }
 
 /* ============ Main card ============ */
@@ -1116,7 +1140,13 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 .preview-banner { position: fixed; right: 20px; bottom: 14px; z-index: 40; font-size: 11px; color: var(--muted); }
 
 @media (max-width: 1100px) { .inspector { width: 320px; } .r-meta .m-when { display: none; } }
-@media (max-width: 920px) { .app { grid-template-columns: 200px minmax(0, 1fr); } .search-btn, .h-search { width: auto; } .search-btn span, .search-btn kbd, .ghost-btn span { display: none; } .h-search input { width: 70px; } .r-meta .m-size { display: none; } }
+/* Session 13: the narrow sidebar (≤920px, this block's own 200px lane)
+   retires the Download-later weight parenthetical — the 120px label
+   lane cannot hold "Download later (24.0 GB)" and a clipped parenthetical
+   would read as a truncated, misleading weight (the honesty rule never
+   allows). The weight stays fully readable in the Queue progress card
+   while the later view is selected, and the item count remains. */
+@media (max-width: 920px) { .app { grid-template-columns: 200px minmax(0, 1fr); } .search-btn, .h-search { width: auto; } .search-btn span, .search-btn kbd, .ghost-btn span { display: none; } .h-search input { width: 70px; } .r-meta .m-size { display: none; } .ni-w { display: none; } }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }

@@ -1706,7 +1706,13 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   const main22 = fs.readFileSync(path.join(root, "app", "ui", "src", "main.ts"), "utf8");
   assert.ok(main22.includes('later: { name: "Download later", icon: "clock", test: laterView }'), "the later view derives from laterView");
   assert.ok(main22.includes('active: { name: "In progress", icon: "arrowDown", test: inProgressView }'), "In progress derives from inProgressView");
-  assert.ok(main22.includes('item("later", "Download later", icon("clock")'), "the sidebar carries the Download later view between In progress and Completed");
+  // Session 13 flipped this pin honestly (the §18-family pattern): the
+  // Download later item's label is now built per render (laterLabel) so
+  // it can carry the Session 13 red weight parenthetical — "Download
+  // later (20.2 GB)" — beside the unchanged item count; the position
+  // pin reads the new call shape, the count now via the same
+  // laterList the parenthetical derives from.
+  assert.ok(main22.includes('item("later", laterLabel, icon("clock"), laterList.length)'), "the sidebar carries the Download later view between In progress and Completed (Session 13: the label rides laterLabel for the red weight parenthetical, the count the same laterList)");
   assert.ok(main22.includes('b("later", "Move to Download later", "clock")'), "the row pill carries the Move-to-later button");
   assert.ok(main22.includes('case "later": return moveLater([it.id]);'), "act() wires the pill to the command");
   assert.ok(main22.includes('label: "Move to Download later", enabled: laterable(it)'), "the item menu carries the same eligibility");
@@ -1811,20 +1817,29 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
 //     weight. All app/ui alone — zero Rust, zero extension — so the
 //     cargo 165/0/11 count stays the session's no-Rust-change guard
 //     (stated in TEST-RESULTS "Session 11", not re-pinnable here).
+// Session 13 flipped this group's card pins honestly (the §18-family
+// pattern, never silent): the card compacts (the heading row retired,
+// the rows to the 10.5/11.5px band, padding 8/10/7, the bar 4px, the
+// percent 11px/30px) and gains the owner's Remaining row — the pins
+// below read the Session 13 shape, the Session 11 semantics (scoping,
+// the authoritative derivation, the unknown-size honesty, the
+// card grammar) unchanged. The new Session 13 features (the nav's red
+// parenthetical, the probed-size pass) pin in their own §26 group.
 {
   const html25 = html;
   const css25 = css;
   const mts25 = mts;
   const mock25 = mock;
 
-  // (a) The card's markup: the net widget's card grammar, three value
-  //     slots + the bar, and hidden by default — a view-scoped card,
-  //     never an always-on block.
+  // (a) The card's markup: the net widget's card grammar, four value
+  //     slots (Session 13: + Remaining) + the bar, and hidden by
+  //     default — a view-scoped card, never an always-on block.
   const side25 = html25.slice(html25.indexOf('class="side-bottom"'), html25.indexOf("</aside>"));
   assert.ok(side25.includes('id="qmeta"'), "the sidebar's bottom stack carries the queue-meta card");
   assert.ok(/id="qmeta"[^>]*role="region" aria-label="Queue progress" hidden/.test(side25), "the card is a labelled region and hidden until the later view is selected");
-  for (const id of ["qm-total", "qm-dl", "qm-fill", "qm-pct"]) assert.ok(side25.includes(`id="${id}"`), `the card wires its ${id} slot`);
-  assert.ok(side25.includes('class="qm-head">Queue progress') && side25.includes("Queue downloads") && side25.includes("Downloaded"), "the card reads the owner's own words: Queue progress / Queue downloads / Downloaded");
+  for (const id of ["qm-total", "qm-dl", "qm-rem", "qm-fill", "qm-pct"]) assert.ok(side25.includes(`id="${id}"`), `the card wires its ${id} slot`);
+  assert.ok(!side25.includes("qm-head"), "Session 13 compacted the card: the heading row is retired (the labelled region keeps its accessible name, the rows speak for themselves)");
+  assert.ok(side25.includes("Queue downloads") && side25.includes("Downloaded") && side25.includes(">Remaining<"), "the card reads the owner's own words: Queue downloads / Downloaded / Remaining");
   assert.ok(side25.indexOf('id="qmeta"') < side25.indexOf('class="net"'), "the card sits above the Network widget in the bottom stack");
 
   // (b) The render: scoped to the later view, derived from the
@@ -1835,6 +1850,7 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   assert.ok(/const known = later\.every\(\(i\) => i\.size\);/.test(qm25), "the percent needs every basket item's size known (a % must never be invented)");
   assert.ok(/\$\("qm-total"\)\.textContent = known \? bytes\(total\) : "—";/.test(qm25), "Queue downloads renders through bytes() and reads — when a size is unknown");
   assert.ok(/\$\("qm-dl"\)\.textContent = bytes\(dl\);/.test(qm25), "Downloaded renders through the app's bytes() formatter — the sidebar speaks the rows' units");
+  assert.ok(/\$\("qm-rem"\)\.textContent = known \? bytes\(Math\.max\(0, total - dl\)\) : "—";/.test(qm25), "Session 13's Remaining row is the total minus what is on disk, floored at 0, and reads — when a size is unknown (never a partial sum)");
   assert.ok(/p < 10 \? `\$\{Math\.round\(p \* 10\) \/ 10\}%` : `\$\{Math\.floor\(p\)\}%`/.test(qm25), "the percent reads one decimal below 10 (0.8% — the owner's example) and floors at 10 and above like the row");
   assert.ok(/\$\("qm-fill"\)\.style\.width = p != null \? `\$\{p\.toFixed\(2\)\}%` : "0%";/.test(qm25), "the bar's fill is the real downloaded/total ratio, flat at zero when the percent cannot be computed");
   assert.ok(/pctEl\.classList\.toggle\("unk", p == null\);/.test(qm25), "an unknown-size basket dims the percent to the muted ramp (the — never paints accent)");
@@ -1842,12 +1858,16 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
 
   // (c) The CSS: the net widget's card grammar, the row bar's quiet rail,
   //     a flat accent fill (the later basket holds no live transfer, so
-  //     no crawl may imply traffic the model has none).
-  assert.ok(/^\s*\.qmeta \{ padding: 12px 12px 10px; border-radius: 10px; background: var\(--panel\); box-shadow: var\(--shadow-card\); \}$/m.test(css25), "the card rides the net widget's own grammar (panel, radius 10, the card shadow)");
-  assert.ok(/^\s*\.qm-bar \{ flex: 1; height: 6px; border-radius: 999px; background: #D9D9D9; overflow: hidden; \}$/m.test(css25), "the bar rides the row bar's quiet light rail at 6px");
+  //     no crawl may imply traffic the model has none) — Session 13's
+  //     compact band: three rows + the 4px bar in less height than the
+  //     old two rows + a heading.
+  assert.ok(/^\s*\.qmeta \{ padding: 8px 10px 7px; border-radius: 10px; background: var\(--panel\); box-shadow: var\(--shadow-card\); \}$/m.test(css25), "the card rides the net widget's own grammar (panel, radius 10, the card shadow) at the Session 13 compact padding");
+  assert.ok(/^\s*\.qm-row \{ display: flex; align-items: baseline; justify-content: space-between; gap: 8px; color: var\(--muted\); font-size: 10\.5px; line-height: 1\.35; \}$/m.test(css25), "the rows ride the compact 10.5px label band in a 1.35 line box");
+  assert.ok(/^\s*\.qm-row b \{ font: 600 11\.5px\/1\.35 var\(--font-display\); font-variant-numeric: tabular-nums; color: var\(--text\); white-space: nowrap; \}$/m.test(css25), "the values ride the compact 11.5px tabular band");
+  assert.ok(/^\s*\.qm-bar \{ flex: 1; height: 4px; border-radius: 999px; background: #D9D9D9; overflow: hidden; \}$/m.test(css25), "the bar rides the row bar's quiet light rail, compacted to 4px");
   assert.ok(css25.includes(':root[data-theme="dark"] .qm-bar { background: #505050; }'), "the bar's dark track is the row bar's soft #505050 rail");
   assert.ok(/^\s*\.qm-bar i \{ display: block; height: 100%; width: 0; border-radius: inherit; background: var\(--accent\); transition: width \.3s ease; \}$/m.test(css25), "the fill is the flat accent — never striped, never animated (a running item leaves the later view, so a crawl would imply traffic the model has none)");
-  assert.ok(/^\s*\.qm-pct \{ flex: none; min-width: 34px; text-align: right; font: 650 12px\/1 var\(--font-display\); font-variant-numeric: tabular-nums; color: var\(--accent-text\); \}$/m.test(css25), "the percent reads tabular, right-aligned, on the accent ramp");
+  assert.ok(/^\s*\.qm-pct \{ flex: none; min-width: 30px; text-align: right; font: 650 11px\/1 var\(--font-display\); font-variant-numeric: tabular-nums; color: var\(--accent-text\); \}$/m.test(css25), "the percent reads tabular, right-aligned, on the accent ramp at the compact 11px");
   assert.ok(/^\s*\.qm-pct\.unk \{ color: var\(--muted\); font-weight: 550; \}$/m.test(css25), "the unknown-size percent rests on the muted ramp");
 
   // (d) The mock knob: the owner's example scenario, frozen — 24.2 GB
@@ -1859,5 +1879,81 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   const knob25u = mock25.slice(mock25.indexOf('q === "laterunk"'), mock25.indexOf('q === "shutdown"'));
   assert.ok(knob25u.includes('item("magnet-batch-2026.torrent", 0, "paused", 2)'), "the laterunk knob stages the honest boundary — one unknown-size later item (the card shows the real bytes, never an invented total or percent)");
 
-  console.log("Session 11 queue-meta contract holds (§25: the % sized down via §23's flipped pins, and the Download-later sidebar card — Queue downloads / Downloaded / the Queue progress percent — scoped to the later view, derived from the authoritative items, honest about unknown sizes, on the net widget's card grammar with the row bar's quiet rail and a flat fill, plus the frozen laterset mock knob — app/ui alone, cargo 165/0/11 the no-Rust-change guard)");
+  console.log("Session 11 queue-meta contract holds (§25, Session 13's honest flips: the card compacted — the heading retired, the rows at the 10.5/11.5px band, padding 8/10/7, the bar 4px, the percent 11px — and the owner's Remaining row added beside Queue downloads / Downloaded; the scoping, the authoritative derivation, the unknown-size honesty, the card grammar and the row bar's quiet rail with a flat fill all unchanged, plus the frozen laterset mock knob — app/ui alone, cargo 165/0/11 the no-Rust-change guard)");
+}
+
+// Session 13 (the owner's three-part follow-up, the day 0.13.2 shipped):
+// (a) "the queue progress box in sidebar is too big, it can be
+//     compacted" — pinned through §25's honestly flipped compact pins
+//     above.
+// (b) "it doesnt show the remaining download … it must combine the sum
+//     of weight of remaining downloads" — the card's Remaining row,
+//     pinned in §25's render block above.
+// (c) "next to download later item a parenthesis to open and show
+//     remaining download in red like 'Download later (20.2 GB)'" — the
+//     nav item's red parenthetical, pinned here; plus the feasibility
+//     answer that makes the weight real with NO new data transaction:
+//     the Add dialog's own probe (the fetch that already runs when the
+//     link is typed) carried the size all along, and Session 13 passes
+//     it through submitAdd into the model field the backend already
+//     kept for exactly this (AddRequest.size — "expected size, when
+//     known up front"), guarded so only the probed file's own URL may
+//     carry its weight. All app/ui alone — zero Rust, zero extension —
+//     so the cargo 165/0/11 count stays the session's no-Rust-change
+//     guard (stated in TEST-RESULTS "Session 13", not re-pinnable
+//     here).
+{
+  const html26 = html;
+  const css26 = css;
+  const mts26 = mts;
+  const api26 = apis;
+  const mock26 = mock;
+
+  // (c1) The nav parenthetical derives like every other sidebar number:
+  //     from the authoritative items through the later view's own test,
+  //     honest under the card's rule (every basket size known or the
+  //     parenthetical stays absent — never a partial sum).
+  const nav26 = mts26.slice(mts26.indexOf("// ---------- sidebar ----------"), mts26.indexOf("// ---------- header ----------"));
+  assert.ok(nav26.includes("const laterList = state.items.filter(VIEWS.later.test);"), "the parenthetical derives from the authoritative items through the later view's own test — the same bucket the card and the count read");
+  assert.ok(/const laterKnown = laterList\.length > 0 && laterList\.every\(\(i\) => i\.size\);/.test(nav26), "the parenthetical needs every basket item's size known (the card's honesty rule — a weight is never invented, a partial sum never shown)");
+  assert.ok(/const laterRem = laterKnown \? laterList\.reduce\(\(s, i\) => s \+ Math\.max\(0, \(i\.size \|\| 0\) - i\.downloaded\), 0\) : null;/.test(nav26), "the weight is the sum of the basket's not-yet-downloaded bytes, floored at 0 per item");
+  assert.ok(nav26.includes('const laterLabel = laterRem != null ? `Download later <span class="ni-w">(${bytes(laterRem)})</span>` : "Download later";'), "the parenthetical rides right after the name in bytes() units — 'Download later (20.2 GB)' — and the plain label stays when the weight cannot be stated");
+  assert.ok(nav26.includes('item("later", laterLabel, icon("clock"), laterList.length)'), "the Download later item carries the label and its count from the same derivation");
+
+  // (c2) The parenthetical's CSS: the error ramp's own red (the
+  //     4.5:1-cleared token pair from the Session 10.2 a11y pass), the
+  //     count's band, tabular like every sidebar number.
+  assert.ok(/^\s*\.ni-w \{ font-size: 11px; color: var\(--red\); font-variant-numeric: tabular-nums; white-space: nowrap; \}$/m.test(css26), "the parenthetical reads red at the count's 11px band, tabular, on the error-ramp token the a11y pass cleared");
+  assert.ok(!css26.includes(".ni-w { font-size: 11px; color: #"), "the red rides the --red token, never a forked hex (both themes read the a11y-cleared pair)");
+  // The narrow retirement: the ≤920px sidebar's 120px label lane cannot
+  // hold "Download later (24.0 GB)", and a clipped parenthetical would read
+  // as a truncated, misleading weight — the honesty rule forbids it, so
+  // the narrow band hides the parenthetical outright (the card keeps the
+  // full number while the later view is selected; the count stays).
+  assert.ok(/@media \(max-width: 920px\) \{ [^\n]*\.ni-w \{ display: none; \} \}$/m.test(css26), "the ≤920px narrow sidebar retires the parenthetical inside the app's own narrow-mode block — never a clipped weight");
+
+  // (c3) The feasibility answer, pinned end to end: the probe that
+  //     already ran while the link was typed is the size's only source
+  //     — no fetch fires when the queue is merely viewed. The guard:
+  //     only the probed file's own URL may carry its size (an edited
+  //     link never inherits the previous file's weight); an unknown
+  //     size passes null and rides the honesty rule as before.
+  assert.ok(api26.includes("size?: number | null;"), "the AddRequest bridge already carries the optional size field (the backend's own 'expected size, when known up front')");
+  assert.ok(mts26.includes("add.probedUrl = url;"), "probe() records which URL filled the info — the honest guard's source of truth");
+  assert.ok(/const size = add\.info && add\.probedUrl === \$\("add-url"\)\.value\.trim\(\) \? add\.info\.size : null;/.test(mts26), "submitAdd passes the size only when it is the probed file's own — an edited link never carries the previous file's weight");
+  assert.ok(/size, checksum: sum \|\| null, mirrors \} \}\);/.test(mts26), "the guarded size rides the add_download request beside checksum and mirrors");
+  const qm26 = mts26.slice(mts26.indexOf("function renderQueueMeta"), mts26.indexOf("// ---------- header ----------"));
+  assert.ok(!qm26.includes("probe("), "the card's render fires no probe — viewing the queue is never a data transaction (the weight rides the model's own bytes)");
+
+  // (c4) The mock comments state the Session 13 rows (the knobs'
+  //     frozen data unchanged — the laterset numbers still make the
+  //     owner's example, now with Remaining 24.0 GB and the nav's
+  //     (24.0 GB) from the same bytes).
+  const knob26 = mock26.slice(mock26.indexOf('q === "laterset"'), mock26.indexOf('q === "shutdown"'));
+  assert.ok(knob26.includes("Remaining 24.0 GB"), "the laterset comment states the Remaining row its numbers make");
+  assert.ok(knob26.includes('"Download later (24.0 GB)"'), "the laterset comment states the nav parenthetical its numbers make");
+  const knob26u = mock26.slice(mock26.indexOf('q === "laterunk"'), mock26.indexOf('q === "shutdown"'));
+  assert.ok(knob26u.includes("Remaining —") && knob26u.includes("no parenthetical"), "the laterunk comment states the honest boundary in Session 13's words (Remaining —, the nav carries no parenthetical)");
+
+  console.log("Session 13 queue-remaining contract holds (§26: the nav's Download later item states its not-yet-downloaded weight in the error ramp's red — 'Download later (20.2 GB)' — derived from the authoritative basket, honest under the card's unknown-size rule, never replacing the item count; the weight is real with NO new data transaction: the Add dialog's own probe carries the size through submitAdd into the backend's own expected-size field, guarded so only the probed file's URL may carry it; the compacted card and its Remaining row ride §25's flipped pins — app/ui alone, cargo 165/0/11 the no-Rust-change guard)");
 }

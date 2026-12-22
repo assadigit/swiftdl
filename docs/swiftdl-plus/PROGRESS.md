@@ -546,6 +546,92 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 13 — the compact card + Remaining, the nav's red weight, the probed size passed through (2026-12-22)
+
+The owner's three-part follow-up the day v0.13.2 shipped — "the queue
+progress box in sidebar is too big, it can be compacted; also it doesnt
+show the remaining download … it must combine the sum of weight of
+remaining downloads" + "next to download later item a parenthesis to
+open and show remaining download in red like 'Download later
+(20.2 GB)'" + the feasibility note ("if combining and calculating
+download later weight without any data transaction is not feasible
+technically we can rule it out") — answered FEASIBLE and implemented
+in `app/ui` alone (index.html, styles.css, main.ts, mock.ts, the
+contract harness): zero Rust, zero extension, every identifier
+untouched; DECISIONS #81 holds the record and every implementation
+call.
+
+- **The card compacted** — the heading row retired (the region keeps
+  its aria-label), the rows to the 10.5px label / 11.5px value band in
+  a 1.35 line box, the padding 12/12/10 → 8/10/7, the bar 6px → 4px,
+  the percent 12px/34 → 11px/30: measured live, THREE value rows in
+  **78px where the retired card held two in ~103.8px** (−25.8px,
+  **24.9% smaller with one more row**, every retired term recorded in
+  the evidence JSON), the net widget's card grammar unchanged.
+- **The Remaining row** — the sum of the basket's not-yet-downloaded
+  weight (`Σmax(0, size − downloaded)`): a 200 MB file with nothing
+  on disk reads **200 MB remaining**, never the 0 B of the Downloaded
+  row alone; unknown sizes read "—" (never a partial sum), the
+  Session 11 honesty rule unchanged.
+- **The nav's red parenthetical** — "Download later **(24.0 GB)**" on
+  the owner's example numbers, right after the name, in the error
+  ramp's own `--red` (the 4.5:1-cleared pair, measured live in both
+  themes), 11px tabular, derived per render through the later view's
+  own test, the item count untouched beside it; the ≤920px narrow
+  sidebar retires it outright (a clipped parenthetical would read as a
+  truncated, misleading weight — the honesty rule never allows one;
+  the pre-fix probe measured the 35px overflow at 860px, the post-fix
+  probe measured zero overflow and a display:none zero rect).
+- **The feasibility answer** — the weight needs no new data
+  transaction: the Add dialog's own probe (the fetch that already runs
+  when a link is typed) always carried the size and `submitAdd`
+  discarded it; Session 13 passes it through into `AddRequest.size`
+  (the backend's own "expected size, when known up front" field, the
+  video-quality path's existing seam), guarded by a new `probedUrl` so
+  only the probed file's own URL may carry its weight, null when
+  unknown; the engine still overwrites with the authoritative total at
+  the first transfer (verified in-source), and viewing the queue fires
+  no fetch, now or ever.
+- **Battery** — before AND after, green: npm build (561/543 ms), npm
+  check exit 0 with §22's nav pin and §25's card pins flipped honestly
+  (the §18-family pattern) + the NEW **§26 Session-13 group**
+  (the parenthetical's derivation/honesty rule, the `.ni-w` token pin,
+  the narrow retirement, the probed-size guard end to end, the mock
+  comments' new rows); extension harness exit 0; **cargo 165/0/11
+  both sides** (app 149, engine 16 — the no-Rust-change guard held;
+  the disk wall hit twice at the start, cured by the SETUP-RUST-ENV
+  recipe's full env: LD_LIBRARY_PATH + the -L rustflags +
+  CARGO_INCREMENTAL=0 + **CARGO_PROFILE_DEV_DEBUG=0**, the stale
+  debug/windows targets and the verify-0.13.2 build dir wiped for
+  room — the xwin splat had already recycled with /tmp, so the next
+  Windows release lane rebuilds it per NEXT-SESSION).
+- **QA** (qa/session-13-queue-remaining/) — 8 PIL-verified captures
+  light + dark (all non-blank; the light/dark pair materially
+  different, mean channel deltas 201.6/200.6/195.4): the owner's
+  example (24.2 GB / 200 MB / **24.0 GB** / 0.8% + the red
+  "(24.0 GB)" in both themes), the single-item knob (4.60 GB fully
+  remaining), the honest boundary (— / 0 B / — / —, no parenthetical),
+  the queued basket (a live moment: 7.30 / 1.97 / 5.32 GB), the
+  scoping pair (the parenthetical stays on the nav under
+  All-downloads — it is the nav's own label — while the card hides;
+  the empty basket hides both), and the 860px narrow mode (the
+  parenthetical retired cleanly, the card intact). The
+  computed-evidence JSON carries the per-knob card truth, the measured
+  colours, the label fit at both widths, and the compact-height
+  arithmetic. **One VLM round in two parts: 12/12 PASS, 0C/0M, no
+  round 2** (the one nit: the live queued-basket capture had ticked
+  to 32% — internally consistent, PASS on its own numbers).
+
+No release, no version bump: `[Unreleased]` now holds the three
+Session 13 entries for the owner's next "release it" (the fixture
+stays pre-set at v0.13.3). Sandbox: no recycle since Session 12 — the
+tree was clean and synced at `aae6221`; a stray vite dev server from
+the earlier sessions was found alive on 5179 and reused (it serves the
+working tree, verified against the new markup before any capture).
+
+**Risks / blockers:** none.
+
+
 ## Session 12 — the README states the fork; Release 0.13.2 cut and published (2026-12-22)
 
 The owner's two-in-one directive: "edit the readme of project, write

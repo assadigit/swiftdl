@@ -1,0 +1,29 @@
+Session 13 VLM round 1, part 2 — the red parenthetical + the honesty
+boundaries (5 captures: nav-laterset-light.png [1st], nav-laterunk-light.png
+[2nd], scoping-all-laterset-light.png [3rd], empty-later-light.png [4th],
+narrow-860-laterset-light.png [5th]; nav-later-light.png is provided as the
+6th image for C2). For each claim answer PASS or FAIL with one sentence of
+what you see.
+
+C1  In the 1st image's left sidebar, the "Download later" navigation item
+    reads "Download later (24.0 GB)" — the parenthetical sits right after
+    the name, rendered in RED text, clearly distinct from the grey item
+    count shown at the row's right end.
+C2  In the 6th image, the parenthetical reads "(4.60 GB)" beside a count
+    of 1, and the sidebar card's Remaining row also reads 4.60 GB — a file
+    with nothing downloaded states its FULL size as remaining, not 0 B.
+C3  In the 2nd image (a basket item with an unknown size), the Download
+    later nav item shows NO red parenthetical (just the name and the
+    count), and the card reads Queue downloads — / Downloaded 0 B /
+    Remaining — with the percent reading "—" on a muted grey colour —
+    no invented number anywhere.
+C4  In the 3rd image (All downloads selected), the red parenthetical is
+    STILL present on the Download later nav item, while the Queue progress
+    card is ABSENT from the sidebar's bottom stack (only Network shows).
+C5  In the 4th image (an empty basket), the Download later item carries no
+    parenthetical, no card sits above Network, and the main area shows an
+    empty-state message.
+C6  In the 5th image (a narrow 860px window), the Download later nav item
+    reads plain "Download later" with its count — NO parenthetical and NO
+    half-clipped red fragment — while the compact card still sits above
+    Network showing the full values (24.2 GB / 200 MB / 24.0 GB / 0.8%).

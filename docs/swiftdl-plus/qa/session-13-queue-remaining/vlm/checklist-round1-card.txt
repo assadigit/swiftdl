@@ -1,0 +1,27 @@
+Session 13 VLM round 1, part 1 — the compacted Queue progress card + the
+Remaining row (4 captures: nav-laterset-light.png [1st], nav-laterset-dark.png
+[2nd], nav-later-light.png [3rd], nav-queued-basket-light.png [4th]). For
+each claim answer PASS or FAIL with one sentence of what you see.
+
+C1  Sidebar card: in the 1st image the sidebar's bottom stack holds a small
+    card ABOVE the Network card, and the card reads exactly THREE
+    label-value rows — "Queue downloads", "Downloaded", "Remaining" — with
+    NO heading/title row above them, followed by a thin progress bar with a
+    percent at its right.
+C2  The 1st image's card values read: Queue downloads 24.2 GB / Downloaded
+    200 MB / Remaining 24.0 GB / percent 0.8% — the Remaining row states
+    24.0 GB (what is left), NOT 0 B.
+C3  Compactness: the card is visibly TIGHTER and SHORTER than the Network
+    card below it (roughly half to two-thirds its height), three compact
+    rows with no wasted space — it reads as a compact metadata card, not a
+    panel with a title.
+C4  The 2nd (dark) image: the same card is fully readable — same three
+    rows, same values, the bar and the 0.8% percent clear against the dark
+    background, nothing washed out or invisible.
+C5  The 4th image (a live queued basket): the card's three values and
+    percent are internally consistent — Remaining equals Queue downloads
+    minus Downloaded (within rounding), and the bar's filled sliver is
+    small, matching a sub-30% percent.
+C6  Both the 1st and 2nd images: no overlapping text, no clipped labels,
+    no debug/placeholder text anywhere in the sidebar (the bottom-right
+    "Preview" badge is expected UI, not a defect).

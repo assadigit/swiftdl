@@ -4,6 +4,34 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Download later now states what is left, right on the item.** The
+  sidebar's Download later entry carries its not-yet-downloaded weight
+  as a red parenthetical — for example **Download later (20.2 GB)** —
+  next to the unchanged item count, visible from any list. Items whose
+  size isn't known show no parenthetical rather than an invented
+  number, and the narrow sidebar hides it instead of clipping a
+  half-readable weight.
+
+### Changed
+- **The Queue progress card tells you what remains, and got smaller.**
+  The Download later sidebar card now shows a third figure —
+  **Remaining**, the combined weight still to download (a 200 MB file
+  with nothing on disk reads 200 MB remaining, not the 0 B the
+  Downloaded row alone would say), alongside Queue downloads and
+  Downloaded with the progress bar and percent. The card itself was
+  compacted: the title row is gone and the rows, bar and padding are
+  tighter, so it now holds three figures in less space than it used to
+  hold two.
+- **New downloads keep the size the Add dialog already fetched.** The
+  check the dialog runs while you paste a link also learns the file's
+  size; that number now travels into the download's record, so a
+  Download later item can state its weight without the app fetching
+  anything again. The real size still takes over the moment the
+  transfer starts, exactly as before.
+
 ## [0.13.2] - 2026-12-22
 
 ### Changed

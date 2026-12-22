@@ -1,3 +1,56 @@
+## Session 13 — the compact card + the Remaining row + the nav's red parenthetical battery (2026-12-22)
+
+The owner's three-part follow-up the day v0.13.2 shipped, all `app/ui`
+alone — the battery ran in full before AND after, cargo as the
+no-Rust-change guard. No sandbox recycle since Session 12 (tree clean
+and synced at `aae6221`). The disk wall bit twice at the start of the
+baseline: the recycled-in stale `target/debug` (3.4 GB), the 1.2 GB
+warm windows target and the verify-0.13.2 build dir were wiped, and
+the SETUP-RUST-ENV §4/§5 recipe ran with its FULL env (the missing
+pieces the first attempts skipped: `LD_LIBRARY_PATH`, the
+`CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS="-L /tmp/sysroot/…"`
+link flag, `CARGO_INCREMENTAL=0`, and the doc's own disk-pressure cure
+`CARGO_PROFILE_DEV_DEBUG=0` — without it the full-debug graph exceeds
+the ~10 GB sandbox disk outright).
+
+| Check | Result |
+|---|---|
+| Baseline (before any change, HEAD `aae6221`, tag v0.13.2 + records) | **PASS** — vite build 561 ms / 10 modules; npm run check exit 0 (every §-group green as it stood, incl. §23's 24px/13px pins and §25's Session-11 card pins); tools/test_extension.cjs exit 0; cargo **165/0/11** (app 149, engine 16) — matches the Session 12 standing green record at the release state exactly |
+| `npm run build` after | **PASS** — 543 ms across the session's rebuilds, tsc clean (one re-run at 651 ms after the narrow-mode fix) |
+| `npm run check` after | **PASS** — exit 0 with the honest pin flips in their groups (the §18-family pattern, never silent): §22's nav wiring pin flips from the literal `item("later", "Download later", …)` to the `laterLabel` call shape (the label is built per render to carry the Session 13 parenthetical; the count rides the same `laterList`); §25's card pins flip to the compact three-row shape — the `qm-rem` slot added to the ids pin, the `qm-head` pin inverted (the heading RETIRED — asserted absent), the `>Remaining<` label asserted, the CSS pins to padding 8/10/7, the 10.5px/1.35 label row, the 11.5px/1.35 value row, the 4px bar, the 11px/30px percent; and a NEW **§26 Session-13 group**: the parenthetical's derivation (`laterList` through `VIEWS.later.test`, `laterKnown` every-size-known, the `Σmax(0, size−downloaded)` reduce, the `Download later <span class="ni-w">(${bytes(laterRem)})</span>` label, the item call), the `.ni-w` CSS pin (11px, `var(--red)`, tabular — and a negative pin: never a forked hex), the ≤920px narrow retirement inside the app's own media block, the feasibility answer end to end (the `size?: number | null` bridge field, `add.probedUrl = url` recorded by probe(), the guarded `const size = add.info && add.probedUrl === …` in submitAdd, `size,` riding the req, and a negative pin that renderQueueMeta's body contains no `probe(`), and both mock knobs' comments stating the Session 13 rows |
+| `node tools/test_extension.cjs` after | **PASS** — exit 0, unchanged |
+| `cargo test --workspace` after | **PASS** — **165/0/11** (app 149, engine 16), identical to the baseline: the no-Rust-change regression guard held — nothing outside `app/ui` differs |
+| Engine crate + identifiers | untouched (`crates/engine` — no diff; com.swiftdl.app, extension/native-messaging IDs, app-data paths, registry keys, updater identifiers, tauri.conf productName/bundle identifiers all unchanged) |
+
+QA evidence lives in `qa/session-13-queue-remaining/`: **8
+PIL-verified captures** — all non-blank, the session's light/dark pair
+materially different (mean channel deltas 201.6 / 200.6 / 195.4) —
+covering the owner's example (laterset light + dark: Queue downloads
+24.2 GB / Downloaded 200 MB / **Remaining 24.0 GB** / 0.8%, the nav's
+red **(24.0 GB)**), the Session 8 single-item knob (4.60 GB / 0 B /
+4.60 GB / 0% — the owner's "a file is 200mb → 200mb remaining" case),
+the honest boundary (laterunk: — / 0 B / — / —, the `.unk` muted ramp,
+no parenthetical), the queued basket (a live ticking moment: 7.30 /
+1.97 / 5.32 GB / 27%), the scoping pair (the parenthetical STAYS on
+the nav under All-downloads — it is the nav's own label — while the
+card hides; the empty basket hides both with its empty state), and the
+860px narrow mode (the parenthetical retired per the ≤920px rule, the
+compact card intact). The computed-evidence JSON carries the per-knob
+card truth (the three rows' texts and heights, the 78px card vs the
+132px net widget, the 4px bar, the fill widths, the grammar fields,
+the 10.5/11.5px fonts — read as longhands, the shorthand reads empty
+in this engine), the parenthetical's measured colour both themes
+(rgb(194,59,54) light / rgb(240,115,110) dark — exactly the a11y
+token pair), the 156px label fit with no overflow at wide and the
+zero-overflow display:none retirement at 860px (the pre-fix probe
+measured a 35px overflow first — the fix landed before the VLM), and
+the compact-height arithmetic with every retired term (old ~103.8px →
+new 78px: −25.8px, 24.9% smaller while holding one more row). **One
+VLM round in two parts: 12/12 PASS, 0 Critical / 0 Major, no round 2**
+(the one nit: the live queued-basket capture had ticked to 32% —
+internally consistent, judged PASS on its own numbers); recorded in
+VLM-RESULTS "Session 13".
+
 ## Session 12 — the README fork statement + the battery at the release state; the Session 11 follow-ups ship as v0.13.2 (2026-12-22)
 
 The owner's two-in-one directive: the README states this fork's UI/UX and

@@ -1,0 +1,631 @@
+{
+ "nav-laterset-light": {
+  "card": {
+   "hidden": false,
+   "h": 78,
+   "w": 216,
+   "padding": "8px 10px 7px",
+   "bg": "rgb(250, 249, 244)",
+   "radius": "10px",
+   "shadow": "rgb(221, 220, 211) 0px 0px 0px 1px, rgba(46, 52, 47, 0.05) 0px 1px 2px 0px",
+   "rows": [
+    {
+     "label": "Queue downloads",
+     "value": "24.2 GB",
+     "h": 16
+    },
+    {
+     "label": "Downloaded",
+     "value": "200 MB",
+     "h": 16
+    },
+    {
+     "label": "Remaining",
+     "value": "24.0 GB",
+     "h": 16
+    }
+   ],
+   "rowCount": 3,
+   "hasHead": false,
+   "rowFont": "10.5px/14.175px",
+   "valFont": "11.5px/600 \"Segoe UI Variable Display\"",
+   "barH": "4px",
+   "barBg": "rgb(217, 217, 217)",
+   "fillW": "1.28125px",
+   "pctText": "0.8%",
+   "pctFont": "11px/650 minW 30px",
+   "pctClass": "qm-pct",
+   "pctColor": "rgb(31, 122, 70)"
+  },
+  "grammar": {
+   "netPadding": "12px 12px 10px",
+   "netBg": "rgb(250, 249, 244)",
+   "netRadius": "10px",
+   "netShadow": "rgb(221, 220, 211) 0px 0px 0px 1px, rgba(46, 52, 47, 0.05) 0px 1px 2px 0px",
+   "netH": 132,
+   "aboveNet": true
+  },
+  "nav": {
+   "label": "Download later (24.0 GB)",
+   "paren": "(24.0 GB)",
+   "parenColor": "rgb(194, 59, 54)",
+   "parenFont": "11px/500",
+   "parenRect": {
+    "left": 146,
+    "right": 199,
+    "w": 52
+   },
+   "labelOverflows": false,
+   "labelW": 156,
+   "itemRight": 226,
+   "count": "2",
+   "on": true
+  },
+  "aria": "Queue progress",
+  "knob": "laterset",
+  "view": "later",
+  "theme": {
+   "raw": "light"
+  },
+  "viewport": [
+   1440,
+   900
+  ]
+ },
+ "nav-laterset-dark": {
+  "card": {
+   "hidden": false,
+   "h": 78,
+   "w": 216,
+   "padding": "8px 10px 7px",
+   "bg": "rgb(43, 43, 43)",
+   "radius": "10px",
+   "shadow": "rgb(65, 65, 65) 0px 0px 0px 1px, rgba(0, 0, 0, 0.18) 0px 1px 2px 0px",
+   "rows": [
+    {
+     "label": "Queue downloads",
+     "value": "24.2 GB",
+     "h": 16
+    },
+    {
+     "label": "Downloaded",
+     "value": "200 MB",
+     "h": 16
+    },
+    {
+     "label": "Remaining",
+     "value": "24.0 GB",
+     "h": 16
+    }
+   ],
+   "rowCount": 3,
+   "hasHead": false,
+   "rowFont": "10.5px/14.175px",
+   "valFont": "11.5px/600 \"Segoe UI Variable Display\"",
+   "barH": "4px",
+   "barBg": "rgb(80, 80, 80)",
+   "fillW": "1.28125px",
+   "pctText": "0.8%",
+   "pctFont": "11px/650 minW 30px",
+   "pctClass": "qm-pct",
+   "pctColor": "rgb(76, 175, 125)"
+  },
+  "grammar": {
+   "netPadding": "12px 12px 10px",
+   "netBg": "rgb(43, 43, 43)",
+   "netRadius": "10px",
+   "netShadow": "rgb(65, 65, 65) 0px 0px 0px 1px, rgba(0, 0, 0, 0.18) 0px 1px 2px 0px",
+   "netH": 132,
+   "aboveNet": true
+  },
+  "nav": {
+   "label": "Download later (24.0 GB)",
+   "paren": "(24.0 GB)",
+   "parenColor": "rgb(240, 115, 110)",
+   "parenFont": "11px/500",
+   "parenRect": {
+    "left": 146,
+    "right": 199,
+    "w": 52
+   },
+   "labelOverflows": false,
+   "labelW": 156,
+   "itemRight": 226,
+   "count": "2",
+   "on": true
+  },
+  "aria": "Queue progress",
+  "knob": "laterset",
+  "view": "later",
+  "theme": {
+   "raw": "dark"
+  },
+  "viewport": [
+   1440,
+   900
+  ]
+ },
+ "nav-later-light": {
+  "card": {
+   "hidden": false,
+   "h": 78,
+   "w": 216,
+   "padding": "8px 10px 7px",
+   "bg": "rgb(250, 249, 244)",
+   "radius": "10px",
+   "shadow": "rgb(221, 220, 211) 0px 0px 0px 1px, rgba(46, 52, 47, 0.05) 0px 1px 2px 0px",
+   "rows": [
+    {
+     "label": "Queue downloads",
+     "value": "4.60 GB",
+     "h": 16
+    },
+    {
+     "label": "Downloaded",
+     "value": "0 B",
+     "h": 16
+    },
+    {
+     "label": "Remaining",
+     "value": "4.60 GB",
+     "h": 16
+    }
+   ],
+   "rowCount": 3,
+   "hasHead": false,
+   "rowFont": "10.5px/14.175px",
+   "valFont": "11.5px/600 \"Segoe UI Variable Display\"",
+   "barH": "4px",
+   "barBg": "rgb(217, 217, 217)",
+   "fillW": "0px",
+   "pctText": "0%",
+   "pctFont": "11px/650 minW 30px",
+   "pctClass": "qm-pct",
+   "pctColor": "rgb(31, 122, 70)"
+  },
+  "grammar": {
+   "netPadding": "12px 12px 10px",
+   "netBg": "rgb(250, 249, 244)",
+   "netRadius": "10px",
+   "netShadow": "rgb(221, 220, 211) 0px 0px 0px 1px, rgba(46, 52, 47, 0.05) 0px 1px 2px 0px",
+   "netH": 132,
+   "aboveNet": true
+  },
+  "nav": {
+   "label": "Download later (4.60 GB)",
+   "paren": "(4.60 GB)",
+   "parenColor": "rgb(194, 59, 54)",
+   "parenFont": "11px/500",
+   "parenRect": {
+    "left": 146,
+    "right": 199,
+    "w": 52
+   },
+   "labelOverflows": false,
+   "labelW": 156,
+   "itemRight": 226,
+   "count": "1",
+   "on": true
+  },
+  "aria": "Queue progress",
+  "knob": "later",
+  "view": "later",
+  "theme": {
+   "raw": "light"
+  },
+  "viewport": [
+   1440,
+   900
+  ]
+ },
+ "nav-laterunk-light": {
+  "card": {
+   "hidden": false,
+   "h": 78,
+   "w": 216,
+   "padding": "8px 10px 7px",
+   "bg": "rgb(250, 249, 244)",
+   "radius": "10px",
+   "shadow": "rgb(221, 220, 211) 0px 0px 0px 1px, rgba(46, 52, 47, 0.05) 0px 1px 2px 0px",
+   "rows": [
+    {
+     "label": "Queue downloads",
+     "value": "—",
+     "h": 16
+    },
+    {
+     "label": "Downloaded",
+     "value": "0 B",
+     "h": 16
+    },
+    {
+     "label": "Remaining",
+     "value": "—",
+     "h": 16
+    }
+   ],
+   "rowCount": 3,
+   "hasHead": false,
+   "rowFont": "10.5px/14.175px",
+   "valFont": "11.5px/600 \"Segoe UI Variable Display\"",
+   "barH": "4px",
+   "barBg": "rgb(217, 217, 217)",
+   "fillW": "0px",
+   "pctText": "—",
+   "pctFont": "11px/650 minW 30px",
+   "pctClass": "qm-pct unk",
+   "pctColor": "rgb(99, 107, 100)"
+  },
+  "grammar": {
+   "netPadding": "12px 12px 10px",
+   "netBg": "rgb(250, 249, 244)",
+   "netRadius": "10px",
+   "netShadow": "rgb(221, 220, 211) 0px 0px 0px 1px, rgba(46, 52, 47, 0.05) 0px 1px 2px 0px",
+   "netH": 132,
+   "aboveNet": true
+  },
+  "nav": {
+   "label": "Download later",
+   "paren": null,
+   "parenColor": null,
+   "parenFont": null,
+   "parenRect": null,
+   "labelOverflows": false,
+   "labelW": 156,
+   "itemRight": 226,
+   "count": "1",
+   "on": true
+  },
+  "aria": "Queue progress",
+  "knob": "laterunk",
+  "view": "later",
+  "theme": {
+   "raw": "light"
+  },
+  "viewport": [
+   1440,
+   900
+  ]
+ },
+ "nav-queued-basket-light": {
+  "card": {
+   "hidden": false,
+   "h": 78,
+   "w": 216,
+   "padding": "8px 10px 7px",
+   "bg": "rgb(250, 249, 244)",
+   "radius": "10px",
+   "shadow": "rgb(221, 220, 211) 0px 0px 0px 1px, rgba(46, 52, 47, 0.05) 0px 1px 2px 0px",
+   "rows": [
+    {
+     "label": "Queue downloads",
+     "value": "7.30 GB",
+     "h": 16
+    },
+    {
+     "label": "Downloaded",
+     "value": "2.39 GB",
+     "h": 16
+    },
+    {
+     "label": "Remaining",
+     "value": "4.90 GB",
+     "h": 16
+    }
+   ],
+   "rowCount": 3,
+   "hasHead": false,
+   "rowFont": "10.5px/14.175px",
+   "valFont": "11.5px/600 \"Segoe UI Variable Display\"",
+   "barH": "4px",
+   "barBg": "rgb(217, 217, 217)",
+   "fillW": "52.1719px",
+   "pctText": "32%",
+   "pctFont": "11px/650 minW 30px",
+   "pctClass": "qm-pct",
+   "pctColor": "rgb(31, 122, 70)"
+  },
+  "grammar": {
+   "netPadding": "12px 12px 10px",
+   "netBg": "rgb(250, 249, 244)",
+   "netRadius": "10px",
+   "netShadow": "rgb(221, 220, 211) 0px 0px 0px 1px, rgba(46, 52, 47, 0.05) 0px 1px 2px 0px",
+   "netH": 132,
+   "aboveNet": true
+  },
+  "nav": {
+   "label": "Download later (4.90 GB)",
+   "paren": "(4.90 GB)",
+   "parenColor": "rgb(194, 59, 54)",
+   "parenFont": "11px/500",
+   "parenRect": {
+    "left": 146,
+    "right": 199,
+    "w": 52
+   },
+   "labelOverflows": false,
+   "labelW": 156,
+   "itemRight": 226,
+   "count": "3",
+   "on": true
+  },
+  "aria": "Queue progress",
+  "knob": "scheduled",
+  "view": "later",
+  "theme": {
+   "raw": "light"
+  },
+  "viewport": [
+   1440,
+   900
+  ]
+ },
+ "scoping-all-laterset-light": {
+  "card": {
+   "hidden": true,
+   "h": 0,
+   "w": 0,
+   "padding": "8px 10px 7px",
+   "bg": "rgb(250, 249, 244)",
+   "radius": "10px",
+   "shadow": "rgb(221, 220, 211) 0px 0px 0px 1px, rgba(46, 52, 47, 0.05) 0px 1px 2px 0px",
+   "rows": [
+    {
+     "label": "Queue downloads",
+     "value": "—",
+     "h": 0
+    },
+    {
+     "label": "Downloaded",
+     "value": "—",
+     "h": 0
+    },
+    {
+     "label": "Remaining",
+     "value": "—",
+     "h": 0
+    }
+   ],
+   "rowCount": 3,
+   "hasHead": false,
+   "rowFont": "10.5px/14.175px",
+   "valFont": "11.5px/600 \"Segoe UI Variable Display\"",
+   "barH": "4px",
+   "barBg": "rgb(217, 217, 217)",
+   "fillW": "0px",
+   "pctText": "—",
+   "pctFont": "11px/650 minW 30px",
+   "pctClass": "qm-pct",
+   "pctColor": "rgb(31, 122, 70)"
+  },
+  "grammar": {
+   "netPadding": "12px 12px 10px",
+   "netBg": "rgb(250, 249, 244)",
+   "netRadius": "10px",
+   "netShadow": "rgb(221, 220, 211) 0px 0px 0px 1px, rgba(46, 52, 47, 0.05) 0px 1px 2px 0px",
+   "netH": 132,
+   "aboveNet": true
+  },
+  "nav": {
+   "label": "Download later (24.0 GB)",
+   "paren": "(24.0 GB)",
+   "parenColor": "rgb(194, 59, 54)",
+   "parenFont": "11px/500",
+   "parenRect": {
+    "left": 146,
+    "right": 199,
+    "w": 52
+   },
+   "labelOverflows": false,
+   "labelW": 156,
+   "itemRight": 226,
+   "count": "2",
+   "on": false
+  },
+  "aria": "Queue progress",
+  "knob": "laterset",
+  "view": "all",
+  "theme": {
+   "raw": "light"
+  },
+  "viewport": [
+   1440,
+   900
+  ]
+ },
+ "empty-later-light": {
+  "card": {
+   "hidden": true,
+   "h": 0,
+   "w": 0,
+   "padding": "8px 10px 7px",
+   "bg": "rgb(250, 249, 244)",
+   "radius": "10px",
+   "shadow": "rgb(221, 220, 211) 0px 0px 0px 1px, rgba(46, 52, 47, 0.05) 0px 1px 2px 0px",
+   "rows": [
+    {
+     "label": "Queue downloads",
+     "value": "—",
+     "h": 0
+    },
+    {
+     "label": "Downloaded",
+     "value": "—",
+     "h": 0
+    },
+    {
+     "label": "Remaining",
+     "value": "—",
+     "h": 0
+    }
+   ],
+   "rowCount": 3,
+   "hasHead": false,
+   "rowFont": "10.5px/14.175px",
+   "valFont": "11.5px/600 \"Segoe UI Variable Display\"",
+   "barH": "4px",
+   "barBg": "rgb(217, 217, 217)",
+   "fillW": "0px",
+   "pctText": "—",
+   "pctFont": "11px/650 minW 30px",
+   "pctClass": "qm-pct",
+   "pctColor": "rgb(31, 122, 70)"
+  },
+  "grammar": {
+   "netPadding": "12px 12px 10px",
+   "netBg": "rgb(250, 249, 244)",
+   "netRadius": "10px",
+   "netShadow": "rgb(221, 220, 211) 0px 0px 0px 1px, rgba(46, 52, 47, 0.05) 0px 1px 2px 0px",
+   "netH": 132,
+   "aboveNet": true
+  },
+  "nav": {
+   "label": "Download later",
+   "paren": null,
+   "parenColor": null,
+   "parenFont": null,
+   "parenRect": null,
+   "labelOverflows": false,
+   "labelW": 164,
+   "itemRight": 226,
+   "count": null,
+   "on": true
+  },
+  "aria": "Queue progress",
+  "knob": "idle",
+  "view": "later",
+  "theme": {
+   "raw": "light"
+  },
+  "viewport": [
+   1440,
+   900
+  ]
+ },
+ "narrow-860-laterset-light": {
+  "card": {
+   "hidden": false,
+   "h": 78,
+   "w": 180,
+   "padding": "8px 10px 7px",
+   "bg": "rgb(250, 249, 244)",
+   "radius": "10px",
+   "shadow": "rgb(221, 220, 211) 0px 0px 0px 1px, rgba(46, 52, 47, 0.05) 0px 1px 2px 0px",
+   "rows": [
+    {
+     "label": "Queue downloads",
+     "value": "24.2 GB",
+     "h": 16
+    },
+    {
+     "label": "Downloaded",
+     "value": "200 MB",
+     "h": 16
+    },
+    {
+     "label": "Remaining",
+     "value": "24.0 GB",
+     "h": 16
+    }
+   ],
+   "rowCount": 3,
+   "hasHead": false,
+   "rowFont": "10.5px/14.175px",
+   "valFont": "11.5px/600 \"Segoe UI Variable Display\"",
+   "barH": "4px",
+   "barBg": "rgb(217, 217, 217)",
+   "fillW": "0.984375px",
+   "pctText": "0.8%",
+   "pctFont": "11px/650 minW 30px",
+   "pctClass": "qm-pct",
+   "pctColor": "rgb(31, 122, 70)"
+  },
+  "grammar": {
+   "netPadding": "12px 12px 10px",
+   "netBg": "rgb(250, 249, 244)",
+   "netRadius": "10px",
+   "netShadow": "rgb(221, 220, 211) 0px 0px 0px 1px, rgba(46, 52, 47, 0.05) 0px 1px 2px 0px",
+   "netH": 132,
+   "aboveNet": true
+  },
+  "nav": {
+   "label": "Download later (24.0 GB)",
+   "paren": "(24.0 GB)",
+   "parenColor": "rgb(194, 59, 54)",
+   "parenFont": "11px/500",
+   "parenRect": {
+    "left": 0,
+    "right": 0,
+    "w": 0
+   },
+   "labelOverflows": false,
+   "labelW": 120,
+   "itemRight": 190,
+   "count": "2",
+   "on": true
+  },
+  "aria": "Queue progress",
+  "knob": "laterset",
+  "view": "later",
+  "theme": {
+   "raw": "light"
+  },
+  "viewport": [
+   860,
+   700
+  ]
+ },
+ "compact-height": {
+  "note": "the retired card's height derived from its pinned CSS terms (each term recorded); the new card's height is the live measurement above",
+  "oldTerms": {
+   "paddingTop": 12,
+   "paddingBottom": 10,
+   "headLine": 16.8,
+   "headMargin": 8,
+   "rows": [
+    17.5,
+    17.5
+   ],
+   "progMargin": 10,
+   "bar": 6
+  },
+  "oldH": 103.8,
+  "newH": 78,
+  "deltaPx": 25.8,
+  "deltaPct": 24.9,
+  "extraRow": "the new card holds THREE value rows (the owner's Remaining added) where the old held two plus a heading"
+ },
+ "fonts-longhand": {
+  "valFont": "11.5px/600 \"Segoe UI Variable Display\"",
+  "valTabular": "tabular-nums",
+  "pctFont": "11px/650",
+  "pctMinW": "30px",
+  "pctColor": "rgb(31, 122, 70)",
+  "note": "getComputedStyle().font (the shorthand) reads empty in this engine — the longhands above are the computed truth, merged into the per-knob blocks"
+ },
+ "narrow-860-label": {
+  "item": {
+   "cls": "nav-item on",
+   "text": "Download later (24.0 GB)2",
+   "w": 180
+  },
+  "label": {
+   "clientW": 120,
+   "scrollW": 120,
+   "overflowPx": 0,
+   "ellipsis": "ellipsis",
+   "renderedTail": "ater (24.0 GB)",
+   "w": 120
+  },
+  "paren": {
+   "text": "(24.0 GB)",
+   "rect": {
+    "left": 0,
+    "right": 0
+   }
+  },
+  "count": "2",
+  "cardH": 78,
+  "note": "the ≤920px narrow sidebar (this block's own 200px lane -> a 120px label lane) retires the parenthetical per the Session 13 narrow rule: display:none (the measured zero rect), the label no longer overflows (scrollW == clientW, overflowPx 0), the count chip stays — the 120px lane cannot hold 'Download later (24.0 GB)' and a clipped parenthetical would read as a truncated, misleading weight; the Queue progress card (78px) still states the full number while the later view is selected"
+ }
+}

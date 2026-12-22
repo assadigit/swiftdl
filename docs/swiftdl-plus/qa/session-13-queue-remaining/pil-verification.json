@@ -1,0 +1,115 @@
+{
+ "captures": {
+  "nav-laterset-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    247.39,
+    247.24,
+    236.95
+   ],
+   "nonwhite": 0.9998,
+   "nonblack": 1.0
+  },
+  "nav-laterset-dark.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    44.67,
+    44.87,
+    44.67
+   ],
+   "nonwhite": 0.9998,
+   "nonblack": 1.0
+  },
+  "nav-later-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    247.97,
+    247.83,
+    237.53
+   ],
+   "nonwhite": 0.9998,
+   "nonblack": 1.0
+  },
+  "nav-laterunk-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    247.95,
+    247.7,
+    237.17
+   ],
+   "nonwhite": 0.9998,
+   "nonblack": 1.0
+  },
+  "nav-queued-basket-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    246.51,
+    246.43,
+    236.19
+   ],
+   "nonwhite": 0.9998,
+   "nonblack": 1.0
+  },
+  "scoping-all-laterset-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    247.98,
+    247.76,
+    237.63
+   ],
+   "nonwhite": 0.9998,
+   "nonblack": 1.0
+  },
+  "empty-later-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    247.0,
+    247.17,
+    236.79
+   ],
+   "nonwhite": 0.9996,
+   "nonblack": 1.0
+  },
+  "narrow-860-laterset-light.png": {
+   "size": [
+    860,
+    700
+   ],
+   "mean": [
+    241.79,
+    241.53,
+    234.18
+   ],
+   "nonwhite": 1.0,
+   "nonblack": 1.0
+  }
+ },
+ "light-dark-delta-nav-laterset": {
+  "meanChannelDelta": [
+   201.6,
+   200.6,
+   195.4
+  ]
+ }
+}

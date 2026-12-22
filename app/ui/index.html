@@ -21,11 +21,21 @@
              already on disk among them (Downloaded), and the progress
              percent those two make. Rendered only while the later view is
              selected and the basket holds items; every value derives from
-             the same authoritative items array the rows render. -->
+             the same authoritative items array the rows render.
+             Session 13 (the owner's follow-up): the card compacts — the
+             heading row retired (the region keeps its accessible name, the
+             labeled rows speak for themselves) — and gains the owner's
+             Remaining row: the sum of the basket's not-yet-downloaded
+             weight (a 200 MB file with nothing on disk reads 200 MB
+             remaining, never the 0 B of the Downloaded row alone). The
+             same honesty rule as Session 11: unknown sizes never invent a
+             number (—), while the real Downloaded bytes still show. The
+             weight also rides the nav's Download later item as a red
+             parenthetical — see renderNav(). -->
         <div class="qmeta" id="qmeta" role="region" aria-label="Queue progress" hidden>
-          <div class="qm-head">Queue progress</div>
           <div class="qm-row"><span>Queue downloads</span><b id="qm-total">—</b></div>
           <div class="qm-row"><span>Downloaded</span><b id="qm-dl">—</b></div>
+          <div class="qm-row"><span>Remaining</span><b id="qm-rem">—</b></div>
           <div class="qm-prog"><div class="qm-bar" aria-hidden="true"><i id="qm-fill"></i></div><b class="qm-pct" id="qm-pct">—</b></div>
         </div>
         <div class="net" id="net" role="region" aria-label="Network">

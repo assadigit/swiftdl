@@ -3604,6 +3604,95 @@ at the repo root).
     v0.13.3, [Unreleased] empty); `docs: record Release 0.13.2
     (Session 12)`. Engine crate and every identifier untouched.
 
+81. **Session 13 — the owner's three-part follow-up the day 0.13.2
+    shipped: the Queue progress card compacted + Remaining, the nav's
+    red "Download later (20.2 GB)", and the size the Add dialog already
+    fetched.** Three asks in one message, with the owner's own
+    feasibility note ("if combining and calculating download later
+    weight without any data transaction is not feasible technically we
+    can rule it out") — answered FEASIBLE, and implemented without one.
+    All `app/ui` alone — index.html, styles.css, main.ts, mock.ts and
+    the contract harness — zero Rust, zero extension, every identifier
+    untouched (cargo **165/0/11** before and after, the no-Rust-change
+    guard; the extension harness exit 0 unchanged). **(a) The card
+    compacted** — "the queue progress box in sidebar is too big, it can
+    be compacted": the Session 11 card's heading row is retired (the
+    region keeps its aria-label; the three labeled rows speak for
+    themselves), the rows step to the **10.5px label / 11.5px value
+    band in a 1.35 line box**, the padding tightens **12/12/10 →
+    8/10/7**, the bar **6px → 4px** and the percent **12px/34 →
+    11px/30** — measured live, the card now holds THREE value rows in
+    **78px where the retired card held two in ~103.8px** (each old term
+    recorded in the evidence JSON: −25.8px, **24.9% smaller with one
+    more row**), the net widget's card grammar (panel, radius 10, the
+    card shadow) unchanged. **(b) The Remaining row** — "it doesnt show
+    the remaining download … it must combine the sum of weight of
+    remaining downloads": the third row states the basket's
+    not-yet-downloaded weight, `Σmax(0, size − downloaded)`, so a
+    200 MB file with nothing on disk reads **200 MB remaining**, never
+    the 0 B of the Downloaded row alone; honest under the same
+    Session 11 rule (unknown sizes read "—", never a partial sum that
+    would understate what is left). **(c) The nav's red parenthetical**
+    — "next to download later item a parenthesis to open and show
+    remaining download in red like 'Download later (20.2 GB)'; it only
+    shows the downloaded weight": the Download later item's label
+    carries the same remaining weight in the error ramp's own `--red`
+    (the 4.5:1-cleared token pair from the Session 10.2 a11y pass —
+    `#c23b36` light / `#f0736e` dark measured live), 11px tabular,
+    derived per render from the authoritative items through the
+    later view's own test, never replacing the item count beside it;
+    the ≤920px narrow sidebar (this block's own 200px lane — a 120px
+    label lane) **retires it outright** inside the app's own
+    narrow-mode media block, because a clipped parenthetical would
+    read as a truncated, misleading weight and the honesty rule never
+    allows one (the evidence probe measured the 35px overflow at 860px
+    BEFORE the fix; after it, zero overflow and a display:none zero
+    rect — the card keeps the full number in every width). **The
+    feasibility answer, pinned end to end in §26** — the weight needs
+    NO new data transaction because the Add dialog's own probe (the
+    fetch that already runs when a link is typed, seq-guarded) always
+    carried the size and `submitAdd` simply discarded it: Session 13
+    passes it through into `AddRequest.size`, the model field the
+    backend kept all along for "expected size, when known up front"
+    (the video-quality path already used it), guarded by a new
+    `probedUrl` so only the probed file's own URL may carry its weight
+    (an edited link never inherits the previous file's size), null
+    when unknown — and the model's number stays what it always was, a
+    display-truth the engine's own probe overwrites with the
+    authoritative total at the first transfer (manager.rs's `if total >
+    0` line, verified in-source); items added by other paths (RPC,
+    batch, grabber, magnet) keep size unknown and ride the honesty rule
+    — viewing the queue fires no fetch, now or ever. **QA**
+    (`qa/session-13-queue-remaining/`): 8 PIL-verified captures light +
+    dark (all non-blank; the light/dark pair materially different,
+    mean channel deltas 201.6 / 200.6 / 195.4) — the owner's example
+    (laterset light + dark: 24.2 GB / 200 MB / **24.0 GB** / 0.8%, nav
+    "**(24.0 GB)**"), the Session 8 single-item knob (4.60 GB / 0 B /
+    4.60 GB / 0%), the honest boundary (laterunk: — / 0 B / — / —, no
+    parenthetical), the queued basket (a live ticking moment: 7.30 /
+    1.97 / 5.32 GB, 27%), the scoping pair (the parenthetical STAYS on
+    the nav under All-downloads — it is the nav's own label — while
+    the card hides; the empty basket hides both), and the 860px
+    narrow mode (the parenthetical retired cleanly, the card intact).
+    The computed-evidence JSON carries the per-knob card truth (rows,
+    values, fonts, the 78px height, the 4px bar, the fill width, the
+    grammar vs the net widget), the parenthetical's measured colour in
+    both themes, the 156px label fit (no overflow) at wide and the
+    zero-overflow retirement at 860px, and the compact-height
+    arithmetic with every retired term. **One VLM round in two parts:
+    12/12 PASS, 0 Critical / 0 Major, no round 2** (the one nit: the
+    live queued-basket capture had ticked to 32% — internally
+    consistent, judged PASS on its own numbers). The contract pins:
+    §22's nav wiring pin flipped honestly to the `laterLabel` call
+    shape, §25's card pins flipped to the compact three-row shape,
+    and a NEW **§26 Session-13 group** (the parenthetical's derivation
+    and honesty rule, the `.ni-w` token pin, the narrow retirement,
+    the probed-size guard end to end, the mock comments' new rows).
+    Records: CHANGELOG's [Unreleased] now holds the three entries;
+    TEST-RESULTS "Session 13", PROGRESS "Session 13", VLM-RESULTS
+    "Session 13". No release, no version bump — the owner's next
+    "release it" promotes them (the fixture stays pre-set at v0.13.3).
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

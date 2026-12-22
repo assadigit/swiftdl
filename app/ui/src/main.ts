@@ -188,9 +188,24 @@ function renderNav() {
   const live = state.items.some((i) => i.status === "downloading");
   const item = (view: string, label: string, ic: string, n: number, extra = "") =>
     `<button class="nav-item ${state.view === view ? "on" : ""}" data-view="${view}"><span class="ni-icon">${ic}</span><span class="ni-label">${label}</span>${extra}<span class="ni-count">${n || ""}</span></button>`;
+  // Session 13 (the owner's ask): the Download later item states the
+  // basket's not-yet-downloaded weight in a red parenthetical right
+  // after the name — "Download later (20.2 GB)". Feasible with no new
+  // data transaction: the Add dialog's own probe already fetched the
+  // size when the link was pasted, and Session 13 passes it through
+  // submitAdd, so the sum is a pure derivation of the authoritative
+  // items like every other sidebar number. The card's honesty rule
+  // owns it — every basket item's size must be known or the
+  // parenthetical stays absent (never a partial sum that would
+  // understate what is left); it rides inside the label's ellipsis
+  // clamp and never replaces the item count beside it.
+  const laterList = state.items.filter(VIEWS.later.test);
+  const laterKnown = laterList.length > 0 && laterList.every((i) => i.size);
+  const laterRem = laterKnown ? laterList.reduce((s, i) => s + Math.max(0, (i.size || 0) - i.downloaded), 0) : null;
+  const laterLabel = laterRem != null ? `Download later <span class="ni-w">(${bytes(laterRem)})</span>` : "Download later";
   let html = item("all", "All downloads", icon("inbox"), state.items.length) +
     item("active", "In progress", icon("arrowDown"), count(VIEWS.active.test), live ? '<span class="ni-live"></span>' : "") +
-    item("later", "Download later", icon("clock"), count(VIEWS.later.test)) +
+    item("later", laterLabel, icon("clock"), laterList.length) +
     item("completed", "Completed", icon("doneCircle"), count(VIEWS.completed.test));
   const failed = count(VIEWS.failed.test);
   if (failed || state.view === "failed") html += item("failed", "Failed", icon("alert"), failed);
@@ -237,6 +252,15 @@ function renderNav() {
 // floors like the row. The card hides entirely while another view is
 // selected or the basket is empty — the view's empty state already
 // explains itself.
+// Session 13 (the owner's follow-up) adds the Remaining row: the sum
+// of each basket item's not-yet-downloaded weight (size − downloaded,
+// floored at 0) — a 200 MB file with nothing on disk reads 200 MB
+// remaining, never the 0 B the Downloaded row alone would say. The
+// same honesty rule owns it: unknown sizes render "—" and never a
+// partial sum that would understate what is left. The card also
+// compacts this session: the heading row is retired (the region keeps
+// its aria-label; the rows speak for themselves), so three rows plus
+// the 4px bar ride a tighter pad than the old two.
 function renderQueueMeta() {
   const later = state.items.filter(VIEWS.later.test);
   const show = state.view === "later" && later.length > 0;
@@ -247,6 +271,7 @@ function renderQueueMeta() {
   const dl = later.reduce((s, i) => s + (i.downloaded || 0), 0);
   $("qm-total").textContent = known ? bytes(total) : "—";
   $("qm-dl").textContent = bytes(dl);
+  $("qm-rem").textContent = known ? bytes(Math.max(0, total - dl)) : "—";
   const p = known ? Math.min(100, (dl / total) * 100) : null;
   $("qm-fill").style.width = p != null ? `${p.toFixed(2)}%` : "0%";
   const pctEl = $("qm-pct");
@@ -1426,8 +1451,12 @@ $("pal-list").addEventListener("click", (e) => { const b = target(e).closest<HTM
 $("dlg-palette").addEventListener("click", (e) => { if (e.target === $("dlg-palette")) $("dlg-palette").close(); });
 
 // ---------- composer (new download) ----------
-const add: { headers: Header[]; seq: number; timer: number; dirTouched: boolean; dir: string; info: ProbeInfo | null; suggest: string; cat: string } =
-  { headers: [], seq: 0, timer: 0, dirTouched: false, dir: "", info: null, suggest: "", cat: "Other" };
+// Session 13 adds `probedUrl`: the URL whose probe filled `info` — the
+// honest guard that only the probed file's size ever reaches the model
+// (submitAdd compares it against the submitted URL; an edited link
+// never carries the previous file's weight).
+const add: { headers: Header[]; seq: number; timer: number; dirTouched: boolean; dir: string; info: ProbeInfo | null; probedUrl: string; suggest: string; cat: string } =
+  { headers: [], seq: 0, timer: 0, dirTouched: false, dir: "", info: null, probedUrl: "", suggest: "", cat: "Other" };
 interface ComposerInput { url: string; headers?: Header[]; filename?: string | null }
 function openComposer(incoming?: ComposerInput) {
   const dlg = $("dlg-add");
@@ -1436,6 +1465,7 @@ function openComposer(incoming?: ComposerInput) {
   add.suggest = incoming?.filename || "";
   add.dirTouched = false;
   add.info = null;
+  add.probedUrl = "";
   add.cat = "Other";
   add.dir = state.settings?.downloadDir || "";
   $("add-url").value = incoming?.url || "";
@@ -1506,7 +1536,7 @@ function renderChips() {
 }
 async function probe() {
   const url = $("add-url").value.trim();
-  if (!/^(https?:\/\/|ftp:\/\/|magnet:\?)\S+/i.test(url)) { add.info = null; $("add-file").hidden = true; renderChips(); if (url) setState("error", "Paste a web link (http://, https:// or ftp://) or a magnet link"); else setState("idle"); return; }
+  if (!/^(https?:\/\/|ftp:\/\/|magnet:\?)\S+/i.test(url)) { add.info = null; add.probedUrl = ""; $("add-file").hidden = true; renderChips(); if (url) setState("error", "Paste a web link (http://, https:// or ftp://) or a magnet link"); else setState("idle"); return; }
   // A playlist page: choose which videos, and video or audio.
   if (await invoke("is_playlist_url", { url }).catch(() => false)) {
     $("dlg-add").close();
@@ -1540,6 +1570,7 @@ async function probe() {
     const category = suggested ? catOf(name, settings().categories) : info.category;
     const resolved = suggested ? { ...info, filename: name, category, dir: catDir(settings(), category) } : info;
     add.info = resolved;
+    add.probedUrl = url;
     add.cat = resolved.category;
     if (!add.dirTouched) add.dir = resolved.dir;
     // A name from the extension (e.g. the video page's title) beats a
@@ -1552,7 +1583,7 @@ async function probe() {
     setState("done");
   } catch (e) {
     if (seq !== add.seq) return;
-    add.info = null; $("add-file").hidden = true; renderChips();
+    add.info = null; add.probedUrl = ""; $("add-file").hidden = true; renderChips();
     setState("error", `Couldn't reach that link: ${e}`);
   }
 }
@@ -1710,7 +1741,19 @@ async function submitAdd(start: boolean) {
   if (sum && !/^[a-f0-9]{64}$/.test(sum)) { revealAdv(); $("add-sum").classList.add("bad"); $("add-sum").title = "A SHA-256 is 64 letters and digits"; $("add-sum").focus(); return; }
   const mirrors = $("add-mirrors").value.split(/[\s,]+/).filter(Boolean);
   if (mirrors.some((m) => !/^https?:\/\/\S+$/i.test(m))) { revealAdv(); $("add-mirrors").classList.add("bad"); $("add-mirrors").title = "Mirrors are http(s) links, separated by spaces or commas"; $("add-mirrors").focus(); return; }
-  const id = await call("add_download", { req: { url: $("add-url").value.trim(), filename, dir: add.dir || settings().downloadDir, headers: add.headers, start, checksum: sum || null, mirrors } });
+  // Session 13 (the owner's feasibility note answered): the dialog's own
+  // probe — the fetch that already ran to check the link while it was
+  // typed — carried the file's size, and passing it along is what makes a
+  // Download-later item state its weight with NO new data transaction
+  // (a fresh fetch the moment the queue is merely viewed would be one;
+  // this is not). The guard: only the probed file's own URL may carry its
+  // size (an edited link never inherits the previous file's weight), an
+  // unknown size (probe failed, magnet, RPC/batch add) passes null and
+  // rides the honesty rule as before — and the model's number stays what
+  // it always was, a display-truth the engine's own probe overwrites
+  // with the authoritative total at the first transfer.
+  const size = add.info && add.probedUrl === $("add-url").value.trim() ? add.info.size : null;
+  const id = await call("add_download", { req: { url: $("add-url").value.trim(), filename, dir: add.dir || settings().downloadDir, headers: add.headers, start, size, checksum: sum || null, mirrors } });
   $("dlg-add").close();
   if (state.view !== "all" && state.view !== "active") state.view = "all";
   select(id);

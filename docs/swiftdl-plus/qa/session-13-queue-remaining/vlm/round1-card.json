@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```json\n{\"claims\":[{\"id\":\"C1\",\"verdict\":\"PASS\",\"note\":\"The card above Network shows exactly three label-value rows (Queue downloads, Downloaded, Remaining) with no heading, followed by a thin bar and a right-aligned percent.\"},{\"id\":\"C2\",\"verdict\":\"PASS\",\"note\":\"The first image's card reads 24.2 GB / 200 MB / 24.0 GB with 0.8%, and Remaining is 24.0 GB not 0 B.\"},{\"id\":\"C3\",\"verdict\":\"PASS\",\"note\":\"The card is noticeably shorter and more compact than the Network card below and has no title of its own.\"},{\"id\":\"C4\",\"verdict\":\"PASS\",\"note\":\"In the dark image the card shows the same rows/values (24.2 GB, 200 MB, 24.0 GB, 0.8%) with the bar and percent fully legible and nothing washed out.\"},{\"id\":\"C5\",\"verdict\":\"PASS\",\"note\":\"In the queued-basket image 7.30 GB minus 2.39 GB ≈ 4.90 GB remaining and the bar fill (~32%) matches the 32% label; note the checklist's 'sub-30%' wording is slightly off since 32% is shown but internally consistent.\"},{\"id\":\"C6\",\"verdict\":\"PASS\",\"note\":\"No overlapping or clipped text and no debug/placeholder strings appear in the sidebar in the first two images; the bottom-right 'Preview · simulated downloads' badge is expected UI.\"}],\"summary\":\"All six claims pass, with the only nit being that C5's percent is 32% (slightly above 'sub-30%') while the card's arithmetic and bar remain internally consistent.\"}\n```",
+        "reasoning_content": "C5: 7.30 - 2.39 = 4.91 vs 4.90 fine; bar ~32% shown ~1/3 — consistent. C1 pass. C3: card tighter/shorter than Network? Queue card ~70px tall, Network ~110. Yes.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797949786,
+  "id": "202612222229384f401e11cd984772",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612222229384f401e11cd984772",
+  "usage": {
+    "completion_tokens": 431,
+    "completion_tokens_details": {
+      "reasoning_tokens": 65
+    },
+    "prompt_tokens": 7183,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 7614
+  }
+}
