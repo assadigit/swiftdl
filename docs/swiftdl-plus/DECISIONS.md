@@ -3164,6 +3164,54 @@ at the repo root).
     (the fixture now pre-sets v0.13.1); `docs: record Release 0.13.0
     (Session 8.2)`. Engine crate and every identifier untouched.
 
+76. **Session 9 — the row, CTA and guide polish spec authored: the
+    owner's four-finding directive, decoded and worked out to the last
+    mechanic, for Session 10 to implement.** The owner's report (chat,
+    2026-12-22, with the `ff.png` main-window screenshot, and the
+    `147.png` CTA style reference + `2.png` downloads-window screenshot
+    from the earlier design conversation): (1) the extension-setup
+    guide window has no close button; (2) the main view's row progress
+    line is too narrow — "use the stripped bar version and at more
+    width, not as much as line width for separate window of downloads,
+    but not as narrow as well"; (3) the CTAs look too flat — the
+    147.png style (subtle vertical gradient, thin darker border, soft
+    drop shadow) and "the green color for button is too saturated and
+    harsh, use milder green"; (4) the row's % is too small — "much
+    bigger like 3x 4x bigger, it's the most important information for
+    that row". This session decoded the three pictures with a VLM pass,
+    did the colour mathematics, and authored
+    `ROW-CTA-GUIDE-POLISH-SPEC.md` (Session 10 implements; base line
+    `78ccea7`). The design calls, each recorded in the spec with its
+    evidence: **the guide X** follows the settings-close (v0.9.1)
+    precedent — the same hole, the same fix, an always-visible corner
+    X on `dlg-ext`; **the row bar** rides the striped treatment at 8px
+    — the middle of the owner's range (4px today, 12px in the window),
+    which is the striped spec's own compact 8-10px scale DECISIONS #44
+    refused as "an unrelated layout change its non-goals forbid" —
+    #44's freeze is lifted for the row bar alone (the window's 12px and
+    the inspector's `.ins-bar` keep their treatments; the fill copies
+    the window's living 18.1 calibration `#177844/#2DD77C`, not the
+    pack's superseded v1 values); **the big %** inverts the 3.1
+    hierarchy rule ("never larger than the filename") — the owner's
+    ranking wins: 38px/700 digits + 20px/650 sign (3.04x; band to 44px),
+    its own right-hand block beside the text stack, the pill-clearance
+    anchor kept; **the milder green** drops the CTA saturation 51% →
+    30-32% (hue family 145-147° held) with every ratio verified:
+    resting `linear-gradient(180deg, #46825F, #3A7152)` (white label
+    4.55:1 / 5.73:1, delta 5.7 lightness points vs the ref's 6.3),
+    edge ring `inset 0 0 0 1px #2C5842` (1.79:1 vs the top stop — the
+    ref's 1.63 idiom), shadow `0 2px 4px rgba(58,113,82,.32)`, hover
+    one step deeper `#427A59 → #33684D` (5.05:1 / 6.51:1) — and the
+    owner-directed exception to styles.css's "No gradients" principle,
+    granted to the `.btn.primary` family alone; every other surface
+    stays flat. Docs-only session: no code changed, so no battery
+    re-run (the Session 7 precedent — the standing green record at the
+    v0.13.0 cut state covers this tree); the four changes ship in
+    Session 10 with the full battery before and after, the cargo count
+    165/0/11 as the no-Rust-change guard. `[Unreleased]` stays empty
+    until Session 10 fills it. Records: PROGRESS "Session 9",
+    NEXT-SESSION rewritten (the next session implements the spec).
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

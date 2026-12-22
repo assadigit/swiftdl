@@ -546,6 +546,53 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 9 — the row, CTA and guide polish spec authored for Session 10 (2026-12-22)
+
+A spec-authoring session, per the owner's directive: "Create Spec for
+this changes, then implement them in the next session, give me prompt
+to initiate the session". No code changed; the four findings become
+`ROW-CTA-GUIDE-POLISH-SPEC.md` (DECISIONS #76), worked out to the last
+mechanic so Session 10 is a straight implementation pass:
+
+- **The owner's four findings, decoded from the three chat pictures**
+  (VLM pass this session): the extension guide (`dlg-ext`) has no
+  close button; the main row's progress line is a 4px hairline (the
+  window's striped bar is 12px — the owner wants the middle, striped);
+  the CTAs are flat `#287C4D` (51% saturation — "too saturated and
+  harsh"; the 147.png reference wants a subtle gradient + thin darker
+  border + soft shadow); the row's `5%` is 12.5px — smaller than the
+  15px filename, exactly inverted from the owner's ranking.
+- **The spec's design calls:** the guide X per the settings-close
+  (v0.9.1) precedent (absolute top-right, the `.set-x` geometry, one
+  onclick line); the row bar at **8px pill** with the window's living
+  striped calibration (`#177844/#2DD77C`, 150deg 20px period, 1s/40px
+  crawl, static sheen; paused/failed/queued pairs; the quiet
+  `#D9D9D9/#505050` rail) — DECISIONS #44's freeze lifted for the row
+  bar alone, the inspector's `.ins-bar` explicitly excluded; the big %
+  at **38px/700 + 20px/650 sign** (3.04x; calibration band to 44px) as
+  its own right-hand block beside the text stack, state colours kept,
+  the pill-clearance anchor kept, row min-height 58 → 62px; the milder
+  CTA green at 30-32% saturation with every ratio verified (resting
+  `#46825F → #3A7152`, white 4.55:1/5.73:1; ring `#2C5842`; hover one
+  step deeper `#427A59 → #33684D`) — the owner-directed gradient
+  exception granted to `.btn.primary` alone, both windows, one
+  class-level change.
+- **Session 10's contract** is the spec's §0: all four changes in
+  `app/ui` alone (zero Rust, zero extension — cargo 165/0/11 as the
+  no-Rust-change guard), the full battery before and after, QA
+  captures light + dark with the no-occlusion hover pin and a VLM
+  round, `[Unreleased]` filled, records as DECISIONS #77; no release
+  until the owner says so.
+
+Sandbox note: the whole clone was lost to another recycle — re-cloned
+from origin (assadigit/swiftdl) at `78ccea7`, identity and token
+re-established. Docs-only: no battery re-run (the Session 7 precedent
+— the standing green record at the v0.13.0 cut state covers this
+tree, which differs from it by these docs alone).
+
+**Risks / blockers:** none.
+
+
 ## Session 8.2 — Release 0.13.0 cut on the owner's "wrap up this session + do the regular push commit deploy and releases" directive (2026-12-22)
 
 The download-later basket's release, cut in a fresh sandbox (the whole
