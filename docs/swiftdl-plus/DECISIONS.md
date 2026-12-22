@@ -3494,6 +3494,116 @@ at the repo root).
     UX-REFRESH §7 lane; the fixture stays pre-positioned at v0.13.2.
     Engine crate and every identifier untouched.
 
+80. **Session 12 — the README states the fork; Release 0.13.2 cut on the
+    owner's "wrap up push commit deploy and release" directive
+    (2026-12-22).** Two asks in one message: "edit the readme of project,
+    write down the UI and UX and functions additions and differences of
+    this version vs the original swiftdl", then "wrap up push commit
+    deploy and release" — with `[Unreleased]` holding exactly the two
+    Session 11 entries, a patch-level cut on the 0.13.x line:
+    **v0.13.2**. **(a) The README** — the upstream product page
+    rewritten as this fork's statement, committed as `aac99fd`: the
+    header names SwiftDL+ and credits the original (harshsinghsv/
+    swiftdl) with the fork point pinned honestly (v0.6.5, the last
+    upstream commit — the first fork work, the file-type gate, shipped
+    as 0.7.0); a new "What's different in SwiftDL+" section between
+    the hero and the pitch, grouped by theme with the introducing
+    release named per group (the interface v0.8.0/v0.9.0/v0.9.10/
+    v0.13.1; queue control v0.12.0; Download Later v0.13.0–v0.13.2;
+    notifications and sounds v0.9.0; file-type control v0.7.0 +
+    Torrents v0.11.0; updates and trust v0.9.13/v0.10.0; accessibility
+    v0.9.0) and closed with the honest "what did NOT change" (the
+    engine untouched, every identifier unchanged — `com.swiftdl.app`,
+    the extension and native-messaging IDs, registry keys, app-data
+    paths — so saves, profiles and extension setups carry straight
+    over, same MIT license); the repo links point at
+    assadigit/swiftdl throughout (badges, the download button, the
+    official-source note, the clone URL), the dead CI badge retired
+    (the Actions wall means it would never read green), and the
+    download table states the platform truth (the Windows installer
+    published; macOS/Linux pending the wall, the original's releases
+    still available there); the upstream launch video kept (it
+    demonstrates the shared engine), the License section credits
+    Harsh Singh by name, the Firefox paragraph adds this fork's
+    per-release `.xpi`. **(b) The cut** — the version strings 0.13.1 →
+    0.13.2 across the five places (workspace Cargo.toml, the three
+    swiftdl-* Cargo.lock blocks, tauri.conf.json, extension/
+    manifest.json), the release_json_maps_to_the_update fixture
+    repositioned one version above the app again (**v0.13.3**; every
+    fixture URL and asset filename correct as carried — no
+    stale-filename repair), CHANGELOG [Unreleased] → [0.13.2] -
+    2026-12-22 with the compare-link pair. **Battery green before and
+    after, identical counts** — pre-cut baseline vite 604 ms / npm
+    check exit 0 (every group green incl. §23's 24px/13px pins and
+    §25's qmeta card) / extension harness exit 0 / cargo **165/0/11**
+    (app 149, engine 16), matching the Session 11 standing green
+    record exactly; the same at the cut state — vite 625 ms, the
+    repositioned fixture green on the first pass. Commit `ed8fab9`,
+    tag `v0.13.2` pushed, tree clean and synced. **The wall re-tested
+    fresh at the tag:** the v0.13.2 dispatch returned the same 422
+    "Actions has been disabled for this repository" — the wall now
+    spans **twelve tags** (v0.9.9 through v0.13.2). **The Windows
+    installer cross-built out-of-CI the 0.13.1 way**, every recorded
+    wall honored and none new: the sandbox recycle had taken exactly
+    two pieces — the xwin splat (rebuilt through the surviving
+    ~/.cargo xwin 0.10.0 binary and its own HTTP cache, the same pin:
+    SDK 10.0.26100, default symlink layer, the windows.h
+    case-collision symlink verified) and 7-Zip (the Debian 7zip 25.01
+    deb re-downloaded via apt-get download + dpkg -x, run by its
+    absolute path) — while /tmp/llvm (the trixie LLVM 20.1.8 set),
+    /tmp/nsiswin (NSIS 3.11-1 through the NSISDIR/NSIS_PATH
+    Windows-layout tree), /tmp/pcstub (both appindicator stub names,
+    the Libs: -L line), /tmp/sysroot and the 1.2 GB warm windows
+    target cache all survived the recycle; the toolchain smoke-tested
+    before the big build (clang-cl compiled windows.h, lld-link
+    linked a PE32+ x64 exe against the splat CRT/SDK), the linux
+    target wiped for disk as ever, the frontend built fresh before the
+    build, CARGO_BUILD_JOBS=1, ';'-separated INCLUDE/LIB with clang's
+    intrinsic headers first, RC=llvm-rc, OPENSSL_NO_SSE2_FOR_TESTING,
+    tauri CLI 2.13.1 via npx. **The release build ran 10m 33s** (the
+    release profile) + NSIS: **SwiftDL_0.13.2_x64-setup.exe,
+    7,098,458 bytes PE32 GUI NSIS (+5,086 vs 0.13.1), sha256
+    326d51fda1f1817724fceef235a36323f778a5d2135b0ba6014e62db8c30f1d4**,
+    unsigned like the CI default. **The embedded frontend verified at
+    the 0.13.0 standard** — all EIGHTEEN dist files byte-exact inside
+    the shipped exe (395,761 bytes of streams over the eighteen, +700
+    vs 0.13.1 — the Session 11 UI riding): every asset's exact brotli
+    9.1.1 q9 stream reproduced with the same crate pair the codegen
+    builds with (BrotliCompress at the codegen's release compression
+    settings) and found in the binary at its offset; both HTML files
+    through the codegen's own dom_query parse +
+    inject_nonce_token(Flag(false)) + serialize transform
+    (tauri-utils 2.10.2, html-manipulation-2). The extension legs
+    verified inside the installer: the chromium leg byte-identical to
+    the tag source (13 files), every firefox-leg source identical, the
+    firefox manifest semantically identical to the release xpi's
+    jq-built copy, both manifests 0.13.2, the four-scheme filter
+    (`https?|ftp|magnet`) + the magnet hand-off (background.js),
+    MIME_EXT (popup.js + content.js) and the Torrents group + torrent
+    chip (filetypes.js) in both legs. The compiled literals verified:
+    both assadigit/swiftdl URLs (LATEST + the /releases/download/
+    allowlist path), harshsinghsv absent, update-progress, .part,
+    com.swiftdl.app, 0.13.2, move_to_later, the shutdown warning
+    (Turning off this computer), and the frontend set (Start/Pause/
+    Resume queue, Cancel shutdown, the runtime-assembled Postpone
+    label, Move to Download later, Download later) through the
+    byte-exact streams. **Published live (latest, release 492898373),
+    4 assets** — the exe + the extension zip + the firefox xpi +
+    SHA256SUMS.txt assembled exactly as the checksums job would, from
+    the API-re-downloaded assets (octet-stream Accept alone plus -L;
+    local, re-download and GitHub upload digests all agree,
+    three-way); the create-or-get discipline applied at the REST layer
+    (GET by tag → 404 → POST draft → upload → publish), no parallel
+    drafts. The unauthenticated public download re-verified: **200,
+    7,098,458 bytes, the same sha256**. The macOS/Linux installers
+    stay honestly pending the twelve-tag wall; the release note
+    carries the honest create-or-get-first lane. Records: TEST-RESULTS
+    "Session 12", PROGRESS "Session 12", VLM-RESULTS "Session 12"
+    (no pixels changed — no VLM round; Session 11's 16/16 covers the
+    shipped UI), NEXT-SESSION rewritten (the fixture now pre-sets
+    v0.13.3, [Unreleased] empty); `docs: record Release 0.13.2
+    (Session 12)`. Engine crate and every identifier untouched.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

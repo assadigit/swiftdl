@@ -546,6 +546,104 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 12 — the README states the fork; Release 0.13.2 cut and published (2026-12-22)
+
+The owner's two-in-one directive: "edit the readme of project, write
+down the UI and UX and functions additions and differences of this
+version vs the original swiftdl" + "wrap up push commit deploy and
+release" — with [Unreleased] holding exactly the two Session 11
+entries, cut as **v0.13.2**. The sandbox had recycled since Session 11
+— re-synced at `eb535c1` (no re-clone needed, tree clean); the
+~/.cargo toolchain, /tmp/sysroot, /tmp/llvm, /tmp/nsiswin and
+/tmp/pcstub SURVIVED the recycle and were re-verified; the xwin splat
+and 7-Zip were rebuilt (the two pieces a recycle takes).
+
+- **The README (`aac99fd`)** — the upstream product page rewritten as
+  this fork's statement: the header names SwiftDL+ and credits the
+  original (harshsinghsv/swiftdl) with the fork point pinned honestly
+  (v0.6.5, the last upstream commit; the first fork work — the
+  file-type gate — shipped as 0.7.0); a new "What's different in
+  SwiftDL+" section between the hero and the pitch, grouped by theme
+  with the introducing release named per group (the interface
+  v0.8.0/v0.9.0/v0.9.10/v0.13.1; queue control v0.12.0; Download Later
+  v0.13.0–v0.13.2; notifications and sounds v0.9.0; file-type control
+  v0.7.0 + Torrents v0.11.0; updates and trust v0.9.13/v0.10.0;
+  accessibility v0.9.0) and closed with the honest "what did NOT
+  change" (the engine untouched, every identifier unchanged so saves,
+  profiles and extension setups carry straight over, same MIT
+  license); the repo links point at assadigit/swiftdl throughout
+  (badges, download, the official-source note, the clone URL), the
+  dead CI badge retired (the Actions wall means it would never read
+  green), and the download table states the platform truth (the
+  Windows installer published; macOS/Linux pending the wall, the
+  original's releases still available there); the upstream launch
+  video kept (it demonstrates the shared engine), the License section
+  credits Harsh Singh by name, the Firefox paragraph adds this fork's
+  per-release `.xpi`.
+- **The cut (`ed8fab9`)** — version strings 0.13.1 → 0.13.2 across the
+  five places (workspace Cargo.toml, the three swiftdl-* Cargo.lock
+  blocks, tauri.conf.json, extension/manifest.json), the
+  release_json_maps_to_the_update fixture repositioned one version
+  above the app again (**v0.13.3**; every fixture URL and asset
+  filename correct as carried), CHANGELOG [Unreleased] → [0.13.2] -
+  2026-12-22 with the compare-link pair. Battery green before and
+  after, identical counts (**cargo 165/0/11** — app 149, engine 16;
+  vite 604/625 ms; npm check exit 0 with §23's and §25's pins
+  standing; extension harness exit 0), the repositioned fixture green
+  on the first pass. Commit `ed8fab9`, tag `v0.13.2` pushed, tree
+  clean and synced.
+- **The wall re-tested fresh at the tag** — the v0.13.2 dispatch 422
+  "Actions has been disabled for this repository"; the wall now spans
+  **twelve tags** (v0.9.9–v0.13.2).
+- **The Windows installer cross-built out-of-CI the 0.13.1 way**
+  (10m 33s release profile + NSIS): SwiftDL_0.13.2_x64-setup.exe,
+  7,098,458 bytes PE32 GUI NSIS (+5,086 vs 0.13.1), sha256
+  326d51fd…c30f1d4, unsigned. The recycle took exactly two pieces —
+  the xwin splat (rebuilt through the surviving xwin 0.10.0 binary
+  and its HTTP cache, the same pin: SDK 10.0.26100, default symlink
+  layer, the windows.h case-collision symlink verified) and 7-Zip
+  (the Debian 7zip 25.01 deb re-downloaded, run by its absolute
+  path) — every other recorded wall honored and none new: the
+  toolchain smoke-tested before the big build (clang-cl windows.h +
+  lld-link PE32+ x64), ';'-separated INCLUDE/LIB, RC=llvm-rc,
+  OPENSSL_NO_SSE2_FOR_TESTING, the appindicator stub .pc entries
+  (both names), CARGO_BUILD_JOBS=1, NSIS 3.11-1 through the
+  NSISDIR/NSIS_PATH tree, tauri CLI 2.13.1 via npx.
+- **Verified at the 0.13.1 standard** — all EIGHTEEN dist files
+  byte-exact inside the shipped exe (395,761 bytes of streams, +700
+  vs 0.13.1 — the Session 11 UI riding; both HTMLs through the
+  codegen's dom_query + inject_nonce_token(Flag(false)) + serialize
+  transform, tauri-utils 2.10.2 html-manipulation-2, the brotli
+  9.1.1 q9 pair); the extension legs inside the installer (chromium
+  byte-identical, every firefox-leg source identical, the firefox
+  manifest semantically = the xpi's jq-built copy, both manifests
+  0.13.2, four-scheme + magnet + MIME_EXT + Torrents in both legs);
+  the compiled literals (both assadigit/swiftdl URLs, harshsinghsv
+  absent, update-progress, .part, com.swiftdl.app, 0.13.2,
+  move_to_later, the shutdown warning + the frontend set through the
+  byte-exact streams).
+- **Published live (latest, release 492898373), 4 assets** — the exe +
+  the extension zip + the firefox xpi + SHA256SUMS.txt assembled
+  exactly as the checksums job would, from the API-re-downloaded
+  assets (octet-stream Accept alone plus -L; local, re-download and
+  GitHub upload digests all agree, three-way); the create-or-get
+  discipline at the REST layer (GET by tag → 404 → POST draft →
+  upload → publish), no parallel drafts; the unauthenticated public
+  download re-verified (200, 7,098,458 bytes, byte-identical). The
+  macOS/Linux installers stay honestly pending the twelve-tag wall
+  with the honest create-or-get-first lane in the release notes.
+- DECISIONS #80; TEST-RESULTS "Session 12"; VLM-RESULTS "Session 12"
+  (no pixels changed — no round; Session 11's 16/16 covers the shipped
+  UI); NEXT-SESSION.md rewritten — the fixture now pre-sets v0.13.3,
+  [Unreleased] is empty, and the carried item is the twelve-tag wall.
+  The owner's next directive is the next session.
+
+**Risks / blockers:** the account-level Actions hold (nothing to do
+with the code) — now twelve tags; the three stale non-main branches
+(docs/filetype-gate, feature/filetype-gate-s1, docs-reverify-2026-12-16)
+and the two pre-SwiftDL+ draft releases (v0.9.4, v0.9.6) remain left
+for the owner.
+
 ## Session 11 — the % sized down 37% and the Download-later sidebar card (2026-12-22)
 
 The owner's two follow-ups arriving the day v0.13.1 shipped, both

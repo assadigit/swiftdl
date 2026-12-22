@@ -1,3 +1,15 @@
+## Session 12 — no VLM round: the session changed no pixels (2026-12-22)
+
+The README-fork-statement + Release 0.13.2 session: docs and version
+strings only — `app/ui` and every other pixel-bearing surface untouched
+since Session 11's green evidence. No VLM round was needed or run; the UI
+that ships in v0.13.2 is exactly the UI `qa/session-11-queue-meta/`
+documented and this file's "Session 11" round signed off (16/16 PASS,
+0 Critical / 0 Major) — the calmer 24px/13px percentage and the
+Download-later Queue progress card. The one artifact this session did
+touch is the README itself, a text document; it was reviewed as text
+(links, headings, the honest platform claims), not with the VLM.
+
 ## Session 11 (the % sized down + the Download-later sidebar card) — one round in two parts, 16/16 PASS, 0C/0M, no round 2 (2026-12-22)
 
 Eleven captures in `qa/session-11-queue-meta/` (1440×900 light +
