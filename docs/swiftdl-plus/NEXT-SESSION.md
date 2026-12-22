@@ -1,37 +1,34 @@
 # SwiftDL+ — Next Session Prompt
 
-> **No open directive.** The queue-control implementation pack
-> (`SWIFTDL-QUEUE-CONTROL-IMPLEMENTATION-PACK.zip`, commit `f82e37b`)
-> shipped as v0.12.0 (Sessions 0–6, DECISIONS #65–#72), Session 7 was
-> the post-0.12.0 wrap-up (DECISIONS #73), and **Session 8 (DECISIONS
-> #74) shipped the download-later basket** on the owner's bug report +
-> design directive ("go with your recommendations"): the `later` pause
-> origin, `move_to_later`, Start queue lighting for download-later work
-> (even while transfers run), Start download no longer releasing a
-> paused queue (the expedite mechanic), and the redefined In progress /
-> Download later sidebar views — spec
-> `DOWNLOAD-LATER-BASKET-SPEC.md`, battery 165/0/11 cargo + 23 check
-> groups, QA in `qa/session-8-later/` (VLM two rounds 0C/0M).
-> **Nothing was released:** `[Unreleased]` in `CHANGELOG.md` now holds
-> the later-basket entries, and the owner's next "release it" cuts them
-> per the standing lane below. The owner's next directive is the next
-> session.
+> **No open directive.** Session 8 (DECISIONS #74) shipped the
+> download-later basket, and **Session 8.2 (DECISIONS #75) cut it as
+> v0.13.0** on the owner's "wrap up this session" + "do the regular
+> push commit deploy and releases" directive: published live (latest,
+> release 492145065, 4 assets — the cross-built Windows installer + the
+> extension zip + the firefox xpi + SHA256SUMS.txt), the battery green
+> at the cut state exactly as at the Session 8 close (165/0/11 cargo,
+> 23 check groups, extension exit 0), the embedded frontend verified
+> one level deeper than the house standard (all EIGHTEEN dist files
+> byte-exact inside the shipped exe). `[Unreleased]` is now empty and
+> the `release_json_maps_to_the_update` fixture pre-sets **v0.13.1**.
+> The owner's next directive is the next session.
 >
-> **If the owner says "release it":** cut per the
-> UX-REFRESH-AND-UPSTREAM-MIRROR-SPEC §7 flow the 0.9.9–0.12.0 cuts
-> used — bump the five version places (workspace Cargo.toml, the three
-> swiftdl-* Cargo.lock blocks, tauri.conf.json, extension/manifest.json),
-> reposition the `release_json_maps_to_the_update` fixture one version
-> above, move `[Unreleased]` to the dated heading with the compare-link
-> pair, tag, build, publish, and record in DECISIONS/PROGRESS/
-> TEST-RESULTS — including the honest **out-of-CI Windows installer**
-> path while the Actions capacity wall stands (every dispatch 422 since
-> v0.9.9, nine tags; the 0.12.0 recipe — apt.llvm.org's LLVM 20.1.8
-> line, the xwin splat VC 14.44.17.14 + SDK 10.0.26100, NSIS 3.11-1 —
-> is recorded in TEST-RESULTS.md "Session 6 / 6.2", including the
-> eight-file embedded-frontend verification). Test the wall fresh
-> before assuming it: dispatch `release.yml` on the new tag and read
-> the answer.
+> **If the owner says "release it":** cut per the UX-REFRESH-AND-
+> UPSTREAM-MIRROR-SPEC §7 flow the 0.9.9–0.13.0 cuts used — but only
+> whatever `[Unreleased]` has accumulated by then (an empty cut offers
+> every user an update with nothing behind it; the Session 7 precedent
+> applies). The mechanics: bump the five version places (workspace
+> Cargo.toml, the three swiftdl-* Cargo.lock blocks, tauri.conf.json,
+> extension/manifest.json), reposition the
+> `release_json_maps_to_the_update` fixture one version above, move
+> `[Unreleased]` to the dated heading with the compare-link pair, tag,
+> dispatch `release.yml` on the tag fresh (read the answer — the wall
+> below), and fall back to the out-of-CI Windows path while it stands
+> (the 0.13.0 recipe is recorded in TEST-RESULTS "Session 8 / 8.2" and
+> DECISIONS #75, including this session's new walls: ';'-separated
+> INCLUDE/LIB, the 7z absolute-path rule, makensis's NSISDIR override,
+> the octet-stream-only asset re-download, resolve-not-POST at the
+> publish), then record in DECISIONS/PROGRESS/TEST-RESULTS.
 
 ---
 
@@ -43,37 +40,31 @@ mirror plan closed with **v0.10.0** (DECISIONS #55–#59), the post-plan
 owner passes ran through **v0.11.0** (Sessions 24–25.3, DECISIONS
 #60–#64), the seven-session queue-control pack shipped as **v0.12.0**
 (Sessions 0–6, DECISIONS #65–#72), Session 7 wrapped up without a cut
-(DECISIONS #73), and **Session 8 shipped the download-later basket**
-(DECISIONS #74, `DOWNLOAD-LATER-BASKET-SPEC.md`): "Download later" is
-the queue's own class now — a fourth pause origin `later`, the
-`move_to_later` command (row pill, item menu, bulk menu), Start queue
-lighting whenever waiting-or-later work exists (even while transfers
-run), Resume queue and the schedule's opening releasing the basket,
-Start download starting itself under a held queue without un-pausing
-it (the transient expedite set), and the In progress (transferring +
-temporary pauses) / Download later (waiting, basket, hold's work)
-sidebar views with their pure derivations and contract tests. The
-battery at the Session 8 close: cargo **165/0/11** (app 149, engine 16),
-npm check **23 contract groups**, extension harness green — the current
+(DECISIONS #73), and Session 8 (DECISIONS #74,
+`DOWNLOAD-LATER-BASKET-SPEC.md`) shipped the download-later basket,
+which **Session 8.2 released as v0.13.0** (DECISIONS #75): the `later`
+pause origin, `move_to_later`, Start queue lighting whenever
+waiting-or-later work exists, Start download's expedite set, the
+redefined In progress / Download later sidebar views. The battery at
+the v0.13.0 cut state: cargo **165/0/11** (app 149, engine 16), npm
+check **23 contract groups**, extension harness green — the current
 tree is exactly that state.
 
 **The one carried item:** the account-level Actions capacity wall —
-every dispatch 422 since v0.9.9, re-tested fresh at the Session 7
-wrap-up on all nine tags (v0.9.9–v0.12.0, all 422 "Actions has been
-disabled for this repository") — holds the macOS/Linux installers of
-v0.9.9 through v0.12.0 pending. Each of those release bodies carries
-its honest pending-platforms note. **The re-run lane's recorded first
-task (DECISIONS #73, pinned by a live probe):** release.yml's
-create-release job POSTs a NEW draft release for the dispatched tag,
-and GitHub answers 201 with a parallel empty draft even when the tag's
-published release exists — so a capacity-returned dispatch would strand
-the installers on a parallel draft while the tag-resolved
-extension/checksums jobs keep serving the published release. When
-capacity returns: first land the small create-or-get fix in release.yml
-(resolve the tag's existing release first and use its id; POST only
-when none exists), verify it with the first live dispatch, then
-dispatch the nine tags, then remove each release's pending note by
-hand. The lane stays the owner's to trigger.
+every dispatch 422 since v0.9.9, re-tested fresh at the v0.13.0 cut —
+now spans **ten tags** (v0.9.9 through v0.13.0) and holds their
+macOS/Linux installers pending. Each release body carries its honest
+pending-platforms note; the v0.13.0 note states the honest lane (the
+older notes' "attach automatically" claim was disproved by the Session
+7 probe and is not repeated). **When capacity returns:** first land
+the small create-or-get fix in release.yml (resolve the tag's existing
+release first and use its id; POST only when none exists), verify it
+with the first live dispatch, then dispatch the ten tags, then remove
+each release's pending note by hand. The lane stays the owner's to
+trigger. The housekeeping items also remain: three stale non-main
+branches (docs/filetype-gate, feature/filetype-gate-s1,
+docs-reverify-2026-12-16) and two pre-SwiftDL+ draft releases (v0.9.4,
+v0.9.6, invisible to the public).
 
 **Session 8's honest boundaries (for whatever touches this next):**
 old saves' download-later items read as user-paused and stay that way
@@ -85,10 +76,11 @@ item waits as ordinary queued work under the hold).
 ## Repository state
 
 - Branch `main`, direct commits, no force-push (DECISIONS #1). HEAD at
-  the Session 8 records (this commit) on the download-later basket
-  feature commit, on the Session 7 wrap-up records `861da4d`, on the
-  0.12.0 release record `f67590f`, on the chore(release) commit
-  `c7dc4d6`. The tag `v0.12.0` is pushed; the tree was clean and
+  the Session 8.2 records (this commit) on the release chore
+  `7747e5c` (tag `v0.13.0`, pushed), on the Session 8 records
+  `fe4b393`, on the Session 8 feature `7bb573f`, on the Session 7
+  wrap-up records `861da4d`, on the 0.12.0 release record `f67590f`,
+  on the chore(release) commit `c7dc4d6`. The tree was clean and
   synced at each push.
 - The engine, browser integration, native messaging, persistence,
   queueing and resume were never replaced (the later basket extended
@@ -97,16 +89,14 @@ item waits as ordinary queued work under the hold).
   extension/native-messaging IDs, app-data paths, registry keys,
   updater identifiers, tauri.conf productName/bundle identifiers) is
   unchanged; user-facing labels read SwiftDL+.
-- The user-facing changelog is `CHANGELOG.md` — **`[Unreleased]` holds
-  the Session 8 entries** (the download-later basket, the two redefined
-  views, the two Start-semantics changes); the fixture pre-sets
-  v0.12.1. The full session history lives in `PROGRESS.md`
-  (newest-first section list) and `DECISIONS.md` (numbered, #74 the
-  latest at this writing).
-- Observed and left for the owner (Session 7's sweep): three stale
-  non-main branches (docs/filetype-gate, feature/filetype-gate-s1,
-  docs-reverify-2026-12-16) and two pre-SwiftDL+ draft releases
-  (v0.9.4, v0.9.6, invisible to the public).
+- The user-facing changelog is `CHANGELOG.md` — **`[Unreleased]` is
+  empty** (v0.13.0 took the Session 8 entries); the fixture pre-sets
+  **v0.13.1**. The full session history lives in `PROGRESS.md`
+  (newest-first section list) and `DECISIONS.md` (numbered, #75 the
+  latest at this writing). The latest QA dir is `qa/session-8-later/`.
+- **v0.13.0 is live** (latest, release 492145065,
+  https://github.com/assadigit/swiftdl/releases/tag/v0.13.0): 4 assets,
+  the public download re-verified byte-identical.
 
 ## The standing rules (every future session)
 
@@ -135,6 +125,11 @@ item waits as ordinary queued work under the hold).
    sandbox cannot reach archive.org — the LLVM 20.1.8 cross-build line
    comes from apt.llvm.org's trixie pool; zstd is not preinstalled —
    extract it from the Debian deb before unpacking Arch packages).
+   The out-of-CI Windows build's own walls are in DECISIONS #75:
+   ';'-separated INCLUDE/LIB for clang-cl/lld-link; 7-Zip by absolute
+   path (a bare `7z` loses its codecs); makensis honors NSISDIR;
+   asset re-downloads need octet-stream Accept alone plus -L; resolve
+   the existing draft, never POST a parallel one.
 3. Preserve the engine and identifiers; keep the frozen checkpoints
    frozen unless the owner explicitly directs; honest, evidence-backed
    QA (PIL-verified captures + VLM rounds for visual work); direct

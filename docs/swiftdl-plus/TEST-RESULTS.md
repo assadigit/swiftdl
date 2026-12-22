@@ -1,3 +1,20 @@
+## Session 8 / 8.2 — the battery at the release state; the basket ships as v0.13.0 (2026-12-22)
+
+The download-later basket's release, cut per the UX spec §7 lane on the
+owner's wrap-up + release directive. Sandbox rebuilt from scratch per
+SETUP-RUST-ENV.md (rustup stable 1.100.1, 80-deb sysroot, npm ci).
+
+| Check | Result |
+|---|---|
+| Pre-cut baseline (HEAD `fe4b393`, before any change) | **PASS** — vite 538 ms / 10 modules; npm check 23 contract groups; extension exit 0; cargo 165/0/11 (app 149, engine 16) — matches the Session 8 standing green record exactly |
+| Battery at the cut state (tag `v0.13.0`, commit `7747e5c`) | **PASS** — identical counts: vite 585 ms, npm check 23 contract groups, extension exit 0, cargo 165/0/11 (app 149, engine 16); the repositioned fixture (v0.13.1) green on the first pass, `release_json_maps_to_the_update` included |
+| The wall, re-tested fresh at the tag | release.yml workflow_dispatch (ref main, input tag v0.13.0) → **422** "Actions has been disabled for this repository" — the wall now spans ten tags (v0.9.9–v0.13.0) |
+| Local windows-latest leg | **PASS** — the cross-compile from the v0.13.0 tag worktree green (release cargo build 11m 18s) + the NSIS bundle: **SwiftDL_0.13.0_x64-setup.exe, 7,095,932 bytes PE32 GUI NSIS (-1,636 vs 0.12.0), sha256 02ee8457cfbcde57c2ec01ee1aa41ba6f2d156aff0c58d7faa1af4f7ab6132cb**, unsigned like the CI default. Recipe: the 0.12.0 way (apt.llvm.org trixie LLVM 20.1.8; the xwin 0.10.0 splat, SDK 10.0.26100 with the default symlink layer; clang-cl through the MSVC INCLUDE/LIB env vars — **';'-separated**; lld-link; RC=llvm-rc; OPENSSL_NO_SSE2_FOR_TESTING; the appindicator stub .pc carrying the Libs: line; CARGO_BUILD_JOBS=1; NSIS 3.11-1 via Debian nsis + nsis-common through an NSISDIR Windows-layout tree; nsis_tauri_utils v0.6.1 fetched by the tauri CLI 2.13.1 via npx) with this session's deltas recorded in DECISIONS #75 (libclang-common-20-dev, libclang1-20 + llvm-20-linker-tools, the 7z absolute-path rule, makensis's NSISDIR override) |
+| Embedded frontend | **PASS, one level deeper than the 0.12.0 standard** — all **EIGHTEEN** dist files byte-exact inside the shipped exe (the payload extracted with 7z first): every asset's exact brotli 9.1.1 q9 stream reproduced with the same crate the codegen builds with and found in the binary at its offset; both HTML files through the codegen's own dom_query parse + inject_nonce_token(Flag(false)) + serialize transform (tauri-utils 2.10.2, html-manipulation-2) — serialized 37,892 bytes → 8,627-byte stream and 1,494 → 616, byte-exact in the exe |
+| Extension legs inside the installer | **PASS** — the chromium leg byte-identical to the tag source; the firefox manifest semantically identical to the release xpi's jq-built copy; both manifests 0.13.0; the four-scheme filter + the magnet hand-off in background.js, MIME_EXT in popup.js + content.js, and the Torrents group + torrent chip in filetypes.js — in both legs |
+| Compiled literals | **PASS** — in the app binary: both assadigit/swiftdl URLs (LATEST + the /releases/download/ allowlist path), harshsinghsv absent, update-progress, .part, com.swiftdl.app, 0.13.0, move_to_later; in the embedded frontend: Start/Pause/Resume queue, Cancel shutdown, the runtime-assembled Postpone label, Move to Download later, Download later, the shutdown warning (Turning off this computer) |
+| Published release | **v0.13.0 live (latest, release 492145065)** — 4 assets: SwiftDL_0.13.0_x64-setup.exe + swiftdl-extension.zip + swiftdl-firefox.xpi + SHA256SUMS.txt, assembled exactly as the checksums job would from the API-re-downloaded assets (all three hashes match the local builds and GitHub's upload digests agree); the unauthenticated public download re-verified: **200, 7,095,932 bytes, the same sha256**. The macOS/Linux installers honestly pending the ten-tag Actions wall, with the honest create-or-get-first lane recorded in the release notes |
+
 ## Session 8 — the download-later basket battery (2026-12-22)
 
 The owner's bug report + design directive, shipped per

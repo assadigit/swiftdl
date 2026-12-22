@@ -3075,6 +3075,95 @@ at the repo root).
     [Unreleased] holds the user-facing entries — no release cut (the
     owner said nothing about one; the fixture stays at v0.12.1).
 
+75. **Session 8.2 — Release 0.13.0: the download-later basket ships
+    (2026-12-22).** The owner's "wrap up this session" + "do the
+    regular push commit deploy and releases" directive, arriving with
+    `[Unreleased]` holding the Session 8 basket: a feature-level cut on
+    the 0.10.0/0.11.0/0.12.0 line — **v0.13.0**. The cut: the version
+    strings 0.12.0 → 0.13.0 across the five places (workspace
+    Cargo.toml, the three swiftdl-* Cargo.lock blocks, tauri.conf.json,
+    extension/manifest.json), the release_json_maps_to_the_update
+    fixture repositioned one version above the app again (v0.13.1) and
+    its asset filename repaired (the 0.12.0 cut had left
+    SwiftDL_0.11.1_x64-setup.exe stale in the URL — a small cleanup
+    inside a touched file), CHANGELOG [Unreleased] → [0.13.0] -
+    2026-12-22 with the compare-link pair. **Battery green at the cut
+    state, identical to the pre-cut baseline this session** (fresh
+    sandbox rebuilt per SETUP-RUST-ENV.md, Rust 1.100.1): vite 585 ms,
+    npm check **23 contract groups**, extension harness exit 0, cargo
+    test --workspace **165/0/11** (app 149, engine 16) — the
+    repositioned fixture green on the first pass. Commit `7747e5c`,
+    tag `v0.13.0` pushed, tree clean and synced. **The wall re-tested
+    fresh at the tag:** the v0.13.0 dispatch returned the same 422
+    "Actions has been disabled for this repository" — the wall now
+    spans **ten tags** (v0.9.9 through v0.13.0). **The Windows
+    installer cross-built out-of-CI the 0.12.0 way**, with this
+    session's honest recipe deltas (all recorded for the next recycled
+    sandbox): apt.llvm.org's trixie LLVM 20.1.8 — the record's
+    "libclang-common-20" resolves to **libclang-common-20-dev**, and
+    clang-20's Depends added libclang1-20 + llvm-20-linker-tools;
+    **INCLUDE/LIB must be ';'-separated** (clang-cl/lld-link parse
+    MSVC-style lists; a colon-joined path is one nonexistent giant
+    directory — aws-lc-sys's 'windows.h' not found was the symptom);
+    7-Zip must run by its **absolute path** (it resolves 7z.so next to
+    argv[0]; a bare `7z` from PATH silently loses the codecs and
+    cannot parse NSIS); makensis honors **NSISDIR** (the compiled-in
+    /usr/share/nsis is overridden by pointing NSISDIR at a
+    Windows-install-layout tree of the Debian nsis 3.11-1 +
+    nsis-common share tree); the REST asset re-download needs
+    Authorization + `Accept: application/octet-stream` **alone**
+    (an inherited vnd.github+json Accept turns the download into an
+    asset-metadata JSON fetch) and `-L` for the CDN redirect; and the
+    publish **resolved the existing draft instead of POSTing a
+    parallel one** — the create-or-get discipline applied manually at
+    the REST layer. Everything else exactly the 0.12.0 recipe: xwin
+    0.10.0 splat (SDK 10.0.26100, default symlink layer, the
+    windows.h case-collision symlink verified), clang-cl through the
+    MSVC env with clang's own intrinsic headers first, lld-link,
+    llvm-rc, OPENSSL_NO_SSE2_FOR_TESTING, the appindicator stub .pc
+    carrying the Libs: line, CARGO_BUILD_JOBS=1, nsis_tauri_utils
+    v0.6.1 fetched by the tauri CLI (2.13.1 via npx). **The release
+    cargo build 11m 18s** (0.12.0: 10m 53s):
+    **SwiftDL_0.13.0_x64-setup.exe, 7,095,932 bytes PE32 GUI NSIS
+    (-1,636 vs 0.12.0), sha256 02ee8457cfbcde57c2ec01ee1aa41ba6f2d15
+    6aff0c58d7faa1af4f7ab6132cb**, unsigned like the CI default.
+    **The embedded frontend verified one level deeper than the 0.12.0
+    standard** — all **EIGHTEEN** dist files byte-exact inside the
+    shipped exe (0.12.0 verified eight): every asset's exact brotli
+    9.1.1 q9 stream reproduced with the same crate the codegen uses
+    and found in the binary; both HTML files through the codegen's own
+    dom_query parse + nonce-injection + serialize transform (tauri-
+    utils 2.10.2, html-manipulation-2) — serialized 37,892 bytes →
+    8,627-byte stream and 1,494 → 616, byte-exact in the exe. The
+    extension legs verified inside the installer: the chromium leg
+    byte-identical to the tag source, the firefox manifest
+    semantically identical to the release xpi's jq-built copy, both
+    manifests 0.13.0, the four-scheme filter + magnet hand-off
+    (background.js), MIME_EXT (popup.js + content.js) and the Torrents
+    group + torrent chip (filetypes.js) in both legs. The compiled
+    literals verified in the app binary: both assadigit/swiftdl URLs
+    (LATEST + the /releases/download/ allowlist path — host+path
+    parsing, so no full https://github.com prefix literal exists),
+    harshsinghsv absent, update-progress, .part, com.swiftdl.app,
+    0.13.0, move_to_later; the queue-control + Session-8 frontend set
+    (Start/Pause/Resume queue, Cancel shutdown, the runtime-assembled
+    Postpone label — "Postpone 10 minutes" is a template, never a
+    static literal — Move to Download later, Download later, and the
+    shutdown warning "Turning off this computer"). **Published live
+    (latest, release 492145065), 4 assets** — the exe + the extension
+    zip + the firefox xpi + SHA256SUMS.txt assembled exactly as the
+    checksums job would, from the API-re-downloaded assets (all three
+    hashes match the local builds and GitHub's own upload digests);
+    the unauthenticated public download re-verified: **200, 7,095,932
+    bytes, the same sha256**. The macOS/Linux installers stay honestly
+    pending the ten-tag wall; the release note carries the honest
+    lane — the create-or-get fix lands first, then the dispatches
+    (the 0.12.0 note's "attach automatically" claim was disproved by
+    the Session 7 probe and is not repeated). Records: TEST-RESULTS
+    "Session 8 / 8.2", PROGRESS "Session 8.2", NEXT-SESSION rewritten
+    (the fixture now pre-sets v0.13.1); `docs: record Release 0.13.0
+    (Session 8.2)`. Engine crate and every identifier untouched.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

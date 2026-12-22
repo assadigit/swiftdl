@@ -546,6 +546,56 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 8.2 — Release 0.13.0 cut on the owner's "wrap up this session + do the regular push commit deploy and releases" directive (2026-12-22)
+
+The download-later basket's release, cut in a fresh sandbox (the whole
+clone was lost to a sandbox recycle — re-cloned from origin, token
+refreshed by the owner, environment rebuilt per SETUP-RUST-ENV.md).
+
+- **The cut** — the version strings 0.12.0 → 0.13.0 across the five
+  places, the release_json_maps_to_the_update fixture repositioned one
+  version above the app again (v0.13.1) with its stale asset filename
+  repaired, CHANGELOG [Unreleased] → [0.13.0] - 2026-12-22 with the
+  compare-link pair. Battery green before and after, identical counts
+  (165/0/11 cargo, 23 check groups, extension exit 0, vite 585 ms at
+  the cut). Commit `7747e5c`, tag `v0.13.0` pushed, tree clean.
+- **The wall re-tested fresh at the tag** — the v0.13.0 dispatch 422
+  "Actions has been disabled for this repository"; the wall now spans
+  ten tags (v0.9.9–v0.13.0).
+- **The Windows installer cross-built out-of-CI the 0.12.0 way**
+  (11m 18s release build + NSIS): SwiftDL_0.13.0_x64-setup.exe,
+  7,095,932 bytes PE32 GUI NSIS, sha256 02ee8457…312cb, unsigned.
+  The recipe's new walls are all recorded in DECISIONS #75
+  (';'-separated INCLUDE/LIB, the 7z absolute-path rule, makensis's
+  NSISDIR override, the octet-stream-only re-download, resolve-not-
+  POST at the publish).
+- **Verified one level deeper than the 0.12.0 standard** — all
+  EIGHTEEN dist files byte-exact inside the shipped exe (brotli 9.1.1
+  q9 streams; both HTML files through the codegen's dom_query nonce
+  transform, serialized 37,892 → 8,627 and 1,494 → 616); the
+  extension legs inside the installer (chromium byte-identical,
+  firefox semantically identical, both manifests 0.13.0, four-scheme
+  + magnet + MIME_EXT + Torrents in both legs); the compiled literals
+  (both assadigit/swiftdl URLs, harshsinghsv absent, update-progress,
+  .part, com.swiftdl.app, 0.13.0, move_to_later, and the
+  queue-control + Session-8 frontend set).
+- **Published live (latest, release 492145065), 4 assets** — the exe
+  + the extension zip + the firefox xpi + SHA256SUMS.txt exactly as
+  the checksums job would, from the API-re-downloaded assets; the
+  unauthenticated public download re-verified (200, byte-identical).
+  The macOS/Linux installers stay honestly pending with the honest
+  create-or-get-first lane in the release notes (the "attach
+  automatically" claim of the older notes is not repeated).
+- DECISIONS #75; TEST-RESULTS fold-in ("Session 8 / 8.2");
+  NEXT-SESSION.md rewritten — the fixture now pre-sets v0.13.1, and
+  the carried item is the ten-tag wall. The owner's next directive is
+  the next session.
+
+**Risks / blockers:** the account-level Actions hold (nothing to do
+with the code); the three stale non-main branches and the two
+pre-SwiftDL+ draft releases remain left for the owner.
+
+
 ## Session 8 — The download-later basket: the dead Start button fixed, the pause-vs-postpone weighting, and the two redefined sidebar views (2026-12-22)
 
 The owner's bug report and design directive (chat, 2026-12-22): a
