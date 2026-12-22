@@ -54,18 +54,26 @@ assert.ok(dialog.includes('<select id="c-cat">'), "Category must remain an edita
 assert.ok(dialog.includes('$("c-cat").onchange'), "changing the category must still be wired");
 
 // 7. The theme contract: the SwiftDL+ kit palette (MASTER-IMPLEMENTATION-PLAN
-//    §5). Dark is the kit graphite ladder; the primary action is the kit
-//    green in both themes; light stays warm stone. Light/dark readable
-//    splits are recorded in docs/swiftdl-plus/DECISIONS.md #10.
+//    §5). Dark is the kit graphite ladder; the primary action stays in the
+//    house emerald family in both themes; light stays warm stone. Light/dark
+//    readable splits are recorded in docs/swiftdl-plus/DECISIONS.md #10.
+//    Session 10 flip (ROW-CTA-GUIDE-POLISH-SPEC §5, DECISIONS #77 — the
+//    §18-family pattern, explained here never silently): --primary-bg was
+//    the flat #287C4D; the owner's "too saturated and harsh, use milder
+//    green" drops the CTA to the milder pair's mid #407A59 (the resting
+//    gradient #46825F → #3A7152 rides straight on .btn.primary; the token
+//    keeps the family's flat reference point). --accent/--green keep
+//    #287C4D on light: the milder pair directs the CTA alone, not progress,
+//    selection or focus.
 const css = fs.readFileSync(path.join(root, "app", "ui", "src", "styles.css"), "utf8");
 const dark = css.slice(css.indexOf('[data-theme="dark"]'));
 assert.ok(/--bg: #212121/.test(dark) && /--sidebar: #262626/.test(dark) && /--panel: #2B2B2B/.test(dark) && /--elev: #303030/.test(dark), "the dark surfaces must be the kit graphite ladder (#212121 → #262626 → #2B2B2B → #303030)");
 assert.ok(/--text: #ECECEC/.test(dark) && /--text-2: #A5A5A5/.test(dark), "the dark text ramp must be the kit primary/secondary greys");
 assert.ok(/--accent: #36A765/.test(dark), "the dark progress/interactive green is the kit downloading green");
-assert.ok(/--primary-bg: #287C4D/.test(dark), "the dark primary button background must be the kit primary green, not white");
+assert.ok(/--primary-bg: #407A59/.test(dark), "the dark primary token is the Session 10 milder pair's mid #407A59 (DECISIONS #77), not white");
 assert.ok(/--amber: #E9A13A/.test(dark), "the dark paused state is the kit amber");
 const light = css.slice(0, css.indexOf('[data-theme="dark"]'));
-assert.ok(/--primary-bg: #287C4D/.test(light), "the light primary button background must be the kit primary green, not black");
+assert.ok(/--primary-bg: #407A59/.test(light), "the light primary token is the Session 10 milder pair's mid #407A59 (DECISIONS #77), not black");
 assert.ok(/--accent: #287C4D/.test(light) && /--green: #287C4D/.test(light), "the light greens sit on the kit primary green (readable split; #36A765 fails AA on light surfaces)");
 assert.ok(/--bg: #F2F1EB/.test(light) && /--panel: #FAF9F4/.test(light), "the light surfaces must be the kit warm stone palette");
 
@@ -116,16 +124,23 @@ assert.ok(/add-sum"\)\.value\.trim\(\)\.toLowerCase\(\)/.test(mts) && /add-mirro
 assert.ok(/checksum: sum \|\| null, mirrors/.test(mts), "the composer's add_download request must carry checksum and mirrors");
 assert.ok(html.includes('id="add-later"'), "Download later must remain a composer action");
 
-// 10. The Start/Download button: solid kit green with a subtle shadow and no
-//    texture in BOTH surfaces (spec §6) — background is flat (no gradient
-//    image), the shadow is one soft drop in the button's own green.
+// 10. The Start/Download button: the owner's 147.png CTA style in the milder
+//    green (Session 10 flip — ROW-CTA-GUIDE-POLISH-SPEC §5, DECISIONS #77,
+//    superseding this group's old flat/no-gradient contract, explained here
+//    never silently): BOTH surfaces ride the one class-level .btn.primary
+//    restyle — the subtle vertical gradient pair, the thin darker edge
+//    ring, the soft family-coloured drop shadow; the per-download window
+//    keeps only its size rung (its old flat box-shadow override line is
+//    retired), so the two windows' primary buttons never fork.
 const btnCss = css.slice(css.indexOf(".btn.primary"), css.indexOf(".btn.danger"));
-assert.ok(/--primary-bg/.test(btnCss), "the primary button background must be the flat token green");
-assert.ok(!/gradient|url\(/i.test(btnCss.replace(/\/\*[\s\S]*?\*\//g, "")), "the primary button must carry no texture/gradient");
-assert.ok(/box-shadow: 0 1px 2px/.test(btnCss) || /\.btn\.primary:not\(:disabled\) \{ box-shadow: 0 1px 2px/.test(css), "the primary button must have a subtle shadow (spec §6)");
+assert.ok(/\.btn\.primary \{ background: linear-gradient\(180deg, #46825F, #3A7152\); color: var\(--primary-text\); \}/.test(css), "the primary button's resting surface must be the milder-green pair's vertical gradient (#46825F → #3A7152 — the 147.png style, DECISIONS #77)");
+assert.ok(/\.btn\.primary:hover:not\(:disabled\) \{ background: linear-gradient\(180deg, #427A59, #33684D\); \}/.test(css), "hover must be one distinct deeper step of the pair (#427A59 → #33684D), not just opacity");
+assert.ok(/\.btn\.primary:active:not\(:disabled\)[^\n]*opacity: \.9;[^\n]*box-shadow: inset 0 0 0 1px #2C5842, 0 1px 2px rgba\(58, 113, 82, \.32\);/.test(css), "active must dip the pair to hover, flatten the shadow to 0 1px 2px, and keep opacity .9");
+assert.ok(/\.btn\.primary:not\(:disabled\) \{ box-shadow: inset 0 0 0 1px #2C5842, 0 2px 4px rgba\(58, 113, 82, \.32\); \}/.test(css), "the primary button must carry the thin darker edge ring (inset 1px #2C5842) plus the soft family-coloured drop shadow (0 2px 4px, 32% alpha — the 147.png idioms)");
+assert.ok(/\.btn\.primary kbd \{ background: color-mix\(in srgb, var\(--primary-text\) 12%, transparent\);/.test(css), "the kbd inside the primary button keeps its translucent treatment on the new gradient surface");
 const dcss = fs.readFileSync(path.join(root, "app", "ui", "src", "download.css"), "utf8");
-assert.ok(/\.d-foot \.btn\.primary[^\n]*box-shadow: 0 1px 2px/.test(dcss), "the confirm window's Start download must have a subtle shadow (spec §6)");
-assert.ok(!/gradient|url\(/i.test(dcss.split(".d-foot .btn.primary")[1]?.slice(0, 200) || ""), "the Start download button must carry no texture");
+assert.ok(/\.d-foot \.btn\.primary \{ padding: 0 24px; font-weight: 600; \}/.test(dcss), "the confirm window's Start download override must hold only its size rung — the gradient, ring and shadow inherit from .btn.primary (the old flat box-shadow override is retired, Session 10 §5)");
+assert.ok(!/\.d-foot \.btn\.primary[^\n]*box-shadow/.test(dcss), "the confirm window must not fork its own shadow off the class-level CTA restyle");
 
 // 11. Search (Session 5.2, spec §8 / TESTING-AND-ACCEPTANCE "Category/search"):
 //     a live header field filters the list by partial, case-insensitive
@@ -635,12 +650,16 @@ console.log("Per-download footer action row holds (Session 14.1: the run card's 
   assert.ok(num(wbtn, "width: ") === 28 && num(wbtn, "height: ") === 24, "the window-bar buttons' size stays untouched (Session 19 exclusion)");
   assert.ok(num(wbtn, "border-radius: ") >= 8, `.w-btn rounds to r8, found ${wbtn} (Session 19)`);
 
-  // §10's primary locks must hold verbatim after the rounding.
+  // §10's primary locks after the rounding, as amended Session 10
+  // (ROW-CTA-GUIDE-POLISH-SPEC §5, DECISIONS #77 — flipped here in its
+  // group, never silently): the old flat-green/no-gradient locks are
+  // superseded by the owner's 147.png-style milder-green restyle, which
+  // must survive the Session 19 rounding exactly as §10 pins it.
   const btnCss20 = css20.slice(css20.indexOf(".btn.primary"), css20.indexOf(".btn.danger"));
-  assert.ok(/--primary-bg/.test(btnCss20), "the primary button background stays the flat token green after the Session 19 rounding");
-  assert.ok(!/gradient|url\(/i.test(btnCss20.replace(/\/\*[\s\S]*?\*\//g, "")), "the primary button still carries no texture/gradient after the Session 19 rounding");
-  assert.ok(/box-shadow: 0 1px 2px/.test(btnCss20), "the primary button keeps its one soft 0 1px 2px shadow after the Session 19 rounding");
-  assert.ok(/\.d-foot \.btn\.primary[^\n]*box-shadow: 0 1px 2px/.test(dcss20), "the confirm window's Start download keeps its subtle shadow after the Session 19 rounding");
+  assert.ok(/linear-gradient\(180deg, #46825F, #3A7152\)/.test(btnCss20), "the primary button's milder-green gradient pair survives the Session 19 rounding (Session 10 §5)");
+  assert.ok(!/url\(/i.test(btnCss20.replace(/\/\*[\s\S]*?\*\//g, "")), "the primary button still carries no url() texture after the Session 19 rounding (the vertical gradient pair is the one owner-directed exception, Session 10 §5)");
+  assert.ok(/inset 0 0 0 1px #2C5842, 0 2px 4px rgba\(58, 113, 82, \.32\)/.test(btnCss20), "the primary button keeps its edge ring + soft drop shadow after the Session 19 rounding (Session 10 §5)");
+  assert.ok(!/\.d-foot \.btn\.primary[^\n]*box-shadow/.test(dcss20), "the confirm window's Start download inherits the class-level CTA restyle after the Session 19 rounding (no forked shadow, Session 10 §5)");
 
   // The exclusions keep their own geometry (the system is buttons-only).
   for (const [sel, pin] of [
@@ -1700,4 +1719,76 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   assert.ok(mock22.includes("move_to_later:") && mock22.includes('it.pauseOrigin = "later"'), "the mock mirrors the basket");
   assert.ok(mock22.includes('q === "later"'), "the owner's scenario has a preview case");
   console.log("Session 8 later-basket contract holds (§22: In-progress/Download-later bucket derivations exhaustive and disjoint across every state and origin, the Move-to-later eligibility matrix, sidebar/pill/menu wiring, command bridge, mock parity)");
+}
+
+// 23. Session 10 (ROW-CTA-GUIDE-POLISH-SPEC — the owner's four-finding
+//     directive, DECISIONS #77): the guide's corner X, the row bar's
+//     striped 8px middle scale, the row's big %, and (with §10/§20's
+//     flipped pins) the milder-green CTA. All four changes live in app/ui
+//     alone — zero Rust, zero extension — so the cargo 165/0/11 count is
+//     the session's no-Rust-change regression guard (stated in
+//     TEST-RESULTS "Session 10", not re-pinnable here).
+{
+  const html23 = html;
+  const css23 = css;
+  const mts23 = mts;
+  const dcss23 = dcss;
+
+  // (a) The extension guide's corner X (§2): the settings-close precedent —
+  //     an always-visible close, the same one-liner every composer X uses.
+  assert.ok(html23.includes('class="sq-btn guide-x" id="ext-x" title="Close (Esc)" aria-label="Close the extension guide">'), "dlg-ext must carry the corner X button (sq-btn + guide-x, the settings-close geometry)");
+  const guideForm = html23.slice(html23.indexOf('id="dlg-ext"'), html23.indexOf('id="dlg-delete"'));
+  assert.ok(guideForm.includes('id="ext-x"'), "the X lives inside the dlg-ext form");
+  assert.ok(/^\s*#dlg-ext form \{ position: relative; \}$/m.test(css23), "the guide's form gets position:relative so the X anchors to it");
+  assert.ok(/^\s*\.guide-x \{ position: absolute; top: 10px; right: 12px; z-index: 1; \}$/m.test(css23), "the X rides the settings-close geometry (absolute, top 10 / right 12)");
+  assert.ok(/\$\("ext-x"\)\.onclick = \(\) => \$\("dlg-ext"\)\.close\(\);/.test(mts23), "the X closes dlg-ext through the standard one-liner wiring");
+  assert.ok(guideForm.includes('<button value="close" class="btn">Done</button>'), "the footer Done stays (the X adds an exit, never replaces one)");
+  assert.ok(/<form method="dialog">/.test(guideForm), "the guide keeps method=dialog, so Esc still closes it natively");
+  assert.ok(/\$\("dlg-ext"\)\.open\) \$\("dlg-ext"\)\.close\(\);/.test(mts23), "the connect auto-close stays (the extension connecting still dismisses the guide)");
+
+  // (b) The row's % — its own right-hand block with the digit/sign split (§4).
+  const mk23 = mts23.slice(mts23.indexOf("function makeRow"), mts23.indexOf("function set(el"));
+  assert.ok(mk23.includes('<div class="r-lines"><div class="r-text"><div class="r-main"></div><div class="r-meta"></div></div><span class="rpct"></span></div>'), "the row markup restructures: r-lines = r-text stack + the rpct block beside it");
+  const nl23 = mts23.slice(mts23.indexOf("function nameLine"), mts23.indexOf("// The row's % block"));
+  assert.ok(!/rpct|%\}/.test(nl23.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\/\/.*$/gm, "")), "nameLine no longer carries the inline % (name + ext chip + error only)");
+  const up23 = mts23.slice(mts23.indexOf("function updatePct"), mts23.indexOf("// Line 2"));
+  assert.ok(up23.includes('e.innerHTML = show ? `<b>${p}</b><span class="pct-sign">%</span>` : "";'), "the % renders with the digit/sign split (big digits, smaller sign)");
+  assert.ok(up23.includes('e.className = show ? `rpct ${it.status}` : "rpct";'), "the % block carries the per-status state class per tick");
+  assert.ok(/const show = p != null && it\.status !== "completed";/.test(up23), "the % never renders for completed rows");
+  assert.ok(/const p = it\.size \? Math\.floor\(pct\(it\)\) : null;/.test(up23) && /if \(el\._k\[4\] !== key\)/.test(up23), "the % never renders for unknown sizes (indeterminate) and updates through the cached slot");
+  const pctRule = (css23.match(/\.rpct \{[^}]*\}/) || [""])[0];
+  assert.ok(/font: 700 38px\/1 var\(--font-display\)/.test(pctRule), "the % digits are 38px/700 display font (the owner's 3-4x ranking, spec §4)");
+  assert.ok(/min-width: 86px/.test(pctRule) && /text-align: right/.test(pctRule), "the % block keeps its right edge steady (86px min-width sized for 100%)");
+  assert.ok(/^\s*\.rpct \.pct-sign \{ font-size: 20px; font-weight: 650; \}$/m.test(css23), "the % sign reads at 20px/650 beside the 38px digits");
+  assert.ok(/^\s*\.rpct:empty \{ display: none; \}$/m.test(css23), "an empty % block collapses (completed/unknown-size rows keep their old geometry)");
+  assert.ok(/^\s*\.r-lines \{ display: flex; align-items: center;/m.test(css23), "r-lines is the row flex: the % sits centered beside the text stack");
+  assert.ok(/^\s*\.r-text \{ display: flex; flex-direction: column;/m.test(css23), "the old text column becomes .r-text");
+  assert.ok(css23.includes(".rpct.paused { color: var(--amber); }") && css23.includes(".rpct.queued { color: var(--muted); }") && css23.includes(".rpct.error { color: var(--red); }"), "the % state colours stay (paused amber, queued muted, failed red)");
+
+  // (c) The row bar — the striped treatment at the middle scale (§3):
+  //     the window's living 18.1 calibration verbatim, at 8px.
+  assert.ok(/^\s*\.row \.rbar \{ height: 8px; border-radius: 999px; background: #D9D9D9;/m.test(css23), "the row bar rides the compact 8px pill (the owner's middle scale, #44's freeze lifted for the row alone)");
+  assert.ok(css23.includes(':root[data-theme="dark"] .row .rbar { background: #505050;'), "the row bar's dark track is the window's soft #505050 rail");
+  assert.ok(css23.includes(".row .rbar.dl:not(.indet) i {") && css23.includes("repeating-linear-gradient(150deg, #177844 0 9px, #2DD77C 10px, #2DD77C 19px, #177844 20px)"), "the downloading fill copies the window's striped calibration verbatim");
+  assert.ok(css23.includes("animation: lpb-stripes 1s linear infinite;"), "the striped crawl rides the fill while downloading");
+  assert.ok(css23.includes("@keyframes lpb-stripes { from { background-position: 0 0; } to { background-position: 40px 0; } }"), "the crawl copies into styles.css — one exact 40px horizontal period per cycle");
+  assert.ok(css23.includes(".row .rbar.dl:not(.indet) i::after,") && css23.includes("rgba(236, 255, 246, .13)"), "the segbar's restrained static gloss rides the striped fills");
+  assert.ok(css23.includes(".row .rbar.paused i {") && css23.includes("repeating-linear-gradient(150deg, #8F6209 0 9px, #B4770E 10px, #B4770E 19px, #8F6209 20px)"), "paused is the window's amber pair, static");
+  assert.ok(css23.includes(".row .rbar.failed i {") && css23.includes("repeating-linear-gradient(150deg, #A32F2B 0 9px, #C23B36 10px, #C23B36 19px, #A32F2B 20px)"), "failed is the window's red pair, static");
+  assert.ok(css23.includes(".row .rbar.queued i {") && css23.includes("linear-gradient(180deg, #A6ABA3, #82867F 40%, #6F736C)"), "queued is the window's neutral grey gradients, static");
+  assert.ok(!/\.rbar\.dl i::after/.test(css23) && !/\.rbar\.dl i \{ box-shadow/.test(css23), "the travelling sheen and the 6px glow rules are retired (re-scoped to the inspector, never left on the shared classes)");
+  assert.ok(/^\s*\.rbar \{ position: relative; grid-area: 2 \/ 1 \/ 3 \/ 4; \}$/m.test(css23), "the shared .rbar skeleton keeps only position + grid-area (geometry is per-surface now)");
+  assert.ok(!/\.rbar\.paused i \{ background: var\(--amber\); \}/.test(css23) && !/\.rbar\.failed i \{ background: var\(--red\); opacity: \.75; \}/.test(css23), "no shared flat state rule may remain (the row forked to stripes)");
+  assert.ok(/^\s*\.ins-bar \{ height: 4px; border-radius: 2px; background: var\(--track\);/m.test(css23), "the inspector's .ins-bar keeps its frozen 3.1 geometry (4px, --track)");
+  assert.ok(/^\s*\.ins-bar\.failed i \{ background: var\(--red\); opacity: \.75; \}$/m.test(css23), "the inspector's failed state is stated explicitly (it rode the retired shared rule before the fork)");
+  assert.ok(css23.includes(".ins-bar.dl i { box-shadow: 0 0 6px 0 color-mix(in srgb, var(--accent-2) 45%, transparent); }"), "the inspector keeps the soft downloading glow");
+  // The end-of-sheet guard is the LAST prefers-reduced-motion block in the
+  // sheet (earlier single-purpose guards sit inline near their rules).
+  const rm23 = css23.slice(css23.lastIndexOf("@media (prefers-reduced-motion: reduce)"));
+  assert.ok(/\.row \.rbar\.dl:not\(\.indet\) i \{ animation: none; \}/.test(rm23), "reduced-motion parks the row's striped crawl (the end-of-sheet guard)");
+  assert.ok(/\.ins-bar\.dl i::after \{ content: none; animation: none; \}/.test(rm23), "the guard's sheen/glow rules follow the inspector to its new scope");
+  assert.ok(/^\s*\.row\.with-bar \{ grid-template-columns: 34px minmax\(0, 1fr\) 100px; height: auto; min-height: 62px;/m.test(css23), "the with-bar rows grow to 62px min-height (the bar's four extra px)");
+  assert.ok(dcss23.includes("Session 10 addendum (ROW-CTA-GUIDE-POLISH-SPEC §3, DECISIONS #77)"), "download.css's DECISIONS #44 paragraph carries its honest addendum (the row now rides the compact scale; the window's 12px stays)");
+
+  console.log("Session 10 row/CTA/guide polish contract holds (§23: the guide's corner X with every exit intact, the row bar's striped 8px pill at the window's living calibration with the inspector's frozen 3.1 excluded, the big 38px % as its own right-hand block that never renders for completed/indeterminate rows, and the milder-green CTA pair via §10/§20's flipped pins — app/ui alone, cargo 165/0/11 the no-Rust-change guard)");
 }

@@ -2,7 +2,11 @@
    Sidebar on the window background, content in an inset card, fine borders,
    small medium-weight type, quiet grey metadata. Neutral buttons; one green
    used only for the primary download action, progress, selection and focus.
-   Warm mineral light theme, neutral graphite dark theme. No gradients.
+   Warm mineral light theme, neutral graphite dark theme. Flat surfaces
+   everywhere — the ONE owner-directed exception (Session 10,
+   ROW-CTA-GUIDE-POLISH-SPEC §5, DECISIONS #77): the .btn.primary CTA
+   family's subtle 147.png-style vertical gradient, granted to that family
+   alone; nothing else in the app has one.
    Palette source: swiftdl-plus-implementation-kit-v2 (MASTER-IMPLEMENTATION-PLAN
    §5); light/dark splits that keep small text readable are in DECISIONS.md #10. */
 
@@ -34,8 +38,15 @@
   --accent-soft: #E5EFE7;
   --accent-text: #1F7A46;
   --on-accent: #ffffff;
-  --primary-bg: #287C4D;
-  --primary-hover: #237347;
+  /* Session 10 (ROW-CTA-GUIDE-POLISH-SPEC §5, DECISIONS #77): the CTA
+     tokens shrink to the milder pair's mids — the resting gradient
+     `#46825F → #3A7152` (mid #407A59) and the hover pair
+     `#427A59 → #33684D` (mid #3A7153) go straight on .btn.primary; the
+     tokens stay the family's flat reference points (hue 145-147° held,
+     saturation 51% → ~31% — the "milder green" the owner asked for).
+     Theme-identical, as the pair serves both themes. */
+  --primary-bg: #407A59;
+  --primary-hover: #3A7153;
   --primary-text: #ffffff;
   --btn-bg: rgba(46, 52, 47, .055);
   --btn-hover: rgba(46, 52, 47, .095);
@@ -76,8 +87,8 @@
   --accent-soft: #393D3A;
   --accent-text: #4CAF7D;
   --on-accent: #ffffff;
-  --primary-bg: #287C4D;
-  --primary-hover: #237347;
+  --primary-bg: #407A59;
+  --primary-hover: #3A7153;
   --primary-text: #ffffff;
   --btn-bg: #252525;
   --btn-hover: #333333;
@@ -330,10 +341,11 @@ kbd {
   transition: background .06s;
 }
 /* Bar rows carry two text lines + the bar: 17px name line + 15px metrics +
-   4px bar + 2 gaps + 8px breathing ≈ 58px — a calm step up from the 46px
-   compact rows, kept minimal so the list stays dense (spec §4.2 "without
-   visual crowding"). */
-.row.with-bar { grid-template-columns: 34px minmax(0, 1fr) 100px; height: auto; min-height: 58px; padding: 6px 18px 7px; }
+   8px striped bar + 2 gaps + 8px breathing ≈ 62px — a calm step up from
+   the 46px compact rows, kept minimal so the list stays dense (spec §4.2
+   "without visual crowding"; the four extra px are the Session 10 owner
+   -directed 8px bar, up from the retired 4px hairline). */
+.row.with-bar { grid-template-columns: 34px minmax(0, 1fr) 100px; height: auto; min-height: 62px; padding: 6px 18px 7px; }
 /* Session 10.2 — the 820px scaling pass: at the minimum window width with
    the detail panel open (820 − 200 sidebar − 320 inspector ≈ 98px for the
    name line), the with-bar rows' reserved pill gutter (the 3.1 geometry,
@@ -391,7 +403,12 @@ kbd {
 .r-tile .r-type svg.ic { width: 20px; height: 20px; }
 .r-status { position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); box-shadow: inset 0 0 0 1px var(--border); }
 .r-status .status { width: 13px; height: 13px; }
-.r-lines { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; grid-area: 1 / 2; }
+/* Session 10 (§4): r-lines becomes a row flex — the text stack (.r-text,
+   the old column) on the left, the % block beside it, vertically centered
+   across both lines; completed rows' empty % collapses to nothing, so the
+   compact single-line form keeps its exact old geometry. */
+.r-lines { display: flex; align-items: center; gap: 12px; min-width: 0; grid-area: 1 / 2; }
+.r-text { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; flex: 1 1 auto; }
 .r-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .r-name { font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 64px; }
 /* Completed rows read quieter than active ones (spec §4.1) — the filename
@@ -402,12 +419,24 @@ kbd {
    (S3-6): one size down, capped so a long server message ellipsizes before
    it can crowd the filename out of the line. */
 .r-err { color: var(--red); font-size: 11.5px; font-weight: 450; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; max-width: min(46%, 300px); }
-/* The active row's primary numeric cue: the percentage rides at line 1's
-   right edge, state-colored (downloading green, paused amber, queued muted,
-   failed red) per the approved reference — never larger than the filename,
-   so the name keeps the hierarchy. On bar rows the % parks just left of the
-   reserved hover gutter so the revealed pill never occludes it. */
-.rpct { margin-left: auto; flex: none; margin-right: 8px; font-size: 12.5px; font-weight: 550; color: var(--accent-text); font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; }
+/* The row's % — the most important number on the row (Session 10, the
+   owner's ranking: "much bigger like 3x 4x bigger, it's the most
+   important information for that row" — superseding 3.1's "never larger
+   than the filename" clause, DECISIONS #77). The big-number split: 38px/700
+   display digits (3.04x the retired 12.5px inline anchor; a calibration
+   band up to 44px exists for the owner's real-machine pass) with a 20px/650
+   sign baseline-aligned beside them — a full-size sign at 38px would read
+   shouty. State colours unchanged (downloading green, paused amber, queued
+   muted, failed red). The block parks at today's pill-clearance anchor —
+   the lines/gutter boundary minus the 8px margin — and its 86px min-width
+   (sized for "100%" at 38px tabular digits) plus text-align right keep the
+   right edge steady, so the text stack never jitters as the number grows.
+   Empty (completed, unknown size, indeterminate) collapses the block
+   entirely — a % must never be invented, and the compact completed rows
+   keep their exact old geometry. */
+.rpct { margin-left: auto; flex: none; margin-right: 8px; min-width: 86px; text-align: right; font: 700 38px/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--accent-text); }
+.rpct:empty { display: none; }
+.rpct .pct-sign { font-size: 20px; font-weight: 650; }
 .rpct.paused { color: var(--amber); }
 .rpct.queued { color: var(--muted); }
 .rpct.error { color: var(--red); }
@@ -424,38 +453,98 @@ kbd {
 .r-meta .m-state { color: var(--muted); font-weight: 500; min-width: 72px; text-align: right; }
 .r-meta .m-state.st-paused { color: var(--amber); }
 
-/* The wide progress component (spec §4.3 — approved hybrid: classic macOS
-   bar character with a restrained modern treatment). The bar spans the
-   row's full width below both text lines; the fill is the real backend
-   percentage (downloaded/size, updated imperatively through a width
-   transition); the sheen travels over the filled segment only and the soft
-   glow follows the state green — downloading only. Paused amber, failed
-   red, queued neutral: all static, never animated. Indeterminate (unknown
-   total size) is a travelling band with no percentage anywhere — never an
-   invented value. */
-.rbar { position: relative; height: 4px; border-radius: 2px; background: var(--track); grid-area: 2 / 1 / 3 / 4; }
+/* The row progress bar (spec §4.3, as the owner re-directed it Session 10
+   — ROW-CTA-GUIDE-POLISH-SPEC §3): the striped treatment at the middle
+   scale, 8px (between the retired 4px hairline and the download window's
+   12px — the striped spec's own compact 8-10px scale DECISIONS #44 once
+   refused as "an unrelated layout change"; #44's freeze is lifted for the
+   row bar alone, DECISIONS #77). The fill copies the window's living
+   calibration verbatim (download.css's .segbar, the 18.1 pair as drawn by
+   DECISIONS #53): one repeating-linear-gradient at 150deg in exactly two
+   greens — deep emerald #177844, bright mint #2DD77C — 10px bands in a
+   20px perpendicular period with 1px hairline ramps, crawling one exact
+   40px horizontal period per second while downloading, static otherwise
+   (paused amber, failed red, queued neutral — the window's pairs). The
+   travelling sheen and the 6px state-coloured glow are retired for the
+   row: the stripes are the surface, with only the segbar's restrained
+   static gloss on top. Track: the window's quiet rail (light #D9D9D9,
+   dark #505050, faint insets + hairline ring). Truthfulness is
+   structural and unchanged: the fill's width stays the model's
+   imperative width (updateBar), the stripes are the fill's OWN
+   background clipped by the pill's overflow, and a stall is not a pause
+   (the crawl runs while dl, stops dead on every other state).
+   Indeterminate (unknown total size) keeps the clean-band idiom — the
+   travelling band IS the signal, so it never wears stripes (the window's
+   11.3 decision) and never a percentage.
+   The scope guard: every striped/geometry rule below scopes to .row
+   .rbar, because the inspector's .ins-bar shares these state classes and
+   keeps its frozen 3.1 treatment (4px, flat states) — see the inspector
+   block. */
+.rbar { position: relative; grid-area: 2 / 1 / 3 / 4; }
 .rbar i {
   display: block; height: 100%; border-radius: 2px; background: var(--accent);
   transition: width .5s linear; position: relative; overflow: hidden;
   min-width: 3px; /* a 0% fill still shows its state at a glance */
 }
-/* the travelling sheen: a soft diagonal light band sweeping the filled part
-   only (clipped to the fill) — decorative, implies no extra progress; a
-   compositor-friendly transform animation. */
-.rbar.dl i::after {
-  content: ""; position: absolute; top: 0; bottom: 0; left: -45%; width: 45%;
-  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .5) 50%, transparent);
-  animation: sheen 2.4s linear infinite;
+/* the row bar's geometry + the window's quiet rail (the same var(--panel)
+   card sits behind both: 1.34:1 light / 1.76:1 dark — visible, quiet) */
+.row .rbar { height: 8px; border-radius: 999px; background: #D9D9D9; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .07), inset 0 0 0 1px rgba(0, 0, 0, .05), 0 0 0 1px rgba(0, 0, 0, .10); }
+:root[data-theme="dark"] .row .rbar { background: #505050; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(0, 0, 0, .18), 0 0 0 1px rgba(0, 0, 0, .45); }
+.row .rbar i { border-radius: 999px; }
+/* downloading: the two-shade striped fill (the 18.1 calibration verbatim —
+   the pattern IS the personality, in exactly two greens; the crawl shifts
+   background-position by exactly one horizontal period per cycle —
+   20 / sin(30deg) = 40px — so the loop lands on identical pixels; at 8px
+   height each 10px perpendicular band still spans the full bar (vertical
+   extent 20px ≥ 8px), the full-stripe read holds, no pattern rescale) */
+.row .rbar.dl:not(.indet) i {
+  background-color: #177844;
+  background-image: repeating-linear-gradient(150deg, #177844 0 9px, #2DD77C 10px, #2DD77C 19px, #177844 20px);
+  animation: lpb-stripes 1s linear infinite;
 }
-@keyframes sheen { from { transform: translateX(0); } to { transform: translateX(344%); } }
-/* the soft state-colored glow hugging the filled segment (restrained: a
-   short blur at low alpha, never a neon halo) */
-.rbar.dl i { box-shadow: 0 0 6px 0 color-mix(in srgb, var(--accent-2) 45%, transparent); }
-.rbar.paused i { background: var(--amber); }
-.rbar.failed i { background: var(--red); opacity: .75; }
-.rbar.queued i { background: var(--faint); }
+@keyframes lpb-stripes { from { background-position: 0 0; } to { background-position: 40px 0; } }
+/* the restrained static sheen (the segbar's §4.4 gloss, lighting not
+   motion): one whisper of light across the top third, one at the floor —
+   shared by the striped states, clipped inside the fill by the pill */
+.row .rbar.dl:not(.indet) i::after,
+.row .rbar.paused i::after,
+.row .rbar.failed i::after {
+  content: ""; position: absolute; inset: 0; width: auto;
+  background: linear-gradient(180deg, rgba(236, 255, 246, .13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72%, rgba(0, 0, 0, .12));
+}
+/* paused: the window's amber pair, static; failed: the window's red pair,
+   static; queued: the window's neutral grey gradients, static — the same
+   150deg 20px hairline-edge band geometry, only the two shades differ */
+.row .rbar.paused i {
+  background-color: #8F6209;
+  background-image: repeating-linear-gradient(150deg, #8F6209 0 9px, #B4770E 10px, #B4770E 19px, #8F6209 20px);
+}
+:root[data-theme="dark"] .row .rbar.paused i {
+  background-color: #A8740F;
+  background-image: repeating-linear-gradient(150deg, #A8740F 0 9px, #C8862C 10px, #C8862C 19px, #A8740F 20px);
+}
+.row .rbar.failed i {
+  background-color: #A32F2B;
+  background-image: repeating-linear-gradient(150deg, #A32F2B 0 9px, #C23B36 10px, #C23B36 19px, #A32F2B 20px);
+}
+:root[data-theme="dark"] .row .rbar.failed i {
+  background-color: #B23F3A;
+  background-image: repeating-linear-gradient(150deg, #B23F3A 0 9px, #D75A55 10px, #D75A55 19px, #B23F3A 20px);
+}
+.row .rbar.queued i {
+  background:
+    linear-gradient(0deg, rgba(240, 240, 236, .20), rgba(240, 240, 236, 0) 2.5px),
+    linear-gradient(180deg, #A6ABA3, #82867F 40%, #6F736C);
+}
+:root[data-theme="dark"] .row .rbar.queued i {
+  background:
+    linear-gradient(0deg, rgba(235, 235, 231, .18), rgba(235, 235, 231, 0) 2.5px),
+    linear-gradient(180deg, #7D827B, #696E67 40%, #585C56);
+}
 /* indeterminate: a band travels the track (clipped by the bar); no fill
-   percentage exists anywhere on the row for this state */
+   percentage exists anywhere on the row for this state; the clean-band
+   idiom — flat var(--accent), never striped, never the gloss (the
+   window's 11.3 decision), the band's own travel unchanged */
 .rbar.indet { overflow: hidden; }
 .rbar.dl.indet i { width: 30%; animation: indet-travel 1.3s ease-in-out infinite; box-shadow: none; }
 .rbar.indet:not(.dl) i { width: 100%; opacity: .35; }
@@ -563,8 +652,9 @@ kbd {
    (44 × .8 ≈ 35.2), 16px padding, radius 10, 12px label, 14px icon,
    kbd at 18px height with a 10px face. Still the ONE button off the
    Session-19 scale (35 > 32) — a hero, one notch quieter. It keeps
-   .btn.primary semantics: the flat kit green, the one soft 0 1px 2px
-   shadow, no texture — §10's locks hold through the resize (ID
+   .btn.primary semantics — which since Session 10 (§5, DECISIONS #77)
+   carry the owner's 147.png-style milder-green gradient, edge ring and
+   soft drop shadow; §10's other locks hold through the resize (ID
    specificity beats the .btn classes, and the rule still sits after
    :focus-visible's r6 so the focus ring follows the hero's own radius). */
 #empty-add { height: 35px; padding: 0 16px; border-radius: 10px; font-size: 12px; gap: 7px; }
@@ -600,12 +690,24 @@ button.chip:hover { background: var(--hover); color: var(--text); }
 .ins-meta .trunc { color: var(--muted); }
 .ins-meta .trunc { overflow: hidden; text-overflow: ellipsis; }
 .ins-bar { height: 4px; border-radius: 2px; background: var(--track); margin-bottom: 6px; }
-/* The detail page's bar (3.2) reuses the 3.1 wide-row bar treatment —
-   the same .rbar classes below supply the state colors, the sheen/glow
-   (downloading only) and the reduced-motion guard; .ins-bar sets only
-   this surface's geometry. The inspector keeps the per-connection map
-   (segBar parts + hairlines ride the same track). */
+/* The detail page's bar (3.2) keeps its frozen 3.1 flat treatment (Session
+   10, ROW-CTA-GUIDE-POLISH-SPEC §3: the owner's striped directive names the
+   row line; the inspector is a deliberate non-goal). Since the row bar
+   forked to the striped 8px pill above, the 3.1 pieces the inspector still
+   needs are stated here, scoped to .ins-bar: the flat per-state fills, the
+   travelling sheen + soft glow (downloading only), the indeterminate band
+   and the reduced-motion guard; .ins-bar keeps only its own geometry. The
+   inspector keeps the per-connection map (segBar parts + hairlines ride
+   the same track). */
 .ins-bar i { display: block; height: 100%; border-radius: 2px; background: var(--accent); transition: width .45s linear; }
+.ins-bar.dl i::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -45%; width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .5) 50%, transparent);
+  animation: sheen 2.4s linear infinite;
+}
+@keyframes sheen { from { transform: translateX(0); } to { transform: translateX(344%); } }
+.ins-bar.dl i { box-shadow: 0 0 6px 0 color-mix(in srgb, var(--accent-2) 45%, transparent); }
+.ins-bar.failed i { background: var(--red); opacity: .75; }
 .ins-bar.paused i, .ins-bar.queued i { background: var(--amber); }
 .ins-bar.completed i, .ins-bar.done i { background: var(--green); }
 .ins-bar.error i { background: var(--red); }
@@ -687,13 +789,30 @@ button.chip:hover { background: var(--hover); color: var(--text); }
 .btn svg.ic { width: 15px; height: 15px; }
 .btn.sm { height: 30px; padding: 0 13px; border-radius: 9px; font-size: 12.5px; }
 .btn.icon { width: 32px; padding: 0; }
-.btn.primary { background: var(--primary-bg); color: var(--primary-text); }
-/* Green in both themes (spec §2); a distinct hover step, not just opacity,
-   so the pressed state stays a solid, confident green. A subtle shadow only
-   (spec §6): one soft drop, never a gradient, texture or glow. */
-.btn.primary:hover:not(:disabled) { background: var(--primary-hover); }
-.btn.primary:active:not(:disabled) { background: var(--primary-hover); opacity: .9; }
-.btn.primary:not(:disabled) { box-shadow: 0 1px 2px color-mix(in srgb, var(--primary-bg) 45%, transparent); }
+.btn.primary { background: linear-gradient(180deg, #46825F, #3A7152); color: var(--primary-text); }
+/* Session 10 (ROW-CTA-GUIDE-POLISH-SPEC §5, DECISIONS #77): the owner's
+   147.png reference — "the buttons (Cta) look too flat" — takes the primary
+   family from the flat kit green to the reference's shape: a subtle
+   vertical gradient (lighter top #46825F → deeper bottom #3A7152, a 5.7
+   lightness-point delta vs the reference's 6.3), a thin darker edge ring
+   of the same hue (inset #2C5842, 1.79:1 vs the top stop — the ref's
+   1.63 idiom: a crisp edge, not a frame), a soft drop shadow in the
+   family colour (0 2px 4px, 32% alpha — the ref's own 30%), radius and
+   label untouched. The milder green the owner asked for: saturation drops
+   51% → ~31% with the house emerald hue (145-147°) held — the white
+   label reads 4.55:1 at the top stop and 5.73:1 at the bottom, still
+   clear of 4.5:1 at both. Hover is one distinct step deeper
+   (#427A59 → #33684D, 5.05:1 / 6.51:1 — the house "a distinct step, not
+   just opacity"); active dips the pair to hover and flattens the shadow
+   to 0 1px 2px, opacity .9 stays. The kbd inside add-start keeps its
+   translucent treatment on the new surface. The owner-directed exception
+   to the sheet's flat-surface principle is granted to this family ALONE
+   (the header clause and §6's old "never a gradient" line are
+   superseded here): the danger family and the neutral/ghost families
+   stay flat, and no other surface in the app gains a gradient. */
+.btn.primary:hover:not(:disabled) { background: linear-gradient(180deg, #427A59, #33684D); }
+.btn.primary:active:not(:disabled) { background: linear-gradient(180deg, #427A59, #33684D); opacity: .9; box-shadow: inset 0 0 0 1px #2C5842, 0 1px 2px rgba(58, 113, 82, .32); }
+.btn.primary:not(:disabled) { box-shadow: inset 0 0 0 1px #2C5842, 0 2px 4px rgba(58, 113, 82, .32); }
 .btn.primary kbd { background: color-mix(in srgb, var(--primary-text) 12%, transparent); color: color-mix(in srgb, var(--primary-text) 70%, transparent); }
 .btn.danger { background: var(--red); color: var(--on-accent); }
 .btn.danger:hover:not(:disabled) { background: var(--red); opacity: .88; }
@@ -876,6 +995,16 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 /* extension install guide */
 .guide { width: 480px; }
 .guide form { padding: 22px 22px 18px; }
+/* Session 10 (ROW-CTA-GUIDE-POLISH-SPEC §2): the guide's always-visible
+   corner close — the settings-close (v0.9.1) precedent (same hole: the
+   only button sat below a four-step list, leaving invisible Esc as the
+   quick way out). The standard sq-btn, positioned at the settings-close
+   geometry — absolute, top 10 / right 12, over the form's own padding
+   lane, so nothing in the guide's flow shifts. The h3 is short and the
+   480px dialog's top-right corner is free; the focus ring rides the
+   global :focus-visible rule. */
+#dlg-ext form { position: relative; }
+.guide-x { position: absolute; top: 10px; right: 12px; z-index: 1; }
 .guide h3 { margin: 0 0 6px; font: 600 15px/1.3 var(--font-display); }
 .guide > form > p.muted { margin: 0 0 16px; line-height: 1.5; }
 .guide-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
@@ -1111,6 +1240,11 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
    state), and the indeterminate band stops travelling and reads as a dim
    full-track band (still never a percentage). The per-download window's
    indeterminate segbar gets the same treatment.
+   Session 10 — the row bar's striped crawl parks here (the window's own
+   guard does the same for .dlw .segbar in download.css): MOTION stops, the
+   static character stays — the striped fill and its restrained gloss are
+   lighting, not movement. The inspector's sheen/glow rules are .ins-bar
+   -scoped since Session 10 (the row bar forked to the striped treatment).
    Session 10.2 — the both-theme motion pass this block originally logged:
    the guard now also covers the one-shot entrance animations (pop/toast/
    slide/fade/spin) and the fill's width transition — every element arrives
@@ -1121,8 +1255,9 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
    sheet so its same-specificity overrides (media queries add none) beat
    the base rules above regardless of where each was declared. */
 @media (prefers-reduced-motion: reduce) {
-  .rbar.dl i::after { content: none; animation: none; }
-  .rbar.dl i { box-shadow: none; }
+  .ins-bar.dl i::after { content: none; animation: none; }
+  .ins-bar.dl i { box-shadow: none; }
+  .row .rbar.dl:not(.indet) i { animation: none; }
   .rbar.dl.indet i, .rbar.indet i { animation: none; width: 100%; opacity: .35; }
   .segbar.indet i { animation: none; width: 100% !important; opacity: .35; }
   .rbar i { transition: none; }

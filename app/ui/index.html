@@ -357,6 +357,12 @@
   <!-- Install the extension from the folder SwiftDL ships with -->
   <dialog id="dlg-ext" class="modal guide">
     <form method="dialog">
+      <!-- Session 10 (ROW-CTA-GUIDE-POLISH-SPEC §2): the always-visible corner
+           close — the settings-close (v0.9.1) precedent. A four-step guide
+           buries its footer "Done" below the fold of small windows, and Esc
+           is invisible; the X is the house idiom every composer dialog uses.
+           Absolutely positioned, so it shifts nothing. -->
+      <button type="button" class="sq-btn guide-x" id="ext-x" title="Close (Esc)" aria-label="Close the extension guide"><i data-icon="x"></i></button>
       <h3>Add the browser extension</h3>
       <p class="muted">The extension came with SwiftDL+. Add it in four steps; this window notices as soon as it connects.</p>
       <ol class="guide-steps">

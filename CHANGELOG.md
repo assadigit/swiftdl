@@ -4,6 +4,36 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **The extension guide can be closed from its corner.** The window that
+  walks you through adding the browser extension now has an always-visible
+  **X** in its top-right corner — the same close every other dialog has.
+  Escape, the **Done** button and the automatic close on connect all keep
+  working.
+
+### Changed
+- **The download row's progress line is now a striped bar.** The thin
+  hairline under a downloading file became an 8px rounded bar with the
+  classic diagonal two-green stripes — the same treatment as the separate
+  downloads window, at a middle scale — quietly crawling while the
+  download runs and freezing in amber (paused), red (failed) or neutral
+  grey (queued) when it isn't. The small number window's 12px bar and the
+  details panel's compact bar keep their own sizes.
+- **The row's percentage is the big number it deserves.** The progress
+  percentage moved out of the name line and became the row's dominant
+  right-hand figure — bold display digits about three times their old
+  size with a smaller % sign, colored by state (green, amber, grey, red).
+  It still never appears for finished downloads or when the size is
+  unknown.
+- **The green action buttons are softer and less flat.** New download,
+  Download, Start download, Save, Resume, Open extension folder and
+  friends now carry a subtle vertical gradient in a milder green, a thin
+  darker edge and a soft drop shadow, with a slightly deeper step on
+  hover — replacing the old flat, more saturated green. Every other
+  button family keeps its flat style.
+
 ## [0.13.0] - 2026-12-22
 
 ### Added

@@ -317,45 +317,68 @@ function makeRow(id: number): RowEl {
   // happening to it" (the status glyph pinned to its corner), so the filename
   // keeps the room the old status-glyph column took (spec §4.2).
   // Wide two-line row (spec §4.3 / DECISIONS.md #5): line 1 = filename with
-  // the state-colored percentage at its right, line 2 = metrics, then the
-  // full-width progress bar below. Completed rows keep the compact 2.2
-  // single-line form (no bar — the corner check is the success indication).
-  // The .r-act pill floats over the reserved right zone, covering no text.
-  // The .r-handle grip (Session 3) is the waiting rows' drag affordance —
-  // revealed on hover/focus only, a real button so the keyboard path rides
-  // the same reorder command as the mouse (arrow keys move, Enter opens the
-  // menu).
-  el.innerHTML = `<button type="button" class="r-handle" hidden title="Reorder in queue — drag, or use the arrow keys">${icon("grip")}</button><span class="r-tile"><span class="r-type"></span><span class="r-status"></span></span><div class="r-lines"><div class="r-main"></div><div class="r-meta"></div></div><div class="r-bar" hidden></div><div class="r-act"></div>`;
+  // the extension chip (and the error reason on failed rows), line 2 =
+  // metrics, then the full-width striped bar below. Session 10
+  // (ROW-CTA-GUIDE-POLISH-SPEC §4): the % — "the most important
+  // information for that row", the owner's ranking — leaves line 1 and
+  // becomes the row's right-hand block, vertically centered beside the
+  // text stack in its own .rpct slot. Completed rows keep the compact 2.2
+  // single-line form (no bar, no % — the corner check is the success
+  // indication). The .r-act pill floats over the reserved right zone,
+  // covering no text; the .r-handle grip (Session 3) is the waiting rows'
+  // drag affordance — revealed on hover/focus only, a real button so the
+  // keyboard path rides the same reorder command as the mouse (arrow keys
+  // move, Enter opens the menu).
+  el.innerHTML = `<button type="button" class="r-handle" hidden title="Reorder in queue — drag, or use the arrow keys">${icon("grip")}</button><span class="r-tile"><span class="r-type"></span><span class="r-status"></span></span><div class="r-lines"><div class="r-text"><div class="r-main"></div><div class="r-meta"></div></div><span class="rpct"></span></div><div class="r-bar" hidden></div><div class="r-act"></div>`;
   const handle = el.firstElementChild as HTMLElement;
   const tile = el.children[1] as HTMLElement;
   const lines = el.children[2] as HTMLElement;
+  const text = lines.children[0] as HTMLElement;
   handle.setAttribute("aria-label", "Reorder in queue — drag, or use the arrow keys");
-  el._c = [tile.children[0] as HTMLElement, tile.children[1] as HTMLElement, lines.children[0] as HTMLElement, lines.children[1] as HTMLElement, el.children[3] as HTMLElement, el.children[4] as HTMLElement]; el._k = [];
+  // Seven slots: type, status, r-main, r-meta, rpct, bar, act — the %
+  // got its own slot (Session 10 §4) so its text and state class update
+  // per tick through the same _k cache as every other slot.
+  el._c = [tile.children[0] as HTMLElement, tile.children[1] as HTMLElement, text.children[0] as HTMLElement, text.children[1] as HTMLElement, lines.children[1] as HTMLElement, el.children[3] as HTMLElement, el.children[4] as HTMLElement]; el._k = [];
   return el;
 }
 function set(el: RowEl, i: number, html: string) { if (el._k[i] !== html) { el._k[i] = html; el._c[i].innerHTML = html; } }
-// Line 1: filename, extension chip, error (failed rows) and — for states that
-// still owe progress — the percentage at the line's right edge, state-colored
-// (the active row's primary cue per the approved reference; muted hierarchy
-// kept: filename first, % a numeric anchor, never larger than the name). The
-// failed row keeps its real frozen % too (red — the same downloaded/size
-// truth), so the right edge reads as one consistent state column across
-// downloading/paused/queued/failed; the error reason stays beside the name
-// (S3-6 subordination, 2.2). The % is empty only when the total size is
-// unknown — a % must never be invented.
+// Line 1: filename, extension chip, error (failed rows) — and nothing else.
+// Session 10 (ROW-CTA-GUIDE-POLISH-SPEC §4): the inline % is retired from
+// the name line; the owner's ranking inverts the old 3.1 hierarchy — the %
+// is the row's primary numeric cue, rendered as its own right-hand block
+// (the 3.1 "never larger than the filename" clause is superseded,
+// DECISIONS #77). The failed row keeps its real frozen % too (red — the
+// same downloaded/size truth) in that block, so the right edge reads as
+// one consistent state column across downloading/paused/queued/failed; the
+// error reason stays beside the name (S3-6 subordination, 2.2).
 function nameLine(it: Item) {
   const e = ext(it.filename);
-  const p = it.size ? Math.floor(pct(it)) : null;
-  const rpct = p != null && it.status !== "completed" ? `<span class="rpct ${it.status}">${p}%</span>` : "";
-  return `<span class="r-name" title="${esc(it.filename)}">${esc(it.filename.replace(/\.[^.]+$/, "") || it.filename)}</span>${e ? `<span class="r-ext">${e}</span>` : ""}${it.status === "error" ? `<span class="r-err" title="${esc(it.error || "Failed")}">${esc(it.error || "Failed")}</span>` : ""}${rpct}`;
+  return `<span class="r-name" title="${esc(it.filename)}">${esc(it.filename.replace(/\.[^.]+$/, "") || it.filename)}</span>${e ? `<span class="r-ext">${e}</span>` : ""}${it.status === "error" ? `<span class="r-err" title="${esc(it.error || "Failed")}">${esc(it.error || "Failed")}</span>` : ""}`;
 }
-// Line 2: the metrics (spec §4.2 — %, downloaded/total, speed and time
-// remaining, arranged without visual crowding; the % itself sits on line 1
-// per 3.1's state column). The four value slots keep one column rhythm:
-// downloaded/total, speed, ETA, and — on rows that owe no live transfer —
-// the state word, all parked clear of the hover pill's reserved gutter.
-// Values the model does not have stay "—" / empty — never fabricated
-// (spec §5).
+// The row's % block (Session 10 §4): the big display-font number with the
+// smaller sign, state-colored like the bar (downloading green, paused
+// amber, queued muted, failed red). The standing rule is unchanged: the %
+// is empty for completed rows, unknown sizes and indeterminate rows — a %
+// must never be invented. One cached key drives both the digits and the
+// state class, so a state flip at the same number still recolors.
+function updatePct(el: RowEl, it: Item) {
+  const p = it.size ? Math.floor(pct(it)) : null;
+  const show = p != null && it.status !== "completed";
+  const key = show ? `${it.status}:${p}` : "";
+  if (el._k[4] !== key) {
+    el._k[4] = key;
+    const e = el._c[4];
+    e.className = show ? `rpct ${it.status}` : "rpct";
+    e.innerHTML = show ? `<b>${p}</b><span class="pct-sign">%</span>` : "";
+  }
+}
+// Line 2: the metrics (spec §4.2 — downloaded/total, speed and time
+// remaining, arranged without visual crowding; the % itself sits in its
+// own right-hand block beside the text stack, Session 10 §4). The four
+// value slots keep one column rhythm: downloaded/total, speed, ETA, and —
+// on rows that owe no live transfer — the state word, all parked clear of
+// the hover pill's reserved gutter. Values the model does not have stay
+// "—" / empty — never fabricated (spec §5).
 function meta(it: Item) {
   switch (it.status) {
     case "downloading":
@@ -369,25 +392,28 @@ function meta(it: Item) {
     default: return `<span class="m-size">${bytes(it.size)}</span><span class="m-when">${when(it.completedAt)}</span>`;
   }
 }
-// The wide progress component (spec §4.3): fill width is always the real
-// item.downloaded/size — never a faked value. Downloading = green + the
-// travelling sheen + the soft state-colored glow; paused amber, failed red,
-// queued neutral — all static, never animated. Unknown total size → the
-// indeterminate band (a clearly indeterminate treatment, no invented %).
+// The wide progress component (spec §4.3, as the owner re-directed it
+// Session 10 — ROW-CTA-GUIDE-POLISH-SPEC §3): fill width is always the real
+// item.downloaded/size — never a faked value. Downloading = the striped
+// emerald crawl (the window's living calibration, styles.css); paused
+// amber, failed red, queued neutral — all static, never animated; the
+// sheen/glow are retired for the row (the stripes are the surface).
+// Unknown total size → the indeterminate clean band (a clearly
+// indeterminate treatment, no invented %).
 // The bar's DOM is built once per shape (state, indeterminate) and updated
 // imperatively after that, so progress ticks move the fill through its CSS
-// transition instead of rebuilding it — the sheen would restart on every
+// transition instead of rebuilding it — the crawl would restart on every
 // tick otherwise. Segmentation stays in the inspector's connection map
 // (util.ts segBar): the row bar keeps a single fill, because per-part
-// hairlines read as texture at row scale and the moving sheen must not
+// hairlines read as texture at row scale and a moving pattern must not
 // imply extra progress (spec §4.3).
 function updateBar(el: RowEl, it: Item) {
-  const bar = el._c[4];
+  const bar = el._c[5];
   const show = it.status !== "completed";
   const cls = it.status === "downloading" ? "dl" : it.status === "paused" ? "paused" : it.status === "error" ? "failed" : "queued";
   const key = show ? `${cls}${it.size ? "" : "-indet"}` : "";
-  if (el._k[4] !== key) {
-    el._k[4] = key;
+  if (el._k[5] !== key) {
+    el._k[5] = key;
     el.classList.toggle("with-bar", show);
     bar.hidden = !show;
     if (!show) { bar.innerHTML = ""; bar.removeAttribute("role"); bar.removeAttribute("aria-label"); bar.removeAttribute("aria-valuenow"); return; }
@@ -447,15 +473,16 @@ function updateRow(el: RowEl, it: Item) {
   set(el, 1, statusIcon(it));
   set(el, 2, nameLine(it));
   set(el, 3, meta(it));
+  updatePct(el, it);
   updateBar(el, it);
   const a = actions(it);
-  if (el._k[5] !== a) {
+  if (el._k[6] !== a) {
     // A state flip rebuilds the buttons (Pause becomes Resume); hand focus to
     // the same slot so keyboard users never lose it mid-interaction.
     const activeEl = document.activeElement;
-    const active = activeEl && el._c[5].contains(activeEl) ? [...el._c[5].children].indexOf(activeEl) : -1;
-    el._k[5] = a; el._c[5].innerHTML = a;
-    if (active >= 0) (el._c[5].children[active] as HTMLElement).focus();
+    const active = activeEl && el._c[6].contains(activeEl) ? [...el._c[6].children].indexOf(activeEl) : -1;
+    el._k[6] = a; el._c[6].innerHTML = a;
+    if (active >= 0) (el._c[6].children[active] as HTMLElement).focus();
   }
 }
 function renderList() {
@@ -754,6 +781,11 @@ async function openExtPage(id: string) {
   catch (e) { toast(esc(String(e)), "err"); }
 }
 $("ext-browsers").addEventListener("click", (e) => { const b = target(e).closest<HTMLElement>("[data-open-ext]"); if (b) openExtPage(b.dataset.openExt!); });
+// Session 10 (ROW-CTA-GUIDE-POLISH-SPEC §2): the guide's corner X — the
+// settings-close (v0.9.1) precedent, the same one-liner every composer X
+// uses. Esc keeps working natively (method="dialog"), the footer "Done"
+// stays, and the connect auto-close in loadIntegration() stays.
+$("ext-x").onclick = () => $("dlg-ext").close();
 $("ext-copy").innerHTML = icon("copy");
 $("ext-copy").onclick = () => copy($("ext-path").textContent || "", "Folder path copied");
 $("ext-open").onclick = () => call("open_extension_folder");

@@ -86,11 +86,17 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
    this sheet — and the track is the 14.1 neutral grey rail below. This
    sheet only download.html loads, so every rule scopes to the
    window's own bar; the list and inspector bars (.rbar/.ins-bar in
-   styles.css) keep their frozen 3.1 geometry and treatment
+   styles.css) kept their frozen 3.1 geometry and treatment
    (DECISIONS #44: at their 4px the stripe effect is not legible, and
    the striped spec's compact 8-10px scale would be an unrelated
    layout change its non-goals forbid). The 12px chunky scale stays
    from the owner's v0.9.0 real-machine pass (3f15c80).
+   Session 10 addendum (ROW-CTA-GUIDE-POLISH-SPEC §3, DECISIONS #77):
+   the owner directed the middle scale for the row, so #44's freeze is
+   lifted for the list rows alone — .row .rbar in styles.css now rides
+   this sheet's living striped calibration at the compact 8px pill,
+   copied verbatim from the rules below; the window's 12px stays, and
+   the inspector's .ins-bar keeps its frozen 3.1 flat treatment.
 
    Truthfulness is structural (unchanged from 11.1): the fill <i> keeps
    its imperative width from the download model alone (segBar in
@@ -297,14 +303,17 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 .cscroll { max-height: 150px; overflow-y: auto; }
 
 /* Footer: separated by a hairline; the green Start download is the only
-   primary action (spec §2). Subtle shadow only (spec §6): one soft drop in
-   the button's own green — no gradient, texture or glow.
+   primary action (spec §2). Session 10 (ROW-CTA-GUIDE-POLISH-SPEC §5,
+   DECISIONS #77): the CTA restyle is a class-level change — this window's
+   Start download inherits the new milder-green gradient, edge ring and
+   soft drop shadow from styles.css's .btn.primary, so the old flat
+   box-shadow override line is retired; only the size rung stays local.
    Session 19: the footer actions ride the system's md rung (42px tall,
    padding 20, radius 11 — one step rounder and more generous than the
    dialog buttons, keeping this window's larger type rhythm). */
 .d-foot { display: flex; align-items: center; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
 .d-foot .btn { height: 42px; padding: 0 20px; border-radius: 11px; }
-.d-foot .btn.primary { padding: 0 24px; font-weight: 600; box-shadow: 0 1px 2px color-mix(in srgb, var(--primary-bg) 45%, transparent); }
+.d-foot .btn.primary { padding: 0 24px; font-weight: 600; }
 /* Session 14.1 (DECISIONS #47): the armed cancel confirms in the
    standard vibrant red the owner asked for — #DC2626, one token in both
    themes (white label 4.83:1) — instead of the muted brick/salmon
