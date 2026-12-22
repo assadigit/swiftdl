@@ -1,3 +1,18 @@
+## Session 13.2 (Release 0.13.3) — no VLM round needed or run (2026-12-22)
+
+The release cut for Session 13's three-part follow-up: version strings
+and CHANGELOG only — no pixel-bearing surface touched since Session 13's
+green evidence. The UI that ships in v0.13.3 is exactly the UI
+`qa/session-13-queue-remaining/` documented and this file's "Session 13"
+round signed off (one round in two parts, 12/12 PASS, 0 Critical /
+0 Major): the compacted Queue progress card with its Remaining row and
+the nav's red "Download later (24.0 GB)" parenthetical. The verification
+this session ran is byte-level, not visual — all 18 embedded dist
+streams proven byte-exact inside the shipped installer (the codegen's
+own crate pair), so the signed-off pixels are the pixels on disk; the
+new Session-13 literals and the honest retirement negatives (the
+retired "Queue Progress" heading, `qm-head`) asserted in text.
+
 ## Session 13 (the compact card + Remaining + the nav's red parenthetical) — one round in two parts, 12/12 PASS, 0C/0M, no round 2 (2026-12-22)
 
 Eight captures in `qa/session-13-queue-remaining/` (1440×900 light +

@@ -546,6 +546,74 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 13.2 — Release 0.13.3 cut on the owner's "release it" directive (2026-12-22)
+
+The owner's "Release it." arriving with `[Unreleased]` holding exactly
+the three Session 13 entries — a patch-level cut on the 0.13.x line:
+**v0.13.3**. The sandbox had recycled since Session 13; re-synced at
+`2c859bb` (clean, in sync — no re-clone needed), the battery re-run
+fresh rather than trusted.
+
+- **The cut (`d147fcc`)** — version strings 0.13.2 → 0.13.3 across the
+  five places (workspace Cargo.toml, the three swiftdl-* Cargo.lock
+  blocks, tauri.conf.json, extension/manifest.json), the
+  release_json_maps_to_the_update fixture repositioned one version
+  above the app again (**v0.13.4**; every fixture URL and asset
+  filename correct as carried), CHANGELOG [Unreleased] → [0.13.3] -
+  2026-12-22 with the compare-link pair. Battery green before and
+  after, identical counts (**cargo 165/0/11** — app 149, engine 16;
+  vite 612/607 ms; npm check exit 0 with §23's, §25's and §26's pins
+  standing; extension + filetypes + download-dialog harnesses exit 0),
+  the repositioned fixture green on the first pass. Commit `d147fcc`,
+  tag `v0.13.3` pushed, tree clean and synced.
+- **The wall re-tested fresh at the tag** — the v0.13.3 dispatch 422
+  "Actions has been disabled for this repository"; the wall now spans
+  **thirteen tags** (v0.9.9–v0.13.3).
+- **The Windows installer cross-built out-of-CI the 0.13.2 way**
+  (10m 53s release profile + NSIS, the windows target cold after the
+  Session-13 disk wipe — the full 436-crate graph at JOBS=1):
+  SwiftDL_0.13.3_x64-setup.exe, 7,095,693 bytes PE32 GUI NSIS
+  (−2,765 vs 0.13.2), sha256 c3c7ff39…78a4, unsigned. The recycle
+  took exactly one piece — the xwin splat, its HTTP cache gone too,
+  re-downloaded from the Microsoft manifests on the same pin (SDK
+  10.0.26100, CRT 14.44.17.14, default symlink layer, the windows.h
+  case-collision symlink verified) — while the toolchain, the 806 MB
+  registry, /tmp/llvm, /tmp/sysroot, the NSIS 3.11-1 tree + symlinks,
+  /tmp/7z, /tmp/pcstub and the CLI's nsis_tauri_utils-0.6.1 cache all
+  survived and were re-verified; both wrapper walls re-confirmed live
+  first (7z's /usr/bin wrapper execs the compiled-in path — run the
+  extracted binary by absolute path; makensis needs NSISDIR, -VERSION
+  v3.11-1 through the tree); the toolchain smoke-tested before the
+  build (clang-cl windows.h + lld-link PE32+ x64); the frontend built
+  fresh inside the same detached chain (the emptyOutDir trap); tauri
+  CLI 2.13.1 via npx.
+- **Verified at the 0.13.2 standard** (`scripts/verify-0.13.3/`,
+  ALL PASS) — all EIGHTEEN dist files byte-exact inside the shipped
+  exe (396,137 bytes of streams, +376 vs 0.13.2 — the Session 13 UI
+  riding); the extension legs inside the installer (chromium
+  byte-identical to the tag source, firefox sources identical + the
+  manifest semantically the xpi's, both 0.13.3, the four-scheme +
+  magnet + MIME_EXT + Torrents pins in both legs); the compiled
+  literals (both assadigit URLs, harshsinghsv absent, update-progress,
+  .part, com.swiftdl.app, 0.13.3, move_to_later, the shutdown warning,
+  the frontend set **plus the Session-13 set** — the
+  `Download later <span class="ni-w">(` parenthetical template and
+  `qm-rem` in the compiled bundle, the Queue downloads / Downloaded /
+  Remaining labels in the embedded HTML — **and the honest retirement
+  negatives**: the retired "Queue Progress" heading and `qm-head`
+  absent).
+- **Published live (latest, release 493036490), 4 assets** — the exe +
+  swiftdl-extension.zip + swiftdl-firefox.xpi + SHA256SUMS.txt, the
+  packaging built from the tag source exactly as the extension job
+  would (git archive; the xpi through the workflow's own jq
+  transform), SHA256SUMS as the checksums job would (three-way digest
+  agreement: local / API re-download / GitHub upload), create-or-get
+  at the REST layer (GET by tag → 404 → POST draft → upload →
+  publish), no parallel drafts; the unauthenticated public download
+  re-verified: **200, 7,095,693 bytes, the same sha256**. The
+  macOS/Linux installers honestly pending the thirteen-tag wall, the
+  release note carrying the updated pending-platforms note.
+
 ## Session 13 — the compact card + Remaining, the nav's red weight, the probed size passed through (2026-12-22)
 
 The owner's three-part follow-up the day v0.13.2 shipped — "the queue

@@ -3693,6 +3693,110 @@ at the repo root).
     "Session 13". No release, no version bump — the owner's next
     "release it" promotes them (the fixture stays pre-set at v0.13.3).
 
+82. **Session 13.2 — Release 0.13.3 cut on the owner's "release it"
+    directive (2026-12-22).** The owner's "Release it." arriving with
+    `[Unreleased]` holding exactly the three Session 13 entries (the
+    nav's red parenthetical; the card's Remaining + compaction; the
+    probed size kept), a patch-level cut on the 0.13.x line: **v0.13.3**.
+    **(a) The cut (`d147fcc`)** — the version strings 0.13.2 → 0.13.3
+    across the five places (workspace Cargo.toml, the three swiftdl-*
+    Cargo.lock blocks, tauri.conf.json, extension/manifest.json), the
+    release_json_maps_to_the_update fixture repositioned one version
+    above the app again (**v0.13.4**; every fixture URL and asset
+    filename correct as carried — no stale-filename repair), CHANGELOG
+    [Unreleased] → [0.13.3] - 2026-12-22 with the compare-link pair
+    (the 0.13.2 script adapted as scripts/cut-0.13.3.py, every
+    replacement counted). **Battery green before and after, identical
+    counts** — pre-cut at the session-13 HEAD `2c859bb`: vite 612 ms /
+    npm check exit 0 (every group green incl. §23's, §25's and §26's
+    pins) / extension harness exit 0 / filetypes + download-dialog
+    harnesses exit 0 / cargo **165/0/11** (app 149, engine 16),
+    matching the Session 13 standing green record exactly; the same at
+    the cut state — vite 607 ms, the repositioned fixture green on the
+    first pass. Commit `d147fcc`, tag `v0.13.3` pushed, tree clean and
+    synced. **The wall re-tested fresh at the tag:** the v0.13.3
+    dispatch returned the same 422 "Actions has been disabled for this
+    repository" — the wall now spans **thirteen tags** (v0.9.9 through
+    v0.13.3). **The Windows installer cross-built out-of-CI the 0.13.2
+    way**, every recorded wall honored and none new: the sandbox had
+    recycled since Session 13 — the ~/.cargo toolchain + the xwin
+    0.10.0 binary, the 806 MB registry, /tmp/llvm (trixie LLVM 20.1.8),
+    /tmp/sysroot, /tmp/nsis (the Debian NSIS 3.11-1 tree with kichik's
+    Win/RestartManager.nsh) + the /tmp/nsiswin symlink tree, /tmp/7z
+    (the Debian 7zip 25.01 deb), /tmp/pcstub (both appindicator stub
+    names) and ~/.cache/tauri/NSIS-plugins (nsis_tauri_utils-0.6.1 —
+    the CLI's fetch itself survived) all SURVIVED and were re-verified;
+    the recycle took exactly one piece this time, the xwin splat — its
+    HTTP cache was gone too, so the splat re-downloaded from the
+    Microsoft manifests on the same pin (**SDK 10.0.26100, CRT
+    14.44.17.14**, default symlink layer, the windows.h case-collision
+    symlink verified); the two wrapper walls re-confirmed live first
+    (the bare `7z` execs the compiled-in `/usr/lib/7zip/7z` and dies —
+    the extracted real binary runs by its absolute path; makensis
+    reproduces its compiled-in `/usr/share/nsis` stub wall — NSISDIR
+    cures it, `-VERSION` v3.11-1 through the tree); the stale
+    target/debug (1.9 GB, the Session-13 battery artifacts) wiped for
+    disk and the windows target COLD, so the full 436-crate graph
+    compiled at CARGO_BUILD_JOBS=1; the toolchain smoke-tested before
+    the big build (clang-cl compiled windows.h, lld-link linked a
+    PE32+ x64 exe against the splat CRT/SDK); the frontend built fresh
+    inside the same detached chain as the build (the emptyOutDir
+    trap); ';'-separated INCLUDE/LIB, RC=llvm-rc,
+    OPENSSL_NO_SSE2_FOR_TESTING, tauri CLI 2.13.1 via npx. **The
+    release build ran 10m 53s** (the release profile) + NSIS:
+    **SwiftDL_0.13.3_x64-setup.exe, 7,095,693 bytes PE32 GUI NSIS
+    (−2,765 vs 0.13.2), sha256
+    c3c7ff393599a227122d9ba3925416dd3ac46000f14557b9fb5c07d3ee2718a4**,
+    unsigned like the CI default. **The embedded frontend verified at
+    the 0.13.2 standard** (the tooling adapted as
+    scripts/verify-0.13.3/, ALL PASS) — all EIGHTEEN dist files
+    byte-exact inside the shipped exe (**396,137 bytes** of streams
+    over the eighteen, **+376 vs 0.13.2 — the Session 13 UI riding**;
+    every asset's exact brotli 9.1.1 q9 stream reproduced with the same
+    crate pair the codegen builds with, both HTMLs through the
+    codegen's own dom_query parse + inject_nonce_token(Flag(false)) +
+    serialize transform). The extension legs verified inside the
+    installer: the chromium leg byte-identical to the tag source (13
+    files), every firefox-leg source identical, the firefox manifest
+    semantically identical to the release xpi's jq-built copy, both
+    manifests 0.13.3, the four-scheme filter (`https?|ftp|magnet`) +
+    the magnet hand-off, MIME_EXT and the Torrents group in both legs.
+    The compiled literals verified: both assadigit/swiftdl URLs
+    (LATEST + the /releases/download/ allowlist path), harshsinghsv
+    absent, update-progress, .part, com.swiftdl.app, 0.13.3,
+    move_to_later, the shutdown warning (Turning off this computer),
+    the frontend set (Start/Pause/Resume queue, Cancel shutdown, the
+    runtime-assembled Postpone label, Move to Download later, Download
+    later) **plus the Session-13 set** (the nav's parenthetical
+    template `Download later <span class="ni-w">(` and the `qm-rem`
+    wiring in the compiled main bundle; the Queue downloads /
+    Downloaded / Remaining labels in the embedded index.html) **and the
+    honest retirement negatives** (the retired "Queue Progress"
+    heading and `qm-head` absent from the shipped HTML). **Published
+    live (latest, release 493036490), 4 assets** — the exe + the
+    extension zip + the firefox xpi + SHA256SUMS.txt, the packaging
+    built from the tag source exactly as the extension job would
+    (git archive v0.13.3; the xpi through the workflow's own jq
+    transform), SHA256SUMS assembled exactly as the checksums job
+    would from the API-re-downloaded assets (octet-stream Accept alone
+    plus -L; local, re-download and GitHub upload digests all agree,
+    three-way); the create-or-get discipline applied at the REST layer
+    (GET by tag → 404 → POST draft → upload → publish), no parallel
+    drafts. One operational note: the in-script unauthenticated GET
+    by tag right after publish hit the unauthenticated API rate limit
+    for the sandbox IP — the release itself was live and correct
+    throughout, re-verified authenticated (published, latest, 4
+    assets) and the public download separately unauthenticated: **200,
+    7,095,693 bytes, the same sha256**. The macOS/Linux installers
+    stay honestly pending the thirteen-tag wall; the release note
+    carries the honest pending-platforms note updated to the thirteen
+    tags. Records: TEST-RESULTS "Session 13.2", PROGRESS "Session
+    13.2", VLM-RESULTS "Session 13.2" (no pixels changed — no VLM
+    round; Session 13's 12/12 covers the shipped UI), NEXT-SESSION
+    rewritten (the fixture now pre-sets v0.13.4, [Unreleased] empty);
+    `docs: record Release 0.13.3 (Session 13.2)`. Engine crate and
+    every identifier untouched.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no
