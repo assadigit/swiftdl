@@ -220,6 +220,40 @@ function renderNav() {
   areaChart($("net-graph"), state.totalHist);
 }
 
+// ---------- sidebar queue meta (Session 11, the owner's ask) ----------
+// While the Download later view is selected, the sidebar states the
+// basket's combined weight (the owner's example: "Queue Downloads:
+// 24.2GB, Downloaded: 200MB which shows the progress also progress
+// percent — Queue Progress"): the sum of the later view's real sizes
+// (Queue downloads), the bytes already on disk among them (Downloaded),
+// and the progress percent those two make. A pure derivation of the
+// authoritative items on every render, like every other sidebar number
+// — never a local mirror. The percent follows the row's honesty rule
+// (a % must never be invented): it needs every basket item's size
+// known; unknown sizes render "—" for the total and the percent while
+// the real Downloaded bytes still show. Below 10% it reads one decimal
+// ("0.8%") so a 200 MB start on a 24.2 GB basket still shows as the
+// progress it is — the owner's own example numbers; at 10% and above it
+// floors like the row. The card hides entirely while another view is
+// selected or the basket is empty — the view's empty state already
+// explains itself.
+function renderQueueMeta() {
+  const later = state.items.filter(VIEWS.later.test);
+  const show = state.view === "later" && later.length > 0;
+  $("qmeta").hidden = !show;
+  if (!show) return;
+  const known = later.every((i) => i.size);
+  const total = later.reduce((s, i) => s + (i.size || 0), 0);
+  const dl = later.reduce((s, i) => s + (i.downloaded || 0), 0);
+  $("qm-total").textContent = known ? bytes(total) : "—";
+  $("qm-dl").textContent = bytes(dl);
+  const p = known ? Math.min(100, (dl / total) * 100) : null;
+  $("qm-fill").style.width = p != null ? `${p.toFixed(2)}%` : "0%";
+  const pctEl = $("qm-pct");
+  pctEl.textContent = p == null ? "—" : p < 10 ? `${Math.round(p * 10) / 10}%` : `${Math.floor(p)}%`;
+  pctEl.classList.toggle("unk", p == null);
+}
+
 // ---------- header ----------
 function renderHeader(list: Item[]) {
   const v = VIEWS[state.view];
@@ -859,6 +893,7 @@ function render() {
   for (const id of [...state.picked]) if (!byId(id)) state.picked.delete(id);
   const list = renderList();
   renderNav();
+  renderQueueMeta();
   renderHeader(list);
   renderQueue();
   renderInspector();

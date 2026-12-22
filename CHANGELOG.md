@@ -4,6 +4,26 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- **The row's big percentage stepped down to a calmer size.** The
+  progress number that made the row its own billboard is now about 37%
+  smaller — still the row's biggest, clearest number in the same
+  state colors, right where it was, just no longer shouting. The %
+  sign shrank with it, and it still never appears for finished
+  downloads or unknown sizes.
+
+### Added
+- **Download later now states its weight in the sidebar.** Selecting
+  the Download later list shows a Queue progress card above the
+  Network card: the combined size of everything waiting (Queue
+  downloads), how much of it is already on disk (Downloaded), and the
+  percent those two make, with a slim progress bar — for example
+  24.2 GB across the basket, 200 MB on disk, 0.8%. Items with an
+  unknown size never invent a number (—), and the card hides when
+  another list is selected or the basket is empty.
+
 ## [0.13.1] - 2026-12-22
 
 ### Added

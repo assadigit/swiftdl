@@ -101,6 +101,37 @@ declare global { interface Window { __video?: unknown } }
       const it = item("office-2027-pro-plus.iso", 4.6 * GB, "paused", 2);
       it.pauseOrigin = "later";
       items.push(it);
+    } else if (q === "laterset") {
+      // Session 11: the owner's sidebar example — a fuller later basket,
+      // 24.2 GB across two postponed items with 200 MB already on disk,
+      // so the Queue progress card reads exactly like the ask that named
+      // it (Queue downloads 24.2 GB / Downloaded 200 MB / 0.8%). Frozen
+      // like the later knob: the fixed preview carries no live sim, so
+      // the captured numbers are byte-stable.
+      items.length = 0;
+      sims.clear();
+      const mk = (filename: string, size: number, done: number) => {
+        const it = item(filename, size, "paused", 2);
+        it.pauseOrigin = "later";
+        sims.delete(it.id);
+        it.downloaded = done;
+        it.remaining = [[done, size]];
+        it.segments = [[0, done, size]];
+        items.push(it);
+      };
+      mk("opensuse-tumbleweed-dvd-x86_64.iso", 18.2 * GB, 150 * MB);
+      mk("stable-diffusion-models-pack.tar", 6.0 * GB, 50 * MB);
+    } else if (q === "laterunk") {
+      // Session 11: the honest-boundary preview — one later item with an
+      // unknown size (a magnet awaiting its metadata): the card shows the
+      // real Downloaded bytes but never invents a total or a percent
+      // (Queue downloads —, Downloaded 0 B, the percent — on the muted
+      // ramp, the bar flat).
+      items.length = 0;
+      sims.clear();
+      const it = item("magnet-batch-2026.torrent", 0, "paused", 2);
+      it.pauseOrigin = "later";
+      items.push(it);
     } else if (q === "shutdown") {
       // Session 4: previews Settings → Queue with the scheduled shutdown
       // armed — the switch on and a moment 90 minutes out. Nothing fires

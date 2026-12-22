@@ -202,6 +202,32 @@ kbd {
 .net.idle .net-speed b { color: var(--muted); font-weight: 550; }
 .net.idle .net-speed span { color: var(--muted); }
 
+/* Session 11 — the Download-later sidebar meta (the owner's ask: "when
+   download later list is selected … Queue Downloads: 24.2GB, Downloaded:
+   200MB which shows the progress also progress percent — Queue
+   Progress"). While the later view is selected, the sidebar states the
+   basket's combined weight: the sum of the later view's real sizes
+   (Queue downloads), the bytes already on disk among them (Downloaded),
+   and the progress percent those two make. The card rides the net
+   widget's own grammar — panel, radius 10, the card shadow — so the
+   two bottom blocks read as one family. The bar rides the row bar's
+   quiet rail pair (#D9D9D9 light / #505050 dark) with a flat accent
+   fill: the later basket holds no live transfer (a running item leaves
+   the view for In progress), so a crawl would imply traffic the model
+   has none; unknown sizes render "—" for the total and the percent (a %
+   must never be invented), and the card hides entirely while the
+   basket is empty or another view is selected. */
+.qmeta { padding: 12px 12px 10px; border-radius: 10px; background: var(--panel); box-shadow: var(--shadow-card); }
+.qm-head { margin-bottom: 8px; color: var(--muted); font-size: 12px; font-weight: 550; }
+.qm-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 11.5px; }
+.qm-row b { font: 600 12.5px/1.4 var(--font-display); font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
+.qm-prog { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.qm-bar { flex: 1; height: 6px; border-radius: 999px; background: #D9D9D9; overflow: hidden; }
+:root[data-theme="dark"] .qm-bar { background: #505050; }
+.qm-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--accent); transition: width .3s ease; }
+.qm-pct { flex: none; min-width: 34px; text-align: right; font: 650 12px/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--accent-text); }
+.qm-pct.unk { color: var(--muted); font-weight: 550; }
+
 /* ============ Main card ============ */
 .main {
   display: flex; flex-direction: column; min-width: 0; min-height: 0;
@@ -422,21 +448,25 @@ kbd {
 /* The row's % — the most important number on the row (Session 10, the
    owner's ranking: "much bigger like 3x 4x bigger, it's the most
    important information for that row" — superseding 3.1's "never larger
-   than the filename" clause, DECISIONS #77). The big-number split: 38px/700
-   display digits (3.04x the retired 12.5px inline anchor; a calibration
-   band up to 44px exists for the owner's real-machine pass) with a 20px/650
-   sign baseline-aligned beside them — a full-size sign at 38px would read
-   shouty. State colours unchanged (downloading green, paused amber, queued
-   muted, failed red). The block parks at today's pill-clearance anchor —
-   the lines/gutter boundary minus the 8px margin — and its 86px min-width
-   (sized for "100%" at 38px tabular digits) plus text-align right keep the
-   right edge steady, so the text stack never jitters as the number grows.
-   Empty (completed, unknown size, indeterminate) collapses the block
+   than the filename" clause, DECISIONS #77). Session 11: the owner's
+   real-machine pass sized Session 10's pair too big — "now the number is
+   too big, make it like 30-40% smaller" — so the digits step 38px → 24px
+   (36.8% smaller, the mid-band of the ask) and the sign 20px → 13px,
+   keeping the same big-digits / smaller-sign split (a full-size sign
+   would read shouty). State colours unchanged (downloading green,
+   paused amber, queued muted, failed red). The block keeps its
+   pill-clearance anchor — the lines/gutter boundary minus the 8px
+   margin — and its min-width, 64px now (sized for "100%" at 24px
+   tabular digits: the natural block measures 63px live, so the floor
+   holds every number and the right edge never jitters), plus
+   text-align right keep the right edge steady, so the text stack
+   never jitters as the number grows. Empty
+   (completed, unknown size, indeterminate) collapses the block
    entirely — a % must never be invented, and the compact completed rows
    keep their exact old geometry. */
-.rpct { margin-left: auto; flex: none; margin-right: 8px; min-width: 86px; text-align: right; font: 700 38px/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--accent-text); }
+.rpct { margin-left: auto; flex: none; margin-right: 8px; min-width: 64px; text-align: right; font: 700 24px/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--accent-text); }
 .rpct:empty { display: none; }
-.rpct .pct-sign { font-size: 20px; font-weight: 650; }
+.rpct .pct-sign { font-size: 13px; font-weight: 650; }
 .rpct.paused { color: var(--amber); }
 .rpct.queued { color: var(--muted); }
 .rpct.error { color: var(--red); }

@@ -1757,9 +1757,16 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   assert.ok(/const show = p != null && it\.status !== "completed";/.test(up23), "the % never renders for completed rows");
   assert.ok(/const p = it\.size \? Math\.floor\(pct\(it\)\) : null;/.test(up23) && /if \(el\._k\[4\] !== key\)/.test(up23), "the % never renders for unknown sizes (indeterminate) and updates through the cached slot");
   const pctRule = (css23.match(/\.rpct \{[^}]*\}/) || [""])[0];
-  assert.ok(/font: 700 38px\/1 var\(--font-display\)/.test(pctRule), "the % digits are 38px/700 display font (the owner's 3-4x ranking, spec §4)");
-  assert.ok(/min-width: 86px/.test(pctRule) && /text-align: right/.test(pctRule), "the % block keeps its right edge steady (86px min-width sized for 100%)");
-  assert.ok(/^\s*\.rpct \.pct-sign \{ font-size: 20px; font-weight: 650; \}$/m.test(css23), "the % sign reads at 20px/650 beside the 38px digits");
+  // Session 11: the owner's real-machine pass sized Session 10's 38px pair
+  // too big — "now the number is too big, make it like 30-40% smaller" —
+  // so these three pins flip honestly with the step: digits 38px → 24px
+  // (36.8% smaller, the mid-band of the ask), sign 20px → 13px, and the
+  // min-width 86px → 64px (still sized for "100%" — the natural block
+  // measures 63px live at the 24px digits, so the floor holds every
+  // number and the right edge never jitters).
+  assert.ok(/font: 700 24px\/1 var\(--font-display\)/.test(pctRule), "the % digits read at 24px/700 display font (Session 11: the owner sized Session 10's 38px pair down — 30-40% smaller, the digits stepped 36.8% to the mid-band)");
+  assert.ok(/min-width: 64px/.test(pctRule) && /text-align: right/.test(pctRule), "the % block keeps its right edge steady (64px min-width sized for 100% at the 24px digits — the natural block measures 63px live)");
+  assert.ok(/^\s*\.rpct \.pct-sign \{ font-size: 13px; font-weight: 650; \}$/m.test(css23), "the % sign reads at 13px/650 beside the 24px digits (the digit/sign split stays, both steps ~35% smaller)");
   assert.ok(/^\s*\.rpct:empty \{ display: none; \}$/m.test(css23), "an empty % block collapses (completed/unknown-size rows keep their old geometry)");
   assert.ok(/^\s*\.r-lines \{ display: flex; align-items: center;/m.test(css23), "r-lines is the row flex: the % sits centered beside the text stack");
   assert.ok(/^\s*\.r-text \{ display: flex; flex-direction: column;/m.test(css23), "the old text column becomes .r-text");
@@ -1790,5 +1797,67 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   assert.ok(/^\s*\.row\.with-bar \{ grid-template-columns: 34px minmax\(0, 1fr\) 100px; height: auto; min-height: 62px;/m.test(css23), "the with-bar rows grow to 62px min-height (the bar's four extra px)");
   assert.ok(dcss23.includes("Session 10 addendum (ROW-CTA-GUIDE-POLISH-SPEC §3, DECISIONS #77)"), "download.css's DECISIONS #44 paragraph carries its honest addendum (the row now rides the compact scale; the window's 12px stays)");
 
-  console.log("Session 10 row/CTA/guide polish contract holds (§23: the guide's corner X with every exit intact, the row bar's striped 8px pill at the window's living calibration with the inspector's frozen 3.1 excluded, the big 38px % as its own right-hand block that never renders for completed/indeterminate rows, and the milder-green CTA pair via §10/§20's flipped pins — app/ui alone, cargo 165/0/11 the no-Rust-change guard)");
+  console.log("Session 10 row/CTA/guide polish contract holds (§23: the guide's corner X with every exit intact, the row bar's striped 8px pill at the window's living calibration with the inspector's frozen 3.1 excluded, the big % as its own right-hand block that never renders for completed/indeterminate rows — sized at 24px/13px by Session 11's owner-directed ~37% step — and the milder-green CTA pair via §10/§20's flipped pins — app/ui alone, cargo 165/0/11 the no-Rust-change guard)");
+}
+
+// Session 11 (the owner's follow-up the day 0.13.1 shipped): two asks.
+// (a) The row's big % sized down — "now the number is too big, make it
+//     like 30-40% smaller" — pinned through §23's honestly flipped pins
+//     above (38px/20px/86px → 24px/13px/64px).
+// (b) The Download-later sidebar meta — "when download later list is
+//     selected … Queue Downloads: 24.2GB, Downloaded: 200MB which shows
+//     the progress also progress percent — Queue Progress": while the
+//     later view is selected, the sidebar states the basket's combined
+//     weight. All app/ui alone — zero Rust, zero extension — so the
+//     cargo 165/0/11 count stays the session's no-Rust-change guard
+//     (stated in TEST-RESULTS "Session 11", not re-pinnable here).
+{
+  const html25 = html;
+  const css25 = css;
+  const mts25 = mts;
+  const mock25 = mock;
+
+  // (a) The card's markup: the net widget's card grammar, three value
+  //     slots + the bar, and hidden by default — a view-scoped card,
+  //     never an always-on block.
+  const side25 = html25.slice(html25.indexOf('class="side-bottom"'), html25.indexOf("</aside>"));
+  assert.ok(side25.includes('id="qmeta"'), "the sidebar's bottom stack carries the queue-meta card");
+  assert.ok(/id="qmeta"[^>]*role="region" aria-label="Queue progress" hidden/.test(side25), "the card is a labelled region and hidden until the later view is selected");
+  for (const id of ["qm-total", "qm-dl", "qm-fill", "qm-pct"]) assert.ok(side25.includes(`id="${id}"`), `the card wires its ${id} slot`);
+  assert.ok(side25.includes('class="qm-head">Queue progress') && side25.includes("Queue downloads") && side25.includes("Downloaded"), "the card reads the owner's own words: Queue progress / Queue downloads / Downloaded");
+  assert.ok(side25.indexOf('id="qmeta"') < side25.indexOf('class="net"'), "the card sits above the Network widget in the bottom stack");
+
+  // (b) The render: scoped to the later view, derived from the
+  //     authoritative items, honest about unknown sizes.
+  const qm25 = mts25.slice(mts25.indexOf("function renderQueueMeta"), mts25.indexOf("// ---------- header ----------"));
+  assert.ok(/const show = state\.view === "later" && later\.length > 0;/.test(qm25), "the card shows only while the Download later view is selected and the basket holds items");
+  assert.ok(qm25.includes("state.items.filter(VIEWS.later.test)"), "the totals derive from the authoritative items through the later view's own test — the same bucket the nav count reads");
+  assert.ok(/const known = later\.every\(\(i\) => i\.size\);/.test(qm25), "the percent needs every basket item's size known (a % must never be invented)");
+  assert.ok(/\$\("qm-total"\)\.textContent = known \? bytes\(total\) : "—";/.test(qm25), "Queue downloads renders through bytes() and reads — when a size is unknown");
+  assert.ok(/\$\("qm-dl"\)\.textContent = bytes\(dl\);/.test(qm25), "Downloaded renders through the app's bytes() formatter — the sidebar speaks the rows' units");
+  assert.ok(/p < 10 \? `\$\{Math\.round\(p \* 10\) \/ 10\}%` : `\$\{Math\.floor\(p\)\}%`/.test(qm25), "the percent reads one decimal below 10 (0.8% — the owner's example) and floors at 10 and above like the row");
+  assert.ok(/\$\("qm-fill"\)\.style\.width = p != null \? `\$\{p\.toFixed\(2\)\}%` : "0%";/.test(qm25), "the bar's fill is the real downloaded/total ratio, flat at zero when the percent cannot be computed");
+  assert.ok(/pctEl\.classList\.toggle\("unk", p == null\);/.test(qm25), "an unknown-size basket dims the percent to the muted ramp (the — never paints accent)");
+  assert.ok(mts25.includes("renderNav();\n  renderQueueMeta();"), "the card re-renders on every render tick beside renderNav — same authoritative pass as every sidebar number");
+
+  // (c) The CSS: the net widget's card grammar, the row bar's quiet rail,
+  //     a flat accent fill (the later basket holds no live transfer, so
+  //     no crawl may imply traffic the model has none).
+  assert.ok(/^\s*\.qmeta \{ padding: 12px 12px 10px; border-radius: 10px; background: var\(--panel\); box-shadow: var\(--shadow-card\); \}$/m.test(css25), "the card rides the net widget's own grammar (panel, radius 10, the card shadow)");
+  assert.ok(/^\s*\.qm-bar \{ flex: 1; height: 6px; border-radius: 999px; background: #D9D9D9; overflow: hidden; \}$/m.test(css25), "the bar rides the row bar's quiet light rail at 6px");
+  assert.ok(css25.includes(':root[data-theme="dark"] .qm-bar { background: #505050; }'), "the bar's dark track is the row bar's soft #505050 rail");
+  assert.ok(/^\s*\.qm-bar i \{ display: block; height: 100%; width: 0; border-radius: inherit; background: var\(--accent\); transition: width \.3s ease; \}$/m.test(css25), "the fill is the flat accent — never striped, never animated (a running item leaves the later view, so a crawl would imply traffic the model has none)");
+  assert.ok(/^\s*\.qm-pct \{ flex: none; min-width: 34px; text-align: right; font: 650 12px\/1 var\(--font-display\); font-variant-numeric: tabular-nums; color: var\(--accent-text\); \}$/m.test(css25), "the percent reads tabular, right-aligned, on the accent ramp");
+  assert.ok(/^\s*\.qm-pct\.unk \{ color: var\(--muted\); font-weight: 550; \}$/m.test(css25), "the unknown-size percent rests on the muted ramp");
+
+  // (d) The mock knob: the owner's example scenario, frozen — 24.2 GB
+  //     across two postponed items, 200 MB on disk, no live sim.
+  const knob25 = mock25.slice(mock25.indexOf('q === "laterset"'), mock25.indexOf('q === "shutdown"'));
+  assert.ok(knob25.includes('mk("opensuse-tumbleweed-dvd-x86_64.iso", 18.2 * GB, 150 * MB)') && knob25.includes('mk("stable-diffusion-models-pack.tar", 6.0 * GB, 50 * MB)'), "the laterset knob stages the owner's example: 24.2 GB / 200 MB across two later items");
+  assert.ok(/sims\.delete\(it\.id\);/.test(knob25) && /it\.remaining = \[\[done, size\]\];/.test(knob25) && /it\.segments = \[\[0, done, size\]\];/.test(knob25), "the knob freezes its items (no live sim ticks on a fixed QA preview — byte-stable captures)");
+  assert.ok(knob25.includes('it.pauseOrigin = "later";'), "the knob's items carry the later origin (laterView's own test reads them into the basket)");
+  const knob25u = mock25.slice(mock25.indexOf('q === "laterunk"'), mock25.indexOf('q === "shutdown"'));
+  assert.ok(knob25u.includes('item("magnet-batch-2026.torrent", 0, "paused", 2)'), "the laterunk knob stages the honest boundary — one unknown-size later item (the card shows the real bytes, never an invented total or percent)");
+
+  console.log("Session 11 queue-meta contract holds (§25: the % sized down via §23's flipped pins, and the Download-later sidebar card — Queue downloads / Downloaded / the Queue progress percent — scoped to the later view, derived from the authoritative items, honest about unknown sizes, on the net widget's card grammar with the row bar's quiet rail and a flat fill, plus the frozen laterset mock knob — app/ui alone, cargo 165/0/11 the no-Rust-change guard)");
 }

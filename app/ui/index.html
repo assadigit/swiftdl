@@ -16,6 +16,18 @@
       </div>
       <nav class="nav" id="nav"></nav>
       <div class="side-bottom">
+        <!-- Session 11 (the owner's ask): the Download-later view's sidebar
+             meta — the basket's combined weight (Queue downloads), the bytes
+             already on disk among them (Downloaded), and the progress
+             percent those two make. Rendered only while the later view is
+             selected and the basket holds items; every value derives from
+             the same authoritative items array the rows render. -->
+        <div class="qmeta" id="qmeta" role="region" aria-label="Queue progress" hidden>
+          <div class="qm-head">Queue progress</div>
+          <div class="qm-row"><span>Queue downloads</span><b id="qm-total">—</b></div>
+          <div class="qm-row"><span>Downloaded</span><b id="qm-dl">—</b></div>
+          <div class="qm-prog"><div class="qm-bar" aria-hidden="true"><i id="qm-fill"></i></div><b class="qm-pct" id="qm-pct">—</b></div>
+        </div>
         <div class="net" id="net" role="region" aria-label="Network">
           <div class="net-head"><span>Network</span><button class="limit" id="limit-btn" title="Speed limit" aria-label="Speed limit"></button></div>
           <div class="net-speed" aria-live="off"><b id="net-speed">0</b><span id="net-unit">B/s</span></div>
