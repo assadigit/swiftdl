@@ -1,15 +1,14 @@
 <div align="center">
 
-<img src="app/icon.svg" width="88" alt="SwiftDL" />
+<img src="app/icon.svg" width="88" alt="SwiftDL+" />
 
-# SwiftDL
+# SwiftDL+
 
-### Every download, at full speed.
+### Every download, at full speed — the + edition.
 
-The free, open-source download manager for Windows, macOS and Linux.
+SwiftDL+ is this repository's edition of [SwiftDL](https://github.com/harshsinghsv/swiftdl), the free, open-source download manager for Windows, macOS and Linux: the same many-connections engine underneath, with a redesigned interface, real queue control, notifications with sounds, and a hardened updater. [Everything it adds over the original is written down below.](#whats-different-in-swiftdl)
 
-[![Latest release](https://img.shields.io/github/v/release/harshsinghsv/swiftdl?style=flat-square&color=007aff&label=release)](https://github.com/harshsinghsv/swiftdl/releases/latest)
-[![CI](https://img.shields.io/github/actions/workflow/status/harshsinghsv/swiftdl/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/harshsinghsv/swiftdl/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/assadigit/swiftdl?style=flat-square&color=007aff&label=release)](https://github.com/assadigit/swiftdl/releases/latest)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555?style=flat-square)](#download)
 [![Built with Rust and Tauri](https://img.shields.io/badge/built_with-Rust_%2B_Tauri-dea584?style=flat-square&logo=rust&logoColor=white)](#how-it-works)
 [![MIT license](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)
@@ -23,13 +22,61 @@ The free, open-source download manager for Windows, macOS and Linux.
 <br />
 <br />
 
-<a href="https://github.com/harshsinghsv/swiftdl/releases/latest"><img src="https://img.shields.io/badge/Download_SwiftDL-18181b?style=for-the-badge" alt="Download SwiftDL" height="40" /></a>
+<a href="https://github.com/assadigit/swiftdl/releases/latest"><img src="https://img.shields.io/badge/Download_SwiftDL%2B-18181b?style=for-the-badge" alt="Download SwiftDL+" height="40" /></a>
 
-[Why SwiftDL](#your-browser-is-the-bottleneck) · [Download](#download) · [Features](#features) · [How it works](#how-it-works) · [Browser extension](#browser-extension) · [FAQ](#faq) · [Build from source](#build-from-source)
+[Why SwiftDL](#your-browser-is-the-bottleneck) · [What's different in +](#whats-different-in-swiftdl) · [Download](#download) · [Features](#features) · [How it works](#how-it-works) · [Browser extension](#browser-extension) · [FAQ](#faq) · [Build from source](#build-from-source)
 
 </div>
 
 ---
+
+## What's different in SwiftDL+
+
+SwiftDL+ is forked from [the original SwiftDL by Harsh Singh](https://github.com/harshsinghsv/swiftdl) at v0.6.5 and built forward. The download engine — probing, segmentation, rebalancing, resume, speed limiting — is the original's, untouched, and every internal identifier is unchanged (`com.swiftdl.app`, the extension and native-messaging IDs, registry keys, app-data paths), so existing saves, profiles and extension setups carry straight over. What the + edition adds:
+
+**The interface**
+
+- **A new identity** (v0.9.0): a new app icon — four rounded vertical strokes over SwiftDL's chevron, with emerald and mint motion trails — through the whole Tauri pipeline, plus a designed glyph for each of the seven file categories (Video, Music, Programs, Compressed, Documents, Images, Other), one palette everywhere from the sidebar rows to Settings.
+- **A warmer theme pair** (v0.8.0): light mode is warm mineral — stone surfaces, graphite text — and dark mode is comfortable neutral graphite with no navy cast. One green primary-action family across both themes.
+- **Rounder, more spacious buttons** (v0.9.10): a single radius ladder and taller paddings across the app; the main CTAs carry a milder green with a subtle gradient, a thin darker edge and a soft shadow (v0.13.1).
+- **Rows that state themselves** (v0.9.0, v0.12.0): one continuous list — no Downloading/Queued/Paused/Failed/Completed headings — with running work on top and waiting work in the exact order the queue will start it. Wide two-line rows: file tile, name, live metrics, state colors, a quiet hover-action pill, and a dominant state-colored percentage on the right (stepped down to a calmer size in v0.13.2) that never shows for finished downloads or unknown sizes.
+- **The striped progress bar** (v0.13.1): the classic diagonal two-green stripes crawl along the per-download window's 12px bar and the row's 8px bar while a download runs, freeze in amber (paused), red (failed) or neutral grey (queued), and park as static fills under system reduced-motion.
+- **Purposeful empty states** (v0.9.0, v0.9.11): every view explains itself — "Nothing in progress", "No failed downloads", "No Documents downloads" — and the first-run hero pairs the outline illustration with one oversized **New download** button, stepping the extension pitch down to a quiet link once any browser is connected.
+- **Every dialog closable** (v0.9.1, v0.13.1): an always-visible **X** on every Settings tab and in the corner of the extension-setup guide.
+
+**Queue control** (v0.12.0)
+
+- **Authoritative queue commands on the toolbar**: **New download**, **Start queue**, **Pause queue**, **Resume queue**, with the aggregate state from the real queue — `Running · 2 active · 5 waiting`, `Paused`, `Scheduled · starts at 22:00`, `Idle`. A queue pause persists across restarts, and queue commands never touch the pauses you made yourself.
+- **Reorder in the list itself**: drag a waiting row by its grip, use **Move up** / **Move down** in its menu, or **Download next** to jump to the front. The order is saved with the queue, and each waiting row shows its real place — `Queued · #N` — from the queue's own order, never from a filtered view.
+- **One global ceiling**: Maximum simultaneous downloads is the one ceiling across every named queue; a named queue's own limit can only lower it.
+- **A scheduled shutdown with a full safety course**: at the moment you picked, it pauses every download through the engine, waits for each one to confirm its progress is saved, and only then warns you — an in-app countdown with the exact local time, a system notification, and **Cancel shutdown** / **Postpone 10 minutes**. Cancelling releases only what the shutdown paused; if anything goes wrong, nothing turns off.
+- **"When all downloads finish" waits for a genuinely finished batch**: paused downloads block it, and failures stop it at a review gate — **Retry failed**, **Remove failed**, or an explicit **Shut down anyway** — instead of firing blind.
+- The command palette grew with all of it (**Start/Pause/Resume queue** in Ctrl K), and the toolbar's state changes are announced politely to screen readers.
+
+**Download Later** (v0.13.0–v0.13.2)
+
+- **Later work is queue work**: everything in the Download-later basket counts as waiting — **Start queue** starts it, **Resume queue** releases it, the schedule picks it up — and a new **Move to Download later** action (the row's action pill, the context menu, the bulk-selection menu) postpones any transferring or paused download into it.
+- **Two honest views**: *In progress* shows what is actually transferring plus the pauses you made yourself; the new *Download later* view holds the basket. Your pause stays yours — protected, never resumed by a queue command.
+- **The basket states its weight** (v0.13.2): with the Download-later list selected, the sidebar shows a Queue progress card — the combined size of everything waiting (**Queue downloads**), how much of it is already on disk (**Downloaded**), and the percent those two make, honest with a `—` for unknown sizes.
+
+**Notifications and sounds** (v0.9.0)
+
+- **Desktop notifications for the five real events** — started, paused, resumed, completed, failed — each fired once on the true transition, never on progress ticks, never replayed on restart; failures add a short safe reason, and clicking one opens that download.
+- **Five short original sound cues** for the same events, played through the OS audio stack so they still sound with the window closed to the tray — one cue at a time, completion and failure taking priority. Two independent switches in **Settings → Notifications**.
+
+**File-type control** (v0.7.0)
+
+- **Choose which file types SwiftDL+ takes over** — Videos, Documents, Compressed, Pictures, Others, and Torrents (v0.11.0) — each group with its own switch in the extension popup and a full editor in **Settings → File types**. A group off means the browser keeps those downloads itself; the popup shows a kept-by-browser row with **Download with SwiftDL+ anyway**, and the two stores stay in sync.
+
+**Updates and trust** (v0.9.13, v0.10.0)
+
+- Updates point at **this fork's releases only** — never the original repo — and an installer is streamed to a temp file and **verified against the release's SHA256 digest and size before anything runs**. **Check for updates** and a check interval (1, 6, 12 or 24 hours) live in **Settings → General → Updates**, and **Settings → About** opens this fork on GitHub (v0.11.0).
+
+**Accessibility and performance** (v0.9.0)
+
+- Quiet small text meets 4.5:1 contrast on its real surface in both themes, switch OFF tracks are clearly visible, `prefers-reduced-motion` stills entrances, toasts, menus and spinners too, and a window hidden to the tray stops repainting its invisible UI entirely — downloads, events and sounds keep going.
+
+The dated, release-by-release list lives in the [CHANGELOG](CHANGELOG.md) from **0.7.0** onward.
 
 ## Your browser is the bottleneck
 
@@ -59,15 +106,13 @@ Everything lands in one place: live speed, every connection, queue, pause and re
 
 | Platform | Installer |
 | --- | --- |
-| **Windows** 10 and 11 | [`SwiftDL_x.y.z_x64-setup.exe`](https://github.com/harshsinghsv/swiftdl/releases/latest), installs per user, no admin rights needed |
-| **Windows on ARM** (experimental) | [`SwiftDL_x.y.z_arm64_installer.exe`](https://github.com/harshsinghsv/swiftdl/releases/latest) |
-| **macOS** (Apple silicon and Intel) | [`SwiftDL_x.y.z_universal.dmg`](https://github.com/harshsinghsv/swiftdl/releases/latest) |
-| **Linux** | [`.AppImage`, `.deb` or `.rpm`](https://github.com/harshsinghsv/swiftdl/releases/latest) |
+| **Windows** 10 and 11 | [`SwiftDL_x.y.z_x64-setup.exe`](https://github.com/assadigit/swiftdl/releases/latest), installs per user, no admin rights needed |
+| **macOS · Linux** | not yet published for SwiftDL+ — see the note below |
 
 Then add the [browser extension](#browser-extension) so SwiftDL can catch your downloads. SwiftDL starts quietly in the tray when you sign in, so the extension always has it to hand downloads to (turn this off in **Settings → General**). It tells you when a new version is out, and on Windows installs it for you.
 
 > [!NOTE]
-> The official source for SwiftDL is [github.com/harshsinghsv/swiftdl](https://github.com/harshsinghsv/swiftdl). Download installers only from its [Releases page](https://github.com/harshsinghsv/swiftdl/releases).
+> The official source for SwiftDL+ is [github.com/assadigit/swiftdl](https://github.com/assadigit/swiftdl). Download installers only from its [Releases page](https://github.com/assadigit/swiftdl/releases). SwiftDL+ releases currently ship the Windows x64 installer, the browser-extension zip and its Firefox `.xpi`, and `SHA256SUMS.txt`; the macOS and Linux installers of the recent versions are still pending the build pipeline, and the [original SwiftDL's releases](https://github.com/harshsinghsv/swiftdl/releases) remain available for those platforms.
 
 Starting with v0.6.5, a `SHA256SUMS.txt` file is included for checking its downloads. On
 Windows, run `Get-FileHash .\SwiftDL_x.y.z_x64-setup.exe -Algorithm SHA256`
@@ -208,7 +253,7 @@ The SwiftDL extension works in **Chrome, Edge, Brave, Vivaldi and Firefox**, and
 - Hold <kbd>Alt</kbd> while clicking a link to let the browser handle that download.
 - Can be turned off for a single site from its popup.
 
-**Firefox:** install it from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/swiftdl-integration/), or click **Add to Firefox** in SwiftDL's **Settings → Browser**.
+**Firefox:** install it from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/swiftdl-integration/), or click **Add to Firefox** in SwiftDL's **Settings → Browser**. The same extension also ships as a `.xpi` on each [release](https://github.com/assadigit/swiftdl/releases/latest), if you prefer installing it by hand.
 
 **Chrome, Edge, Brave and Vivaldi:** the extension comes with SwiftDL, so there's nothing extra to download. In SwiftDL, click **Add the extension** (or go to **Settings → Browser**) and follow the four steps:
 
@@ -217,7 +262,7 @@ The SwiftDL extension works in **Chrome, Edge, Brave, Vivaldi and Firefox**, and
 3. Click **Load unpacked**.
 4. Choose SwiftDL's extension folder. The **Open extension folder** button takes you there. On Windows it's `%LOCALAPPDATA%\SwiftDL\extension`.
 
-Use that folder rather than a copy: it stays in place while SwiftDL is installed and is refreshed when SwiftDL updates. If you don't have the app installed, `swiftdl-extension.zip` on the [latest release](https://github.com/harshsinghsv/swiftdl/releases/latest) has the same files.
+Use that folder rather than a copy: it stays in place while SwiftDL is installed and is refreshed when SwiftDL updates. If you don't have the app installed, `swiftdl-extension.zip` on the [latest release](https://github.com/assadigit/swiftdl/releases/latest) has the same files.
 
 **Portable copy, or SwiftDL running as administrator?** The extension normally reaches SwiftDL through a helper that the installer registers with your browser. Where that isn't possible, turn on **Remote control** in SwiftDL's Settings and enter its port and secret under **Connect through a port instead** in the extension's popup.
 
@@ -278,7 +323,7 @@ Use **Apps & features** on Windows (or remove the app on macOS and Linux). The u
 You need [Rust](https://rustup.rs) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS.
 
 ```bash
-git clone https://github.com/harshsinghsv/swiftdl
+git clone https://github.com/assadigit/swiftdl
 cd swiftdl
 cargo install tauri-cli --version "^2" --locked
 cargo test --workspace
@@ -304,4 +349,4 @@ Bug reports, ideas and pull requests are welcome. Start with [CONTRIBUTING.md](C
 
 ## License
 
-SwiftDL is released under the [MIT License](LICENSE).
+SwiftDL is released under the [MIT License](LICENSE) by its original author, Harsh Singh; SwiftDL+ is this fork of it and carries the same license.
