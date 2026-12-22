@@ -1,36 +1,41 @@
 # SwiftDL+ — Next Session Prompt
 
-> **The open directive: none standing — Session 10 shipped the row, CTA
-> and guide polish, and the tree waits on the owner.** The two lanes the
-> owner may open, in either order:
+> **The open directive: none standing — Session 10.2 released the row,
+> CTA and guide polish as v0.13.1, and the tree waits on the owner.**
+> The lanes the owner may open, in either order:
 >
 > 1. **The real-machine pass on the polish** (the owner's acceptance
->    check, as ever): the four changes live in v0.13.0's successor-in-
->    waiting — the guide's corner X, the 8px striped row bar, the big
->    38px %, the milder-gradient CTA. Two calibration bands are
->    pre-worked for that pass: the %'s digits can step **38 → 44px**
->    (3.5x) if the owner reads 38px as still too small
->    (ROW-CTA-GUIDE-POLISH-SPEC §4), and the CTA pair can be redrawn
->    from the spec's §5 table (every ratio already verified). The
->    hover-pill clearance needs NO calibration — the widest pill leaves
->    the % a 10px measured gap.
-> 2. **"Release it"** — cut whatever `[Unreleased]` holds then per the
->    UX-REFRESH §7 flow (currently the four polish entries, so the cut
->    would be v0.13.1; the Session 7 empty-cut precedent applies if
->    the owner cuts with nothing new). The mechanics: bump the five
->    version places (workspace Cargo.toml, the three swiftdl-*
->    Cargo.lock blocks, tauri.conf.json, extension/manifest.json),
->    reposition the `release_json_maps_to_the_update` fixture one
->    version above (it is pre-set at **v0.13.1** — move it to v0.13.2
->    for this cut), move `[Unreleased]` to the dated heading with the
->    compare-link pair, tag, dispatch `release.yml` on the tag fresh
->    (read the answer — the wall below), and fall back to the
->    out-of-CI Windows path while it stands (the 0.13.0 recipe is
->    recorded in TEST-RESULTS "Session 8 / 8.2" and DECISIONS #75,
->    including the walls: ';'-separated INCLUDE/LIB, the 7z
->    absolute-path rule, makensis's NSISDIR override, the
->    octet-stream-only asset re-download, resolve-not-POST at the
->    publish), then record in DECISIONS/PROGRESS/TEST-RESULTS.
+>    check, as ever): the four changes are now LIVE in **v0.13.1** —
+>    the guide's corner X, the 8px striped row bar, the big 38px %,
+>    the milder-gradient CTA. Two calibration bands are pre-worked
+>    for that pass: the %'s digits can step **38 → 44px** (3.5x) if
+>    the owner reads 38px as still too small (ROW-CTA-GUIDE-POLISH-
+>    SPEC §4), and the CTA pair can be redrawn from the spec's §5
+>    table (every ratio already verified). The hover-pill clearance
+>    needs NO calibration — the widest pill leaves the % a 10px
+>    measured gap.
+> 2. **"Release it" again** — `[Unreleased]` is EMPTY right now (the
+>    whole polish cut as v0.13.1), so an immediate cut has nothing
+>    to carry: the Session 7 empty-cut precedent applies (no release
+>    until [Unreleased] holds real entries). When it next holds
+>    entries, cut per the UX-REFRESH §7 flow: bump the five version
+>    places (workspace Cargo.toml, the three swiftdl-* Cargo.lock
+>    blocks, tauri.conf.json, extension/manifest.json), reposition
+>    the `release_json_maps_to_the_update` fixture one version above
+>    (it is pre-set at **v0.13.2**), move `[Unreleased]` to the
+>    dated heading with the compare-link pair, tag, dispatch
+>    `release.yml` on the tag fresh (read the answer — the wall
+>    below), and fall back to the out-of-CI Windows path while it
+>    stands (the **0.13.1 recipe is the freshest recording** —
+>    TEST-RESULTS "Session 10 / 10.2" and DECISIONS #78, including
+>    the walls: ';'-separated INCLUDE/LIB, the LLVM pool fetched by
+>    direct URL past the missing sources.list entry in the no-sudo
+>    sandbox, the toolchain smoke test before the big build, the 7z
+>    absolute-path rule (the bare PATH binary is a wrapper), the
+>    appindicator stub .pc entries under BOTH names, makensis's
+>    NSISDIR override, the octet-stream-only asset re-download,
+>    resolve-not-POST at the publish), then record in
+>    DECISIONS/PROGRESS/TEST-RESULTS.
 
 ---
 
@@ -44,33 +49,29 @@ owner passes ran through **v0.11.0** (Sessions 24–25.3, DECISIONS
 (Sessions 0–6, DECISIONS #65–#72), Session 7 wrapped up without a cut
 (DECISIONS #73), Session 8 (DECISIONS #74) shipped the download-later
 basket, which **Session 8.2 released as v0.13.0** (DECISIONS #75),
-Session 9 (DECISIONS #76) authored the row/CTA/guide polish spec, and
-**Session 10 (DECISIONS #77) implemented it**: the owner's four
-findings each fixed in `app/ui` alone — the guide's always-visible
-corner X (the settings-close precedent), the row bar's striped 8px
-pill at the window's living calibration (DECISIONS #44's freeze lifted
-for the row alone; the inspector's `.ins-bar` keeps the frozen 3.1),
-the big 38px % as the row's own right-hand block (the 3.1 hierarchy
-rule superseded by the owner's ranking; the hover pill leaves it a
-10px measured gap), and the `.btn.primary` milder-green restyle (the
-one owner-directed gradient exception; both windows, one class-level
-change). Full battery green before and after — **cargo 165/0/11** the
-no-Rust-change guard, npm check with the honest §6/§10/§20 pin flips
-plus the new §23 group, extension harness green — QA in
-`qa/session-10-polish/` (21 PIL-verified captures, computed evidence,
-a two-round VLM pass to 0C/0M after two capture defects were remade
-honestly).
+Session 9 (DECISIONS #76) authored the row/CTA/guide polish spec,
+**Session 10 (DECISIONS #77) implemented it**, and **Session 10.2
+released it as v0.13.1 (DECISIONS #78)**: the four owner findings —
+the guide's always-visible corner X, the row bar's striped 8px pill at
+the window's living calibration, the big 38px %, the milder-green CTA
+family — live for every platform the installers reach. Battery green
+before and after the cut, identical counts (**cargo 165/0/11**, npm
+check 23 contract groups, extension harness exit 0); the embedded
+frontend verified at the 0.13.0 standard (all EIGHTEEN dist files
+byte-exact inside the shipped exe), both extension legs and the
+compiled literals verified inside the installer, the public download
+re-verified byte-identical.
 
 **The one carried item:** the account-level Actions capacity wall —
-every dispatch 422 since v0.9.9, re-tested fresh at the v0.13.0 cut —
-now spans **ten tags** (v0.9.9 through v0.13.0) and holds their
+every dispatch 422 since v0.9.9, re-tested fresh at the v0.13.1 cut —
+now spans **eleven tags** (v0.9.9 through v0.13.1) and holds their
 macOS/Linux installers pending. Each release body carries its honest
 pending-platforms note. **When capacity returns:** first land the
 small create-or-get fix in release.yml (resolve the tag's existing
 release first and use its id; POST only when none exists), verify it
-with the first live dispatch, then dispatch the ten tags, then remove
-each release's pending note by hand. The lane stays the owner's to
-trigger. The housekeeping items also remain: three stale non-main
+with the first live dispatch, then dispatch the eleven tags, then
+remove each release's pending note by hand. The lane stays the owner's
+to trigger. The housekeeping items also remain: three stale non-main
 branches (docs/filetype-gate, feature/filetype-gate-s1,
 docs-reverify-2026-12-16) and two pre-SwiftDL+ draft releases (v0.9.4,
 v0.9.6, invisible to the public).
@@ -85,31 +86,32 @@ item waits as ordinary queued work under the hold).
 ## Repository state
 
 - Branch `main`, direct commits, no force-push (DECISIONS #1). HEAD at
-  the Session 10 records (this commit) on the Session 10 feature
-  commit, on the Session 9 records `d0e0d0e` (the polish spec) on the
-  Session 8.2 records `78ccea7` on the release chore `7747e5c` (tag
-  `v0.13.0`, pushed). The tree was clean and synced at each push.
+  the Session 10.2 records (this commit) on the release chore
+  `de8170f` (tag `v0.13.1`, pushed) on the Session 10 records
+  `99332f1`. The tree was clean and synced at each push.
 - The engine, browser integration, native messaging, persistence,
   queueing and resume were never replaced; every internal identifier
   (com.swiftdl.app, extension/native-messaging IDs, app-data paths,
   registry keys, updater identifiers, tauri.conf productName/bundle
   identifiers) is unchanged; user-facing labels read SwiftDL+.
-- The user-facing changelog is `CHANGELOG.md` — **`[Unreleased]` holds
-  the four Session 10 polish entries** (the guide's close button, the
-  striped row bar, the big %, the softer CTA); the
-  `release_json_maps_to_the_update` fixture pre-sets **v0.13.1**. The
+- The user-facing changelog is `CHANGELOG.md` — **[Unreleased] is
+  empty** (the four polish entries cut as [0.13.1] - 2026-12-22); the
+  `release_json_maps_to_the_update` fixture pre-sets **v0.13.2**. The
   full session history lives in `PROGRESS.md` and `DECISIONS.md`
-  (numbered, **#77** the latest at this writing). The latest QA dir is
-  `qa/session-10-polish/`.
-- **v0.13.0 is live** (latest, release 492145065,
-  https://github.com/assadigit/swiftdl/releases/tag/v0.13.0): 4 assets,
-  the public download re-verified byte-identical.
-- Sandbox: the whole clone was lost to another recycle before Session
-  10 — it re-cloned from origin at `d0e0d0e` (identity + token
-  re-established; the token lives out-of-repo at
-  `/home/z/my-project/.github-token`, never echoed, never committed).
-  If the clone is gone again, the re-clone is the first act of the
-  session, per SETUP-RUST-ENV.md.
+  (numbered, **#78** the latest at this writing). The latest QA dir is
+  `qa/session-10-polish/` (releases cut no new QA dir — the feature
+  session's evidence carries).
+- **v0.13.1 is live** (latest, release 492762183,
+  https://github.com/assadigit/swiftdl/releases/tag/v0.13.1): 4 assets
+  (the exe, the extension zip, the firefox xpi, SHA256SUMS.txt), the
+  public download re-verified byte-identical; the macOS/Linux
+  installers honestly pending the eleven-tag wall.
+- Sandbox: the Session 10 sandbox SURVIVED intact into Session 10.2 —
+  no re-clone, the sysroot/toolchain re-verified per
+  SETUP-RUST-ENV.md. If the clone is gone after the next recycle, the
+  re-clone is the first act of the session (the token lives
+  out-of-repo at `/home/z/my-project/.github-token`, never echoed,
+  never committed), per SETUP-RUST-ENV.md.
 
 ## The standing rules (every future session)
 
@@ -136,8 +138,9 @@ item waits as ordinary queued work under the hold).
    right-justified flex row that does not fit overflows LEFTWARD and
    scrollWidth cannot see it — measure with getBoundingClientRect; the
    sandbox cannot reach archive.org — the LLVM 20.1.8 cross-build line
-   comes from apt.llvm.org's trixie pool; zstd is not preinstalled —
-   extract it from the Debian deb before unpacking Arch packages;
+   comes from apt.llvm.org's trixie pool (fetched by direct pool URL
+   when apt cannot see the repo); zstd is not preinstalled — extract
+   it from the Debian deb before unpacking Arch packages;
    `renderList`'s `replaceChildren` wipes non-model DOM nodes every
    tick — a QA probe row must ride a MutationObserver to survive the
    screenshot round-trip (Session 10); a CTA hover capture must first
@@ -145,11 +148,13 @@ item waits as ordinary queued work under the hold).
    disabled with an empty URL and `:hover:not(:disabled)` cannot
    engage (Session 10); the download window needs
    `?confirm=<token>` to boot its views). The out-of-CI Windows
-   build's own walls are in DECISIONS #75: ';'-separated INCLUDE/LIB
-   for clang-cl/lld-link; 7-Zip by absolute path (a bare `7z` loses
-   its codecs); makensis honors NSISDIR; asset re-downloads need
-   octet-stream Accept alone plus -L; resolve the existing draft,
-   never POST a parallel one.
+   build's own walls are in DECISIONS #78 (the freshest recording) and
+   #75: ';'-separated INCLUDE/LIB for clang-cl/lld-link; 7-Zip by
+   absolute path (a bare `7z` from PATH is a wrapper that execs the
+   compiled-in path and loses the codecs); makensis honors NSISDIR;
+   the appindicator stub .pc entries go under BOTH names; asset
+   re-downloads need octet-stream Accept alone plus -L; resolve the
+   existing draft, never POST a parallel one.
 3. Preserve the engine and identifiers; keep the frozen checkpoints
    frozen unless the owner explicitly directs; honest, evidence-backed
    QA (PIL-verified captures + VLM rounds for visual work); direct

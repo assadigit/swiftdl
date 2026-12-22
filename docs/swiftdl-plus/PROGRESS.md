@@ -546,6 +546,69 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 10.2 — Release 0.13.1 cut on the owner's "release it" directive (2026-12-22)
+
+The row, CTA and guide polish's release. The sandbox survived Session 10
+intact — no re-clone; the sysroot/toolchain re-verified per
+SETUP-RUST-ENV.md, the linux target wiped before the Windows release
+build for disk.
+
+- **The cut** — the version strings 0.13.0 → 0.13.1 across the five
+  places, the release_json_maps_to_the_update fixture repositioned one
+  version above the app again (**v0.13.2**; every fixture URL and asset
+  filename correct as carried — no stale-filename repair this time),
+  CHANGELOG [Unreleased] → [0.13.1] - 2026-12-22 with the
+  compare-link pair. Battery green before and after, identical counts
+  (165/0/11 cargo, 23 check groups, extension exit 0, vite 585 ms at
+  the cut). Commit `de8170f`, tag `v0.13.1` pushed, tree clean.
+- **The wall re-tested fresh at the tag** — the v0.13.1 dispatch 422
+  "Actions has been disabled for this repository"; the wall now spans
+  eleven tags (v0.9.9–v0.13.1).
+- **The Windows installer cross-built out-of-CI the 0.13.0 way**
+  (~12 minutes wall release build + NSIS): SwiftDL_0.13.1_x64-setup.exe,
+  7,093,372 bytes PE32 GUI NSIS (-2,560 vs 0.13.0), sha256
+  54f662ab…c63b53, unsigned. Every recorded wall honored and none new:
+  the apt.llvm.org trixie LLVM 20.1.8 package set (fetched by direct
+  pool URL past the missing sources.list entry in the no-sudo sandbox,
+  the toolchain smoke-tested before the big build), the xwin 0.10.0
+  splat on the same pin (SDK 10.0.26100, the windows.h case-collision
+  symlink verified), ';'-separated INCLUDE/LIB, RC=llvm-rc,
+  OPENSSL_NO_SSE2_FOR_TESTING, the appindicator stub .pc entries (both
+  names, the Libs: -L line), CARGO_BUILD_JOBS=1, NSIS 3.11-1 through
+  the NSISDIR/NSIS_PATH Windows-layout tree, 7-Zip by its absolute
+  path (the bare PATH binary is a wrapper exec-ing the compiled-in
+  /usr/lib/7zip/7z), tauri CLI 2.13.1 via npx.
+- **Verified at the 0.13.0 standard** — all EIGHTEEN dist files
+  byte-exact inside the shipped exe (brotli 9.1.1 q9 streams — 395,061
+  bytes of streams over the eighteen; both HTML files through the
+  codegen's own dom_query nonce transform, serialized 38,300 → 38,418
+  → 8,829 and 1,463 → 1,494 → 618); the extension legs inside the
+  installer (chromium byte-identical, every firefox-leg source
+  identical, the firefox manifest semantically identical to the xpi's
+  jq-built copy, both manifests 0.13.1, four-scheme + magnet +
+  MIME_EXT + Torrents in both legs); the compiled literals (both
+  assadigit/swiftdl URLs, harshsinghsv absent, update-progress, .part,
+  com.swiftdl.app, 0.13.1, move_to_later, and the queue-control +
+  Session-8 frontend set).
+- **Published live (latest, release 492762183), 4 assets** — the exe
+  + the extension zip + the firefox xpi + SHA256SUMS.txt exactly as
+  the checksums job would, from the API-re-downloaded assets
+  (octet-stream Accept alone plus -L; local, re-download and GitHub
+  upload digests all agree); the create-or-get discipline applied at
+  the REST layer (GET by tag → 404 → POST draft → upload → publish),
+  no parallel drafts; the unauthenticated public download re-verified
+  (200, 7,093,372 bytes, byte-identical). The macOS/Linux installers
+  stay honestly pending with the honest create-or-get-first lane in
+  the release notes.
+- DECISIONS #78; TEST-RESULTS fold-in ("Session 10 / 10.2");
+  NEXT-SESSION.md rewritten — the fixture now pre-sets v0.13.2,
+  [Unreleased] is empty, and the carried item is the eleven-tag wall.
+  The owner's next directive is the next session.
+
+**Risks / blockers:** the account-level Actions hold (nothing to do
+with the code) — now eleven tags; the three stale non-main branches and
+the two pre-SwiftDL+ draft releases remain left for the owner.
+
 ## Session 10 — the row, CTA and guide polish implemented (2026-12-22)
 
 The spec's own working session: ROW-CTA-GUIDE-POLISH-SPEC.md §2-§5

@@ -3308,6 +3308,107 @@ at the repo root).
     `release_json_maps_to_the_update` fixture stays pre-positioned
     at v0.13.1.
 
+78. **Session 10.2 — Release 0.13.1: the row, CTA and guide polish
+    ships (2026-12-22).** The owner's "release it" directive arriving
+    with `[Unreleased]` holding exactly the four Session 10 polish
+    entries — a patch-level cut on the 0.13.x line: **v0.13.1**. The
+    cut: the version strings 0.13.0 → 0.13.1 across the five places
+    (workspace Cargo.toml, the three swiftdl-* Cargo.lock blocks,
+    tauri.conf.json, extension/manifest.json), the
+    release_json_maps_to_the_update fixture repositioned one version
+    above the app again (**v0.13.2** — the position the 0.13.0 cut had
+    pre-set; every fixture URL and asset filename carried the 0.13.0
+    repair correctly, so no stale-filename cleanup this time),
+    CHANGELOG [Unreleased] → [0.13.1] - 2026-12-22 with the
+    compare-link pair. **Battery green before and after, identical
+    counts** — the sandbox survived Session 10 intact (no recycle, no
+    re-clone; the sysroot/toolchain re-verified per SETUP-RUST-ENV.md,
+    Rust 1.100.1): pre-cut baseline vite 546 ms / npm check 23
+    contract groups / extension harness exit 0 / cargo **165/0/11**
+    (app 149, engine 16), matching the standing green record exactly;
+    the same four at the cut state — vite 585 ms, the repositioned
+    fixture green on the first pass. Commit `de8170f`, tag `v0.13.1`
+    pushed, tree clean and synced. **The wall re-tested fresh at the
+    tag:** the v0.13.1 dispatch returned the same 422 "Actions has
+    been disabled for this repository" — the wall now spans **eleven
+    tags** (v0.9.9 through v0.13.1). **The Windows installer
+    cross-built out-of-CI the 0.13.0 way**, every recorded wall
+    honored and none new: apt.llvm.org trixie LLVM 20.1.8 (the #75
+    package set — clang-20/clang-tools-20/lld-20/llvm-20/llvm-20-tools
+    + the libclang-cpp20/libllvm20 runtimes + libclang-common-20-dev,
+    libclang1-20, llvm-20-linker-tools, llvm-20-runtime; the Packages
+    index walked by URL because the pool sits outside sources.list in
+    a no-sudo sandbox), the toolchain smoke-tested before the big
+    build (clang-cl compiled windows.h and lld-link linked a PE32+
+    exe against the splat CRT/SDK); xwin 0.10.0 via cargo install
+    --locked, the splat landing on the same pin as 0.12.0/0.13.0 —
+    SDK 10.0.26100, default symlink layer, the windows.h
+    case-collision symlink verified; clang-cl through the
+    **';'-separated** INCLUDE/LIB (clang's own intrinsic headers
+    first), lld-link, RC=llvm-rc, OPENSSL_NO_SSE2_FOR_TESTING, the
+    appindicator stub .pc entries (appindicator3-0.1 +
+    ayatana-appindicator3-0.1, both carrying the Libs: -L line —
+    the tauri CLI's hard "Can't detect any appindicator library"
+    panic), CARGO_BUILD_JOBS=1; NSIS 3.11-1 via the Debian nsis +
+    nsis-common debs through the NSISDIR/NSIS_PATH Windows-layout
+    tree (makensis + share-tree symlinks — makensis's compiled-in
+    /usr/share/nsis reproduced its wall and NSISDIR cured it,
+    -VERSION v3.11-1 verified through the tree); 7-Zip (Debian's
+    7zip 25.01) run by its **absolute path** — the bare PATH binary
+    is a wrapper that execs the compiled-in /usr/lib/7zip/7z, the
+    recorded trap in its exact form; the frontend built fresh before
+    the build; tauri CLI 2.13.1 via npx, nsis_tauri_utils fetched by
+    the CLI. **The build ran ~12 minutes wall** (no per-step
+    timestamps in the log; the 0.13.0 cargo leg alone was 11m 18s).
+    **SwiftDL_0.13.1_x64-setup.exe, 7,093,372 bytes PE32 GUI NSIS
+    (-2,560 vs 0.13.0), sha256 54f662ab86131486f6ece4cd8b2a19175445
+    ea862b74df8b84a5ffa9c9c63b53**, unsigned like the CI default.
+    **The embedded frontend verified at the 0.13.0 standard** — all
+    **EIGHTEEN** dist files byte-exact inside the shipped exe (the
+    payload extracted with 7z first): every asset's exact brotli
+    9.1.1 q9 stream reproduced with the same crate the codegen builds
+    with (BrotliCompress at the codegen's release compression
+    settings) and found in the binary at its offset — 395,061 bytes
+    of streams over the eighteen; both HTML files through the
+    codegen's own dom_query parse + inject_nonce_token(Flag(false))
+    + serialize transform (tauri-utils 2.10.2, html-manipulation-2):
+    serialized 38,300 → 38,418 → 8,829-byte stream and 1,463 →
+    1,494 → 618, byte-exact in the exe. The extension legs verified
+    inside the installer: the chromium leg byte-identical to the tag
+    source, every firefox-leg source identical to the chromium
+    sources, the firefox manifest semantically identical to the
+    release xpi's jq-built copy (build.rs pretty-prints), both
+    manifests 0.13.1, the four-scheme filter + magnet hand-off
+    (background.js), MIME_EXT (popup.js + content.js) and the
+    Torrents group + torrent chip (filetypes.js) in both legs. The
+    compiled literals verified in the app binary: both
+    assadigit/swiftdl URLs (LATEST + the /releases/download/
+    allowlist path — host+path parsing, so no full https://github.com
+    prefix literal for the allowlist; the other github.com literals
+    are the app's own yt-dlp/ffmpeg updater URLs and tauri's error
+    strings), harshsinghsv absent, update-progress, .part,
+    com.swiftdl.app, 0.13.1, move_to_later; the embedded frontend set
+    (Start/Pause/Resume queue, Cancel shutdown, the
+    runtime-assembled Postpone label, Move to Download later,
+    Download later, the shutdown warning "Turning off this
+    computer"). **Published live (latest, release 492762183), 4
+    assets** — the exe + the extension zip + the firefox xpi +
+    SHA256SUMS.txt assembled exactly as the checksums job would,
+    from the API-re-downloaded assets (octet-stream Accept alone
+    plus -L, the #75 rule) — all three hashes match the local builds
+    and GitHub's own upload digests, three-way agreement; the
+    create-or-get discipline applied at the REST layer (GET by tag
+    → 404 → POST draft → upload → publish), no parallel drafts. The
+    unauthenticated public download re-verified: **200, 7,093,372
+    bytes, the same sha256**. The macOS/Linux installers stay
+    honestly pending the eleven-tag wall; the release note carries
+    the honest lane — the create-or-get fix lands first, then the
+    dispatches, then the note removal by hand. Records: TEST-RESULTS
+    "Session 10 / 10.2", PROGRESS "Session 10.2", NEXT-SESSION
+    rewritten (the fixture now pre-sets v0.13.2, [Unreleased] empty);
+    `docs: record Release 0.13.1 (Session 10.2)`. Engine crate and
+    every identifier untouched.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no
