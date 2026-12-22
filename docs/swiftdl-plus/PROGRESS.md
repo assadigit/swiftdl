@@ -546,6 +546,86 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 11 — the % sized down 37% and the Download-later sidebar card (2026-12-22)
+
+The owner's two follow-ups arriving the day v0.13.1 shipped, both
+implemented in `app/ui` alone (index.html, styles.css, main.ts,
+mock.ts) — zero Rust, zero extension, every identifier untouched;
+DECISIONS #79 holds the record and every implementation call.
+
+- **The % sized down** — "now the number is too big, make it like
+  30-40% smaller": the Session 10 pair steps **38px/700 → 24px/700
+  digits and 20px/650 → 13px/650 sign** (36.8% / 35% smaller, the
+  mid-band of the ask). The block keeps its right-edge anchor
+  (measured 1294px, unchanged from Session 10's evidence) and its
+  steady-edge min-width — honestly re-derived, not scaled: a
+  body-level `.rpct` probe measured "100%" at **63px live**, so the
+  floor sets at **64px** (the first draft's scaled 54px was caught
+  by the fit probe and corrected before any capture). The
+  hover-pill clearance re-measured at the smaller block: the widest
+  pill (116px) leaves the **same 10px gap**, no occlusion, the pill
+  verified at opacity 1 under the real mouse. State colours, the
+  `:empty` collapse and the 62px with-bar min-height unchanged;
+  the computed digit weight stays 900 (`<b>` bolder — the family's
+  computed truth since Session 10).
+- **The Download-later sidebar card** — the owner's ask verbatim
+  ("Queue Downloads: 24.2GB, Downloaded: 200MB which shows the
+  progress also progress percent — Queue Progress"): `#qmeta` on
+  the net widget's card grammar, in the sidebar's bottom stack
+  ABOVE Network, shown only while the later view is selected and
+  the basket holds items. **Queue downloads** = the basket's real
+  size sum, **Downloaded** = the bytes already on disk among them,
+  the **percent those two make** beside a 6px bar (the row bar's
+  quiet `#D9D9D9/#505050` rail, a flat accent fill — the basket
+  holds no live transfer, so no crawl). Honesty rules: unknown
+  sizes render "—" for total and percent (the real bytes still
+  show; the — rests on the muted ramp), the percent reads one
+  decimal below 10 ("0.8%" — the owner's own example) and floors
+  at 10 and above like the row; rendered by `renderQueueMeta()`
+  beside renderNav on every pass, a pure derivation of the
+  authoritative items through the later view's own test.
+- **Mock knobs for the QA state evidence** — `?queue=laterset`
+  stages the owner's exact example (24.2 GB / 200 MB across two
+  frozen later items, byte-stable captures) and `?queue=laterunk`
+  the honest boundary (one unknown-size later item: the row shows
+  the indeterminate band and no %, the card reads 0 B / — / —).
+- **Battery** — before AND after, green: npm build (600 ms before /
+  575-601 ms after), npm check exit 0 both sides with **§23's three
+  pins flipped honestly** (38/20/86 → 24/13/64, explained in the
+  group comment) + the NEW **§25 Session-11 source contract** (the
+  card's markup/render/CSS + both knobs); extension harness exit 0
+  both sides; **cargo 165/0/11 both sides** (app 149, engine 16 —
+  the no-Rust-change guard held).
+- **QA** (qa/session-11-queue-meta/) — 11 PIL-verified captures
+  light + dark (all non-blank; both light/dark pairs materially
+  different, mean channel deltas 195.1 / 199.2): the rows with the
+  smaller % (both themes), the hover no-occlusion pin, the card on
+  the laterset/later/laterunk/queued-basket states, the scoping
+  captures (non-empty basket hidden under All-downloads; empty
+  basket hidden with the empty state), the 860px narrow mode. The
+  computed-evidence JSON carries the per-state digit/sign fonts
+  and colours, the 63px "100%" fit vs the 64px floor, the
+  no-occlusion geometry (real-mouse pill at opacity 1), and the
+  card's scoping/values/grammar per knob. One capture defect
+  found and fixed during evidence-taking, before the VLM: the
+  hover pass aimed at row coordinates measured before the boot
+  onboarding strip inserts above the list (the strip shifts rows
+  down, the pointer landed clear of the row); the fix-up re-took
+  the pair with a verify-and-retry loop — the pill verified at
+  opacity 1 before the capture, the attempts and root cause
+  recorded in the evidence JSON. **One VLM round in two parts:
+  16/16 PASS, 0 Critical / 0 Major, no round 2 needed.**
+
+No release, no version bump: `[Unreleased]` now holds the two
+Session 11 entries for the owner's next "release it" (the fixture
+stays pre-set at v0.13.2). Sandbox note: recycled since Session
+10.2 — the repo re-synced at `4fa0a06`, token re-established
+out-of-repo, the sysroot/toolchain had survived and were
+re-verified per SETUP-RUST-ENV.md.
+
+**Risks / blockers:** none.
+
+
 ## Session 10.2 — Release 0.13.1 cut on the owner's "release it" directive (2026-12-22)
 
 The row, CTA and guide polish's release. The sandbox survived Session 10

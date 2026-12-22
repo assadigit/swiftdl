@@ -1,3 +1,57 @@
+## Session 11 — the % sized down + the Download-later sidebar card battery (2026-12-22)
+
+The owner's two follow-ups the day v0.13.1 shipped, both `app/ui`
+alone — the battery ran in full before AND after, cargo as the
+no-Rust-change guard. The sandbox had recycled since Session 10.2 —
+repo re-synced at `4fa0a06` (clean, up to date with origin/main), the
+sysroot/toolchain had survived and were re-verified per
+SETUP-RUST-ENV.md (Rust 1.100.1, cargo OK against the /tmp/sysroot
+pkg-config chain).
+
+| Check | Result |
+|---|---|
+| Baseline (before any change, HEAD `4fa0a06`, tag v0.13.1 + records) | **PASS** — vite build 600 ms / 10 modules; npm run check exit 0 (every group green as it stood, incl. §23's 38px/20px/86px % pins); tools/test_extension.cjs exit 0; cargo **165/0/11** (app 149, engine 16) — matches the standing green record at the v0.13.1 cut state exactly |
+| `npm run build` after | **PASS** — 575-601 ms across the session's rebuilds, tsc clean |
+| `npm run check` after | **PASS** — exit 0 with the honest pin flips in their group (the §18-family pattern, never silent): §23's three % pins flip with the step explained in the group comment — digits `font: 700 38px/1` → `font: 700 24px/1` (36.8% smaller, the mid-band of the owner's "30-40% smaller"), sign 20px/650 → 13px/650, min-width 86px → 64px (still sized for "100%": the natural block measures 63px live at the 24px digits — the first draft's naive 54px scale was caught by the fit probe and corrected before any capture); the group's log line names the Session 11 step. A NEW **§25 Session-11 group** pins the sidebar card: the `#qmeta` markup in `.side-bottom` above `.net` (labelled region, hidden by default, its four slots), the render semantics (scoped to `state.view === "later" && later.length > 0`, derived through `VIEWS.later.test`, `known = later.every((i) => i.size)` — a % must never be invented, `bytes()` formatting, the one-decimal-below-10 percent with the ≥10 floor, the fill at the real ratio, the `.unk` muted ramp, the `renderNav(); renderQueueMeta();` pairing), the CSS (the net widget's card grammar verbatim, the row bar's quiet `#D9D9D9`/`#505050` rail at 6px, the flat accent fill with no animation, the tabular right-aligned percent), and both mock knobs (`?queue=laterset` — 24.2 GB / 200 MB across two frozen later items; `?queue=laterunk` — one unknown-size later item) |
+| `node tools/test_extension.cjs` after | **PASS** — exit 0, unchanged |
+| `cargo test --workspace` after | **PASS** — **165/0/11** (app 149, engine 16), identical to the baseline: the no-Rust-change regression guard held — nothing outside `app/ui` differs |
+| Engine crate + identifiers | untouched (`crates/engine` — no diff; com.swiftdl.app, extension/native-messaging IDs, app-data paths, registry keys, updater identifiers, tauri.conf productName/bundle identifiers all unchanged) |
+
+QA evidence lives in `qa/session-11-queue-meta/` (the spec §7 shape):
+**11 PIL-verified captures** — all non-blank, both light/dark pairs
+materially different (mean channel deltas 195.1 / 199.2) — the rows
+with the smaller % in both themes, the hover no-occlusion pin (real
+mouse, pill verified at opacity 1), the card on the owner's example
+(laterset light + dark: 24.2 GB / 200 MB / 0.8%), the Session 8 knob
+(4.60 GB / 0 B / 0%), the honest boundary (laterunk: — / 0 B / —, the
+row indeterminate), the queued basket (7.30 GB / 2.26 GB / 30%), the
+scoping pair (a 3-item basket hidden under All-downloads; the empty
+basket hidden with its empty state), and the 860px narrow mode. The
+computed-evidence JSON carries the per-state digit/sign fonts and
+colours (24px/900 + 13px/650 across downloading/paused/failed/queued
+— the 900 is the `<b>` bolder algorithm, the family's computed truth
+since Session 10's 38px/900), the 63px "100%" fit against the 64px
+floor, the no-occlusion geometry (pill 116px at opacity 1, the %
+right edge at 1294px — the same anchor Session 10 measured — 10px
+gap, occluded false), and the card's scoping/values/grammar per knob
+(head/total/dl/pct text, fill width, rail colour, card bg/radius/
+shadow, aboveNet true). One capture defect was found and fixed
+during evidence-taking, before the VLM: the hover pass aimed the
+mouse at row coordinates measured before the boot onboarding strip
+inserts above the list — the strip shifts the rows down, the pointer
+landed clear of the row (pill opacity 0, no pill in that capture);
+the fix-up re-took the pair with a verify-and-retry loop that
+re-measures fresh coordinates and checks `:hover` + the pill's
+computed opacity before shooting (try 1 reproduced the shift, try 2
+verified at opacity 1), the attempts and the root cause recorded in
+the evidence JSON. The one VLM round in two parts — **16/16 PASS,
+0 Critical / 0 Major** — is recorded in VLM-RESULTS "Session 11".
+
+The captures are live moments of the ticking mock preview (the
+standing note): the row % values differ between captures of the same
+knob by design — the laterset/laterunk knobs are frozen for
+byte-stable captures, the default/scheduled previews tick.
+
 ## Session 10 / 10.2 — the battery at the release state; the polish ships as v0.13.1 (2026-12-22)
 
 The row, CTA and guide polish's release, cut per the UX spec §7 lane on

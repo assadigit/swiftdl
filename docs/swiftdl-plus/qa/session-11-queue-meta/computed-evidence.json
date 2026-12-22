@@ -1,0 +1,199 @@
+{
+ "row-pct-light": {
+  "downloading": {
+   "name": "ubuntu-26.04-desktop-amd",
+   "pct": {
+    "text": "35%",
+    "digitsFont": "24px/900",
+    "signFont": "13px/650",
+    "color": "rgb(31, 122, 70)",
+    "minWidth": "64px",
+    "textAlign": "right",
+    "blockW": 64,
+    "blockRight": 1294
+   }
+  },
+  "paused": {
+   "name": "lofi-sessions-vol3",
+   "pct": {
+    "text": "33%",
+    "digitsFont": "24px/900",
+    "signFont": "13px/650",
+    "color": "rgb(143, 98, 9)",
+    "minWidth": "64px",
+    "textAlign": "right",
+    "blockW": 64,
+    "blockRight": 1294
+   }
+  },
+  "failed": {
+   "name": "dataset-images-2026.tar",
+   "pct": {
+    "text": "32%",
+    "digitsFont": "24px/900",
+    "signFont": "13px/650",
+    "color": "rgb(194, 59, 54)",
+    "minWidth": "64px",
+    "textAlign": "right",
+    "blockW": 64,
+    "blockRight": 1294
+   }
+  },
+  "queued": null,
+  "theme": {
+   "raw": "light"
+  }
+ },
+ "pct-100-fit": {
+  "hundredW": 63
+ },
+ "hover-pill-synthetic": {
+  "note": "synthetic mouseover measures the geometry; the pill stays opacity 0 here by design",
+  "pillLeft": 1304,
+  "pillW": 116,
+  "pillOpacity": "0",
+  "pctRight": 1294,
+  "pctW": 64,
+  "gap": 10,
+  "pctText": "35%"
+ },
+ "hover-pill-real-mouse": {
+  "hoveredRowIsProbe": true,
+  "pillOpacity": "1",
+  "pillLeft": 1304,
+  "pillW": 116,
+  "pctRight": 1294,
+  "pctText": "32%",
+  "gap": 10,
+  "occluded": false,
+  "theme": "light",
+  "attempts": [
+   {
+    "try": 1,
+    "xy": "356,129",
+    "hovered": false,
+    "pillOpacity": "0"
+   },
+   {
+    "try": 2,
+    "xy": "356,169",
+    "hovered": true,
+    "pillOpacity": "1"
+   }
+  ],
+  "note": "the first evidence pass aimed the mouse at row coordinates measured before the boot onboarding strip inserted above the list \u2014 the strip shifted the rows down and the pointer landed clear of the row (pill opacity 0, no pill in that capture); this pass re-took the pair with a verify-and-retry loop that re-measures fresh coordinates \u2014 try 1 reproduced the shift, try 2 hovered and verified the pill at opacity 1 before the capture"
+ },
+ "completed-row": {
+  "name": "Annual-Report-2026",
+  "pctRendered": false,
+  "pctDisplay": "none"
+ },
+ "card-scoping-all-view": {
+  "view": "all",
+  "cardHidden": true,
+  "cardDisplay": "none",
+  "basketCount": "3",
+  "theme": {
+   "raw": "light"
+  }
+ },
+ "card-queued-basket": {
+  "hidden": false,
+  "total": "7.30 GB",
+  "dl": "2.26 GB",
+  "pct": "30%",
+  "navCount": "3",
+  "hName": "Download later",
+  "theme": {
+   "raw": "light"
+  }
+ },
+ "card-laterset": {
+  "hidden": false,
+  "head": "Queue progress",
+  "total": "24.2 GB",
+  "dl": "200 MB",
+  "pct": "0.8%",
+  "pctColor": "rgb(31, 122, 70)",
+  "fillW": "1.20312px",
+  "fillBg": "rgb(40, 124, 77)",
+  "fillAnim": "none",
+  "barH": "6px",
+  "barRail": "rgb(217, 217, 217)",
+  "barRadius": "999px",
+  "cardBg": "rgb(250, 249, 244)",
+  "cardRadius": "10px",
+  "cardShadow": "rgb(221, 220, 211) 0px 0px 0px 1px, rgba(46, 52, 47, 0.05) 0",
+  "aboveNet": true,
+  "cardW": 216,
+  "navCount": "2",
+  "hName": "Download later",
+  "theme": {
+   "raw": "light"
+  }
+ },
+ "card-laterset-dark": {
+  "hidden": false,
+  "total": "24.2 GB",
+  "dl": "200 MB",
+  "pct": "0.8%",
+  "fillW": "1.20312px",
+  "barRail": "rgb(80, 80, 80)",
+  "fillBg": "rgb(54, 167, 101)",
+  "theme": {
+   "raw": "dark"
+  }
+ },
+ "card-later": {
+  "hidden": false,
+  "total": "4.60 GB",
+  "dl": "0 B",
+  "pct": "0%",
+  "fillW": "0px",
+  "theme": {
+   "raw": "light"
+  }
+ },
+ "card-laterunk": {
+  "hidden": false,
+  "total": "\u2014",
+  "dl": "0 B",
+  "pct": "\u2014",
+  "unkClass": "qm-pct unk",
+  "pctColor": "rgb(99, 107, 100)",
+  "fillW": "0px",
+  "rowIndet": true,
+  "rowPctRendered": false,
+  "theme": {
+   "raw": "light"
+  }
+ },
+ "card-empty-later": {
+  "hidden": true,
+  "emptyState": true,
+  "hName": "Download later",
+  "theme": {
+   "raw": "light"
+  }
+ },
+ "row-pct-dark": {
+  "pctText": "39%",
+  "digitsFont": "24px",
+  "color": "rgb(76, 175, 125)",
+  "theme": {
+   "raw": "dark"
+  }
+ },
+ "narrow-860": {
+  "vw": 860,
+  "cardHidden": false,
+  "cardRight": 190,
+  "rowText": "opensuse-tumblewee",
+  "pctText": "0%",
+  "pctInsideRow": true,
+  "pctVisible": true,
+  "theme": {
+   "raw": "light"
+  }
+ }
+}

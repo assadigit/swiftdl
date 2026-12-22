@@ -1,0 +1,25 @@
+SwiftDL+ Session 11 visual verification — THE DOWNLOAD-LATER SIDEBAR CARD CHECKLIST. You are reviewing QA captures of a desktop download manager after a new "Queue progress" card was added to the sidebar's bottom stack, visible ONLY while the "Download later" list is selected. Answer EVERY numbered claim below with PASS or FAIL (or NOT VERIFIABLE) plus one sentence of concrete visual evidence (what you see: text, values, alignment, presence/absence).
+
+Context: the card states the combined weight of the download-later basket: a "Queue progress" heading, a "Queue downloads" row (the total size of the postponed items), a "Downloaded" row (bytes already on disk among them), and a thin horizontal bar with a small green fill and the progress percent to its right. The card sits directly ABOVE the existing "Network" card in the sidebar's bottom stack and uses the same card look (same panel shape/rounding/shadow as the Network card). The card hides when another list is selected or the basket is empty. When an item's size is unknown the card shows "—" instead of inventing a total or percent.
+
+Images, in order:
+1. qmeta-laterset-light.png — Download later view selected; two postponed items totalling 24.2 GB with 200 MB on disk. Expect: Queue downloads 24.2 GB, Downloaded 200 MB, percent 0.8%, a thin bar with a barely-visible green fill sliver.
+2. qmeta-laterset-dark.png — the same, dark theme.
+3. qmeta-later-light.png — one postponed 4.60 GB item, 0 B downloaded. Expect: 4.60 GB / 0 B / 0%, flat bar (no visible fill).
+4. qmeta-laterunk-light.png — one postponed item with an UNKNOWN size. Expect: "—" for Queue downloads and for the percent (muted grey, not green), Downloaded 0 B, flat bar.
+5. qmeta-queued-basket-light.png — three queued items in the later basket (7.30 GB total, ~2.3 GB on disk). Expect: percent ~30%, visible green fill roughly a third of the bar.
+6. qmeta-scoping-all-light.png — the All-downloads view selected while the basket still holds 3 queued items. Expect: NO Queue progress card in the sidebar (only Network + Settings at the bottom).
+7. qmeta-empty-later-light.png — Download later view selected with an empty basket. Expect: NO card, an empty-state illustration/message instead.
+
+Claims:
+C1. In image 1 the sidebar bottom stack shows the Queue progress card ABOVE the Network card, reading exactly: heading "Queue progress", "Queue downloads" with "24.2 GB", "Downloaded" with "200 MB", and a percent reading "0.8%" beside a thin bar whose green fill is a tiny sliver at the bar's left.
+C2. The card matches the Network card's visual grammar — same panel color, same corner rounding, same shadow — so the two cards read as one family, and the card's rows are cleanly laid out (labels left, values right-aligned, no wrap or overflow).
+C3. In image 2 (dark) the card is present with the same values, the bar's rail reads a visible grey against the dark background, the green fill and the 0.8% stay readable.
+C4. In image 3 the card reads 4.60 GB / 0 B / 0% with a flat bar (no visible green fill).
+C5. In image 4 the card reads "—" for Queue downloads and "—" for the percent in a muted grey (NOT green), Downloaded 0 B — no invented number anywhere.
+C6. In image 5 the card reads about 7.30 GB total with the percent around 30% and a clearly visible green fill filling roughly a third of the bar.
+C7. In image 6 the Queue progress card is ABSENT from the sidebar (the bottom stack shows only Network and Settings) even though the list holds rows.
+C8. In image 7 the card is ABSENT and the empty-state message for the Download later view is visible instead.
+C9. Overall: across all seven captures no text overlaps, nothing is clipped or cut off at the sidebar's edges, and no placeholder/debug text appears.
+
+Answer as a numbered list C1..C9, each with PASS/FAIL/NOT-VERIFIABLE + evidence.

@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "C1. **PASS** — Each percent (\"31%\", \"39%\", etc.) is roughly twice the filename's cap height, clearly dominant but no longer enormous, and the \"%\" sign is visibly smaller (~13px) than the digits on every active row.\n\nC2. **PASS** — The percent values in all three list captures (31/22/10/29/26 light; 39/26/9/37/30 dark) right-align to a clean vertical edge at the same x-position with a consistent margin from the row's right edge; single-digit \"9%\" also parks its % sign on that line.\n\nC3. **PASS** — Green \"31/22/10%\" on downloading rows, amber \"29%\"/\"37%\" on the paused lofi row, red \"26%\"/\"30%\" on the failed dataset row, matching each row's state color and bar.\n\nC4. **PASS** — In hover-pill-1440-light.png the pill (pause/clock/folder/ellipsis icons) sits to the right of \"32%\" with clear whitespace; the number is fully visible, unclipped, and the pill does not occlude it.\n\nC5. **PASS** — Dark-theme percents (bright green, amber, red) read at strong contrast against the dark rows, and the striped green/amber/red bars and two-line row text remain clearly legible.\n\nC6. **PASS** — At 860px both Download later rows keep filename + metrics (\"Paused\") + striped bar with an intact amber \"0%\" right-aligned, no overlap or clipping; the sidebar's \"Queue progress\" card (24.2 GB / 200 MB / 0.8% bar) fits fully within the sidebar above the Network card.\n\nC7. **PASS** — No overlapping text, clipped controls, or placeholder/debug strings in any capture; the update banner (\"SwiftDL+ 0.10.0 is available\") in images 3–4 and the \"Preview · simulated downloads\" badge are legitimate UI, and the error text on the failed row is truncated with an ellipsis by design.",
+        "reasoning_content": "Image 1: completed rows show no percent — that's fine, percent only on active rows. C1: percent ~2x filename, % smaller — PASS. C2: right edges align at ~1295 with margin — PASS. C3: colors match — PASS. C4: hover capture (image 3) pill at right, 32% left of it, no overlap — PASS. C5: dark readable — PASS. C6: 860px view, but no \"Connect your browser\" strip — that's fine. Rows show percent intact, sidebar card fits — PASS. C7: hover capture shows update banner (expected), no debug text — PASS. Also image 4: 0% amber-ish/gold on paused rows — consistent.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797943344,
+  "id": "2026122220421126267eb36f0145c5",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026122220421126267eb36f0145c5",
+  "usage": {
+    "completion_tokens": 598,
+    "completion_tokens_details": {
+      "reasoning_tokens": 160
+    },
+    "prompt_tokens": 6642,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 7240
+  }
+}

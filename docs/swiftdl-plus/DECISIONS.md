@@ -3409,6 +3409,91 @@ at the repo root).
     `docs: record Release 0.13.1 (Session 10.2)`. Engine crate and
     every identifier untouched.
 
+79. **Session 11 — the owner's two follow-ups the day 0.13.1 shipped:
+    the % sized down, the Download-later sidebar card.** Two asks in
+    one message, both `app/ui` alone (zero Rust, zero extension, every
+    identifier untouched — cargo **165/0/11** (app 149, engine 16)
+    before and after, the no-Rust-change guard; the extension harness
+    exit 0 unchanged). **(a) The % sized down** — "now the number is
+    too big, make it like 30-40% smaller": the Session 10 pair
+    (38px/700 digits, 20px/650 sign, the NEXT-SESSION lane had
+    pre-worked only a step UP to 44px — the owner's real-machine pass
+    read it the other way) steps to **24px/700 digits and 13px/650
+    sign** (36.8% / 35% smaller, the mid-band of the ask); the block
+    keeps its anchor (right edge at the lines/gutter boundary minus the
+    8px margin, measured 1294px unchanged from Session 10's evidence)
+    and its steady-edge min-width, honestly re-derived rather than
+    scaled: a body-level rpct probe measured "100%" at **63px** live
+    (24px tabular digits + 13px sign), so the floor sets at **64px**
+    (86 → 64, −25.6%) — the first draft scaled the floor to 54px, the
+    live fit probe caught "100%" overflowing it, and the floor was
+    corrected before any capture; the hover-pill clearance re-measured
+    at the smaller block: the widest pill (116px) leaves the same
+    **10px gap** (the 8px anchor holds, no occlusion, pill verified at
+    opacity 1 under the real mouse); the `<b>` digits still ride the
+    bolder algorithm to a computed 900 (Session 10's evidence recorded
+    the same 38px/900 — the family's computed truth, unchanged);
+    completed/unknown-size/indeterminate rows keep the :empty
+    collapse; state colours unchanged; the with-bar 62px min-height
+    unchanged. **(b) The Download-later sidebar card** — "when
+    download later list is selected … Queue Downloads: 24.2GB,
+    Downloaded: 200mb which shows the progress also progress percent —
+    Queue Progress": `#qmeta` rides the net widget's own card grammar
+    (panel, radius 10, the card shadow) in the sidebar's bottom stack
+    ABOVE Network, rendered by `renderQueueMeta()` on every render pass
+    beside renderNav — a pure derivation of the authoritative items
+    through the later view's own `laterView` test (the same bucket the
+    nav count reads), never a local mirror. Three values: **Queue
+    downloads** (the sum of the basket's real sizes), **Downloaded**
+    (the bytes already on disk among them), **the percent those two
+    make** beside a 6px bar on the row bar's quiet rail pair
+    (#D9D9D9/#505050) with a flat accent fill — flat on purpose: a
+    running item leaves the later view for In progress, so the basket
+    holds no live transfer and a crawl would imply traffic the model
+    has none. The percent follows the row's honesty rule with one
+    deliberate refinement: unknown sizes render "—" for the total and
+    the percent (a % must never be invented; the real Downloaded bytes
+    still show; the — rests on the muted ramp via `.qm-pct.unk`), and
+    **below 10% the percent reads one decimal** ("0.8%" — the owner's
+    own example numbers; a floor would print 0% for the very case the
+    owner described) while at 10% and above it floors like the row. The
+    card hides while another view is selected or the basket is empty —
+    the scoping evidence: `?queue=scheduled` holds three queued items
+    in the basket, the All-downloads view keeps the card hidden, and
+    selecting later shows it. Two mock knobs for the QA state
+    evidence: `?queue=laterset` stages the owner's exact example
+    (24.2 GB across two frozen later items, 200 MB on disk — no live
+    sim, byte-stable captures) and `?queue=laterunk` the honest
+    boundary (one unknown-size later item; the row shows the
+    indeterminate band and no %, the card shows 0 B / — / —).
+    Battery: npm check green with **§23's three pins flipped
+    honestly** (38/20/86 → 24/13/64, the flip explained in the group
+    comment) and a NEW **§25 group** pinning the card's markup,
+    render, CSS and both knobs. QA (`qa/session-11-queue-meta/`): 11
+    PIL-verified captures (all non-blank; both light/dark pairs
+    materially different, mean channel deltas 195.1 / 199.2), the
+    computed-evidence JSON (per-state digit/sign fonts and colours,
+    the 63px "100%" fit vs the 64px floor, the no-occlusion geometry
+    with the real-mouse pill at opacity 1, the card's scoping/values/
+    grammar across laterset/later/laterunk/scheduled/empty), and one
+    VLM round in two parts — **16/16 PASS, 0 Critical / 0 Major, no
+    round 2 needed**. One capture defect found and fixed during
+    evidence-taking (before the VLM): the hover pass aimed the mouse
+    at row coordinates measured before the boot onboarding strip
+    inserts above the list — the strip shifts rows down and the
+    pointer landed clear of the row (pill opacity 0, no pill in the
+    capture); the fix-up re-took the pair with a verify-and-retry
+    loop that re-measures fresh coordinates and checks :hover + the
+    pill's computed opacity before shooting (try 2 verified at
+    opacity 1), the attempts and the root cause recorded in the
+    evidence JSON. Records: CHANGELOG `[Unreleased]` (the two
+    user-facing entries), PROGRESS "Session 11", TEST-RESULTS
+    "Session 11", VLM-RESULTS "Session 11", NEXT-SESSION rewritten.
+    No release, no version bump — `[Unreleased]` holds the two
+    Session 11 entries for the owner's next "release it" per the
+    UX-REFRESH §7 lane; the fixture stays pre-positioned at v0.13.2.
+    Engine crate and every identifier untouched.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

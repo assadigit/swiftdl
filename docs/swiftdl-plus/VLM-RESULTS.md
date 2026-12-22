@@ -1,3 +1,70 @@
+## Session 11 (the % sized down + the Download-later sidebar card) — one round in two parts, 16/16 PASS, 0C/0M, no round 2 (2026-12-22)
+
+Eleven captures in `qa/session-11-queue-meta/` (1440×900 light +
+dark — dark set with `window.setTheme('dark')` AFTER the reload, per
+the trap list; live mock through vite at 127.0.0.1:5179, every
+section forcing its theme and recording it in the evidence; the
+narrow capture at 860×700; the later-view captures driven by
+clicking the `data-view="later"` nav item): the rows with the
+smaller % (list light + dark), the hover no-occlusion pin, the card
+on the owner's exact example (`?queue=laterset` light + dark:
+Queue downloads 24.2 GB / Downloaded 200 MB / 0.8% with a
+frozen byte-stable knob), the Session 8 knob (`?queue=later`:
+4.60 GB / 0 B / 0%), the honest boundary (`?queue=laterunk`: — /
+0 B / — with the row indeterminate and %-less), the queued basket
+(`?queue=scheduled` + the later view: 7.30 GB / 2.26 GB / 30%), the
+scoping pair (the same scheduled basket hidden under All-downloads;
+the empty basket hidden with its empty state), and the 860px narrow
+mode with the card in the sidebar. All PIL-verified
+(pil-verification.json: every capture non-blank, both light/dark
+pairs materially different at mean channel deltas 195.1 / 199.2);
+the DOM truth in computed-evidence.json (the per-state 24px/13px
+fonts, the 63px "100%" fit vs the 64px floor, the real-mouse pill
+at opacity 1 with the 10px gap, the card's values/grammar/scoping
+per knob, and the hover fix-up's verify-and-retry attempts with the
+root cause noted — the first pass aimed at coordinates measured
+before the boot onboarding strip inserted above the list).
+
+One round against two written checklists
+(vlm/checklist-round1-list.txt + checklist-round1-qmeta.txt), run
+on the captures themselves:
+
+- **Part 1 — the row % (7 claims, 4 images)**: C1 the digits read
+  clearly bigger than the filename but no longer enormous (~2x the
+  filename height, the ~3x display gone) with the smaller % sign —
+  **PASS**; C2 the right edges align in a clean vertical line
+  across rows (single-digit values included) — **PASS**; C3 state
+  colours (green/amber/red/grey) track their rows — **PASS**; C4
+  the revealed action pill does not cover the number (clear
+  whitespace, fully readable) — **PASS**; C5 dark readability at
+  strong contrast — **PASS**; C6 the 860px narrow mode keeps
+  filename + metrics + bar + % intact and the card fits the
+  sidebar — **PASS**; C7 no overlaps/clipping/debug text (the
+  onboarding strip and the Preview badge named as expected UI) —
+  **PASS**. **7/7.**
+- **Part 2 — the sidebar card (9 claims, 7 images)**: C1 the card
+  sits above Network reading exactly Queue progress / Queue
+  downloads 24.2 GB / Downloaded 200 MB / 0.8% with the sliver
+  fill — **PASS**; C2 the Network card's grammar (same panel/
+  rounding/shadow, labels left, values right, no wrap) — **PASS**;
+  C3 the dark pair keeps the values, the visible grey rail and the
+  readable green fill + percent — **PASS**; C4 the 4.60 GB / 0 B /
+  0% zero case with the flat bar — **PASS**; C5 the unknown-size
+  boundary reads — / — in muted grey (not green), no invented
+  number — **PASS**; C6 the queued basket reads 7.30 GB with ~30%
+  and a visible third-fill — **PASS**; C7 the card is absent under
+  the All-downloads view (only Network + Settings) — **PASS**; C8
+  the card is absent with the empty basket and the empty state
+  visible — **PASS**; C9 nothing clipped at the sidebar's edges, no
+  debug text — **PASS**. **9/9.**
+
+**Verdict: 16/16 PASS, 0 Critical / 0 Major — no round 2 needed.**
+The raw responses live at vlm/round1-list.json and
+vlm/round1-qmeta.json; the checklists name every image in order and
+the verdicts carry concrete visual evidence (the VLM's own readings
+match the computed-evidence values — 24.2 GB / 200 MB / 0.8%,
+4.60 GB / 0 B / 0%, — / —, 7.30 GB / 30%).
+
 ## Session 10 (row, CTA and guide polish) — round 1 found two capture defects, both remade, round 2 to 0C/0M (2026-12-22)
 
 Twenty-one captures in `qa/session-10-polish/` (1440×900 light + dark

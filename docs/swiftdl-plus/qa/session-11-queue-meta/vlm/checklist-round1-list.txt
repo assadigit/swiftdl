@@ -1,0 +1,20 @@
+SwiftDL+ Session 11 visual verification — THE ROW % CHECKLIST. You are reviewing QA captures of a desktop download manager's main list view after the owner sized the row's big percent number DOWN (the previous 38px pair read too big; the digits now read ~24px — still clearly the row's dominant number, but no longer enormous). Answer EVERY numbered claim below with PASS or FAIL (or NOT VERIFIABLE) plus one sentence of concrete visual evidence (what you see: sizes, colors, alignment, occlusion).
+
+Context: (1) The row's percent number was stepped from ~38px bold display digits (with a ~20px % sign) down to ~24px digits (with a ~13px sign) — roughly 37% smaller. It stays the row's right-hand block: state-colored (green downloading, amber paused, grey queued, red failed), right-aligned at the rows' right edge, clearly bigger than the filename and metrics text but no longer ~3x the filename's height. (2) Hovering a row reveals an action pill at the row's right edge which must NOT cover the percent number. (3) The rows keep their two-line layout (filename + metrics) with an 8px striped progress bar below, unchanged from the previous release.
+
+Images, in order:
+1. list-1440-light.png — light theme, live preview: downloading/paused/queued/failed rows mid-progress.
+2. list-1440-dark.png — same view, dark theme.
+3. hover-pill-1440-light.png — a hovered downloading row with its action pill revealed at opacity 1.
+4. narrow-860-light.png — a narrow 860px window, Download later view selected (two postponed rows + the sidebar's Queue progress card).
+
+Claims:
+C1. The percent number on each active row reads clearly BIGGER than the filename and the metrics line, but modestly so — roughly twice the filename's height, not the huge ~3x display it was before; the % sign is visibly smaller than the digits.
+C2. The percent numbers' right edges align in a clean vertical line across the rows (no ragged right edge), parked near the rows' right side with a small clear margin.
+C3. The percent color tracks its row's state: green on downloading rows, amber on the paused row, grey/muted on queued rows, red on the failed row.
+C4. In the hover capture, the revealed action pill sits at the row's right WITHOUT covering or clipping the percent number — the number stays fully readable with clear space between it and the pill.
+C5. In the dark capture, the percent numbers read clearly (high contrast, not muddy), and the striped bars/rows remain readable.
+C6. At 860px the rows keep the filename + metrics + bar layout with the percent intact — no clipping, no collision, nothing overlapping; the sidebar's Queue progress card fits inside the sidebar without being cut off.
+C7. Overall: no text overlaps another element, no obviously clipped controls, no placeholder or debug text anywhere in these captures (the onboarding "Connect your browser" strip at the top of the list and the "Preview · simulated downloads" badge are expected UI, not defects).
+
+Answer as a numbered list C1..C7, each with PASS/FAIL/NOT-VERIFIABLE + evidence.

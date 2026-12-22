@@ -1,0 +1,173 @@
+{
+ "captures": {
+  "list-1440-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    241.74,
+    241.28,
+    235.41
+   ],
+   "nonwhite": 0.2479,
+   "nonblack": 1.0
+  },
+  "list-1440-dark.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    45.81,
+    46.26,
+    45.43
+   ],
+   "nonwhite": 0.9998,
+   "nonblack": 1.0
+  },
+  "hover-pill-1440-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    240.45,
+    240.2,
+    234.16
+   ],
+   "nonwhite": 0.332,
+   "nonblack": 1.0
+  },
+  "qmeta-laterset-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    244.58,
+    243.89,
+    238.43
+   ],
+   "nonwhite": 0.2179,
+   "nonblack": 1.0
+  },
+  "qmeta-laterset-dark.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    44.03,
+    44.24,
+    44.04
+   ],
+   "nonwhite": 0.9998,
+   "nonblack": 1.0
+  },
+  "qmeta-later-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    245.18,
+    244.49,
+    239.02
+   ],
+   "nonwhite": 0.205,
+   "nonblack": 1.0
+  },
+  "qmeta-laterunk-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    245.13,
+    244.31,
+    238.63
+   ],
+   "nonwhite": 0.2042,
+   "nonblack": 1.0
+  },
+  "qmeta-queued-basket-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    243.7,
+    243.1,
+    237.68
+   ],
+   "nonwhite": 0.2301,
+   "nonblack": 1.0
+  },
+  "qmeta-scoping-all-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    242.52,
+    241.4,
+    235.85
+   ],
+   "nonwhite": 0.2452,
+   "nonblack": 1.0
+  },
+  "qmeta-empty-later-light.png": {
+   "size": [
+    1440,
+    900
+   ],
+   "mean": [
+    244.27,
+    243.87,
+    238.24
+   ],
+   "nonwhite": 0.2191,
+   "nonblack": 1.0
+  },
+  "narrow-860-light.png": {
+   "size": [
+    860,
+    700
+   ],
+   "mean": [
+    242.61,
+    241.95,
+    236.36
+   ],
+   "nonwhite": 0.2731,
+   "nonblack": 1.0
+  }
+ },
+ "pairs": {
+  "list-1440-light.png vs list-1440-dark.png": {
+   "changed_px": 0.9927,
+   "mean_delta": 195.14
+  },
+  "qmeta-laterset-light.png vs qmeta-laterset-dark.png": {
+   "changed_px": 0.9964,
+   "mean_delta": 199.17
+  }
+ },
+ "verdicts": [
+  "list-1440-light.png: non-blank (nonwhite 0.2479, mean (241.74, 241.28, 235.41))",
+  "list-1440-dark.png: non-blank (nonwhite 0.9998, mean (45.81, 46.26, 45.43))",
+  "hover-pill-1440-light.png: non-blank (nonwhite 0.332, mean (240.45, 240.2, 234.16))",
+  "qmeta-laterset-light.png: non-blank (nonwhite 0.2179, mean (244.58, 243.89, 238.43))",
+  "qmeta-laterset-dark.png: non-blank (nonwhite 0.9998, mean (44.03, 44.24, 44.04))",
+  "qmeta-later-light.png: non-blank (nonwhite 0.205, mean (245.18, 244.49, 239.02))",
+  "qmeta-laterunk-light.png: non-blank (nonwhite 0.2042, mean (245.13, 244.31, 238.63))",
+  "qmeta-queued-basket-light.png: non-blank (nonwhite 0.2301, mean (243.7, 243.1, 237.68))",
+  "qmeta-scoping-all-light.png: non-blank (nonwhite 0.2452, mean (242.52, 241.4, 235.85))",
+  "qmeta-empty-later-light.png: non-blank (nonwhite 0.2191, mean (244.27, 243.87, 238.24))",
+  "narrow-860-light.png: non-blank (nonwhite 0.2731, mean (242.61, 241.95, 236.36))",
+  "list-1440-light.png vs list-1440-dark.png: materially different (changed 99.27%, mean delta 195.14)",
+  "qmeta-laterset-light.png vs qmeta-laterset-dark.png: materially different (changed 99.64%, mean delta 199.17)"
+ ],
+ "verdict": "PASS \u2014 all captures non-blank, both light/dark pairs materially different"
+}

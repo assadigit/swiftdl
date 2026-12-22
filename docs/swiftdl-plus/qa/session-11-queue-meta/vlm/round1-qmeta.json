@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "C1. PASS — Card sits above Network reading \"Queue progress\", \"Queue downloads 24.2 GB\", \"Downloaded 200 MB\", with \"0.8%\" in green to the right of a thin bar with only a tiny green sliver at its left edge.\n\nC2. PASS — The Queue progress card shares the Network card's panel color, rounded corners, and shadow; labels (\"Queue downloads\", \"Downloaded\") sit left with values (\"24.2 GB\", \"200 MB\") right-aligned on the same line, no wrap or overflow.\n\nC3. PASS — In dark theme the card is present with identical values (24.2 GB / 200 MB / 0.8%), the bar rail is a visible grey against the dark panel, and both the green fill sliver and green \"0.8%\" remain readable.\n\nC4. PASS — Image 3 shows \"Queue downloads 4.60 GB\", \"Downloaded 0 B\", \"0%\", and the bar is completely flat with no green fill visible.\n\nC5. PASS — Image 4 shows \"—\" for Queue downloads and \"—\" for the percent, both in muted grey (not green), \"Downloaded 0 B\", a flat bar, and no invented total anywhere.\n\nC6. PASS — Image 5 shows \"Queue downloads 7.30 GB\", \"Downloaded 2.26 GB\", \"30%\", and a clearly visible green fill occupying roughly the left third of the bar.\n\nC7. PASS — With \"All downloads\" selected, the sidebar bottom stack contains only the Network card (\"No limit\", 0 B/s, \"3 queued\") and Settings; no Queue progress card appears.\n\nC8. PASS — With Download later selected and empty, the card is absent and the main area shows the empty state (\"No downloads yet\" with illustration and a \"+ New download\" button).\n\nC9. PASS — Across all seven captures no text overlaps, nothing is clipped at the sidebar edges, and the only non-UI text is the intentional \"Preview · simulated downloads\" footer, with no debug/placeholder strings anywhere.",
+        "reasoning_content": "Verify each. Image 1: card present, values match. C1 PASS. C2: styling matches, rows label left value right; pass. C3 dark: present, values, rail visible grey, 0.8% green — appears green \"0.8%\". PASS. C4: 4.60 GB / 0 B / 0%, flat bar — yes. PASS. C5: \"—\" both, Downloaded 0 B, bar flat, dash grey. PASS. C6: 7.30 GB, 2.26 GB, 30%, green fill ~third. PASS. C7: absent in All downloads. PASS. C8: absent, empty state. PASS. C9: no overlap/clipping/placeholder text. PASS.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797943360,
+  "id": "20261222204229c1af3bde5fda492b",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261222204229c1af3bde5fda492b",
+  "usage": {
+    "completion_tokens": 598,
+    "completion_tokens_details": {
+      "reasoning_tokens": 163
+    },
+    "prompt_tokens": 12984,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 13582
+  }
+}
