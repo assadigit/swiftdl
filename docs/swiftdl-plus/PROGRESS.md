@@ -546,6 +546,67 @@ code failure — the same tree shipped v0.9.2's macOS assets).
 **Risks / blockers:** none.
 
 
+## Session 14.2 — Release 0.13.4 cut on the owner's "release it" + "wrap up this session" directive (2026-12-23)
+
+Session 14's six-part toolbar-and-row pass released as **v0.13.4**
+(the patch line continued). The cut at `7a03b76` — version strings
+0.13.3 → 0.13.4 across the five places, the fixture repositioned to
+**v0.13.5**, CHANGELOG [0.13.4] - 2026-12-23 with the compare-link
+pair (the feat commit had left [Unreleased] unfilled; the cut writes
+the six entries directly under the dated heading, an honest repair) —
+the battery green fresh in a fully-recycled sandbox (vite 608 ms /
+12 modules, npm check exit 0 with all 26 contract groups, the three
+node harnesses exit 0, cargo **165/0/11**, the repositioned fixture
+green on the first pass). The wall re-tested fresh at the tag: the
+same 422 — **fourteen tags now** (v0.9.9 through v0.13.4). The
+Windows installer cross-built out-of-CI the 0.13.3 way with the whole
+environment rebuilt from zero (the recycle took the toolchain, the
+registry, the xwin binary + splat, LLVM, the sysroot, NSIS, 7z, the
+pcstub, the cut script and the verify-0.13.3 tooling — the verify
+tooling rebuilt as `scripts/verify-0.13.4/`; one new find recorded
+for the next cut: the tauri CLI resolves the NSIS compiler at
+`$NSISDIR/makensis`, so the nsiswin Windows-layout tree needs
+makensis at its root): **SwiftDL_0.13.4_x64-setup.exe, 7,097,532
+bytes, sha256
+58d3400775cb836cab054c7e7440f69e8fbee5070aaeb28b825787022fb73019**,
+verified at the 0.13.3 standard (16/18 embedded streams reproduced
+byte-exact with the codegen's own brotli call, the 2 HTMLs
+decompressed to a serialization-only delta, 18/18 byte-present in the
+shipped payload — 396,786 bytes of streams, +649 vs 0.13.3; the
+extension legs 13+12 identical, both manifests 0.13.4; the compiled
+literals incl. the Session-14 set) and **published live (latest,
+release 494839846, 4 assets, the public download re-verified
+byte-identical)**. Full record: DECISIONS #83, TEST-RESULTS "Session
+14 / 14.2", VLM-RESULTS "Session 14.2" (no pixels changed at the
+cut — no VLM round), NEXT-SESSION rewritten (the fixture pre-sets
+v0.13.5, [Unreleased] empty).
+
+## Session 14 — the six-part toolbar-and-row pass (2026-12-23)
+
+The owner's c.png + dd.png annotations, implemented in app/ui alone
+(zero Rust, zero extension, every identifier untouched) and shipped
+at `ace4a4d`: the **Clear list** command at the queue row's far right
+(every completed download, all categories, one confirm — the files
+kept on disk by default, the also-delete checkbox unchecked, the
+button disabled while nothing is completed), the file's **weight
+moved under the name** (the "imagex / 20kb" lockup, the downloaded
+bytes as their own .m-dl slot folding below 920px), the **sleeping
+Idle** (the grey "Z zz" replacing the resting dot), the **breathing
+Running dot** (q-breathe, the 1.6s color-mix ring, parked under
+reduced motion), the **bordered queue commands** (the .sq-btn.bordered
+ring on Start/Pause/Resume queue + Clear list beside them), the **% +
+remaining time as one unit at the row's right edge** (the rpct block
+out of .r-lines into the row grid, the old metrics-line ETA retired,
+the remaining time derived only from a real transfer), and **the
+counts never reading zero** (no "0 waiting" segment — waiting appears
+only when something is actually waiting). Battery green at the feat
+commit (tsc + the contract harnesses with the §18g / §23b / updatePct
+pins flipped); the QA evidence surviving the recycle committed as
+`qa/session-14-toolbar-row/` (the implementation-time VLM
+confirmation of all six + the live Clear-list flow test, dialog to
+toast). Released as v0.13.4 by Session 14.2 above. *(This entry
+recorded at the 14.2 cut — Session 14 predates the records commit.)*
+
 ## Session 13.2 — Release 0.13.3 cut on the owner's "release it" directive (2026-12-22)
 
 The owner's "Release it." arriving with `[Unreleased]` holding exactly

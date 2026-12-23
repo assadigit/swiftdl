@@ -1,3 +1,22 @@
+## Session 14.2 (Release 0.13.4) — no VLM round needed or run (2026-12-23)
+
+The release cut for Session 14's six-part toolbar-and-row pass:
+version strings, the fixture reposition and CHANGELOG only — no
+pixel-bearing surface touched since Session 14's implementation-time
+visual confirmation (the owner's c.png + dd.png annotations checked
+against the mock preview: the running + idle states and the full
+Clear-list flow, dialog to toast). The UI that ships in v0.13.4 is
+exactly the UI Session 14 verified; the surviving captures are
+committed as `qa/session-14-toolbar-row/` (the full capture set
+predates this records commit and did not survive the recycle —
+recorded honestly there). The verification this session ran is
+byte-level, not visual: all 18 embedded dist streams proven
+byte-present in the shipped installer (16 reproduced byte-exact with
+the codegen's own brotli call, the 2 HTMLs decompressed to a
+serialization-only delta), so the confirmed pixels are the pixels on
+disk; the new Session-14 literals (Clear list, q-breathe, q-zzz, the
+remaining-time template) asserted in text.
+
 ## Session 13.2 (Release 0.13.3) — no VLM round needed or run (2026-12-22)
 
 The release cut for Session 13's three-part follow-up: version strings

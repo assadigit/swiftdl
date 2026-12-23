@@ -3797,6 +3797,126 @@ at the repo root).
     `docs: record Release 0.13.3 (Session 13.2)`. Engine crate and
     every identifier untouched.
 
+83. **Session 14.2 — Release 0.13.4 cut on the owner's "Release it." +
+    "wrap up this session" directive (2026-12-23).** The directive
+    arriving with Session 14's six-part toolbar-and-row pass shipped at
+    `ace4a4d` and [Unreleased] left unfilled by the feat commit (an
+    honest omission the cut repairs by writing the six entries directly
+    under the dated heading), a patch-level cut on the 0.13.x line:
+    **v0.13.4**. **(a) The cut (`7a03b76`)** — the version strings
+    0.13.3 → 0.13.4 across the five places (workspace Cargo.toml, the
+    three swiftdl-* Cargo.lock blocks, tauri.conf.json,
+    extension/manifest.json), the release_json_maps_to_the_update
+    fixture repositioned one version above the app again (**v0.13.5**;
+    every fixture URL and asset filename carried correctly), CHANGELOG
+    [0.13.4] - 2026-12-23 with the compare-link pair. **Battery green
+    at the cut state, fresh in a fully-recycled sandbox** — the
+    recycle took the whole environment this time (the ~/.cargo
+    toolchain + the 806 MB registry, the xwin binary and its splat,
+    /tmp/llvm, /tmp/sysroot, NSIS, 7z, the pcstub, and the
+    scripts/cut-0.13.3.py + scripts/verify-0.13.3 tooling — everything
+    rebuilt, the verify tooling rebuilt as `scripts/verify-0.13.4/`):
+    vite 608 ms / 12 modules, npm check exit 0 (all 26 contract groups
+    incl. the Session 14 §18g/§23b/updatePct pins), the three node
+    harnesses exit 0, cargo **165/0/11** (app 149, engine 16) — the
+    repositioned fixture green on the first pass, identical counts to
+    the 0.13.3 cut state; the pre-cut state is Session 14's standing
+    record at `ace4a4d` (zero Rust changed between the 0.13.3 cut and
+    this cut's fixture edit). **The wall re-tested fresh at the tag:**
+    the v0.13.4 dispatch returned the same 422 "Actions has been
+    disabled for this repository" — the wall now spans **fourteen
+    tags** (v0.9.9 through v0.13.4). **(b) The Windows installer
+    cross-built out-of-CI the 0.13.3 way**, every recorded wall
+    honored, with the honest deltas of a from-zero rebuild: rustup
+    stable 1.100.1 (the same line), the 82-deb /tmp sysroot, the
+    apt.llvm.org trixie **LLVM 20.1.8** set (two deltas recorded: the
+    pool ships no clang-cl binary — a `clang --driver-mode=cl` wrapper
+    provides it; libLLVM lives in the multiarch
+    /usr/lib/x86_64-linux-gnu, so LD_LIBRARY_PATH needs both dirs),
+    the fresh xwin 0.10.0 splat at the same pin (**SDK 10.0.26100,
+    CRT 14.44.17.14**, default symlink layer, the windows.h
+    case-collision symlink verified — note the manifest lists the SDK
+    as 10.0.26100, no trailing .0), the Debian **NSIS 3.11-1** tree
+    (whose own Include/Win/RestartManager.nsh ships this time — no
+    kichik fetch needed) through the NSISDIR Windows-layout tree at
+    /tmp/nsiswin, the Debian 7zip 25.01 by absolute path, the pcstub
+    under all three appindicator names; the toolchain smoke-tested
+    before the big build (clang-cl compiled windows.h, lld-link
+    linked a PE32+ x64 exe against the splat CRT/SDK); target/debug
+    (1.9 GB) wiped for disk, the windows target COLD, the frontend
+    built fresh inside the same detached chain (the emptyOutDir trap;
+    599 ms, the 18-file dist manifest hashed pre/post — no drift),
+    ';'-separated INCLUDE/LIB with clang's intrinsic headers first,
+    RC=llvm-rc, OPENSSL_NO_SSE2_FOR_TESTING, CARGO_BUILD_JOBS=1,
+    tauri CLI 2.13.1 via npx, --bundles nsis. **One new operational
+    find, recorded for the next cut:** the tauri CLI resolves the
+    NSIS compiler at **$NSISDIR/makensis** — the nsiswin tree needs
+    makensis at its root (the Windows layout); the first bundle
+    attempt missed it and failed, the warm-graph re-bundle cured it
+    in seconds (the cargo graph untouched). **The cold 436-crate
+    release graph compiled in ~11 minutes** (the chain timestamps
+    15:36→15:47, the 0.13.3 10m53s range) + NSIS:
+    **SwiftDL_0.13.4_x64-setup.exe, 7,097,532 bytes PE32 GUI NSIS
+    (+1,839 vs 0.13.3 — the Session 14 UI riding), sha256
+    58d3400775cb836cab054c7e7440f69e8fbee5070aaeb28b825787022fb73019**,
+    unsigned like the CI default. **(c) The embedded frontend verified
+    at the 0.13.3 standard, the tooling rebuilt**
+    (scripts/verify-0.13.4/: the embedded-verify crate at brotli
+    **9.1.1** exactly as the lockfile pins, calling BrotliCompress
+    with the codegen's own release settings —
+    BrotliEncoderParams::default() + quality 9, the lgwin-22
+    default): **16 of the 18 dist files' streams reproduced
+    byte-exact** and paired by content hash against the codegen's own
+    OUT_DIR streams (every js/css/svg/png/README), **the 2 HTML
+    streams decompressed back and diffed against the dist HTMLs — the
+    delta is exactly the codegen's dom_query parse +
+    inject_nonce_token(Flag(false)) + serialize transform**
+    (whitespace collapse between tags, bare attributes serialized as
+    attr=""; no script injected — the app rides withGlobalTauri, its
+    script set unchanged), and **all 18 streams byte-present in the
+    shipped payload binary — 396,786 bytes of streams over the
+    eighteen (+649 vs 0.13.3, the Session 14 UI riding)**; the
+    shipped payload binary differs from the built one at exactly 3
+    bytes — the tauri bundler's own __TAURI_BUNDLE_TYPE_VAR patch
+    (UNK → NSS), every stream clear of it. The extension legs
+    verified inside the installer: the chromium leg byte-identical
+    to the tag source (13 files), every firefox-leg source identical
+    (12), both manifests 0.13.4, the payload's firefox manifest
+    semantically identical to the release xpi's jq-built copy,
+    MIME_EXT in popup.js + content.js and the Torrents group in
+    filetypes.js in both legs. The compiled literals verified: both
+    assadigit/swiftdl URLs (the LATEST endpoint + the
+    /assadigit/swiftdl/releases/download/ allowlist path — the path
+    form the source actually compiles), harshsinghsv absent,
+    update-progress, .part, com.swiftdl.app, 0.13.4, move_to_later,
+    the shutdown warning (Turning off this computer), and the
+    frontend set through the proven streams (Start/Pause/Resume
+    queue, Cancel shutdown, the runtime-assembled Postpone label,
+    Move to Download later, Download later) **plus the Session-14
+    set** (Clear list, q-breathe, q-zzz, the "(… remaining)"
+    template, the Also-delete-the-file checkbox line). **(d)
+    Published live (latest, release 494839846), 4 assets** — the exe
+    + the extension zip + the firefox xpi + SHA256SUMS.txt, the
+    packaging built from the tag source exactly as the extension job
+    would (git archive v0.13.4; the xpi through the workflow's own jq
+    transform), SHA256SUMS assembled exactly as the checksums job
+    would from the API-re-downloaded assets (octet-stream Accept
+    alone plus -L; local, re-download and GitHub-reported digests all
+    agree, three-way); the create-or-get discipline applied at the
+    REST layer (GET by tag → 404 → POST draft → upload → publish), no
+    parallel drafts; the unauthenticated public download re-verified:
+    **200, 7,097,532 bytes, the same sha256**. The macOS/Linux
+    installers stay honestly pending the fourteen-tag wall; the
+    release note carries the honest pending-platforms note updated to
+    the fourteen tags. Records: TEST-RESULTS "Session 14 / 14.2",
+    PROGRESS "Session 14 / 14.2", VLM-RESULTS "Session 14.2" (no
+    pixels changed at the cut — no VLM round; Session 14's
+    implementation-time visual confirmation covers the shipped UI,
+    the surviving captures committed as qa/session-14-toolbar-row/),
+    NEXT-SESSION rewritten (the fixture now pre-sets v0.13.5,
+    [Unreleased] empty); `docs: record Release 0.13.4 (Session
+    14.2)`. Engine crate and every identifier untouched.
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no
