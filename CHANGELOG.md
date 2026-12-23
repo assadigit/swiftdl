@@ -4,6 +4,42 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [0.13.4] - 2026-12-23
+
+### Added
+- **Clear list empties the finished work in one move.** A trash-glyph
+  **Clear list** command joins the queue row's right edge: one confirm
+  removes every completed download — all categories, whichever list is
+  open. The dialog states the default plainly (the files stay on
+  disk), keeps the "Also delete the file from disk" checkbox
+  unchecked, and the button sits disabled while nothing is completed.
+
+### Changed
+- **The file's size now sits right under its name.** The total weight
+  leads the metrics line in the same left-aligned column as the
+  filename above it — the "imagex / 20kb" lockup — with the downloaded
+  bytes as their own slot, folding away in the narrow window where the
+  old size column used to hide, and the speed after them.
+- **Idle sleeps.** While the queue rests, the green dot gives way to a
+  grey "Z zz" glyph, so the quiet state reads as quiet; every other
+  state keeps its own mark.
+- **Running breathes.** While transfers actually move, the green dot
+  pulses with a soft radiating ring — something IS being downloaded
+  reads from across the room — and the pulse rests under reduced
+  motion.
+- **The queue commands read as buttons.** Start/Pause/Resume queue and
+  Clear list beside them carry the app's own low-weight outline, so
+  the group reads as outlined commands next to the filled New
+  download; hover steps the outline one tone deeper.
+- **The percentage and the remaining time sit together at the row's
+  right edge.** "41%" with "(5m 25s remaining)" beneath it reads as
+  one unit in the row's reserved slot; the old metrics-line ETA slot
+  is retired, and the remaining time derives only from a real
+  transfer — never a fabricated estimate.
+- **The queue counts never read zero.** "Running - 3 active", never
+  "Running - 3 active - 0 waiting" — the waiting segment appears only
+  when something is actually waiting.
+
 ## [0.13.3] - 2026-12-22
 
 ### Added
@@ -1216,7 +1252,8 @@ uses [Semantic Versioning](https://semver.org/).
 [0.11.0]: https://github.com/assadigit/swiftdl/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/assadigit/swiftdl/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/assadigit/swiftdl/compare/v0.9.13...v0.10.0
-[Unreleased]: https://github.com/assadigit/swiftdl/compare/v0.13.3...HEAD
+[Unreleased]: https://github.com/assadigit/swiftdl/compare/v0.13.4...HEAD
+[0.13.4]: https://github.com/assadigit/swiftdl/compare/v0.13.3...v0.13.4
 [0.13.3]: https://github.com/assadigit/swiftdl/compare/v0.13.2...v0.13.3
 [0.13.2]: https://github.com/assadigit/swiftdl/compare/v0.13.1...v0.13.2
 [0.13.1]: https://github.com/assadigit/swiftdl/compare/v0.13.0...v0.13.1
