@@ -1,0 +1,376 @@
+{
+  "viewport": {
+    "w": 1440,
+    "h": 900
+  },
+  "probes": {
+    "state-after-select": {
+      "netBox": {
+        "x": 22,
+        "y": 786.328125,
+        "w": 192,
+        "h": 34
+      },
+      "netAriaHidden": "true",
+      "netW": 192,
+      "netH": 34,
+      "insW": 319,
+      "insH": 56,
+      "insBox": {
+        "x": 1093,
+        "y": 420.359375,
+        "w": 319,
+        "h": 56
+      },
+      "secHidden": false,
+      "peak": "Peak 13.1 MB/s",
+      "netSpeed": "12.6 MB/s",
+      "foot": "1 active \u00b7 3.37 GB left",
+      "theme": "light",
+      "accent": "#287C4D",
+      "border": "#DDDCD3",
+      "border2": "#CBCAC0",
+      "faint": "#747A72",
+      "muted": "#636B64",
+      "panel": "#FAF9F4",
+      "elev": "#FFFFFF"
+    },
+    "boot probe": {
+      "netBox": {
+        "x": 22,
+        "y": 786.328125,
+        "w": 192,
+        "h": 34
+      },
+      "netAriaHidden": "true",
+      "netW": 192,
+      "netH": 34,
+      "insW": null,
+      "insH": null,
+      "insBox": null,
+      "netSpeed": "31.8 MB/s",
+      "foot": "3 active \u00b7 4.49 GB left",
+      "theme": "light",
+      "accent": "#287C4D",
+      "border": "#DDDCD3",
+      "border2": "#CBCAC0",
+      "faint": "#747A72",
+      "muted": "#636B64",
+      "panel": "#FAF9F4",
+      "elev": "#FFFFFF"
+    },
+    "idle-light probe": {
+      "netBox": {
+        "x": 22,
+        "y": 786.328125,
+        "w": 192,
+        "h": 34
+      },
+      "netAriaHidden": "true",
+      "netW": 192,
+      "netH": 34,
+      "insW": null,
+      "insH": null,
+      "insBox": null,
+      "netSpeed": "0 B/s",
+      "foot": "Idle",
+      "theme": "light",
+      "accent": "#287C4D",
+      "border": "#DDDCD3",
+      "border2": "#CBCAC0",
+      "faint": "#747A72",
+      "muted": "#636B64",
+      "panel": "#FAF9F4",
+      "elev": "#FFFFFF"
+    },
+    "state-after-select dark": {
+      "netBox": {
+        "x": 22,
+        "y": 786.328125,
+        "w": 192,
+        "h": 34
+      },
+      "netAriaHidden": "true",
+      "netW": 192,
+      "netH": 34,
+      "insW": 319,
+      "insH": 56,
+      "insBox": {
+        "x": 1093,
+        "y": 420.359375,
+        "w": 319,
+        "h": 56
+      },
+      "secHidden": false,
+      "peak": "Peak 10.0 MB/s",
+      "netSpeed": "17.7 MB/s",
+      "foot": "2 active \u00b7 3.55 GB left",
+      "theme": "dark",
+      "accent": "#36A765",
+      "border": "#414141",
+      "border2": "#4C4C4C",
+      "faint": "#777777",
+      "muted": "#999999",
+      "panel": "#2B2B2B",
+      "elev": "#303030"
+    },
+    "idle-dark probe": {
+      "netBox": {
+        "x": 22,
+        "y": 786.328125,
+        "w": 192,
+        "h": 34
+      },
+      "netAriaHidden": "true",
+      "netW": 192,
+      "netH": 34,
+      "insW": null,
+      "insH": null,
+      "insBox": null,
+      "netSpeed": "0 B/s",
+      "foot": "Idle",
+      "theme": "dark",
+      "accent": "#36A765",
+      "border": "#414141",
+      "border2": "#4C4C4C",
+      "faint": "#777777",
+      "muted": "#999999",
+      "panel": "#2B2B2B",
+      "elev": "#303030"
+    }
+  },
+  "cards": {
+    "pair-light": {
+      "canvas": {
+        "x": 22,
+        "y": 786,
+        "w": 192,
+        "h": 34
+      },
+      "greenRows": {
+        "0": 107,
+        "1": 107,
+        "2": 109,
+        "3": 111,
+        "4": 114,
+        "5": 118,
+        "6": 134,
+        "7": 148,
+        "8": 136,
+        "9": 34,
+        "10": 8,
+        "15": 5,
+        "16": 6,
+        "17": 20,
+        "18": 33,
+        "19": 30,
+        "20": 18
+      },
+      "lineRowBand": [
+        0,
+        20
+      ],
+      "greenPixelCount": 1238,
+      "fillPixels": 3,
+      "hairlineRows": [
+        17,
+        31
+      ],
+      "endpointAccentPx": 22,
+      "mutedLabelPx": 0,
+      "crosshairCols": [],
+      "tooltipPx": 0,
+      "cropOrigin": [
+        2,
+        714
+      ]
+    },
+    "hover-card-light": {
+      "canvas": {
+        "x": 22,
+        "y": 786,
+        "w": 192,
+        "h": 34
+      },
+      "greenRows": {
+        "0": 102,
+        "1": 103,
+        "2": 104,
+        "3": 106,
+        "4": 110,
+        "5": 114,
+        "6": 128,
+        "7": 144,
+        "8": 132,
+        "9": 32,
+        "10": 7,
+        "15": 6,
+        "16": 10,
+        "17": 27,
+        "18": 37,
+        "19": 31,
+        "20": 18
+      },
+      "lineRowBand": [
+        0,
+        20
+      ],
+      "greenPixelCount": 1211,
+      "fillPixels": 2,
+      "hairlineRows": [
+        17,
+        31
+      ],
+      "endpointAccentPx": 23,
+      "mutedLabelPx": 0,
+      "crosshairCols": [],
+      "tooltipPx": 0,
+      "cropOrigin": [
+        2,
+        714
+      ]
+    },
+    "boot": {
+      "canvas": {
+        "x": 22,
+        "y": 786,
+        "w": 192,
+        "h": 34
+      },
+      "greenRows": {
+        "7": 17,
+        "8": 28,
+        "9": 28,
+        "10": 17,
+        "11": 10,
+        "12": 9,
+        "13": 7,
+        "14": 6
+      },
+      "lineRowBand": [
+        7,
+        10
+      ],
+      "greenPixelCount": 122,
+      "fillPixels": 76,
+      "hairlineRows": [
+        17,
+        31
+      ],
+      "endpointAccentPx": 27,
+      "mutedLabelPx": 0,
+      "crosshairCols": [],
+      "tooltipPx": 0,
+      "cropOrigin": [
+        2,
+        714
+      ]
+    },
+    "idle-light": {
+      "canvas": {
+        "x": 22,
+        "y": 786,
+        "w": 192,
+        "h": 34
+      },
+      "greenRows": {},
+      "lineRowBand": null,
+      "greenPixelCount": 0,
+      "fillPixels": 0,
+      "hairlineRows": [
+        17,
+        31
+      ],
+      "endpointAccentPx": 0,
+      "mutedLabelPx": 0,
+      "crosshairCols": [],
+      "tooltipPx": 0,
+      "cropOrigin": [
+        2,
+        714
+      ]
+    },
+    "pair-dark": {
+      "canvas": {
+        "x": 22,
+        "y": 786,
+        "w": 192,
+        "h": 34
+      },
+      "greenRows": {
+        "0": 96,
+        "1": 97,
+        "2": 98,
+        "3": 98,
+        "4": 98,
+        "5": 50,
+        "6": 52,
+        "7": 19,
+        "8": 53,
+        "9": 86,
+        "10": 78,
+        "11": 49,
+        "12": 12
+      },
+      "lineRowBand": [
+        0,
+        11
+      ],
+      "greenPixelCount": 886,
+      "fillPixels": 17,
+      "hairlineRows": [
+        17,
+        31
+      ],
+      "endpointAccentPx": 27,
+      "mutedLabelPx": 0,
+      "crosshairCols": [],
+      "tooltipPx": 233,
+      "cropOrigin": [
+        2,
+        714
+      ]
+    },
+    "idle-dark": {
+      "canvas": {
+        "x": 22,
+        "y": 786,
+        "w": 192,
+        "h": 34
+      },
+      "greenRows": {},
+      "lineRowBand": null,
+      "greenPixelCount": 0,
+      "fillPixels": 0,
+      "hairlineRows": [
+        17,
+        31
+      ],
+      "endpointAccentPx": 0,
+      "mutedLabelPx": 0,
+      "crosshairCols": [],
+      "tooltipPx": 0,
+      "cropOrigin": [
+        2,
+        714
+      ]
+    }
+  },
+  "means": {
+    "session4-pair-light.png": 238.4,
+    "session4-hover-card-light.png": 238.4,
+    "session4-card-boot.png": 238.5,
+    "session4-idle-light.png": 242.1,
+    "session4-pair-dark.png": 46.8,
+    "session4-idle-dark.png": 43.8
+  },
+  "cardRegionMeans": {
+    "s3_idle_light": 241.16,
+    "s4_idle_light": 240.92,
+    "s3_idle_dark": 44.69,
+    "s4_idle_dark": 44.87,
+    "s3_active_light": 236.17,
+    "s4_active_light": 235.99
+  },
+  "notes": "the endpoint dot cluster (the halo-disc + dot treatment at the card's own small scale) present in every active capture and ABSENT at idle \u2014 the newest REAL sample is a zero there and an accent dot would contradict the dimmed quiet state; zero --muted pixels inside the canvas everywhere (no tick labels, no canvas text \u2014 the number above the graph is the information); zero crosshair columns everywhere (no hover leak into the aria-hidden card \u2014 the Session-3 net-pair regression baseline preserved, proven while the details chart was actively hovered); the hairline rows 17 (mid hint) + 31 (baseline) in every capture, the structure hint the SPEC \u00a78 optional clause permits, GEOMETRIC so they never slide with the scale; the idle baseline row is the faint flat line riding it (the honest zero line at the 0 division, half-pixel-translated to a clean single row); the dark tooltip-detector count is the endpoint halo's antialias ring (dark --elev #303030 within tolerance of the halo blend) \u2014 not a leak, the crosshair detector and the VLM regression round carry the dark evidence; the card-region means (the same 260x160 crop against the Session-3 captures) all within 0.3"
+}

@@ -4330,3 +4330,110 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     CHANGELOG [Unreleased]: the hover-inspection entry. Records:
     PROGRESS / TEST-RESULTS / VLM-RESULTS "Network graph Session 3",
     NEXT-SESSION rewritten for Session 4 (the compact card).
+
+88. **Network graph Session 4 — the compact Network card and theme
+    polish (the pack's Session 4, 2026-12-24).** The fourth code session
+    of the owner's network-graph lane: the compact card's chart joins
+    the details Speed graph's language WITHOUT the analytical density.
+    All app/ui (the compact branch of areaChart in main.ts rewritten +
+    the standalone fill option folded away + the §27 extension), zero
+    Rust, zero extension — cargo **165/0/11** unchanged on both sides of
+    the change (the sandbox had recycled again: rustup 1.100.1 + the
+    sysroot + npm ci rebuilt per SETUP-RUST-ENV.md before the baseline
+    battery, the before-state Session 3's pushed `207ecb9` green; the
+    Session-3 QA tooling died with the recycle and was recreated from
+    NEXT-SESSION's operational notes as session4-capture.sh +
+    session4-crops.py + session4-vlm.sh).
+    **(a) Time-mapped X on the compact card.** The bare-number
+    index-spaced path is retired: the card now receives the aggregate's
+    windowSamples (stamped Samples) + the draw-time now and maps X
+    exactly like speedChart — `x = left + pw·(t − cut)/WINDOW_MS`, the
+    right edge now with a hair of room for the endpoint marker. A short
+    history honestly occupies its true span near Now instead of
+    stretching across the card (the old `span = max(min(len, n), 30) − 1`
+    slot math stretched three samples over the full width — the
+    "falsely evenly spaced" look SPEC §6 forbids). **HISTORY — the
+    120-slot count cap — is retired outright** with the treatment it
+    capped (the identifier is gone from main.ts; §27 pins the absence);
+    retention stays time-bounded on the history.ts model, untouched.
+    **(b) The same line + fill language, the crisp curve.** Straight
+    polyline segments (the midpoint-bezier smoothing retired — no
+    smoothing that could bend the data, DESIGN_STANDARDS §3), the 2px
+    --accent line the large chart rides, and the large chart's exact
+    gradient geometry (0, top) → (0, base) with the fill closing along
+    the baseline. The Sessions 1–3 recorded fill inconsistency (the
+    details chart drew line-only until Session 2; the fill stop then
+    differed in geometry) is fully resolved: both charts fill from the
+    same language, the per-call `fill` option folded away (both call
+    sites had passed `fill: true` since Session 2 — the pin flipped
+    honestly). **(c) Themes tuned independently (the owner's Session-4
+    note: "the dark fill more transparent than light if needed —
+    graphite clarity over muddy blocks").** The light stop stays the
+    shared 25% (`accent+"40"`); the dark stop runs `accent+"2E"`
+    (≈18%) — the one deliberate divergence from the details chart's
+    dark stop, QA-tuned: the dark VLM round reads the fill as "a very
+    low-opacity green wash … the dark surface shows through cleanly",
+    no muddy block, no neon (SPEC §9). **(d) The structure hint.** A
+    subtle baseline — the 0 division the fill fades toward — plus one
+    faint mid-plot hint, both the --border family's hairlines on the
+    half-pixel (SPEC §8's optional "very faint baseline/grid hint";
+    DESIGN_STANDARDS §8's "subtle baseline"). GEOMETRIC, not value
+    divisions: no labels give a division meaning, so fixed lines never
+    slide when the card's recent-window scale floats (no breathing on
+    noise). No axes, no tick labels, no text of any kind on the canvas
+    (§27 pins the absence of fillText/measureText in the card path) —
+    the number above the graph is the information; the canvas keeps
+    aria-hidden (pinned from index.html) and gains NO hover layer (the
+    Session-3 net-pair regression round is the preserved baseline, and
+    the QA pass proves it while the details chart is actively hovered).
+    **(e) The endpoint marker.** The large chart's halo-disc + dot
+    treatment at the card's own small scale (halo r4.5 at accent+26%,
+    dot r2.25 solid) on the NEWEST REAL sample — and never at idle:
+    there the newest real sample is a zero, and an accent dot on the
+    faint flat line would contradict the card's dimmed honest quiet
+    state. **(f) The honest idle flat line kept exactly** (Session 6's
+    treatment): the recent window's real zeros draw alone in the
+    --faint ramp, no fill, no marker — plus a half-pixel translate so
+    the 1px stroke lands on one clean row instead of straddling two
+    over the baseline hairline (the QA pass found the textured read).
+    The card's own recent-window y policy stays (the last quarter × 1.2
+    headroom — no labels to keep round, so chart.ts's rounded ladder
+    remains the details graph's), the AGGREGATE scope #84 locked is
+    untouched (the same totalHist window, aged on read), the idle
+    zero-push and hiddenDirty patterns ride unchanged, and the 192×34
+    footprint is preserved (measured in every probe). **(g) §27** grew
+    the (m) source-pin block (ten asserts: the time-mapped mapping, the
+    bare-number path's absence, the bezier retirement, the theme-
+    independent stops, the half-pixel structure, the canvas-text
+    absence, the newest-real-sample marker, the quiet treatment, the
+    card's own y policy, the no-hover-leak pin) and flipped four pins
+    honestly (the two call-site strings onto the Sample-based calls,
+    the axes call onto the folded signature, the HISTORY identifier's
+    absence). **(h) The QA pass** (`qa/network-graph-session-4/`): six
+    captures at 1440×900 (the light + dark active pair with the
+    inspector open, the hover-leak capture, the boot short-history
+    state, the idle pair) + the probes log (footprints 192×34/319×56
+    preserved, the token tables both themes, aria-hidden "true" in
+    every probe, the hover aria read) + the computed JSON (PIL: the
+    endpoint dot cluster in all four active captures and absent at
+    idle; zero --muted label pixels inside the canvas everywhere; zero
+    crosshair columns everywhere; the hairline rows 17/31 in every
+    capture; the card-region means against the Session-3 captures all
+    within 0.3) + six VLM rounds (the light structural read — crisp
+    irregular line, quiet fill, dot, no axes/text, hairlines "gentle
+    structure … not clutter"; the dark read — legible non-neon green,
+    "a very low-opacity green wash" not a muddy block, understated
+    hairlines; the two-charts pair compare — same language, labels
+    ONLY on the large chart, no conflicting greens; the hover-leak
+    regression — no crosshair/tooltip/highlight in the card while the
+    details chart is hovered; the idle pair — the honest flat line, no
+    wiggle, clearly idle; the boot read — the short history occupying
+    its true span, "an intentional, partially-filled timeline", no
+    phantom history). The QA evidence drove one code refinement
+    honestly: the idle flat line's half-pixel translate (the capture
+    round v1 found the 1px stroke straddling two pixel rows over the
+    baseline hairline; v2 re-shot everything after the fix).
+    CHANGELOG [Unreleased]: the compact-card entry. Records: PROGRESS /
+    TEST-RESULTS / VLM-RESULTS "Network graph Session 4", NEXT-SESSION
+    rewritten for Session 5 (the lane's integration/perf/visual QA
+    close-out).

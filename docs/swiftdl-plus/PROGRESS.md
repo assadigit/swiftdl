@@ -320,6 +320,60 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | Post-plan owner-directed | 12.1 Classic striped progress bar | **Complete** (this commit — the striped pack, on top of 11.5's RM fix / 0.9.4: the per-download window's bar becomes the classic macOS striped treatment — emerald #168C50 base, #35C879/#239F5D 135deg bands crawling exactly one 30px period per 1s, no wave/reflection/glow; paused amber + failed red as static stripes; queued/done untouched; the indeterminate band kept the clean flat idiom; CSS + §17 contract rewrite; VLM SHIP 0C/0M confirmed after triage) |
 
 
+## Network graph Session 4 — the compact Network card and theme polish (2026-12-24)
+
+The pack's Session 4 (IMPLEMENTATION_PLAN + SPEC §8 + DESIGN_STANDARDS
+§8): the compact card's chart joins the details Speed graph's language
+without the analytical density, all app/ui (zero Rust, zero extension —
+cargo 165/0/11 unchanged; the sandbox had recycled again — rustup
+1.100.1, the sysroot, npm ci rebuilt per SETUP-RUST-ENV.md before the
+baseline battery, and the Session-3 QA tooling recreated from
+NEXT-SESSION's operational notes as session4-capture.sh +
+session4-crops.py + session4-vlm.sh). main.ts's compact branch of
+areaChart rewritten: the card receives the aggregate's stamped Samples +
+the draw-time now (the bare-number index-spaced path retired — X maps
+over the moving window exactly like speedChart, so a short history
+honestly occupies its true span near Now instead of stretching across
+the card) and HISTORY — the 120-slot x-slot cap the Sessions 1–3
+records left as the compact path's own — is retired outright with it
+(the identifier gone; retention stays time-bounded on the model). The
+line is straight polyline segments (the midpoint-bezier smoothing
+retired), 2px --accent — the large chart's exact weight and character —
+and the gradient fill rides the large chart's geometry from the same
+language (the Sessions 1–3 fill inconsistency resolved; the per-call
+`fill` option folded away, the §27 pin flipped honestly). Themes tuned
+independently per the owner's note: the light stop at the shared 25%,
+the dark one at ≈18% (`accent+"2E"`) — graphite clarity over muddy
+blocks, the one deliberate divergence from the details chart's stop,
+recorded and VLM-read clean. The structure hint: a subtle baseline (the
+0 division) + one faint mid-plot hint, --border hairlines on the
+half-pixel, GEOMETRIC so they never slide when the card's recent-window
+scale floats; NO axes, NO tick labels, no canvas text at all, the
+canvas keeping aria-hidden and gaining no hover layer (the Session-3
+net-pair regression baseline preserved — proven under an active details
+hover). The endpoint marker: the halo-disc + dot at the card's small
+scale on the NEWEST REAL sample, never at idle. The honest idle flat
+line kept exactly (Session 6's treatment) plus the QA-found half-pixel
+translate so the 1px stroke lands on one clean row over the baseline.
+The card's own recent-window y policy stays (the ladder remains the
+details graph's), the aggregate scope #84 locked untouched, the idle
+zero-push and hiddenDirty patterns unchanged, 192×34 preserved in every
+probe. §27 grew the (m) block (ten source pins) and flipped four pins
+honestly. Battery on BOTH sides: before (Session 3's pushed `207ecb9`)
+build 624 ms, check exit 0 (27 groups), extension 0, cargo 165/0/11;
+after — build 600/584 ms, check exit 0 (the §27 line now Sessions 1–4),
+extension 0, cargo 165/0/11. QA (qa/network-graph-session-4/): six
+captures + the probes log + the computed JSON (the dot present in all
+four active captures and absent at idle; zero label pixels; zero
+crosshair columns; hairline rows 17/31 everywhere; the card-region
+means against Session 3 all within 0.3) + six VLM rounds (light
+structural, dark clarity, the two-charts pair compare, the hover-leak
+regression, the idle pair, the boot short-history read — all clean, the
+dark fill read as "a very low-opacity green wash" not a muddy block).
+CHANGELOG [Unreleased] grew the compact-card entry. DECISIONS #88.
+Remaining: pack Session 5 (the integration/perf/visual QA pass closing
+the lane).
+
 ## Network graph Session 3 — the hover inspection and the keyboard path (2026-12-24)
 
 The pack's Session 3 (IMPLEMENTATION_PLAN + SPEC §7): the details Speed

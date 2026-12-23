@@ -1,3 +1,60 @@
+## Network graph Session 4 — the compact card reads, the pair compare, and the regressions (2026-12-24)
+
+Session 4 brings the compact Network card's chart into the large
+chart's language without the analytical density (time-mapped X, the
+same line + gradient language with theme-independent stops, the
+baseline + midpoint hint, the endpoint marker, the honest idle flat
+line), so the VLM work centers on the card's own anatomy, the two
+charts' shared language, the dark-theme clarity and the preserved
+no-hover baseline — all six rounds committed under
+`qa/network-graph-session-4/`.
+
+- **The light structural read** (`vlm-card-structural-light.json`, the
+  card crop with the full card in frame): the line reads "crisp and
+  irregular — realistic jaggedness/step-downs … rather than being
+  over-smoothed", the fill "a subtle green area fill … quiet and
+  supportive, not a heavy gradient block", the endpoint dot "caps the
+  newest sample", "No axis lines, tick labels, or any text inside the
+  chart area", the hairlines "gentle structure that helps ground the
+  plot, not clutter", and "nothing clipped, muddy, or misaligned".
+- **The dark read** (`vlm-card-dark.json`): the green line "clearly
+  above the graphite background contrast without tipping into neon",
+  the fill "a very low-opacity green wash (maybe ~12–18% alpha), so the
+  chart reads as a subtle glow band rather than a muddy solid block"
+  (the Session-4 dark stop tune — `accent+"2E"` — doing exactly what
+  the owner's note asked), the dot "visible … but small", the hairlines
+  "detectable on close inspection but understated", and "no clipping /
+  muddiness / glow / style drift".
+- **The two-charts pair compare** (`vlm-pair-compare.json`, the card
+  crop + the details chart crop from the same light capture): the same
+  green family, comparable stroke, the gradient fill under both; the
+  large chart carries the labeled axes ("21.0 MB/s / 10.0 MB/s / 0" and
+  "60s ago … Now") while "image 1 has no labels or gridlines at all";
+  both end in the endpoint dot; "consistent and intentional … no
+  mismatch or conflicting greens"; minor notes only (the large chart's
+  tick proximity is the Session-2 approved layout; the card's baseline
+  "stays clean" near the footer).
+- **The hover-leak regression** (`vlm-hover-card-regression.json`, the
+  card crop captured WHILE the details chart was actively hovered with
+  its crosshair + tooltip): "No — no crosshair, tooltip, highlight, or
+  axis labels inside the compact card's chart … only the green line
+  with a faint green fill beneath it and a small endpoint dot at the
+  right, unchanged" — the Session-3 net-pair regression baseline
+  preserved under an active hover, and the aria-hidden canvas still
+  means it.
+- **The idle pair** (`vlm-idle-pair.json`, light + dark): no wiggle, no
+  fabricated activity, no fill, no endpoint dot — "the data path is
+  resting exactly on the baseline"; the dimmed 0 B/s + the "Idle"
+  footer read clearly idle in both themes; the hairlines "low-contrast
+  … without suggesting motion or data"; "nothing looks broken".
+- **The boot read** (`vlm-boot.json`, ~8 s after load): the line + fill
+  "confined to a narrow band at the far right … matching the true ~8
+  seconds of samples in a 60-second window rather than being stretched
+  across the card" (the time-mapped honesty the index-spaced path
+  could not render), the full-width structure keeping the empty window
+  "an intentional, partially-filled timeline", the dot in place, "no
+  phantom history in the left region".
+
 ## Network graph Session 3 — the hover reads, the keyboard read, and the regressions (2026-12-24)
 
 Session 3 makes the details Speed graph's values inspectable (crosshair

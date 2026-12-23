@@ -7,6 +7,25 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- **The compact Network card's graph now speaks the large chart's
+  language.** The card's 192×34 sparkline keeps its dimensions, its
+  prominent live speed, the limit chip and the footer text, but the
+  curve itself was rebuilt: it is time-mapped over the same moving
+  60-second window as the details Speed graph (every sample lands where
+  its own arrival time puts it — the old evenly-spaced-samples look and
+  its full-width stretching of short histories are gone), it draws with
+  the same crisp straight-segment character and the same green
+  gradient-fill treatment as the large chart (the fill inconsistency
+  between the two charts is resolved), it gained a subtle baseline with
+  a faint midpoint hint (no axes and no tick labels — the big number
+  stays the information) and a small endpoint marker on the newest real
+  sample. The light and dark themes are tuned independently: the dark
+  fill runs a step more transparent so the graphite surface stays
+  clean instead of muddying. The honest idle behavior is untouched — at
+  zero activity the card still settles to its flat real baseline with
+  no fill and no marker, and the chart stays purely decorative
+  (aria-hidden, no hover inspection in the card; the details graph
+  keeps the inspection layer).
 - **The details Speed graph's values are now inspectable.** Hovering
   (or focusing the chart and using the arrow keys) picks the nearest
   REAL measured sample by time — never an invented in-between point —

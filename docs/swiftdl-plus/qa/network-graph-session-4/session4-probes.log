@@ -1,0 +1,43 @@
+== state-after-select ==
+"{\"netBox\":{\"x\":22,\"y\":786.328125,\"w\":192,\"h\":34},\"netAriaHidden\":\"true\",\"netW\":192,\"netH\":34,\"insW\":319,\"insH\":56,\"insBox\":{\"x\":1093,\"y\":420.359375,\"w\":319,\"h\":56},\"secHidden\":false,\"peak\":\"Peak 13.1 MB/s\",\"netSpeed\":\"12.6 MB/s\",\"foot\":\"1 active · 3.37 GB left\",\"theme\":\"light\",\"accent\":\"#287C4D\",\"border\":\"#DDDCD3\",\"border2\":\"#CBCAC0\",\"faint\":\"#747A72\",\"muted\":\"#636B64\",\"panel\":\"#FAF9F4\",\"elev\":\"#FFFFFF\"}"
+== hover-left aria ==
+== boot probe ==
+"{\"netBox\":{\"x\":22,\"y\":786.328125,\"w\":192,\"h\":34},\"netAriaHidden\":\"true\",\"netW\":192,\"netH\":34,\"insW\":null,\"insH\":null,\"insBox\":null,\"netSpeed\":\"31.8 MB/s\",\"foot\":\"3 active · 4.49 GB left\",\"theme\":\"light\",\"accent\":\"#287C4D\",\"border\":\"#DDDCD3\",\"border2\":\"#CBCAC0\",\"faint\":\"#747A72\",\"muted\":\"#636B64\",\"panel\":\"#FAF9F4\",\"elev\":\"#FFFFFF\"}"
+== idle-light probe ==
+"{\"netBox\":{\"x\":22,\"y\":786.328125,\"w\":192,\"h\":34},\"netAriaHidden\":\"true\",\"netW\":192,\"netH\":34,\"insW\":null,\"insH\":null,\"insBox\":null,\"netSpeed\":\"0 B/s\",\"foot\":\"Idle\",\"theme\":\"light\",\"accent\":\"#287C4D\",\"border\":\"#DDDCD3\",\"border2\":\"#CBCAC0\",\"faint\":\"#747A72\",\"muted\":\"#636B64\",\"panel\":\"#FAF9F4\",\"elev\":\"#FFFFFF\"}"
+== state-after-select dark ==
+"{\"netBox\":{\"x\":22,\"y\":786.328125,\"w\":192,\"h\":34},\"netAriaHidden\":\"true\",\"netW\":192,\"netH\":34,\"insW\":319,\"insH\":56,\"insBox\":{\"x\":1093,\"y\":420.359375,\"w\":319,\"h\":56},\"secHidden\":false,\"peak\":\"Peak 10.0 MB/s\",\"netSpeed\":\"17.7 MB/s\",\"foot\":\"2 active · 3.55 GB left\",\"theme\":\"dark\",\"accent\":\"#36A765\",\"border\":\"#414141\",\"border2\":\"#4C4C4C\",\"faint\":\"#777777\",\"muted\":\"#999999\",\"panel\":\"#2B2B2B\",\"elev\":\"#303030\"}"
+== idle-dark probe ==
+"{\"netBox\":{\"x\":22,\"y\":786.328125,\"w\":192,\"h\":34},\"netAriaHidden\":\"true\",\"netW\":192,\"netH\":34,\"insW\":null,\"insH\":null,\"insBox\":null,\"netSpeed\":\"0 B/s\",\"foot\":\"Idle\",\"theme\":\"dark\",\"accent\":\"#36A765\",\"border\":\"#414141\",\"border2\":\"#4C4C4C\",\"faint\":\"#777777\",\"muted\":\"#999999\",\"panel\":\"#2B2B2B\",\"elev\":\"#303030\"}"
+== operational notes (the traps, per NEXT-SESSION.md) ==
+the capture pass reloads before every block (the mock's ubuntu-26.04
+COMPLETES ~9 min into a run — no block outlives its own fresh page);
+dark blocks set window.setTheme('dark') AFTER the reload; row selection
+rides a real mousedown at the row's center (agent-browser mouse move +
+down + up at the box — a synthetic .click() does not select); the hover
+point sits at a left-REGION position (canvas x + 90, mid-plot — the
+extreme-left sample honestly ages out within ~1 s); agent-browser eval
+prints DOUBLE-encoded JSON (the scripts parse twice). The tooling was
+recreated this session from these notes after the sandbox recycle took
+the Session-3 scripts: /home/z/my-project/scripts/session4-capture.sh +
+session4-crops.py + session4-vlm.sh (the token stays at
+/home/z/my-project/.github-token, never echoed, never committed).
+== PIL read summary (session4-computed-light.json) ==
+the canvas footprint 192x34 preserved in every probe; the endpoint dot
+cluster present in all four active captures (22/23/27/27 px) and ABSENT
+at idle (0/0 — the honest quiet state); zero --muted label pixels inside
+the canvas in all six (no tick labels, no canvas text); zero crosshair
+columns in all six (the hover-leak regression — the card is unaffected
+while the details chart is actively hovered); the hairline rows read 17
+(the mid hint) and 31 (the baseline) in every capture — the idle
+baseline row rides under the faint flat line (the honest zero line draws
+AT the 0 division); the dark pair's tooltip detector counts the endpoint
+halo's antialias ring (dark --elev #303030 sits within tolerance of the
+halo blend) — the crosshair detector and the VLM regression round are
+the leak evidence there.
+== card-region means (the regression bands, the same 260x160 crop) ==
+s3 idle light 241.16 vs s4 240.92 | s3 idle dark 44.69 vs s4 44.87 |
+s3 active light 236.17 vs s4 235.99 — all within 0.3 (the two added
+hairlines + the clock digits). The page-wide means shift ~2 with the
+list rows' relative timestamps; the card region is the comparable band.
+capture pass v2 complete (the idle flat line's half-pixel fix re-shot)

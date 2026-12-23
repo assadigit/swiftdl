@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) No — no crosshair, tooltip, highlight, or axis labels inside the compact card's chart.\n\n2) Yes — it shows only the green line with a faint green fill beneath it and a small endpoint dot at the right, unchanged.\n\n3) No artifacts or anomalies — the card renders cleanly (title \"Network\", \"No limit\" badge, \"12.9 MB/s\", sparkline, \"1 active · 3.35 GB left\"), with the \"Settings\" row of the next card just peeking in at the bottom edge, which is normal cropping.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798055985,
+  "id": "202612240359427074a4900a45438d",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612240359427074a4900a45438d",
+  "usage": {
+    "completion_tokens": 119,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 206,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 325
+  }
+}

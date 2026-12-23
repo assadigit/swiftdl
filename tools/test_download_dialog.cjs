@@ -1969,11 +1969,12 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   console.log("Session 13 queue-remaining contract holds (§26: the nav's Download later item states its not-yet-downloaded weight in the error ramp's red — 'Download later (20.2 GB)' — derived from the authoritative basket, honest under the card's unknown-size rule, never replacing the item count; the weight is real with NO new data transaction: the Add dialog's own probe carries the size through submitAdd into the backend's own expected-size field, guarded so only the probed file's URL may carry it; the compacted card and its Remaining row ride §25's flipped pins — app/ui alone, cargo 165/0/11 the no-Rust-change guard)");
 }
 
-// 27. Network graph Sessions 1–3 (SWIFTDL-PLUS-NETWORK-GRAPH-REDESIGN-v1
+// 27. Network graph Sessions 1–4 (SWIFTDL-PLUS-NETWORK-GRAPH-REDESIGN-v1
 //     — IMPLEMENTATION_PLAN Session 1 "the data model and rolling history"
 //     + Session 2 "the large chart's structure and axes" + Session 3
-//     "hover inspection and accessibility"; the scopes DECISIONS #84
-//     locked): the pure sample model in app/ui/src/history.ts
+//     "hover inspection and accessibility" + Session 4 "compact Network
+//     card and theme polish"; the scopes DECISIONS #84 locked): the pure
+//     sample model in app/ui/src/history.ts
 //     (arrival stamps, time-bounded retention — the 60 s window + the
 //     minimal 2 s buffer — on BOTH histories, ordering under clock skew,
 //     zero values as real samples, irregular intervals, long idle gaps
@@ -1987,10 +1988,12 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
 //     both run directly (the §18b transpile pattern); plus the source
 //     contract on ingest()/boot/render: one Date.now() stamp per event,
 //     the retention pass on both histories (the 120-sample count caps
-//     retired honestly), the idle zero-push and hiddenDirty patterns kept,
-//     the two charts' scopes unchanged — the AGGREGATE for the compact
-//     Network card, the SELECTED item for the details Speed graph — and
-//     the details graph's Session-2 renderer pins: time-mapped X over
+//     retired honestly — Session 4 removed the identifier's last use with
+//     the index-spaced x path it capped), the idle zero-push and
+//     hiddenDirty patterns kept, the two charts' scopes unchanged — the
+//     AGGREGATE for the compact Network card, the SELECTED item for the
+//     details Speed graph — and the details graph's Session-2 renderer
+//     pins: time-mapped X over
 //     the moving window, the dynamic y through the policy, hairline
 //     gridlines from the --border family, muted labels riding the app's
 //     own speed() formatter, the gradient fill unified with the net
@@ -2003,8 +2006,14 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
 //     the keyboard path on the focusable canvas (the aria-hidden flip
 //     Session 2 flagged for this session), and prefers-reduced-motion
 //     respected by construction (no transition/animation on any
-//     #ins-graph rule). All app/ui alone — zero Rust, zero extension — so
-//     the cargo 165/0/11 count stays the session's no-Rust-change guard
+//     #ins-graph rule) — and the Session-4 compact-card pins: the
+//     time-mapped X over the same moving window, the theme-independent
+//     gradient stops, the straight segments, the baseline + midpoint hint
+//     with no axes/labels/canvas text, the newest-real-sample endpoint
+//     marker, the honest idle flat line, and the aria-hidden canvas
+//     carrying no hover layer. All app/ui alone — zero Rust, zero
+//     extension — so the cargo 165/0/11 count stays the session's
+//     no-Rust-change guard
 //     (stated in TEST-RESULTS "Network graph Session 3", not
 //     re-pinnable here).
 {
@@ -2264,18 +2273,19 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   assert.ok(!ingest27.includes("h.push(it.speed || 0)"), "the old bare-number per-item push is retired");
   assert.ok(!mts27.includes("state.totalHist.push("), "the old bare-number aggregate push is retired");
   assert.ok(!mts27.includes("if (h.length > HISTORY) h.shift();") && !mts27.includes("state.totalHist.length > HISTORY"), "the 120-sample count caps are retired — retention is time-bounded now");
+  assert.ok(!mts27.includes("HISTORY"), "Session 4 retires the count cap's last use outright — the identifier is gone from the source (retention stays time-bounded on the model)");
   assert.ok(/for \(const \[id, h\] of state\.speedHist\) \{[\s\S]*?pruneSamples\(h, now\);[\s\S]*?if \(!h\.length && !live\.has\(id\)\) state\.speedHist\.delete\(id\);/.test(mts27), "every per-item history is pruned, and a fully-aged entry for a gone item leaves the map (bounded residue)");
   assert.ok(/pushSample\(state\.totalHist, 0, now\);\s*\n\s*pruneSamples\(state\.totalHist, now\);/.test(mts27), "the boot idle zero-push rides the model: stamped real zeros, pruned in place (the Session 6 pattern kept)");
   assert.ok(/if \(document\.hidden\) \{ hiddenDirty = true; return; \}/.test(mts27), "the hidden skip + hiddenDirty pattern is kept (Session 10.2)");
-  assert.ok(/areaChart\(\$\("net-graph"\), windowSamples\(state\.totalHist, now\)\.map\(\(s\) => s\.v\)\)/.test(mts27), "the idle draw charts the window's real zeros");
+  assert.ok(/areaChart\(\$\("net-graph"\), windowSamples\(state\.totalHist, now\), \{ now \}\)/.test(mts27), "the idle draw charts the window's real zeros — stamped Samples to the renderer, the index-spaced value array retired with Session 4");
   // The scopes DECISIONS #84 locked, pinned at their call sites: the
   // compact card charts the AGGREGATE, the details graph charts the
   // SELECTED item's own history.
-  assert.ok(/areaChart\(\$\("net-graph"\), windowSamples\(pruneSamples\(state\.totalHist, now\), now\)\.map\(\(s\) => s\.v\)\)/.test(mts27), "the compact Network card charts the AGGREGATE's visible window (renderNet — the scope locked)");
+  assert.ok(/areaChart\(\$\("net-graph"\), windowSamples\(pruneSamples\(state\.totalHist, now\), now\), \{ now \}\)/.test(mts27), "the compact Network card charts the AGGREGATE's visible window (renderNet — the scope locked; stamped Samples + the draw-time now, the bare-number value array the Sessions 1–3 calls shipped is honestly superseded)");
   const ins27 = mts27.slice(mts27.indexOf("const hist = pruneSamples(state.speedHist.get(it.id)"), mts27.indexOf("// The address disclosure"));
   assert.ok(ins27.includes('const hist = pruneSamples(state.speedHist.get(it.id) || [], now);'), "the details graph charts the SELECTED item's own speed history (the scope locked)");
   assert.ok(ins27.includes('$("ins-graph-sec").hidden = !win.some((s: Sample) => s.v > 0);'), "the section stays hidden until the window holds a positive sample (the quiet empty state kept)");
-  assert.ok(ins27.includes('areaChart($("ins-graph"), win, { axes: true, fill: true, now });'), "the details graph's draw rides the axes renderer: the window's stamped Samples + the draw-time now (time-mapped X over the moving window, the dynamic y through the policy, the gradient fill, the endpoint dot, the peak ring) — the bare-numbers line-only call the Session 1 redesign shipped is honestly superseded");
+  assert.ok(ins27.includes('areaChart($("ins-graph"), win, { axes: true, now });'), "the details graph's draw rides the axes renderer: the window's stamped Samples + the draw-time now (time-mapped X over the moving window, the dynamic y through the policy, the gradient fill — now unconditional, the per-call fill option folded away in Session 4 — the endpoint dot, the peak ring)");
   // (j) Session 3's hover pins. The canvas is the focusable inspectable
   //     surface now — the aria-hidden flip Session 2 flagged for exactly
   //     this session (the keyboard path needs a focus target; the Peak
@@ -2321,5 +2331,32 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   assert.ok(!/transition|animation/.test(insRules27.slice(0, insRules27.indexOf("#ins-bar"))), "no transition/animation exists on any #ins-graph rule — the crosshair and tooltip appear on the next redraw, so prefers-reduced-motion is respected by construction");
   assert.ok(/#ins-graph:focus-visible \{ outline: 1px solid var\(--border-2\); outline-offset: 2px; \}/.test(css27) && /#ins-graph \{ display: block; width: 100%; height: 56px; cursor: crosshair; \}/.test(css27), "the focus ring and the crosshair cursor ride existing tokens (§21's carve-out) — the keyboard path is visible and the surface states its inspectability");
 
-  console.log("Network graph Sessions 1–3 contract holds (§27: the model — arrival-stamped samples with an injectable clock, time-bounded retention on both histories, zeros as real samples, irregular intervals honest, the peak-in-window never stale, the locked scopes intact — the axes — chart.ts's rounded ladder over the app's 1024 unit tiers, the ≥6% headroom invariant, the ×2.5 contraction hysteresis, the zero-safe 2 KB/s floor, the 3-tick row, the 60/45/30/15/Now guides — the renderer riding them: time-mapped X over the moving window, the dynamic y, hairline --border gridlines, --muted labels on the app's own speed() formatter, the unified gradient fill, the endpoint dot, the peak ring suppressed at the endpoint, the footprint preserved, the scale state reset on retarget — and Session 3's hover: the pointer→nearest-REAL-sample-by-time selection over the windowSamples view, the change-only redraw guard, the crosshair + on-top highlight + compact speed·timestamp tooltip through chart.ts's flip/clamp placement policy inside the 319 px canvas, the selection riding the sample's own stamp with the honest aging-out dismissal, pointer-leave/Escape/blur dismissals, the keyboard path on the focusable canvas (the aria-hidden flip, the diff-guarded accessible name) with arrow stepping clamped at the window's ends, no duplicate listeners across retargets, and prefers-reduced-motion respected by construction (zero transitions on the hover layer) — app/ui alone, cargo 165/0/11 the no-Rust-change guard)");
+  // (m) Network graph Session 4 — the compact Network card's renderer (the
+  //     pack's "Compact Network card and theme polish" pass, SPEC §8 +
+  //     DESIGN_STANDARDS §8): the card joins the details graph's language
+  //     WITHOUT the analytical density. Time-mapped X over the moving
+  //     window (the index-spaced x treatment and its 120-slot cap retired
+  //     honestly — HISTORY is gone from the source), the same green line +
+  //     gradient-fill language tuned per theme independently (the dark stop
+  //     more transparent — graphite clarity over muddy blocks), the
+  //     straight-segment crisp curve (the midpoint-bezier smoothing
+  //     retired), the subtle baseline + the faint midpoint hint (no axes,
+  //     no tick labels, no text of any kind on the canvas), the endpoint
+  //     marker on the newest REAL sample (never at idle), the honest flat
+  //     idle line kept exactly, and no hover layer anywhere — the compact
+  //     canvas stays the aria-hidden glanceable surface the Session-3 pin
+  //     holds (the net-pair regression round is the baseline).
+  const card27 = mts27.slice(mts27.indexOf("// ---------- the compact Network card"), mts27.indexOf("// The details Speed graph's axis renderer"));
+  assert.ok(card27.includes("const cut = now - WINDOW_MS;") && card27.includes("(pw * (t - cut)) / WINDOW_MS"), "the compact card maps X over the moving window by the sample's own arrival stamp — the index-spaced x treatment is retired (Session 2's 'until Session 4' note closed; short histories occupy their true span near Now, never stretched across the card)");
+  assert.ok(!mts27.includes(".map((s) => s.v));") && !mts27.includes("windowSamples(state.totalHist, now).map") && !mts27.includes("windowSamples(pruneSamples(state.totalHist, now), now).map"), "no bare-number chart path remains — both call sites pass the window's stamped Samples + the draw-time now");
+  assert.ok(!mts27.includes("bezierCurveTo"), "the midpoint-bezier smoothing is retired — both charts draw STRAIGHT segments (the crisp, naturally irregular curve; DESIGN_STANDARDS §3: never over-smoothed)");
+  assert.ok(card27.includes('document.documentElement.dataset.theme === "dark" ? "2E" : "40"'), "the gradient fill is the large chart's language tuned per theme INDEPENDENTLY — the light stop at the shared 25%, the dark one more transparent (SPEC §9: graphite clarity over muddy blocks on the small surface)");
+  assert.ok(card27.includes("ctx.moveTo(0, Math.round(base) + 0.5);") && card27.includes("ctx.moveTo(0, Math.round(top + ph / 2) + 0.5);"), "the subtle baseline + the faint midpoint hint ride the --border family on the half-pixel, GEOMETRIC so they never slide when the scale floats — and NO axes, NO tick labels anywhere in the card path (SPEC §8)");
+  assert.ok(!card27.includes("fillText") && !card27.includes("measureText"), "the card draws NO text — no tick labels, no value readouts on the canvas (the number above the graph is the information, DESIGN_STANDARDS §8)");
+  assert.ok(card27.includes("arc(ex, ey, 4.5, 0, Math.PI * 2)") && card27.includes("arc(ex, ey, 2.25, 0, Math.PI * 2)"), "the endpoint marker is the halo-disc + dot at the card's own small scale, on the NEWEST REAL sample — and never at idle, where an accent dot would contradict the dimmed, honest quiet state");
+  assert.ok(card27.includes("const quiet = !recent.some((v) => v > 0);") && card27.includes("const series = quiet ? win.slice(-recent.length) : win;"), "the honest idle flat line is kept exactly (Session 6's treatment): the recent window's real zeros draw alone in the faint ramp — no fill, no marker, never a fabricated wiggle");
+  assert.ok(card27.includes("vals.slice(-Math.max(8, Math.floor((vals.length || 1) / 4)))") && card27.includes("Math.max(1, ...recent) * 1.2"), "the card keeps its own recent-window y policy (the last quarter × 1.2 headroom) — no labels to keep round, so chart.ts's rounded ladder stays the details graph's");
+  assert.ok(!card27.includes("nearestSample") && !card27.includes("tooltip") && !card27.includes("crosshair"), "no hover layer leaks into the card — the compact canvas stays a non-interactive glanceable surface (the Session-3 net-pair regression baseline preserved; the aria-hidden pin above stands)");
+
+  console.log("Network graph Sessions 1–4 contract holds (§27: the model — arrival-stamped samples with an injectable clock, time-bounded retention on both histories, zeros as real samples, irregular intervals honest, the peak-in-window never stale, the locked scopes intact — the axes — chart.ts's rounded ladder over the app's 1024 unit tiers, the ≥6% headroom invariant, the ×2.5 contraction hysteresis, the zero-safe 2 KB/s floor, the 3-tick row, the 60/45/30/15/Now guides — the renderer riding them: time-mapped X over the moving window, the dynamic y, hairline --border gridlines, --muted labels on the app's own speed() formatter, the unified gradient fill, the endpoint dot, the peak ring suppressed at the endpoint, the footprint preserved, the scale state reset on retarget — Session 3's hover: the pointer→nearest-REAL-sample-by-time selection over the windowSamples view, the change-only redraw guard, the crosshair + on-top highlight + compact speed·timestamp tooltip through chart.ts's flip/clamp placement policy inside the 319 px canvas, the selection riding the sample's own stamp with the honest aging-out dismissal, pointer-leave/Escape/blur dismissals, the keyboard path on the focusable canvas (the aria-hidden flip, the diff-guarded accessible name) with arrow stepping clamped at the window's ends, no duplicate listeners across retargets, prefers-reduced-motion respected by construction (zero transitions on the hover layer) — and Session 4's compact card: time-mapped X over the same moving window (the index-spaced path and its 120-slot cap retired outright), the same line + gradient language with the theme-independent stops, the straight-segment curve, the subtle baseline + faint midpoint hint with no axes and no labels and no canvas text, the endpoint marker on the newest real sample (never at idle), the honest flat idle line kept, and the aria-hidden canvas carrying no hover layer — app/ui alone, cargo 165/0/11 the no-Rust-change guard)");
 }

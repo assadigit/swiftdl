@@ -62,10 +62,11 @@ const STATUS: Record<Status, string> = { downloading: "Downloading", queued: "Qu
 // ---------- state ----------
 // Session 1 (network-graph pack): retention moved off the sample count onto
 // the time-bounded history.ts model — the 60 s window + the minimal 2 s
-// buffer, on BOTH histories. HISTORY stays the COMPACT renderer's x-slot
-// cap alone (Session 2's time-mapped axes replaced it on the details
-// graph — the net card keeps the index-spaced path until Session 4).
-const HISTORY = 120;
+// buffer, on BOTH histories. Session 4 retires the count cap's last use:
+// the old 120-slot cap (the compact card's x-slot cap alone since
+// Session 2's axes took the details graph time-mapped) is gone with the
+// index-spaced path — both charts now map X over the moving window by the
+// samples' own stamps.
 const LIMITS = [0, 256, 1024, 5120, 10240];
 interface State {
   version: string;
@@ -130,9 +131,16 @@ const orderIds = () => unifiedOrder(visible()).map((i) => i.id);
 // zero-safe), hairline gridlines from the --border family, the green
 // gradient fill unified with the net card's language, the endpoint dot on
 // the newest real sample and the restrained peak ring on the visible-
-// window peak. The compact path (the net card's AGGREGATE scope, #84
-// locked) keeps its own quiet index-spaced treatment until Session 4.
-function areaChart(canvas: HTMLCanvasElement, data: number[] | Sample[], { axes = false, fill = true, now = 0 } = {}) {
+// window peak. Session 4 brings the compact path (the net card's AGGREGATE
+// scope, #84 locked) into the same language — time-mapped X, the same
+// gradient fill, the endpoint marker — without the analytical density:
+// no axes, no tick labels (SPEC §8); the card stays glanceable and
+// aria-hidden (the number above it is the information).
+// Both call sites now pass the window's stamped Samples + the draw-time
+// now (the bare-number index-spaced path and its 120-slot x cap are
+// retired with Session 4); the fill rides unconditionally on both charts
+// — the Sessions 1–3 fill inconsistency is fully resolved.
+function areaChart(canvas: HTMLCanvasElement, win: Sample[], { axes = false, now = 0 } = {}) {
   const dpr = devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
   if (!w || !h) return;
   if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
@@ -151,47 +159,119 @@ function areaChart(canvas: HTMLCanvasElement, data: number[] | Sample[], { axes 
   const elev = css.getPropertyValue("--elev").trim();
   const cross = css.getPropertyValue("--border-2").trim();
   const text = css.getPropertyValue("--text").trim();
-  if (axes) { speedChart(ctx, w, h, data as Sample[], now, { accent, grid, faint, muted, elev, cross, text }, fill); return; }
-  const d = data as number[];
-  // The y-scale follows the RECENT window (the last quarter of the sample
-  // history), not the whole buffer: at idle the recent samples are real
-  // zeros, and scaling to stale full-intensity history would keep a tall
-  // plateau on screen for the whole buffer's decay — implying traffic the
-  // backend is no longer reporting (spec §9 "avoid implying network
-  // activity"). Older samples still draw (clipped at the top when they
-  // exceed the recent scale); the graph settles to its flat real baseline
-  // within seconds of going idle instead of ~60 s.
-  const recent = d.slice(-Math.max(8, Math.floor((d.length || 1) / 4)));
+  if (axes) { speedChart(ctx, w, h, win, now, { accent, grid, faint, muted, elev, cross, text }); return; }
+  // ---------- the compact Network card (Network graph Session 4) ----------
+  // The pack's SPEC §8 + DESIGN_STANDARDS §8: the SAME green data-line +
+  // gradient-fill language as the large chart — the fill inconsistency
+  // Sessions 1–3 left as the recorded status quo is resolved HERE — without
+  // the analytical density: NO axes and NO tick labels, the canvas keeping
+  // its aria-hidden (the number above is the information; the graph is
+  // glanceable decoration, never an interactive surface — no hover layer
+  // exists here). X is TIME-mapped over the moving window — a sample lands
+  // where its own arrival stamp puts it (the index-spaced x treatment and
+  // its 120-slot x cap are retired; short histories honestly occupy their
+  // true span near Now instead of stretching across the card), the right
+  // edge is now with a hair of room for the endpoint marker. The y scale
+  // keeps the card's own recent-window policy — no labels to keep round, so
+  // chart.ts's ladder stays the details graph's — and the curve is STRAIGHT
+  // segments (the large chart's crisp character; the old midpoint-bezier
+  // smoothing is retired with the index spacing).
+  const vals = win.map((s) => s.v);
+  // The y-scale follows the RECENT window (the last quarter of the visible
+  // window, min 8 samples), not the whole buffer: at idle the recent
+  // samples are real zeros, and scaling to stale full-intensity history
+  // would keep a tall plateau on screen for the whole window's decay —
+  // implying traffic the backend is no longer reporting (spec §9 "avoid
+  // implying network activity"). The card settles to its flat real
+  // baseline within seconds of going idle instead of ~60 s.
+  const recent = vals.slice(-Math.max(8, Math.floor((vals.length || 1) / 4)));
   const max = Math.max(1, ...recent) * 1.2;
-  const pw = w, top = 2, bottom = 2;
-  const yOf = (v: number) => h - bottom - (v / max) * (h - top - bottom);
-  const n = HISTORY, span = Math.max(Math.min(d.length, n), 30) - 1;
+  // The card's geometry: a hair of breathing room above and below (the
+  // endpoint marker's halo must not clip at the top; the baseline hairline
+  // sits a hair above the card's bottom edge) and the plot spanning the
+  // full width minus the marker's room at Now.
+  const top = 3, base = h - 3, left = 0, right = w - 5;
+  const pw = right - left, ph = base - top;
+  const cut = now - WINDOW_MS;
+  const x = (t: number) => left + (pw * (t - cut)) / WINDOW_MS;
+  const y = (v: number) => base - (v / max) * ph;
+  // The structure hint first (SPEC §8: "a subtle baseline and a small
+  // endpoint marker … If space permits, use a very faint baseline/grid
+  // hint"): the baseline — the 0 division the fill fades toward — and one
+  // faint hint at the plot's own midpoint, both the --border family's
+  // hairlines on the half-pixel, the quietest layer under everything.
+  // GEOMETRIC, not value divisions: no labels give them meaning, so a fixed
+  // line never slides when the scale floats (no breathing on noise).
+  ctx.strokeStyle = grid;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, Math.round(base) + 0.5);
+  ctx.lineTo(w, Math.round(base) + 0.5);
+  ctx.moveTo(0, Math.round(top + ph / 2) + 0.5);
+  ctx.lineTo(w, Math.round(top + ph / 2) + 0.5);
+  ctx.stroke();
   // When the RECENT window is all zeros (idle), the stale tail would tower
   // over the 1-byte floor of the recent-based scale — its area fill would
   // cover the whole widget and read as traffic the backend is no longer
-  // reporting. The idle graph therefore draws only the recent flat series
-  // (real zeros); the stale tail is dropped until real traffic returns.
-  const quiet = !recent.some((v) => v > 0);
-  const series = quiet ? recent : d;
-  const pts = series.map((v, i, a): [number, number] => [pw - (a.length - 1 - i) * (pw / span), yOf(v)]);
-  if (pts.length < 2) return;
-  const path = new Path2D();
-  pts.forEach(([x, y], i) => {
-    if (!i) path.moveTo(x, y);
-    else { const [px, py] = pts[i - 1], cx = (px + x) / 2; path.bezierCurveTo(cx, py, cx, y, x, y); }
-  });
-  const area = new Path2D(path);
-  area.lineTo(pts[pts.length - 1][0], h - bottom); area.lineTo(pts[0][0], h - bottom); area.closePath();
-  const g = ctx.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, accent + "40"); g.addColorStop(1, accent + "00");
-  // An all-zero series draws as its flat real baseline; under the widget's
-  // idle treatment the line drops to the faint ramp so the graph itself
-  // says "no activity" (spec §9 — the samples are real zeros, never a
+  // reporting. The idle card therefore draws only the recent flat series
+  // (real zeros) in the faint ramp, no fill, no marker — the honest flat
+  // idle line kept exactly as Session 6 established it (spec §9 — never a
   // fabricated wiggle, and the line keeps the samples' truth visible).
-  if (fill && !quiet) { ctx.fillStyle = g; ctx.fill(area); }
-  ctx.strokeStyle = quiet ? faint : accent;
-  ctx.lineWidth = quiet ? 1 : 1.5;
-  ctx.stroke(path);
+  const quiet = !recent.some((v) => v > 0);
+  const series = quiet ? win.slice(-recent.length) : win;
+  const pts = series.map((s) => [x(s.t), y(s.v)] as [number, number]);
+  if (pts.length >= 2) {
+    const path = new Path2D();
+    pts.forEach(([px, py], i) => (i ? path.lineTo(px, py) : path.moveTo(px, py)));
+    if (!quiet) {
+      const area = new Path2D(path);
+      area.lineTo(pts[pts.length - 1][0], base);
+      area.lineTo(pts[0][0], base);
+      area.closePath();
+      // The large chart's exact gradient language, tuned per theme
+      // INDEPENDENTLY (SPEC §9 + the owner's Session-4 note): the light
+      // stop at the shared 25%, the dark one a step more transparent —
+      // graphite clarity over muddy blocks on this small surface (the one
+      // deliberate divergence from the details chart's stop, QA-tuned on
+      // the dark card crop and recorded in DECISIONS #88).
+      const a = document.documentElement.dataset.theme === "dark" ? "2E" : "40";
+      const g = ctx.createLinearGradient(0, top, 0, base);
+      g.addColorStop(0, accent + a); g.addColorStop(1, accent + "00");
+      ctx.fillStyle = g;
+      ctx.fill(area);
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2;
+    } else {
+      ctx.strokeStyle = faint;
+      ctx.lineWidth = 1;
+    }
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    // The quiet flat line rides the half-pixel: base sits on an integer y,
+    // and an unshifted 1px stroke there straddles two pixel rows (a muddy,
+    // textured read over the baseline hairline). The +0.5 translate lands
+    // it on one clean row — the honest flat idle line, crisp like every
+    // other stroke on this canvas.
+    if (quiet) { ctx.save(); ctx.translate(0, 0.5); ctx.stroke(path); ctx.restore(); }
+    else ctx.stroke(path);
+  }
+  // The endpoint marker on the newest REAL sample (SPEC §8: "a small
+  // endpoint marker for the newest real sample"): the large chart's
+  // halo-disc + dot treatment at the card's own small scale — visible but
+  // small (DESIGN_STANDARDS §3). Never at idle: there the newest real
+  // sample is a zero, and an accent dot on the faint flat line would
+  // contradict the card's dimmed, honest quiet state.
+  if (!quiet && pts.length >= 1) {
+    const [ex, ey] = pts[pts.length - 1];
+    ctx.beginPath();
+    ctx.arc(ex, ey, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = accent + "26";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(ex, ey, 2.25, 0, Math.PI * 2);
+    ctx.fillStyle = accent;
+    ctx.fill();
+  }
 }
 
 // The details Speed graph's axis renderer (Network graph Session 2, the
@@ -214,8 +294,11 @@ function areaChart(canvas: HTMLCanvasElement, data: number[] | Sample[], { axes 
 // crosshair + highlight + tooltip this renderer's own canvas draws for
 // the selection the handlers below hold) and publishes the draw's own
 // geometry so the pointer handler resolves X → time through the SAME
-// mapping that drew — never a parallel geometry of its own.
-function speedChart(ctx: CanvasRenderingContext2D, w: number, h: number, win: Sample[], now: number, tok: { accent: string; grid: string; faint: string; muted: string; elev: string; cross: string; text: string }, fill: boolean) {
+// mapping that drew — never a parallel geometry of its own. Session 4
+// folds the standalone fill option away: both charts ride the gradient
+// unconditionally (the fill is no longer a per-call choice — the compact
+// card's own path draws it from the same language).
+function speedChart(ctx: CanvasRenderingContext2D, w: number, h: number, win: Sample[], now: number, tok: { accent: string; grid: string; faint: string; muted: string; elev: string; cross: string; text: string }) {
   if (!win.length) return; // an empty window is the hidden section's own quiet state
   const font = getComputedStyle(document.documentElement).getPropertyValue("--font");
   const label = `500 11.5px ${font}`;
@@ -277,7 +360,7 @@ function speedChart(ctx: CanvasRenderingContext2D, w: number, h: number, win: Sa
   if (pts.length >= 2) {
     const path = new Path2D();
     pts.forEach(([px, py], i) => (i ? path.lineTo(px, py) : path.moveTo(px, py)));
-    if (fill) {
+    {
       const area = new Path2D(path);
       area.lineTo(pts[pts.length - 1][0], base);
       area.lineTo(pts[0][0], base);
@@ -552,10 +635,11 @@ function renderNav() {
   // Network graph Session 1 (DECISIONS #84, the scope locked): the card
   // charts the AGGREGATE's visible 60 s window — the real sum of the
   // downloading items' speeds, aged on read so the window advances even
-  // between events. Values to the renderer (index-spaced until Session 2's
-  // time-mapped axes; the aggregate scope itself never changes).
+  // between events. Samples to the renderer (Session 4 moved the card onto
+  // the same time-mapped window the details graph rides — the aggregate
+  // scope itself never changes).
   const now = Date.now();
-  areaChart($("net-graph"), windowSamples(pruneSamples(state.totalHist, now), now).map((s) => s.v));
+  areaChart($("net-graph"), windowSamples(pruneSamples(state.totalHist, now), now), { now });
 }
 
 // ---------- sidebar queue meta (Session 11, the owner's ask) ----------
@@ -1117,7 +1201,7 @@ function renderInspector() {
     // the tooltip all ride the render loop's own canvas redraw.
     const held = insHover;
     if (held && !win.some((s: Sample) => s.t === held.t)) insHover = null;
-    areaChart($("ins-graph"), win, { axes: true, fill: true, now });
+    areaChart($("ins-graph"), win, { axes: true, now });
     $("ins-peak").textContent = `Peak ${speed(windowPeak(hist, now))}`;
     // The keyboard path's accessible name (diff-guarded — the Peak label
     // and the current speed stay the non-hover truth for every reader).
@@ -3157,7 +3241,7 @@ async function boot() {
       // redraw of a graph nobody can see is skipped (Session 10.2, measured
       // pass — the draw resumes on the visibilitychange render above).
       if (document.hidden) { hiddenDirty = true; return; }
-      areaChart($("net-graph"), windowSamples(state.totalHist, now).map((s) => s.v));
+      areaChart($("net-graph"), windowSamples(state.totalHist, now), { now });
     }
   }, 500);
   addEventListener("resize", () => render());
