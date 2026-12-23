@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "## Crop 1 — Details panel \"Speed\" graph\n\n- **Header:** \"Speed\" in bold dark gray on the left; \"Peak 13.3 MB/s\" in small gray text on the right.\n- **Line:** A single thin, solid dark-green polyline (~1–1.5 px), jagged/noisy like a real-time throughput trace. It starts at the far left with a sharp vertical rise from the bottom (near-zero), jumps up, then oscillates in a narrow band across the full width with small dips and bumps.\n- **Fill:** None — the area under the line is plain white/transparent background.\n- **Axes/gridlines/labels:** None. No x- or y-axis lines, no tick marks, no axis number labels, no horizontal or vertical gridlines, no unit labels on the chart itself.\n- **Endpoint markers:** None — the line just ends at the right edge with no dot, glow, or highlighted \"current value\" marker.\n- **Peak text:** Only the static \"Peak 13.3 MB/s\" label in the header row; it isn't tied visually to any point on the line (no marker or annotation at the peak).\n\n## Crop 2 — Sidebar \"Network\" card\n\n- **Card:** Light gray rounded card containing:\n  - Row 1: \"Network\" bold on the left, a \"No limit\" pill/badge on the right (light bordered chip).\n  - Row 2: Large bold number **\"33.1\"** with smaller gray \"MB/s\" suffix.\n  - **Sparkline:** A thin dark-green line, jagged like crop 1, starting with a steep rise at the left, then a fairly flat/level noisy trace across the card width. There is a faint, semi-transparent light-green fill *under this* sparkline (subtle area shading) — so unlike crop 1, this one does have a soft area fill, but no gradient emphasis, no endpoint dot, and no axes/gridlines/labels.\n  - Row 3: Small gray caption \"3 active · 3.81 GB left\".\n\n## What's missing vs. a designed chart (both)\n\n- **Axes:** No y-axis or x-axis lines, no scale indication (no min/max or time range).\n- **Ticks & labels:** No tick marks, no numeric y labels (MB/s scale), no time labels (e.g., \"-1m … now\").\n- **Gridlines:** No horizontal/vertical grid or baseline at zero.\n- **Hover affordances:** No hover crosshair, tooltip, highlighted data point, or interactive scrubbing cue.\n- **Current-value marker:** No dot/ring at the line's rightmost point; current value only implied by text.\n- **Peak annotation:** \"Peak 13.3 MB/s\" is plain text — no marker on the curve where the peak occurred, and no min/avg stats.\n- **Legend/units on chart:** No legend or in-chart unit labels; unit only appears as text elsewhere.\n- Crop 1 additionally lacks the area fill that crop 2's sparkline has, so the two aren't visually consistent with each other.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798043913,
+  "id": "20261224003819d4d50029200c45f4",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261224003819d4d50029200c45f4",
+  "usage": {
+    "completion_tokens": 656,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 219,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 875
+  }
+}

@@ -3917,6 +3917,52 @@ at the repo root).
     [Unreleased] empty); `docs: record Release 0.13.4 (Session
     14.2)`. Engine crate and every identifier untouched.
 
+84. **Network graph Session 0 — the audit and baseline for the owner's
+    SWIFTDL-PLUS-NETWORK-GRAPH-REDESIGN-v1 pack (2026-12-24).** The
+    owner's pack upload (`bd84f23`, repo root) opens the network-graph
+    lane; Session 0 is reconnaissance only — no behavior change, no
+    changelog entry, the audit committed as
+    `docs/swiftdl-plus/NETWORK-GRAPH-SESSION-0-AUDIT.md` with the
+    baseline evidence in `qa/network-graph-session-0/`. **(a) The
+    semantics the pack asked to confirm, answered from the code and
+    preserved:** the compact Network card charts the **aggregate**
+    download speed (Σ `it.speed` over downloading items, main.ts's
+    renderNet) while the details panel's Speed graph charts the
+    **selected download's own** speed (`state.speedHist.get(id)`) —
+    different scopes by design, their labels imply exactly that, so both
+    are kept and documented (SPEC §13's "preserve and document" branch;
+    no user-visible meaning changes). The current "Peak" is
+    `Math.max` over the whole retained per-item buffer (stale-retaining
+    while paused); the new visible-window peak rides the true moving
+    60 s window, which makes the existing label honest by construction.
+    **(b) The data facts the redesign builds on:** samples arrive with
+    every `downloads` event at a 500 ms cadence (manager.rs's ticker;
+    the mock matches) as bare numbers — **no timestamps in the source**,
+    so Session 1 stamps arrival times at ingest (`Date.now()` at
+    receive) and moves retention from the 120-sample count to a
+    time-bounded 60 s + minimal buffer; the aggregate's idle timeline
+    continues via the boot zero-push interval, the per-item's does not
+    (its pauses must render the honest quiet state, never fabricated
+    samples). The backend speed is itself an EMA (0.6/0.4) of real byte
+    deltas — real measurements, not synthetic. **(c) No new
+    dependency:** no chart library exists anywhere in the app; the
+    redesign continues the hand-rolled Canvas 2D `areaChart` (its `grid`
+    branch is currently dead code — the natural seam the labeled axes
+    grow from). **(d) The baseline battery in the fresh, fully-recycled
+    sandbox:** vite 529 ms / 12 modules, npm check exit 0 (26 contract
+    groups), the three node harnesses exit 0 — **cargo not run** (the
+    recycle took the whole Rust environment; this session touched no
+    Rust and no product code at all, the docs-only diff is the guard,
+    and Session 1 rebuilds per SETUP-RUST-ENV.md to restore the
+    before/after 165/0/11 guard). Four PIL-verified baseline captures
+    (light/dark × active/idle at 1440×900, means 239.0/47.3 and
+    244.2/43.9) + the computed JSON (`#net-graph` 192×34, `#ins-graph`
+    319×56, the token table) + six VLM reads (the references, both
+    concepts, the baseline pairs) committed under
+    `qa/network-graph-session-0/vlm/`. Records: PROGRESS / TEST-RESULTS
+    / VLM-RESULTS "Network graph Session 0", NEXT-SESSION rewritten for
+    Session 1; `docs: the Network graph Session 0 audit` (this commit).
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

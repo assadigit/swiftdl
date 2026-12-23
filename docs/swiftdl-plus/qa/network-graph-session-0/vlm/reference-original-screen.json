@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "# SwiftDL+ Desktop App — Window Layout Description\n\n## Overall Structure\nA light-themed desktop download manager window (~1114×689) with three vertical zones: a **left sidebar**, a **main content area** (download list), and a **right details/inspector panel**. The design uses a soft off-white/light-gray palette with **dark green as the accent color**.\n\n---\n\n## Left Sidebar (~230px wide)\n\n**Header:** Dark green rounded-square logo icon + \"SwiftDL+\" title, with a search (magnifier) icon and an \"open in new\"/compose button on the right.\n\n**Navigation items (with icons and counts):**\n- **All downloads** — badge \"1\"\n- **In progress** — highlighted/selected item (light gray pill background), with a green dot and \"1\"\n- **Download later**\n- **Completed**\n\n**Types section** (collapsible label with chevron):\n- Video (play icon)\n- Music (music note icon)\n- Programs\n- Compressed — badge \"1\"\n- Documents\n- Images\n- Other\n\n### Network card (bottom of sidebar, above Settings)\nA bordered rounded card containing:\n- Title row: **\"Network\"** with a **\"No limit\"** pill button on the right\n- Large current speed: **\"1.32 MB/s\"** (\"MB/s\" in smaller text)\n- A small **green speed sparkline/graph** at the bottom (mostly flat line with a spike at the right side)\n- Caption: **\"1 active · 6.01 MB left\"**\n\n**Footer:** ⚙️ Settings link at the very bottom.\n\n---\n\n## Main Area (center)\n\n**Header row:** \"⬇ In progress\" heading with count \"1\", a **Search downloads** input on the right, then window controls (minimize, maximize, close).\n\n**Toolbar row (below header):**\n- **New download** — solid dark green button with pencil icon (primary action)\n- **Start queue**, **Pause queue**, **Resume queue** — outlined/ghost buttons with play/pause icons\n- Status indicator: green dot + \"Running · 1 active\"\n- **Clear list** (trash icon) button on the far right\n\n**Download list:** One active download card:\n- File icon (ZIP badge, green), title \"NirLauncher.Package.v1.30.28.Portable_p30do...\"\n- Size: 40.6 MB · downloaded 34.6 MB · speed 1.32 MB/s\n- Right side: large green \"85%\" with \"(5s remaining)\"\n- A **green striped/hatched progress bar** spanning the card\n\nRest of the list area is empty white space.\n\n---\n\n## Right Details / Inspector Panel (~350px)\n\n**Header:** File icon, full filename \"NirLauncher.Package.v1.30.28.Portable_p30download.com (1).zip\", close (×) button, and a caption \"Downloading · from cdn2.p30download.ir\".\n\n**Sections (in order, separated by dividers):**\n\n1. **Progress** — \"Progress\" label left, green **\"85%\"** right, with a segmented green progress bar underneath.\n2. **Stats rows** (label/value pairs):\n   - Downloaded: 34.6 MB of 40.6 MB\n   - Speed: 1.32 MB/s\n   - Time left: 5s\n   - Connections: 8\n3. **Speed graph** — \"Speed\" label with \"Peak 2.39 MB/s\" on the right; a green line chart showing fluctuating speed sitting **here, between the stats and the Details section**.\n4. **Details:**\n   - Location: C:\\Users\\Ali Assad\\Download... (green link text)\n   - Address: \"> Show address\" (expandable row)\n   - Queue: \"Default\" dropdown (partially cut at bottom)\n5. **Action buttons at the bottom:** \"Show in folder\" (outlined), \"Pause\" (outlined), and a \"...\" (more) button.\n\n---\n\n## Theme & Colors\n- **Background:** very light gray/off-white (#F5F6F4-ish), white cards\n- **Accent:** dark forest green (buttons, progress bars, graphs, percentages, links)\n- **Progress bars:** solid green (details panel) and diagonal-striped green (list card)\n- **Typography:** clean sans-serif, dark gray/black text, muted gray secondary text\n- Selected states shown via light gray pill highlights and green dot indicators",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798043560,
+  "id": "20261224003224485be2b2b64448a4",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261224003224485be2b2b64448a4",
+  "usage": {
+    "completion_tokens": 949,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 1094,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2043
+  }
+}

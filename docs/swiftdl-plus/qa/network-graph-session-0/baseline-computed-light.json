@@ -1,0 +1,33 @@
+{
+ "viewport": {
+  "w": 1440,
+  "h": 900
+ },
+ "netGraph": {
+  "w": 192,
+  "h": 34
+ },
+ "insGraph": {
+  "w": 319,
+  "h": 56
+ },
+ "netCard": {
+  "w": 216,
+  "h": 132
+ },
+ "insPanel": {
+  "w": 359
+ },
+ "peak": "Peak 13.3 MB/s",
+ "tokens": {
+  "accent": "#287C4D",
+  "border": "#DDDCD3",
+  "muted": "#636B64",
+  "faint": "#747A72",
+  "panel": "#FAF9F4",
+  "green": "#287C4D"
+ },
+ "netSpeed": "33.1",
+ "netUnit": "MB/s",
+ "netFoot": "3 active \u00b7 3.81 GB left"
+}

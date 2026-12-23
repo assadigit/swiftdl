@@ -1,3 +1,23 @@
+## Network graph Session 0 — the baseline battery in the fresh sandbox (2026-12-24)
+
+The owner's `SWIFTDL-PLUS-NETWORK-GRAPH-REDESIGN-v1` pack (uploaded at
+`bd84f23`) opened the network-graph lane; Session 0 changed no product
+code (docs + QA evidence only — the diff is the no-Rust-change guard),
+so the battery here is the UI half plus the honest environment note, and
+the baseline captures that the coming sessions compare against.
+
+| Check | Result |
+|---|---|
+| Tree state at audit | `main` @ `bd84f23` (the owner's pack upload, on the Session 14.2 records `9f17cd5`), clean, synced with `origin/main` |
+| `npm ci` (app) | **PASS** — clean install, lockfile honored |
+| `npm run build` | **PASS** — vite 529 ms / 12 modules into `app/dist` |
+| `npm run check` | **PASS** — exit 0: `tsc --noEmit` + `tools/test_filetypes.cjs` + `tools/test_download_dialog.cjs`, all 26 contract groups green as they stood (no graph pins existed to flip — the §21 carve-out still strips `#net-graph`/`#ins-graph`) |
+| `node tools/test_extension.cjs` | **PASS** — exit 0 |
+| `node tools/test_filetypes.cjs` / `node tools/test_download_dialog.cjs` (direct) | **PASS** — exit 0 / exit 0 |
+| `cargo test --workspace` | **NOT RUN, honestly** — the fully-recycled sandbox holds no Rust toolchain (SETUP-RUST-ENV.md rebuild required); this session touched no Rust and no product code, and Session 1 rebuilds the environment to restore the standing before/after 165/0/11 guard for the code sessions |
+| Baseline captures (qa/network-graph-session-0/) | **4/4 PIL-verified non-blank** at the 1440×900 QA scale: `baseline-main-light/dark.png` (active, details panel + net card; light/dark materially different — means 239.0 vs 47.3) and `baseline-idle-light/dark.png` (`?queue=idle`; 244.2 vs 43.9); `baseline-computed-light.json` carries the measured surfaces (`#net-graph` 192×34, `#ins-graph` 319×56, card 216×132, panel 359, the light token values, "Peak 13.3 MB/s", net "33.1 MB/s", "3 active · 3.81 GB left") |
+| VLM baseline reads | 2 rounds (light pair, dark pair) — the current details chart: thin green line, no fill/axes/grid/endpoint/peak-marker; the net card: thin green line + the faint gradient fill; the fill inconsistency between the two charts recorded as the status quo. Evidence in `qa/network-graph-session-0/vlm/` |
+
 ## Session 14 / 14.2 — Release 0.13.4: the battery at the release state, the wall, the cross-built installer verified and published (2026-12-23)
 
 The owner's "Release it." + "wrap up this session" with Session 14's

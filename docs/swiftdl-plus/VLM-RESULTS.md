@@ -1,3 +1,36 @@
+## Network graph Session 0 — the reference/concept reads + the baseline reads (2026-12-24)
+
+The owner's `SWIFTDL-PLUS-NETWORK-GRAPH-REDESIGN-v1` pack opened the
+network-graph lane; Session 0 changed no pixels, so its VLM work is
+reconnaissance: reading the pack's four reference images and the current
+app's baseline pairs, all six rounds committed under
+`qa/network-graph-session-0/vlm/`.
+
+- **The references** (`reference-original-network-graph.json`,
+  `reference-original-screen.json`): the original app's details graph is
+  a thin green line under the "Speed / Peak 2.39 MB/s" header — no
+  fill, axes, grid or endpoint — and the compact Network card sits at
+  the sidebar's bottom (head row with "No limit", the big current speed,
+  the sparkline, the "N active · X left" footer). The layout authority
+  for the redesign.
+- **The concepts** (`concept-02-read.json`, `concept-03-read.json`):
+  concept-02 is the curve language both graphs share — thin line, soft
+  green gradient fill fading to the baseline, endpoint dot with halo,
+  no axes; concept-03 is the large-chart direction — left y ticks
+  ("2.4/1.6/0.8/0"), x labels "60s ago / 45s / 30s / 15s / Now", the
+  peak badge + ring-dot at the peak, the solid endpoint dot at Now, and
+  no visible gridlines (the approved decisions add the subtle
+  horizontal divisions and understated vertical time markers the concept
+  omits, and the hover crosshair/tooltip per SPEC §7).
+- **The baseline pairs** (`baseline-crops-light.json`,
+  `baseline-crops-dark.json`, the crops of the two chart regions from
+  the session's PIL-verified captures): the current details chart draws
+  the line only (no fill), the net card the line + faint fill — the
+  fill inconsistency, the absent axes/endpoint/peak-marker and the
+  plain-text Peak all recorded as the status quo the Sessions 1–5
+  redesign replaces; dark reads confirm the same shapes on the graphite
+  tokens.
+
 ## Session 14.2 (Release 0.13.4) — no VLM round needed or run (2026-12-23)
 
 The release cut for Session 14's six-part toolbar-and-row pass:

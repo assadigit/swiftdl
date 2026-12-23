@@ -320,6 +320,35 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | Post-plan owner-directed | 12.1 Classic striped progress bar | **Complete** (this commit — the striped pack, on top of 11.5's RM fix / 0.9.4: the per-download window's bar becomes the classic macOS striped treatment — emerald #168C50 base, #35C879/#239F5D 135deg bands crawling exactly one 30px period per 1s, no wave/reflection/glow; paused amber + failed red as static stripes; queued/done untouched; the indeterminate band kept the clean flat idiom; CSS + §17 contract rewrite; VLM SHIP 0C/0M confirmed after triage) |
 
 
+## Network graph Session 0 — the audit and baseline (2026-12-24)
+
+The owner's `SWIFTDL-PLUS-NETWORK-GRAPH-REDESIGN-v1` pack (uploaded at
+`bd84f23`) opened the network-graph lane; Session 0 is reconnaissance
+only — the audit is `docs/swiftdl-plus/NETWORK-GRAPH-SESSION-0-AUDIT.md`
+and the baseline evidence `qa/network-graph-session-0/`. What it
+established: the two target surfaces are the compact Network card
+(`#net-graph`, 192×34 at the 1440 QA scale — aggregate speed) and the
+details panel's Speed graph (`#ins-graph`, 319×56 — the selected
+download's own speed; different scopes by design, both preserved and
+documented); the samples arrive as bare numbers every 500 ms with the
+`downloads` event (backend ticker / mock parity, EMA-smoothed real byte
+deltas) and no timestamps in the source, so Session 1 stamps arrival
+times at ingest and moves retention to a time-bounded 60 s window; the
+renderer is the hand-rolled Canvas 2D `areaChart` (no chart library
+anywhere — no new dependency; its dead `grid` branch is the seam the
+axes grow from); the current Peak is the max over the retained buffer,
+stale-retaining while paused — the true moving window makes the label
+honest by construction. Baseline battery in the fresh sandbox: vite
+529 ms / 12 modules, npm check exit 0 (26 contract groups), the three
+node harnesses exit 0 — cargo honestly not run (no Rust environment
+after the recycle; this session touched no Rust and no product code,
+Session 1 rebuilds per SETUP-RUST-ENV.md). Four PIL-verified baseline
+captures (light/dark × active/idle) + the computed JSON + six VLM reads
+committed under `qa/network-graph-session-0/`. DECISIONS #84. No
+changelog entry (no behavior changed); NEXT-SESSION rewritten for
+Session 1 (the rolling history + sample model). Remaining: pack
+Sessions 1–5.
+
 ## Session 11.3 — The living progress bar v2 (2026-12-15)
 
 The owner's third post-plan directed feature (the v2 sprint pack

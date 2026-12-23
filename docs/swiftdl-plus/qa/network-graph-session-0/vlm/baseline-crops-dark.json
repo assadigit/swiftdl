@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Confirmed from both crops:\n\n**Speed graph (details panel)**\n- Line: green (~#3fbf6f), thin (~1–1.5px), single continuous trace with a sharp initial spike then a wavy plateau.\n- Fill: **none** — pure line, no area shading under it.\n- No axes, gridlines, or labels on the graph itself.\n\n**Network card (sidebar)**\n- Mini graph: same green line, thin, with a subtle darker-green fill under the curve here (fill present in this one, unlike the details panel — inconsistent).\n- Background: graphite dark, card slightly lighter than panel (~#2e2e30 vs ~#232325) with a rounded border.\n\n**Text colors**\n- \"Speed\" title: light gray/white, bold; \"Peak 13.3 MB/s\": lighter gray, right-aligned.\n- \"Network\" label: gray; \"No limit\" pill: gray text on darker chip.\n- \"34.1\" big number: white bold; \"MB/s\" suffix: smaller gray.\n- \"3 active · 3.78 GB left\": dim gray.\n\n**Notable/off**\n- Fill inconsistency between the two graphs (sidebar filled, details panel not).\n- Peak value isn't marked on the graph itself (no marker/line for the 13.3 MB/s peak).\n- Graph background matches card background exactly — no plot area distinction, which reads slightly flat but is consistent with the minimal style.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798043927,
+  "id": "202612240038404e8e5c1aeaa14b4d",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612240038404e8e5c1aeaa14b4d",
+  "usage": {
+    "completion_tokens": 309,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 204,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 513
+  }
+}

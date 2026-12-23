@@ -1,82 +1,60 @@
 # SwiftDL+ — Next Session Prompt
 
-> **The open directive: none standing — Session 14's six-part
-> toolbar-and-row pass is SHIPPED AND RELEASED as v0.13.4** (the Clear
-> list command at the queue row's far right, the file's weight moved
-> under the name, the sleeping Idle "Z zz", the breathing Running dot,
-> the bordered queue commands, the % + remaining time as one unit at
-> the row's right edge, and the counts never reading zero — live as
-> the latest release, 4 assets, verified and published), **and the
-> tree waits on the owner.** The lanes the owner may open, in either
-> order:
+> **The open directive: the owner's
+> SWIFTDL-PLUS-NETWORK-GRAPH-REDESIGN-v1 pack** (uploaded at `bd84f23`,
+> 2026-12-23) — the network-graph lane. **Network graph Session 0
+> (reconnaissance) is COMPLETE** (DECISIONS #84; the audit at
+> `docs/swiftdl-plus/NETWORK-GRAPH-SESSION-0-AUDIT.md` is the authoritative
+> repository-side companion for the pack's Sessions 1–5; the baseline
+> evidence lives in `qa/network-graph-session-0/`). **Next: pack Session 1
+> — the data model and rolling history.**
 >
-> 1. **The real-machine pass on the v0.13.4 UI** (the owner's
->    acceptance check, as ever — the installer is
->    SwiftDL_0.13.4_x64-setup.exe on the releases page): the six
->    changes to eyeball are the trash-glyph **Clear list** beside the
->    queue commands (disabled while nothing is completed; its confirm
->    states "the files stay on disk" with the also-delete checkbox
->    unchecked; it clears every completed download from every
->    category, whichever view is open), the file's **total size
->    sitting directly under the name** with the downloaded bytes as
->    their own slot (folding away below 920px), the grey **"Z zz"**
->    while the queue rests, the green dot's soft **breathing ring**
->    while transfers actually move (it parks under reduced motion),
->    the outlined reading of **Start/Pause/Resume queue + Clear list**,
->    and **"41%" with "(5m 25s remaining)" as one unit at the row's
->    right edge** — plus "Running - 3 active" never carrying a
->    "0 waiting" segment. Session 14's evidence
->    (`qa/session-14-toolbar-row/`, the implementation-time VLM
->    confirmation) covers all of it.
-> 2. **New owner asks first, "release it" after** — [Unreleased] is
->    EMPTY at this writing; a release needs new shipped work under it
->    first. The next cut's position is pre-set: the
->    `release_json_maps_to_the_update` fixture sits at **v0.13.5**,
->    exactly one version above the app — bump the five version places
->    (workspace Cargo.toml, the three swiftdl-* Cargo.lock blocks,
->    tauri.conf.json, extension/manifest.json), reposition the fixture
->    one version above the app again, move the dated heading with the
->    compare-link pair, tag, dispatch `release.yml` on the tag fresh
->    (read the answer — the wall below), and fall back to the
->    out-of-CI Windows path while it stands (the **0.13.4 recipe is
->    the freshest recording** — TEST-RESULTS "Session 14 / 14.2" and
->    DECISIONS #83; the cut scripts live as
->    `/home/z/my-project/scripts/{build,rebundle,package,publish,verify}-0.13.4.sh`
->    — adapt the version strings; the verification tooling is
->    `/home/z/my-project/scripts/verify-0.13.4/` — the embedded-verify
->    crate rebuilds in ~14 s at brotli =9.1.1, then edit the version
->    literals in verify-0.13.4.sh; NOTE the 14.2 operational finds:
->    the tauri CLI resolves the NSIS compiler at **$NSISDIR/makensis**
->    — the /tmp/nsiswin Windows-layout tree needs makensis at its root
->    beside the Include/Stubs/Plugins symlinks; the apt.llvm.org pool
->    ships no clang-cl binary — the `clang --driver-mode=cl` wrapper
->    provides it and libLLVM lives in the multiarch
->    /usr/lib/x86_64-linux-gnu (LD_LIBRARY_PATH needs both dirs); the
->    xwin manifest lists the SDK as **10.0.26100** (no trailing .0)
->    with CRT 14.44.17.14; the Debian NSIS 3.11-1 tree ships its own
->    Include/Win/RestartManager.nsh — no kichik fetch needed; the
->    codegen's compressed streams land at
->    `release/build/swiftdl-app/<hash>/out/tauri-codegen-assets` under
->    the Cargo 1.100 layout. The /tmp state at this cut: /tmp/llvm
->    (the 20.1.8 set), /tmp/xwin/splat, /tmp/nsiswin + /tmp/winroot,
->    /tmp/sysroot, /tmp/pcstub, the tauri CLI cache in ~/.cache/tauri
->    — /tmp is ephemeral across RECYCLES: re-verify each piece before
->    relying on it, and remember the cargo-test recipe's FULL env
->    incl. `CARGO_PROFILE_DEV_DEBUG=0` for the disk wall —
->    SETUP-RUST-ENV §4/§5); then the recorded walls: ';'-separated
->    INCLUDE/LIB, RC=llvm-rc, OPENSSL_NO_SSE2_FOR_TESTING,
->    CARGO_BUILD_JOBS=1, target/debug wiped for disk, resolve-not-POST
->    at the publish, then record in DECISIONS/PROGRESS/TEST-RESULTS.
-> 3. **When Actions capacity returns:** first land the small
->    create-or-get fix in release.yml (resolve the tag's existing
->    release first and use its id; POST only when none exists),
->    verify it with the first live dispatch, then dispatch the
->    FOURTEEN carried tags (v0.9.9 through v0.13.4), then remove each
->    release's pending note by hand. The lane stays the owner's to
->    trigger. The housekeeping items also remain: three stale
->    non-main branches (docs/filetype-gate, feature/filetype-gate-s1,
->    docs-reverify-2026-12-16) and two pre-SwiftDL+ draft releases
->    (v0.9.4, v0.9.6, invisible to the public).
+> Session 1's task (IMPLEMENTATION_PLAN.md): stamp every sample with its
+> arrival time at ingest (`Date.now()` — the source sends none; the
+> `downloads` event is the 500 ms tick, backend ticker / mock parity);
+> move retention from the 120-sample count (`HISTORY` in main.ts) to a
+> **time-bounded 60 s + minimal buffer** on BOTH histories
+> (`state.speedHist` per item, `state.totalHist` aggregate) so the windows
+> truly advance — including while an item is paused (its old samples age
+> out; the graph renders the honest quiet state, never fabricated
+> samples); keep the idle zero-push and `hiddenDirty` patterns intact;
+> add unit coverage for retention, ordering, zero values, irregular
+> intervals and peak-in-window (the tools/test_filetypes.cjs transpile
+> pattern can drive a pure module, or the new §27 contract group's runtime
+> section). **Preserve the semantics Session 0 locked** (DECISIONS #84):
+> the compact Network card charts the AGGREGATE speed; the details
+> Speed graph charts the SELECTED item's own speed — no silent change.
+> Rebuild the Rust environment per SETUP-RUST-ENV.md BEFORE touching code
+> (the fresh sandbox holds no cargo — Session 0 honestly did not run the
+> cargo half; Sessions 1+ restore the standing before/after 165/0/11
+> guard) and run the full battery before and after.
+>
+> After Session 1, the lane continues per the pack's plan: Session 2 —
+> the large chart's structure and axes (the moving 60 s window, dynamic
+> rounded y ticks with headroom and hysteresis, x labels "60s ago…Now",
+> subtle grid, the green gradient fill, endpoint dot, visible-window
+> peak into `#ins-peak`; compare against `concept-03-axes-and-interaction.png`
+> and the committed baselines; open `[Unreleased]` in CHANGELOG.md with
+> the user-facing entries as they land); Session 3 — hover inspection
+> (crosshair, highlighted real sample, exact-speed + timestamp tooltip,
+> bounds-flipping, keyboard path, `prefers-reduced-motion` respected);
+> Session 4 — the compact card (same line/gradient language, subtle
+> baseline + endpoint, NO axes, 192×34 preserved, both themes tuned
+> independently); Session 5 — the integration/perf/visual QA pass
+> (TEST_AND_ACCEPTANCE's full edge-case matrix, PIL + VLM rounds in
+> `qa/network-graph-session-*/`, bounded-memory and no-duplicate-listener
+> checks). The two chart call sites and the renderer seam are mapped in
+> the audit §2/§4/§8 (`renderNet` / `renderInspector` / `areaChart` in
+> app/ui/src/main.ts — the dead `grid` branch is where the axes grow
+> from; no new chart dependency, Canvas 2D only).
+>
+> The owner's other standing lanes stay as they were: the real-machine
+> pass on the shipped v0.13.4 UI, "release it" for a future cut
+> ([Unreleased] is EMPTY — the network-graph sessions will fill it; the
+> next cut's position is pre-set: the `release_json_maps_to_the_update`
+> fixture sits at v0.13.5, one version above the app), the
+> Actions-capacity wall's housekeeping when capacity returns, and the
+> three stale non-main branches + two pre-SwiftDL+ draft releases.
 
 ---
 
@@ -97,22 +75,12 @@ the owner's two follow-ups** (the 24px/13px percentage; the
 Download-later Queue progress card), **Session 12 (DECISIONS #80)
 shipped the README fork statement and released both as v0.13.2**,
 **Session 13 (DECISIONS #81) shipped the owner's three-part follow-up**
-(the card compacted with its Remaining row, the nav's red weight, the
-probed size passed through) **and Session 13.2 (DECISIONS #82) released
-it as v0.13.3**, and **Session 14 shipped the owner's six-part
-toolbar-and-row pass** (the c.png + dd.png annotations: Clear list, the
-weight under the name, the sleeping Idle, the breathing Running, the
-bordered queue commands, the % + remaining unit, the no-zero counts) at
-`ace4a4d` — **and Session 14.2 (DECISIONS #83) released it as
-v0.13.4** — the owner's "Release it." + "wrap up this session", cut at
-`7a03b76`, the whole cross-build environment rebuilt from the full
-recycle (one new find: the tauri CLI resolves makensis at
-$NSISDIR/makensis), the Windows installer cross-built out-of-CI (cold
-436-crate graph, ~11 min), the embedded frontend verified with the
-rebuilt tooling (16/18 streams byte-exact, the 2 HTMLs decompressed to
-a serialization-only delta, 18/18 byte-present — 396,786 bytes,
-+649 vs 0.13.3), published live (latest, release 494839846, 4 assets,
-the public download re-verified byte-identical).
+and **Session 13.2 (DECISIONS #82) released it as v0.13.3**, **Session
+14 shipped the owner's six-part toolbar-and-row pass** at `ace4a4d`
+and **Session 14.2 (DECISIONS #83) released it as v0.13.4** — and the
+**owner then uploaded the network-graph pack at `bd84f23`, and Network
+graph Session 0 (DECISIONS #84) audited the repository for it** (no
+behavior change; the audit + baseline + records only).
 
 **The one carried item:** the account-level Actions capacity wall —
 every dispatch 422 since v0.9.9, last re-tested fresh at the v0.13.4
@@ -129,25 +97,34 @@ time under the % derives only from a live transfer (never fabricated);
 the waiting count segment appears only when something is actually
 waiting.
 
-**Session 13's honest boundaries (the weight's):** items added BEFORE
-Session 13 (and any add whose probe didn't carry a size — RPC, batch,
-grabber, magnet) keep `size: null` and read — / no parenthetical until
-their first transfer (the engine's own probe then stores the real
-total); the parenthetical and the card's total/percent/remaining need
-EVERY basket item's size known (never a partial sum); the ≤920px
-narrow sidebar retires the parenthetical outright (never a clipped
-weight); the probed size is display-truth only — `AddRequest.size`
-rides the backend's own "expected size, when known up front" seam and
-the engine overwrites it with the authoritative total at the first
-transfer.
+**The network-graph facts Session 0 locked (the lane's ground rules):**
+the two charts have different, intentional scopes (compact = aggregate,
+details = selected item — labels imply exactly that; preserved, DECISIONS
+#84); samples arrive as bare numbers every 500 ms with the `downloads`
+event and carry **no timestamps** (Session 1 stamps arrival times);
+`HISTORY = 120` @ 500 ms is 60 s in production; the backend goes quiet
+at idle (the boot zero-push interval continues the aggregate's
+timeline; the per-item's pauses must age out honestly); the current
+Peak is `Math.max` over the retained buffer (stale-retaining while
+paused — the moving window fixes the label by construction); the
+speeds are EMA-smoothed real byte deltas (real measurements, never
+synthetic); no chart library exists (Canvas 2D only — no new
+dependency); `areaChart`'s `grid` branch is dead code and the seam the
+axes grow from; `#ins-graph` is 319×56 and `#net-graph` 192×34 at the
+1440 QA scale (preserve both); `#ins-graph-sec` hides until the item's
+history holds a positive sample (the quiet empty state — keep it
+intentional); the formatters are binary-1024 bytes/s (`speed()` reads
+"—" at exactly 0); the graph CSS rules are carved out of §21's
+button-ladder check (safe to restyle; a new §27 contract group pins
+the redesign).
 
 ## Repository state
 
 - Branch `main`, direct commits, no force-push (DECISIONS #1). HEAD at
-  the Session 14.2 records (this commit) on the v0.13.4 release chore
-  `7a03b76` (tag `v0.13.4`) on the Session 14 feat `ace4a4d`, on the
-  v0.13.3 records `85fbf0b` and the release chore `d147fcc`. The tree
-  was clean and synced at each push.
+  the Network-graph Session 0 records commit (this session) on the
+  owner's pack upload `bd84f23` on the Session 14.2 records `9f17cd5`
+  on the v0.13.4 release chore `7a03b76` (tag `v0.13.4`). The tree was
+  clean and synced at each push.
 - The engine, browser integration, native messaging, persistence,
   queueing and resume were never replaced; every internal identifier
   (com.swiftdl.app, extension/native-messaging IDs, app-data paths,
@@ -156,38 +133,33 @@ transfer.
   README states the fork and its UI/UX/functional differences vs the
   original SwiftDL (fork point v0.6.5).
 - The user-facing changelog is `CHANGELOG.md` — **[Unreleased] is
-  EMPTY** (the six Session 14 entries written directly under
-  [0.13.4] - 2026-12-23 by the cut, the feat commit's honest repair);
-  the `release_json_maps_to_the_update` fixture pre-sets **v0.13.5**.
-  The full session history lives in `PROGRESS.md` and `DECISIONS.md`
-  (numbered, **#83 the latest at this writing). The latest QA dir is
-  `qa/session-14-toolbar-row/` (the surviving Session 14 evidence).
+  EMPTY**; the `release_json_maps_to_the_update` fixture pre-sets
+  **v0.13.5**. The full session history lives in `PROGRESS.md` and
+  `DECISIONS.md` (numbered, **#84 the latest at this writing**). The
+  latest QA dirs are `qa/network-graph-session-0/` (the baselines) and
+  `qa/session-14-toolbar-row/` (the shipped Session 14 evidence).
 - **v0.13.4 is live** (latest, release 494839846,
   https://github.com/assadigit/swiftdl/releases/tag/v0.13.4): 4 assets
   (SwiftDL_0.13.4_x64-setup.exe 7,097,532 bytes sha256
   58d34007…3019, the extension zip, the firefox xpi, SHA256SUMS.txt),
-  the public download re-verified byte-identical (200, 7,097,532
-  bytes, the same sha256); the macOS/Linux installers honestly
-  pending the fourteen-tag wall.
-- Sandbox: FULLY recycled before Session 14.2 — the toolchain, the
-  registry, the xwin binary + splat, /tmp/llvm, /tmp/sysroot, NSIS,
-  7z, the pcstub, the cut script and the verify tooling were all
-  rebuilt this session (the recipe deltas recorded in DECISIONS #83);
-  at the cut's end /tmp holds the rebuilt llvm/xwin-splat/nsiswin/
-  winroot/sysroot/pcstub and the windows target is WARM (the 436-crate
-  release graph) — re-verify each piece after any recycle; the token
-  lives out-of-repo at `/home/z/my-project/.github-token` (never
-  echoed, never committed). Disk note: target/debug was wiped for the
-  release build (a future cargo-test battery rebuilds it from the
-  SETUP-RUST-ENV §4/§5 recipe).
+  the public download re-verified byte-identical; the macOS/Linux
+  installers honestly pending the fourteen-tag wall.
+- Sandbox: FULLY recycled before this session — no Rust toolchain, no
+  /tmp cross-build state, no prior scripts; the node battery rebuilt
+  and green (vite 529 ms, npm check exit 0, the three node harnesses
+  exit 0), cargo honestly not run (SETUP-RUST-ENV.md §1–§5 rebuilds it
+  when the guard is needed). The dev-server launcher lives at
+  `/home/z/my-project/scripts/devserver.sh` (setsid-detached, port
+  5179). The token lives out-of-repo at
+  `/home/z/my-project/.github-token` (never echoed, never committed).
 
 ## The standing rules (every future session)
 
-1. Read the governing spec (for a release: the UX spec §7 lane plus
-   this standing record; for any new owner ask: the spec that session
-   authors first), the tail of `DECISIONS.md` and the latest
-   `qa/session-*` dir first; re-sync before any work
-   (`git pull --ff-only origin main`).
+1. Read the governing spec (for this lane:
+   SWIFTDL-PLUS-NETWORK-GRAPH-REDESIGN-v1's SPEC/DESIGN_STANDARDS/
+   IMPLEMENTATION_PLAN/TEST_AND_ACCEPTANCE plus the Session 0 audit),
+   the tail of `DECISIONS.md` and the latest `qa/session-*` dir first;
+   re-sync before any work (`git pull --ff-only origin main`).
 2. Rebuild the sandbox environment per
    `docs/swiftdl-plus/SETUP-RUST-ENV.md` when compiling, and run the
    full battery before and after touching anything: `cd app && npm run
@@ -222,22 +194,26 @@ transfer.
    MutationObserver to survive the screenshot round-trip; the
    download window needs `?confirm=<token>` to boot its views). The
    out-of-CI Windows build's own walls are in DECISIONS #83 (the
-   freshest recording, the from-zero rebuild), #82, #80, #78 and #75:
-   the xwin splat rebuild is the recycle's usual casualty; ';'-separated
-   INCLUDE/LIB for clang-cl/lld-link (rustc drives lld-link — the
-   clang-cl wrapper only compiles, link with `lld-link` directly);
-   **the tauri CLI resolves the NSIS compiler at $NSISDIR/makensis —
-   the nsiswin tree needs makensis at its root**; 7-Zip by absolute
-   path; makensis honors NSISDIR; the appindicator stub .pc entries
-   go under all three names; asset re-downloads need octet-stream
-   Accept alone plus -L; resolve the existing draft, never POST a
-   parallel one.
+   freshest recording, the from-zero rebuild), #82, #80, #78 and
+   #75: the xwin splat rebuild is the recycle's usual casualty;
+   ';'-separated INCLUDE/LIB for clang-cl/lld-link (rustc drives
+   lld-link — the clang-cl wrapper only compiles, link with
+   `lld-link` directly); **the tauri CLI resolves the NSIS compiler at
+   $NSISDIR/makensis — the nsiswin tree needs makensis at its root**;
+   7-Zip by absolute path; makensis honors NSISDIR; the appindicator
+   stub .pc entries go under all three names; asset re-downloads need
+   octet-stream Accept alone plus -L; resolve the existing draft,
+   never POST a parallel one.
 3. Preserve the engine and identifiers; keep the frozen checkpoints
    frozen unless the owner explicitly directs; honest, evidence-backed
    QA (PIL-verified captures + VLM rounds for visual work); direct
    commits to main with honestly-prefixed messages; git fetch before
    push, never force-push.
 4. Work only on what the owner directs, and end every session the way
-   §0 of the governing spec lays out. When the owner says "release
-   it", cut the release per the spec's release lane and record it in
-   DECISIONS and PROGRESS.
+   the governing spec's end-of-session format lays out (the pack's
+   START_SESSION_PROMPT: phase completed, summary, files changed, tests
+   run and exact outcomes, screenshots and comparison findings, commit
+   hash and push status, known issues / remaining work, a
+   ready-to-copy continuation prompt, remaining session/effort
+   estimate). When the owner says "release it", cut the release per
+   the spec's release lane and record it in DECISIONS and PROGRESS.
