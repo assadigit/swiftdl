@@ -1,0 +1,31 @@
+== state-after-select ==
+"{\"sel\":true,\"secHidden\":false,\"canvas\":{\"x\":1093,\"y\":420.359375,\"w\":319,\"h\":56},\"peak\":\"Peak 12.1 MB/s\"}"
+== hover-left ==
+"Speed graph for the selected download, last 60 seconds. Left and right arrow keys step through the measured samples. Inspecting 10.7 MB/s at 18:47:09."
+== hover-extreme-left-edge ==
+"Speed graph for the selected download, last 60 seconds. Left and right arrow keys step through the measured samples. Inspecting 11.4 MB/s at 18:47:04."
+== hover-extreme-left-after-2s ==
+"Speed graph for the selected download, last 60 seconds. Left and right arrow keys step through the measured samples."
+== hover-center ==
+"Speed graph for the selected download, last 60 seconds. Left and right arrow keys step through the measured samples. Inspecting 9.39 MB/s at 18:47:28."
+== hover-center-stable-4s ==
+"Speed graph for the selected download, last 60 seconds. Left and right arrow keys step through the measured samples. Inspecting 9.39 MB/s at 18:47:28."
+== hover-right ==
+"Speed graph for the selected download, last 60 seconds. Left and right arrow keys step through the measured samples. Inspecting 11.1 MB/s at 18:48:08."
+== after-pointer-leave ==
+"Speed graph for the selected download, last 60 seconds. Left and right arrow keys step through the measured samples."
+== keys-6x-arrowleft ==
+"Speed graph for the selected download, last 60 seconds. Left and right arrow keys step through the measured samples. Inspecting 10.9 MB/s at 18:48:10."
+== keys-escape ==
+"{\"aria\":\"Speed graph for the selected download, last 60 seconds. Left and right arrow keys step through the measured samples.\",\"panelHidden\":false}"
+== aging-hold-start ==
+"Speed graph for the selected download, last 60 seconds. Left and right arrow keys step through the measured samples. Inspecting 9.10 MB/s at 18:47:37."
+== aging-hold-after-65s ==
+"Speed graph for the selected download, last 60 seconds. Left and right arrow keys step through the measured samples."
+== hover-dark ==
+"Speed graph for the selected download, last 60 seconds. Left and right arrow keys step through the measured samples. Inspecting 10.9 MB/s at 18:49:50."
+== dark-tokens ==
+"{\"accent\":\"#36A765\",\"panel\":\"#2B2B2B\",\"elev\":\"#303030\",\"cross\":\"#4C4C4C\"}"
+== idle-tokens ==
+"{\"accent\":\"#36A765\",\"panel\":\"#2B2B2B\",\"netGraph\":{\"w\":192,\"h\":34}}"
+capture pass v2 complete

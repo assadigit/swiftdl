@@ -7,6 +7,21 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- **The details Speed graph's values are now inspectable.** Hovering
+  (or focusing the chart and using the arrow keys) picks the nearest
+  REAL measured sample by time — never an invented in-between point —
+  and draws a thin crosshair through the plot with a compact tooltip
+  carrying that sample's exact speed and its own wall-clock timestamp,
+  plus a highlighted dot on the curve. The tooltip stays inside the
+  chart's plot area (it flips sideways near the edges rather than
+  covering the axis labels or spilling out), it never buries the point
+  it describes, and it disappears the moment the pointer leaves or the
+  sample ages out of the rolling window. The chart is now keyboard
+  reachable — arrow keys step through the window's actual samples,
+  Escape clears the selection without closing the details panel, and a
+  screen-reader label narrates the inspection — while the Speed and
+  Peak headers remain the always-readable truth. Nothing animates in
+  this layer, so reduced-motion users get the same instant inspection.
 - **The details Speed graph is now a labeled chart.** The plain line
   grew real axes inside the same 319×56 footprint: y-tick labels on a
   left gutter (0, half, top — values rounded so the axis reads in the

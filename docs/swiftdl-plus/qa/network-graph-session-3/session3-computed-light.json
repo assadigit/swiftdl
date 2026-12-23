@@ -1,0 +1,140 @@
+{
+ "viewport": {
+  "w": 1440,
+  "h": 900
+ },
+ "insGraph": {
+  "w": 319,
+  "h": 56
+ },
+ "netGraph": {
+  "w": 192,
+  "h": 34
+ },
+ "insGraphSecHidden": false,
+ "peak": "Peak 15.3 MB/s (light run)",
+ "tokens": {
+  "accent": "#287C4D",
+  "border": "#DDDCD3",
+  "border-2": "#CBCAC0",
+  "muted": "#636B64",
+  "panel": "#FAF9F4",
+  "elev": "#FFFFFF"
+ },
+ "hoverEvidence": {
+  "left": {
+   "crosshair": {
+    "x": 90,
+    "run": 10
+   },
+   "tooltip": {
+    "px": 950,
+    "x0": 68,
+    "x1": 207
+   },
+   "accentDotPx": 192,
+   "gridRows": [
+    3,
+    23,
+    27,
+    29,
+    40
+   ]
+  },
+  "center": {
+   "crosshair": {
+    "x": 155,
+    "run": 10
+   },
+   "tooltip": {
+    "px": 811,
+    "x0": 86,
+    "x1": 224
+   },
+   "accentDotPx": 188,
+   "gridRows": [
+    3,
+    23,
+    27,
+    29,
+    40
+   ]
+  },
+  "right": {
+   "crosshair": {
+    "x": 300,
+    "run": 10
+   },
+   "tooltip": {
+    "px": 900,
+    "x0": 173,
+    "x1": 312
+   },
+   "accentDotPx": 194,
+   "gridRows": [
+    3,
+    23,
+    27,
+    29,
+    40
+   ]
+  },
+  "keys-step": {
+   "crosshair": {
+    "x": 302,
+    "run": 10
+   },
+   "tooltip": {
+    "px": 854,
+    "x0": 173,
+    "x1": 312
+   },
+   "accentDotPx": 194,
+   "gridRows": [
+    3,
+    23,
+    27,
+    29,
+    40
+   ]
+  },
+  "dismissed": {
+   "crosshair": null,
+   "tooltip": null,
+   "gridRows": [
+    4,
+    23,
+    40
+   ]
+  },
+  "dark": {
+   "crosshair": {
+    "x": 158,
+    "run": 12
+   },
+   "tooltip": {
+    "px": 799,
+    "x0": 88,
+    "x1": 226
+   },
+   "accentDotPx": 212,
+   "gridRows": [
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23,
+    40
+   ]
+  },
+  "lightMean": 244.2,
+  "darkMean": 43.9
+ },
+ "notes": "the crosshair column (the exact --border-2 hairline, a >=12px run in the plot band \u2014 the box may cover part of it) + the tooltip box (--elev surface, a >=10px-run column cluster, ~1.8k px light / 0.75k dark, position moving left/center/right and clamped to the PLOT band: left capture x0=68 off the y-label gutter, right capture x1=312 inside the plot right edge \u2014 the flip/clamp evidence) + the on-top accent dot in every hover capture (left/center/right/keys/dark); the dismissed capture carries NEITHER crosshair NOR tooltip; the 3 y-tick hairline rows hold (the Session-2 regression: light reads exactly rows 3/23/40 in every capture, dark carries the same three among antialias neighbors); the idle-pair means match the Session-0/1/2 baseline bands exactly (light 244.2, dark 43.9 \u2014 the Session 0 idle means)"
+}

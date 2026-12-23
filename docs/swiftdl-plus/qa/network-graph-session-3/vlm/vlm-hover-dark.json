@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) **Yes** — the tooltip box reads exactly: **\"10.9 MB/s · 18:49:50\"** (with \"10.9 MB/s\" bolded).\n\n2) **Yes** — the box has a lighter gray fill and a thin border, so it reads clearly against the dark chart surface. There's no strong drop shadow, but the lighter fill + subtle border gives adequate separation.\n\n3) **Yes** — it floats within the plot area, above the x-axis labels (\"60s ago\", \"45s\", \"30s\", \"15s\", \"Now\") and clear of the y-axis labels (\"20.0 MB/s\", \"10.0 MB/s\").\n\n4) **Yes** — a highlighted point is visible on the curve: a solid dot with a halo/ring around it, positioned at the left edge beneath the tooltip.\n\n5) **Mostly** — y-axis (\"20.0 MB/s\", \"10.0 MB/s\") and x-axis (\"60s ago\", \"45s\", \"30s\", \"15s\", \"Now\") labels are legible, though small and somewhat dim gray-on-dark.\n\n6) **No major issues** — no neon glow and no muddy blocks. Minor caveats: the \"Speed\" title and labels are fairly dim gray, and the y-axis label \"0\" at the origin is very faint. The curve itself (green line) is legible but thin; at this crop size the right edge of the tooltip sits close to the line, but nothing is illegible.",
+        "reasoning_content": "Tooltip present: \"10.9 MB/s · 18:49:50\".",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798051975,
+  "id": "2026122402524925d7678fdedd4593",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026122402524925d7678fdedd4593",
+  "usage": {
+    "completion_tokens": 341,
+    "completion_tokens_details": {
+      "reasoning_tokens": 18
+    },
+    "prompt_tokens": 199,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 540
+  }
+}

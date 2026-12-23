@@ -320,6 +320,87 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | Post-plan owner-directed | 12.1 Classic striped progress bar | **Complete** (this commit — the striped pack, on top of 11.5's RM fix / 0.9.4: the per-download window's bar becomes the classic macOS striped treatment — emerald #168C50 base, #35C879/#239F5D 135deg bands crawling exactly one 30px period per 1s, no wave/reflection/glow; paused amber + failed red as static stripes; queued/done untouched; the indeterminate band kept the clean flat idiom; CSS + §17 contract rewrite; VLM SHIP 0C/0M confirmed after triage) |
 
 
+## Network graph Session 3 — the hover inspection and the keyboard path (2026-12-24)
+
+The pack's Session 3 (IMPLEMENTATION_PLAN + SPEC §7): the details Speed
+graph's values become inspectable, all app/ui (zero Rust, zero extension
+— cargo 165/0/11 unchanged). The pure hover policy grew in
+`app/ui/src/chart.ts` (nearestSample — the NEAREST REAL SAMPLE BY TIME
+inside the windowSamples view, ties to the earlier sample, −1 on empty,
+never an interpolated midpoint; stepSample — the keyboard's clamped
+stepping through the window's own samples, re-entering at the live end;
+tooltipX — the box centered on the sample, clamped to the PLOT's own
+band [left, right] so it never sits over the y-label gutter and never
+past the plot's right edge; tooltipY — above the point when it fits,
+below when above does not, clamped into the plot band otherwise — the
+Sample type imported type-only, purity kept). main.ts: the selection
+`insHover { t, by: pointer|keys }` rides the sample's OWN STAMP — never
+an index — so it stays stable while the window moves under the pointer
+and retires honestly when the sample ages out (renderInspector prunes a
+held stamp that left the window; a retarget resets it); `insGeom` is the
+draw's own published geometry so the pointer handler resolves X → time
+through the same mapping that drew; `insPointerMove` redraws ONLY when
+the selection changes (jitter + rerender-spam guard) and pointer-leave
+dismisses; the keyboard path (`insKeyDown`/`insBlur`) rides the same
+policy on the focusable canvas — tabindex=0 + role="img" + a
+diff-guarded aria-label (INS_ARIA_BASE + the inspection read; the Peak
+label and the current speed stay the non-hover truth) — with ESCAPE
+LAYERING (stopPropagation: the app's document-level Escape closes the
+panel by design; clearing the crosshair must not lose the panel — the
+QA round found it, the fix keeps a no-selection Escape falling through
+to Close untouched); the four listeners attach exactly once per panel
+build (the retarget replaces the element — no duplicates can
+accumulate). speedChart's hover layer draws on the render loop's own
+canvas: the thin crosshair (the --border-2 family, half-pixel, full
+plot height), the compact tooltip (the exact speed on the app's own
+speed() + the sample's own arrival stamp as an HH:MM:SS wall clock, on
+the --elev surface with a hairline --border-2 border and ONE restrained
+elevation shadow — rgba(0,0,0,.28), blur 5, offset 2 — SPEC §9's dark
+separation), and the selected point ON TOP (the endpoint's own
+halo-disc + dot, reading through even under the box);
+prefers-reduced-motion respected by construction — no transition or
+animation exists anywhere in the layer (pinned as the honest absence).
+styles.css: the crosshair cursor + the focus-visible ring (§21's
+carve-out). §27 grew the (h3) runtime section (the nearest/step/
+placement policies, edge cases: the one-sample window, mid-gap picks,
+boundary samples, the flip and clamp invariants) + the (j)/(k) source
+pins, flipping honestly: the canvas's aria-hidden → the focusable
+markup (THIS canvas only — #net-graph keeps the convention), the
+panel-clear pin extended with the hover reset, the Escape pin on the
+layering. The battery on BOTH sides of the change (the sandbox had
+fully recycled — rustup 1.100.1, the sysroot, npm ci rebuilt per
+SETUP-RUST-ENV.md first): before (Session 2's pushed 876cf82) vite 582
+ms / 14 modules, check exit 0 (27 groups), extension 0, cargo 165/0/11;
+after — vite 624 ms / 14 modules, check exit 0 (the §27 log line now
+Sessions 1–3), extension 0, cargo 165/0/11 (no Rust file changed, the
+guard held). QA (qa/network-graph-session-3/): the eight captures
+(hover left/center/right + the pointer-leave dismissal + the 6×Arrow
+keyboard step + the dark hover + the idle pair, 1440×900) + the probes
+log (the honest aging at the extreme left edge — the boundary sample
+selected then retired ~1 s later; the 4 s stability probe reading the
+SAME stamp twice while the window moved; the Escape probe with
+panelHidden:false; the 65 s hold retiring by aging; the tokens) + the
+computed JSON (PIL: the crosshair column at the exact sample x in
+every capture — 90/155/300/302/158, a ≥10-run of the exact --border-2
+color; the tooltip box present in every hover capture and clamped to
+the plot band — left x0=68 off the gutter, right x1=312 inside the
+plot edge; the dismissed capture carrying NEITHER; the 3 y-tick rows
+regression; the idle means 244.2/43.9 exactly) + six VLM rounds (the
+light structural — crosshair + "9.39 MB/s · 18:47:28" matching the
+probe, dot+halo, elevation shadow, no label overlap; the left/right
+edge pair — both inside, the gutter clear, the right hover's box
+"flipped sides so it fits near the right edge"; the dark read — clear
+separation, all elements, no neon; the keyboard read — the same
+inspection layer, identical styling, only the position differs; the
+net-pair regression — no crosshair/tooltip/axes leaked into the
+compact card, the line + fill unchanged; the idle pair — no inspector,
+no hover). The QA pass itself drove three refinements honestly: the
+Escape layering fix, the tooltip's plot-band clamp (the first left-edge
+crop sat over the y-gutter), and the elevation shadow (the dark read's
+weak separation). CHANGELOG [Unreleased] grew the hover-inspection
+entry. DECISIONS #87. Remaining: pack Sessions 4–5 (Session 4 next —
+the compact card in the same visual language).
+
 ## Network graph Session 2 — the large chart's structure and axes (2026-12-24)
 
 The pack's Session 2 (IMPLEMENTATION_PLAN): the details Speed graph

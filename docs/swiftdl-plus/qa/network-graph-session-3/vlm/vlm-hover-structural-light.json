@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) **Yes** — a thin vertical crosshair line runs over the plot area, descending from the tooltip down to the x-axis (partially hidden behind the tooltip box).\n\n2) **Yes** — a small tooltip box near the top of the chart reading exactly:\n**9.39 MB/s · 18:47:28**\n\n3) **Yes** — there is a green dot with a lighter halo highlight on the curve directly beneath the crosshair (just below the tooltip).\n\n4) **Yes** — the tooltip sits fully within the chart rectangle.\n\n5) **No** — it does not overlap the y-axis labels (\"20.0 MB/s\", \"10.0 MB/s\") on the left or the x-axis labels (\"60s ago\", \"45s\", \"30s\", \"15s\", \"Now\") at the bottom.\n\n6) **Yes** — the tooltip has a subtle drop shadow/elevation giving it a raised appearance above the chart surface.\n\n7) **No** — no stray marks, doubled text, or misalignment is visible; the chart, labels, and tooltip all render cleanly.",
+        "reasoning_content": "Tooltip text: \"9.39 MB/s · 18:47:28\". Crosshair likely present. Point highlighted at hovered spot near left-center. Tooltip near top, inside chart. Answer.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798051957,
+  "id": "2026122402523206b16bc86d2949cf",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026122402523206b16bc86d2949cf",
+  "usage": {
+    "completion_tokens": 271,
+    "completion_tokens_details": {
+      "reasoning_tokens": 41
+    },
+    "prompt_tokens": 244,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 515
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) **Yes** — a crosshair with the same tooltip box used for mouse hover appears. Tooltip text: **\"10.9 MB/s · 18:48:10\"**.\n\n2) **Yes** — the corresponding point on the curve at the right end (near \"Now\") is highlighted with a small dot/marker on the green line.\n\n3) **Mostly yes, but tight** — the tooltip is inside the plot area, but it sits at the far right edge, very close to the \"Now\" axis label; it doesn't overlap the label text, but there's essentially no margin on the right side.\n\n4) **No difference** — the tooltip styling (white rounded box, dark text, same format) and the highlighted-point rendering look identical to a mouse-hover inspection; only the position (driven by the keyboard-selected time) differs.\n\n5) **No obvious glitch** — the crosshair, tooltip, and highlighted point all render cleanly; the only cosmetic note is the tooltip hugging the right edge of the chart, which is expected since the focused position is at the most recent sample.",
+        "reasoning_content": "The screenshot shows tooltip \"10.9 MB/s · 18:48:10\" at right side, near \"Now\". Crosshair likely present. Point highlighted near right. Tooltip appears inside chart, near right edge — maybe slightly overlapping \"Now\" area but looks inside. Answer.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798051991,
+  "id": "2026122402530664bb62d8f81b41df",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026122402530664bb62d8f81b41df",
+  "usage": {
+    "completion_tokens": 290,
+    "completion_tokens_details": {
+      "reasoning_tokens": 59
+    },
+    "prompt_tokens": 211,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 501
+  }
+}

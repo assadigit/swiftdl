@@ -4233,3 +4233,100 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     whole change set (Session 1's pushed commit was the verified
     before-state), and produced the QA pass — no work was redone, none
     discarded.
+
+87. **Network graph Session 3 — the hover inspection and the keyboard
+    path (the pack's Session 3, 2026-12-24).** The third code session of
+    the owner's network-graph lane: the details Speed graph's values
+    become inspectable. All app/ui (chart.ts's pure hover policy + the
+    main.ts selection state, handlers and renderer layer + the
+    styles.css cursor/focus rules + the §27 extension), zero Rust, zero
+    extension — cargo **165/0/11** unchanged (the sandbox had fully
+    recycled: rustup 1.100.1 + the sysroot + npm ci rebuilt per
+    SETUP-RUST-ENV.md before the battery, the before-state Session 2's
+    pushed `876cf82` green).
+    **(a) The pure hover policy** in `app/ui/src/chart.ts`:
+    `nearestSample` — the pointer's X resolves to the nearest REAL
+    sample BY TIME inside the windowSamples view (SPEC §7: "the nearest
+    actual sample by X/time coordinate" — never an interpolated
+    midpoint; ties resolve to the earlier sample, an empty window
+    selects nothing); `stepSample` — the keyboard's stepping through the
+    window's own samples, clamped at both ends (no wrap, no synthesis),
+    re-entering at the live end; `tooltipX(px, lo, hi, bw)` — the box
+    centered on the sample but clamped to the PLOT's own band, the
+    horizontal flip near both edges that also keeps it off the y-label
+    gutter and inside the plot's right edge; `tooltipY` — above the
+    point when it fits, below when above does not and below does
+    (DESIGN_STANDARDS §7's alternate placement), clamped into the plot
+    band otherwise. The Sample type rides a type-only import — the
+    module stays pure arithmetic (the §21 idiom, §27-pinned).
+    **(b) The selection state**: `insHover { t, by: pointer|keys }` —
+    the selection's identity is the sample's OWN ARRIVAL STAMP, never
+    its index: the window moves under a still pointer and an index
+    would silently drift onto a different sample, while the stamp keeps
+    the selection STABLE (the 4 s QA probe reads the same stamp twice
+    while the window advanced) and retires honestly when the sample
+    ages out of the window (renderInspector prunes a held stamp that
+    left — never a jump onto another sample; the 65 s QA hold proves
+    it). `by` separates the entry paths so each dismisses on its own
+    terms: pointer-leave clears a pointer selection, blur/Escape a
+    keyboard one. A retarget resets the state with insTop.
+    **(c) The renderer's hover layer** (speedChart, drawn on the render
+    loop's own canvas — never a second canvas or a DOM overlay, the
+    footprint has no room for either): the thin crosshair (the
+    --border-2 family's hairline on the half-pixel, full plot height —
+    one quiet step above the gridlines); the compact tooltip — the
+    exact speed on the app's own speed() + the sample's own arrival
+    stamp as a stable HH:MM:SS wall clock, on the --elev surface with a
+    hairline --border-2 border and ONE restrained elevation shadow
+    (rgba(0,0,0,.28), blur 5, offset 2 — SPEC §9's dark-separation
+    clause; the QA dark read drove it, "clear separation" confirmed
+    after); and the selected point drawn ON TOP with the endpoint's own
+    halo-disc + dot treatment so the highlight reads through even under
+    the box. The pointer handler resolves X → time through `insGeom` —
+    the geometry the LAST DRAW published, never a parallel geometry of
+    its own — and redraws only when the selection CHANGES (jitter and
+    rerender-spam prevention).
+    **(d) The keyboard path and the aria flip**: the #ins-graph canvas
+    becomes focusable — `tabindex="0"` + `role="img"` + a diff-guarded
+    accessible name (INS_ARIA_BASE + the live inspection read; the Peak
+    label and the current speed stay the non-hover truth, SPEC §7's
+    clause) — the aria-hidden convention honestly superseded for THIS
+    canvas only (#net-graph keeps it, pinned from index.html); the
+    arrows step the selection through the window's real samples via the
+    same policy the pointer uses; the four listeners attach exactly once
+    per panel build (the retarget replaces the element — no duplicate
+    listeners can accumulate across remounts).
+    **(e) The Escape layering** (the QA round found it): the app's own
+    document-level Escape closes the inspector by design; the canvas
+    handler consumes an ACTIVE selection's Escape with
+    stopPropagation — clearing the crosshair must not lose the panel —
+    while a no-selection Escape falls through to Close untouched.
+    **(f) prefers-reduced-motion**: respected by construction — no
+    transition or animation exists anywhere in the hover layer (the
+    crosshair and tooltip appear on the next redraw); §27 pins the
+    honest absence (no transition/animation in any #ins-graph rule).
+    **(g) §27** grew the (h3) runtime section (nearest/step/placement
+    over the real plot band, the edge cases — one-sample windows, gap
+    picks, boundary samples, the flip and clamp invariants) and the
+    (j)/(k) source pins, flipping honestly: the aria-hidden pin → the
+    focusable markup, the panel-clear pin extended with the hover
+    reset, the Escape pin on the layering.
+    **(h) The QA pass** (`qa/network-graph-session-3/`): the eight
+    captures at 1440×900 (hover left/center/right + the pointer-leave
+    dismissal + the keyboard step + the dark hover + the idle pair) +
+    the probes log (the extreme-left edge's honest aging, the 4 s
+    stability, the Escape's panelHidden:false, the 65 s aging hold,
+    the tokens) + the computed JSON (PIL: the crosshair column at the
+    exact sample x in every capture — 90/155/300/302/158; the tooltip
+    box clamped to the plot band — x0=68 off the gutter, x1=312 inside
+    the plot edge; the dismissed capture carrying neither; the 3
+    hairline rows; the idle means 244.2/43.9) + six VLM rounds (the
+    light structural with the tooltip text matching the DOM probe
+    exactly; the edge pair with the flip read explicitly; the dark
+    separation; the keyboard read — "no difference" from the mouse
+    path; the net-pair regression untouched; the idle pair quiet). The
+    QA evidence itself drove three refinements honestly: the Escape
+    layering, the plot-band clamp, and the elevation shadow.
+    CHANGELOG [Unreleased]: the hover-inspection entry. Records:
+    PROGRESS / TEST-RESULTS / VLM-RESULTS "Network graph Session 3",
+    NEXT-SESSION rewritten for Session 4 (the compact card).

@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) Image 1: yes, fully inside. Image 2: yes, appears fully inside (right edge of box stops just short of the chart's right edge).\n\n2) Yes — in image 1 the box sits to the right of the y-axis labels (20.0 MB/s / 10.0 MB/s / 0), not overlapping them.\n\n3) No — nothing touches the right edge or the \"Now\" label; there's a small gap.\n\n4) Image 1: centered over the highlighted point (dot roughly below middle of box, box extends slightly left/right). Image 2: left of the highlighted point (dot is at the right edge of the box, near \"Now\").\n\n5)\n- Image 1: \"**10.7 MB/s** · 18:47:09\"\n- Image 2: \"**11.1 MB/s** · 18:48:08\"\n\n6) No clipped or overlapping text; all labels (Speed, Peak, axis labels, 60s ago…Now) are legible and unobstructed.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798051969,
+  "id": "20261224025244385124384b014c0a",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261224025244385124384b014c0a",
+  "usage": {
+    "completion_tokens": 224,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 312,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 536
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) No — neither crop shows a crosshair, tooltip, dot marker, or axis labels. Both appear as plain, static sparkline charts, as intended.\n\n2) Yes — both show the same thin green line with a faint green gradient fill beneath it, descending in steps toward the right.\n\n3) Yes — the light and dark theme renders are otherwise unchanged and clean: same title (\"Network\"), \"No limit\" badge, bold MB/s value, \"1 active\" status line, and Settings row. Only colors adapt to the theme (light background vs. dark background, adjusted text/chart contrast), with no layout shifts or artifacts.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798051995,
+  "id": "202612240253118c61034fabb14f8a",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612240253118c61034fabb14f8a",
+  "usage": {
+    "completion_tokens": 131,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 244,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 375
+  }
+}

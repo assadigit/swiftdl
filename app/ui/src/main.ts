@@ -8,7 +8,7 @@ import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, s
 import type { Category, FileTypeGroup, QueuePending } from "./util";
 import { pushSample, pruneSamples, windowSamples, windowPeak, WINDOW_MS } from "./history";
 import type { Sample } from "./history";
-import { niceTop, yTicks, X_TICKS_MS } from "./chart";
+import { niceTop, yTicks, X_TICKS_MS, nearestSample, stepSample, tooltipX, tooltipY } from "./chart";
 
 const appWindow = currentWindow();
 const target = (e: Event) => e.target as HTMLElement;
@@ -144,7 +144,14 @@ function areaChart(canvas: HTMLCanvasElement, data: number[] | Sample[], { axes 
   const grid = css.getPropertyValue("--border").trim();
   const faint = css.getPropertyValue("--faint").trim();
   const muted = css.getPropertyValue("--muted").trim();
-  if (axes) { speedChart(ctx, w, h, data as Sample[], now, { accent, grid, faint, muted }, fill); return; }
+  // Network graph Session 3: the hover layer's own surface tokens — the
+  // tooltip reads the elevated surface + the stronger border step + the
+  // text color, read live per draw like every other token (the theme
+  // switch keeps working mid-session).
+  const elev = css.getPropertyValue("--elev").trim();
+  const cross = css.getPropertyValue("--border-2").trim();
+  const text = css.getPropertyValue("--text").trim();
+  if (axes) { speedChart(ctx, w, h, data as Sample[], now, { accent, grid, faint, muted, elev, cross, text }, fill); return; }
   const d = data as number[];
   // The y-scale follows the RECENT window (the last quarter of the sample
   // history), not the whole buffer: at idle the recent samples are real
@@ -203,8 +210,12 @@ function areaChart(canvas: HTMLCanvasElement, data: number[] | Sample[], { axes 
 // (the #ins-peak label states that value — never a second on-chart value
 // label). The y-scale state (insTop) is the inspector section's own, a
 // few hundred lines down at the insKey reset — a different download never
-// inherits the previous one's scale.
-function speedChart(ctx: CanvasRenderingContext2D, w: number, h: number, win: Sample[], now: number, tok: { accent: string; grid: string; faint: string; muted: string }, fill: boolean) {
+// inherits the previous one's scale. Session 3 adds the hover layer (the
+// crosshair + highlight + tooltip this renderer's own canvas draws for
+// the selection the handlers below hold) and publishes the draw's own
+// geometry so the pointer handler resolves X → time through the SAME
+// mapping that drew — never a parallel geometry of its own.
+function speedChart(ctx: CanvasRenderingContext2D, w: number, h: number, win: Sample[], now: number, tok: { accent: string; grid: string; faint: string; muted: string; elev: string; cross: string; text: string }, fill: boolean) {
   if (!win.length) return; // an empty window is the hidden section's own quiet state
   const font = getComputedStyle(document.documentElement).getPropertyValue("--font");
   const label = `500 11.5px ${font}`;
@@ -222,6 +233,10 @@ function speedChart(ctx: CanvasRenderingContext2D, w: number, h: number, win: Sa
   const left = gutter, right = w - 5, top = 4, base = h - 16;
   const pw = right - left, ph = base - top;
   const cut = now - WINDOW_MS;
+  // Network graph Session 3: the draw publishes its own geometry (CSS px)
+  // for the pointer handler — the same left/right/top/base/cut that drew
+  // this frame resolve the next pointermove's X → time.
+  insGeom = { left, right, top, base, w, cut };
   const x = (t: number) => left + (pw * (t - cut)) / WINDOW_MS;
   const y = (v: number) => base - (v / insTop) * ph;
   // Gridlines: the --border family at hairline weight, aligned on the
@@ -305,6 +320,183 @@ function speedChart(ctx: CanvasRenderingContext2D, w: number, h: number, win: Sa
   ctx.arc(ex, ey, 3, 0, Math.PI * 2);
   ctx.fillStyle = tok.accent;
   ctx.fill();
+  // The hover-inspection layer (Network graph Session 3, SPEC §7), drawn on
+  // the render loop's own canvas — never a second canvas or a DOM overlay
+  // (the footprint has no room for either). The selection rides the held
+  // sample's own timestamp: between pointer events the crosshair follows
+  // THAT sample as the window moves under it (jitter prevention — no
+  // re-pick), and the caller above retires the selection when the sample
+  // ages out. No transition or animation exists anywhere in this layer —
+  // the crosshair and tooltip appear on the next redraw, so
+  // prefers-reduced-motion is respected by construction.
+  const held = insHover;
+  const hi = held ? win.findIndex((s) => s.t === held.t) : -1;
+  if (hi >= 0) {
+    const s = win[hi];
+    const hx = x(s.t), hy = y(s.v);
+    // The thin crosshair: the --border-2 family's hairline on the
+    // half-pixel — one quiet step above the gridlines, full plot height,
+    // aligned to the selected sample's own x.
+    ctx.strokeStyle = tok.cross;
+    ctx.lineWidth = 1;
+    const cx = Math.round(hx) + 0.5;
+    ctx.beginPath(); ctx.moveTo(cx, top); ctx.lineTo(cx, base); ctx.stroke();
+    // The compact tooltip: the exact speed (the app's own speed() — one
+    // convention across live speed, ticks, Peak and this read) + the
+    // sample's own arrival stamp as a wall-clock time, on the elevated
+    // surface token with a hairline border. One line, centered on the
+    // sample, kept inside the canvas by the chart.ts flip/clamp policy
+    // (the 319 px width is tight), above the point where that fits.
+    const spd = speed(s.v);
+    const clk = insClock(s.t);
+    ctx.font = `650 11.5px ${font}`;
+    const wSpd = ctx.measureText(spd).width;
+    ctx.font = `500 11.5px ${font}`;
+    const wClk = ctx.measureText(` · ${clk}`).width;
+    const bw = wSpd + wClk + 16, bh = 20;
+    // The box rides the PLOT's own band — off the y-label gutter at the
+    // left, inside the plot's right edge (the flip near both edges).
+    const bx = tooltipX(hx, left, right, bw);
+    const by = tooltipY(hy, top, base, bh);
+    // The elevation: one soft shadow under the box (DESIGN_STANDARDS §7
+    // "compact, elevated, theme-aware" — SPEC §9 dark wants the box's
+    // separation from the graphite surface; the shadow reads as elevation
+    // in both themes, kept restrained: blur 5, offset 2, alpha .28).
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.28)";
+    ctx.shadowBlur = 5;
+    ctx.shadowOffsetY = 2;
+    ctx.fillStyle = tok.elev;
+    rr(ctx, bx, by, bw, bh, 4);
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = tok.cross;
+    ctx.lineWidth = 1;
+    rr(ctx, bx, by, bw, bh, 4);
+    ctx.stroke();
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = tok.text;
+    ctx.font = `650 11.5px ${font}`;
+    ctx.fillText(spd, bx + 8, by + bh / 2 + 0.5);
+    ctx.fillStyle = tok.muted;
+    ctx.font = `500 11.5px ${font}`;
+    ctx.fillText(` · ${clk}`, bx + 8 + wSpd, by + bh / 2 + 0.5);
+    // The selected point, ON TOP of the tooltip: the endpoint's own
+    // restrained halo-disc + solid-dot treatment, so the highlighted
+    // sample reads through even in the rare clamped case where the box
+    // must sit over it (the placement policy above keeps that the
+    // exception — and the adjacent fluctuations stay visible around it).
+    ctx.beginPath();
+    ctx.arc(hx, hy, 6, 0, Math.PI * 2);
+    ctx.fillStyle = tok.accent + "26";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(hx, hy, 3, 0, Math.PI * 2);
+    ctx.fillStyle = tok.accent;
+    ctx.fill();
+  }
+}
+
+// A small rounded-rect path (ctx.roundRect's portable equivalent — the
+// app's WebView2 and WebKitGTK surfaces may predate the roundRect
+// extension; arcTo renders identically at this 4px radius).
+function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+// ---------- the details graph's hover inspection (Network graph Session 3) ----------
+// The selection's identity: the sample's own arrival stamp — never its
+// index (the window moves under the pointer and an index would silently
+// drift onto a different sample; the stamp keeps the selection STABLE
+// while the window advances, and it retires when the sample ages out —
+// pruned in renderInspector's chart section). `by` separates the two
+// entry paths so each dismisses on its own terms: pointer-leave clears a
+// pointer selection, blur/Escape a keyboard one.
+let insHover: { t: number; by: "pointer" | "keys" } | null = null;
+// The last draw's plot geometry (CSS px), published by speedChart — the
+// pointer handler resolves X → time through the same mapping that drew.
+let insGeom: { left: number; right: number; top: number; base: number; w: number; cut: number } | null = null;
+// The canvas's accessible name, diff-guarded so it only writes on real
+// change (the Peak label and the current speed elsewhere stay the
+// non-hover truth — this label only ADDS the inspection read).
+let insLabel = "";
+const INS_ARIA_BASE = "Speed graph for the selected download, last 60 seconds. Left and right arrow keys step through the measured samples.";
+// The sample's own stamp as a stable local wall clock (HH:MM:SS) — a
+// deterministic 24-hour read keeps the compact tooltip's width predictable
+// inside the tight 319 px canvas.
+const insClock = (t: number) => {
+  const d = new Date(t), p = (n: number) => String(n).padStart(2, "0");
+  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+};
+function insAria(win: Sample[]) {
+  const cv = $("ins-graph") as HTMLCanvasElement;
+  const held = insHover;
+  const s = held ? win.find((x) => x.t === held.t) : undefined;
+  const label = s ? `${INS_ARIA_BASE} Inspecting ${speed(s.v)} at ${insClock(s.t)}.` : INS_ARIA_BASE;
+  if (insLabel !== label) { insLabel = label; cv.setAttribute("aria-label", label); }
+}
+// The pointer path: X → time through the DRAWN geometry → the nearest REAL
+// sample by time (chart.ts's policy over the windowSamples view — never an
+// interpolated point). The redraw rides the render loop's own path and
+// happens only when the selection actually CHANGES — moving within one
+// sample's span redraws nothing (jitter and rerender-spam prevention; the
+// render loop's own 500 ms ticks keep the window advancing under a still
+// pointer without any pointer event).
+function insPointerMove(e: PointerEvent) {
+  const it = byId(state.selected);
+  const g = insGeom;
+  if (!it || !g || $("ins-graph-sec").hidden) return;
+  const rect = (e.currentTarget as HTMLCanvasElement).getBoundingClientRect();
+  const px = e.clientX - rect.left;
+  const frac = Math.max(0, Math.min(1, (px - g.left) / (g.right - g.left)));
+  const t = g.cut + frac * WINDOW_MS;
+  const now = Date.now();
+  const win = windowSamples(pruneSamples(state.speedHist.get(it.id) || [], now), now);
+  const i = nearestSample(win, t);
+  if (i < 0) { if (insHover) { insHover = null; renderInspector(); } return; }
+  if (!insHover || insHover.t !== win[i].t) { insHover = { t: win[i].t, by: "pointer" }; renderInspector(); }
+}
+// Pointer-leave dismissal (SPEC §7) — clears a pointer-sourced selection.
+function insPointerLeave() {
+  if (insHover && insHover.by === "pointer") { insHover = null; renderInspector(); }
+}
+// The keyboard path (SPEC §7's "reasonable focus/selection path"): the
+// canvas is focusable (tabindex=0, role="img", the diff-guarded accessible
+// name above); the arrows step the selection through the window's REAL
+// samples via the same chart.ts policy the pointer uses (clamped at the
+// ends, entering at the live end); Escape dismisses. The Peak label and
+// the current speed stay the non-hover truth for every reader.
+function insKeyDown(e: KeyboardEvent) {
+  if (e.key === "Escape") {
+    // Escape layering: an active selection is dismissed HERE and the key
+    // stops (stopPropagation — the document-level Escape closes the whole
+    // inspector by design, and a keyboard user clearing the crosshair must
+    // not lose the panel with it); with NO selection the key falls through
+    // untouched to the app's own Close (Esc) behavior.
+    if (insHover) { e.stopPropagation(); insHover = null; renderInspector(); }
+    return;
+  }
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  e.preventDefault();
+  const it = byId(state.selected);
+  if (!it || $("ins-graph-sec").hidden) return;
+  const now = Date.now();
+  const win = windowSamples(pruneSamples(state.speedHist.get(it.id) || [], now), now);
+  const held = insHover;
+  const cur = held ? win.findIndex((s) => s.t === held.t) : -1;
+  const i = stepSample(win, cur, e.key === "ArrowLeft" ? -1 : 1);
+  if (i < 0) return;
+  if (!insHover || insHover.t !== win[i].t) { insHover = { t: win[i].t, by: "keys" }; renderInspector(); }
+}
+function insBlur() {
+  if (insHover && insHover.by === "keys") { insHover = null; renderInspector(); }
 }
 
 // ---------- sidebar ----------
@@ -818,20 +1010,35 @@ let insAddrOpen = false;
 function renderInspector() {
   const panel = $("inspector");
   const it = byId(state.selected);
-  if (!it) { panel.hidden = true; insKey = null; insTop = 0; insAddrOpen = false; return; }
+  if (!it) { panel.hidden = true; insKey = null; insTop = 0; insAddrOpen = false; insHover = null; insGeom = null; return; }
   panel.hidden = false;
   const key = `${it.id}:${it.status}`;
   const dl = it.status === "downloading";
   if (insKey !== key) {
     insKey = key;
     insTop = 0;
+    // Session 3: a re-targeted panel starts with no hover selection and no
+    // stale geometry — the fresh canvas carries none of the previous item's
+    // inspection state (and its listener set dies with the old element,
+    // so no duplicates can accumulate across remounts).
+    insHover = null;
+    insGeom = null;
+    insLabel = "";
     panel.innerHTML = `<div class="ins-scroll">
         <div class="ins-top"><span class="ins-glyph">${icon(cat(it).icon)}</span><div class="ins-head"><div class="ins-title">${esc(it.filename)}</div><div class="ins-meta" id="ins-chips"></div></div><button class="sq-btn" data-ins="close" title="Close (Esc)">${icon("x")}</button></div>
         <div class="ins-sec"><div class="ins-sec-head">Progress<span id="ins-pct"></span></div><div class="ins-bar rbar" id="ins-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div><dl class="props" id="ins-stats"></dl></div>
-        <div class="ins-sec" id="ins-graph-sec"><div class="ins-sec-head">Speed<span id="ins-peak"></span></div><canvas id="ins-graph" aria-hidden="true"></canvas></div>
+        <div class="ins-sec" id="ins-graph-sec"><div class="ins-sec-head">Speed<span id="ins-peak"></span></div><canvas id="ins-graph" tabindex="0" role="img" aria-label="${INS_ARIA_BASE}"></canvas></div>
         <div class="ins-sec"><div class="ins-sec-head">Details</div><dl class="props" id="ins-props"></dl></div>
       </div>
       <div class="ins-foot" id="ins-foot"></div>`;
+    // The fresh canvas gets its hover listeners exactly once per build
+    // (Network graph Session 3): the pointer path (move/leave) and the
+    // keyboard path (keydown/blur — the focusable canvas above).
+    const cv = $("ins-graph") as HTMLCanvasElement;
+    cv.addEventListener("pointermove", insPointerMove);
+    cv.addEventListener("pointerleave", insPointerLeave);
+    cv.addEventListener("keydown", insKeyDown);
+    cv.addEventListener("blur", insBlur);
   }
   const finishing = dl && !!it.size && it.downloaded >= it.size;
   const meta = `<span class="st-${it.status}">${finishing ? "Finishing…" : STATUS[it.status]}</span><span class="trunc">from ${esc(host(it.url))}</span>`;
@@ -903,8 +1110,21 @@ function renderInspector() {
   const win = windowSamples(hist, now);
   $("ins-graph-sec").hidden = !win.some((s: Sample) => s.v > 0);
   if (!$("ins-graph-sec").hidden) {
+    // Network graph Session 3: the selection rides the held sample's own
+    // stamp; when that sample ages out of the moving window the selection
+    // retires with it (dismissal by aging — never a silent jump onto
+    // another sample). Drawn this frame: the crosshair, the highlight and
+    // the tooltip all ride the render loop's own canvas redraw.
+    const held = insHover;
+    if (held && !win.some((s: Sample) => s.t === held.t)) insHover = null;
     areaChart($("ins-graph"), win, { axes: true, fill: true, now });
     $("ins-peak").textContent = `Peak ${speed(windowPeak(hist, now))}`;
+    // The keyboard path's accessible name (diff-guarded — the Peak label
+    // and the current speed stay the non-hover truth for every reader).
+    insAria(win);
+  } else {
+    insHover = null;
+    insGeom = null;
   }
 
   // The address disclosure (spec §5, the core 3.2 requirement): the source

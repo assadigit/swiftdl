@@ -1,3 +1,68 @@
+## Network graph Session 3 — the hover reads, the keyboard read, and the regressions (2026-12-24)
+
+Session 3 makes the details Speed graph's values inspectable (crosshair
++ highlight + tooltip on the renderer's own canvas, the pointer and
+keyboard paths through chart.ts's pure policy), so the VLM work centers
+on the hover layer's presence, containment and theme quality, all six
+rounds committed under `qa/network-graph-session-3/vlm/`.
+
+- **The light structural read** (`vlm-hover-structural-light.json`, the
+  #ins-graph crop with the gutter and edges fully in frame): the full
+  inspection anatomy reads — the thin vertical crosshair ("descending
+  from the tooltip down to the x-axis, partially hidden behind the
+  tooltip box"), the compact box quoting EXACTLY what the DOM probe
+  read at the same moment ("9.39 MB/s · 18:47:28" — the aria-label and
+  the tooltip agree, the honest same-sample read), "a green dot with a
+  lighter halo highlight on the curve directly beneath the crosshair",
+  the elevation treatment confirmed ("a subtle drop shadow giving it a
+  raised appearance"), the box "fully within the chart rectangle" and
+  overlapping NEITHER the y-axis label gutter NOR the x-axis label row,
+  and "no stray marks, doubled text, or misalignment". (The first
+  pre-refinement round had flagged a gutter overlap that the PIL truth
+  localized to the left-edge placement — the tooltipX plot-band clamp
+  this session shipped resolves it; the final read is clean.)
+- **The left/right edge pair** (`vlm-hover-edges.json`, image 1 = the
+  left-region hover, image 2 = the right): both boxes "fully inside",
+  image 1 "sits to the right of the y-axis labels, not overlapping
+  them", image 2's box stops short of the right edge with "a small
+  gap", nothing touching the "Now" label — and the flip read
+  explicitly: image 2's box sits "left of the highlighted point — it
+  has flipped sides so it fits near the right edge". Exact texts
+  matching the probes ("10.7 MB/s · 18:47:09", "11.1 MB/s ·
+  18:48:08"), no clipped or overlapping text in either.
+- **The dark read** (`vlm-hover-dark.json`): the box "10.9 MB/s ·
+  18:49:50" reads "clearly against the dark chart surface" via the
+  lighter fill + the thin border + the elevation ("no strong drop
+  shadow, but the lighter fill + subtle border gives adequate
+  separation" — the restrained shadow this session added for SPEC §9's
+  dark-separation clause), floats clear of both axis label rows, the
+  dot + halo visible, all labels legible, and — the design clauses —
+  "no neon glow and no muddy blocks". Honest minor notes recorded as
+  read: the small gray labels read dim-on-dark at crop scale, and the
+  "0" origin label is faint (the app's own --muted grade, unchanged
+  by this session).
+- **The keyboard read** (`vlm-keys.json`, the canvas focused, 6×Arrow
+  Left, no mouse): the same inspection layer renders — "a crosshair
+  with the same tooltip box used for mouse hover", text "10.9 MB/s ·
+  18:48:10" matching the probe, the point highlighted "near Now", and
+  explicitly "no difference — the tooltip styling and the highlighted
+  point rendering look identical to a mouse-hover inspection; only the
+  position differs" (the keyboard path is the same visual language,
+  exactly the SPEC §7 intent). The cosmetic note — the box hugging the
+  right edge for a near-newest sample — is the plot-band clamp doing
+  its job, recorded as the read's own "expected" observation.
+- **The net-card pair regression** (`vlm-net-pair.json`, the compact
+  Network card crops, light + dark): "neither crop shows a crosshair,
+  tooltip, dot marker, or axis labels — both appear as plain, static
+  sparkline charts, as intended" — the thin green line + the faint
+  gradient fill unchanged, the card's title, limit badge, live value
+  and footer identical, "no layout shifts or artifacts" — the hover
+  work leaked nowhere near Session 4's scope.
+- **The idle pair** (`vlm-idle-pair.json`): no inspector, no speed
+  graph, no crosshair, no tooltip on the right in either theme —
+  "plain flat background with no UI elements", the honest quiet state
+  preserved; both themes render the same empty dashboard cleanly.
+
 ## Network graph Session 2 — the structural reads + the concept compare + the regressions (2026-12-24)
 
 Session 2 redraws the details Speed graph as a labeled chart, so the

@@ -1969,17 +1969,21 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   console.log("Session 13 queue-remaining contract holds (§26: the nav's Download later item states its not-yet-downloaded weight in the error ramp's red — 'Download later (20.2 GB)' — derived from the authoritative basket, honest under the card's unknown-size rule, never replacing the item count; the weight is real with NO new data transaction: the Add dialog's own probe carries the size through submitAdd into the backend's own expected-size field, guarded so only the probed file's URL may carry it; the compacted card and its Remaining row ride §25's flipped pins — app/ui alone, cargo 165/0/11 the no-Rust-change guard)");
 }
 
-// 27. Network graph Sessions 1–2 (SWIFTDL-PLUS-NETWORK-GRAPH-REDESIGN-v1
+// 27. Network graph Sessions 1–3 (SWIFTDL-PLUS-NETWORK-GRAPH-REDESIGN-v1
 //     — IMPLEMENTATION_PLAN Session 1 "the data model and rolling history"
-//     + Session 2 "the large chart's structure and axes"; the scopes
-//     DECISIONS #84 locked): the pure sample model in app/ui/src/history.ts
+//     + Session 2 "the large chart's structure and axes" + Session 3
+//     "hover inspection and accessibility"; the scopes DECISIONS #84
+//     locked): the pure sample model in app/ui/src/history.ts
 //     (arrival stamps, time-bounded retention — the 60 s window + the
 //     minimal 2 s buffer — on BOTH histories, ordering under clock skew,
 //     zero values as real samples, irregular intervals, long idle gaps
-//     and peak-in-window) and the pure axis policy in app/ui/src/chart.ts
-//     (the rounded ladder over the app's 1024 unit tiers, the ≥6%
-//     headroom invariant, the ×2.5 contraction hysteresis, the
-//     zero-safe floor, the 3-tick row and the 60/45/30/15/Now x guides)
+//     and peak-in-window) and the pure axis + hover policy in
+//     app/ui/src/chart.ts (the rounded ladder over the app's 1024 unit
+//     tiers, the ≥6% headroom invariant, the ×2.5 contraction
+//     hysteresis, the zero-safe floor, the 3-tick row and the
+//     60/45/30/15/Now x guides — plus Session 3's nearest-REAL-sample
+//     selection, the clamped sample stepping for the keyboard path, and
+//     the tooltip's flip/clamp placement)
 //     both run directly (the §18b transpile pattern); plus the source
 //     contract on ingest()/boot/render: one Date.now() stamp per event,
 //     the retention pass on both histories (the 120-sample count caps
@@ -1991,10 +1995,18 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
 //     gridlines from the --border family, muted labels riding the app's
 //     own speed() formatter, the gradient fill unified with the net
 //     card's language, the endpoint dot, the peak ring suppressed at the
-//     endpoint, the straight-segment line, the footprint preserved. All
-//     app/ui alone — zero Rust, zero extension — so the cargo 165/0/11
-//     count stays the session's no-Rust-change guard (stated in
-//     TEST-RESULTS "Network graph Session 2", not re-pinnable here).
+//     endpoint, the straight-segment line, the footprint preserved — and
+//     the Session-3 hover pins: the pointer→nearest-REAL-sample path with
+//     its change-only redraw guard, the crosshair + tooltip drawn in the
+//     renderer's own canvas with the selected point on top, the selection
+//     riding the sample's own stamp with the honest aging-out dismissal,
+//     the keyboard path on the focusable canvas (the aria-hidden flip
+//     Session 2 flagged for this session), and prefers-reduced-motion
+//     respected by construction (no transition/animation on any
+//     #ins-graph rule). All app/ui alone — zero Rust, zero extension — so
+//     the cargo 165/0/11 count stays the session's no-Rust-change guard
+//     (stated in TEST-RESULTS "Network graph Session 3", not
+//     re-pinnable here).
 {
   const ts27 = require(path.join(root, "app", "node_modules", "typescript"));
   const src27 = fs.readFileSync(path.join(root, "app", "ui", "src", "history.ts"), "utf8");
@@ -2124,8 +2136,10 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   vm.runInContext(js27b, vm.createContext({ exports: exports27b, module: { exports: exports27b }, console }));
   const c = exports27b;
   assert.ok(c.ladderCeil && c.niceTop && c.yTicks && c.X_TICKS_MS, "the axis policy must export ladderCeil/niceTop/yTicks/X_TICKS_MS from chart.ts");
+  assert.ok(c.nearestSample && c.stepSample && c.tooltipX && c.tooltipY, "the hover policy must export nearestSample/stepSample/tooltipX/tooltipY from chart.ts (Session 3)");
   assert.ok(!src27b.includes("Date.now()"), "chart.ts must not read the clock itself — the policy is pure arithmetic (the §21 injectable-clock idiom)");
   assert.ok(!src27b.includes("document") && !src27b.includes("getContext"), "chart.ts must not touch the DOM or a canvas — the renderer lives in main.ts, the policy stays pure");
+  assert.ok(/^import type \{ Sample \} from "\.\/history";/m.test(src27b), "the hover policy's Sample is a type-only import — chart.ts stays pure arithmetic with zero runtime dependencies");
 
   // The policy's constants: the headroom invariant, the hysteresis gate,
   // the calm zero-range floor (on-ladder: 2×1024), the x guide offsets.
@@ -2177,13 +2191,70 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   assert.deepEqual(c.yTicks(2048), [0, 1024, 2048], "the calm floor's ticks: 0 / 1.00 KB / 2.00 KB");
   assert.deepEqual(c.yTicks(2.5 * 1024 * 1024), [0, 1.25 * 1024 * 1024, 2.5 * 1024 * 1024], "2.5 MB's ticks: 0 / 1.25 MB / 2.50 MB");
 
+  // (h3) Network graph Session 3 — the pure hover policy in chart.ts, run
+  //      the same way (the §18b transpile pattern): the pointer's X resolves
+  //      to the NEAREST REAL SAMPLE BY TIME inside the window view (never an
+  //      interpolated point), the keyboard path steps the window's own
+  //      samples with clamped ends, and the tooltip placement flips/clamps
+  //      inside the tight canvas. The search space is a real windowSamples
+  //      view — the same view that renders.
+  const W3 = (arr) => arr.map(([t, v]) => ({ t, v }));
+  // Nearest-by-time: the window is a REAL sample set — mid-gap picks the
+  // nearer sample (never a synthesized midpoint), ties resolve to the
+  // earlier sample, and an empty window selects nothing.
+  {
+    const win = W3([[0, 5], [500, 7], [1000, 9], [12000, 12]]);
+    assert.equal(c.nearestSample([], 500), -1, "an empty window selects nothing — the honest quiet state carries no hover");
+    assert.equal(c.nearestSample(W3([[0, 5]]), 9999), 0, "a one-sample window selects that sample wherever the pointer sits (the sparse-history edge case)");
+    assert.equal(win[c.nearestSample(win, 620)].v, 7, "a pointer mid-gap picks the NEARER sample by time (620 ms → the 500 ms sample), never an interpolated point");
+    assert.equal(win[c.nearestSample(win, 480)].v, 7, "the nearer sample wins from the other side too (480 ms → still the 500 ms sample)");
+    assert.equal(c.nearestSample(win, 250), 0, "an exact tie resolves to the EARLIER sample — deterministic, never a midpoint");
+    assert.equal(c.nearestSample(win, -5000), 0, "a pointer left of the window's first sample selects that boundary sample (the left-edge case)");
+    assert.equal(c.nearestSample(win, 999999), 3, "a pointer right of the newest sample selects the newest (the right-edge/Now-margin case)");
+    assert.equal(win[c.nearestSample(win, 12000)].t, 12000, "an exact hit selects that sample itself");
+  }
+  // Stepping: the keyboard path rides the window's own samples — clamped
+  // at both ends (no wrap, no synthesized step), re-entering at the live
+  // end when the selection is gone or out of range.
+  {
+    const win = W3([[0, 1], [500, 2], [1000, 3], [1500, 4]]);
+    assert.equal(c.stepSample([], 0, -1), -1, "an empty window has nothing to step to");
+    assert.equal(c.stepSample(win, 2, -1), 1, "ArrowLeft steps one real sample older");
+    assert.equal(c.stepSample(win, 1, 1), 2, "ArrowRight steps one real sample newer");
+    assert.equal(c.stepSample(win, 0, -1), 0, "stepping older past the first sample clamps there (never wraps, never invents)");
+    assert.equal(c.stepSample(win, 3, 1), 3, "stepping newer past the newest sample clamps at Now's own sample");
+    assert.equal(c.stepSample(win, -1, -1), 3, "entering with no selection starts at the live end (the newest sample)");
+    assert.equal(c.stepSample(win, 99, 1), 3, "a selection that aged out of the window re-enters at the live end (the same honest rule)");
+  }
+  // The tooltip placement: horizontal — centered on the sample, clamped
+  // inside the PLOT's own band [lo, hi] (the flip near the edges keeps the
+  // box off the y-label gutter and inside the plot's right edge); vertical
+  // — above the point when that fits, below it when above does not and
+  // below does, clamped into the plot band otherwise.
+  {
+    // tooltipX over the real plot band (lo=67, hi=314 — the 319 px canvas's
+    // own plot geometry at the measured gutter): mid, left edge, right edge.
+    assert.equal(c.tooltipX(160, 67, 314, 100), 110, "mid-plot: the tooltip centers on the sample (left edge at 110)");
+    assert.equal(c.tooltipX(310, 67, 314, 100), 214, "a sample near the right edge flips the box left — clamped at hi−bw (214), its right edge exactly the plot's right edge (314)");
+    assert.equal(c.tooltipX(5, 67, 314, 100), 67, "a sample at the left edge clamps the box to the plot's left edge — NEVER over the y-label gutter");
+    for (const px of [67, 70, 90, 159, 160, 200, 260, 310, 314])
+      assert.ok(c.tooltipX(px, 67, 314, 100) >= 67 && c.tooltipX(px, 67, 314, 100) + 100 <= 314, `the box stays fully inside the plot band at px=${px} (the bounds invariant — off the gutter, off the canvas edge)`);
+    // tooltipY over the real plot band (top=4, base=40, box 20, gap 6).
+    assert.equal(c.tooltipY(35, 4, 40, 20), 9, "a low sample (py=35) puts the box ABOVE it (9), clear of the point");
+    assert.equal(c.tooltipY(10, 4, 40, 20), 16, "a high sample (py=10) puts the box BELOW it (16) — the alternate placement");
+    assert.equal(c.tooltipY(20, 4, 40, 20), 4, "the middle band clamps into the plot (top=4) — never above the plot or over the x-label strip");
+    for (const py of [4, 8, 12, 16, 20, 24, 28, 32, 36, 40])
+      assert.ok(c.tooltipY(py, 4, 40, 20) >= 4 && c.tooltipY(py, 4, 40, 20) + 20 <= 40, `the box stays inside the plot band at py=${py} (the bounds invariant)`);
+    assert.equal(c.tooltipY(40, 4, 40, 20, 8), 12, "the gap is a parameter of the policy (py=40 at the baseline, gap 8 → box at 12)");
+  }
+
   // (i) The source contract on main.ts: ingest() stamps ONE arrival time
   //     per event; both histories ride the model; the count caps are
   //     retired; the idle zero-push + hiddenDirty patterns and the two
   //     locked scopes (aggregate card / selected-item details) persist.
   const mts27 = mts;
   assert.ok(mts27.includes('import { pushSample, pruneSamples, windowSamples, windowPeak, WINDOW_MS } from "./history";'), "main.ts wires the sample model in (Session 2 adds WINDOW_MS — the axes' moving-window span)");
-  assert.ok(mts27.includes('import { niceTop, yTicks, X_TICKS_MS } from "./chart";'), "main.ts wires the axis policy in (the renderer imports chart.ts's pure policy, never re-implements it)");
+  assert.ok(mts27.includes('import { niceTop, yTicks, X_TICKS_MS, nearestSample, stepSample, tooltipX, tooltipY } from "./chart";'), "main.ts wires the axis + hover policy in (the renderer imports chart.ts's pure policies — the selection, the stepping and the placement — never re-implements them)");
   assert.ok(/speedHist: Map<number, Sample\[\]>; totalHist: Sample\[\];/.test(mts27), "both histories are typed as stamped sample buffers");
   const ingest27 = mts27.slice(mts27.indexOf("function ingest(items: Item[])"), mts27.indexOf("// Updates: checked a few seconds"));
   assert.ok(ingest27.includes("const now = Date.now();"), "ingest() stamps one arrival time per event (the downloads event is the 500 ms tick — the source sends no sample times)");
@@ -2205,10 +2276,50 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   assert.ok(ins27.includes('const hist = pruneSamples(state.speedHist.get(it.id) || [], now);'), "the details graph charts the SELECTED item's own speed history (the scope locked)");
   assert.ok(ins27.includes('$("ins-graph-sec").hidden = !win.some((s: Sample) => s.v > 0);'), "the section stays hidden until the window holds a positive sample (the quiet empty state kept)");
   assert.ok(ins27.includes('areaChart($("ins-graph"), win, { axes: true, fill: true, now });'), "the details graph's draw rides the axes renderer: the window's stamped Samples + the draw-time now (time-mapped X over the moving window, the dynamic y through the policy, the gradient fill, the endpoint dot, the peak ring) — the bare-numbers line-only call the Session 1 redesign shipped is honestly superseded");
-  assert.ok(mts27.includes('<canvas id="ins-graph" aria-hidden="true"></canvas>'), "the canvas rides the established net-graph aria-hidden convention (the Peak label + the section head are the text the a11y tree reads — Session 3's keyboard path revisits)");
-  assert.ok(/let insTop = 0;/.test(mts27) && /if \(insKey !== key\) \{[\s\S]*?insTop = 0;/.test(mts27) && /if \(!it\) \{ panel\.hidden = true; insKey = null; insTop = 0; insAddrOpen = false; return; \}/.test(mts27), "the y-scale state resets when the panel re-targets — a different download (or the same one through a status change) never inherits the previous scale");
+  // (j) Session 3's hover pins. The canvas is the focusable inspectable
+  //     surface now — the aria-hidden flip Session 2 flagged for exactly
+  //     this session (the keyboard path needs a focus target; the Peak
+  //     label and the current speed elsewhere stay the non-hover truth).
+  assert.ok(mts27.includes('<canvas id="ins-graph" tabindex="0" role="img" aria-label="${INS_ARIA_BASE}"></canvas>'), "the canvas is focusable with an accessible name (tabindex=0 + role=img + the INS_ARIA_BASE label) — the aria-hidden convention honestly superseded for THIS canvas only");
+  assert.ok(!mts27.includes('<canvas id="ins-graph" aria-hidden=') && html.includes('<canvas id="net-graph" aria-hidden="true"></canvas>'), "the details canvas dropped aria-hidden; the compact #net-graph canvas KEEPS it (the Session-4 path is not interactive — the convention stands there)");
+  assert.ok(/let insTop = 0;/.test(mts27) && /if \(insKey !== key\) \{[\s\S]*?insTop = 0;/.test(mts27) && /if \(!it\) \{ panel\.hidden = true; insKey = null; insTop = 0; insAddrOpen = false; insHover = null; insGeom = null; return; \}/.test(mts27), "the y-scale state resets when the panel re-targets — a different download (or the same one through a status change) never inherits the previous scale (Session 3: the hover state and geometry reset with it)");
   assert.ok(/function speedChart\(ctx: CanvasRenderingContext2D, w: number, h: number, win: Sample\[\], now: number/.test(mts27), "the axes renderer exists in main.ts — the renderer, with the pure policy in chart.ts");
   assert.ok(ins27.includes("`Peak ${speed(windowPeak(hist, now))}`"), "the Peak label reads the visible-window peak (never all-time, never stale)");
 
-  console.log("Network graph Sessions 1–2 contract holds (§27: the model — arrival-stamped samples with an injectable clock, time-bounded retention on both histories, zeros as real samples, irregular intervals honest, the peak-in-window never stale, the locked scopes intact — plus the axes — chart.ts's rounded ladder over the app's 1024 unit tiers, the ≥6% headroom invariant, the ×2.5 contraction hysteresis, the zero-safe 2 KB/s floor, the 3-tick row, the 60/45/30/15/Now guides, and the details graph's renderer riding them: time-mapped X over the moving window, the dynamic y, hairline --border gridlines, --muted labels on the app's own speed() formatter, the unified gradient fill, the endpoint dot, the peak ring suppressed at the endpoint, the footprint preserved, the scale state reset on retarget — app/ui alone, cargo 165/0/11 the no-Rust-change guard)");
+  // (k) Session 3's hover source pins: the selection rides the sample's
+  //     own stamp; the pointer and keyboard paths ride chart.ts's policy;
+  //     the redraw happens only when the selection CHANGES; the aging-out
+  //     dismissal and the pointer-leave/blur dismissals are all pinned.
+  assert.ok(/let insHover: \{ t: number; by: "pointer" \| "keys" \} \| null = null;/.test(mts27), "the hover state is the selected sample's own stamp + the entry path (pointer|keys) — never an index, so the selection stays stable while the window moves under it");
+  assert.ok(/let insGeom: \{ left: number; right: number; top: number; base: number; w: number; cut: number \} \| null = null;/.test(mts27), "the pointer handler resolves X → time through the LAST DRAW's own geometry — never a parallel geometry of its own");
+  assert.ok(ins27.includes("if (held && !win.some((s: Sample) => s.t === held.t)) insHover = null;"), "the selection retires honestly when its sample ages out of the moving window — never a silent jump onto another sample");
+  const hover27 = mts27.slice(mts27.indexOf("function insPointerMove"), mts27.indexOf("// ---------- sidebar ----------"));
+  assert.ok(hover27.includes("const i = nearestSample(win, t);"), "the pointer path selects through chart.ts's nearestSample over the windowSamples view — the nearest REAL sample by time");
+  assert.ok(hover27.includes("if (!insHover || insHover.t !== win[i].t) { insHover = { t: win[i].t, by: \"pointer\" }; renderInspector(); }"), "the pointer path redraws ONLY when the selection changes — moving within one sample's span redraws nothing (jitter + rerender-spam prevention, the render loop's own redraw)");
+  assert.ok(hover27.includes("if (insHover && insHover.by === \"pointer\") { insHover = null; renderInspector(); }"), "pointer-leave dismisses a pointer-sourced selection (SPEC §7)");
+  assert.ok(hover27.includes("const i = stepSample(win, cur, e.key === \"ArrowLeft\" ? -1 : 1);"), "the keyboard path steps through the window's real samples via chart.ts's stepSample (clamped at the ends, entering at the live end)");
+  assert.ok(hover27.includes('if (insHover) { e.stopPropagation(); insHover = null; renderInspector(); }'), "Escape dismisses the keyboard selection and STOPS — the app's own document-level Escape (Close) only fires when no selection was active, so clearing the crosshair never loses the whole panel");
+  assert.ok(hover27.includes("if (insHover && insHover.by === \"keys\") { insHover = null; renderInspector(); }"), "blur dismisses a keyboard-sourced selection — each path cleans up on its own terms");
+  const attach27 = mts27.slice(mts27.indexOf("const cv = $(\"ins-graph\") as HTMLCanvasElement;"), mts27.indexOf("const finishing = dl"));
+  assert.ok(["cv.addEventListener(\"pointermove\", insPointerMove);", "cv.addEventListener(\"pointerleave\", insPointerLeave);", "cv.addEventListener(\"keydown\", insKeyDown);", "cv.addEventListener(\"blur\", insBlur);"].every((l) => attach27.includes(l)), "the fresh canvas gets its four hover listeners exactly once per panel build — the retarget replaces the element, so no duplicate listeners can accumulate across remounts");
+  const chart27 = mts27.slice(mts27.indexOf("function speedChart("), mts27.indexOf("function rr("));
+  assert.ok(chart27.includes("const hi = held ? win.findIndex((s) => s.t === held.t) : -1;"), "the renderer finds the held sample BY ITS STAMP inside the window it is drawing");
+  assert.ok(chart27.includes("ctx.strokeStyle = tok.cross;"), "the crosshair rides the --border-2 family's hairline — one quiet step above the gridlines");
+  assert.ok(chart27.includes("const bx = tooltipX(hx, left, right, bw);") && chart27.includes("const by = tooltipY(hy, top, base, bh);"), "the tooltip's placement rides chart.ts's flip/clamp policy over the PLOT's own band — off the y-label gutter, inside the plot's right edge, off the point where an alternate placement exists");
+  assert.ok(/ctx\.fillText\(spd, bx \+ 8, by \+ bh \/ 2 \+ 0\.5\);[\s\S]*?ctx\.fillText\(` · \$\{clk\}`, bx \+ 8 \+ wSpd, by \+ bh \/ 2 \+ 0\.5\);/.test(chart27), "the tooltip reads the exact speed (the app's own speed()) + the sample's own arrival stamp as wall-clock — one compact line");
+  // The marker ON TOP of the tooltip: the highlight reads through even in
+  // the clamped placement case — pinned by the draw ORDER (marker after
+  // the tooltip text) via the arc-after-fillText structure.
+  assert.ok(chart27.indexOf("ctx.fillText(` · ${clk}`") < chart27.lastIndexOf("ctx.arc(hx, hy, 3, 0, Math.PI * 2)"), "the selected point's marker draws ON TOP of the tooltip — the highlight never buries under the box");
+  assert.ok(chart27.includes("insGeom = { left, right, top, base, w, cut };"), "the renderer publishes its own geometry every draw — the pointer handler and the renderer share one mapping");
+  assert.ok(mts27.includes("function insAria(win: Sample[])") && mts27.includes("const INS_ARIA_BASE ="), "the keyboard path's accessible name is diff-guarded (the base label + the inspection read) — the Peak label and current speed stay the non-hover truth");
+  // prefers-reduced-motion, pinned as the honest absence: the hover layer
+  // uses NO transition or animation anywhere (canvas redraw only), so the
+  // preference is respected by construction — nothing to switch off.
+  const css27 = fs.readFileSync(path.join(root, "app", "ui", "src", "styles.css"), "utf8");
+  const insRules27 = css27.slice(css27.indexOf("#ins-graph"));
+  assert.ok(!/transition|animation/.test(insRules27.slice(0, insRules27.indexOf("#ins-bar"))), "no transition/animation exists on any #ins-graph rule — the crosshair and tooltip appear on the next redraw, so prefers-reduced-motion is respected by construction");
+  assert.ok(/#ins-graph:focus-visible \{ outline: 1px solid var\(--border-2\); outline-offset: 2px; \}/.test(css27) && /#ins-graph \{ display: block; width: 100%; height: 56px; cursor: crosshair; \}/.test(css27), "the focus ring and the crosshair cursor ride existing tokens (§21's carve-out) — the keyboard path is visible and the surface states its inspectability");
+
+  console.log("Network graph Sessions 1–3 contract holds (§27: the model — arrival-stamped samples with an injectable clock, time-bounded retention on both histories, zeros as real samples, irregular intervals honest, the peak-in-window never stale, the locked scopes intact — the axes — chart.ts's rounded ladder over the app's 1024 unit tiers, the ≥6% headroom invariant, the ×2.5 contraction hysteresis, the zero-safe 2 KB/s floor, the 3-tick row, the 60/45/30/15/Now guides — the renderer riding them: time-mapped X over the moving window, the dynamic y, hairline --border gridlines, --muted labels on the app's own speed() formatter, the unified gradient fill, the endpoint dot, the peak ring suppressed at the endpoint, the footprint preserved, the scale state reset on retarget — and Session 3's hover: the pointer→nearest-REAL-sample-by-time selection over the windowSamples view, the change-only redraw guard, the crosshair + on-top highlight + compact speed·timestamp tooltip through chart.ts's flip/clamp placement policy inside the 319 px canvas, the selection riding the sample's own stamp with the honest aging-out dismissal, pointer-leave/Escape/blur dismissals, the keyboard path on the focusable canvas (the aria-hidden flip, the diff-guarded accessible name) with arrow stepping clamped at the window's ends, no duplicate listeners across retargets, and prefers-reduced-motion respected by construction (zero transitions on the hover layer) — app/ui alone, cargo 165/0/11 the no-Rust-change guard)");
 }
