@@ -320,6 +320,55 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | Post-plan owner-directed | 12.1 Classic striped progress bar | **Complete** (this commit — the striped pack, on top of 11.5's RM fix / 0.9.4: the per-download window's bar becomes the classic macOS striped treatment — emerald #168C50 base, #35C879/#239F5D 135deg bands crawling exactly one 30px period per 1s, no wave/reflection/glow; paused amber + failed red as static stripes; queued/done untouched; the indeterminate band kept the clean flat idiom; CSS + §17 contract rewrite; VLM SHIP 0C/0M confirmed after triage) |
 
 
+## Network graph Session 2 — the large chart's structure and axes (2026-12-24)
+
+The pack's Session 2 (IMPLEMENTATION_PLAN): the details Speed graph
+becomes a labeled chart, all app/ui (zero Rust, zero extension — cargo
+165/0/11 unchanged). The new pure policy module `app/ui/src/chart.ts`
+(the rounded-top LADDER over the app's own binary 1024 unit tiers —
+the 1/2/2.5/5 mantissas and their ×10 multiples, so every tick labels
+in the app's own speed() units; HEADROOM 1.06; CONTRACT 2.5
+hysteresis; the zero-safe 2 KB/s floor; ladderCeil / niceTop / yTicks /
+X_TICKS_MS — no clock, no DOM, no canvas, the §21 idiom) and
+`speedChart()` in main.ts grown out of the dead `grid` seam the audit
+mapped: the preserved 319×56 footprint pays for a left y gutter + a
+bottom x strip, X is time-mapped over the moving window
+(windowSamples + the draw-time now — a sample lands where its own
+stamp puts it), hairline --border gridlines at the three tick
+divisions + the vertical time guides, --muted labels riding speed()
+itself, the straight-segment line, the net card's exact gradient fill
+under it, a live endpoint dot on the newest sample, and a restrained
+open ring on the visible-window peak (suppressed when the peak IS the
+endpoint — never a doubled marker, never a second on-chart value
+label). The y-scale state insTop resets when the panel re-targets.
+The old bare-numbers line-only call is honestly superseded:
+areaChart($("ins-graph"), win, { axes: true, fill: true, now }); the
+compact card's path is untouched until Session 4. §27 grew the (h2)
+runtime section (the policy: the ladder's idempotence, the
+expansion/hold/contraction/expansion sequence, the swept headroom
+invariant, zero-safety, the tick rows) + the source pins (the imports,
+the axes call, the aria-hidden canvas — #net-graph's convention, the
+insTop resets, chart.ts's purity). The battery: vite 672 ms, 14
+modules; check exit 0 (27 groups, the log line now Sessions 1–2);
+extension harness exit 0; cargo 165/0/11. QA
+(qa/network-graph-session-2/): the four captures (main light + dark,
+the inspector open on ubuntu-26.04 via mousedown, dark reloaded then
+setTheme; the idle pair) + the computed JSONs (319×56 / 192×34
+preserved, the section visible, Peak 13.4/12.6 MB/s; PIL: 3 grid
+rows, both label regions populated, the compact line present) + five
+VLM rounds (the light + dark structural reads — full structure, no
+collisions, labels fully rendered; the concept-03 compare — every
+element carried, "nothing reads as cluttered or off-style"; the
+net-pair regression — unchanged line + faint fill, no axes; the idle
+pair — no inspector on the right, the dark capture's update banner
+honestly explaining its accent pixels). CHANGELOG [Unreleased] grew
+the labeled-chart entry. DECISIONS #86. Operational honesty: the
+session's agent context ran out mid-implementation — the resumed run
+flipped the one stale §27 pin, ran the whole battery green across the
+complete change set (Session 1's pushed commit the verified
+before-state), and produced the QA pass. Remaining: pack Sessions 3–5
+(Session 3 next — hover inspection).
+
 ## Network graph Session 1 — the data model and rolling history (2026-12-24)
 
 The pack's Session 1 (IMPLEMENTATION_PLAN): the sample model and the

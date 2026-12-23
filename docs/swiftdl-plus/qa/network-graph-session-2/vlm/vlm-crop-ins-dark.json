@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) Top to bottom: \"20.0 MB/s\", \"10.0 MB/s\", \"0\".\n2) Left to right: \"60s ago\", \"45s\", \"30s\", \"15s\", \"Now\".\n3) Two horizontal divisions (three gridlines: 0, 10, 20 MB/s levels).\n4) Four vertical gridlines (at 45s, 30s, 15s, and Now positions... visible ones: 3–4; I count 4).\n5) Yes, there's a filled gradient area under the line (green fading downward); it is readable/subtle but visible against the dark background.\n6) Yes, a solid dot is visible at the right (Now) end of the line.\n7) Yes, an open ring marker sits at the peak on the curve.\n8) No collisions or clipping; labels are fully rendered, not cut mid-glyph, and don't overlap the line or gridlines.\n9) Yes, the chart is legible: labels readable, line crisp, gridlines subtle.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798048302,
+  "id": "2026122401513810a19725a46d4b52",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026122401513810a19725a46d4b52",
+  "usage": {
+    "completion_tokens": 224,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 276,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 500
+  }
+}

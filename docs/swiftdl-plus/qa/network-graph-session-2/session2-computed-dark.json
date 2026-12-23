@@ -1,0 +1,26 @@
+{
+ "insGraph": {
+  "w": 319,
+  "h": 56
+ },
+ "insGraphSecHidden": false,
+ "peak": "Peak 12.6 MB/s",
+ "tokens": {
+  "accent": "#36A765",
+  "border": "#414141",
+  "muted": "#999999",
+  "panel": "#2B2B2B"
+ },
+ "pil": {
+  "insGraph": {
+   "accentPx": 171,
+   "gridRows": 3,
+   "ylabelGutterPx": 499,
+   "xlabelStripPx": 838
+  },
+  "netGraph": {
+   "accentPx": 241
+  },
+  "notes": "same structure on the graphite tokens: 3 hairline divisions, both label regions populated, the compact line unchanged"
+ }
+}

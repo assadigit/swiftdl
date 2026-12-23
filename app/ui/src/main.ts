@@ -6,8 +6,9 @@ import { invoke, listen, currentWindow, $ } from "./api";
 import type { Item, Settings, IntegrationStatus, BrowserStatus, Incoming, ProbeInfo, Header, Status, Commands, UpdateInfo, PhoneLink } from "./api";
 import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, fmtNextStart, inProgressView, laterView, laterable, unifiedOrder, queuePositions, dropPosition, stepPosition, localInputOf, parseLocalInput, shutdownProblem, shutdownHint, shutdownWarningText, countdownText, reviewLabels } from "./util";
 import type { Category, FileTypeGroup, QueuePending } from "./util";
-import { pushSample, pruneSamples, windowSamples, windowPeak } from "./history";
+import { pushSample, pruneSamples, windowSamples, windowPeak, WINDOW_MS } from "./history";
 import type { Sample } from "./history";
+import { niceTop, yTicks, X_TICKS_MS } from "./chart";
 
 const appWindow = currentWindow();
 const target = (e: Event) => e.target as HTMLElement;
@@ -61,8 +62,9 @@ const STATUS: Record<Status, string> = { downloading: "Downloading", queued: "Qu
 // ---------- state ----------
 // Session 1 (network-graph pack): retention moved off the sample count onto
 // the time-bounded history.ts model — the 60 s window + the minimal 2 s
-// buffer, on BOTH histories. HISTORY stays the renderer's x-slot cap alone
-// (Session 2's time-mapped axes replace it).
+// buffer, on BOTH histories. HISTORY stays the COMPACT renderer's x-slot
+// cap alone (Session 2's time-mapped axes replaced it on the details
+// graph — the net card keeps the index-spaced path until Session 4).
 const HISTORY = 120;
 const LIMITS = [0, 256, 1024, 5120, 10240];
 interface State {
@@ -118,7 +120,19 @@ function visible() {
 const orderIds = () => unifiedOrder(visible()).map((i) => i.id);
 
 // ---------- charts ----------
-function areaChart(canvas: HTMLCanvasElement, data: number[], { grid = false, fill = true } = {}) {
+// Network graph Session 2 (the owner's pack, IMPLEMENTATION_PLAN's "Large
+// chart structure and axes" pass): the details Speed graph's renderer
+// grows out of the old dead `grid` seam (DECISIONS #84: the branch no call
+// site ever passed — the natural place the labeled axes grew from). The
+// axes mode (the #ins-graph call) draws the SELECTED item's own visible
+// 60 s window with time-mapped X over the moving window, the dynamic y
+// scale (chart.ts's rounded ladder + headroom + contraction hysteresis,
+// zero-safe), hairline gridlines from the --border family, the green
+// gradient fill unified with the net card's language, the endpoint dot on
+// the newest real sample and the restrained peak ring on the visible-
+// window peak. The compact path (the net card's AGGREGATE scope, #84
+// locked) keeps its own quiet index-spaced treatment until Session 4.
+function areaChart(canvas: HTMLCanvasElement, data: number[] | Sample[], { axes = false, fill = true, now = 0 } = {}) {
   const dpr = devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
   if (!w || !h) return;
   if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
@@ -127,8 +141,11 @@ function areaChart(canvas: HTMLCanvasElement, data: number[], { grid = false, fi
   ctx.clearRect(0, 0, w, h);
   const css = getComputedStyle(document.documentElement);
   const accent = css.getPropertyValue("--accent").trim();
-  const line = css.getPropertyValue("--border").trim();
+  const grid = css.getPropertyValue("--border").trim();
   const faint = css.getPropertyValue("--faint").trim();
+  const muted = css.getPropertyValue("--muted").trim();
+  if (axes) { speedChart(ctx, w, h, data as Sample[], now, { accent, grid, faint, muted }, fill); return; }
+  const d = data as number[];
   // The y-scale follows the RECENT window (the last quarter of the sample
   // history), not the whole buffer: at idle the recent samples are real
   // zeros, and scaling to stale full-intensity history would keep a tall
@@ -137,36 +154,18 @@ function areaChart(canvas: HTMLCanvasElement, data: number[], { grid = false, fi
   // activity"). Older samples still draw (clipped at the top when they
   // exceed the recent scale); the graph settles to its flat real baseline
   // within seconds of going idle instead of ~60 s.
-  const recent = data.slice(-Math.max(8, Math.floor((data.length || 1) / 4)));
+  const recent = d.slice(-Math.max(8, Math.floor((d.length || 1) / 4)));
   const max = Math.max(1, ...recent) * 1.2;
-  // With a scale, labels get their own margin on the right so the graph
-  // never draws over them.
-  const gutter = grid ? 58 : 0;
-  const pw = w - gutter, top = grid ? 6 : 2, bottom = grid ? 6 : 2;
+  const pw = w, top = 2, bottom = 2;
   const yOf = (v: number) => h - bottom - (v / max) * (h - top - bottom);
-  if (grid) {
-    ctx.lineWidth = 1;
-    ctx.font = `500 10.5px ${css.getPropertyValue("--font")}`;
-    ctx.textBaseline = "middle";
-    const hasData = data.some((v) => v > 0);
-    for (const frac of [1 / 1.2, 0.5 / 1.2, 0]) {
-      const y = Math.round(yOf(max * frac)) + 0.5;
-      ctx.strokeStyle = line;
-      ctx.setLineDash(frac ? [3, 3] : []);
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(pw, y); ctx.stroke();
-      ctx.fillStyle = faint;
-      if (hasData || !frac) ctx.fillText(frac ? speed(max * frac) : "0", pw + 8, y);
-    }
-    ctx.setLineDash([]);
-  }
-  const n = HISTORY, span = Math.max(Math.min(data.length, n), 30) - 1;
+  const n = HISTORY, span = Math.max(Math.min(d.length, n), 30) - 1;
   // When the RECENT window is all zeros (idle), the stale tail would tower
   // over the 1-byte floor of the recent-based scale — its area fill would
   // cover the whole widget and read as traffic the backend is no longer
   // reporting. The idle graph therefore draws only the recent flat series
   // (real zeros); the stale tail is dropped until real traffic returns.
   const quiet = !recent.some((v) => v > 0);
-  const series = quiet ? recent : data;
+  const series = quiet ? recent : d;
   const pts = series.map((v, i, a): [number, number] => [pw - (a.length - 1 - i) * (pw / span), yOf(v)]);
   if (pts.length < 2) return;
   const path = new Path2D();
@@ -186,6 +185,126 @@ function areaChart(canvas: HTMLCanvasElement, data: number[], { grid = false, fi
   ctx.strokeStyle = quiet ? faint : accent;
   ctx.lineWidth = quiet ? 1 : 1.5;
   ctx.stroke(path);
+}
+
+// The details Speed graph's axis renderer (Network graph Session 2, the
+// #ins-graph call). Geometry: the 319×56 canvas keeps its footprint
+// (styles.css #ins-graph height: 56px — the §21 carve-out); the axes pay
+// for themselves out of that budget — y labels in a left gutter sized to
+// the current tick labels, x labels in a bottom strip, a hairline of
+// breathing room at the top and at Now for the endpoint dot. X is
+// TIME-mapped over the moving window: a sample lands where its own stamp
+// puts it (windowSamples is the view), the right edge is now, and the
+// 60/45/30/15/Now guides divide the window — never sample-index spacing.
+// The line is straight polyline segments (the concept's crisp character —
+// no smoothing that could bend the data), the fill is the net card's exact
+// gradient language, and the markers are restrained: a live endpoint dot
+// on the newest real sample and an open ring on the visible-window peak
+// (the #ins-peak label states that value — never a second on-chart value
+// label). The y-scale state (insTop) is the inspector section's own, a
+// few hundred lines down at the insKey reset — a different download never
+// inherits the previous one's scale.
+function speedChart(ctx: CanvasRenderingContext2D, w: number, h: number, win: Sample[], now: number, tok: { accent: string; grid: string; faint: string; muted: string }, fill: boolean) {
+  if (!win.length) return; // an empty window is the hidden section's own quiet state
+  const font = getComputedStyle(document.documentElement).getPropertyValue("--font");
+  const label = `500 11.5px ${font}`;
+  // The dynamic y scale: the window's own maximum through the rounded
+  // ladder policy (immediate expansion, hysteresis on contraction — the
+  // invariant top ≥ max × 1.06 keeps the curve off the top division).
+  const max = win.reduce((m, s) => Math.max(m, s.v), 0);
+  insTop = niceTop(max, insTop);
+  const ticks = yTicks(insTop);
+  // The tick labels ride the app's own formatter (speed(), binary-1024
+  // bytes/s — one convention across the app); the baseline reads "0".
+  const yLabel = (v: number) => (v > 0 ? speed(v) : "0");
+  ctx.font = label;
+  const gutter = Math.ceil(Math.max(...ticks.map((v) => ctx.measureText(yLabel(v)).width))) + 10;
+  const left = gutter, right = w - 5, top = 4, base = h - 16;
+  const pw = right - left, ph = base - top;
+  const cut = now - WINDOW_MS;
+  const x = (t: number) => left + (pw * (t - cut)) / WINDOW_MS;
+  const y = (v: number) => base - (v / insTop) * ph;
+  // Gridlines: the --border family at hairline weight, aligned on the
+  // half-pixel — the quietest layer (DESIGN_STANDARDS §2.5). Horizontal
+  // divisions at the y ticks; vertical time markers at the x ticks (the
+  // approved decisions' pair; concept-03's verticals).
+  ctx.strokeStyle = tok.grid;
+  ctx.lineWidth = 1;
+  for (const v of ticks) {
+    const gy = Math.round(y(v)) + 0.5;
+    ctx.beginPath(); ctx.moveTo(left, gy); ctx.lineTo(right, gy); ctx.stroke();
+  }
+  for (const ms of X_TICKS_MS) {
+    const gx = Math.round(x(now - ms)) + 0.5;
+    ctx.beginPath(); ctx.moveTo(gx, top); ctx.lineTo(gx, base); ctx.stroke();
+  }
+  // Axis labels: muted, 11.5px — the app's own small-text grade (the
+  // concept's ~12px muted). Y labels right-aligned in the gutter, on
+  // their divisions; X labels centered under their guides, with the end
+  // labels clamped inside the canvas at this width.
+  ctx.fillStyle = tok.muted;
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  for (const v of ticks) ctx.fillText(yLabel(v), left - 8, y(v));
+  const XL = ["60s ago", "45s", "30s", "15s", "Now"];
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  X_TICKS_MS.forEach((ms, i) => {
+    const half = ctx.measureText(XL[i]).width / 2;
+    let cx = x(now - ms);
+    if (cx - half < 0) cx = half;
+    if (cx + half > w) cx = w - half;
+    ctx.fillText(XL[i], cx, base + 4);
+  });
+  // The data: straight segments at their measured times. Fewer than two
+  // samples draws no line (never a fabricated point to connect to).
+  const pts = win.map((s) => [x(s.t), y(s.v)] as [number, number]);
+  if (pts.length >= 2) {
+    const path = new Path2D();
+    pts.forEach(([px, py], i) => (i ? path.lineTo(px, py) : path.moveTo(px, py)));
+    if (fill) {
+      const area = new Path2D(path);
+      area.lineTo(pts[pts.length - 1][0], base);
+      area.lineTo(pts[0][0], base);
+      area.closePath();
+      const g = ctx.createLinearGradient(0, top, 0, base);
+      g.addColorStop(0, tok.accent + "40");
+      g.addColorStop(1, tok.accent + "00");
+      ctx.fillStyle = g;
+      ctx.fill(area);
+    }
+    ctx.strokeStyle = tok.accent;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.stroke(path);
+  }
+  // The visible-window peak's restrained marker: an open ring on the
+  // curve at the first sample holding the window's max — the ring marks
+  // the moment, the Peak label above the chart states the value. A peak
+  // that IS the newest sample draws no second marker: the endpoint dot
+  // already marks that point (never a doubled marker at one spot).
+  let peakI = 0;
+  for (let i = 1; i < win.length; i++) if (win[i].v > win[peakI].v) peakI = i;
+  const lastI = win.length - 1;
+  if (peakI !== lastI) {
+    ctx.strokeStyle = tok.accent;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.arc(pts[peakI][0], pts[peakI][1], 3.5, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  // The endpoint dot on the newest real sample (concept-02/03's live
+  // endpoint): a restrained translucent halo disc under a solid dot.
+  const [ex, ey] = pts[lastI];
+  ctx.beginPath();
+  ctx.arc(ex, ey, 6, 0, Math.PI * 2);
+  ctx.fillStyle = tok.accent + "26";
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(ex, ey, 3, 0, Math.PI * 2);
+  ctx.fillStyle = tok.accent;
+  ctx.fill();
 }
 
 // ---------- sidebar ----------
@@ -687,6 +806,11 @@ function renderList() {
 
 // ---------- inspector ----------
 let insKey: string | null = null;
+// The details Speed graph's y-scale top (Network graph Session 2): the
+// chart.ts policy's state, reset when the panel re-targets — a different
+// download (or the same one through a status change) starts a new scale,
+// never inherits the previous item's.
+let insTop = 0;
 // The detail page's address disclosure state (spec §5): hidden by default,
 // revealed per session by the Show/Hide control. Reset when the panel
 // re-targets a different download (a new item starts concealed).
@@ -694,16 +818,17 @@ let insAddrOpen = false;
 function renderInspector() {
   const panel = $("inspector");
   const it = byId(state.selected);
-  if (!it) { panel.hidden = true; insKey = null; insAddrOpen = false; return; }
+  if (!it) { panel.hidden = true; insKey = null; insTop = 0; insAddrOpen = false; return; }
   panel.hidden = false;
   const key = `${it.id}:${it.status}`;
   const dl = it.status === "downloading";
   if (insKey !== key) {
     insKey = key;
+    insTop = 0;
     panel.innerHTML = `<div class="ins-scroll">
         <div class="ins-top"><span class="ins-glyph">${icon(cat(it).icon)}</span><div class="ins-head"><div class="ins-title">${esc(it.filename)}</div><div class="ins-meta" id="ins-chips"></div></div><button class="sq-btn" data-ins="close" title="Close (Esc)">${icon("x")}</button></div>
         <div class="ins-sec"><div class="ins-sec-head">Progress<span id="ins-pct"></span></div><div class="ins-bar rbar" id="ins-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div><dl class="props" id="ins-stats"></dl></div>
-        <div class="ins-sec" id="ins-graph-sec"><div class="ins-sec-head">Speed<span id="ins-peak"></span></div><canvas id="ins-graph"></canvas></div>
+        <div class="ins-sec" id="ins-graph-sec"><div class="ins-sec-head">Speed<span id="ins-peak"></span></div><canvas id="ins-graph" aria-hidden="true"></canvas></div>
         <div class="ins-sec"><div class="ins-sec-head">Details</div><dl class="props" id="ins-props"></dl></div>
       </div>
       <div class="ins-foot" id="ins-foot"></div>`;
@@ -768,12 +893,17 @@ function renderInspector() {
   // curve and never fabricated zeros. The peak is the highest real
   // sample inside the visible 60 s window (windowPeak: never all-time,
   // never stale — the window itself evicts old samples).
+  // Session 2 (the pack's large-chart pass): the draw rides the axes
+  // renderer — the window's Samples (stamps and all) + the draw-time now,
+  // never the bare numbers — so X is time-mapped over the moving window
+  // and the labeled scale rides chart.ts's policy (the gradient fill,
+  // the endpoint dot and the peak ring come with it).
   const now = Date.now();
   const hist = pruneSamples(state.speedHist.get(it.id) || [], now);
   const win = windowSamples(hist, now);
   $("ins-graph-sec").hidden = !win.some((s: Sample) => s.v > 0);
   if (!$("ins-graph-sec").hidden) {
-    areaChart($("ins-graph"), win.map((s) => s.v), { fill: false });
+    areaChart($("ins-graph"), win, { axes: true, fill: true, now });
     $("ins-peak").textContent = `Peak ${speed(windowPeak(hist, now))}`;
   }
 

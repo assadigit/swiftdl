@@ -1,3 +1,58 @@
+## Network graph Session 2 — the structural reads + the concept compare + the regressions (2026-12-24)
+
+Session 2 redraws the details Speed graph as a labeled chart, so the
+VLM work centers on the new structure, all five rounds committed under
+`qa/network-graph-session-2/vlm/`.
+
+- **The light structural read** (`vlm-crop-ins-light.json`, the crop of
+  the #ins-graph region with margin from the PIL-verified light
+  capture): the chart carries its full anatomy — the y ticks read
+  "20.0 MB/s / 10.0 MB/s / 0" top to bottom on the left gutter, the x
+  row "60s ago / 45s / 30s / 15s / Now" across the bottom, three
+  distinct horizontal hairlines at the divisions plus the vertical time
+  markers, the green fill "with a subtle fade (gradient)" under the
+  line, "a small solid green dot at the Now end", "an open/unfilled
+  ring marker on the curve near the peak, between the 30s and 15s
+  region", and "a crisp polyline with straight segments between sample
+  points, not smoothed" — no axis-label collisions or line/gridline
+  collisions. The one flag — "the header text 'Peak 15.4 MB/s' is
+  clipped at the top-right edge of the crop" — is the CROP's own
+  margin cutting the section header sitting above the chart, not an
+  app defect (the header renders fully in the window capture).
+- **The dark structural read** (`vlm-crop-ins-dark.json`): the same
+  structure holds on the graphite tokens — the identical y and x label
+  rows, the gradient fill readable against the dark background, the
+  endpoint dot, the ring marker at the peak — and explicitly "no
+  collisions or clipping; labels are fully rendered, not cut
+  mid-glyph". The in-canvas x-label placement (labels drawn inside the
+  56px footprint, base+4 with the ~12px row) renders complete in both
+  themes.
+- **The concept-03 compare** (`vlm-concept-compare.json`, the pack's
+  `concept-03-axes-and-interaction.png` against the implemented light
+  crop): (a) the concept's left y ticks carried, (b) the concept's x
+  time labels carried, (c) the peak carries the concept's restrained
+  treatment — a small ring on the curve, no on-chart value text, the
+  value living in the Peak header, (d) the concept's solid endpoint
+  dot at Now carried, (e) the implementation adds the approved
+  hairline gridlines the concept omits, (f) "largely clean and
+  consistent ... nothing reads as cluttered or off-style" — the
+  closeness note on the ring (it sits ON the curve by design, an open
+  ring centered on the peak point) recorded as read.
+- **The net-card pair regression** (`vlm-crop-net-pair.json`, the
+  compact Network card's crop, light + dark): both show the thin green
+  line + the faint fill, "no axis labels, tick labels, gridlines, dots,
+  or ring markers", no artifacts — the compact path is exactly its
+  pre-Session-2 self (Session 4's work).
+- **The idle pair** (`vlm-idle-pair.json`): no inspector/details
+  panel on the right in either theme, no chart/graph/curve/axis label
+  anywhere in the right third; the right side holds only the search
+  box, Clear list and (dark only, the mock's banner state differing
+  between the pair's captures) the update banner's actions — which is
+  the honest explanation for the dark idle capture's 701
+  accent-colored pixels in the PIL inspector-region count (banner
+  action links, not graph pixels); the empty state renders centered
+  and clean, no artifacts.
+
 ## Network graph Session 1 — the regression read + the quiet-state read (2026-12-24)
 
 Session 1 is the data model (arrival stamps + time-bounded retention);

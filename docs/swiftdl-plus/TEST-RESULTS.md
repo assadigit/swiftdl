@@ -1,3 +1,30 @@
+## Network graph Session 2 — the axes battery across the completed change set (2026-12-24)
+
+The pack's Session 2 — the large chart's structure and axes — all
+app/ui (the new pure policy `app/ui/src/chart.ts` + the speedChart
+renderer in main.ts + the styles.css comment record + the §27
+extension), zero Rust, zero extension. Operational honesty: the
+session's agent context ran out MID-implementation — the tree already
+carried the finished code with one un-flipped §27 pin and no QA; the
+resumed run flipped the stale pins (the WINDOW_MS/chart.ts import pin
+and the old bare-numbers renderer pin, honestly superseded by the axes
+call), then ran the full battery green across the whole change set.
+The verified before-state is Session 1's pushed commit `b225bdc`
+(green at its close); the sandbox recycle left the Rust environment
+intact (re-verified before the battery: cargo 1.100.1, the sysroot,
+the full §4/§5 env via scripts/cargo-env.sh).
+
+| Check | Result |
+|---|---|
+| Tree state | `main` @ `b225bdc` (Session 1's feat commit) + the session's working tree; `git pull --ff-only origin main` clean at resume (no remote drift) |
+| Post-change battery (the complete Session-2 set) | **PASS** — `npm run build` vite 672 ms / **14 modules** (chart.ts the 14th); `npm run check` exit 0 (**27 contract groups**, the §27 log line now reading Sessions 1–2); `node tools/test_extension.cjs` exit 0; `cargo test --workspace` **165/0/11** identical (swiftdl-app 149/0/11 Windows-only ignored, swiftdl-engine 16/0/0, swiftdl-cli 0 — no Rust file changed, the guard held) |
+| The §27 group (h2 — the axis policy, the §18b transpile pattern driving `app/ui/src/chart.ts` directly) | **PASS** — the exports present (ladderCeil/niceTop/yTicks/X_TICKS_MS) + purity (no Date.now(), no document, no getContext in chart.ts); the constants (HEADROOM 1.06, CONTRACT 2.5, ZERO_TOP 2048, X_TICKS_MS 60/45/30/15/0 s); the ladder (0→the floor, 300 KB→500 KB, 2.2 MB→2.5 MB, on-ladder self, 0.5→1 B/s sub-byte, idempotence swept over 0.3–9.7e8); the dynamic-top sequence (first pin 20 MB→25 MB; 80% of scale HOLDS; the 9 MB gate opens→10 MB; the same 9 MB noise HOLDS on the contracted scale; 9.5 MB crowds→20 MB immediately); the swept invariant (top ≥ max×1.06 after any call, the pinned scale a fixed point); zero-safety (0 → the floor from top 0 AND from a 10 MB prior); the tick rows (0/256/500 KB, 0/1/2 KB, 0/1.25/2.5 MB) |
+| The §27 source pins | **PASS** — the import pins (history + WINDOW_MS; chart's niceTop/yTicks/X_TICKS_MS — the renderer imports the pure policy, never re-implements it); the axes call `areaChart($("ins-graph"), win, { axes: true, fill: true, now })` (the flipped pin — the old `win.map(s => s.v), { fill: false }` call honestly superseded); the aria-hidden canvas (matching #net-graph's convention); the insTop resets (declaration, the insKey-change branch, the panel-clear branch — a different download never inherits the scale); speedChart's signature |
+| Captures (qa/network-graph-session-2/) | **4/4 PIL-verified** at 1440×900: `session2-main-light/dark.png` (the inspector open on ubuntu-26.04 via mousedown — light after 20 s of real samples; dark RELOADED then `window.setTheme('dark')`, the settings-dialog trap respected) + `session2-idle-light/dark.png` (`?queue=idle` — no items, no inspector) |
+| `session2-computed-light.json` | footprints preserved exactly: `#ins-graph` **319×56**, `#net-graph` **192×34**; the section visible (`insGraphSecHidden:false`), Peak 13.4 MB/s live, the light tokens unchanged; the PIL block: **3 grid rows** (the three y-tick hairlines), the y-label gutter 512 px and the in-canvas x-label strip 866 px populated, the compact card's accent line present |
+| `session2-computed-dark.json` | the same on the graphite tokens (Peak 12.6 MB/s; 3 grid rows, gutter 499 px, x strip 838 px, the compact line present) — the theme switch holds mid-session because the tokens are read live per draw |
+| VLM rounds | **5/5 in `qa/network-graph-session-2/vlm/`** — the light structural read (y "20.0/10.0 MB/s, 0" + x "60s ago/45s/30s/15s/Now" + 3 hairlines + verticals + the gradient fill + the endpoint dot + the peak ring + the crisp polyline + no label collisions — the clipped "Peak" note is the crop's own margin); the dark read (the same structure, "labels fully rendered, not cut mid-glyph", legible); the concept-03 compare (every concept element carried + the approved hairline additions, "nothing reads as cluttered or off-style"); the net-pair regression (both themes: thin green line + faint fill, NO axes/gridlines/dots — the compact path unchanged); the idle pair (no inspector, no graph on the right; the dark capture's update banner explains its accent pixels honestly) |
+
 ## Network graph Session 1 — the data-model battery, before and after, the Rust guard restored (2026-12-24)
 
 The pack's Session 1 — the data model and rolling history — all app/ui

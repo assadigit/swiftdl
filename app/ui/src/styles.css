@@ -839,6 +839,16 @@ button.chip:hover { background: var(--hover); color: var(--text); }
 .cmap-legend { display: flex; gap: 14px; margin-top: 8px; font-size: 11.5px; color: var(--muted); }
 .cmap-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .cmap-legend i { width: 8px; height: 8px; border-radius: 2px; }
+/* Network graph Session 2 (the owner's pack): the details Speed graph is
+   now a labeled chart — axes, ticks, gridlines, gradient fill, endpoint
+   dot and peak ring — all drawn INSIDE this canvas (main.ts speedChart);
+   the footprint is the point: 319×56 at the 1440 QA scale, preserved
+   exactly (the §21 carve-out covers this rule — the canvas heights are
+   not button-ladder controls). The y-label gutter and the x-label strip
+   are canvas geometry, not DOM, so the sidebar's width never moves; no
+   graph-specific tokens are added — the grid rides --border, the labels
+   --muted, the line/fill/markers --accent, all read live per draw so the
+   theme switch keeps working mid-session. */
 #ins-graph { display: block; width: 100%; height: 56px; }
 #ins-bar { margin-bottom: 6px; }
 /* The per-connection hairline marks on the detail page's bar: same idiom

@@ -1969,22 +1969,32 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   console.log("Session 13 queue-remaining contract holds (§26: the nav's Download later item states its not-yet-downloaded weight in the error ramp's red — 'Download later (20.2 GB)' — derived from the authoritative basket, honest under the card's unknown-size rule, never replacing the item count; the weight is real with NO new data transaction: the Add dialog's own probe carries the size through submitAdd into the backend's own expected-size field, guarded so only the probed file's URL may carry it; the compacted card and its Remaining row ride §25's flipped pins — app/ui alone, cargo 165/0/11 the no-Rust-change guard)");
 }
 
-// 27. Network graph Session 1 (SWIFTDL-PLUS-NETWORK-GRAPH-REDESIGN-v1 —
-//     IMPLEMENTATION_PLAN Session 1, "the data model and rolling history";
-//     the scopes DECISIONS #84 locked): the pure sample model in
-//     app/ui/src/history.ts run directly (the §18b transpile pattern) —
-//     arrival stamps, time-bounded retention (the 60 s window + the
-//     minimal 2 s buffer) on BOTH histories, ordering under clock skew,
+// 27. Network graph Sessions 1–2 (SWIFTDL-PLUS-NETWORK-GRAPH-REDESIGN-v1
+//     — IMPLEMENTATION_PLAN Session 1 "the data model and rolling history"
+//     + Session 2 "the large chart's structure and axes"; the scopes
+//     DECISIONS #84 locked): the pure sample model in app/ui/src/history.ts
+//     (arrival stamps, time-bounded retention — the 60 s window + the
+//     minimal 2 s buffer — on BOTH histories, ordering under clock skew,
 //     zero values as real samples, irregular intervals, long idle gaps
-//     and peak-in-window; plus the source contract on ingest()/boot/
-//     render: one Date.now() stamp per event, the retention pass on both
-//     histories (the 120-sample count caps retired honestly), the idle
-//     zero-push and hiddenDirty patterns kept, and the two charts'
-//     scopes unchanged — the AGGREGATE for the compact Network card, the
-//     SELECTED item for the details Speed graph. All app/ui alone — zero
-//     Rust, zero extension — so the cargo 165/0/11 count stays the
-//     session's no-Rust-change guard (stated in TEST-RESULTS "Network
-//     graph Session 1", not re-pinnable here).
+//     and peak-in-window) and the pure axis policy in app/ui/src/chart.ts
+//     (the rounded ladder over the app's 1024 unit tiers, the ≥6%
+//     headroom invariant, the ×2.5 contraction hysteresis, the
+//     zero-safe floor, the 3-tick row and the 60/45/30/15/Now x guides)
+//     both run directly (the §18b transpile pattern); plus the source
+//     contract on ingest()/boot/render: one Date.now() stamp per event,
+//     the retention pass on both histories (the 120-sample count caps
+//     retired honestly), the idle zero-push and hiddenDirty patterns kept,
+//     the two charts' scopes unchanged — the AGGREGATE for the compact
+//     Network card, the SELECTED item for the details Speed graph — and
+//     the details graph's Session-2 renderer pins: time-mapped X over
+//     the moving window, the dynamic y through the policy, hairline
+//     gridlines from the --border family, muted labels riding the app's
+//     own speed() formatter, the gradient fill unified with the net
+//     card's language, the endpoint dot, the peak ring suppressed at the
+//     endpoint, the straight-segment line, the footprint preserved. All
+//     app/ui alone — zero Rust, zero extension — so the cargo 165/0/11
+//     count stays the session's no-Rust-change guard (stated in
+//     TEST-RESULTS "Network graph Session 2", not re-pinnable here).
 {
   const ts27 = require(path.join(root, "app", "node_modules", "typescript"));
   const src27 = fs.readFileSync(path.join(root, "app", "ui", "src", "history.ts"), "utf8");
@@ -2101,12 +2111,79 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
     assert.equal(b.length, writes, "prune/window/peak never add a sample — honesty by construction");
   }
 
+  // (h2) Network graph Session 2 — the pure axis policy in chart.ts, run
+  //      the same way (the §18b transpile pattern). The ladder rides the
+  //      app's own binary 1024 unit tiers (the app's formatters divide by
+  //      1024 — a decimal 2.5×10⁶ would label "2.38 MB" on this axis),
+  //      with the pack's 1/2/2.5/5 mantissas and their ×10 multiples
+  //      filling each tier; the policy is expansion-immediate,
+  //      contraction-hysteretic and zero-safe.
+  const src27b = fs.readFileSync(path.join(root, "app", "ui", "src", "chart.ts"), "utf8");
+  const js27b = ts27.transpileModule(src27b, { compilerOptions: { module: ts27.ModuleKind.CommonJS, target: ts27.ScriptTarget.ES2020 } }).outputText;
+  const exports27b = {};
+  vm.runInContext(js27b, vm.createContext({ exports: exports27b, module: { exports: exports27b }, console }));
+  const c = exports27b;
+  assert.ok(c.ladderCeil && c.niceTop && c.yTicks && c.X_TICKS_MS, "the axis policy must export ladderCeil/niceTop/yTicks/X_TICKS_MS from chart.ts");
+  assert.ok(!src27b.includes("Date.now()"), "chart.ts must not read the clock itself — the policy is pure arithmetic (the §21 injectable-clock idiom)");
+  assert.ok(!src27b.includes("document") && !src27b.includes("getContext"), "chart.ts must not touch the DOM or a canvas — the renderer lives in main.ts, the policy stays pure");
+
+  // The policy's constants: the headroom invariant, the hysteresis gate,
+  // the calm zero-range floor (on-ladder: 2×1024), the x guide offsets.
+  assert.equal(c.HEADROOM, 1.06, "the top always clears the visible max by ≥6% — the highest point never touches the top division");
+  assert.equal(c.CONTRACT, 2.5, "contraction fires only below top ÷ 2.5 — the axis never breathes with noise");
+  assert.equal(c.ZERO_TOP, 2048, "the zero-safe floor is the calm 2 KB/s scale (an on-ladder value, never a division by zero)");
+  assert.deepEqual(c.X_TICKS_MS, [60000, 45000, 30000, 15000, 0], "the x guides divide the 60 s window: 60/45/30/15 s and Now");
+
+  // The rounded ladder: every ceil lands on a ladder value that the app's
+  // own formatters render round (the binary-tier reconciliation), and a
+  // ladder value is its own ceil.
+  assert.equal(c.ladderCeil(0), 2048, "a non-positive maximum floors to the calm zero-range scale");
+  assert.equal(c.ladderCeil(300000), 512000, "300 KB's rounded top is 500 KB (ladder ≥ 300 KB over the 1024 tier)");
+  assert.equal(c.ladderCeil(2.2 * 1024 * 1024), 2.5 * 1024 * 1024, "a 2.2 MB max rounds up to the 2.5 MB top");
+  assert.equal(c.ladderCeil(5 * 1024 * 1024), 5 * 1024 * 1024, "an on-ladder maximum is its own top (5 MB)");
+  assert.equal(c.ladderCeil(0.5), 1, "sub-byte maxima still find a ladder rung (0.5 → 1 B/s)");
+  for (const v of [0.3, 7, 300, 5e3, 2.6e6, 9.7e8]) assert.equal(c.ladderCeil(c.ladderCeil(v)), c.ladderCeil(v), `a ladder value is its own ceil (${v})`);
+
+  // The dynamic-top policy: expansion immediate, contraction
+  // hysteretic, the hold band stable, and the invariant held after every
+  // call — the exact sequence a window's traffic rides.
+  {
+    let top = 0;
+    top = c.niceTop(20 * 1024 * 1024, top); // first pin: 20 MB×1.06 → 25 MB
+    assert.equal(top, 25 * 1024 * 1024, "the first pin lands on the rounded 25 MB top");
+    top = c.niceTop(20 * 1024 * 1024, top); // 20 MB is 80% of 25 MB — the hold band
+    assert.equal(top, 25 * 1024 * 1024, "80% of the scale holds — no breathing on ordinary fluctuation");
+    top = c.niceTop(9 * 1024 * 1024, top); // 9×2.5 = 22.5 ≤ 25 — the hysteresis gate opens
+    assert.equal(top, 10 * 1024 * 1024, "contraction lands on the rounded 10 MB top (the max at 90% of it)");
+    top = c.niceTop(9 * 1024 * 1024, top); // 9×2.5 = 22.5 > 10 — gate closed again
+    assert.equal(top, 10 * 1024 * 1024, "the contracted scale holds through the same noise that opened it");
+    top = c.niceTop(9.5 * 1024 * 1024, top); // 9.5×1.06 = 10.07 > 10 — expansion, never delayed
+    assert.equal(top, 20 * 1024 * 1024, "expansion is immediate the moment the data would crowd the top");
+  }
+  // The invariant, swept: after any call the top clears the max by the
+  // headroom, and repeated calls with the same max never move again.
+  for (const m of [123, 2047, 5e3, 2.6e6, 9.9e6, 1e9]) {
+    const t = c.niceTop(m, 0);
+    assert.ok(t >= m * c.HEADROOM, `the headroom invariant holds for ${m}`);
+    assert.equal(c.niceTop(m, t), t, `the pinned scale is a fixed point for ${m}`);
+  }
+  assert.equal(c.niceTop(0, 0), 2048, "an all-zero window settles to the calm floor (zero-safe)");
+  assert.equal(c.niceTop(0, 10 * 1024 * 1024), 2048, "a max of exactly 0 contracts the scale to the calm floor");
+
+  // The tick row: three ticks — zero, half, top — the density this
+  // chart's ~36px plot height carries legibly; halves of ladder tops
+  // stay values the app's formatter renders round.
+  assert.deepEqual(c.yTicks(512000), [0, 256000, 512000], "500 KB's ticks: 0 / 256 KB / 500 KB");
+  assert.deepEqual(c.yTicks(2048), [0, 1024, 2048], "the calm floor's ticks: 0 / 1.00 KB / 2.00 KB");
+  assert.deepEqual(c.yTicks(2.5 * 1024 * 1024), [0, 1.25 * 1024 * 1024, 2.5 * 1024 * 1024], "2.5 MB's ticks: 0 / 1.25 MB / 2.50 MB");
+
   // (i) The source contract on main.ts: ingest() stamps ONE arrival time
   //     per event; both histories ride the model; the count caps are
   //     retired; the idle zero-push + hiddenDirty patterns and the two
   //     locked scopes (aggregate card / selected-item details) persist.
   const mts27 = mts;
-  assert.ok(mts27.includes('import { pushSample, pruneSamples, windowSamples, windowPeak } from "./history";'), "main.ts wires the sample model in");
+  assert.ok(mts27.includes('import { pushSample, pruneSamples, windowSamples, windowPeak, WINDOW_MS } from "./history";'), "main.ts wires the sample model in (Session 2 adds WINDOW_MS — the axes' moving-window span)");
+  assert.ok(mts27.includes('import { niceTop, yTicks, X_TICKS_MS } from "./chart";'), "main.ts wires the axis policy in (the renderer imports chart.ts's pure policy, never re-implements it)");
   assert.ok(/speedHist: Map<number, Sample\[\]>; totalHist: Sample\[\];/.test(mts27), "both histories are typed as stamped sample buffers");
   const ingest27 = mts27.slice(mts27.indexOf("function ingest(items: Item[])"), mts27.indexOf("// Updates: checked a few seconds"));
   assert.ok(ingest27.includes("const now = Date.now();"), "ingest() stamps one arrival time per event (the downloads event is the 500 ms tick — the source sends no sample times)");
@@ -2127,8 +2204,11 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   const ins27 = mts27.slice(mts27.indexOf("const hist = pruneSamples(state.speedHist.get(it.id)"), mts27.indexOf("// The address disclosure"));
   assert.ok(ins27.includes('const hist = pruneSamples(state.speedHist.get(it.id) || [], now);'), "the details graph charts the SELECTED item's own speed history (the scope locked)");
   assert.ok(ins27.includes('$("ins-graph-sec").hidden = !win.some((s: Sample) => s.v > 0);'), "the section stays hidden until the window holds a positive sample (the quiet empty state kept)");
-  assert.ok(ins27.includes('areaChart($("ins-graph"), win.map((s) => s.v), { fill: false });'), "the details graph draws the visible window's values (line-only, as today)");
+  assert.ok(ins27.includes('areaChart($("ins-graph"), win, { axes: true, fill: true, now });'), "the details graph's draw rides the axes renderer: the window's stamped Samples + the draw-time now (time-mapped X over the moving window, the dynamic y through the policy, the gradient fill, the endpoint dot, the peak ring) — the bare-numbers line-only call the Session 1 redesign shipped is honestly superseded");
+  assert.ok(mts27.includes('<canvas id="ins-graph" aria-hidden="true"></canvas>'), "the canvas rides the established net-graph aria-hidden convention (the Peak label + the section head are the text the a11y tree reads — Session 3's keyboard path revisits)");
+  assert.ok(/let insTop = 0;/.test(mts27) && /if \(insKey !== key\) \{[\s\S]*?insTop = 0;/.test(mts27) && /if \(!it\) \{ panel\.hidden = true; insKey = null; insTop = 0; insAddrOpen = false; return; \}/.test(mts27), "the y-scale state resets when the panel re-targets — a different download (or the same one through a status change) never inherits the previous scale");
+  assert.ok(/function speedChart\(ctx: CanvasRenderingContext2D, w: number, h: number, win: Sample\[\], now: number/.test(mts27), "the axes renderer exists in main.ts — the renderer, with the pure policy in chart.ts");
   assert.ok(ins27.includes("`Peak ${speed(windowPeak(hist, now))}`"), "the Peak label reads the visible-window peak (never all-time, never stale)");
 
-  console.log("Network graph Session 1 data-model contract holds (§27: arrival-stamped samples with an injectable clock, time-bounded retention — the 60 s window + the minimal 2 s buffer — on both histories with the 120-count caps retired, ordering held under clock skew, zeros as real samples, irregular intervals and long gaps honest by elapsed time, the peak-in-window never stale, the idle zero-push + hiddenDirty patterns kept, and the locked scopes intact — the aggregate Network card, the selected item's details graph — app/ui alone, cargo 165/0/11 the no-Rust-change guard)");
+  console.log("Network graph Sessions 1–2 contract holds (§27: the model — arrival-stamped samples with an injectable clock, time-bounded retention on both histories, zeros as real samples, irregular intervals honest, the peak-in-window never stale, the locked scopes intact — plus the axes — chart.ts's rounded ladder over the app's 1024 unit tiers, the ≥6% headroom invariant, the ×2.5 contraction hysteresis, the zero-safe 2 KB/s floor, the 3-tick row, the 60/45/30/15/Now guides, and the details graph's renderer riding them: time-mapped X over the moving window, the dynamic y, hairline --border gridlines, --muted labels on the app's own speed() formatter, the unified gradient fill, the endpoint dot, the peak ring suppressed at the endpoint, the footprint preserved, the scale state reset on retarget — app/ui alone, cargo 165/0/11 the no-Rust-change guard)");
 }

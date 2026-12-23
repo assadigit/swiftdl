@@ -7,6 +7,21 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- **The details Speed graph is now a labeled chart.** The plain line
+  grew real axes inside the same 319×56 footprint: y-tick labels on a
+  left gutter (0, half, top — values rounded so the axis reads in the
+  app's own KB/s / MB/s units), time guides under the baseline
+  (60s ago / 45s / 30s / 15s / Now), and quiet hairline gridlines at
+  the divisions. **The y scale is dynamic but calm**: it expands the
+  moment real speed would crowd the top, holds through ordinary
+  fluctuation, and only contracts after the traffic has genuinely
+  fallen away — so the axis never breathes with noise, and the curve
+  never touches the top border. The line keeps its crisp
+  straight-segment character, the fill under it settles into the soft
+  green gradient the Network card already speaks, a live endpoint dot
+  tracks the newest sample at "Now", and a restrained open ring marks
+  the visible-window peak the "Peak" label states. Selecting a
+  different download starts the scale fresh — no inherited axis.
 - **The details Speed graph now keeps a true rolling 60-second window.**
   Speed samples are stamped with their arrival time and retained by age
   rather than by count, so the window genuinely advances: while a

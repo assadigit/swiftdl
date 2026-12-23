@@ -3,58 +3,47 @@
 > **The open directive: the owner's
 > SWIFTDL-PLUS-NETWORK-GRAPH-REDESIGN-v1 pack** (uploaded at `bd84f23`,
 > 2026-12-23) — the network-graph lane. **Network graph Session 0
-> (reconnaissance, DECISIONS #84) and Session 1 (the data model and
-> rolling history, DECISIONS #85) are COMPLETE.** The audit at
+> (reconnaissance, DECISIONS #84), Session 1 (the data model and
+> rolling history, DECISIONS #85) and Session 2 (the large chart's
+> structure and axes, DECISIONS #86) are COMPLETE.** The audit at
 > `docs/swiftdl-plus/NETWORK-GRAPH-SESSION-0-AUDIT.md` stays the
 > authoritative repository-side companion; Session 1's model lives in
-> `app/ui/src/history.ts` — `Sample {t, v}` (arrival stamps), WINDOW_MS
-> 60 s + BUFFER_MS 2 s → RETAIN_MS 62 s, and
-> pushSample/pruneSamples/windowSamples/windowPeak with an injectable
-> clock (ingest() stamps one `Date.now()` per event; both histories are
-> time-bounded; a paused item's window ages to the honest quiet state;
-> the Peak label reads the visible window; the §27 contract group pins
-> it — 27 groups now). **Next: pack Session 2 — the large chart's
-> structure and axes.**
+> `app/ui/src/history.ts` and Session 2's axis policy in
+> `app/ui/src/chart.ts` (both pure, §27-run). **Next: pack Session 3 —
+> hover inspection.**
 >
-> Session 2's task (IMPLEMENTATION_PLAN + the audit §8's file-level
-> row): grow `areaChart`'s dead `grid` seam into the `#ins-graph` call
-> — margins for left y labels + bottom x labels (the 56px height and
-> 319px width are the footprint to preserve; the concept's labels are
-> ~12px muted); time-mapped X over the moving window (the history.ts
-> samples carry the stamps — `windowSamples(hist, now)` is the view to
-> draw); dynamic y with rounded ticks (1/2/2.5/5 ×10ⁿ), headroom,
-> hysteresis on contraction, immediate expansion, zero-safe;
-> gridlines from the `--border` family at hairline weight; the green
-> gradient fill (unifying with the net card's language); the endpoint
-> dot; the visible-window peak into `#ins-peak` (`windowPeak` already
-> computes it) + a restrained on-chart marker; CSS in styles.css
-> (only graph rules + the minimum new tokens); compare against
-> `concept-03-axes-and-interaction.png` and the committed baselines
-> (`qa/network-graph-session-0/`, `qa/network-graph-session-1/`);
-> extend the §27 group (markup + the axis/tick policy pins) and flip
-> any pins the redesign honestly supersedes (the §21 carve-out stays);
-> CHANGELOG [Unreleased] gets the user-facing entries as they land (it
-> is OPEN — Session 1's two entries sit there). Before code: `git pull
-> --ff-only origin main`; rebuild the Rust env per SETUP-RUST-ENV.md if
-> the sandbox recycled (fresh sandbox = no cargo; the sysroot script
-> lives at /home/z/my-project/scripts/setup-sysroot.sh, the env wrapper
-> at scripts/cargo-env.sh); run the full battery before and after (`cd
-> app && npm run build && npm run check`; `node tools/test_extension.cjs`;
-> `cargo test --workspace` — the 165/0/11 guard).
+> Session 3's task (IMPLEMENTATION_PLAN + SPEC §7 + the audit): make
+> the details Speed graph's values inspectable — pointer X → the
+> nearest REAL sample by time (never an invented interpolated point;
+> the windowSamples view is the search space), a thin vertical
+> crosshair aligned to the selected sample, the highlighted point
+> without obscuring adjacent fluctuations, a compact tooltip with the
+> exact speed + the sample's own timestamp, the tooltip kept inside
+> the graph bounds (the horizontal flip near the edges — the 319px
+> width is tight), jitter prevention (the pointer-leave dismissal, the
+> selection stable while the window moves under it), a keyboard/focus
+> path where practical (arrow stepping through real samples; the
+> canvas's aria-hidden is revisited here — the Peak label and current
+> speed stay the non-hover truth), `prefers-reduced-motion` respected
+> (no animated transitions on the crosshair/tooltip), and the
+> edge-sample + sparse-history cases tested (a window of 1–2 samples,
+> a peak at the boundary, hover at the left/right edges). The QA:
+> hover at left, center and right positions (the mousedown/pointer
+> trap list applies — the renderer lives in `speedChart`; the hover
+> state must ride the render loop's own redraw, not a second canvas
+> or a DOM overlay that the footprint does not have room for).
 >
-> After Session 2, the lane continues per the pack's plan: Session 3 —
-> hover inspection (crosshair, highlighted real sample, exact-speed +
-> timestamp tooltip, bounds-flipping, keyboard path,
-> `prefers-reduced-motion` respected); Session 4 — the compact card
-> (same line/gradient language, subtle baseline + endpoint, NO axes,
-> 192×34 preserved, both themes tuned independently); Session 5 — the
-> integration/perf/visual QA pass (TEST_AND_ACCEPTANCE's full edge-case
-> matrix, PIL + VLM rounds in `qa/network-graph-session-*/`,
-> bounded-memory and no-duplicate-listener checks). The two chart call
-> sites and the renderer seam are mapped in the audit §2/§4/§8
-> (`renderNet` / `renderInspector` / `areaChart` in app/ui/src/main.ts
-> — the dead `grid` branch is where the axes grow from; no new chart
-> dependency, Canvas 2D only).
+> After Session 3, the lane continues per the pack's plan: Session 4 —
+> the compact card (same line/gradient language, subtle baseline +
+> endpoint, NO axes, 192×34 preserved, both themes tuned
+> independently); Session 5 — the integration/perf/visual QA pass
+> (TEST_AND_ACCEPTANCE's full edge-case matrix, PIL + VLM rounds in
+> `qa/network-graph-session-*/`, bounded-memory and
+> no-duplicate-listener checks). The two chart call sites and the
+> renderer seam are mapped in the audit §2/§4/§8 (`renderNet` /
+> `renderInspector` / `areaChart` → `speedChart` in
+> app/ui/src/main.ts — Session 2 grew the axes out of the dead `grid`
+> seam; no new chart dependency, Canvas 2D only).
 >
 > The owner's other standing lanes stay as they were: the real-machine
 > pass on the shipped v0.13.4 UI, "release it" for a future cut
@@ -87,11 +76,16 @@ and **Session 13.2 (DECISIONS #82) released it as v0.13.3**, **Session
 14 shipped the owner's six-part toolbar-and-row pass** at `ace4a4d`
 and **Session 14.2 (DECISIONS #83) released it as v0.13.4** — the
 **owner then uploaded the network-graph pack at `bd84f23`; Network
-graph Session 0 (DECISIONS #84) audited the repository for it** and
-**Network graph Session 1 (DECISIONS #85) shipped the data model and
-rolling history** (arrival-stamped samples, time-bounded retention on
-both histories, the visible-window Peak, §27 — the lane's first
-user-facing change, [Unreleased] opened).
+graph Session 0 (DECISIONS #84) audited the repository for it**, **Network
+graph Session 1 (DECISIONS #85) shipped the data model and rolling
+history** (arrival-stamped samples, time-bounded retention on both
+histories, the visible-window Peak, §27 — the lane's first
+user-facing change, [Unreleased] opened) and **Network graph Session 2
+(DECISIONS #86) shipped the large chart's structure and axes** (the
+labeled chart inside the preserved 319×56: the rounded-ladder dynamic
+y with headroom + hysteresis, the time-mapped X, the hairline
+gridlines, the gradient fill, the endpoint dot, the peak ring, the
+retargeting scale reset).
 
 **The one carried item:** the account-level Actions capacity wall —
 every dispatch 422 since v0.9.9, last re-tested fresh at the v0.13.4
@@ -108,7 +102,7 @@ time under the % derives only from a live transfer (never fabricated);
 the waiting count segment appears only when something is actually
 waiting.
 
-**The network-graph facts the lane runs on (Sessions 0–1 locked):**
+**The network-graph facts the lane runs on (Sessions 0–2 locked):**
 the two charts have different, intentional scopes (compact = aggregate,
 details = selected item — labels imply exactly that; preserved,
 DECISIONS #84, re-pinned in §27); samples arrive as bare numbers every
@@ -119,25 +113,33 @@ histories; the 120-count caps retired); a paused item's samples age out
 (the Speed section settles to the honest quiet state — never fabricated
 zeros); the idle zero-push (Session 6) and hiddenDirty (Session 10.2)
 patterns ride the model unchanged; the Peak label reads the
-visible-window peak (`windowPeak` — the on-chart marker is Session
-2's); the speeds are EMA-smoothed real byte deltas (real measurements,
-never synthetic); no chart library exists (Canvas 2D only — no new
-dependency); `areaChart`'s `grid` branch is dead code and the seam the
-axes grow from; `#ins-graph` is 319×56 and `#net-graph` 192×34 at the
-1440 QA scale (preserve both); `#ins-graph-sec` hides until the item's
-window holds a positive sample (the quiet empty state — keep it
-intentional); the formatters are binary-1024 bytes/s (`speed()` reads
-"—" at exactly 0); the graph CSS rules are carved out of §21's
+visible-window peak (`windowPeak`) with Session 2's restrained ring
+marking it on-chart; the speeds are EMA-smoothed real byte deltas
+(never synthetic); no chart library exists (Canvas 2D only — no new
+dependency); the details graph draws through `speedChart` (main.ts)
+over the pure `chart.ts` policy — **the y ladder is binary-tiered**
+(the 1/2/2.5/5 mantissas over 1024 tiers, so ticks label in the app's
+own speed() units), **HEADROOM 1.06 / CONTRACT 2.5 / the 2 KB/s zero
+floor**, the scale state `insTop` resets on retarget; `#ins-graph` is
+319×56 and `#net-graph` 192×34 at the 1440 QA scale (both preserved;
+the axes pay for themselves inside the footprint — labels are canvas
+geometry, not DOM); `#ins-graph-sec` hides until the item's window
+holds a positive sample (the quiet empty state — keep it intentional);
+the canvas rides the net-graph aria-hidden convention (Session 3's
+keyboard path revisits); the graph CSS rules are carved out of §21's
 button-ladder check (safe to restyle; the §27 contract group pins the
-model and grows the redesign's pins).
+model + the axes and grows the redesign's pins); the compact path
+keeps its index-spaced quiet treatment until Session 4 (HISTORY stays
+its x-slot cap alone).
 
 ## Repository state
 
 - Branch `main`, direct commits, no force-push (DECISIONS #1). HEAD at
-  the Network-graph Session 1 feat commit (this session) on Session 0's
-  records `fff75d0` on the owner's pack upload `bd84f23` on the Session
-  14.2 records `9f17cd5` on the v0.13.4 release chore `7a03b76` (tag
-  `v0.13.4`). The tree was clean and synced at each push.
+  the Network-graph Session 2 feat commit (this session) on Session 1's
+  `b225bdc` on Session 0's records `fff75d0` on the owner's pack
+  upload `bd84f23` on the Session 14.2 records `9f17cd5` on the
+  v0.13.4 release chore `7a03b76` (tag `v0.13.4`). The tree was clean
+  and synced at each push.
 - The engine, browser integration, native messaging, persistence,
   queueing and resume were never replaced; every internal identifier
   (com.swiftdl.app, extension/native-messaging IDs, app-data paths,
@@ -146,28 +148,33 @@ model and grows the redesign's pins).
   README states the fork and its UI/UX/functional differences vs the
   original SwiftDL (fork point v0.6.5).
 - The user-facing changelog is `CHANGELOG.md` — **[Unreleased] is
-  OPEN** (Session 1's two entries: the details Speed graph's true
-  rolling 60-second window + visible-window Peak; the Network card's
-  time-bounded model); the `release_json_maps_to_the_update` fixture
-  pre-sets **v0.13.5**. The full session history lives in PROGRESS.md
-  and DECISIONS.md (numbered, **#85 the latest at this writing**). The
-  latest QA dirs are `qa/network-graph-session-1/` (the Session 1
-  parity + paused-aging evidence) and `qa/network-graph-session-0/`
-  (the baselines).
+  OPEN** (three entries now: Session 2's labeled chart + Session 1's
+  rolling window + time-bounded Network card); the
+  `release_json_maps_to_the_update` fixture pre-sets **v0.13.5**. The
+  full session history lives in PROGRESS.md and DECISIONS.md
+  (numbered, **#86 the latest at this writing**). The latest QA dir is
+  `qa/network-graph-session-2/` (the four captures + the computed
+  JSONs + five VLM rounds), then `qa/network-graph-session-1/` and
+  `qa/network-graph-session-0/`.
 - **v0.13.4 is live** (latest, release 494839846,
   https://github.com/assadigit/swiftdl/releases/tag/v0.13.4): 4 assets
   (SwiftDL_0.13.4_x64-setup.exe 7,097,532 bytes sha256
   58d34007…3019, the extension zip, the firefox xpi, SHA256SUMS.txt),
   the public download re-verified byte-identical; the macOS/Linux
   installers honestly pending the fourteen-tag wall.
-- Sandbox: FULLY recycled before Session 1 — rebuilt at its start:
-  rustup 1.100.1 + the sysroot + the full cargo env
-  (scripts/setup-sysroot.sh, scripts/cargo-env.sh, both under
-  /home/z/my-project/scripts/), the whole battery green before and
-  after (cargo 165/0/11 both sides). The dev-server launcher lives at
-  `/home/z/my-project/scripts/devserver.sh` (setsid-detached, port
-  5179). The token lives out-of-repo at
-  `/home/z/my-project/.github-token` (never echoed, never committed).
+- Sandbox: survived INTO this session (the sysroot, the rustup and
+  the app's node_modules all intact at resume — re-verify at the next
+  start; a recycle takes them: rebuild per
+  docs/swiftdl-plus/SETUP-RUST-ENV.md — the sysroot script lives at
+  /home/z/my-project/scripts/setup-sysroot.sh, the env wrapper at
+  scripts/cargo-env.sh). The dev-server launcher lives at
+  /home/z/my-project/scripts/devserver.sh (setsid-detached, port 5179).
+  The token lives out-of-repo at `/home/z/my-project/.github-token`
+  (never echoed, never committed). Operational note from Session 2's
+  resume: an agent context can die mid-implementation — on resume,
+  read the tree's actual state (git status + the working diff) before
+  re-doing anything; the §27 pins that stale out mid-change get
+  flipped, not preserved.
 
 ## The standing rules (every future session)
 
@@ -211,17 +218,19 @@ model and grows the redesign's pins).
    selection rides `mousedown` (a synthetic `.click()` on a row will
    not open the inspector — dispatch the mousedown or use the real
    pointer); the download window needs `?confirm=<token>` to boot its
-   views). The out-of-CI Windows build's own walls are in DECISIONS
-   #83 (the freshest recording, the from-zero rebuild), #82, #80, #78
-   and #75: the xwin splat rebuild is the recycle's usual casualty;
-   ';'-separated INCLUDE/LIB for clang-cl/lld-link (rustc drives
-   lld-link — the clang-cl wrapper only compiles, link with
-   `lld-link` directly); **the tauri CLI resolves the NSIS compiler at
-   $NSISDIR/makensis — the nsiswin tree needs makensis at its root**;
-   7-Zip by absolute path; makensis honors NSISDIR; the appindicator
-   stub .pc entries go under all three names; asset re-downloads need
-   octet-stream Accept alone plus -L; resolve the existing draft,
-   never POST a parallel one.
+   views; the QA capture script pattern for this lane lives at
+   /home/z/my-project/scripts/session2-capture.sh + session2-crops.py
+   — reusable for Session 3's hover shots). The out-of-CI Windows
+   build's own walls are in DECISIONS #83 (the freshest recording, the
+   from-zero rebuild), #82, #80, #78 and #75: the xwin splat rebuild
+   is the recycle's usual casualty; ';'-separated INCLUDE/LIB for
+   clang-cl/lld-link (rustc drives lld-link — the clang-cl wrapper
+   only compiles, link with `lld-link` directly); **the tauri CLI
+   resolves the NSIS compiler at $NSISDIR/makensis — the nsiswin tree
+   needs makensis at its root**; 7-Zip by absolute path; makensis
+   honors NSISDIR; the appindicator stub .pc entries go under all
+   three names; asset re-downloads need octet-stream Accept alone
+   plus -L; resolve the existing draft, never POST a parallel one.
 3. Preserve the engine and identifiers; keep the frozen checkpoints
    frozen unless the owner explicitly directs; honest, evidence-backed
    QA (PIL-verified captures + VLM rounds for visual work); direct

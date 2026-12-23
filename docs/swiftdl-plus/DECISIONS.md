@@ -4122,3 +4122,114 @@ default; `app/ui/public/logo.svg` used in UI headers/breadcrumbs (16/20/
 app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
 `app/src-tauri/src/native_host.rs`; registry keys in `browser.rs`/
 `windows.rs`. All identifiers must remain untouched.
+
+86. **Network graph Session 2 — the large chart's structure and axes
+    (the pack's Session 2, 2026-12-24).** The second code session of
+    the owner's network-graph lane: the details Speed graph grows from
+    a plain line into a labeled chart. All app/ui (the new pure policy
+    module + the main.ts renderer + the styles.css comment record + the
+    §27 extension), zero Rust, zero extension — cargo **165/0/11**
+    (unchanged; the env wrapper + sysroot survived this sandbox's
+    recycle intact, re-verified before the battery).
+    **(a) The pure axis policy** `app/ui/src/chart.ts`: the rounded-top
+    LADDER rides the app's own **binary 1024 unit tiers**, not decimal
+    decades — mantissas 1/2/2.5/5 with their ×10 multiples filling each
+    tier (the widest consecutive gap ×2.048 at the 500→1024 boundary),
+    so every tick value labels itself exactly the way the app's own
+    speed()/parts() formatters (÷1024) render the same value everywhere
+    else — a decimal 2.5×10⁶ would label "2.38 MB" on this axis (the
+    audit §3.5 reconciliation). Constants: HEADROOM **1.06** (the top
+    clears the visible max by ≥6% — the curve never touches the top
+    division), CONTRACT **2.5** (contraction only below top÷2.5 ≈40% of
+    scale), ZERO_TOP **2×1024** (the calm on-ladder zero-range floor —
+    zero-safe, never ÷0). `ladderCeil` (the smallest ladder value ≥ a
+    max; non-positive → the floor), `niceTop` (first pin/expansion
+    immediate — target = ladderCeil(max×1.06); contraction only
+    through the hysteresis gate; the hold band between; the two jumps
+    disjoint since 2.5 > 1.06 — never oscillation), `yTicks` (**three
+    ticks: 0/half/top** — the density a ~36px plot carries legibly,
+    DESIGN_STANDARDS §5's 3–5 at this footprint's honest count), and
+    X_TICKS_MS 60/45/30/15/0 s (concept-03's own row). The module is
+    pure arithmetic — no clock, no DOM, no canvas (the §21
+    injectable-clock idiom) — so §27 runs it directly the §18b way.
+    **(b) The renderer** `speedChart()` in main.ts, grown out of the
+    dead `grid` seam #84 mapped (DECISIONS #84: "the natural place the
+    labeled axes grow from" — the branch no call site ever passed):
+    geometry pays for itself inside the preserved **319×56** footprint
+    — a left gutter sized to the measured tick-label widths, a 16px
+    bottom strip for the x row, 4px top breathing room; **X is
+    TIME-mapped** over the moving window (a sample lands where its own
+    stamp puts it, `windowSamples(hist, now)` the view, the right edge
+    = now — never sample-index spacing); gridlines are the `--border`
+    family at hairline weight on the half-pixel (3 horizontal divisions
+    at the ticks + vertical time markers at the x guides); labels are
+    `--muted` 11.5px (the app's small-text grade, the concept's ~12px),
+    y labels right-aligned in the gutter riding **speed() itself** (the
+    baseline reads "0"), the end x labels clamped inside the canvas
+    width; the line is **straight polyline segments** (the concept's
+    crisp character — no smoothing that could bend the data); the fill
+    is the net card's exact gradient language (accent 25%→0); the
+    markers are restrained — a **live endpoint dot** (translucent halo
+    disc + solid dot) on the newest real sample, an **open ring** at
+    the first sample holding the visible max, **suppressed when the peak
+    IS the endpoint** (never a doubled marker at one spot; never a
+    second on-chart value label — the Peak label above states it).
+    **(c) The call and the retirement**: `areaChart($("ins-graph"),
+    win, { axes: true, fill: true, now })` — the window's stamped
+    Samples + the draw-time now (the bare-numbers line-only call the
+    Session 1 redraw shipped is honestly superseded; its §27 pin
+    flipped with it); the `grid` option and its dead branch retired; the
+    compact path (renderNet, the AGGREGATE scope #84 locked) is
+    untouched with its own quiet index-spaced treatment until Session 4
+    (HISTORY stays its x-slot cap alone); the canvas carries
+    `aria-hidden="true"` matching #net-graph's established convention
+    (the Peak label + section head are the text the a11y tree reads;
+    Session 3's keyboard path revisits). **(d) The y-scale state
+    `insTop`**: the policy's memory, reset when the panel re-targets
+    (insKey change or clear) — a different download (or the same one
+    through a status change) starts a new scale, never inherits the
+    previous item's. **(e) §27** (the group retitled Sessions 1–2):
+    the (h2) runtime section transpiles chart.ts and runs the policy —
+    the constants, the ladder's idempotence (a ladder value is its own
+    ceil; 0.5→1 B/s sub-byte), the expansion/hold/contraction/expansion
+    sequence (25 MB pinned → 80% holds → the gate opens at 9 MB →
+    contracted 10 MB holds through the same noise → 9.5 MB crowds it →
+    20 MB immediately), the swept invariant (top ≥ max×1.06 after any
+    call; the pinned scale a fixed point), zero-safety (0 → the floor,
+    from any prior top), the tick rows (halves of ladder tops stay
+    formatter-round) — plus the source pins: the WINDOW_MS/chart.ts
+    imports, the axes call, the aria-hidden canvas, the insTop resets,
+    speedChart's existence, the purity asserts (no Date.now(), no
+    document, no getContext in chart.ts). **(f) The battery**: vite
+    672 ms / **14 modules** (chart.ts the 14th); `npm run check` exit 0
+    (27 groups, the §27 log line now reading Sessions 1–2);
+    test_extension.cjs exit 0; cargo 165/0/11. **(g) QA**
+    (`qa/network-graph-session-2/`): the four captures (main light +
+    dark at 1440×900, the inspector open on ubuntu-26.04 via mousedown
+    — light 20 s of real samples, dark reloaded then setTheme so the
+    settings-dialog trap is respected; the idle pair) + the computed
+    JSONs (footprints preserved: `#ins-graph` **319×56**,
+    `#net-graph` **192×34**, the section visible, Peak 13.4/12.6
+    MB/s live; PIL: **3 grid rows** = the three tick divisions both
+    themes, the y gutter and the in-canvas x strip both carrying label
+    pixels, the compact card's accent line present) + **five VLM
+    rounds**: the light structural read (y "20.0/10.0 MB/s, 0"; x
+    "60s ago/45s/30s/15s/Now"; 3 hairlines + the verticals; gradient
+    fill; endpoint dot; the ring "between 30s and 15s"; polyline
+    crisp; no label collisions — the clipped "Peak" note is the crop's
+    own margin), the dark read (the same structure, labels fully
+    rendered, legible), the concept-03 compare (every concept element
+    carried + the approved hairline additions; "nothing reads as
+    cluttered or off-style"), the net-pair regression (line + faint
+    fill, no axes — unchanged), the idle pair (no inspector, no graph
+    on the right; the dark capture's update banner explains its accent
+    pixels). **(h)** CHANGELOG [Unreleased]: the labeled-chart entry.
+    Records: PROGRESS / TEST-RESULTS / VLM-RESULTS "Network graph
+    Session 2", NEXT-SESSION rewritten for Session 3 (hover
+    inspection). Operational honesty note: the session's agent context
+    ran out mid-implementation (the tree carried the finished code, an
+    un-flipped §27 pin and no QA when it died); the resumed run flipped
+    the stale pins honestly, ran the full battery green across the
+    whole change set (Session 1's pushed commit was the verified
+    before-state), and produced the QA pass — no work was redone, none
+    discarded.

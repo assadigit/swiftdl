@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) Yes: \"20.0 MB/s\", \"10.0 MB/s\", and \"0\" (top to bottom, at the left).\n2) Yes: \"60s ago\", \"45s\", \"30s\", \"15s\", \"Now\".\n3) Yes — 3 distinct horizontal hairlines (top at 20.0, middle at 10.0, baseline at 0).\n4) Yes — 3 vertical gridlines at 45s, 30s, and 15s.\n5) Yes, a dark green fill under the line, with a subtle fade (gradient) toward the baseline.\n6) Yes, a small solid green dot at the \"Now\" (right) end of the line.\n7) Yes — a small open/unfilled ring marker sits on the curve near the peak, between the 30s and 15s region (right of center, above the flat segment).\n8) The header text \"Peak 15.4 MB/s\" is clipped at the top-right edge of the crop; the axis labels themselves are not overlapping or colliding with the line.\n9) The line looks like a crisp polyline with straight segments between sample points, not smoothed curves.",
+        "reasoning_content": "1) Y labels left: 20.0 MB/s, 10.0 MB/s, 0 (0 near bottom, left of \"60s ago\"? It appears at left \"0\"). 2) bottom: 60s ago, 45s, 30s, 15s, Now. 3) gridlines: lines at 20, 10, 0 → 3? Gridlines horizontal: appears 3 (top, middle, baseline). 4) vertical gridlines: at 45s, 30s, 15s → 3 (maybe 4 with edges). 5) filled area dark green fading? Seems solid dark green fill, slight gradient fade. 6) yes dot right edge. 7) open circle near peak around 15s area. 8) \"Peak 15.4 MB/s\" clipped at top right. 9) crisp polyline.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798048289,
+  "id": "2026122401512258dcd5dedb894f8d",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026122401512258dcd5dedb894f8d",
+  "usage": {
+    "completion_tokens": 444,
+    "completion_tokens_details": {
+      "reasoning_tokens": 192
+    },
+    "prompt_tokens": 302,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 746
+  }
+}
