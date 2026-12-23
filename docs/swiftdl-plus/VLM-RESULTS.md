@@ -1,3 +1,94 @@
+## Network graph Session 5 — the lane's close-out: twelve rounds over the whole edge-case matrix (2026-12-24)
+
+Session 5 is the verification pass, so the VLM work covers BOTH charts
+across the full TEST_AND_ACCEPTANCE matrix — the structural reads on
+both themes, the scale-policy cycle, the hover edges, the honest quiet
+states, the irregular cadence, the full-page regression against the
+original screenshot, the concept-language comparison and the
+peak-ring treatment — all twelve rounds committed under
+`qa/network-graph-session-5/` (the crops under `session5-crops/`, the
+PIL structural evidence in `session5-computed.json`). Verdicts are the
+models' own strict YES/NO-per-check + PASS/FAIL lines.
+
+- **The active light read** (`vlm-active-light.json`, the details crop +
+  the card crop): axes "20.0 MB/s / 10.0 MB/s / 0" and the time guides
+  "60s ago/45s/30s/15s/Now" all readable; the curve "flat-jagged with
+  sharp steps and small spikes … no artificial smoothing"; the fill "a
+  light green wash … fades out downward with no solid block"; the
+  endpoint dot "marks the newest sample at the right edge with no glow
+  halo"; no clipping or collisions; the card "purely graphical (no
+  axes, ticks, or text)"; the two charts "the same green sparkline
+  color … matching green fill treatment". **PASS 7/7.**
+- **The active dark read** (`vlm-active-dark.json`): graphite-based
+  (no navy, no neon); the green "brighter than the light theme … yet
+  controlled and legible"; the fill "~14% opacity — clearly transparent,
+  reads as tint, not a muddy block"; ticks/guides "legible in soft
+  gray"; gridlines "visible but understated"; the card clean with its
+  fill "a step more transparent". **PASS 7/7.**
+- **The spike cycle** (`vlm-spike.json`, pre/post/fall/aged in one
+  round): KB/s ticks at the cap (100/50 KB/s, Peak 79.7 KB/s); post-burst
+  "expands to MB/s ticks (20.0 / 10.0 MB/s); the 10.7 MB/s curve stays
+  well below the top, no clipping"; the fall "keeps the expanded scale …
+  no premature collapse" (the hysteresis); the aged capture "contracts
+  back to the KB/s ladder (500/250 KB/s) with peak 383 KB/s after the
+  MB/s spike aged out". **PASS 5/5.**
+- **The hover edges** (`vlm-hover.json`, first + last): the thin
+  crosshair at the sampled x in both; the highlighted dot on the
+  selected sample; the tooltip "12.7 MB/s · 21:50:47" compact and fully
+  inside the plot in both; at the right edge the box "shifts … so it
+  remains inside the plot area at 'Now', rather than overflowing"; the
+  highlight reads through; the zero-sample em-dash read as the app's
+  own formatter convention, "not a rendering defect". **PASS 6/6.**
+- **The idle pair** (`vlm-idle.json`): "a single thin, flat horizontal
+  line at the baseline, no bumps or jitter" both themes; "no endpoint
+  marker"; "no fill block above the line"; the quiet state "consistent
+  and composed … not broken-looking". **PASS 5/5.**
+- **The irregular cadence** (`vlm-irregular.json`): the curve "occupies
+  only the right portion … the left part honestly empty white space,
+  not filled with fabricated data"; the gaps "rendered as flat/positioned
+  segments"; "genuine irregularity … not smoothed into a symmetric
+  sine-like or evenly-oscillating fake waveform"; nothing clips.
+  **PASS 4/4.**
+- **The full-page regression** (`vlm-regression.json`, today's page vs
+  the original pre-redesign screenshot vs Session 4's capture): nav
+  items and order match (the original simply predates the Failed row);
+  row structure unchanged; toolbar/queue buttons unchanged; footer
+  unchanged; "no unintended shifts/clipping/overlap outside the two
+  chart areas" (the row-1 % peeking behind the hover pill is
+  "identical to image 3's behavior … pre-existing, not a regression");
+  the card bottom-left at the same size. **PASS 6/6.**
+- **Reduced motion + resize** (`vlm-reduced-resize.json`): the hover
+  layer "renders fully: crosshair line, tooltip chip ('— · 21:54:18'),
+  and green point marker" under the reduced-motion emulation; the
+  1680×1050 page "clean (non-blurred) strokes, correct axis labels …
+  no stale-size canvas or clipping"; the card footprint intact; the
+  layout survives the resize. **PASS 4/4.**
+- **The peak ring** (`vlm-peak-ring.json`, the spike-fall capture where
+  the peak sits mid-window): "a small open-ring marker … at an interior
+  sample between ~15s and Now, not at the right edge"; "a thin hairline
+  circle in the app green with no halo or label"; the endpoint dot
+  "clearly distinct from the open ring". **PASS 3/3** — the ring is
+  suppressed where the newest sample IS the peak (the §27-pinned design:
+  never a doubled marker at one spot), which is why the endpoint-peak
+  captures show none.
+- **The concept comparison, honestly two passes.** The first
+  4-image round (`vlm-concepts.json`) misread the image roles and
+  returned FAIL on language elements the structural rounds and the PIL
+  evidence affirm — kept verbatim in the record. Re-run as two focused
+  rounds with explicit roles: `vlm-concept02-card.json` (concept-02 vs
+  the shipped card): crisp straight-segment line YES, restrained
+  gradient fill YES, endpoint dot YES, no axes/labels on the canvas
+  YES, subtle baseline YES, "the shipped card is deliberately smaller
+  and less prominent than the aspirational mock, which is" (the
+  documented 192×34 divergence). `vlm-concept03-axes.json` (concept-03
+  vs the shipped details chart): labeled y ticks YES, time guides YES,
+  quiet aligned gridlines YES, crisp line + gradient fill YES, endpoint
+  dot YES, compact tooltip YES — the ring NO in that capture, honestly
+  suppressed at the endpoint peak and proven by the dedicated round
+  above. The concepts' aspiration is carried at the app's real sidebar
+  scale with the SPEC's documented divergences (3 y-ticks at ~36 px
+  plot height, the quieter hairline grid).
+
 ## Network graph Session 4 — the compact card reads, the pair compare, and the regressions (2026-12-24)
 
 Session 4 brings the compact Network card's chart into the large

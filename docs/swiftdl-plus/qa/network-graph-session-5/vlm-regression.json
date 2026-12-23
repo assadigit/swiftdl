@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**(1) Left nav items & order:** YES — All downloads, In progress, Download later, Completed, Failed, then Types (Video, Music, Programs, Compressed, Documents, Images, Other). Matches image 3 exactly and matches image 2's order (image 2 simply has no \"Failed\" row since nothing had failed yet — an item-count difference, not a layout change).\n\n**(2) Download row structure:** YES — icon tile, name + format badge, meta line (size / downloaded / speed or status), right-side percent, striped progress bar, and hover action pills all match images 2 and 3.\n\n**(3) Toolbar & queue command buttons:** YES — New download, Start queue, Pause queue, Resume queue, Running · N active, Clear list; same order, style, and placement.\n\n**(4) Footer:** YES — Settings at bottom-left; Show in folder / Pause / … with \"Preview · simulated downloads\" caption at bottom-right, matching image 3.\n\n**(5) Unintended shifts/clipping/overlap outside the two chart areas:** YES (none found) — the only partial clipping (row 1's \"42%\" peeking behind the hover pill and the update banner) is identical to image 3's \"44%\" behavior, so it's pre-existing, not a regression. Right panel, banner, search bar, and sidebar all sit in the same positions as image 3.\n\n**(6) Network card:** YES — bottom-left, same card size (~222 px wide), same internal structure (label, No limit pill, big MB/s value, mini sparkline chart, \"N active · GB left\" line) as image 3; only the live values differ.\n\n**Verdict: PASS**",
+        "reasoning_content": "Check each item.\n\n1) Left nav: Image1 has All downloads, In progress, Download later, Completed, Failed, Types (Video, Music, Programs, Compressed, Documents, Images, Other). Image2 lacks \"Failed\" (original). Image3 matches. Original image2 also shows Programs instead of... image2: Video, Music, Programs, Compressed, Documents, Images, Other. Image1 has Documents before Images, same order. Image2 also Documents before Images. So order unchanged. YES.\n\n2) Download rows structure: same. YES.\n\n3) Toolbar buttons: New download, Start queue, Pause queue, Resume queue, Running · N active, Clear list — same. YES.\n\n4) Footer: Settings bottom-left, Show in folder / Pause / ... bottom-right — same. No footer text otherwise. YES.\n\n5) Check overlaps: first row's percent \"42%\" is clipped under the update banner (row's percent hidden behind pill buttons row? In image1 the 42% appears clipped by the hover actions pill at top overlapping percent area — actually percent 42% is partially overlapped by the actions pill \"…\"). That's within download rows, not chart area. Chart areas = Speed chart in right panel and Network mini chart. The 42% clipping at top row: in image3 also 44% similar position. In image1 it looks clipped by pill. It's outside chart areas — check image3: also \"44\" partially cut. Same. Other shifts: sidebar layout fine. The bottom completed rows in image1 not clipped. YES.\n\n6) Network card bottom-left same size as image3: both ~222px wide, same position. YES.\n\nPASS.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798063645,
+  "id": "20261224060712ed454b450ace4b24",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261224060712ed454b450ace4b24",
+  "usage": {
+    "completion_tokens": 710,
+    "completion_tokens_details": {
+      "reasoning_tokens": 350
+    },
+    "prompt_tokens": 4633,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 5343
+  }
+}

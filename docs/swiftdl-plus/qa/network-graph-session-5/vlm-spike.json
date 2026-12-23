@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "(1) YES — image 1 shows KB/s ticks (100 KB/s, 50.0 KB/s), peak 79.7 KB/s.\n(2) YES — image 2 expands to MB/s ticks (20.0 / 10.0 MB/s); the 10.7 MB/s curve stays well below the 20.0 MB/s top, no clipping.\n(3) YES — image 3 keeps the expanded MB/s scale (20.0/10.0 MB/s) with the peak still displayed at 10.7 MB/s, no premature collapse.\n(4) YES — image 4 contracts back to the KB/s ladder (500/250 KB/s) with peak 383 KB/s after the MB/s spike aged out.\n(5) YES — all axes and labels are legible, no overlapping ticks or clipped text.\n\nPASS",
+        "reasoning_content": "Check: image 2 peak 10.7 MB/s with top tick 20.0 MB/s, curve below top — yes. Image 4 peak 383 KB/s, ticks 500/250 KB/s. All yes.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798063606,
+  "id": "202612240606415e0fa9a5ee8b46af",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612240606415e0fa9a5ee8b46af",
+  "usage": {
+    "completion_tokens": 231,
+    "completion_tokens_details": {
+      "reasoning_tokens": 50
+    },
+    "prompt_tokens": 496,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 727
+  }
+}

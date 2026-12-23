@@ -4437,3 +4437,98 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     TEST-RESULTS / VLM-RESULTS "Network graph Session 4", NEXT-SESSION
     rewritten for Session 5 (the lane's integration/perf/visual QA
     close-out).
+
+89. **Network graph Session 5 — the lane's integration/perf/visual QA
+    close-out; the network-graph lane is COMPLETE (the pack's Session 5,
+    2026-12-24).** The verification pass over BOTH finished charts:
+    **zero code changes** — the lane's Sessions 1–4 shipped the code,
+    Session 5 verified it and shipped only records (the identical bundle
+    hash `main-CaCA3Dis.js` before and after the QA is the honest
+    no-source-change proof; the §27 contract group stays "Sessions 1–4"
+    — a QA-only session flips nothing). The sandbox had FULLY recycled a
+    third time (no cargo, no sysroot, no node_modules, no /tmp, no repo
+    clone, no token file), so recovery ran first: the fine-grained
+    token restored out-of-repo at `/home/z/my-project/.github-token`
+    (gitignored, never echoed, never committed), the repo re-cloned from
+    the remote truth and verified at exactly the Session-4 head
+    `5fafaf8` (the remote tip), then the environment rebuilt per
+    SETUP-RUST-ENV.md (rustup stable, the sysroot debs with gtk OK /
+    webkit OK / alsa OK, the `libdbus-1.a` removal, npm ci clean) and
+    the QA tooling recreated from NEXT-SESSION's operational notes
+    (session5-capture.sh + session5-crops.py + session5-vlm.sh under
+    /home/z/my-project/scripts/ — the double-encoded eval JSON parsed
+    twice as always). **The battery ran green on both sides**: build +
+    check (12 contract groups), `node tools/test_extension.cjs`, cargo
+    **165/0/11** exactly (149/0/11 Windows-only ignored + 16/0/0
+    engine). **The TEST_AND_ACCEPTANCE edge-case matrix ran end to end
+    on the live mock** into `qa/network-graph-session-5/` (23
+    PIL-verified captures + the probes log + the computed JSON + 20
+    crops, 1440×900): idle (`?queue=idle`, the honest flat line both
+    themes), active stable with multiple concurrent downloads (the
+    #84 scopes hold: aggregate 32.6 MB/s vs the selected item's 10.5),
+    paused (the aggregate zero-push within one tick; +62 s the Speed
+    section honestly settles to its hidden quiet state), completed and
+    failed (quiet sections, nothing fabricated), very low KB/s (the
+    card's own limit chip → 256 KiB/s: 248–251 KB/s aggregate, KB/s
+    ticks both charts), the short startup boot state, **the spike cycle
+    on the deterministic `?video` harness** — the chart.ts scale policy
+    proven numerically end to end: Peak 79.7 KB/s under the cap → burst
+    → 10.7 MB/s with IMMEDIATE expansion and no clipping → the fall
+    HOLDING the expanded top through the ×2.5 hysteresis → +62 s the
+    peak ages out and the ladder CONTRACTS back to KB/s (Peak 383 KB/s)
+    — irregular cadence (video steps at ~0.15 s/5 s/12 s/13 s/30 s gaps,
+    positions by elapsed time, never evenly-spaced fakes), the long
+    telemetry gap, the resize matrix (1200×800 / 1680×1050, footprints
+    192×34 + 319×56 preserved, no stale canvases), theme switching
+    mid-session with both charts live (the token tables flipping in the
+    probes; the reload-per-theme captures honoring the dark-after-reload
+    trap), the hover edges (crosshair columns at the exact sample
+    positions 258/256/312, zero crosshair columns in every non-hover
+    capture, the tooltip flipping inside the plot at the right edge —
+    143 tooltip-text px vs 9 on the honest zero's em-dash, pointer-leave
+    dismissal, the nearest-real-sample policy honestly selecting the
+    window's first sample) and reduced motion (emulated, the hover
+    layer instant, the CSS guards holding). **The engineering checks**:
+    bounded storage (§27's model tests assert the time-bounded
+    retention on both histories; the runtime read is a flat heap
+    plateau 5.5→5.1→5.0→5.2→4.8→5.1 MB over 100 s, `canvases:1`
+    throughout) and no duplicate listeners (the instrumented 5-selection
+    rebuild storm counting exactly 16 registrations = 4 fresh canvas
+    builds × 4 listeners, the same-key re-selection adding zero — the
+    listener set dies with each replaced canvas). **The visual pass**:
+    the card-region means against the Session-4 captures (idle light
+    +0.09, idle dark −0.05, active dark −0.56, active light +2.05 with
+    different live digits in the band; page-wide means within 0.8 —
+    inside the recorded ~2 timestamp-shift band) and the full-page VLM
+    regression round: nav, rows, toolbar, footer and card position
+    unchanged against BOTH the original screenshot and the Session-4
+    capture. **Twelve VLM rounds** (all under
+    `qa/network-graph-session-5/`): the structural reads both themes
+    (7/7 + 7/7), the spike cycle (5/5), the hover edges (6/6), the idle
+    pair (5/5), the irregular cadence (4/4), the full-page regression
+    (6/6), reduced-motion + resize (4/4), the peak ring on a mid-window
+    peak (3/3 — the ring suppressed where the newest sample IS the peak,
+    the §27-pinned never-doubled-marker design), and the concept
+    comparison run honestly twice: the first 4-image round misread the
+    image roles and FAILED (`vlm-concepts.json`, kept verbatim), the
+    re-run as two focused role-labeled rounds confirms concept-02's
+    line/fill/dot/baseline language on the card and concept-03's
+    axes/guides/gridline anatomy on the details chart at the app's real
+    sidebar scale. One operational trap recorded: agent-browser's
+    hardware-level mouse events do not land on the app's handlers in
+    this headless build — selection and clicks ride the sanctioned
+    dispatched MouseEvent/PointerEvent with real client coordinates
+    (the NEXT-SESSION "dispatch the mousedown or use the real pointer"
+    note, now the proven path). **The pack's five sessions are all
+    shipped and verified; the network-graph lane is COMPLETE.** The
+    changelog's five [Unreleased] entries are consolidated into the
+    lane's closing shape (the queue-control pack's consolidation
+    pattern). The standing next step is the owner's "release it": the
+    `release_json_maps_to_the_update` fixture sits at **v0.13.5**, one
+    version above the app, with [Unreleased] holding the lane's
+    consolidated entries; the release lane follows the spec's release
+    process and the standing Actions-capacity wall note (fourteen tags
+    hold the macOS/Linux installers pending). Records: PROGRESS /
+    TEST-RESULTS / VLM-RESULTS "Network graph Session 5", CHANGELOG
+    [Unreleased] consolidated, NEXT-SESSION rewritten for the post-lane
+    state.

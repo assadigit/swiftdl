@@ -320,6 +320,86 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | Post-plan owner-directed | 12.1 Classic striped progress bar | **Complete** (this commit — the striped pack, on top of 11.5's RM fix / 0.9.4: the per-download window's bar becomes the classic macOS striped treatment — emerald #168C50 base, #35C879/#239F5D 135deg bands crawling exactly one 30px period per 1s, no wave/reflection/glow; paused amber + failed red as static stripes; queued/done untouched; the indeterminate band kept the clean flat idiom; CSS + §17 contract rewrite; VLM SHIP 0C/0M confirmed after triage) |
 
 
+## Network graph Session 5 — the lane's integration/perf/visual QA close-out (2026-12-24)
+
+The pack's Session 5 (IMPLEMENTATION_PLAN + TEST_AND_ACCEPTANCE): the
+full verification pass over BOTH finished charts — **zero code changes**
+(the lane's Sessions 1–4 shipped the code; this session verified it and
+shipped only records), zero Rust, zero extension. The sandbox had FULLY
+recycled a third time — no cargo, no sysroot, no node_modules, no /tmp,
+no repo clone, no token file — so recovery ran first: the fine-grained
+token restored out-of-repo (gitignored, never echoed, never committed),
+the repo re-cloned from the remote truth and verified at exactly the
+Session-4 head `5fafaf8` (the remote tip), then rustup + the sysroot +
+npm ci rebuilt per SETUP-RUST-ENV.md (gtk OK / webkit OK / alsa OK,
+`libdbus-1.a` removed) and the QA tooling recreated from NEXT-SESSION's
+operational notes (session5-capture.sh + session5-crops.py +
+session5-vlm.sh; agent-browser eval's double-encoded JSON parsed twice
+as always). The battery ran green on BOTH sides of the QA with the
+identical bundle hash `main-CaCA3Dis.js` before and after — the honest
+no-source-change proof — cargo **165/0/11** exactly (149/0/11 +
+16/0/0), extension tests exit 0, check exit 0 (12 contract groups
+including the §27 "Sessions 1–4" group, which no QA-only session flips).
+
+The TEST_AND_ACCEPTANCE edge-case matrix ran **end to end on the live
+mock** into `qa/network-graph-session-5/` (23 captures + the probes
+log + the computed JSON + 20 crops, all 1440×900): no-active-downloads
+(`?queue=idle`, honest flat line both themes), active stable with
+multiple concurrent downloads (aggregate 32.6 MB/s vs the selected
+item's own 10.5 MB/s — the #84 scopes hold), paused (aggregate
+zero-push within one tick; +62 s the Speed section settles to its
+hidden quiet state — never fabricated samples), completed and failed
+items (quiet sections, no samples fabricated), very low KB/s speeds
+(the card's own limit chip → 256 KiB/s: 248–251 KB/s aggregate, KB/s
+ticks on both charts), the short startup boot state, **the spike cycle
+on the deterministic `?video` harness** (79.7 KB/s → burst → 10.7 MB/s
+Peak with immediate scale expansion and no clipping → the fall holding
+the expanded top through the ×2.5 hysteresis → +62 s the peak ages out
+and the ladder contracts back to KB/s — the scale policy proven
+numerically end to end, Peak 79.7 KB/s → 10.7 MB/s → 10.7 MB/s →
+383 KB/s), irregular sample cadence (video steps at ~0.15 s / 5 s /
+12 s / 13 s / 30 s gaps — positions by elapsed time, never evenly
+spaced fakes), the long telemetry gap, the resize matrix (1200×800 /
+1680×1050: footprints preserved 192×34 + 319×56, no stale canvases),
+theme switching mid-session with both charts live (light→dark→light,
+token tables flipping in the probes), the hover edges (crosshair at
+the exact sample columns 258/256/312, the tooltip flipping inside the
+plot at the right edge, pointer-leave dismissal, the nearest-real-
+sample policy honestly selecting the window's first sample — a real
+zero reading the app's em-dash), and reduced motion (emulated, hover
+layer instant, CSS guards holding).
+
+The engineering checks: **bounded storage** (§27's model tests assert
+the time-bounded retention on both histories; the runtime read is a
+flat heap plateau 5.5→5.1→5.0→5.2→4.8→5.1 MB over a 100 s live run,
+`canvases:1` throughout) and **no duplicate listeners** (the page
+instrumented, then a 5-selection rebuild storm: exactly 16
+registrations = 4 fresh canvas builds × 4 listeners, the same-key
+re-selection adding zero — the listeners die with each replaced
+canvas). The visual pass: the card-region means against the Session-4
+captures (idle light +0.09, idle dark −0.05, active dark −0.56, active
+light +2.05 with different live digits in the band), page-wide means
+within 0.8, and the full-page VLM regression round reading nav, rows,
+toolbar, footer and card position unchanged against BOTH the original
+screenshot and the Session-4 capture. Twelve VLM rounds total (the
+concept round's first 4-image pass misread the image roles — kept
+verbatim as a FAIL — and was re-run as two focused role-labeled rounds
+that confirm the concept language at the app's real scale, plus the
+dedicated peak-ring round proving the mid-window ring the
+endpoint-peak captures honestly suppress). One operational trap
+recorded for the next session: agent-browser's hardware-level mouse
+events do not land on the app's handlers in this headless build —
+selection and clicks ride the sanctioned dispatched
+MouseEvent/PointerEvent with real client coordinates.
+
+**The network-graph lane is COMPLETE** — the pack's five sessions all
+shipped and verified. Records: TEST-RESULTS / VLM-RESULTS "Network
+graph Session 5", DECISIONS #89, CHANGELOG [Unreleased] consolidated
+into the lane's closing shape, NEXT-SESSION rewritten for the
+post-lane state (the next owner word is "release it" — the
+`release_json_maps_to_the_update` fixture sits at v0.13.5, one version
+above the app).
+
 ## Network graph Session 4 — the compact Network card and theme polish (2026-12-24)
 
 The pack's Session 4 (IMPLEMENTATION_PLAN + SPEC §8 + DESIGN_STANDARDS

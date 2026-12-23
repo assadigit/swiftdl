@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Labeled y ticks with unit convention — YES: the shipped chart shows \"20.0 MB/s\", \"10.0\", \"0\" on the left, matching the mock's axis-labeling convention albeit at three ticks.\nX time guides ending at Now — YES: \"60s ago / 45s / 30s / 15s / Now\" labels run left-to-right terminating at the current sample, as in the mock.\nQuiet hairline gridlines aligned to divisions — YES: faint vertical lines align with the time divisions and a subtle baseline sits at 0, echoing the mock's restrained grid.\nCrisp straight-segment green line with gradient fill — YES: the chart draws a thin green polyline with a soft green fade-to-transparent fill beneath it, same treatment as the mock.\nEndpoint dot — YES: a solid green dot marks the latest sample at the right edge, consistent with the mock's end marker.\nRestrained peak ring on the visible-window peak — NO: the peak is surfaced only as header text (\"Peak 13.3 MB/s\") and there is no ring/circled marker on the peak point itself, unlike the mock's hover-ringed peak treatment.\nCompact tooltip with speed + wall-clock — YES: a small dark pill reads \"12.7 MB/s · 21:50:47\", pairing speed value with wall-clock time per the mock's tooltip pattern.\n\nVerdict: PASS",
+        "reasoning_content": "Compare shipped crop to mock anatomy. Shipped: y ticks 20.0, 10.0, 0 MB/s (labeled with unit), x labels 60s ago–Now, gridlines, green line with fill, endpoint dot, peak label \"Peak 13.3 MB/s\", tooltip 12.7 MB/s · 21:50:47. Peak ring? No visible ring on peak in shipped; peak shown as header text, no dot ring on the window peak. Judge accordingly.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798063719,
+  "id": "20261224060831eeb12b2152dc4e90",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261224060831eeb12b2152dc4e90",
+  "usage": {
+    "completion_tokens": 398,
+    "completion_tokens_details": {
+      "reasoning_tokens": 107
+    },
+    "prompt_tokens": 2361,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2759
+  }
+}

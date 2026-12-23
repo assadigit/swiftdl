@@ -7,71 +7,49 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
-- **The compact Network card's graph now speaks the large chart's
-  language.** The card's 192×34 sparkline keeps its dimensions, its
-  prominent live speed, the limit chip and the footer text, but the
-  curve itself was rebuilt: it is time-mapped over the same moving
-  60-second window as the details Speed graph (every sample lands where
-  its own arrival time puts it — the old evenly-spaced-samples look and
-  its full-width stretching of short histories are gone), it draws with
-  the same crisp straight-segment character and the same green
-  gradient-fill treatment as the large chart (the fill inconsistency
-  between the two charts is resolved), it gained a subtle baseline with
-  a faint midpoint hint (no axes and no tick labels — the big number
-  stays the information) and a small endpoint marker on the newest real
-  sample. The light and dark themes are tuned independently: the dark
-  fill runs a step more transparent so the graphite surface stays
-  clean instead of muddying. The honest idle behavior is untouched — at
-  zero activity the card still settles to its flat real baseline with
-  no fill and no marker, and the chart stays purely decorative
-  (aria-hidden, no hover inspection in the card; the details graph
-  keeps the inspection layer).
-- **The details Speed graph's values are now inspectable.** Hovering
-  (or focusing the chart and using the arrow keys) picks the nearest
-  REAL measured sample by time — never an invented in-between point —
-  and draws a thin crosshair through the plot with a compact tooltip
-  carrying that sample's exact speed and its own wall-clock timestamp,
-  plus a highlighted dot on the curve. The tooltip stays inside the
-  chart's plot area (it flips sideways near the edges rather than
-  covering the axis labels or spilling out), it never buries the point
-  it describes, and it disappears the moment the pointer leaves or the
-  sample ages out of the rolling window. The chart is now keyboard
-  reachable — arrow keys step through the window's actual samples,
-  Escape clears the selection without closing the details panel, and a
-  screen-reader label narrates the inspection — while the Speed and
-  Peak headers remain the always-readable truth. Nothing animates in
-  this layer, so reduced-motion users get the same instant inspection.
-- **The details Speed graph is now a labeled chart.** The plain line
-  grew real axes inside the same 319×56 footprint: y-tick labels on a
-  left gutter (0, half, top — values rounded so the axis reads in the
-  app's own KB/s / MB/s units), time guides under the baseline
-  (60s ago / 45s / 30s / 15s / Now), and quiet hairline gridlines at
-  the divisions. **The y scale is dynamic but calm**: it expands the
-  moment real speed would crowd the top, holds through ordinary
-  fluctuation, and only contracts after the traffic has genuinely
-  fallen away — so the axis never breathes with noise, and the curve
-  never touches the top border. The line keeps its crisp
-  straight-segment character, the fill under it settles into the soft
-  green gradient the Network card already speaks, a live endpoint dot
+- **The network speed graphs are rebuilt — both of them, in one shared
+  language.** The details panel's Speed graph and the compact Network
+  card's sparkline now plot only real, time-stamped speed measurements
+  over a genuinely moving 60-second window: every sample lands where its
+  own arrival time puts it, old samples leave the left edge as the
+  window advances, and nothing is ever invented, interpolated or frozen
+  on screen. While a download is paused, finished or failed, its old
+  samples age out and the graph settles to its quiet "no data yet"
+  state — and at idle the card keeps its honest flat real baseline,
+  with no fill and no marker.
+- **The details Speed graph is now a labeled, inspectable chart** in the
+  same 319×56 footprint. It grew real axes — y-tick labels in the app's
+  own KB/s / MB/s units, time guides (60s ago / 45s / 30s / 15s / Now)
+  and quiet hairline gridlines — with a y scale that is dynamic but
+  calm: it expands the moment real speed would crowd the top, holds
+  through ordinary fluctuation, and only contracts after the traffic
+  has genuinely fallen away, so the axis never breathes with noise and
+  the curve never clips. Hovering (or focusing the chart and using the
+  arrow keys) picks the nearest REAL measured sample by time and draws
+  a thin crosshair with a compact tooltip carrying that sample's exact
+  speed and its own wall-clock timestamp; the tooltip flips sideways
+  near the edges instead of spilling out or covering the axis labels,
+  it disappears the moment the pointer leaves or the sample ages out,
+  and a screen-reader label narrates the inspection while the Speed and
+  Peak headers stay the always-readable truth. A small endpoint dot
   tracks the newest sample at "Now", and a restrained open ring marks
-  the visible-window peak the "Peak" label states. Selecting a
-  different download starts the scale fresh — no inherited axis.
-- **The details Speed graph now keeps a true rolling 60-second window.**
-  Speed samples are stamped with their arrival time and retained by age
-  rather than by count, so the window genuinely advances: while a
-  download is paused, finished or failed, its old samples age out and
-  the Speed section settles to its quiet "no data yet" state instead
-  of showing a stale curve — never invented samples, never a frozen
-  picture of traffic that stopped. **Peak follows the window**: the
-  label reads the highest real sample inside the visible 60 seconds,
-  so it steps down as old peaks leave the window instead of sitting
-  at a long-gone spike.
-- **The Network card's history rides the same time-bounded model.**
-  The aggregate's timeline — including its live idle zeros — is now
-  stamped and aged the same way, so the compact chart's window also
-  moves by time even when the event cadence is irregular; its look
-  while downloading and its honest flat line at idle are unchanged,
-  and the sample memory stays bounded over the app's lifetime.
+  the visible-window peak the "Peak" label states — **Peak follows the
+  window**, stepping down as old spikes leave it instead of sitting at
+  a long-gone high.
+- **The compact Network card now speaks the same language** — the same
+  crisp straight-segment curve and green gradient fill as the large
+  chart, the same time-mapped window (short histories honestly occupy
+  their true span near "Now" instead of stretching across the card),
+  plus a subtle baseline and a small endpoint marker on the newest real
+  sample — without the analytical density: no axes, no tick labels, no
+  canvas text, the big number stays the information. The light and dark
+  themes are tuned independently: the dark fill runs a step more
+  transparent so the graphite surface stays clean instead of muddying.
+  The accessibility split is unchanged — the card stays decorative
+  (aria-hidden, no hover inspection), the details graph carries the
+  inspection layer — sample memory stays bounded over the app's
+  lifetime, and reduced-motion users get the same instant, motionless
+  rendering everywhere.
 
 ## [0.13.4] - 2026-12-23
 

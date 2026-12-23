@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "<html>\n<body style=\"font-family:sans-serif;background:#faf9f7;max-width:760px;margin:40px auto;padding:24px;\">\n<h1 style=\"font-size:20px;font-weight:700;\">Evidence verification: reduced-motion hover layer + 1680×1050 resize</h1>\n<ol style=\"line-height:1.9;font-size:15px;\">\n<li><b>YES</b> — Image 1's hover layer renders fully: crosshair line, tooltip chip (\"— · 21:54:18\"), and green point marker are all present instantly; no intermediate frames, lag streaks, or motion artifacts visible, consistent with prefers-reduced-motion.</li>\n<li><b>YES</b> — Image 2's charts redraw cleanly at 1680×1050: both the inspector \"Speed\" sparkline and the footer Network mini-chart occupy their full panel widths with sharp (non-blurred) strokes, correct axis labels (20.0 / 10.0 MB/s, 60s→Now), and no stale-size canvas or clipping at the right edge.</li>\n<li><b>YES</b> — Card footprint intact in both: download rows keep icon, name, badge, size/speed columns, striped progress bar, and right-aligned percentage; the inspector card and Speed/Details panels retain padding and borders without squashing.</li>\n<li><b>YES</b> — Layout survives resize unchanged: sidebar nav (All downloads / In progress / Download later / Completed / Failed + Types list), top toolbar, update banner, main rows, right inspector, and footer bar (Show in folder / Pause / Preview note) all remain in the same structure with the Network card anchored bottom-left.</li>\n</ol>\n<p style=\"margin-top:24px;font-size:18px;font-weight:800;\">Verdict: PASS</p>\n</body>\n</html>",
+        "reasoning_content": "User asks for verification analysis, not code. But system says output must start with <html>...? Actually the instruction applies when building apps. Here it's an evidence check request. Ambiguous — but the system prompt strongly says output starts with <html> and ends </html>. I could wrap the verdict analysis in an HTML page. Safer: produce a minimal HTML page with the YES/NO checks and verdict.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798063666,
+  "id": "20261224060736c8dbc0f52d074f38",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261224060736c8dbc0f52d074f38",
+  "usage": {
+    "completion_tokens": 485,
+    "completion_tokens_details": {
+      "reasoning_tokens": 86
+    },
+    "prompt_tokens": 2505,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2990
+  }
+}
