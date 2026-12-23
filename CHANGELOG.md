@@ -4,7 +4,7 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.13.5] - 2026-12-24
 
 ### Changed
 - **The network speed graphs are rebuilt — both of them, in one shared
@@ -1299,7 +1299,8 @@ uses [Semantic Versioning](https://semver.org/).
 [0.11.0]: https://github.com/assadigit/swiftdl/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/assadigit/swiftdl/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/assadigit/swiftdl/compare/v0.9.13...v0.10.0
-[Unreleased]: https://github.com/assadigit/swiftdl/compare/v0.13.4...HEAD
+[Unreleased]: https://github.com/assadigit/swiftdl/compare/v0.13.5...HEAD
+[0.13.5]: https://github.com/assadigit/swiftdl/compare/v0.13.4...v0.13.5
 [0.13.4]: https://github.com/assadigit/swiftdl/compare/v0.13.3...v0.13.4
 [0.13.3]: https://github.com/assadigit/swiftdl/compare/v0.13.2...v0.13.3
 [0.13.2]: https://github.com/assadigit/swiftdl/compare/v0.13.1...v0.13.2
