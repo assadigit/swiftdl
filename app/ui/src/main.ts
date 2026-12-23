@@ -306,6 +306,10 @@ let qPending: QueuePending | null = null;
 let qPauseWatch: number[] | null = null;
 let qLastWord = "";
 const qBtn = { start: $("btn-q-start"), pause: $("btn-q-pause"), resume: $("btn-q-resume") } as const;
+// Session 14 (the owner's ask): the far-right Clear list command — the
+// same can-it-act rule as the three queue commands (disabled while
+// nothing is completed).
+const qClear = $("btn-q-clear");
 $("q-clock").innerHTML = icon("clock");
 
 function renderQueue() {
@@ -314,6 +318,9 @@ function renderQueue() {
   qBtn.start.disabled = !view.canStart;
   qBtn.pause.disabled = !view.canPause;
   qBtn.resume.disabled = !view.canResume;
+  // Session 14: Clear list acts exactly where it can — some completed
+  // download to remove — and rests disabled otherwise.
+  qClear.disabled = !state.items.some((i) => i.status === "completed");
   // Tooltips: the pack's fixed texts, with the schedule's next start riding
   // the Start tooltip while a closed window is what holds the queue back
   // (spec §3.3's "disabled with next-start tooltip").
@@ -322,7 +329,12 @@ function renderQueue() {
     : "Start the queue — waiting and Download later downloads";
   const st = $("q-status");
   st.className = `q-status ${view.state}`;
-  $("q-dot").hidden = view.state === "scheduled";
+  // Session 14 (the owner's ask): idle sleeps — the grey "Z zz" glyph
+  // takes the dot's place while the queue is idle; every other state
+  // keeps its own mark (running the breathing dot, paused the amber dot,
+  // scheduled the clock, the transitions the fast pulse).
+  $("q-dot").hidden = view.state === "scheduled" || view.state === "idle";
+  $("q-zzz").hidden = view.state !== "idle";
   $("q-clock").hidden = view.state !== "scheduled";
   $("q-text").textContent = view.counts ? `${view.word} · ${view.counts}` : view.word;
   // The live region carries the state word alone, and only when it actually
@@ -380,15 +392,20 @@ function makeRow(id: number): RowEl {
   // metrics, then the full-width striped bar below. Session 10
   // (ROW-CTA-GUIDE-POLISH-SPEC §4): the % — "the most important
   // information for that row", the owner's ranking — leaves line 1 and
-  // becomes the row's right-hand block, vertically centered beside the
-  // text stack in its own .rpct slot. Completed rows keep the compact 2.2
+  // becomes the row's right-hand block in its own .rpct slot. Session 14
+  // (the owner's dd.png rectangle): the % block moves OUT of .r-lines into
+  // the row's own third grid column — the reserved pill gutter — so the %
+  // (with the remaining time beneath it, updatePct) sits at the card's
+  // right edge where the owner drew it; the hover pill floats over the
+  // same zone and covers it while it shows, the covering idiom the
+  // compact rows always had. Completed rows keep the compact 2.2
   // single-line form (no bar, no % — the corner check is the success
   // indication). The .r-act pill floats over the reserved right zone,
   // covering no text; the .r-handle grip (Session 3) is the waiting rows'
   // drag affordance — revealed on hover/focus only, a real button so the
   // keyboard path rides the same reorder command as the mouse (arrow keys
   // move, Enter opens the menu).
-  el.innerHTML = `<button type="button" class="r-handle" hidden title="Reorder in queue — drag, or use the arrow keys">${icon("grip")}</button><span class="r-tile"><span class="r-type"></span><span class="r-status"></span></span><div class="r-lines"><div class="r-text"><div class="r-main"></div><div class="r-meta"></div></div><span class="rpct"></span></div><div class="r-bar" hidden></div><div class="r-act"></div>`;
+  el.innerHTML = `<button type="button" class="r-handle" hidden title="Reorder in queue — drag, or use the arrow keys">${icon("grip")}</button><span class="r-tile"><span class="r-type"></span><span class="r-status"></span></span><div class="r-lines"><div class="r-text"><div class="r-main"></div><div class="r-meta"></div></div></div><span class="rpct"></span><div class="r-bar" hidden></div><div class="r-act"></div>`;
   const handle = el.firstElementChild as HTMLElement;
   const tile = el.children[1] as HTMLElement;
   const lines = el.children[2] as HTMLElement;
@@ -396,8 +413,10 @@ function makeRow(id: number): RowEl {
   handle.setAttribute("aria-label", "Reorder in queue — drag, or use the arrow keys");
   // Seven slots: type, status, r-main, r-meta, rpct, bar, act — the %
   // got its own slot (Session 10 §4) so its text and state class update
-  // per tick through the same _k cache as every other slot.
-  el._c = [tile.children[0] as HTMLElement, tile.children[1] as HTMLElement, text.children[0] as HTMLElement, text.children[1] as HTMLElement, lines.children[1] as HTMLElement, el.children[3] as HTMLElement, el.children[4] as HTMLElement]; el._k = [];
+  // per tick through the same _k cache as every other slot. Session 14:
+  // rpct is a direct child of the row now (the gutter column), so the
+  // slot indices count it among the row's children.
+  el._c = [tile.children[0] as HTMLElement, tile.children[1] as HTMLElement, text.children[0] as HTMLElement, text.children[1] as HTMLElement, el.children[3] as HTMLElement, el.children[4] as HTMLElement, el.children[5] as HTMLElement]; el._k = [];
   return el;
 }
 function set(el: RowEl, i: number, html: string) { if (el._k[i] !== html) { el._k[i] = html; el._c[i].innerHTML = html; } }
@@ -420,34 +439,46 @@ function nameLine(it: Item) {
 // is empty for completed rows, unknown sizes and indeterminate rows — a %
 // must never be invented. One cached key drives both the digits and the
 // state class, so a state flip at the same number still recolors.
+// Session 14 (the owner's dd.png ask): the remaining time rides WITH the
+// % — "66% (7s remaining)" — as a smaller muted line under the digits,
+// inside the same gutter block, so the two numbers that answer "how much
+// is left" read as one unit at the row's right edge (the old metrics-line
+// ETA slot is retired). The remaining line appears only while a real
+// transfer with a known size and a positive rate can derive it — never
+// fabricated (spec §5) — and rides the cached key so it ticks with the
+// digits through the same slot.
 function updatePct(el: RowEl, it: Item) {
   const p = it.size ? Math.floor(pct(it)) : null;
   const show = p != null && it.status !== "completed";
-  const key = show ? `${it.status}:${p}` : "";
+  const rem = it.status === "downloading" && it.speed > 0 && it.size && it.size - it.downloaded > 0 ? dur(eta(it)) : "";
+  const key = show ? `${it.status}:${p}:${rem}` : "";
   if (el._k[4] !== key) {
     el._k[4] = key;
     const e = el._c[4];
     e.className = show ? `rpct ${it.status}` : "rpct";
-    e.innerHTML = show ? `<b>${p}</b><span class="pct-sign">%</span>` : "";
+    e.innerHTML = show ? `<b>${p}</b><span class="pct-sign">%</span>${rem ? `<span class="pct-eta">(${rem} remaining)</span>` : ""}` : "";
   }
 }
-// Line 2: the metrics (spec §4.2 — downloaded/total, speed and time
-// remaining, arranged without visual crowding; the % itself sits in its
-// own right-hand block beside the text stack, Session 10 §4). The four
-// value slots keep one column rhythm: downloaded/total, speed, ETA, and —
-// on rows that owe no live transfer — the state word, all parked clear of
-// the hover pill's reserved gutter. Values the model does not have stay
-// "—" / empty — never fabricated (spec §5).
+// Line 2: the metrics. Session 14 (the owner's ask, the "imagex / 20kb"
+// example): the file's WEIGHT leads the line — the total size, left-aligned
+// in the same 112px column the old downloaded/total pair used, so it sits
+// directly under the filename instead of floating mid-line — and the
+// downloaded bytes follow as their own .m-dl slot, then the speed; the ETA
+// moved under the % (updatePct). Rows that owe no live transfer keep the
+// state word / timestamp in the tail slot. Values the model does not have
+// stay "—" / empty — never fabricated (spec §5).
 function meta(it: Item) {
   switch (it.status) {
     case "downloading":
-      return `<span class="m-size">${bytes(it.downloaded)} / ${bytes(it.size)}</span><span class="m-speed">${it.speed > 0 ? speed(it.speed) : "Connecting…"}</span><span class="m-eta">${it.speed > 0 && it.size && it.size - it.downloaded > 0 ? dur(eta(it)) : "—"}</span>`;
-    case "queued": return `<span class="m-size">${it.size ? bytes(it.size) : "—"}</span><span class="m-state">Queued · #${queuePos(it)}</span>`;
-    case "paused": return `<span class="m-size">${bytes(it.downloaded)} / ${bytes(it.size)}</span><span class="m-state st-paused">Paused</span>`;
-    case "error": return `<span class="m-size">${it.size ? `${bytes(it.downloaded)} / ${bytes(it.size)}` : bytes(it.downloaded)}</span><span class="m-when">${when(it.addedAt)}</span>`;
+      return `<span class="m-size">${bytes(it.size)}</span><span class="m-dl">${bytes(it.downloaded)}</span><span class="m-speed">${it.speed > 0 ? speed(it.speed) : "Connecting…"}</span>`;
+    case "queued": return `<span class="m-size">${bytes(it.size)}</span><span class="m-state">Queued · #${queuePos(it)}</span>`;
+    case "paused": return `<span class="m-size">${bytes(it.size)}</span><span class="m-dl">${bytes(it.downloaded)}</span><span class="m-state st-paused">Paused</span>`;
+    case "error": return `<span class="m-size">${bytes(it.size)}</span><span class="m-dl">${bytes(it.downloaded)}</span><span class="m-when">${when(it.addedAt)}</span>`;
     // The category moved onto the row tile, so the completed meta line is
     // just size + timestamp (spec §4.2); no bar, no % — the corner check is
-    // the success indication (spec §4.3 static success).
+    // the success indication (spec §4.3 static success). Session 14: the
+    // size now sits first, under the name — the owner's "imagex / 20kb"
+    // lockup.
     default: return `<span class="m-size">${bytes(it.size)}</span><span class="m-when">${when(it.completedAt)}</span>`;
   }
 }
@@ -990,6 +1021,33 @@ function askDeleteMany(items: Item[]) {
   };
   dlg.showModal();
 }
+// Session 14 (the owner's ask, the c.png rectangle): Clear list — one
+// confirm that removes every completed download from the list in a single
+// remove call (all categories, whichever view is open — the owner's
+// chosen scope). The dialog states the default plainly — the files stay
+// on disk — and the "Also delete the file from disk" checkbox stays
+// available for the destructive pass, unchecked by default, the same
+// affordance askDeleteMany gives a completed selection. Selection state
+// pointing at removed rows is cleared with them so nothing dangles.
+function askClearCompleted(items: Item[]) {
+  if (!items.length) return;
+  const dlg = $("dlg-delete");
+  const n = items.length;
+  $("del-title").textContent = `Clear ${n} completed download${n === 1 ? "" : "s"}?`;
+  $("del-text").textContent = `${n} completed download${n === 1 ? "" : "s"} will be removed from the list. The files stay on disk.`;
+  $("del-ok").textContent = `Clear ${n}`;
+  $("del-files").checked = false;
+  $("del-files-row").hidden = false;
+  dlg.returnValue = "";
+  dlg.onclose = () => {
+    if (dlg.returnValue !== "ok") return;
+    call("remove", { ids: items.map((i) => i.id), deleteFiles: $("del-files").checked });
+    for (const i of items) state.picked.delete(i.id);
+    if (state.selected != null && items.some((i) => i.id === state.selected)) state.selected = null;
+    toast(`Cleared ${n} completed download${n === 1 ? "" : "s"}`, "ok");
+  };
+  dlg.showModal();
+}
 function manyMenu(items: Item[], x: number, y: number) {
   const ids = items.map((i) => i.id);
   // The 2.2 state matrix, extended to the menu (spec §11: never expose an
@@ -1258,6 +1316,10 @@ $("nav").addEventListener("click", (e) => {
 // retired with the toolbar's arrival (DECISIONS #67) — per-item bulk
 // pause/resume stays in the palette, the selection menu and the rows.
 $("btn-q-add").onclick = () => openComposer();
+// Session 14: the far-right Clear list command — the completed set is
+// snapshotted at click time (never a stale render's list), and the confirm
+// owns the rest.
+qClear.onclick = () => askClearCompleted(state.items.filter((i) => i.status === "completed"));
 qBtn.start.onclick = () => runQueue("start");
 qBtn.pause.onclick = () => runQueue("pause");
 qBtn.resume.onclick = () => runQueue("resume");

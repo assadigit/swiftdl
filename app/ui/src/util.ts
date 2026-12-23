@@ -458,9 +458,14 @@ export function queueView(items: QueueItemLike[], s: QueueSettingsLike, now: num
   else if (waiting > 0 && (startAtHeld || windowClosed)) state = "scheduled";
   else state = "idle";
 
+  // Session 14 (the owner's ask): the waiting count appears only when
+  // something is actually waiting — "Running · 1 active", never
+  // "Running · 1 active · 0 waiting". The paused reading keeps its
+  // spec-pinned "0 active" lead (§3.2) but drops a zero waiting segment
+  // the same way; Idle's waiting count was already conditional.
   let counts = "";
-  if (state === "running") counts = `${active} active · ${waiting} waiting`;
-  else if (state === "paused") counts = `0 active · ${waiting} waiting${userPaused ? ` · ${userPaused} paused` : ""}`;
+  if (state === "running") counts = `${active} active${waiting ? ` · ${waiting} waiting` : ""}`;
+  else if (state === "paused") counts = `0 active${waiting ? ` · ${waiting} waiting` : ""}${userPaused ? ` · ${userPaused} paused` : ""}`;
   else if (state === "scheduled" && nextStart !== null) counts = `starts at ${fmtNextStart(nextStart, now)}`;
   else if (state === "idle" && waiting) counts = `${waiting} waiting`;
 

@@ -71,9 +71,23 @@
           <span class="h-qsep" aria-hidden="true"></span>
           <span class="q-status idle" id="q-status">
             <span class="q-dot" id="q-dot" aria-hidden="true"></span>
+            <!-- Session 14 (the owner's ask): the idle chip sleeps — a grey
+                 "Z zz" glyph replaces the resting dot, so an idle queue
+                 reads as asleep at a glance instead of a lit circle. The
+                 dot itself stays for every other state (running, paused,
+                 the transitions); renderQueue swaps the two. -->
+            <span class="q-zzz" id="q-zzz" aria-hidden="true" hidden><b>Z</b></span>
             <span class="q-clock" id="q-clock" aria-hidden="true" hidden></span>
             <span id="q-text">Idle</span>
           </span>
+          <!-- Session 14 (the owner's ask, the c.png rectangle at the far
+               right of the queue row): Clear list — one command that
+               removes every completed download from the list in a single
+               confirm. The downloaded files stay on disk unless "Also
+               delete the file from disk" is ticked in the dialog; the
+               button disables while nothing is completed (the same
+               can-it-act rule the three queue commands follow). -->
+          <button class="ghost-btn q-btn q-clear" id="btn-q-clear" disabled title="Clear completed downloads from the list — the files stay on disk" aria-label="Clear list"><i data-icon="trash"></i><span class="q-label">Clear list</span></button>
         </div>
         <!-- The state word alone rides a polite live region; the visible
              counts update freely without narrating every tick. -->

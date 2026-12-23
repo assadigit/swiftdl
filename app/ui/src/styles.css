@@ -277,10 +277,23 @@ kbd {
 .h-queue { order: 3; flex: 1 1 100%; display: flex; align-items: center; gap: 4px; height: 42px; }
 .h-qsep { width: 1px; height: 16px; margin: 0 4px 0 6px; background: var(--border-2); flex: none; }
 .q-btn svg.ic { width: 14px; height: 14px; }
+/* Session 14 (the owner's ask, the c.png red outline): the three queue
+   commands — and the Clear list command beside them — read as buttons:
+   the app's own low-weight ring (the .sq-btn.bordered idiom, inset 1px
+   in --border-2) over the panel surface, so the group reads as a row of
+   outlined commands beside the filled New download, never as bare ghost
+   text. The hover steps the ring to --faint, the bordered pair's own
+   hover step. */
+.ghost-btn.q-btn { box-shadow: inset 0 0 0 1px var(--border-2); background: var(--panel); }
+.ghost-btn.q-btn:not(:disabled):hover { background: var(--hover); box-shadow: inset 0 0 0 1px var(--faint); }
+/* Session 14: Clear list owns the far right of the queue row (the c.png
+   rectangle) — the row is the flex 1 1 100% second level, so the margin
+   parks the command at the right edge under the window controls. */
+.q-clear { margin-left: auto; }
 /* Disabled stays discoverable (spec §3.1): clearly not actionable, but
    legible enough to read the command — and the hover treatment rests. */
 .ghost-btn.q-btn:disabled { opacity: .55; }
-.ghost-btn.q-btn:disabled:hover { background: none; color: var(--muted); }
+.ghost-btn.q-btn:disabled:hover { background: var(--panel); color: var(--muted); }
 /* Enabled queue commands read one step stronger than the resting ghost
    (the sq-btn.bordered pair's own token step) so an enabled command is
    told apart from the disabled ones at a glance — the VLM round's find. */
@@ -294,10 +307,28 @@ kbd {
 .q-status { display: inline-flex; align-items: center; gap: 7px; padding-left: 8px; min-width: 0; flex: 0 1 auto; overflow: hidden; font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
 #q-text { overflow: hidden; text-overflow: ellipsis; }
 .q-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex: none; }
-.q-status.running .q-dot { background: var(--green); }
+/* Session 14 (the owner's ask): Running breathes — the dot pulses with a
+   soft radiating ring while transfers actually move, so "something is
+   being downloaded" reads from across the room, not only from the word.
+   The ring rides the green token through color-mix so both themes keep
+   their own green; the 1.6s ease-in-out beat is a calm breath, never a
+   blink (the transitions' q-pulse stays the faster attention word). */
+.q-status.running .q-dot { background: var(--green); animation: q-breathe 1.6s ease-in-out infinite; }
+@keyframes q-breathe {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 45%, transparent); transform: scale(1); opacity: 1; }
+  50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 0%, transparent); transform: scale(1.3); opacity: .85; }
+}
 .q-status.paused .q-dot { background: var(--amber); }
 .q-status.pausing .q-dot, .q-status.resuming .q-dot { background: var(--muted); animation: q-pulse 1s ease-in-out infinite; }
 @keyframes q-pulse { 50% { opacity: .3; } }
+/* Session 14 (the owner's ask): the idle chip sleeps — the resting dot's
+   place is taken by a grey "Z zz" glyph (the owner's drawing: a big Z
+   with two small z's), the sleeping mark of an idle download manager.
+   renderQueue hides the dot and shows this; every other state keeps its
+   own mark. */
+.q-zzz { display: inline-flex; align-items: baseline; gap: 1px; flex: none; color: var(--muted); line-height: 1; letter-spacing: .02em; transform: translateY(-.5px); }
+.q-zzz b { font: 700 13px/1 var(--font-display); }
+.q-zzz::after { content: "zz"; font: 650 9.5px/1 var(--font-display); }
 .q-clock { display: inline-flex; color: var(--muted); }
 .q-clock svg.ic { width: 13px; height: 13px; }
 /* The state word's polite live region (spec §9: announce changes without
@@ -456,7 +487,10 @@ kbd {
 /* Session 10 (§4): r-lines becomes a row flex — the text stack (.r-text,
    the old column) on the left, the % block beside it, vertically centered
    across both lines; completed rows' empty % collapses to nothing, so the
-   compact single-line form keeps its exact old geometry. */
+   compact single-line form keeps its exact old geometry. Session 14: the
+   % block moved out into the row's own gutter column (the .rpct rule),
+   so r-lines now carries the text stack alone — the flex stays (the
+   spec-pinned geometry, harmless with one child). */
 .r-lines { display: flex; align-items: center; gap: 12px; min-width: 0; grid-area: 1 / 2; }
 .r-text { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; flex: 1 1 auto; }
 .r-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -478,17 +512,23 @@ kbd {
    (36.8% smaller, the mid-band of the ask) and the sign 20px → 13px,
    keeping the same big-digits / smaller-sign split (a full-size sign
    would read shouty). State colours unchanged (downloading green,
-   paused amber, queued muted, failed red). The block keeps its
-   pill-clearance anchor — the lines/gutter boundary minus the 8px
-   margin — and its min-width, 64px now (sized for "100%" at 24px
-   tabular digits: the natural block measures 63px live, so the floor
-   holds every number and the right edge never jitters), plus
-   text-align right keep the right edge steady, so the text stack
-   never jitters as the number grows. Empty
+   paused amber, queued muted, failed red). Session 14 (the owner's
+   dd.png rectangle): the block leaves .r-lines and becomes the row's own
+   third-column child — the reserved pill gutter — so the % sits at the
+   card's right edge where the owner drew it, right-aligned against the
+   row's content edge; the remaining time rides beneath the digits
+   (updatePct). The min-width floor (64px, sized for "100%" at 24px
+   tabular digits) and the right alignment keep the edge steady, so the
+   text stack never jitters as the number grows. Empty
    (completed, unknown size, indeterminate) collapses the block
    entirely — a % must never be invented, and the compact completed rows
-   keep their exact old geometry. */
-.rpct { margin-left: auto; flex: none; margin-right: 8px; min-width: 64px; text-align: right; font: 700 24px/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--accent-text); }
+   keep their exact old geometry (the gutter column is auto there). */
+.rpct { grid-area: 1 / 3; flex: none; min-width: 64px; text-align: right; font: 700 24px/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--accent-text); }
+/* Session 14: the remaining-time line under the digits — "66%" with
+   "(7s remaining)" beneath — the muted metrics voice, never the %'s
+   state colour, so the pair reads as one quiet unit (the digits keep
+   their salience) and clamps to the gutter's width. */
+.rpct .pct-eta { display: block; margin-top: 3px; font: 500 11px/1.2 var(--font); color: var(--muted); white-space: nowrap; }
 .rpct:empty { display: none; }
 .rpct .pct-sign { font-size: 13px; font-weight: 650; }
 .rpct.paused { color: var(--amber); }
@@ -496,8 +536,16 @@ kbd {
 .rpct.error { color: var(--red); }
 .r-meta { display: flex; align-items: center; gap: 18px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .r-meta .m-speed { color: var(--text-2); font-weight: 550; min-width: 72px; text-align: right; }
-.r-meta .m-eta { min-width: 52px; text-align: right; }
-.r-meta .m-size { min-width: 112px; text-align: right; }
+/* Session 14 (the owner's "imagex / 20kb" ask): the WEIGHT leads the
+   metrics line — the total size, left-aligned in the same 112px column
+   the old downloaded/total pair rode, so it sits directly under the
+   filename (the owner's two-line lockup) instead of floating at a
+   mid-line column. */
+.r-meta .m-size { min-width: 112px; text-align: left; }
+/* The downloaded bytes' own column (the old "26.8 MB" half of the retired
+   downloaded/total pair), keeping the line's column rhythm. Below 920px
+   this is the slot that folds away — the weight under the name stays. */
+.r-meta .m-dl { min-width: 72px; text-align: right; }
 .r-meta .m-when { min-width: 64px; text-align: right; color: var(--muted); }
 /* The metrics line's state word (3.2): rows that owe no live transfer —
    paused, queued — carry the state label in this slot instead of a speed,
@@ -653,7 +701,7 @@ kbd {
 @media (prefers-reduced-motion: reduce) { .up-progress { transition: none; } }
 /* Session 2: the status mark's transition pulse rests with the rest of the
    motion surface (the 10.2 guard's family). */
-@media (prefers-reduced-motion: reduce) { .q-status.pausing .q-dot, .q-status.resuming .q-dot { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .q-status.pausing .q-dot, .q-status.resuming .q-dot, .q-status.running .q-dot { animation: none; } }
 
 /* browser list */
 /* Browsers: their real logos, greyed when not installed. Status is text. */
@@ -1146,7 +1194,7 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
    would read as a truncated, misleading weight (the honesty rule never
    allows). The weight stays fully readable in the Queue progress card
    while the later view is selected, and the item count remains. */
-@media (max-width: 920px) { .app { grid-template-columns: 200px minmax(0, 1fr); } .search-btn, .h-search { width: auto; } .search-btn span, .search-btn kbd, .ghost-btn span { display: none; } .h-search input { width: 70px; } .r-meta .m-size { display: none; } .ni-w { display: none; } }
+@media (max-width: 920px) { .app { grid-template-columns: 200px minmax(0, 1fr); } .search-btn, .h-search { width: auto; } .search-btn span, .search-btn kbd, .ghost-btn span { display: none; } .h-search input { width: 70px; } .r-meta .m-dl { display: none; } .ni-w { display: none; } }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }

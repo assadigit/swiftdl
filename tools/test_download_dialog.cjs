@@ -1089,7 +1089,11 @@ console.log("Session 25 owner batch holds (§24: the About panel's fork button r
   // (g) The status colors and the transition treatment, on the app's own
   //     tokens: green Running, amber Paused, neutral Scheduled/Idle, and
   //     the pulse resting under reduced motion.
-  assert.ok(/\.q-status\.running \.q-dot \{ background: var\(--green\); \}/.test(css18), "Running must read the green token");
+  // Session 14: the owner asked for a pulsing, breathing Running mark —
+  // the green token stays, the q-breathe ring joins it (and rests under
+  // reduced motion with the transition pulse, the guard above).
+  assert.ok(/\.q-status\.running \.q-dot \{ background: var\(--green\); animation: q-breathe 1\.6s ease-in-out infinite; \}/.test(css18), "Running must read the green token, breathing (Session 14: the owner's pulsing circle while transfers move)");
+  assert.ok(/@keyframes q-breathe/.test(css18), "the breath needs its keyframes (the soft radiating ring)");
   assert.ok(/\.q-status\.paused \.q-dot \{ background: var\(--amber\); \}/.test(css18), "Paused must read the amber token");
   assert.ok(/\.q-dot \{[^}]*background: var\(--faint\);/.test(css18), "Idle's resting dot must be the neutral faint token");
   assert.ok(/q-pulse/.test(css18) && /prefers-reduced-motion: reduce\)[^@]*\.q-status\.pausing \.dot|prefers-reduced-motion: reduce\) \{ \.q-status\.pausing \.q-dot/.test(css18 + " prefers-reduced-motion: reduce) { .q-status.pausing .q-dot"),
@@ -1754,11 +1758,18 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
 
   // (b) The row's % — its own right-hand block with the digit/sign split (§4).
   const mk23 = mts23.slice(mts23.indexOf("function makeRow"), mts23.indexOf("function set(el"));
-  assert.ok(mk23.includes('<div class="r-lines"><div class="r-text"><div class="r-main"></div><div class="r-meta"></div></div><span class="rpct"></span></div>'), "the row markup restructures: r-lines = r-text stack + the rpct block beside it");
+  // Session 14: the % block moved out of r-lines into the row's own
+  // gutter column (the owner's dd.png rectangle — the % at the card's
+  // right edge), so the markup carries r-lines = the r-text stack alone,
+  // then the rpct block as a sibling before the bar.
+  assert.ok(mk23.includes('<div class="r-lines"><div class="r-text"><div class="r-main"></div><div class="r-meta"></div></div></div><span class="rpct"></span>'), "the row markup restructures: r-lines = the r-text stack, the rpct block its own gutter sibling (Session 14)");
   const nl23 = mts23.slice(mts23.indexOf("function nameLine"), mts23.indexOf("// The row's % block"));
   assert.ok(!/rpct|%\}/.test(nl23.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\/\/.*$/gm, "")), "nameLine no longer carries the inline % (name + ext chip + error only)");
   const up23 = mts23.slice(mts23.indexOf("function updatePct"), mts23.indexOf("// Line 2"));
-  assert.ok(up23.includes('e.innerHTML = show ? `<b>${p}</b><span class="pct-sign">%</span>` : "";'), "the % renders with the digit/sign split (big digits, smaller sign)");
+  // Session 14: the remaining time rides under the digits — "66%" with
+  // "(7s remaining)" beneath — in the same cached slot.
+  assert.ok(up23.includes('e.innerHTML = show ? `<b>${p}</b><span class="pct-sign">%</span>${rem ? `<span class="pct-eta">(${rem} remaining)</span>` : ""}` : "";'), "the % renders with the digit/sign split (big digits, smaller sign) and the remaining-time line beneath (Session 14)");
+  assert.ok(/const rem = it\.status === "downloading" && it\.speed > 0 && it\.size && it\.size - it\.downloaded > 0 \? dur\(eta\(it\)\) : "";/.test(up23), "the remaining line derives only from a real transfer — never fabricated");
   assert.ok(up23.includes('e.className = show ? `rpct ${it.status}` : "rpct";'), "the % block carries the per-status state class per tick");
   assert.ok(/const show = p != null && it\.status !== "completed";/.test(up23), "the % never renders for completed rows");
   assert.ok(/const p = it\.size \? Math\.floor\(pct\(it\)\) : null;/.test(up23) && /if \(el\._k\[4\] !== key\)/.test(up23), "the % never renders for unknown sizes (indeterminate) and updates through the cached slot");
