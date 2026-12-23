@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**Left graph (Network card):**\n1. Green line, thin (~1.5px), continuous, mostly flat with sharp rise on the left\n2. Faint green gradient fill under the line\n3. No axes, gridlines, or ticks\n4. No endpoint dot or peak marker\n5. Text: \"Network\", \"No limit\" (boxed chip), \"35.2 MB/s\", \"3 active · 5.00 GB left\"\n\n**Right graph (Speed section):**\n1. Green line, thin (~1.5px), continuous, sharp rise then wavy plateau\n2. No fill under the line\n3. No axes, gridlines, or ticks\n4. No endpoint dot or peak marker\n5. Text: \"Connections\", \"8\", \"Speed\", \"Peak 12.5 MB/s\"\n\n**Fill treatment:** Yes — left has a subtle fill under the curve; right is line-only with no fill.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798045664,
+  "id": "20261224010741743c6bf7e0fe4f8d",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261224010741743c6bf7e0fe4f8d",
+  "usage": {
+    "completion_tokens": 199,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 256,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 455
+  }
+}

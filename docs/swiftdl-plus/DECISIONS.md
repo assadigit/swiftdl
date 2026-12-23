@@ -3963,6 +3963,81 @@ at the repo root).
     / VLM-RESULTS "Network graph Session 0", NEXT-SESSION rewritten for
     Session 1; `docs: the Network graph Session 0 audit` (this commit).
 
+85. **Network graph Session 1 — the data model and rolling history
+    (the pack's Session 1, 2026-12-24).** The first code session of the
+    owner's network-graph lane; all app/ui (the new pure module + the
+    main.ts wiring + the §27 contract group), zero Rust, zero extension
+    — cargo **165/0/11** before and after (the no-Rust-change guard,
+    restored this session per SETUP-RUST-ENV.md after the sandbox
+    recycle: rustup 1.100.1, the sysroot, the full §4/§5 env).
+    **(a) The pure sample model** `app/ui/src/history.ts`: `Sample { t, v }`
+    (arrival stamp + value), `WINDOW_MS = 60_000`, `BUFFER_MS = 2_000`
+    (the minimal transition buffer — 4 samples at the 500 ms cadence,
+    covering the render jitter and Session 2's left-edge segment),
+    `RETAIN_MS = 62_000`, and four functions — `pushSample` (arrival
+    stamps; a backwards clock step clamps to the previous stamp so the
+    buffer never disorders — the value is never touched),
+    `pruneSamples` (drops t < now − 62 s from the head),
+    `windowSamples` (the visible 60 s view), `windowPeak` (the highest
+    real sample in the window; 0 when none). The module's clock is
+    injectable — no Date.now() inside it (the §21 power-adapter idiom);
+    ingest() owns the stamping, the model is pure time arithmetic the
+    tests (and Sessions 2+) drive. **(b) ingest()**: one `Date.now()`
+    per event stamps every sample (the source sends none; the
+    downloads event IS the 500 ms tick, backend ticker / mock parity);
+    retention moved off the 120-sample count (the HISTORY constant
+    stays the renderer's x-slot cap alone until Session 2's time-mapped
+    axes) onto time on BOTH histories (per-item speedHist + the
+    aggregate totalHist); the idle zero-push (Session 6) and the
+    hiddenDirty skip (Session 10.2) ride the model unchanged;
+    `pruneHistories` also drops a fully-aged entry for an item that is
+    gone (bounded residue over the app's lifetime — no per-download
+    residue accumulates). **(c) The scopes #84 locked are untouched**:
+    the compact card charts the AGGREGATE's visible window, the details
+    graph the SELECTED item's own — and the honest semantics this
+    session buys: the inspector ages the selected item's history on
+    read, so a paused download's window truly advances between events
+    and the Speed section settles to the quiet "no data yet" state
+    instead of a stale curve (never fabricated zeros); the Peak label
+    reads `windowPeak` — the old Math.max-over-retained-buffer
+    semantics retired honestly (with time-bounded retention, "the whole
+    buffer" is no longer a defined session peak; the visible-window
+    value makes the label honest by construction — the on-chart peak
+    marker remains Session 2's). **(d) §27** in
+    tools/test_download_dialog.cjs (27 contract groups now): the
+    runtime section transpiles history.ts (the §18b pattern) and runs
+    the pack's Session-1 task list — retention (a 200 s @ 500 ms run
+    retains exactly the 124 window+buffer samples; a 70 s pause empties
+    the history; a 10 s burst of 500 samples survives intact → the
+    count caps truly retired), ordering (the skew clamp), zeros as real
+    samples, irregular intervals, long gaps (nothing fabricated),
+    peak-in-window (the 61 s-old retained spike stays invisible; the
+    peak falls as the window advances), no-fabrication (push is the only
+    writer) — plus the source pins (the stamps, the prunes, the
+    zero-push, hiddenDirty, both scopes at their call sites, the
+    retired count caps absent). **(e) The battery** before and after:
+    vite 593 ms/12 modules → 560 ms/13 modules (history.ts the 13th);
+    npm run check exit 0 (26 → 27 groups); test_extension.cjs exit 0;
+    cargo 165/0/11 identical. **(f) QA**
+    (`qa/network-graph-session-1/`): six PIL-verified captures — the
+    four parity pairs (active light/dark means 240.1/47.0; idle
+    244.2/43.9, the Session 0 idle means exactly) + the paused-aging
+    behavioral pair (the section visible at pause with Peak 12.3 MB/s;
+    hidden 68 s later, the visible peak honestly fallen 12.3 → 11.5
+    MB/s as the window advanced — DOM probes secHidden false→true, the
+    inspector crop 3.4% of pixels differ) + the computed JSON
+    (footprints unchanged: `#net-graph` 192×34, `#ins-graph` 319×56,
+    card 216×132, the light tokens identical) + three VLM reads (the
+    active pairs match the Session 0 baseline treatment — line-only
+    details chart, net card line+fill, the fill inconsistency still the
+    status quo for Sessions 2–4; the paused-after panel: no Speed
+    section, no curve, no peak label — the honest quiet state).
+    **(g)** CHANGELOG: **[Unreleased] opened** — the lane's first
+    user-facing behavior change (the paused-item aging + the
+    visible-window Peak). Records: PROGRESS / TEST-RESULTS /
+    VLM-RESULTS "Network graph Session 1", NEXT-SESSION rewritten for
+    Session 2 (the large chart's structure and axes).
+
 ## Architecture map (Session 0.1 audit)
 
 **Stack:** Tauri 2.12.5 (tray-icon feature) + TypeScript/Vite UI (no

@@ -1,3 +1,26 @@
+## Network graph Session 1 — the regression read + the quiet-state read (2026-12-24)
+
+Session 1 is the data model (arrival stamps + time-bounded retention);
+no restyling landed, so the VLM work is a regression check on the
+session's captures, all committed under
+`qa/network-graph-session-1/vlm/`.
+
+- **The active crop pairs** (`vlm-session1-crops-light.json`,
+  `vlm-session1-crops-dark.json` — the crops of the two chart regions
+  from the PIL-verified captures): both charts render exactly the
+  Session 0 baseline treatment — the details Speed graph a thin green
+  line, **line-only**, no axes/gridlines/ticks, no endpoint dot, no
+  peak marker; the Network card the same thin green line **with the
+  faint fill**; the fill inconsistency between the two remains the
+  status quo (it is Sessions 2–4's work to unify, not Session 1's).
+  No visual regression from rewiring the data path.
+- **The quiet-state read** (`vlm-session1-paused-after.json`, the
+  inspector crop 68 s after ubuntu-26.04 was paused): the panel shows
+  Progress and Details only — no Speed section, no graph, no curve,
+  no peak label; the status word reads Paused. The behavioral goal of
+  the time-bounded window, confirmed visually: the honest quiet state,
+  never a stale curve, never a fabricated wiggle.
+
 ## Network graph Session 0 — the reference/concept reads + the baseline reads (2026-12-24)
 
 The owner's `SWIFTDL-PLUS-NETWORK-GRAPH-REDESIGN-v1` pack opened the

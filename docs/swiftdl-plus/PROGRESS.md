@@ -320,6 +320,45 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | Post-plan owner-directed | 12.1 Classic striped progress bar | **Complete** (this commit — the striped pack, on top of 11.5's RM fix / 0.9.4: the per-download window's bar becomes the classic macOS striped treatment — emerald #168C50 base, #35C879/#239F5D 135deg bands crawling exactly one 30px period per 1s, no wave/reflection/glow; paused amber + failed red as static stripes; queued/done untouched; the indeterminate band kept the clean flat idiom; CSS + §17 contract rewrite; VLM SHIP 0C/0M confirmed after triage) |
 
 
+## Network graph Session 1 — the data model and rolling history (2026-12-24)
+
+The pack's Session 1 (IMPLEMENTATION_PLAN): the sample model and the
+true rolling window, all app/ui. The new pure module
+`app/ui/src/history.ts` (Sample {t, v}; WINDOW_MS 60 s + BUFFER_MS 2 s
+→ RETAIN_MS 62 s; pushSample / pruneSamples / windowSamples /
+windowPeak; the clock injectable — ingest owns the stamping) and
+main.ts wired through it: ingest() stamps one Date.now() per event
+(the downloads event is the 500 ms tick; the source sends no sample
+times), both histories (per-item speedHist + the aggregate totalHist)
+moved off the 120-count onto time-bounded retention, the inspector
+ages the selected item's history on read so a paused download's
+window truly advances (the Speed section settles to the honest quiet
+state after ~62 s — never a stale curve, never fabricated zeros), the
+Peak label reads the visible-window peak, the idle zero-push and
+hiddenDirty patterns ride the model unchanged, and fully-aged entries
+for gone items leave the map (bounded memory). The scopes DECISIONS
+#84 locked are untouched (aggregate card / selected-item details).
+The §27 contract group (the §18b transpile pattern) runs the pack's
+task-7 matrix — retention, ordering (the clock-skew clamp), zero
+values, irregular intervals, long gaps, peak-in-window,
+no-fabrication — plus the source pins; 27 groups now. The full battery
+ran before AND after (the Rust environment rebuilt per
+SETUP-RUST-ENV.md at the session's start — the fresh sandbox held no
+cargo; the guard restored: cargo 165/0/11 on both sides; vite
+593→560 ms, 13 modules; check exit 0, 27 groups; the extension
+harness exit 0). QA (qa/network-graph-session-1/): six PIL-verified
+captures — the four parity pairs (the idle means 244.2/43.9, exactly
+the Session 0 baseline) plus the paused-aging behavioral pair (the
+section visible at pause, hidden 68 s later, the visible Peak honestly
+falling 12.3 → 11.5 MB/s as the window advanced) + the computed JSON
+(footprints unchanged: 192×34 / 319×56 / card 216×132; the light
+tokens identical) + three VLM reads (the active pairs match the
+Session 0 baseline treatment — the fill inconsistency stays the
+status quo for Sessions 2–4; the quiet-state read: no Speed section,
+no curve, no peak label). CHANGELOG [Unreleased] opened (the lane's
+first user-facing change). DECISIONS #85. Remaining: pack Sessions
+2–5 (Session 2 next — the large chart's structure and axes).
+
 ## Network graph Session 0 — the audit and baseline (2026-12-24)
 
 The owner's `SWIFTDL-PLUS-NETWORK-GRAPH-REDESIGN-v1` pack (uploaded at

@@ -1968,3 +1968,167 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
 
   console.log("Session 13 queue-remaining contract holds (§26: the nav's Download later item states its not-yet-downloaded weight in the error ramp's red — 'Download later (20.2 GB)' — derived from the authoritative basket, honest under the card's unknown-size rule, never replacing the item count; the weight is real with NO new data transaction: the Add dialog's own probe carries the size through submitAdd into the backend's own expected-size field, guarded so only the probed file's URL may carry it; the compacted card and its Remaining row ride §25's flipped pins — app/ui alone, cargo 165/0/11 the no-Rust-change guard)");
 }
+
+// 27. Network graph Session 1 (SWIFTDL-PLUS-NETWORK-GRAPH-REDESIGN-v1 —
+//     IMPLEMENTATION_PLAN Session 1, "the data model and rolling history";
+//     the scopes DECISIONS #84 locked): the pure sample model in
+//     app/ui/src/history.ts run directly (the §18b transpile pattern) —
+//     arrival stamps, time-bounded retention (the 60 s window + the
+//     minimal 2 s buffer) on BOTH histories, ordering under clock skew,
+//     zero values as real samples, irregular intervals, long idle gaps
+//     and peak-in-window; plus the source contract on ingest()/boot/
+//     render: one Date.now() stamp per event, the retention pass on both
+//     histories (the 120-sample count caps retired honestly), the idle
+//     zero-push and hiddenDirty patterns kept, and the two charts'
+//     scopes unchanged — the AGGREGATE for the compact Network card, the
+//     SELECTED item for the details Speed graph. All app/ui alone — zero
+//     Rust, zero extension — so the cargo 165/0/11 count stays the
+//     session's no-Rust-change guard (stated in TEST-RESULTS "Network
+//     graph Session 1", not re-pinnable here).
+{
+  const ts27 = require(path.join(root, "app", "node_modules", "typescript"));
+  const src27 = fs.readFileSync(path.join(root, "app", "ui", "src", "history.ts"), "utf8");
+  const js27 = ts27.transpileModule(src27, { compilerOptions: { module: ts27.ModuleKind.CommonJS, target: ts27.ScriptTarget.ES2020 } }).outputText;
+  const exports27 = {};
+  vm.runInContext(js27, vm.createContext({ exports: exports27, module: { exports: exports27 }, console }));
+  const h = exports27;
+  assert.ok(h.pushSample && h.pruneSamples && h.windowSamples && h.windowPeak, "the sample model must export pushSample/pruneSamples/windowSamples/windowPeak from history.ts");
+
+  // The model's clock is injectable — no hidden Date.now() inside it (the
+  // §21 power-adapter idiom): ingest() owns the stamping, the model is
+  // pure time arithmetic the tests (and Sessions 2+) can drive.
+  assert.ok(!src27.includes("Date.now()"), "history.ts must not read the clock itself — every timestamp is injected (the stamping lives in ingest)");
+
+  // (a) The constants: the 60 s window (SPEC §3), the minimal 2 s
+  //     transition buffer, retention = window + buffer.
+  assert.equal(h.WINDOW_MS, 60000, "the visible window is 60 s (SPEC §3: 60 seconds, continuously moving)");
+  assert.equal(h.BUFFER_MS, 2000, "the retention buffer is the minimal 2 s (4 samples at the 500 ms cadence)");
+  assert.equal(h.RETAIN_MS, 62000, "retention floors at window + buffer");
+
+  // (b) Retention is TIME-bounded: the regular cadence retains exactly
+  //     the window + buffer, a paused item ages out to the honest quiet
+  //     state, and a burst proves the count caps are truly retired.
+  {
+    const b = [];
+    for (let t = 0; t <= 199500; t += 500) h.pushSample(b, 3, t);
+    assert.equal(b.length, 400, "the 200 s feed pushed 400 real samples");
+    h.pruneSamples(b, 200000);
+    assert.equal(b.length, 124, "a 200 s run at the production cadence retains exactly the window + buffer (62 s / 0.5 s)");
+    assert.equal(b[0].t, 138000, "the oldest retained sample is now − 62 s");
+    assert.ok(b.every((s, i) => i === 0 || s.t > b[i - 1].t), "pruning preserves chronological order");
+  }
+  {
+    const b = [];
+    for (let t = 0; t < 120; t++) h.pushSample(b, 5, t * 500);
+    const now = 59500 + 70000; // the last sample + 70 s of pause
+    h.pruneSamples(b, now);
+    assert.equal(b.length, 0, "a 70 s pause ages every sample out — the honest quiet state, never a stale curve");
+    assert.equal(h.windowSamples(b, now).length, 0, "the paused item's window reads empty");
+    assert.equal(h.windowPeak(b, now), 0, "an empty window peaks at 0 — never -Infinity, never a stale value");
+  }
+  {
+    const b = [];
+    for (let i = 0; i < 500; i++) h.pushSample(b, 1, i * 20);
+    h.pruneSamples(b, 10000);
+    assert.equal(b.length, 500, "count caps are retired: a 10 s burst of 500 in-window samples survives intact (retention is purely by age)");
+  }
+
+  // (c) Ordering: chronological pushes stay sorted; a backwards clock
+  //     step clamps its stamp to the previous sample (the buffer never
+  //     disorders); equal stamps are allowed (two producers, one tick).
+  {
+    const b = [];
+    h.pushSample(b, 1, 0); h.pushSample(b, 2, 500); h.pushSample(b, 3, 500); h.pushSample(b, 4, 250);
+    assert.deepEqual(b.map((s) => s.t), [0, 500, 500, 500], "a backwards clock step floors at the previous stamp — ordering always holds");
+    assert.deepEqual(b.map((s) => s.v), [1, 2, 3, 4], "the clamped sample keeps its real value (a real measurement, only its stamp clamps)");
+    h.pruneSamples(b, 62500);
+    assert.equal(b.length, 3, "the head drop is by age alone (the t=0 sample) and the rest keep their order");
+  }
+
+  // (d) Zero values are real samples: retained and windowed by age like
+  //     any other — the idle zero-push's model. They never age early and
+  //     never read as a peak.
+  {
+    const b = [];
+    for (let t = 0; t <= 4000; t += 500) h.pushSample(b, 0, t);
+    h.pruneSamples(b, 60000);
+    assert.equal(b.length, 9, "zeros are retained by age like every sample (never dropped early)");
+    assert.equal(h.windowPeak(b, 60000), 0, "an all-zero window peaks at exactly 0");
+    assert.equal(h.windowSamples(b, 63500).length, 2, "the window selects zeros by elapsed time too (only t ≥ 3.5 s draw)");
+  }
+
+  // (e) Irregular intervals: the window is selected by elapsed time, not
+  //     by sample index — sparse, gappy series keep their true spacing.
+  {
+    const b = [];
+    for (const [t, v] of [[0, 7], [400, 8], [2500, 9], [60000, 12], [61000, 13], [70000, 11]]) h.pushSample(b, v, t);
+    assert.deepEqual(h.windowSamples(b, 70000).map((s) => s.t), [60000, 61000, 70000], "the window is t ≥ now − 60 s — never a sample count, so irregular spacing positions honestly");
+  }
+  // (f) Long telemetry gaps: nothing is fabricated between the samples
+  //     that exist (SPEC §6: "long idle gap" — "do not invent extra
+  //     measurement points").
+  {
+    const b = [];
+    h.pushSample(b, 20, 0);
+    h.pushSample(b, 6, 90000);
+    h.pruneSamples(b, 90000);
+    assert.equal(b.length, 1, "a 90 s gap: the pre-gap sample ages out and NOTHING is fabricated in its place");
+    assert.equal(b[0].v, 6, "the surviving sample is the real new one");
+  }
+
+  // (g) Peak-in-window: the highest real sample inside the visible 60 s —
+  //     a retained-but-out-of-window spike never counts (not all-time),
+  //     and the peak updates as the window advances (never stale).
+  {
+    const b = [];
+    h.pushSample(b, 99, 1000);   // 61 s before the read — retained, NOT visible
+    h.pushSample(b, 40, 31000);  // 30 s before the read
+    h.pushSample(b, 10, 60000);  // the newest sample
+    assert.equal(h.windowPeak(b, 62000), 40, "the 61 s-old spike (v=99) is retained yet out of the window — the peak is the visible 40");
+    assert.equal(h.windowSamples(b, 62000).length, 2, "the window holds the 30 s-old and the newest samples alone");
+    assert.equal(h.windowPeak(b, 92000), 10, "as the window advances the old peak ages out by itself — the label can never go stale");
+  }
+
+  // (h) No fabricated samples: push is the only writer — prune/window/
+  //     peak only drop or view; the sample count never grows outside push.
+  {
+    const b = [];
+    let writes = 0;
+    for (const [t, v] of [[0, 5], [500, 4], [1000, 0]]) { h.pushSample(b, v, t); writes++; }
+    h.pruneSamples(b, 500);
+    h.windowSamples(b, 500);
+    h.windowPeak(b, 500);
+    assert.equal(b.length, writes, "prune/window/peak never add a sample — honesty by construction");
+  }
+
+  // (i) The source contract on main.ts: ingest() stamps ONE arrival time
+  //     per event; both histories ride the model; the count caps are
+  //     retired; the idle zero-push + hiddenDirty patterns and the two
+  //     locked scopes (aggregate card / selected-item details) persist.
+  const mts27 = mts;
+  assert.ok(mts27.includes('import { pushSample, pruneSamples, windowSamples, windowPeak } from "./history";'), "main.ts wires the sample model in");
+  assert.ok(/speedHist: Map<number, Sample\[\]>; totalHist: Sample\[\];/.test(mts27), "both histories are typed as stamped sample buffers");
+  const ingest27 = mts27.slice(mts27.indexOf("function ingest(items: Item[])"), mts27.indexOf("// Updates: checked a few seconds"));
+  assert.ok(ingest27.includes("const now = Date.now();"), "ingest() stamps one arrival time per event (the downloads event is the 500 ms tick — the source sends no sample times)");
+  assert.ok(ingest27.includes("pushSample(h, it.speed || 0, now)"), "each per-item sample rides the model with its arrival stamp");
+  assert.ok(ingest27.includes("pushSample(state.totalHist, total, now)"), "the aggregate sample rides the model with the same stamp");
+  assert.ok(ingest27.includes("pruneHistories(now, items);"), "every event runs the retention pass on BOTH histories");
+  assert.ok(!ingest27.includes("h.push(it.speed || 0)"), "the old bare-number per-item push is retired");
+  assert.ok(!mts27.includes("state.totalHist.push("), "the old bare-number aggregate push is retired");
+  assert.ok(!mts27.includes("if (h.length > HISTORY) h.shift();") && !mts27.includes("state.totalHist.length > HISTORY"), "the 120-sample count caps are retired — retention is time-bounded now");
+  assert.ok(/for \(const \[id, h\] of state\.speedHist\) \{[\s\S]*?pruneSamples\(h, now\);[\s\S]*?if \(!h\.length && !live\.has\(id\)\) state\.speedHist\.delete\(id\);/.test(mts27), "every per-item history is pruned, and a fully-aged entry for a gone item leaves the map (bounded residue)");
+  assert.ok(/pushSample\(state\.totalHist, 0, now\);\s*\n\s*pruneSamples\(state\.totalHist, now\);/.test(mts27), "the boot idle zero-push rides the model: stamped real zeros, pruned in place (the Session 6 pattern kept)");
+  assert.ok(/if \(document\.hidden\) \{ hiddenDirty = true; return; \}/.test(mts27), "the hidden skip + hiddenDirty pattern is kept (Session 10.2)");
+  assert.ok(/areaChart\(\$\("net-graph"\), windowSamples\(state\.totalHist, now\)\.map\(\(s\) => s\.v\)\)/.test(mts27), "the idle draw charts the window's real zeros");
+  // The scopes DECISIONS #84 locked, pinned at their call sites: the
+  // compact card charts the AGGREGATE, the details graph charts the
+  // SELECTED item's own history.
+  assert.ok(/areaChart\(\$\("net-graph"\), windowSamples\(pruneSamples\(state\.totalHist, now\), now\)\.map\(\(s\) => s\.v\)\)/.test(mts27), "the compact Network card charts the AGGREGATE's visible window (renderNet — the scope locked)");
+  const ins27 = mts27.slice(mts27.indexOf("const hist = pruneSamples(state.speedHist.get(it.id)"), mts27.indexOf("// The address disclosure"));
+  assert.ok(ins27.includes('const hist = pruneSamples(state.speedHist.get(it.id) || [], now);'), "the details graph charts the SELECTED item's own speed history (the scope locked)");
+  assert.ok(ins27.includes('$("ins-graph-sec").hidden = !win.some((s: Sample) => s.v > 0);'), "the section stays hidden until the window holds a positive sample (the quiet empty state kept)");
+  assert.ok(ins27.includes('areaChart($("ins-graph"), win.map((s) => s.v), { fill: false });'), "the details graph draws the visible window's values (line-only, as today)");
+  assert.ok(ins27.includes("`Peak ${speed(windowPeak(hist, now))}`"), "the Peak label reads the visible-window peak (never all-time, never stale)");
+
+  console.log("Network graph Session 1 data-model contract holds (§27: arrival-stamped samples with an injectable clock, time-bounded retention — the 60 s window + the minimal 2 s buffer — on both histories with the 120-count caps retired, ordering held under clock skew, zeros as real samples, irregular intervals and long gaps honest by elapsed time, the peak-in-window never stale, the idle zero-push + hiddenDirty patterns kept, and the locked scopes intact — the aggregate Network card, the selected item's details graph — app/ui alone, cargo 165/0/11 the no-Rust-change guard)");
+}

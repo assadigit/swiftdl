@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**Section headings (in order):**\n1. Progress\n2. Details\n\n**Speed section with line graph?** No — there is no Speed section and no graph visible.\n\n**Any speed curve or peak label?** No, none appears anywhere in the panel.\n\n**Status word near the title:** \"Paused\" (shown under the filename, in \"Paused from downloads.example.com\").",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798045678,
+  "id": "202612240107556e7f0d41477c468b",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612240107556e7f0d41477c468b",
+  "usage": {
+    "completion_tokens": 80,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 349,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 429
+  }
+}

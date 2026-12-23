@@ -6,6 +6,8 @@ import { invoke, listen, currentWindow, $ } from "./api";
 import type { Item, Settings, IntegrationStatus, BrowserStatus, Incoming, ProbeInfo, Header, Status, Commands, UpdateInfo, PhoneLink } from "./api";
 import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, fmtNextStart, inProgressView, laterView, laterable, unifiedOrder, queuePositions, dropPosition, stepPosition, localInputOf, parseLocalInput, shutdownProblem, shutdownHint, shutdownWarningText, countdownText, reviewLabels } from "./util";
 import type { Category, FileTypeGroup, QueuePending } from "./util";
+import { pushSample, pruneSamples, windowSamples, windowPeak } from "./history";
+import type { Sample } from "./history";
 
 const appWindow = currentWindow();
 const target = (e: Event) => e.target as HTMLElement;
@@ -57,12 +59,16 @@ const ext = (name: string) => (/\.([a-z0-9]{1,5})$/i.exec(name || "") || [])[1]?
 const STATUS: Record<Status, string> = { downloading: "Downloading", queued: "Queued", paused: "Paused", completed: "Completed", error: "Failed" };
 
 // ---------- state ----------
+// Session 1 (network-graph pack): retention moved off the sample count onto
+// the time-bounded history.ts model — the 60 s window + the minimal 2 s
+// buffer, on BOTH histories. HISTORY stays the renderer's x-slot cap alone
+// (Session 2's time-mapped axes replace it).
 const HISTORY = 120;
 const LIMITS = [0, 256, 1024, 5120, 10240];
 interface State {
   version: string;
   items: Item[]; settings: Settings | null; view: string; search: string; selected: number | null; picked: Set<number>; pending: Incoming[];
-  speedHist: Map<number, number[]>; totalHist: number[]; typesOpen: boolean; integration: IntegrationStatus | null;
+  speedHist: Map<number, Sample[]>; totalHist: Sample[]; typesOpen: boolean; integration: IntegrationStatus | null;
 }
 const state: State = {
   version: "",
@@ -232,7 +238,13 @@ function renderNav() {
   const lim = state.settings?.speedLimitKib || 0;
   $("limit-btn").textContent = lim ? `≤ ${bytes(lim * 1024)}/s` : "No limit";
   $("limit-btn").classList.toggle("on", !!lim);
-  areaChart($("net-graph"), state.totalHist);
+  // Network graph Session 1 (DECISIONS #84, the scope locked): the card
+  // charts the AGGREGATE's visible 60 s window — the real sum of the
+  // downloading items' speeds, aged on read so the window advances even
+  // between events. Values to the renderer (index-spaced until Session 2's
+  // time-mapped axes; the aggregate scope itself never changes).
+  const now = Date.now();
+  areaChart($("net-graph"), windowSamples(pruneSamples(state.totalHist, now), now).map((s) => s.v));
 }
 
 // ---------- sidebar queue meta (Session 11, the owner's ask) ----------
@@ -747,9 +759,23 @@ function renderInspector() {
       (dl && it.connections ? row("Connections", String(it.connections)) : "");
   if ($("ins-stats").innerHTML !== stats) $("ins-stats").innerHTML = stats;
 
-  const hist = state.speedHist.get(it.id) || [];
-  $("ins-graph-sec").hidden = !hist.some((v: number) => v > 0);
-  if (!$("ins-graph-sec").hidden) { areaChart($("ins-graph"), hist, { fill: false }); $("ins-peak").textContent = `Peak ${speed(Math.max(...hist))}`; }
+  // Network graph Session 1 (DECISIONS #84, the scope locked): the
+  // details graph charts the SELECTED item's own speed — the compact
+  // card's aggregate never leaks in here. The history is aged on read so
+  // the window truly advances between events: while the item is paused
+  // (or done/errored) nothing is pushed for it and its old samples age
+  // out — the section settles to the honest quiet state, never a stale
+  // curve and never fabricated zeros. The peak is the highest real
+  // sample inside the visible 60 s window (windowPeak: never all-time,
+  // never stale — the window itself evicts old samples).
+  const now = Date.now();
+  const hist = pruneSamples(state.speedHist.get(it.id) || [], now);
+  const win = windowSamples(hist, now);
+  $("ins-graph-sec").hidden = !win.some((s: Sample) => s.v > 0);
+  if (!$("ins-graph-sec").hidden) {
+    areaChart($("ins-graph"), win.map((s) => s.v), { fill: false });
+    $("ins-peak").textContent = `Peak ${speed(windowPeak(hist, now))}`;
+  }
 
   // The address disclosure (spec §5, the core 3.2 requirement): the source
   // URL is hidden by default on this detail page; a small control next to
@@ -2357,20 +2383,39 @@ $("form-settings").addEventListener("submit", async (e) => {
 });
 
 // ---------- data ----------
+// Network graph Session 1 (the pack's data model): every sample is stamped
+// with its ARRIVAL time at receive — one Date.now() per event (the source
+// sends no sample times; the downloads event IS the 500 ms tick, backend
+// ticker / mock parity). Retention is time-bounded on BOTH histories (the
+// 60 s window + the minimal 2 s buffer, history.ts) so the windows truly
+// advance: while an item is paused nothing is pushed for it, and its old
+// samples age out on their stamps — absence, never fabricated samples.
 function ingest(items: Item[]) {
   state.items = items;
+  const now = Date.now();
   let total = 0;
   for (const it of items) {
     if (it.status !== "downloading") continue;
     const h = state.speedHist.get(it.id) || [];
-    h.push(it.speed || 0);
-    if (h.length > HISTORY) h.shift();
+    pushSample(h, it.speed || 0, now);
     state.speedHist.set(it.id, h);
     total += it.speed || 0;
   }
-  state.totalHist.push(total);
-  if (state.totalHist.length > HISTORY) state.totalHist.shift();
+  pushSample(state.totalHist, total, now);
+  pruneHistories(now, items);
   render();
+}
+// The retention pass: both histories drop samples older than the window +
+// buffer, and a per-item entry whose samples have fully aged out leaves
+// the map once its item is gone — the histories stay bounded over the
+// app's lifetime (no per-download residue accumulates, SPEC §6).
+function pruneHistories(now: number, items: Item[]) {
+  pruneSamples(state.totalHist, now);
+  const live = new Set(items.map((it) => it.id));
+  for (const [id, h] of state.speedHist) {
+    pruneSamples(h, now);
+    if (!h.length && !live.has(id)) state.speedHist.delete(id);
+  }
 }
 // Updates: checked a few seconds after start, then on the interval from
 // Settings. A skipped version stays quiet; the next one shows again.
@@ -2752,13 +2797,17 @@ async function boot() {
   if (await invoke("filetypes_requested").catch(() => false)) openSettings("types");
   setInterval(() => {
     if (!state.items.some((i) => i.status === "downloading")) {
-      state.totalHist.push(0);
-      if (state.totalHist.length > HISTORY) state.totalHist.shift();
+      // The aggregate's live timeline at idle: real zeros stamped at their
+      // arrival and time-bounded like every other sample (Session 1 keeps
+      // the Session 6 pattern — the honest zero-push — intact).
+      const now = Date.now();
+      pushSample(state.totalHist, 0, now);
+      pruneSamples(state.totalHist, now);
       // The model keeps its truthful zero samples while hidden; only the
       // redraw of a graph nobody can see is skipped (Session 10.2, measured
       // pass — the draw resumes on the visibilitychange render above).
       if (document.hidden) { hiddenDirty = true; return; }
-      areaChart($("net-graph"), state.totalHist);
+      areaChart($("net-graph"), windowSamples(state.totalHist, now).map((s) => s.v));
     }
   }, 500);
   addEventListener("resize", () => render());

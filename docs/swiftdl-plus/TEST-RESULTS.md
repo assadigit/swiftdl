@@ -1,3 +1,25 @@
+## Network graph Session 1 — the data-model battery, before and after, the Rust guard restored (2026-12-24)
+
+The pack's Session 1 — the data model and rolling history — all app/ui
+(the new pure module `app/ui/src/history.ts` + the main.ts wiring + the
+§27 contract group), zero Rust, zero extension. The Rust environment was
+rebuilt first, per SETUP-RUST-ENV.md §1–§5 in the fresh sandbox (rustup
+1.100.1, the sysroot debs, the full cargo env with
+CARGO_PROFILE_DEV_DEBUG=0), so the standing cargo guard ran on BOTH
+sides of the change.
+
+| Check | Result |
+|---|---|
+| Tree state | `main` @ `fff75d0` (Session 0's records commit), clean, synced; `git pull --ff-only origin main` before work |
+| Environment rebuild | Rust 1.100.1 + the sysroot restored per SETUP-RUST-ENV.md (pkg-config gtk 3.24.49 / webkit 2.54.3 / alsa 1.2.14 all OK; one miss — `libgudev-1-dev` has no candidate under that name in this pool, and the gtk/webkit pkg-config chains resolve without it) |
+| Baseline battery (before any code change) | **PASS** — npm ci clean; `npm run build` vite 593 ms / 12 modules; `npm run check` exit 0 (26 contract groups); `node tools/test_extension.cjs` exit 0; `cargo test --workspace` **165/0/11** (swiftdl-app 149/0/11 Windows-only ignored, swiftdl-engine 16/0/0, swiftdl-cli 0) |
+| Post-change battery | **PASS** — `npm run build` vite 560 ms / 13 modules (history.ts the 13th); `npm run check` exit 0 (**27 contract groups** — the new §27); `node tools/test_extension.cjs` exit 0; `cargo test --workspace` **165/0/11** identical (no Rust file changed — the guard held on both sides) |
+| The §27 group (`tools/test_download_dialog.cjs`) | **PASS** — the runtime section (the §18b transpile pattern driving `app/ui/src/history.ts` directly): retention (a 200 s @ 500 ms run retains exactly the 124 window+buffer samples, oldest at now−62 s; a 70 s pause empties the history — the honest quiet state; a 10 s burst of 500 samples survives intact → the count caps truly retired), ordering (a backwards clock step clamps to the previous stamp, the buffer never disorders, the value kept), zero values (retained and windowed by age like any sample; an all-zero window peaks at exactly 0), irregular intervals (the window is t ≥ now−60 s, never a sample count), long gaps (a 90 s gap ages the pre-gap sample out, nothing fabricated in its place), peak-in-window (the 61 s-old spike retained yet invisible; the peak falls as the window advances — never stale), no-fabrication (push is the only writer); plus the source pins: the one-Date.now()-per-event stamping, both histories on the model, `pruneHistories`' bounded-residue cleanup, the idle zero-push + hiddenDirty patterns kept, the locked scopes at the call sites (the aggregate card / the selected item's details graph), and the retired 120-count caps absent |
+| Parity captures (qa/network-graph-session-1/) | **6/6 PIL-verified non-blank** at 1440×900: `session1-main-light/dark.png` (active, details on ubuntu-26.04; means 240.1 vs 47.0) + `session1-idle-light/dark.png` (`?queue=idle`; 244.2 vs 43.9 — the Session 0 idle means exactly) |
+| The behavioral pair | **PASS** — `session1-paused-before.png` (ubuntu-26.04 paused, the Speed section visible, `Peak 12.3 MB/s`, DOM probe `secHidden:false`) → 68 s later `session1-paused-after-62s.png` (DOM probe `secHidden:true`; the visible Peak had honestly fallen to 11.5 MB/s as the window advanced; the inspector crop 3.4% of pixels differ — the section hid and the panel reflowed). The VLM read of the after panel: no Speed section, no graph, no curve, no peak label — the honest quiet state |
+| `session1-computed-light.json` | footprints unchanged from the Session 0 baseline: `#net-graph` 192×34, `#ins-graph` 319×56, card 216×132, the light token values identical; the panel's fractional width rounded 359→360 this read (a sub-pixel rounding, no CSS touched); live values: Peak 13.3 MB/s, net 38.1 MB/s, "3 active · 4.85 GB left" |
+| VLM rounds | 3 reads in `qa/network-graph-session-1/vlm/` — both active crop pairs match the Session 0 baseline treatment exactly (details chart: thin green line, line-only, no axes/endpoint/peak-marker; net card: thin green line + the faint fill — the fill inconsistency stays the status quo for Sessions 2–4 to unify) + the paused-after quiet-state read |
+
 ## Network graph Session 0 — the baseline battery in the fresh sandbox (2026-12-24)
 
 The owner's `SWIFTDL-PLUS-NETWORK-GRAPH-REDESIGN-v1` pack (uploaded at

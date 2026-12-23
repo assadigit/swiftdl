@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**Left (Network card):**\n1) Thin green line, continuous, jagged noisy trace.\n2) Yes — light green translucent fill under the line.\n3) No axes, gridlines, or tick labels.\n4) No endpoint dot or peak marker.\n5) Text: \"Network\", \"No limit\" (button), \"11.7 MB/s\", \"1 active · 3.21 GB left\".\n\n**Right (Speed section):**\n1) Same thin green continuous jagged line.\n2) No fill — line only on plain background.\n3) No axes, gridlines, or tick labels.\n4) No endpoint dot or peak marker.\n5) Text: \"Connections 8\", \"Speed\", \"Peak 14.3 MB/s\".\n\n**Difference:** Yes — the left chart has a fill under the line; the right chart has none.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798045661,
+  "id": "20261224010737456955a00a924860",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261224010737456955a00a924860",
+  "usage": {
+    "completion_tokens": 178,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 263,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 441
+  }
+}

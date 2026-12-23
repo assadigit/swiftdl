@@ -1,0 +1,35 @@
+{
+ "viewport": {
+  "w": 1440,
+  "h": 900
+ },
+ "netGraph": {
+  "w": 192,
+  "h": 34
+ },
+ "insGraph": {
+  "w": 319,
+  "h": 56
+ },
+ "netCard": {
+  "w": 216,
+  "h": 132
+ },
+ "insPanel": {
+  "w": 360
+ },
+ "insPanelNote": "the panel's fractional layout rounds 359.x\u2192360 here vs 359 in the Session 0 read \u2014 the same footprint, no CSS touched this session",
+ "peak": "Peak 13.3 MB/s",
+ "tokens": {
+  "accent": "#287C4D",
+  "border": "#DDDCD3",
+  "muted": "#636B64",
+  "faint": "#747A72",
+  "panel": "#FAF9F4",
+  "green": "#287C4D"
+ },
+ "netSpeed": "38.1",
+ "netUnit": "MB/s",
+ "netFoot": "3 active \u00b7 4.85 GB left",
+ "retention": "time-bounded per history.ts: WINDOW_MS 60000, BUFFER_MS 2000, RETAIN_MS 62000 (\u00a727 runtime pins; the paused-aging pair below is the behavioral evidence)"
+}

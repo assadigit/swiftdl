@@ -4,6 +4,26 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- **The details Speed graph now keeps a true rolling 60-second window.**
+  Speed samples are stamped with their arrival time and retained by age
+  rather than by count, so the window genuinely advances: while a
+  download is paused, finished or failed, its old samples age out and
+  the Speed section settles to its quiet "no data yet" state instead
+  of showing a stale curve — never invented samples, never a frozen
+  picture of traffic that stopped. **Peak follows the window**: the
+  label reads the highest real sample inside the visible 60 seconds,
+  so it steps down as old peaks leave the window instead of sitting
+  at a long-gone spike.
+- **The Network card's history rides the same time-bounded model.**
+  The aggregate's timeline — including its live idle zeros — is now
+  stamped and aged the same way, so the compact chart's window also
+  moves by time even when the event cadence is irregular; its look
+  while downloading and its honest flat line at idle are unchanged,
+  and the sample memory stays bounded over the app's lifetime.
+
 ## [0.13.4] - 2026-12-23
 
 ### Added
