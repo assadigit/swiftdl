@@ -4,6 +4,25 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- **The speed graphs' gradient fill is now clearly visible.** The soft
+  green fade under both speed graphs' curves sat at an opacity so low
+  it read as no fill at all — the top of the fade is raised well past
+  the old value with a mid-tone hold, so the area under the curve now
+  reads as a real gradient across its whole height instead of
+  vanishing into the background.
+- **The details Speed graph's axis labels no longer clip at the top.**
+  The highest y-axis label (e.g. "10.00 MB/s") used to run past the
+  chart's top edge with its upper half cut off; the chart now reserves
+  breathing room sized to the label itself above the top division, so
+  every tick label sits fully inside the canvas.
+- **Both speed graphs are taller.** The details Speed graph grows from
+  56px to 84px (its usable plot band grows by more than half) and the
+  sidebar Network card's graph from 34px to 44px — more visible detail
+  in the same glanceable spots.
+
 ## [0.13.5] - 2026-12-24
 
 ### Changed

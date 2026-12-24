@@ -1,3 +1,25 @@
+## Network graph Session 6 — the owner's graph visibility fixes: the battery before and after, the fill measured (2026-12-24)
+
+The owner's three complaints (the gradient invisible, the top axis
+label out of the viewport, the graph too low) with the owner's own
+capture as the before baseline. The sandbox had fully recycled a fifth
+time — the whole environment rebuilt from zero (see DECISIONS #91);
+the battery run fresh on BOTH sides of the change rather than trusted.
+No Rust file changed — the no-Rust-change guard held at the identical
+counts.
+
+| Check | Result |
+|---|---|
+| Battery BEFORE (HEAD `eb9f35b`, the Session-5.2 records commit) | **PASS** — vite build green (637 ms, 12 modules); npm run check exit 0 (every contract group green incl. §27 "Sessions 1–4"); `node tools/test_extension.cjs` exit 0 (repo root); cargo **165/0/11** (app 149, engine 16) — the standing record reproduced fresh on the rebuilt env (rustup stable, the sysroot debs, gtk/webkit/alsa pkg-config all OK, `libdbus-1.a` removed, npm ci) |
+| The fixes (app/ui alone + the two §27 pin updates) | main.ts: the details chart's gradient top stop 25% → 35% with a mid stop at 18% (55% depth); the card's stops 18%/25% → 28%/33% with their own mid stop (DECISIONS #88's dark-more-transparent divergence kept); the details plot top 4 → 12 (label-sized breathing room). styles.css: `#ins-graph` 56 → 84px, `#net-graph` 34 → 44px. chart.ts comments only (pure functions untouched). tools/test_download_dialog.cjs: the `height: 56px` pin → 84px and the card's gradient pin → the new stop pair, both messages stating the owner-word supersession |
+| Battery AFTER (the fix state) | **PASS, identical** — vite build green (636 ms, bundle hash `main-DIeb3dBu.js` vs the cut's `main-CaCA3Dis.js`, the graph code riding); npm run check exit 0 (the updated §27 group green, stating the owner-raised footprint); `node tools/test_extension.cjs` exit 0; cargo **165/0/11** |
+| Top tick label clip (PIL, local-contrast) | **PASS both themes** — the ins-graph canvas's top 2 rows vs rows 3–5: max column contrast **0.0 dark / 0.0 light** (no label ink at the canvas edge); the before baseline (the owner's own capture) shows the "10.00 MB/s" glyph tops cut by the edge. The first detector draft (absolute luminance thresholds) was WRONG on the dark theme — the graphite background sits below the threshold and flagged 100% of the top-row pixels; the local-contrast form is the honest detector |
+| Gradient fill visibility (PIL, green-fraction) | **PASS all four states** — plot-band green-tinted fraction: the owner's before capture **7.3%** (line-only) → details **25.7% dark / 38.9% light**, card **37.4% dark / 65.7% light** — the wedge reads as a gradient across its whole height |
+| Canvas heights (live DOM) | **PASS** — `#ins-graph` clientHeight **84** (clientWidth 319), `#net-graph` clientHeight **44** (clientWidth 192) in the built bundle; was 56/34 |
+| Hover layer on the new geometry | **PASS** — PointerEvent pointermove dispatched at canvas x=180 (the hardware mouse path no-ops in this headless build): the crosshair + the compact speed·timestamp tooltip render inside the taller plot through the unchanged placement policy (`crops/ownerfix-hover-dark-ins.png`) |
+| Evidence | `qa/network-graph-owner-fixes/` — 4 full captures (active dark/light, hover dark, the owner's before capture) + 5 crops + `ownerfix-computed.json` + `ownerfix-probes.log`; the verify script rides out-of-repo (scripts/qa-graph-verify.py). No VLM round — the owner's complaints are arithmetic-visible and the PIL metrics answer them directly |
+| Release state | **No cut** — [Unreleased] holds the three entries; the release_json_maps_to_the_update fixture stays at v0.13.6; the fifteen-tag Actions wall unchanged |
+
 ## Network graph Session 5.2 — Release 0.13.5: the battery before and after, the wall, the cross-built installer verified and published (2026-12-24)
 
 The owner's "release it" with the network-graph lane COMPLETE and

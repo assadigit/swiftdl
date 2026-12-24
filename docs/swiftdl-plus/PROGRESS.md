@@ -290,6 +290,14 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
   confirmed the defect live on origin/main (no header search field at all;
   `state.search` unreachable from the UI), re-implemented the session per
   the documented scope, and re-verified it end-to-end.
+- **Network graph Session 6 status:** COMPLETE (the owner's three-fix
+  visibility pass on the shipped Speed graphs — the gradient fill raised
+  out of invisibility on both charts with a mid-tone hold, the top tick
+  label's clip fixed with label-sized breathing room above the top
+  division, both canvases raised to the owner-directed heights 84px/44px;
+  the §27 pins updated honestly; battery green both sides at cargo
+  165/0/11; the fill measured 7.3% → 25.7% dark / 38.9% light; see the
+  Network graph Session 6 log below).
 
 ## Phase / session status
 
@@ -319,6 +327,47 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | Post-plan owner-directed | 11.4 Window size floor + 0.9.3 | **Complete** (this commit — the owner's option B: the per-download window's min_inner_size(520, 360) floor in windows.rs, the measured footer-fit evidence in qa/session-11-4/, the new §18 contract; cut as release 0.9.3 with the 11.3 bar v2) |
 | Post-plan owner-directed | 12.1 Classic striped progress bar | **Complete** (this commit — the striped pack, on top of 11.5's RM fix / 0.9.4: the per-download window's bar becomes the classic macOS striped treatment — emerald #168C50 base, #35C879/#239F5D 135deg bands crawling exactly one 30px period per 1s, no wave/reflection/glow; paused amber + failed red as static stripes; queued/done untouched; the indeterminate band kept the clean flat idiom; CSS + §17 contract rewrite; VLM SHIP 0C/0M confirmed after triage) |
 
+
+## Network graph Session 6 — the owner's graph visibility fixes (2026-12-24)
+
+The owner's three complaints against the shipped Speed graphs, with the
+owner's own capture attached as the before baseline: the faded gradient
+too low to see, the top axis label ("10.00 mb") partly out of the
+viewport, and the graph's height too low. No "release it" word — a fix
+session; the three entries ride CHANGELOG [Unreleased] for the next cut
+(DECISIONS #91 carries the full record).
+
+1. **Sandbox recovery first** — the fifth full recycle: no cargo, no
+   sysroot, no node_modules, no clone. The repo re-cloned from the
+   remote truth and verified at exactly the release-records head
+   `eb9f35b` on the v0.13.5 chore `a49e6c6`; the environment rebuilt per
+   SETUP-RUST-ENV.md (rustup stable minimal, the sysroot debs, gtk OK /
+   webkit OK / alsa OK, `libdbus-1.a` removed, npm ci clean); the token
+   out-of-repo at `/home/z/my-project/.github-token` (never echoed,
+   never committed).
+2. **Battery BEFORE** at `eb9f35b` (the pristine tree): vite build green
+   (637 ms), npm run check exit 0 (every contract group green incl.
+   §27), `node tools/test_extension.cjs` exit 0, cargo **165/0/11** —
+   the standing record reproduced fresh.
+3. **The three fixes** (app/ui alone + the two §27 pin updates in
+   tools/test_download_dialog.cjs): the gradient stops raised on BOTH
+   charts with a mid stop at half the top alpha (details 35%/18%, card
+   light 33%/dark 28% — DECISIONS #88's dark-more-transparent divergence
+   kept); the details plot top 4 → 12 so the middle-baseline 11.5px top
+   tick label sits fully inside the canvas; `#ins-graph` 56 → 84px,
+   `#net-graph` 34 → 44px. chart.ts's comments updated for the new plot
+   band; the pure functions untouched.
+4. **Battery AFTER** at the fix state: identical — build+check green
+   (the updated §27 group stating the owner-raised footprint), extension
+   exit 0, cargo **165/0/11** (no Rust file changed).
+5. **Visual QA** (`qa/network-graph-owner-fixes/` — 4 full captures + 5
+   crops + the owner's before capture + probes log + computed JSON):
+   PIL metrics — top-edge local-contrast 0.0 in both themes (no label
+   ink at the canvas edge); plot-band green fraction 7.3% (the owner's
+   before) → **25.7% dark / 38.9% light** (details) and 37.4% / 65.7%
+   (card); live DOM clientHeight 84/44; the hover probe (dispatched
+   PointerEvent) renders the crosshair + tooltip inside the taller
+   plot. The QA script rides scripts/qa-graph-verify.py out-of-repo.
 
 ## Session 5.2 — Release 0.13.5 cut on the owner's "release it" directive (2026-12-24)
 

@@ -4673,3 +4673,61 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     [Unreleased] empty, the wall at fifteen tags); `docs: record
     Release 0.13.5 (Session 5.2)`. Engine crate and every identifier
     untouched.
+
+91. **Network graph Session 6 — the owner's three-fix visibility pass
+    (2026-12-24).** The owner's directive arriving with v0.13.5 live
+    and [Unreleased] empty, three complaints against the shipped Speed
+    graphs with the owner's own capture attached as the honest before
+    baseline: the faded gradient's opacity too low ("gradient is not
+    visible"), the axes not clearly in view ("see 10.00 mb that part of
+    it is out of view port"), and "the height of graph is too low". No
+    "release it" word — a fix session, the entries ride [Unreleased]
+    for the next cut. **(a) Diagnosis** — three independent causes:
+    the details chart's gradient top stop at 25% alpha (compact card's
+    dark stop 18%) fading linearly to zero spends most of the area
+    under a mid-height curve below a tenth of the top alpha (the fill
+    measured line-only, 7.3% green-tinted band fraction on the owner's
+    own capture); the top tick label drawn with `textBaseline:
+    "middle"` AT the plot top (`top = 4`) puts an 11.5px label's upper
+    glyph half past the canvas edge; `#ins-graph` 56px (plot band
+    ~36px) and `#net-graph` 34px squeeze both charts. **(b) The fixes
+    (app/ui alone)** — main.ts: both charts' gradient stops raised
+    (details top 25% → 35% with a mid stop at 18% holding 55% depth;
+    the card light 25% → 33% / dark 18% → 28% with its own mid stop —
+    DECISIONS #88's dark-more-transparent divergence kept) and the
+    details plot top 4 → 12 (the label's own half-height plus
+    comfort); styles.css: `#ins-graph` 56 → 84px and `#net-graph`
+    34 → 44px (the §21 carve-out still governs — canvas heights, not
+    button-ladder controls; the owner's word supersedes the Session-2
+    recorded footprint); chart.ts comments updated for the new plot
+    band (pure functions untouched). **(c) The §27 pins updated
+    honestly** — the `height: 56px` regex now pins 84px and the card's
+    gradient pin the new stop pair, both assertion messages stating
+    the supersession ("the §27 'footprint preserved' pin superseded
+    where the owner's word governs"); no other pin touched. **(d) The
+    battery before and after** — sandbox recycled a FIFTH time, the
+    whole env rebuilt from zero per SETUP-RUST-ENV.md (rustup, the
+    sysroot debs, gtk/webkit/alsa pkg-config all OK, `libdbus-1.a`
+    removed, npm ci); BEFORE at `eb9f35b`: build+check green (all
+    contract groups incl. §27), `node tools/test_extension.cjs` exit
+    0, cargo **165/0/11**; AFTER at the fix state: identical —
+    build+check green, extension exit 0, cargo **165/0/11** (no Rust
+    file changed — the standing no-Rust-change guard intact). **(e)
+    The visual QA** (`qa/network-graph-owner-fixes/`: 4 full captures
+    + 5 crops + the owner's own before capture + the probes log + the
+    computed JSON; PIL metrics, no VLM round needed — the owner's
+    complaints are arithmetic-visible): top-edge local-contrast 0.0 in
+    both themes (no label ink at the canvas edge — the clip gone);
+    plot-band green fraction 7.3% (the owner's before) → **25.7%
+    dark / 38.9% light** on the details chart, 37.4% / 65.7% on the
+    card (the fill reads everywhere); the hover probe (dispatched
+    PointerEvent — the hardware mouse no-ops in this headless build)
+    confirms the crosshair + tooltip render inside the taller plot
+    through the unchanged placement policy. Records: TEST-RESULTS
+    "Network graph Session 6", PROGRESS "Network graph Session 6",
+    CHANGELOG [Unreleased] three entries, NEXT-SESSION rewritten;
+    `fix: ...` (code + pins + QA evidence) then `docs: record Network
+    graph Session 6 (the owner-fixes pass)`. Engine crate and every
+    identifier untouched; **no release cut** — [Unreleased] holds the
+    three entries, the release_json_maps_to_the_update fixture stays
+    at v0.13.6, the fifteen-tag Actions wall unchanged.

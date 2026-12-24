@@ -1,14 +1,18 @@
 # SwiftDL+ — Next Session Prompt
 
 > **The open directive: none — the owner's word governs the next
-> session.** The network-graph lane is COMPLETE **and released**: the
-> owner's "release it" (2026-12-24) cut **v0.13.5** (DECISIONS #90,
-> release 495422749, live and Latest with 4 assets), the lane's five
-> sessions `bd84f23` → `d668f91` now shipping in the release body's
-> three consolidated entries. The release_json_maps_to_the_update
-> fixture sits at **v0.13.6**, one version above the app, and
-> [Unreleased] is EMPTY — the next cut (whatever the owner directs)
-> starts from that standard position.
+> session.** The network-graph lane is COMPLETE, **released** as
+> v0.13.5 (DECISIONS #90, release 495422749, live and Latest with 4
+> assets), and now **owner-patched**: the owner's three-complaint
+> visibility pass (2026-12-24, DECISIONS #91) raised both charts'
+> gradient fill out of invisibility, fixed the top tick label's clip
+> past the canvas edge, and raised the canvases to the owner-directed
+> heights (details 84px, card 44px) — battery green both sides at
+> cargo 165/0/11, the fill measured 7.3% → 25.7%/38.9%. **[Unreleased]
+> holds the pass's three entries** and the
+> release_json_maps_to_the_update fixture sits at **v0.13.6**, one
+> version above the app — the next cut (whatever the owner directs)
+> ships the pass from that standard position.
 
 ---
 
@@ -31,8 +35,9 @@ shipped the owner's six-part toolbar-and-row pass and Session 14.2
 released it as v0.13.4 (#83)** — **the owner then uploaded the
 network-graph pack and its five sessions all shipped (Sessions 0–4
 wrote the code, #84–#88; Session 5 verified the lane end to end with
-zero code changes, #89) and Session 5.2 released the lane as
-v0.13.5 (#90, this session's cut)**. The next owner word governs.
+zero code changes, #89) and Session 5.2 released the lane as v0.13.5
+(#90)**, and **Session 6 shipped the owner's three-fix visibility
+pass on the graphs (#91, this session)**. The next owner word governs.
 
 **The one carried item:** the account-level Actions capacity wall —
 every dispatch 422 since v0.9.9, last re-tested fresh at the v0.13.5
@@ -63,20 +68,28 @@ focusable with the diff-guarded aria-label, `#net-graph` keeps
 aria-hidden; the §27 contract group reads "Sessions 1–4" and held
 after Session 5's QA-only close-out and after the release cut (the
 identical bundle hash `main-CaCA3Dis.js` before and after the cut is
-the honest no-source-change proof).
+the honest no-source-change proof); **Session 6's owner-directed
+supersessions now ride §27 honestly** — the height pin reads 84px
+(was 56) and the card's gradient pin the raised stop pair
+`["47","21"] : ["55","26"]`, both assertion messages stating the
+owner's word governs; the details plot top sits at 12 so the top tick
+label's middle baseline stays fully inside the canvas; the bundle
+hash rode to `main-DIeb3dBu.js` with the pass.
 
 ## Repository state
 
 - Branch `main`, direct commits, no force-push (DECISIONS #1). HEAD at
-  the release-records commit (`docs: record Release 0.13.5 (Session
-  5.2)`) on the v0.13.5 release chore `a49e6c6` (tag `v0.13.5`,
-  lightweight exactly like v0.13.4) on the Network-graph Session 5
-  records commit `d668f91` on Session 4's `5fafaf8` on Session 3's
-  `207ecb9` on Session 2's `876cf82` on Session 1's `b225bdc` on
-  Session 0's records `fff75d0` on the owner's pack upload `bd84f23`
-  on the Session 14.2 records `9f17cd5` on the v0.13.4 release chore
-  `7a03b76` (tag `v0.13.4`). The tree was clean and synced at each
-  push.
+  the Session-6 records commit (`docs: record Network graph Session 6
+  (the owner-fixes pass)`) on the Session-6 fix commit (code + the §27
+  pin updates + the QA evidence) on the release-records commit (`docs:
+  record Release 0.13.5 (Session 5.2)`) on the v0.13.5 release chore
+  `a49e6c6` (tag `v0.13.5`, lightweight exactly like v0.13.4) on the
+  Network-graph Session 5 records commit `d668f91` on Session 4's
+  `5fafaf8` on Session 3's `207ecb9` on Session 2's `876cf82` on
+  Session 1's `b225bdc` on Session 0's records `fff75d0` on the
+  owner's pack upload `bd84f23` on the Session 14.2 records `9f17cd5`
+  on the v0.13.4 release chore `7a03b76` (tag `v0.13.4`). The tree was
+  clean and synced at each push.
 - The engine, browser integration, native messaging, persistence,
   queueing and resume were never replaced; every internal identifier
   (com.swiftdl.app, extension/native-messaging IDs, app-data paths,
@@ -84,15 +97,17 @@ the honest no-source-change proof).
   identifiers) is unchanged; user-facing labels read SwiftDL+, and the
   README states the fork and its UI/UX/functional differences vs the
   original SwiftDL (fork point v0.6.5).
-- The user-facing changelog is `CHANGELOG.md` — **[Unreleased] is
-  EMPTY** after the v0.13.5 cut (the lane's three entries now read
-  under `[0.13.5] - 2026-12-24`; the [Unreleased] compare link is
-  re-pointed to v0.13.5...HEAD). The full session history lives in
-  PROGRESS.md and DECISIONS.md (numbered, **#90 the latest at this
-  writing**). The latest QA dir is `qa/network-graph-session-5/`
-  (23 captures + the probes log + the computed JSON + the crops + 12
-  VLM rounds), then `qa/network-graph-session-4/`, `-3/`, `-2/`,
-  `-1/` and `-0/`.
+- The user-facing changelog is `CHANGELOG.md` — **[Unreleased] holds
+  the Session-6 pass's three entries** (the gradient visibility raise,
+  the axis-label clip fix, the raised graph heights — dated by the
+  next cut; the [Unreleased] compare link is v0.13.5...HEAD). The
+  full session history lives in PROGRESS.md and DECISIONS.md
+  (numbered, **#91 the latest at this writing**). The latest QA dir is
+  `qa/network-graph-owner-fixes/` (4 full captures + the owner's own
+  before capture + 5 crops + the probes log + the computed JSON; no
+  VLM round — the complaints are arithmetic-visible), then
+  `qa/network-graph-session-5/` (23 captures + 12 VLM rounds), then
+  `qa/network-graph-session-4/`, `-3/`, `-2/`, `-1/` and `-0/`.
 - **v0.13.5 is live** (latest, release 495422749,
   https://github.com/assadigit/swiftdl/releases/tag/v0.13.5): 4 assets
   (SwiftDL_0.13.5_x64-setup.exe 7,100,109 bytes sha256
@@ -106,25 +121,22 @@ the honest no-source-change proof).
   transform, 18/18 byte-present — 398,928 bytes of streams, +2,142 vs
   0.13.4; the payload vs the built exe the same size with exactly the
   3-byte UNK → NSS `__TAURI_BUNDLE_TYPE_VAR` patch).
-- Sandbox: **fully recycled a fourth time before this release cut** —
+- Sandbox: **fully recycled a fifth time before this fix pass** —
   the recovery path is proven again: token → clone → verify the
   expected head → rustup + the sysroot debs + npm ci per
-  SETUP-RUST-ENV.md → the verify tooling recreated. What this session
-  built and where: the sysroot script at
-  /home/z/my-project/scripts/setup-sysroot.sh, the env wrapper at
-  scripts/cargo-env.sh, the git auth helper at scripts/git-askpass.sh
-  (GIT_ASKPASS over the token file), the cut script at
-  scripts/cut-0.13.5.py (the 0.13.3 lineage — adapt for the next cut),
-  the cross-build chain at scripts/build-win-0.13.5.sh (the full env:
-  PATH with the LLVM + 7z dirs, ';'-separated INCLUDE/LIB with clang's
-  intrinsic headers first, CC/CXX target vars to the clang-cl wrapper,
-  RC=llvm-rc, the lld-link target linker, OPENSSL_NO_SSE2_FOR_TESTING,
-  CARGO_BUILD_JOBS=1, NSISDIR/NSIS_PATH at the nsiswin tree,
-  PKG_CONFIG_PATH at the pcstub), the verify tooling at
-  scripts/verify-0.13.5/ (the embedded-verify crate + the HTML
-  attribution pass — reusable as the template for the next release
-  verify), the token out-of-repo at
-  `/home/z/my-project/.github-token` (never echoed, never committed).
+  SETUP-RUST-ENV.md → the QA tooling recreated (the verify tooling at
+  scripts/verify-0.13.5/ rides on from the cut session). What this
+  session built and where: the provisioning script at
+  /home/z/my-project/scripts/provision-rust.sh (SETUP-RUST-ENV §1–3
+  as one runnable), the graph-verify script at
+  /home/z/my-project/scripts/qa-graph-verify.py (the local-contrast
+  clip detector + the green-fraction fill detector — the absolute-
+  luminance ink detector draft is WRONG on the dark theme, the
+  graphite background sits below any fixed threshold), the env
+  wrapper at scripts/cargo-env.sh and the git auth helper at
+  scripts/git-askpass.sh riding on from the cut session, the token
+  out-of-repo at `/home/z/my-project/.github-token` (never echoed,
+  never committed).
   The cross-build pieces live in /tmp (recycled away at the next
   recycle): /tmp/llvm (trixie LLVM 20.1.8, the debs re-walkable from
   apt.llvm.org/trixie/dists/llvm-toolchain-trixie-20 — the pool
