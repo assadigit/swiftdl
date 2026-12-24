@@ -1,16 +1,19 @@
 # SwiftDL+ — Next Session Prompt
 
 > **The open directive: none — the owner's word governs the next
-> session.** The owner's inline-buttons spec **shipped** (2026-12-25,
-> `534eed5`, DECISIONS #93): the floating row pill retired outright for
-> the fixed 118px action slot immediately left of the pinned 64px %
-> column — the state button sets, the 400ms filename tooltip,
-> Menu/Shift+F10, laterable() grown to the waiting rows, app/ui alone.
-> [Unreleased] now holds that one entry (a feature-level change — the
-> next cut's version step is the owner's call); the
-> release_json_maps_to_the_update fixture still sits at **v0.13.7**, one
-> version above the app. The v0.13.6 lane before it stays as recorded
-> (release 496171296, live and Latest with 4 assets).
+> session.** The owner's inline-buttons spec shipped (2026-12-25,
+> `534eed5`, DECISIONS #93) and **Session 2 released it as v0.13.7**
+> (2026-12-25, `02c4f2f`, DECISIONS #94): the floating row pill
+> retired outright for the fixed 118px action slot immediately left of
+> the pinned 64px % column — the state button sets, the 400ms filename
+> tooltip, Menu/Shift+F10, laterable() grown to the waiting rows,
+> app/ui alone. **[Unreleased] is now empty**; the
+> release_json_maps_to_the_update fixture pre-sets **v0.13.8**, one
+> version above the app. The v0.13.7 lane before it stays as recorded
+> (release 496534598, live and Latest with 4 assets). The next
+> session's version step is the owner's call — a feature-level change
+> would be the honest trigger for 0.14.0, a patch-level for 0.13.8 (the
+> fixture already pre-set).
 
 ---
 
@@ -30,68 +33,65 @@ owner passes ran through **v0.11.0** (Sessions 24–25.3, DECISIONS
 v0.13.2 (#80)**, **Session 13 shipped the owner's three-part follow-up
 and Session 13.2 released it as v0.13.3 (#81, #82)**, **Session 14
 shipped the owner's six-part toolbar-and-row pass and Session 14.2
-released it as v0.13.4 (#83)** — **the owner then uploaded the
-network-graph pack and its five sessions all shipped (Sessions 0–4
-wrote the code, #84–#88; Session 5 verified the lane end to end with
-zero code changes, #89) and Session 5.2 released the lane as v0.13.5
-(#90)**, **Session 6 shipped the owner's three-fix visibility pass on
-the graphs (#91)**, and **Session 6.2 released it as v0.13.6 (#92,
-this session's cut)**. The next owner word governs.
+released it as v0.13.4 (#83)**, **the network-graph pack's five
+sessions all shipped (Sessions 0–4 wrote the code, #84–#88; Session 5
+verified the lane end to end, #89) and Session 5.2 released the lane as
+v0.13.5 (#90)**, **Session 6 shipped the owner's three-fix visibility
+pass (#91) and Session 6.2 released it as v0.13.6 (#92)**, **the
+owner's inline-buttons spec shipped (DECISIONS #93, `534eed5`) and
+Inline action slot Session 2 released it as v0.13.7 (#94, this
+session's cut)**. The next owner word governs.
 
 **The one carried item:** the account-level Actions capacity wall —
-every dispatch 422 since v0.9.9, last re-tested fresh at the v0.13.6
-cut — now spans **sixteen tags** (v0.9.9 through v0.13.6) and holds
-their macOS/Linux installers pending. Each release body carries its
-honest pending-platforms note (the v0.13.6 body reads "sixteen tags
-now, v0.9.9 through v0.13.6").
+every dispatch 422 since v0.9.9, re-tested fresh at every cut — now
+spans **seventeen tags** (v0.9.9 through v0.13.7) and holds their
+macOS/Linux installers pending. Each release body carries its honest
+pending-platforms note (the v0.13.7 body reads "seventeen tags now,
+v0.9.9 through v0.13.7").
 
-**The network-graph facts the lane locked (Sessions 0–5, verified, now
-shipping in v0.13.6):** the two charts have different, intentional
-scopes (compact = aggregate, details = selected item — labels imply
-exactly that; #84, re-pinned in §27); samples arrive as bare numbers
-every 500 ms with the `downloads` event and are stamped at arrival in
-ingest(); retention is time-bounded (`history.ts`: 60 s window + 2 s
-buffer, RETAIN_MS on both histories; the count caps and the HISTORY
-identifier retired); a paused item's samples age out (the Speed
-section settles to the honest quiet state — never fabricated zeros);
-the idle zero-push and hiddenDirty patterns ride the model unchanged;
-the Peak label reads the visible-window peak (`windowPeak`) with the
-restrained open ring marking it on-chart — and the ring suppresses
-where the newest sample IS the peak (never a doubled marker; §27); the
-y scale is chart.ts's rounded ladder over the app's 1024 unit tiers
-with the ≥6% headroom and the ×2.5 contraction hysteresis; the speeds
-are EMA-smoothed real byte deltas (never synthetic); no chart library
-exists (Canvas 2D only); both charts draw through the same seam —
-`areaChart(canvas, win: Sample[], { axes, now })`; `#ins-graph` is
-focusable with the diff-guarded aria-label, `#net-graph` keeps
-aria-hidden. **Session 6's owner-directed supersessions ride §27
-honestly** — the height pin reads 84px (was 56) and the card's
-gradient pin the raised stop pair `["47","21"] : ["55","26"]`, both
-assertion messages stating the owner's word governs; the details plot
-top sits at 12 so the top tick label's middle baseline stays fully
-inside the canvas; the details gradient runs a 35% top stop with a mid
-stop at 18% (55% depth) and the card 28% dark / 33% light with its own
-mid stop (#88's dark-more-transparent divergence kept); the bundle
-hash rode to `main-DIeb3dBu.js` with the pass and stayed identical
-through the release cut (the honest no-source-change proof at the
-cut).
+**The inline-action-slot facts the lane locked (DECISIONS #93, now
+shipping in v0.13.7):** every row carries one four-column grid
+(`34px minmax(0,1fr) 118px 64px`, column-gap 12, right padding 18
+left / 16 right) — the tile, the flexing name (a long name
+ellipsizes BEFORE the slot), the 118px action slot (3×34px r9 buttons
+joined by 8px gaps, right-aligned so More is pinned at the slot's
+right edge at a constant x), and the pinned 64px % column (the
+reserved EMPTY % column on completed/indeterminate rows keeps every
+row's right edge aligned; tabular digits). The bar spans all four
+columns below the slot; the 46px/62px row heights stand (34px buttons
+fit both — no row grows on hover); the fixed geometry applies at every
+width. The state sets (Connecting/Downloading: Pause, Download later,
+More; Paused: Resume, Download later, More; Waiting: Start now,
+Download later, More; In Download later: Start now, More; Failed:
+Retry, More; Completed: Open file, Show in folder, More), every
+accessible name carries the filename, the 400ms #tip tooltip rides
+pointer AND keyboard focus, Menu / Shift+F10 opens More from a focused
+button, and .menu-open keeps the buttons visible while the More menu is
+open. Two honest deviations recorded not papered over: the Failed set
+drops the spec's Download later (mark_items_later refuses errors by
+its Session 8 contract) and the "Completed, file missing → Download
+again" set is unrenderable (the item model carries no file-existence
+signal). laterable() grew the waiting rows (the backend parks waiting
+work directly — the §22 matrix flipped honestly). The remaining-time
+line compacts to "(7s)". **(c) Start now's two paths** — waiting rows
+ride the expedite command (download_next, "Will download next"),
+basket rows ride resume. Verification: the §28 contract group + the
+flipped §13/§20/§22/§23 pins in tools/test_download_dialog.cjs (28/28
+sections), live-DOM geometry measured (16/16/64 exact, buttons
+34×34, gaps 8), 6 captures + 2 VLM rounds in qa/inline-buttons-0/.
 
 ## Repository state
 
 - Branch `main`, direct commits, no force-push (DECISIONS #1). HEAD at
-  the inline-action-slot commit (`534eed5`, 16 files, +591/−133, pushed
-  and verified) on the release-records commit (`docs: record Release
-  0.13.6 (Session 6.2)`) on the v0.13.6 release chore `3e3141a` (tag `v0.13.6`,
-  lightweight exactly like v0.13.5/v0.13.4) on the Session-6 records
-  commit `4a317eb` on the Session-6 fix commit `f32acf4` on the
-  release-records commit (`docs: record Release 0.13.5 (Session 5.2)`)
-  on the v0.13.5 release chore `a49e6c6` (tag `v0.13.5`) on the
-  Network-graph Session 5 records commit `d668f91` on Session 4's
-  `5fafaf8` on Session 3's `207ecb9` on Session 2's `876cf82` on
-  Session 1's `b225bdc` on Session 0's records `fff75d0` on the
-  owner's pack upload `bd84f23` on the Session 14.2 records `9f17cd5`
-  on the v0.13.4 release chore `7a03b76` (tag `v0.13.4`). The tree was
-  clean and synced at each push.
+  the release-records commit (`docs: record Release 0.13.7 (Inline
+  action slot Session 2)`) on the v0.13.7 release chore `02c4f2f` (tag
+  `v0.13.7`, lightweight exactly like v0.13.6/v0.13.5) on the
+  inline-action-slot records `d79453d` on the implementation `534eed5`
+  on the release-records commit (`docs: record Release 0.13.6
+  (Session 6.2)`) on the v0.13.6 release chore `3e3141a` (tag
+  `v0.13.6`) on the Session-6 records `4a317eb` on the Session-6 fix
+  `f32acf4` on the v0.13.5 lane (`a49e6c6` tagged, `d668f91` and the
+  Sessions 0–4 below). The tree was clean and synced at each push.
 - The engine, browser integration, native messaging, persistence,
   queueing and resume were never replaced; every internal identifier
   (com.swiftdl.app, extension/native-messaging IDs, app-data paths,
@@ -99,84 +99,71 @@ cut).
   identifiers) is unchanged; user-facing labels read SwiftDL+, and the
   README states the fork and its UI/UX/functional differences vs the
   original SwiftDL (fork point v0.6.5).
-- The user-facing changelog is `CHANGELOG.md` — **[Unreleased] holds
-  the inline-action-slot entry** (the inline-buttons rework, #93); the
-  [Unreleased] compare link reads v0.13.6...HEAD. The full session history lives in
-  PROGRESS.md and DECISIONS.md (numbered, **#92 the latest at this
-  writing**). The latest QA dir is `qa/network-graph-owner-fixes/` (4
-  full captures + the owner's own before capture + 5 crops + the
-  probes log + the computed JSON; no VLM round — the complaints are
-  arithmetic-visible), then `qa/network-graph-session-5/` (23 captures
-  + 12 VLM rounds), then `qa/network-graph-session-4/`, `-3/`, `-2/`,
-  `-1/` and `-0/`.
-- **v0.13.6 is live** (latest, release 496171296,
-  https://github.com/assadigit/swiftdl/releases/tag/v0.13.6): 4 assets
-  (SwiftDL_0.13.6_x64-setup.exe 7,102,158 bytes sha256
-  eb64a0a5…0921, +2,049 vs 0.13.5 — the Session-6 graph fixes riding;
-  the extension zip 47,635 B; the firefox xpi 47,394 B;
-  SHA256SUMS.txt 269 B), the public download re-verified
+- The user-facing changelog is `CHANGELOG.md` — **[Unreleased] is
+  empty** (the inline-action-slot entry rode out as [0.13.7] -
+  2026-12-25); the [Unreleased] compare link reads v0.13.7...HEAD. The
+  full session history lives in PROGRESS.md and DECISIONS.md (numbered,
+  **#94 the latest at this writing**). The latest QA dir is
+  `qa/inline-buttons-0/` (6 captures + 2 VLM rounds), then
+  `qa/network-graph-owner-fixes/`, `qa/network-graph-session-5/`, `-4/`,
+  `-3/`, `-2/` and `-0/`.
+- **v0.13.7 is live** (latest, release 496534598,
+  https://github.com/assadigit/swiftdl/releases/tag/v0.13.7): 4 assets
+  (SwiftDL_0.13.7_x64-setup.exe 7,066,934 bytes sha256
+  f0d07182…7fd6, −35,224 vs 0.13.6 — the payload 24,863,232 bytes,
+  305 KB under 0.13.6, the rustc line bump 1.100.1 → 1.101.0 the
+  honest cause, the verification carrying the proof the app's own bits
+  all ride; the extension zip 47,635 B; the firefox xpi 47,395 B;
+  SHA256SUMS.txt 285 B), the public download re-verified
   byte-identical and the public SHA256SUMS.txt matching the public
-  exe; the macOS/Linux installers honestly pending the sixteen-tag
-  wall. The embedded frontend was verified at the 0.13.4 standard
-  before publish (16/18 byte-exact + OUT_DIR-paired streams, the 2
-  HTMLs decompressed to the exactly-attributed codegen transform —
-  7/7 and 38/38 token divergences classified, 18/18 byte-present —
-  398,970 bytes of streams, +42 vs 0.13.5; the payload vs the built
-  exe the same size with exactly the 3-byte UNK → NSS
-  `__TAURI_BUNDLE_TYPE_VAR` patch).
-- Sandbox: **fully recycled a sixth time before this release cut** —
-  the recovery path is proven again: token → clone → verify the
-  expected head → rustup + `rustup target add x86_64-pc-windows-msvc`
-  (the fresh minimal profile carries no rust-std for the target —
-  new) + the sysroot debs + npm ci per SETUP-RUST-ENV.md → the verify
-  tooling recreated. What this session built and where: the cut
-  script at /home/z/my-project/scripts/cut-0.13.6.py (the 0.13.5
-  lineage — adapt for the next cut), the battery wrapper at
-  scripts/battery.sh (the FULL §4/§5 env as one runnable), the
-  cross-toolchain provisioner at scripts/provision-cross-0.13.6.sh
-  (the LLVM pool walk + xwin + the NSIS/7z trees + the pcstub + the
-  smoke test — adapt for the next release), the build chain at
-  scripts/build-win-0.13.6.sh (the full env: PATH with the LLVM + 7z
+  exe; the macOS/Linux installers honestly pending the seventeen-tag
+  wall.
+- Sandbox: **fully recycled a seventh time before this release cut**
+  (this recycle kept the clone tree standing — a first; only the
+  remote-tracking refs were stale). The recovery path proven again:
+  token → fetch/verify the expected head → rustup (the fresh line is
+  1.101.0) + `rustup target add x86_64-pc-windows-msvc` + the sysroot
+  debs + npm ci per SETUP-RUST-ENV.md → the tooling recreated. What
+  this session built and where (all under /home/z/my-project/scripts/
+  — survive-recycle): the cut script at `scripts/cut-0.13.7.py` (adapt
+  for the next cut), the battery wrapper at `scripts/battery.sh` (the
+  FULL §4/§5 env as one runnable), the sysroot provisioner at
+  `scripts/provision-sysroot.sh`, the cross-toolchain provisioner at
+  `scripts/provision-cross-0.13.7.sh` (the LLVM pool walk — **https +
+  curl -L now, plain http 301s**; the NSIS tree — **the trixie `nsis`
+  deb is binary-only, the Stubs/Include/Plugins tree rides
+  `nsis-common`**; 7zip — **/usr/bin/7z is a wrapper execing
+  /usr/lib/7zip/7z, co-locate the real binary + 7z.so**; the pcstub
+  under four appindicator names), the build chain at
+  `scripts/build-win-0.13.7.sh` (the full env: PATH with the LLVM + 7z
   dirs, ';'-separated INCLUDE/LIB with clang's intrinsic headers
   first, CC/CXX target vars to the clang-cl wrapper, RC=llvm-rc, the
   lld-link target linker, OPENSSL_NO_SSE2_FOR_TESTING,
   CARGO_BUILD_JOBS=1, NSISDIR/NSIS_PATH at the nsiswin tree,
-  PKG_CONFIG_PATH at the pcstub), the publish script at
-  scripts/publish-0.13.6.sh (create/upload/sums/publish phases — the
-  REST create-or-get discipline), the verify tooling at
-  scripts/verify-0.13.5/ (the embedded-verify crate + the HTML
-  attribution pass — reusable as the template for the next release
-  verify), the env wrapper at scripts/cargo-env.sh and the git auth
-  helper at scripts/git-askpass.sh (GIT_ASKPASS over the token file),
-  the token out-of-repo at `/home/z/my-project/.github-token` (never
-  echoed, never committed).
-  The cross-build pieces live in /tmp (recycled away at the next
-  recycle): /tmp/llvm (trixie LLVM 20.1.8, the debs re-walkable from
-  apt.llvm.org/trixie/dists/llvm-toolchain-trixie-20 — the pool
-  Filename paths resolve under **http://apt.llvm.org/trixie/**, not
-  the repo root), /tmp/msvc (the xwin 0.10.0 splat at SDK 10.0.26100 /
-  CRT 14.44.17.14), /tmp/nsiswin (the NSISDIR tree), /tmp/7zbin (7z +
-  7z.so co-located), /tmp/pcstub. **New operational finds recorded
-  this session (DECISIONS #92):** the fresh rustup minimal profile
-  carries no rust-std for x86_64-pc-windows-msvc — `rustup target add`
-  before the first cross-build attempt; **NSISDIR must ride even for
-  `makensis -VERSION`** (the bare call reproduced the
-  /usr/share/nsis stub wall live); clang-cl needs LD_LIBRARY_PATH at
-  the LLVM libs even for a compile; **the asset upload must ride the
-  uploads.github.com host (the release object's own upload_url form)
-  — the api.github.com /releases/{id}/assets form returns 404 on a
-  fresh draft**; xwin 0.10.0's selection flags sit BEFORE the
-  subcommand (`xwin --accept-license --cache-dir <dir> --arch x86_64
-  download|splat`) and splat takes `--output` (not `--output-dir`;
-  `download` takes no flags at all); the tauri CLI's "Patching … with
-  bundle type information" line patches a copy — the built exe keeps
-  UNK and the installer's payload carries NSS, the same 3-byte delta
-  #83 recorded; the unauthenticated API rate limit bites right after
-  publish (the #82 trap — verify the release authenticated and the
-  public download unauthenticated via the CDN URL); a scratch digest
-  file left in the checksums dir WILL ride into SHA256SUMS.txt —
-  build the sums in a dir holding only the release assets. Session
-  5's operational notes stand (agent-browser's hardware mouse events
+  PKG_CONFIG_PATH at the pcstub; **the tauri CLI via npx takes
+  `build` directly after the package spec — a `tauri` prefix lands
+  doubled as a CLI arg and dies**), the publish script at
+  `scripts/publish-0.13.7.sh` (create/upload/sums/publish phases —
+  the REST create-or-get discipline, uploads on the
+  uploads.github.com host), the env wrapper at `scripts/cargo-env.sh`
+  is GONE (battery.sh carries the §4/§5 env itself), the git auth
+  helper at `scripts/git-askpass.sh` (GIT_ASKPASS over the token
+  file), the token out-of-repo at `/home/z/my-project/.github-token`
+  (never echoed, never committed), the record fragments at
+  `scripts/records/`. The cross-build pieces live in /tmp (recycled
+  away at the next recycle): /tmp/llvm (trixie LLVM 20.1.8, the #75
+  package set + the unsuffixed symlinks), /tmp/msvc (the xwin 0.10.0
+  splat pinned SDK 10.0.26100 / CRT 14.44.17.14), /tmp/nsiswin (the
+  NSISDIR tree, makensis at its root), /tmp/7zbin (7z + 7z.so
+  co-located), /tmp/pcstub, /tmp/sysroot. **The new operational finds
+  recorded this session (DECISIONS #94):** the apt.llvm.org pool 301s
+  plain http — the walk needs https + -L; the trixie nsis deb is
+  binary-only (nsis-common carries the data tree); the Debian 7z
+  wrapper wall (co-locate the real binary + .so); the npx tauri-CLI
+  doubled-arg trap (`build` directly, no `tauri` prefix); the
+  recycled checkout rides 644→755 mode-bit noise on ~1700 files —
+  commit only the named files, never `git add -A`. Session 5's
+  operational notes stand (agent-browser's hardware mouse events
   no-op in this headless build — dispatch MouseEvent/PointerEvent;
   agent-browser eval prints DOUBLE-encoded JSON — parse twice; the
   battery runs from the repo ROOT; the mock's ubuntu-26.04 COMPLETES
@@ -191,7 +178,7 @@ cut).
 
 1. Read the governing record first: for a release session, the
    release lane's own history (RELEASE-0.9.1.md, the v0.13.x release
-   chores in DECISIONS #75/#78/#80/#82/#83/#90/#92) + the tail of
+   chores in DECISIONS #75/#78/#80/#82/#83/#90/#92/#94) + the tail of
    `DECISIONS.md` and the latest `qa/session-*` dir; re-sync before
    any work (`git pull --ff-only origin main`).
 2. Rebuild the sandbox environment per
@@ -223,21 +210,23 @@ cut).
    survive the screenshot round-trip; row selection rides `mousedown`
    (dispatch it — the hardware path no-ops in this headless build);
    the download window needs `?confirm=<token>` to boot its views).
-   The out-of-CI Windows build's own walls are in DECISIONS #92 (the
-   freshest recording), #90, #83, #82, #80, #78 and #75: the xwin
-   splat rebuild is the recycle's usual casualty; ';'-separated
-   INCLUDE/LIB for clang-cl/lld-link (rustc drives lld-link — the
-   clang-cl wrapper only compiles, link with `lld-link` directly);
-   **the tauri CLI resolves the NSIS compiler at $NSISDIR/makensis —
-   the nsiswin tree needs makensis at its root, and NSISDIR rides for
-   every makensis call incl. `-VERSION`**; 7-Zip by absolute path
-   (7z + 7z.so co-located); makensis honors NSISDIR; the appindicator
-   stub .pc entries go under all three names; asset re-downloads need
-   octet-stream Accept alone plus -L on the **asset-ID endpoint**;
-   asset UPLOADS ride the **uploads.github.com host** (the release
-   object's upload_url); resolve the existing draft, never POST a
-   parallel one; the SHA256SUMS dir holds only the release assets
-   when the sums are assembled.
+   The out-of-CI Windows build's own walls are in DECISIONS #94 (the
+   freshest recording), #92, #90, #83, #82, #80, #78 and #75: the
+   xwin splat rebuild is the recycle's usual casualty; the
+   apt.llvm.org walk needs https + -L; the trixie nsis deb is
+   binary-only (nsis-common carries the tree); the Debian 7z wrapper
+   wall; ';'-separated INCLUDE/LIB for clang-cl/lld-link (rustc drives
+   lld-link — the clang-cl wrapper only compiles, link with `lld-link`
+   directly); **the tauri CLI resolves the NSIS compiler at
+   $NSISDIR/makensis — the nsiswin tree needs makensis at its root,
+   and NSISDIR rides for every makensis call incl. `-VERSION`**; 7-Zip
+   by absolute path (7z + 7z.so co-located); makensis honors NSISDIR;
+   the appindicator stub .pc entries go under all the names; asset
+   re-downloads need octet-stream Accept alone plus -L on the
+   **asset-ID endpoint**; asset UPLOADS ride the **uploads.github.com
+   host** (the release object's upload_url); resolve the existing
+   draft, never POST a parallel one; the SHA256SUMS dir holds only the
+   release assets when the sums are assembled.
 3. Preserve the engine and identifiers; keep the frozen checkpoints
    frozen unless the owner explicitly directs; honest, evidence-backed
    QA (PIL-verified captures + VLM rounds for visual work); direct

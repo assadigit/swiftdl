@@ -328,6 +328,62 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | Post-plan owner-directed | 12.1 Classic striped progress bar | **Complete** (this commit — the striped pack, on top of 11.5's RM fix / 0.9.4: the per-download window's bar becomes the classic macOS striped treatment — emerald #168C50 base, #35C879/#239F5D 135deg bands crawling exactly one 30px period per 1s, no wave/reflection/glow; paused amber + failed red as static stripes; queued/done untouched; the indeterminate band kept the clean flat idiom; CSS + §17 contract rewrite; VLM SHIP 0C/0M confirmed after triage) |
 
 
+## Inline action slot Session 2 — Release 0.13.7 cut on the owner's "Push commit release the new version" directive (2026-12-25)
+
+The owner's directive arriving with the inline-action-slot work shipped
+and pushed (`534eed5` + the records `d79453d` — the fetch showed the
+remote already synced there, so the push ask was the cut to follow) and
+[Unreleased] holding the session's one entry ready: a patch-level cut on
+the 0.13.x line, **v0.13.7** (DECISIONS #94 carries the full record).
+
+1. **Sandbox recovery first** — the seventh full recycle: no cargo, no
+   sysroot, no cross toolchain. The clone itself survived (the first
+   recycle to leave the tree standing — only its remote-tracking refs
+   were stale), the fetch re-syncing it; the environment rebuilt per
+   SETUP-RUST-ENV.md (rustup stable **1.101.0** — the fresh line at this
+   recycle, a bump from the 1.100.1 of every prior session, recorded as
+   the honest delta; the 83-deb sysroot, gtk OK / webkit OK / alsa OK,
+   `libdbus-1.a` removed, npm ci clean); the token out-of-repo at
+   `/home/z/my-project/.github-token` (never echoed, never committed).
+   The battery run fresh at the pre-cut head: build 631 ms (bundle
+   `main-CoYWxcjl.js`), check green incl. §28, extension exit 0, cargo
+   **165/0/11** — the standing record reproduced.
+2. **The cut (`02c4f2f`)** — `scripts/cut-0.13.7.py` (the 0.13.5/0.13.6
+   lineage rebuilt from the docs): 13 counted replacements — the version
+   strings across the five places, the fixture repositioned one version
+   above the app again (**v0.13.8**), CHANGELOG [0.13.7] - 2026-12-25
+   with the compare-link pair, [Unreleased] left empty. Battery green at
+   the cut state with the identical bundle hash; tag `v0.13.7`
+   (lightweight) pushed with fetch --ff-only discipline. The wall
+   re-tested fresh at the tag: 422 — **seventeen tags** now.
+3. **The Windows installer cross-built out-of-CI the 0.13.6 way** —
+   LLVM 20.1.8 walked by URL (https + -L; plain http 301s now), the
+   clang-cl wrapper + unsuffixed symlinks, xwin 0.10.0 splat pinned
+   SDK 10.0.26100 / CRT 14.44.17.14, NSIS 3.11-1 through nsis-common
+   (the trixie nsis deb is binary-only now — a new find), 7zip 25.01
+   (the /usr/bin wrapper execing the real binary), the pcstub, the
+   smoke test PASS, the cold 436-crate graph in 10m 45s:
+   **SwiftDL_0.13.7_x64-setup.exe 7,066,934 B PE32 GUI NSIS**, sha256
+   f0d07182ce174fc688adfa535721991fd40f0218f231679c66bfd4f24bbe7fd6.
+4. **The verification at the 0.13.4+ standard** — payload same-size
+   with exactly the 3-byte UNK → NSS patch; 16/18 dist streams
+   byte-exact + paired, 18/18 byte-present (399,564 B, +594 vs 0.13.6
+   — the inline-action-slot UI riding); the 2 HTMLs' divergences
+   attributed to the codegen's own transform; the extension legs
+   byte-identical/identical with 0.13.7 manifests; the compiled
+   literals all present, harshsinghsv absent.
+5. **Published live** — release 496534598 (2026-12-24T19:34:32Z UTC =
+   2026-12-25 local), 4 assets, SHA256SUMS from API re-downloads with
+   three-way digest agreement, the create-or-get REST discipline
+   honored, the public download re-verified unauthenticated (200,
+   same sha) and **`releases/latest` → v0.13.7**. The macOS/Linux
+   installers honestly pending the seventeen-tag wall; the release
+   note carries the honest pending-platforms note.
+
+Records: TEST-RESULTS "Inline action slot Session 2", PROGRESS (this
+entry), DECISIONS #94, NEXT-SESSION rewritten. Engine crate and every
+identifier untouched.
+
 ## Session — the inline action slot: the floating pill retired (2026-12-25)
 
 The owner's directive with the full spec: remove the floating action pill
