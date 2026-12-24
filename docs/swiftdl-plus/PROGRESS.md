@@ -320,6 +320,54 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | Post-plan owner-directed | 12.1 Classic striped progress bar | **Complete** (this commit — the striped pack, on top of 11.5's RM fix / 0.9.4: the per-download window's bar becomes the classic macOS striped treatment — emerald #168C50 base, #35C879/#239F5D 135deg bands crawling exactly one 30px period per 1s, no wave/reflection/glow; paused amber + failed red as static stripes; queued/done untouched; the indeterminate band kept the clean flat idiom; CSS + §17 contract rewrite; VLM SHIP 0C/0M confirmed after triage) |
 
 
+## Session 5.2 — Release 0.13.5 cut on the owner's "release it" directive (2026-12-24)
+
+The network-graph lane's release — the lane COMPLETE with Sessions 0–5
+shipped and verified — as **v0.13.5** (the patch line continued). The
+cut at `a49e6c6`: the version strings 0.13.4 → 0.13.5 across the five
+places, the fixture repositioned to **v0.13.6**, and CHANGELOG
+[0.13.5] - 2026-12-24 with the compare-link pair (the three [Unreleased]
+entries moved under the dated heading, [Unreleased] left empty as the
+0.13.3 cut had left it). The battery green before AND after,
+identical counts, fresh in a fully-recycled sandbox (rustup 1.100.1,
+the 83-deb sysroot): vite 574 ms pre-cut / 627 ms at the cut state with
+the **identical bundle hash `main-CaCA3Dis.js`** (no frontend source
+changed at the cut), npm check exit 0 with every contract group green
+incl. §27 "Sessions 1–4", the extension harness exit 0, cargo
+**165/0/11** both sides — the repositioned fixture green on the first
+pass. The wall re-tested fresh at the tag: the same 422 — **fifteen
+tags now** (v0.9.9 through v0.13.5). The Windows installer cross-built
+out-of-CI the 0.13.4 way with the whole environment rebuilt from zero
+(rustup 1.100.1, apt.llvm.org trixie LLVM 20.1.8, the fresh xwin 0.10.0
+splat at SDK 10.0.26100 / CRT 14.44.17.14 with the windows.h
+case-collision symlink verified, the Debian NSIS 3.11-1 tree through
+the NSISDIR/NSIS_PATH Windows-layout tree with makensis at its root,
+the Debian 7zip 25.01 real binary by absolute path, the pcstub under
+all three appindicator names; the toolchain smoke-tested first —
+clang-cl compiled windows.h, lld-link linked a PE32+ x64 exe; one new
+find recorded: xwin 0.10.0's flags moved before the subcommand, splat
+takes `--output`): the cold 436-crate release graph at
+CARGO_BUILD_JOBS=1 ran **10m 58s** + NSIS — **SwiftDL_0.13.5_x64-setup.exe,
+7,100,109 bytes, sha256
+b4b59a463a4c16fe07d40decec6a977300e54eb1c1f64c9fd6591eb452f4c890**
+(+2,577 vs 0.13.4 — the network-graph UI riding), verified at the
+0.13.4 standard with the tooling rebuilt as `scripts/verify-0.13.5/`
+(16/18 embedded streams reproduced byte-exact with the codegen's own
+brotli call and paired against the codegen's own OUT_DIR streams, the
+2 HTMLs decompressed to an exactly-attributed serialization delta —
+doctype case, bare attrs → attr="", self-closing expansion, whitespace
+collapse, the trailing newline dropped, no script injected — 18/18
+byte-present in the shipped payload, 398,928 bytes of streams +2,142
+vs 0.13.4; the shipped payload differing from the built exe at exactly
+the 3-byte UNK → NSS bundler patch; the extension legs 13+12 identical,
+both manifests 0.13.5; the compiled literals incl. the full frontend
+set) and **published live (latest, release 495422749, 4 assets, the
+public download re-verified byte-identical, the public SHA256SUMS.txt
+matching the public exe)**. Full record: DECISIONS #90, TEST-RESULTS
+"Network graph Session 5.2" (no pixels changed at the cut — no VLM
+round), NEXT-SESSION rewritten (the fixture pre-sets v0.13.6,
+[Unreleased] empty, the wall at fifteen tags).
+
 ## Network graph Session 5 — the lane's integration/perf/visual QA close-out (2026-12-24)
 
 The pack's Session 5 (IMPLEMENTATION_PLAN + TEST_AND_ACCEPTANCE): the
