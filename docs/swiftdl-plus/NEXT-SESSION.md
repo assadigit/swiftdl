@@ -1,15 +1,16 @@
 # SwiftDL+ — Next Session Prompt
 
 > **The open directive: none — the owner's word governs the next
-> session.** The owner's graph-visibility pass is **released**: the
-> owner's "Release this new version and wrap up this session"
-> (2026-12-24) cut **v0.13.6** (DECISIONS #92, release 496171296, live
-> and Latest with 4 assets) — Session 6's three fixes (the gradient
-> raised out of invisibility, the top tick label's clip fixed, the
-> canvases raised to 84px/44px) now shipping. The
-> release_json_maps_to_the_update fixture sits at **v0.13.7**, one
-> version above the app, and [Unreleased] is EMPTY — the next cut
-> (whatever the owner directs) starts from that standard position.
+> session.** The owner's inline-buttons spec **shipped** (2026-12-25,
+> `534eed5`, DECISIONS #93): the floating row pill retired outright for
+> the fixed 118px action slot immediately left of the pinned 64px %
+> column — the state button sets, the 400ms filename tooltip,
+> Menu/Shift+F10, laterable() grown to the waiting rows, app/ui alone.
+> [Unreleased] now holds that one entry (a feature-level change — the
+> next cut's version step is the owner's call); the
+> release_json_maps_to_the_update fixture still sits at **v0.13.7**, one
+> version above the app. The v0.13.6 lane before it stays as recorded
+> (release 496171296, live and Latest with 4 assets).
 
 ---
 
@@ -78,8 +79,9 @@ cut).
 ## Repository state
 
 - Branch `main`, direct commits, no force-push (DECISIONS #1). HEAD at
-  the release-records commit (`docs: record Release 0.13.6 (Session
-  6.2)`) on the v0.13.6 release chore `3e3141a` (tag `v0.13.6`,
+  the inline-action-slot commit (`534eed5`, 16 files, +591/−133, pushed
+  and verified) on the release-records commit (`docs: record Release
+  0.13.6 (Session 6.2)`) on the v0.13.6 release chore `3e3141a` (tag `v0.13.6`,
   lightweight exactly like v0.13.5/v0.13.4) on the Session-6 records
   commit `4a317eb` on the Session-6 fix commit `f32acf4` on the
   release-records commit (`docs: record Release 0.13.5 (Session 5.2)`)
@@ -97,10 +99,9 @@ cut).
   identifiers) is unchanged; user-facing labels read SwiftDL+, and the
   README states the fork and its UI/UX/functional differences vs the
   original SwiftDL (fork point v0.6.5).
-- The user-facing changelog is `CHANGELOG.md` — **[Unreleased] is
-  EMPTY** after the v0.13.6 cut (the pass's three entries now read
-  under `[0.13.6] - 2026-12-24`; the [Unreleased] compare link is
-  re-pointed to v0.13.6...HEAD). The full session history lives in
+- The user-facing changelog is `CHANGELOG.md` — **[Unreleased] holds
+  the inline-action-slot entry** (the inline-buttons rework, #93); the
+  [Unreleased] compare link reads v0.13.6...HEAD. The full session history lives in
   PROGRESS.md and DECISIONS.md (numbered, **#92 the latest at this
   writing**). The latest QA dir is `qa/network-graph-owner-fixes/` (4
   full captures + the owner's own before capture + 5 crops + the
