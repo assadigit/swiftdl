@@ -229,14 +229,19 @@ function areaChart(canvas: HTMLCanvasElement, win: Sample[], { axes = false, now
       area.lineTo(pts[0][0], base);
       area.closePath();
       // The large chart's exact gradient language, tuned per theme
-      // INDEPENDENTLY (SPEC §9 + the owner's Session-4 note): the light
-      // stop at the shared 25%, the dark one a step more transparent —
-      // graphite clarity over muddy blocks on this small surface (the one
+      // INDEPENDENTLY (SPEC §9 + the owner's Session-4 note): the dark
+      // stop a step more transparent than the light one — graphite
+      // clarity over muddy blocks on this small surface (the one
       // deliberate divergence from the details chart's stop, QA-tuned on
-      // the dark card crop and recorded in DECISIONS #88).
-      const a = document.documentElement.dataset.theme === "dark" ? "2E" : "40";
+      // the dark card crop and recorded in DECISIONS #88). The owner's
+      // 2026-12-24 visibility pass raised BOTH stops well past the old
+      // 18%/25% (the fill read as invisible under a mid-height curve)
+      // and added a mid stop holding ~half the top alpha at 55% depth —
+      // the wedge now reads as a gradient across its whole height, the
+      // dark stop still the more transparent of the pair.
+      const [aTop, aMid] = document.documentElement.dataset.theme === "dark" ? ["47", "21"] : ["55", "26"];
       const g = ctx.createLinearGradient(0, top, 0, base);
-      g.addColorStop(0, accent + a); g.addColorStop(1, accent + "00");
+      g.addColorStop(0, accent + aTop); g.addColorStop(0.55, accent + aMid); g.addColorStop(1, accent + "00");
       ctx.fillStyle = g;
       ctx.fill(area);
       ctx.strokeStyle = accent;
@@ -275,11 +280,14 @@ function areaChart(canvas: HTMLCanvasElement, win: Sample[], { axes = false, now
 }
 
 // The details Speed graph's axis renderer (Network graph Session 2, the
-// #ins-graph call). Geometry: the 319×56 canvas keeps its footprint
-// (styles.css #ins-graph height: 56px — the §21 carve-out); the axes pay
-// for themselves out of that budget — y labels in a left gutter sized to
-// the current tick labels, x labels in a bottom strip, a hairline of
-// breathing room at the top and at Now for the endpoint dot. X is
+// #ins-graph call). Geometry: the axes pay for themselves out of the
+// canvas's budget — y labels in a left gutter sized to the current tick
+// labels, x labels in a bottom strip, breathing room at the top sized to
+// the TOP TICK LABEL's own half-height (the owner's 2026-12-24 fix: the
+// old 4px top put a middle-baseline 11.5px label's upper half past the
+// canvas edge — "10.00 MB/s" clipped; 12px holds the full glyphs inside),
+// and a hair of room at Now for the endpoint dot. The canvas height itself
+// is the owner-raised 84px (styles.css #ins-graph — the §21 carve-out). X is
 // TIME-mapped over the moving window: a sample lands where its own stamp
 // puts it (windowSamples is the view), the right edge is now, and the
 // 60/45/30/15/Now guides divide the window — never sample-index spacing.
@@ -313,7 +321,7 @@ function speedChart(ctx: CanvasRenderingContext2D, w: number, h: number, win: Sa
   const yLabel = (v: number) => (v > 0 ? speed(v) : "0");
   ctx.font = label;
   const gutter = Math.ceil(Math.max(...ticks.map((v) => ctx.measureText(yLabel(v)).width))) + 10;
-  const left = gutter, right = w - 5, top = 4, base = h - 16;
+  const left = gutter, right = w - 5, top = 12, base = h - 16;
   const pw = right - left, ph = base - top;
   const cut = now - WINDOW_MS;
   // Network graph Session 3: the draw publishes its own geometry (CSS px)
@@ -365,8 +373,16 @@ function speedChart(ctx: CanvasRenderingContext2D, w: number, h: number, win: Sa
       area.lineTo(pts[pts.length - 1][0], base);
       area.lineTo(pts[0][0], base);
       area.closePath();
+      // The owner's 2026-12-24 visibility pass (the compact card rides the
+      // same direction): the old top stop at 25% read as no fill at all
+      // under a mid-height curve — a linear fade to zero spends most of
+      // the area below a tenth of the top alpha. The top stop now 35% with
+      // a mid stop holding 18% at 55% depth, so the wedge reads as a
+      // gradient across its whole height; the card's dark stop stays the
+      // more transparent of the pair (DECISIONS #88's divergence kept).
       const g = ctx.createLinearGradient(0, top, 0, base);
-      g.addColorStop(0, tok.accent + "40");
+      g.addColorStop(0, tok.accent + "59");
+      g.addColorStop(0.55, tok.accent + "2E");
       g.addColorStop(1, tok.accent + "00");
       ctx.fillStyle = g;
       ctx.fill(area);

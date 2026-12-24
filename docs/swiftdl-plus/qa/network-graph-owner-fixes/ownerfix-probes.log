@@ -1,0 +1,31 @@
+# owner-fixes probes log — 2026-12-24
+
+Environment: sandbox re-provisioned per SETUP-RUST-ENV.md (rustup stable
+minimal; the sysroot debs re-walked; gtk/webkit/alsa pkg-config all OK;
+libdbus-1.a removed). App served from the BUILT bundle:
+`npx vite preview --port 4173` on app/dist (setsid-detached; the shell
+resets cwd between calls — absolute paths throughout).
+
+- agent-browser set viewport 1440 900; set media dark|light drives the
+  app's theme: system setting (the mock's default) — the same trick the
+  prior sessions used.
+- The mock auto-starts its three work items (ubuntu-26.04, Big Buck
+  Bunny, blender); samples arrive every 500 ms with the downloads event.
+- Row selection: `row.dispatchEvent(new MouseEvent('mousedown',
+  {bubbles: true}))` on `.row.with-bar[0]` — the hardware mouse path
+  no-ops in this headless build (the standing note). The inspector's
+  Speed section unhid on its own once the item's window held v>0
+  samples (the section's own gate).
+- Hover: `new PointerEvent('pointermove', {bubbles: true, clientX: ...,
+  clientY: ..., pointerId: 1})` at canvas x=180, y=40.
+- Live geometry read back from the DOM: #ins-graph clientHeight 84,
+  clientWidth 319; #net-graph clientHeight 44 — the raised heights are
+  live in the built bundle.
+- PIL metrics (scripts/qa-graph-verify.py, local-contrast clip detector
+  + green-fraction fill detector): see ownerfix-computed.json. The
+  first ink-detector draft (absolute luminance thresholds) was WRONG on
+  the dark theme — the graphite background itself sits below the
+  threshold and flagged 100% of the top-row pixels; the local-contrast
+  form is the honest detector.
+- agent-browser eval prints DOUBLE-encoded JSON — parse twice (the
+  standing note held again).

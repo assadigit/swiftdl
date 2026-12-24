@@ -1,0 +1,40 @@
+{
+ "session": "network-graph owner fixes (2026-12-24) — the gradient visibility raise, the top tick label clip fix, the owner-raised canvas heights",
+ "viewport": [1440, 900],
+ "canvasRects": {
+  "ins-graph": { "x": 1093, "y": 420, "w": 319, "h": 84 },
+  "net-graph": { "x": 22, "y": 776, "w": 192, "h": 44 }
+ },
+ "checks": {
+  "topTickLabelClip": {
+   "method": "local-contrast: each canvas column's mean luminance in the top 2 rows vs rows 3-5 just below; glyph fragments crossing the edge would localize a large diff",
+   "dark": { "maxColumnContrast": 0.0, "verdict": "PASS — no label ink at the canvas edge" },
+   "light": { "maxColumnContrast": 0.0, "verdict": "PASS — no label ink at the canvas edge" },
+   "before": "the owner's own capture (ownerfix-before-owner-report.png) shows the top division label '10.00 MB/s' with its upper glyph half cut by the canvas edge"
+  },
+  "gradientVisibility": {
+   "method": "green-tinted pixel fraction (g > r+6 and g > b+6) inside the plot band, gutter excluded, top label strip and baseline strip excluded",
+   "before_ownerCapture": "7.3% — the fill read as line-only (the old 18%/25% top stops fading linearly to zero)",
+   "after_dark_details": "25.7%",
+   "after_light_details": "38.9%",
+   "after_dark_card": "37.4%",
+   "after_light_card": "65.7%",
+   "verdict": "PASS in all four states — the wedge reads as a gradient across its whole height"
+  },
+  "canvasHeights": {
+   "measuredLive": { "ins-graph": 84, "net-graph": 44 },
+   "was": { "ins-graph": 56, "net-graph": 34 },
+   "verdict": "PASS — the owner-raised heights are live"
+  },
+  "hoverLayer": {
+   "probe": "PointerEvent pointermove dispatched at canvas x=180 (the hardware mouse path no-ops in this headless build)",
+   "verdict": "PASS — crosshair + the compact speed·timestamp tooltip render inside the taller plot (crops/ownerfix-hover-dark-ins.png); the placement policy clamps within the new [top=12, base] band"
+  }
+ },
+ "captures": {
+  "ownerfix-active-dark.png": "full main window, dark, ubuntu item selected, Speed section live",
+  "ownerfix-active-light.png": "full main window, light, same scene",
+  "ownerfix-hover-dark.png": "full main window, dark, pointermove hover held on the details graph",
+  "ownerfix-before-owner-report.png": "the owner's own vvvvvvvvv.png upload — the honest before baseline (clipped '10.00 MB/s', no visible gradient, 56px canvas)"
+ }
+}

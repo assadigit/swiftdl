@@ -205,7 +205,10 @@ kbd {
 .net-speed { display: flex; align-items: baseline; gap: 4px; margin: 4px 0 6px; }
 .net-speed b { font: 600 20px/1.1 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .net-speed span { color: var(--muted); font-size: 12px; font-weight: 500; }
-#net-graph { display: block; width: 100%; height: 34px; }
+#net-graph { display: block; width: 100%; height: 44px; }
+/* The owner's 2026-12-24 visibility pass: 34px squeezed the card's
+   gradient wedge flat; 44px gives the fill room to read while the card
+   stays glanceable (the .nav's own scroll absorbs the ten px). */
 .net-foot { margin-top: 6px; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Idle (spec §9: the idle state must be clear without fabricated activity):
    at zero aggregate speed the big number dims to the muted ramp and the
@@ -844,7 +847,12 @@ button.chip:hover { background: var(--hover); color: var(--text); }
    dot and peak ring — all drawn INSIDE this canvas (main.ts speedChart);
    the footprint is the point: 319×56 at the 1440 QA scale, preserved
    exactly (the §21 carve-out covers this rule — the canvas heights are
-   not button-ladder controls). The y-label gutter and the x-label strip
+   not button-ladder controls) — UNTIL the owner's 2026-12-24 visibility
+   pass raised it: 56px squeezed the labeled plot to ~36px of y-band and
+   clipped the top tick label past the canvas edge, so the height rides
+   the owner-directed 84px (the plot band ~56px, the top label fully
+   inside; the carve-out still governs — this is a canvas height, not a
+   button-ladder control). The y-label gutter and the x-label strip
    are canvas geometry, not DOM, so the sidebar's width never moves; no
    graph-specific tokens are added — the grid rides --border, the labels
    --muted, the line/fill/markers --accent, all read live per draw so the
@@ -858,7 +866,7 @@ button.chip:hover { background: var(--hover); color: var(--text); }
    this session). No transition or animation exists on any of these rules
    — the hover layer renders on the next redraw, so prefers-reduced-motion
    is respected by construction (nothing to switch off). */
-#ins-graph { display: block; width: 100%; height: 56px; cursor: crosshair; }
+#ins-graph { display: block; width: 100%; height: 84px; cursor: crosshair; }
 #ins-graph:focus-visible { outline: 1px solid var(--border-2); outline-offset: 2px; }
 #ins-bar { margin-bottom: 6px; }
 /* The per-connection hairline marks on the detail page's bar: same idiom

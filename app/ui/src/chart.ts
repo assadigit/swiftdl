@@ -74,10 +74,11 @@ export function niceTop(max: number, top: number): number {
 }
 
 /** The Y tick values for a top: zero, half, top — the 3-tick density this
- *  chart's ~36px plot height carries legibly (DESIGN_STANDARDS §5 wants
- *  3–5 ticks; at this footprint's height three is the honest count, and
- *  halving an on-ladder top keeps every tick a value the app's formatter
- *  renders round). */
+ *  chart's plot band carries legibly (DESIGN_STANDARDS §5 wants 3–5
+ *  ticks; three is the honest count at this footprint — ~36px in the
+ *  Session-2 56px canvas, ~56px since the owner's 2026-12-24 84px raise
+ *  — and halving an on-ladder top keeps every tick a value the app's
+ *  formatter renders round). */
 export function yTicks(top: number): number[] {
   return [0, top / 2, top];
 }
