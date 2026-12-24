@@ -228,7 +228,19 @@ assert.ok(/"View details", run: \(\) => select\(it\.id\)/.test(mts), "the item m
 assert.ok(/"Open", keys: \["Enter"\], enabled: it\.status === "completed"/.test(mts), "Open must stay gated on completed (never active for an unfinished item)");
 assert.ok(/isActive\(it\) \? \{ icon: "pause", label: "Pause", keys: \["Space"\]/.test(mts), "Pause must follow the 2.2 state matrix (active items only)");
 assert.ok(/label: it\.status === "error" \? "Retry" : "Resume", keys: \["Space"\], enabled: it\.status !== "completed"/.test(mts), "Resume/Retry must follow the state matrix and never be active for completed items");
-assert.ok(/it\.status === "completed" \? b\("open", "Open", "open"\)\s+:\s+it\.status === "error" \? b\("resume", "Retry", "retry"\)\s+:\s+isActive\(it\) \? b\("pause", "Pause", "pause"\)\s+:\s+b\("resume", "Resume", "play"\)/.test(mts), "the hover pills must keep the per-state first action (2.2 matrix unchanged)");
+// The inline-buttons rework (the owner's state table) re-authored the row
+// slot's per-state sets with filename-bearing accessible names — the
+// first-action matrix carries over: Open leads completed, Retry leads
+// failed, Pause leads transferring, Resume leads the paused rows, and
+// Start now leads the waiting and basket rows (the queued and paused-
+// later states the pill's old isActive chain never distinguished).
+assert.ok(/it\.status === "completed"\) return b\("open", `Open \$\{fn\}`, "open"\) \+ b\("folder", `Show \$\{fn\} in folder`, "folder"\) \+ more/.test(mts), "the completed rows lead with Open + Show in folder + More (the owner's table)");
+assert.ok(/it\.status === "error"\) return b\("resume", `Retry \$\{fn\}`, "retry"\) \+ more/.test(mts), "the failed rows lead with Retry (the postpone is refused by move_to_later for errors — the honest set is Retry + More)");
+assert.ok(/it\.status === "queued"\) return b\("startnow", `Start \$\{fn\} now`, "bolt"\) \+ b\("later", `Move \$\{fn\} to Download later`, "clock"\) \+ more/.test(mts), "the waiting rows carry Start now + Download later + More (the owner's table)");
+assert.ok(/it\.status === "downloading"\) return b\("pause", `Pause \$\{fn\}`, "pause"\) \+ later \+ more/.test(mts), "the transferring rows carry Pause + Download later + More (connecting and downloading share the set)");
+assert.ok(/o === "later"\) return b\("startnow", `Start \$\{fn\} now`, "bolt"\) \+ more/.test(mts), "the basket rows carry Start now + More (the postpone is already in effect)");
+assert.ok(/o === "shutdown"\) return b\("resume", `Resume \$\{fn\}`, "play"\) \+ more/.test(mts), "the shutdown operation's pauses carry Resume + More (not laterable — never a dead button)");
+assert.ok(/return b\("resume", `Resume \$\{fn\}`, "play"\) \+ later \+ more;/.test(mts), "the user/hold-paused rows carry Resume + Download later + More");
 assert.ok(/const anyActive = items\.some\(isActive\);/.test(mts) && /label: `Pause \$\{items\.length\}`, enabled: anyActive/.test(mts), "the multi menu must gate Pause on the selection holding an active item");
 assert.ok(/const anyHalted = items\.some\(\(i\) => i\.status === "paused" \|\| i\.status === "error"\);/.test(mts) && /label: `Resume \$\{items\.length\}`, enabled: anyHalted/.test(mts), "the multi menu must gate Resume on the selection holding a halted (paused/failed) item");
 assert.ok(/function closeMenu\(\) \{[\s\S]{0,240}if \(inv && inv\.isConnected\) inv\.focus\(\);/.test(mts), "closing the menu must hand focus back to what opened it");
@@ -662,8 +674,13 @@ console.log("Per-download footer action row holds (Session 14.1: the run card's 
   assert.ok(!/\.d-foot \.btn\.primary[^\n]*box-shadow/.test(dcss20), "the confirm window's Start download inherits the class-level CTA restyle after the Session 19 rounding (no forked shadow, Session 10 §5)");
 
   // The exclusions keep their own geometry (the system is buttons-only).
+  // The inline-buttons rework flips the .r-act entries honestly: the old
+  // floating pill's 999px/50% round chrome is RETIRED with the pill — the
+  // slot's 34px buttons now ride the ladder's r9 themselves (matching the
+  // 34px .r-tile's radius), so the exclusion list loses them; the other
+  // surfaces keep their pinned geometry.
   for (const [sel, pin] of [
-    [".r-act", "border-radius: 999px"], [".r-act button", "border-radius: 50%"],
+    [".r-act button", "width: 34px; height: 34px; border-radius: 9px;"],
     [".chip", "border-radius: 6px"], [".nav-item", "height: 30px; padding: 0 8px; border-radius: 7px"],
     [".seg button", "border-radius: 6px"],
   ]) {
@@ -1695,18 +1712,21 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   assert.ok([it("downloading"), it("queued"), it("paused", "user"), it("paused", undefined), it("paused", "later"), it("paused", "globalhold"), it("paused", "shutdown")]
     .every((i) => u.inProgressView(i) !== u.laterView(i)), "every active-or-paused state reads in exactly one of the two views");
   assert.ok([it("error"), it("completed")].every((i) => !u.inProgressView(i) && !u.laterView(i)), "errors and completed work read in neither — their own views own them");
-  // Eligibility for Move to Download later: transferring + user/hold
-  // pauses only — never work already in the basket, the shutdown
-  // operation's, waiting, failed or completed.
-  for (const i of [it("downloading"), it("paused", "user"), it("paused", undefined), it("paused", "globalhold")]) {
+  // Eligibility for Move to Download later: the inline-buttons rework (the
+  // owner's state table — "Waiting in queue: Start now, Download later,
+  // More") adds the waiting rows, which the backend's move_to_later parks
+  // directly (mark_items_later's queued branch). Transferring + waiting +
+  // user/hold pauses are eligible — never work already in the basket, the
+  // shutdown operation's, failed or completed.
+  for (const i of [it("downloading"), it("queued"), it("paused", "user"), it("paused", undefined), it("paused", "globalhold")]) {
     assert.ok(u.laterable(i), `${i.status}/${i.pauseOrigin} is laterable`);
   }
-  for (const i of [it("queued"), it("paused", "later"), it("paused", "shutdown"), it("error"), it("completed")]) {
+  for (const i of [it("paused", "later"), it("paused", "shutdown"), it("error"), it("completed")]) {
     assert.ok(!u.laterable(i), `${i.status}/${i.pauseOrigin} is not laterable`);
   }
 
-  // The wiring (source contract): the sidebar row, the pill button, both
-  // menus, and the command itself.
+  // The wiring (source contract): the sidebar row, the row slot (the
+  // inline-buttons rework), both menus, and the command itself.
   const main22 = fs.readFileSync(path.join(root, "app", "ui", "src", "main.ts"), "utf8");
   assert.ok(main22.includes('later: { name: "Download later", icon: "clock", test: laterView }'), "the later view derives from laterView");
   assert.ok(main22.includes('active: { name: "In progress", icon: "arrowDown", test: inProgressView }'), "In progress derives from inProgressView");
@@ -1717,8 +1737,8 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   // pin reads the new call shape, the count now via the same
   // laterList the parenthetical derives from.
   assert.ok(main22.includes('item("later", laterLabel, icon("clock"), laterList.length)'), "the sidebar carries the Download later view between In progress and Completed (Session 13: the label rides laterLabel for the red weight parenthetical, the count the same laterList)");
-  assert.ok(main22.includes('b("later", "Move to Download later", "clock")'), "the row pill carries the Move-to-later button");
-  assert.ok(main22.includes('case "later": return moveLater([it.id]);'), "act() wires the pill to the command");
+  assert.ok(main22.includes('b("later", `Move ${fn} to Download later`, "clock")'), "the row slot carries the Move-to-later button with its filename-bearing name (the inline-buttons rework)");
+  assert.ok(main22.includes('case "later": return moveLater([it.id]);'), "act() wires the slot to the command");
   assert.ok(main22.includes('label: "Move to Download later", enabled: laterable(it)'), "the item menu carries the same eligibility");
   assert.ok(main22.includes("Move ${items.length} to Download later"), "the bulk menu carries the bulk postpone");
   assert.ok(main22.includes('call("move_to_later", { ids })'), "the UI invokes move_to_later");
@@ -1728,7 +1748,7 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   const mock22 = fs.readFileSync(path.join(root, "app", "ui", "src", "mock.ts"), "utf8");
   assert.ok(mock22.includes("move_to_later:") && mock22.includes('it.pauseOrigin = "later"'), "the mock mirrors the basket");
   assert.ok(mock22.includes('q === "later"'), "the owner's scenario has a preview case");
-  console.log("Session 8 later-basket contract holds (§22: In-progress/Download-later bucket derivations exhaustive and disjoint across every state and origin, the Move-to-later eligibility matrix, sidebar/pill/menu wiring, command bridge, mock parity)");
+  console.log("Session 8 later-basket contract holds (§22: In-progress/Download-later bucket derivations exhaustive and disjoint across every state and origin, the Move-to-later eligibility matrix (the inline-buttons rework adds the waiting rows), sidebar/slot/menu wiring, command bridge, mock parity)");
 }
 
 // 23. Session 10 (ROW-CTA-GUIDE-POLISH-SPEC — the owner's four-finding
@@ -1759,16 +1779,18 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   // (b) The row's % — its own right-hand block with the digit/sign split (§4).
   const mk23 = mts23.slice(mts23.indexOf("function makeRow"), mts23.indexOf("function set(el"));
   // Session 14: the % block moved out of r-lines into the row's own
-  // gutter column (the owner's dd.png rectangle — the % at the card's
-  // right edge), so the markup carries r-lines = the r-text stack alone,
-  // then the rpct block as a sibling before the bar.
-  assert.ok(mk23.includes('<div class="r-lines"><div class="r-text"><div class="r-main"></div><div class="r-meta"></div></div></div><span class="rpct"></span>'), "the row markup restructures: r-lines = the r-text stack, the rpct block its own gutter sibling (Session 14)");
+  //   gutter column. The inline-buttons rework inserts the action slot
+  //   BETWEEN r-lines and the rpct block — the slot renders immediately
+  //   left of the % column, and the bar follows last.
+  assert.ok(mk23.includes('<div class="r-lines"><div class="r-text"><div class="r-main"></div><div class="r-meta"></div></div></div><div class="r-act"></div><span class="rpct"></span>'), "the row markup restructures: r-lines = the r-text stack, the r-act slot its own grid column immediately left of the rpct block (the inline-buttons rework)");
   const nl23 = mts23.slice(mts23.indexOf("function nameLine"), mts23.indexOf("// The row's % block"));
   assert.ok(!/rpct|%\}/.test(nl23.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\/\/.*$/gm, "")), "nameLine no longer carries the inline % (name + ext chip + error only)");
   const up23 = mts23.slice(mts23.indexOf("function updatePct"), mts23.indexOf("// Line 2"));
-  // Session 14: the remaining time rides under the digits — "66%" with
-  // "(7s remaining)" beneath — in the same cached slot.
-  assert.ok(up23.includes('e.innerHTML = show ? `<b>${p}</b><span class="pct-sign">%</span>${rem ? `<span class="pct-eta">(${rem} remaining)</span>` : ""}` : "";'), "the % renders with the digit/sign split (big digits, smaller sign) and the remaining-time line beneath (Session 14)");
+  // Session 14: the remaining time rides under the digits in the same
+  // cached slot. The inline-buttons rework compacts the phrase — "(7s)"
+  // — because the owner's spec pins the % column at exactly 64px (the
+  // old 100px gutter tolerated the full "(7s remaining)").
+  assert.ok(up23.includes('e.innerHTML = show ? `<b>${p}</b><span class="pct-sign">%</span>${rem ? `<span class="pct-eta">(${rem})</span>` : ""}` : "";'), "the % renders with the digit/sign split (big digits, smaller sign) and the compact remaining-time line beneath (the pinned 64px column)");
   assert.ok(/const rem = it\.status === "downloading" && it\.speed > 0 && it\.size && it\.size - it\.downloaded > 0 \? dur\(eta\(it\)\) : "";/.test(up23), "the remaining line derives only from a real transfer — never fabricated");
   assert.ok(up23.includes('e.className = show ? `rpct ${it.status}` : "rpct";'), "the % block carries the per-status state class per tick");
   assert.ok(/const show = p != null && it\.status !== "completed";/.test(up23), "the % never renders for completed rows");
@@ -1782,9 +1804,9 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   // measures 63px live at the 24px digits, so the floor holds every
   // number and the right edge never jitters).
   assert.ok(/font: 700 24px\/1 var\(--font-display\)/.test(pctRule), "the % digits read at 24px/700 display font (Session 11: the owner sized Session 10's 38px pair down — 30-40% smaller, the digits stepped 36.8% to the mid-band)");
-  assert.ok(/min-width: 64px/.test(pctRule) && /text-align: right/.test(pctRule), "the % block keeps its right edge steady (64px min-width sized for 100% at the 24px digits — the natural block measures 63px live)");
+  assert.ok(/margin-left: 4px/.test(pctRule) && /text-align: right/.test(pctRule), "the % block right-aligns in the fixed 64px track, 4px in from its left edge (the 16px after-slot gap with the 12px column-gap; the track itself is pinned by the .row template pin)");
   assert.ok(/^\s*\.rpct \.pct-sign \{ font-size: 13px; font-weight: 650; \}$/m.test(css23), "the % sign reads at 13px/650 beside the 24px digits (the digit/sign split stays, both steps ~35% smaller)");
-  assert.ok(/^\s*\.rpct:empty \{ display: none; \}$/m.test(css23), "an empty % block collapses (completed/unknown-size rows keep their old geometry)");
+  assert.ok(!/^\s*\.rpct:empty \{ display: none; \}$/m.test(css23), "the old empty-% collapse is RETIRED — completed and unknown-size rows keep the reserved 64px column so every row's right edge aligns (the inline-buttons rework)");
   assert.ok(/^\s*\.r-lines \{ display: flex; align-items: center;/m.test(css23), "r-lines is the row flex: the % sits centered beside the text stack");
   assert.ok(/^\s*\.r-text \{ display: flex; flex-direction: column;/m.test(css23), "the old text column becomes .r-text");
   assert.ok(css23.includes(".rpct.paused { color: var(--amber); }") && css23.includes(".rpct.queued { color: var(--muted); }") && css23.includes(".rpct.error { color: var(--red); }"), "the % state colours stay (paused amber, queued muted, failed red)");
@@ -1801,7 +1823,7 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   assert.ok(css23.includes(".row .rbar.failed i {") && css23.includes("repeating-linear-gradient(150deg, #A32F2B 0 9px, #C23B36 10px, #C23B36 19px, #A32F2B 20px)"), "failed is the window's red pair, static");
   assert.ok(css23.includes(".row .rbar.queued i {") && css23.includes("linear-gradient(180deg, #A6ABA3, #82867F 40%, #6F736C)"), "queued is the window's neutral grey gradients, static");
   assert.ok(!/\.rbar\.dl i::after/.test(css23) && !/\.rbar\.dl i \{ box-shadow/.test(css23), "the travelling sheen and the 6px glow rules are retired (re-scoped to the inspector, never left on the shared classes)");
-  assert.ok(/^\s*\.rbar \{ position: relative; grid-area: 2 \/ 1 \/ 3 \/ 4; \}$/m.test(css23), "the shared .rbar skeleton keeps only position + grid-area (geometry is per-surface now)");
+  assert.ok(/^\s*\.rbar \{ position: relative; grid-area: 2 \/ 1 \/ 3 \/ 5; \}$/m.test(css23), "the shared .rbar skeleton keeps only position + grid-area, spanning all four columns (the bar row stays full-width, below the slot)");
   assert.ok(!/\.rbar\.paused i \{ background: var\(--amber\); \}/.test(css23) && !/\.rbar\.failed i \{ background: var\(--red\); opacity: \.75; \}/.test(css23), "no shared flat state rule may remain (the row forked to stripes)");
   assert.ok(/^\s*\.ins-bar \{ height: 4px; border-radius: 2px; background: var\(--track\);/m.test(css23), "the inspector's .ins-bar keeps its frozen 3.1 geometry (4px, --track)");
   assert.ok(/^\s*\.ins-bar\.failed i \{ background: var\(--red\); opacity: \.75; \}$/m.test(css23), "the inspector's failed state is stated explicitly (it rode the retired shared rule before the fork)");
@@ -1811,7 +1833,9 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   const rm23 = css23.slice(css23.lastIndexOf("@media (prefers-reduced-motion: reduce)"));
   assert.ok(/\.row \.rbar\.dl:not\(\.indet\) i \{ animation: none; \}/.test(rm23), "reduced-motion parks the row's striped crawl (the end-of-sheet guard)");
   assert.ok(/\.ins-bar\.dl i::after \{ content: none; animation: none; \}/.test(rm23), "the guard's sheen/glow rules follow the inspector to its new scope");
-  assert.ok(/^\s*\.row\.with-bar \{ grid-template-columns: 34px minmax\(0, 1fr\) 100px; height: auto; min-height: 62px;/m.test(css23), "the with-bar rows grow to 62px min-height (the bar's four extra px)");
+  assert.ok(/^\s*\.row \{[^}]*grid-template-columns: 34px minmax\(0, 1fr\) 118px 64px;[^}]*padding: 0 16px 0 18px;/m.test(css23), "the one row geometry: tile / name / the 118px action slot / the 64px % column, with the spec's 16px right padding (the inline-buttons rework)");
+  assert.ok(!/^\s*\.row\.with-bar \{ grid-template-columns: /m.test(css23), "the with-bar rows share the base four-column geometry — the pill-gutter column split and its ≤920px starvation override are retired with the pill");
+  assert.ok(/^\s*\.row\.with-bar \{ height: auto; min-height: 62px; padding: 6px 16px 7px 18px; \}$/m.test(css23), "the with-bar rows keep the 62px min-height and step to the 16px right padding");
   assert.ok(dcss23.includes("Session 10 addendum (ROW-CTA-GUIDE-POLISH-SPEC §3, DECISIONS #77)"), "download.css's DECISIONS #44 paragraph carries its honest addendum (the row now rides the compact scale; the window's 12px stays)");
 
   console.log("Session 10 row/CTA/guide polish contract holds (§23: the guide's corner X with every exit intact, the row bar's striped 8px pill at the window's living calibration with the inspector's frozen 3.1 excluded, the big % as its own right-hand block that never renders for completed/indeterminate rows — sized at 24px/13px by Session 11's owner-directed ~37% step — and the milder-green CTA pair via §10/§20's flipped pins — app/ui alone, cargo 165/0/11 the no-Rust-change guard)");
@@ -2360,4 +2384,56 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   assert.ok(!card27.includes("nearestSample") && !card27.includes("tooltip") && !card27.includes("crosshair"), "no hover layer leaks into the card — the compact canvas stays a non-interactive glanceable surface (the Session-3 net-pair regression baseline preserved; the aria-hidden pin above stands)");
 
   console.log("Network graph Sessions 1–4 contract holds (§27: the model — arrival-stamped samples with an injectable clock, time-bounded retention on both histories, zeros as real samples, irregular intervals honest, the peak-in-window never stale, the locked scopes intact — the axes — chart.ts's rounded ladder over the app's 1024 unit tiers, the ≥6% headroom invariant, the ×2.5 contraction hysteresis, the zero-safe 2 KB/s floor, the 3-tick row, the 60/45/30/15/Now guides — the renderer riding them: time-mapped X over the moving window, the dynamic y, hairline --border gridlines, --muted labels on the app's own speed() formatter, the unified gradient fill, the endpoint dot, the peak ring suppressed at the endpoint, the footprint at the owner-raised 84px, the scale state reset on retarget — Session 3's hover: the pointer→nearest-REAL-sample-by-time selection over the windowSamples view, the change-only redraw guard, the crosshair + on-top highlight + compact speed·timestamp tooltip through chart.ts's flip/clamp placement policy inside the 319 px canvas, the selection riding the sample's own stamp with the honest aging-out dismissal, pointer-leave/Escape/blur dismissals, the keyboard path on the focusable canvas (the aria-hidden flip, the diff-guarded accessible name) with arrow stepping clamped at the window's ends, no duplicate listeners across retargets, prefers-reduced-motion respected by construction (zero transitions on the hover layer) — and Session 4's compact card: time-mapped X over the same moving window (the index-spaced path and its 120-slot cap retired outright), the same line + gradient language with the theme-independent stops, the straight-segment curve, the subtle baseline + faint midpoint hint with no axes and no labels and no canvas text, the endpoint marker on the newest real sample (never at idle), the honest flat idle line kept, and the aria-hidden canvas carrying no hover layer — app/ui alone, cargo 165/0/11 the no-Rust-change guard)");
+}
+
+// 28. The inline action slot (the owner's inline-buttons spec, superseding
+//     the §4.4 floating pill outright): the pill is retired with all of its
+//     rules — the actions live in a FIXED 118px grid column immediately
+//     left of the pinned 64px % column, 3 × 34px buttons joined by 8px gaps
+//     (118 = 3×34 + 2×8), right-aligned in the slot so More stays pinned at
+//     its right edge, revealed on hover/focus/menu-open with a ≤100ms fade
+//     and no slide (reduced-motion parks it), a 400ms tooltip carrying the
+//     filename-bearing accessible name, and the Menu/Shift+F10 keyboard
+//     path. The % is never covered by anything again, the buttons never
+//     overlap the bar, and no row changes height on hover. app/ui alone —
+//     zero Rust, zero extension.
+{
+  const css28 = fs.readFileSync(path.join(root, "app", "ui", "src", "styles.css"), "utf8");
+  const mts28 = mts;
+  const rule28 = (sel) => { const m = new RegExp("\\n" + sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + " \\{[^}]*\\}").exec(css28); assert.ok(m, `could not locate the ${sel} rule for the §28 slot contract`); return m[0]; };
+
+  // (a) The slot's geometry — the fixed 118px lane and its 34px buttons.
+  const act = rule28(".r-act");
+  assert.ok(/grid-area: 1 \/ 3;/.test(act) && /display: flex; justify-content: flex-end;/.test(act) && /gap: 8px;/.test(act), "the slot is the row's third grid column: right-aligned flex with the 8px button gaps (More pinned at the right edge)");
+  assert.ok(/opacity: 0; transition: opacity \.1s;/.test(act) && !/position: absolute/.test(act), "the slot is in-layout (never absolutely positioned like the retired pill), hidden by a ≤100ms opacity fade with no slide");
+  const actBtn = rule28(".r-act button");
+  assert.ok(actBtn.includes("width: 34px; height: 34px; border-radius: 9px;"), "the buttons are 34×34 rounded r9 (the tile's own radius — the app's existing idiom)");
+  assert.ok(rule28(".r-act button svg.ic").includes("width: 20px; height: 20px;"), "the icons read at 20px inside the 34px targets");
+  assert.ok(/\.r-act button:hover \{ background: var\(--btn-hover\); color: var\(--text\); \}/.test(css28) && /\.r-act button:active \{ background: var\(--active\); color: var\(--text\); \}/.test(css28) && /\.r-act button:focus-visible \{ outline: 2px solid var\(--accent-text\); outline-offset: 1px; border-radius: 9px; \}/.test(css28), "the four button states: rest on the row surface, the btn-hover wash, the pressed wash, the accent focus ring at the button's own radius");
+  assert.ok(css28.includes(".row:hover .r-act, .row:focus-within .r-act, .row.menu-open .r-act { opacity: 1; }"), "the reveal set: row hover, keyboard focus, and the open More menu (.menu-open — the menu never blanks the buttons that opened it)");
+  assert.ok(/@media \(prefers-reduced-motion: reduce\) \{ \.r-act \{ transition: none; \} \}/.test(css28), "reduced-motion parks the slot's fade at none");
+  // The pill is really gone: none of its chrome rules may remain.
+  assert.ok(!/\.r-act \{ position: absolute; right: 12px;/.test(css28) && !/\.r-act \{[^}]*border-radius: 999px/.test(css28) && !/\.r-act button \{[^}]*border-radius: 50%/.test(css28), "the floating pill is retired outright — no absolute positioning, no 999px/50% round chrome, no elevated container");
+  assert.ok(!/\.rpct:empty \{ display: none; \}/.test(css28) && !/grid-template-columns: 34px minmax\(0, 1fr\) 100px/.test(css28) && !/@media \(max-width: 920px\) \{\n  \.row\.with-bar \{ grid-template-columns: 34px minmax\(0, 1fr\) auto; \}\n\}/.test(css28), "the pill's supporting geometry is retired with it: no empty-% collapse, no 100px gutter column, no ≤920px covering override");
+  // The never-overlap floor: the name line shrinks to ellipsize (min-width 0)
+  // and r-lines clips its own overflow — nothing can paint over the slot/%.
+  assert.ok(rule28(".r-name").includes("min-width: 0;"), "the name is the flexing column — long names ellipsize BEFORE the slot (min-width 0, never a fixed floor that could overflow the track)");
+  assert.ok(rule28(".r-lines").includes("overflow: hidden;") && rule28(".r-lines").includes("margin-right: 4px;"), "r-lines clips its overflow (the metrics line can never bleed over the slot at the minimum window width) and carries the 4px margin that makes the ≥16px before-slot gap with the 12px column-gap");
+  assert.ok(rule28(".rpct").includes("margin-left: 4px;"), "the % column carries the 4px margin that makes the 16px after-slot gap with the 12px column-gap (the spec's slot-after 16px)");
+
+  // (b) The behaviors — the filename-bearing names, the tooltip, the
+  //     keyboard path, and the menu-open pairing.
+  const b28 = (label) => mts28.includes(label);
+  assert.ok(b28('aria-label="${esc(label)}"'), "every slot button carries its accessible name escaped");
+  assert.ok(b28('const more = b("more", `More actions for ${fn}`, "more");'), "More's name carries the filename");
+  assert.ok(mts28.includes('case "startnow": return void (it.status === "queued" ? downloadNext(it) : resume([it.id]));'), "Start now rides the app's own paths — the expedite command for waiting rows, resume for basket rows");
+  assert.ok(mts28.includes('tipTimer = window.setTimeout(() => { tipTimer = undefined; showTip(b); }, 400);'), "the tooltip shows after the owner's ~400ms dwell");
+  assert.ok(mts28.includes('tipEl.textContent = text;') && mts28.includes('id = "tip"'), "the tooltip layer renders the button's accessible name");
+  assert.ok(mts28.includes('e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey)'), "Menu / Shift+F10 on a focused action button opens the row's More menu");
+  assert.ok(mts28.includes('if (e.detail === 0 && target(e).closest<HTMLElement>(".r-act button")) return;'), "a keyboard-synthesized contextmenu is skipped (the keydown path owns it — never a duplicate at (0,0))");
+  assert.ok(mts28.includes('menuRow = invoker?.closest<HTMLElement>(".row") ?? null;') && mts28.includes('menuRow.classList.add("menu-open")') && mts28.includes('menuRow.classList.remove("menu-open")'), "showMenu/closeMenu pair the .menu-open class on the invoker's row");
+  assert.ok(mts28.includes('updateRow') && /if \(active >= 0\) \(el\._c\[6\]\.children\[active\] as HTMLElement\)\.focus\(\);/.test(mts28), "a state flip still hands focus to the same button slot — keyboard users never lose it mid-interaction");
+  assert.ok(css28.includes("#tip { position: fixed; z-index: 90; pointer-events: none;"), "the tooltip layer is a fixed, pointer-inert surface");
+
+  console.log("Inline action slot contract holds (§28: the floating pill retired outright — the fixed 118px slot immediately left of the pinned 64px % column, 3×34px r9 buttons with 20px icons in the four states, right-aligned so More stays pinned, revealed on hover/focus/menu-open with a ≤100ms fade and reduced-motion none, the filename-bearing accessible names, the 400ms tooltip, the Menu/Shift+F10 path, the never-overlap floor at the minimum window width, and the long-name ellipsis before the slot — app/ui alone, zero Rust, zero extension)");
 }

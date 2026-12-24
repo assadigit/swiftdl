@@ -516,13 +516,17 @@ export function laterView(i: BucketItem): boolean {
   return i.status === "queued" || (i.status === "paused" && (i.pauseOrigin === "later" || i.pauseOrigin === "globalhold"));
 }
 
-/** The row-pill/menu eligibility for Move to Download later (spec §4):
- *  transferring work and paused-for-the-moment work (the user's or the
- *  hold's — a deliberate postpone takes either). Work already in the
- *  basket, the shutdown operation's pauses, waiting, failed and
- *  completed work are not eligible. */
+/** The row-slot/menu eligibility for Move to Download later (spec §4):
+ *  transferring work, work waiting its turn, and paused-for-the-moment
+ *  work (the user's or the hold's — a deliberate postpone takes any of
+ *  them; the backend parks waiting work directly). Work already in the
+ *  basket, the shutdown operation's pauses, failed and completed work
+ *  are not eligible. The inline-buttons rework (the owner's state table)
+ *  adds the waiting rows: "Waiting in queue: Start now, Download later,
+ *  More" — so the row slot and the menus read the same eligibility, and
+ *  move_to_later's waiting branch (parks in the basket) is the path. */
 export function laterable(i: BucketItem): boolean {
-  if (i.status === "downloading") return true;
+  if (i.status === "downloading" || i.status === "queued") return true;
   if (i.status !== "paused") return false;
   const o = i.pauseOrigin ?? "user";
   return o === "user" || o === "globalhold";

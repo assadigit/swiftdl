@@ -328,6 +328,69 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | Post-plan owner-directed | 12.1 Classic striped progress bar | **Complete** (this commit — the striped pack, on top of 11.5's RM fix / 0.9.4: the per-download window's bar becomes the classic macOS striped treatment — emerald #168C50 base, #35C879/#239F5D 135deg bands crawling exactly one 30px period per 1s, no wave/reflection/glow; paused amber + failed red as static stripes; queued/done untouched; the indeterminate band kept the clean flat idiom; CSS + §17 contract rewrite; VLM SHIP 0C/0M confirmed after triage) |
 
 
+## Session — the inline action slot: the floating pill retired (2026-12-25)
+
+The owner's directive with the full spec: remove the floating action pill
+from the download row entirely (code included) and put a fixed-width
+action slot inside the row, immediately left of the percentage column —
+big 34px buttons, the % never covered, zero layout shift on hover, long
+names ellipsizing before the slot, all states/views, tooltips with a
+~400ms delay, filename-bearing accessible names, keyboard reach (Tab into
+the buttons, Enter/Space native, Menu/Shift+F10 opening More), and no
+overlap at the minimum window width in both themes. DECISIONS #93 carries
+the full record; the essence:
+
+1. **The one geometry** (styles.css): `34px minmax(0,1fr) 118px 64px`
+   with column-gap 12 and the 16px right padding — the tile, the
+   flexing name (min-width 0 + the r-lines overflow clip), the 118px
+   slot (3 × 34px r9 buttons, 8px gaps, right-aligned so More stays
+   pinned), the pinned 64px % column (4px margins on r-lines/rpct make
+   the before/after slot gaps read 16px). Completed and unknown-size
+   rows keep the reserved empty % column (the :empty collapse retired);
+   the with-bar rows share the base geometry (the 100px gutter column
+   and the ≤920px covering override retired with the pill); the bar
+   spans all four columns below the slot; 46px/62px heights unchanged
+   (no hover growth anywhere).
+2. **The state sets** (main.ts actions()): the owner's table verbatim
+   for the app's states — Connecting/Downloading Pause+Later+More,
+   Paused Resume+Later+More, Waiting Start now+Later+More, In Download
+   later Start now+More, Failed Retry+More (the table's Later is
+   honestly dropped: move_to_later refuses errors by the Session 8
+   contract), Completed Open+Folder+More. "Completed, file missing"
+   is unrenderable (no file-existence signal in the item model) —
+   both deviations recorded in #93. Start now = download_next for
+   waiting, resume for basket rows; laterable() grows the waiting rows
+   so the menu agrees with the slot; the eta line compacts to "(7s)"
+   for the pinned 64px column.
+3. **The behaviors**: reveal on row hover / focus-within / the open
+   More menu (.menu-open, cleared on close and on outside-mousedown);
+   the ≤100ms opacity fade with no slide, reduced-motion none; the
+   #tip layer — the accessible name (verb + filename) after a 400ms
+   dwell, above the button, clamped, pointer-inert; Menu/Shift+F10 on
+   a focused button opens the anchored More menu (the keyboard-synthetic
+   contextmenu at (0,0) skipped); failures keep surfacing through
+   call()'s error toasts.
+4. **Battery**: `npm run build` green (tsc + vite),
+   `npm run check` green (the filetypes + download-dialog suites, 28/28
+   contract sections incl. the new §28 group; §13/§20/§22/§23's
+   old pill pins flipped honestly, never silently), extension
+   `node tools/test_extension.cjs` exit 0. No Rust touched — cargo
+   not runnable in this recycled sandbox (no toolchain), and the change
+   is app/ui alone.
+5. **Visual QA** (qa/inline-buttons-0/): live-DOM geometry measured
+   (row right 1432, % box 1356–1416, padding-right 16, More right
+   1340, gaps 16/16, buttons 34×34 at 8px gaps — the computed
+   JSON); the state sets verified across the mock's knobs (default /
+   scheduled / laterset / countdown); the Menu-key → menu-open →
+   Esc-focus-return round trip; the tooltip text after the dwell;
+   Start now's "Will download next" toast; a queued row's move-to-
+   later landing in the basket with its set flipping to Start now +
+   More; 6 captures + 2 VLM rounds (buttons and % cleanly separated,
+   no overlap, ellipsis where truncated); the 820px-with-inspector
+   extreme verified overlap-free at list width 292px with the name
+   fully ellipsized — the honest cost of the pinned slot geometry
+   (#93 (a)).
+
 ## Network graph Session 6.2 — Release 0.13.6 cut on the owner's "Release this new version" (2026-12-24)
 
 The owner's "Release this new version and wrap up this session" with

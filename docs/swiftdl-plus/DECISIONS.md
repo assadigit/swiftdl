@@ -4874,3 +4874,73 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     [Unreleased] empty, the wall at sixteen tags); `docs: record
     Release 0.13.6 (Session 6.2)`. Engine crate and every identifier
     untouched.
+
+93. **The inline action slot — the owner's hover-buttons spec (2026-12-25):
+    the floating pill retired outright.** The owner's directive: "Remove
+    the floating action pill from the download row. Add a fixed-width
+    action slot inside the row, immediately left of the percentage
+    column" — with the full spec (state button table, geometry pins,
+    a11y, tooltip, keyboard). The old design is superseded in one
+    stroke, never patched. **(a) The geometry** — every row now carries
+    one four-column grid (`34px minmax(0,1fr) 118px 64px`, column-gap
+    12, right padding 18 left / 16 right): the tile, the flexing name
+    (min-width 0 + r-lines overflow clip — a long name ellipsizes
+    BEFORE the slot, and at the app's minimum window the metrics line
+    can clip but can never paint over the slot or the %), the 118px
+    action slot (3×34px r9 buttons joined by 8px gaps, right-aligned
+    so More is pinned at the slot's right edge at a constant x), and
+    the pinned 64px % column (grid track, right-aligned, 4px margin in
+    from its left edge so the after-slot gap reads 16px; the before-
+    slot gap reads 16px the same way through r-lines' 4px margin).
+    The 16px→% right padding, tabular digits, and the reserved EMPTY %
+    column on completed/indeterminate rows (the old `:empty` collapse
+    retired) keep every row's right edge aligned. The bar spans all
+    four columns below the slot, the 46px/62px row heights stand (34px
+    buttons fit both — no row grows on hover), and the 10.2 ≤920px
+    covering override is retired WITH the pill (the fixed geometry
+    applies at every width; the 820-px-with-inspector extreme leaves
+    the name fully ellipsized — the honest cost of the pinned slot,
+    no overlap anywhere, verified live at list width 292px).
+    **(b) The state sets (the owner's table, verbatim where the app
+    has the state)** — Connecting/Downloading: Pause, Download later,
+    More; Paused: Resume, Download later, More; Waiting in queue:
+    Start now, Download later, More; In Download later: Start now,
+    More; Failed: Retry, More; Completed: Open file, Show in folder,
+    More. Every accessible name carries the filename ("Pause
+    Agisoft.Metashape.rar", the owner's own example), the same string
+    rides the new 400ms #tip tooltip layer (pointer AND keyboard
+    focus), Menu / Shift+F10 opens More from a focused button (the
+    keyboard-synthesized contextmenu skipped at (0,0)), and while the
+    More menu is open the row carries .menu-open so the buttons never
+    blank (focus returns to the invoker on Esc). **(c) Two honest
+    deviations, recorded not papered over** — the Failed set drops the
+    table's Download later: move_to_later refuses errors by its own
+    Session 8 contract (mark_items_later leaves them untouched, the
+    pinned test agrees), so the button would be dead; the spec's
+    "Completed, file missing → Download again, More" is unrenderable
+    because the item model carries no file-existence signal (Open
+    failures already surface as error toasts through call()). **(d)
+    Start now's two paths** — waiting rows ride the app's own expedite
+    command (download_next, "Will download next" — the scheduler's
+    honest answer under the ceiling), basket rows ride resume (back to
+    waiting in place). **(e) laterable() grows the waiting rows** (the
+    table's Download-later on queued rows; the backend parks waiting
+    work directly — mark_items_later's queued branch — and the menu
+    entry enables with the same eligibility so the two surfaces never
+    disagree; §22's matrix flipped honestly). The remaining-time line
+    compacts to "(7s)" — the pinned 64px column cannot hold "(7s
+    remaining)" and a clipped phrase reads worse than a compact one.
+    **(f) Verification** — `npm run build` + `npm run check` green,
+    `node tools/test_extension.cjs` exit 0, the §28 contract group
+    added and the §13/§20/§22/§23 pins flipped in
+    tools/test_download_dialog.cjs (28/28 sections); live-DOM geometry
+    measured (16/16/64 exact, buttons 34×34, gaps 8), the state sets
+    verified across the mock's queue knobs (scheduled / laterset /
+    countdown / default), the Menu-key → menu-open → Esc round trip,
+    the 400ms tooltip text, Start now's toast, and a queued row's
+    move-to-later landing in the basket; 6 captures + 2 VLM rounds in
+    qa/inline-buttons-0/ (VLM: buttons and % cleanly separated, no
+    overlap, ellipsis where truncated). app/ui alone — zero Rust,
+    zero extension, zero identifier changes; the engine untouched.
+    Records: PROGRESS "Session — the inline action slot", CHANGELOG
+    [Unreleased], DECISIONS #93 (this entry).

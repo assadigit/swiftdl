@@ -816,19 +816,20 @@ function makeRow(id: number): RowEl {
   // (ROW-CTA-GUIDE-POLISH-SPEC §4): the % — "the most important
   // information for that row", the owner's ranking — leaves line 1 and
   // becomes the row's right-hand block in its own .rpct slot. Session 14
-  // (the owner's dd.png rectangle): the % block moves OUT of .r-lines into
-  // the row's own third grid column — the reserved pill gutter — so the %
-  // (with the remaining time beneath it, updatePct) sits at the card's
-  // right edge where the owner drew it; the hover pill floats over the
-  // same zone and covers it while it shows, the covering idiom the
-  // compact rows always had. Completed rows keep the compact 2.2
-  // single-line form (no bar, no % — the corner check is the success
-  // indication). The .r-act pill floats over the reserved right zone,
-  // covering no text; the .r-handle grip (Session 3) is the waiting rows'
-  // drag affordance — revealed on hover/focus only, a real button so the
-  // keyboard path rides the same reorder command as the mouse (arrow keys
-  // move, Enter opens the menu).
-  el.innerHTML = `<button type="button" class="r-handle" hidden title="Reorder in queue — drag, or use the arrow keys">${icon("grip")}</button><span class="r-tile"><span class="r-type"></span><span class="r-status"></span></span><div class="r-lines"><div class="r-text"><div class="r-main"></div><div class="r-meta"></div></div></div><span class="rpct"></span><div class="r-bar" hidden></div><div class="r-act"></div>`;
+  // (the owner's dd.png rectangle): the % block sits at the card's right
+  // edge where the owner drew it. The hover-action rework (the owner's
+  // inline-buttons spec, superseding Session 14's covering idiom outright):
+  // the floating pill is RETIRED — the actions now live in a fixed-width
+  // .r-act slot, a real grid column immediately LEFT of the % column, so
+  // the % is never covered by anything and nothing shifts on hover. Every
+  // row carries the same four-column geometry (tile / name / action slot /
+  // %) — completed rows keep the empty % column reserved so the right edge
+  // aligns across the list, and the slot's buttons (34px) fit the standing
+  // row heights, so no row grows on hover either. The .r-handle grip
+  // (Session 3) is the waiting rows' drag affordance — revealed on
+  // hover/focus only, a real button so the keyboard path rides the same
+  // reorder command as the mouse (arrow keys move, Enter opens the menu).
+  el.innerHTML = `<button type="button" class="r-handle" hidden title="Reorder in queue — drag, or use the arrow keys">${icon("grip")}</button><span class="r-tile"><span class="r-type"></span><span class="r-status"></span></span><div class="r-lines"><div class="r-text"><div class="r-main"></div><div class="r-meta"></div></div></div><div class="r-act"></div><span class="rpct"></span><div class="r-bar" hidden></div>`;
   const handle = el.firstElementChild as HTMLElement;
   const tile = el.children[1] as HTMLElement;
   const lines = el.children[2] as HTMLElement;
@@ -836,10 +837,11 @@ function makeRow(id: number): RowEl {
   handle.setAttribute("aria-label", "Reorder in queue — drag, or use the arrow keys");
   // Seven slots: type, status, r-main, r-meta, rpct, bar, act — the %
   // got its own slot (Session 10 §4) so its text and state class update
-  // per tick through the same _k cache as every other slot. Session 14:
-  // rpct is a direct child of the row now (the gutter column), so the
-  // slot indices count it among the row's children.
-  el._c = [tile.children[0] as HTMLElement, tile.children[1] as HTMLElement, text.children[0] as HTMLElement, text.children[1] as HTMLElement, el.children[3] as HTMLElement, el.children[4] as HTMLElement, el.children[5] as HTMLElement]; el._k = [];
+  // per tick through the same _k cache as every other slot. The inline-
+  // buttons rework: the .r-act slot now precedes .rpct in the row's
+  // children (it renders immediately left of the % column), so the slot
+  // indices count children [3] act / [4] rpct / [5] bar.
+  el._c = [tile.children[0] as HTMLElement, tile.children[1] as HTMLElement, text.children[0] as HTMLElement, text.children[1] as HTMLElement, el.children[4] as HTMLElement, el.children[5] as HTMLElement, el.children[3] as HTMLElement]; el._k = [];
   return el;
 }
 function set(el: RowEl, i: number, html: string) { if (el._k[i] !== html) { el._k[i] = html; el._c[i].innerHTML = html; } }
@@ -863,13 +865,19 @@ function nameLine(it: Item) {
 // must never be invented. One cached key drives both the digits and the
 // state class, so a state flip at the same number still recolors.
 // Session 14 (the owner's dd.png ask): the remaining time rides WITH the
-// % — "66% (7s remaining)" — as a smaller muted line under the digits,
-// inside the same gutter block, so the two numbers that answer "how much
-// is left" read as one unit at the row's right edge (the old metrics-line
-// ETA slot is retired). The remaining line appears only while a real
-// transfer with a known size and a positive rate can derive it — never
-// fabricated (spec §5) — and rides the cached key so it ticks with the
-// digits through the same slot.
+// % as a smaller muted line under the digits, inside the same gutter
+// block, so the two numbers that answer "how much is left" read as one
+// unit at the row's right edge (the old metrics-line ETA slot is
+// retired). The remaining line appears only while a real transfer with a
+// known size and a positive rate can derive it — never fabricated (spec
+// §5) — and rides the cached key so it ticks with the digits through the
+// same slot. The inline-buttons rework: the owner's spec pins the %
+// column at exactly 64px, so the remaining line drops its "remaining"
+// word and reads as the bare duration in parens — "(7s)", "(23h 59m)" —
+// the one form every real duration fits inside at 11px without bleeding
+// over the action slot (the old 100px gutter tolerated the full phrase;
+// the new pinned column cannot, and a clipped phrase reads worse than a
+// compact one).
 function updatePct(el: RowEl, it: Item) {
   const p = it.size ? Math.floor(pct(it)) : null;
   const show = p != null && it.status !== "completed";
@@ -879,7 +887,7 @@ function updatePct(el: RowEl, it: Item) {
     el._k[4] = key;
     const e = el._c[4];
     e.className = show ? `rpct ${it.status}` : "rpct";
-    e.innerHTML = show ? `<b>${p}</b><span class="pct-sign">%</span>${rem ? `<span class="pct-eta">(${rem} remaining)</span>` : ""}` : "";
+    e.innerHTML = show ? `<b>${p}</b><span class="pct-sign">%</span>${rem ? `<span class="pct-eta">(${rem})</span>` : ""}` : "";
   }
 }
 // Line 2: the metrics. Session 14 (the owner's ask, the "imagex / 20kb"
@@ -943,25 +951,36 @@ function updateBar(el: RowEl, it: Item) {
   (bar.firstElementChild as HTMLElement).style.width = `${p}%`;
   bar.setAttribute("aria-valuenow", String(Math.floor(p)));
 }
-// Hover/focus-revealed row actions (spec §4.4): the state's own primary
-// action, Show in folder and More — every one an existing act()/itemMenu
-// command path, and never an action the row's state cannot run (no Pause on
-// a completed row). Icon-only, so each carries title + aria-label.
-// Session 8 (DOWNLOAD-LATER-BASKET-SPEC §4): the deliberate postpone —
-// one command behind the row pill, the item menu and the bulk menu,
-// eligible exactly where `laterable` says (transferring, or paused for
-// the moment by its user or the hold).
+// Hover/focus-revealed row actions (spec §4.4, re-authored by the owner's
+// inline-buttons spec): the state's own PRIMARY action, its deliberate
+// postpone where the state can run one, and More — every one an existing
+// act()/itemMenu command path, and never an action the row's state cannot
+// run (no Pause on a completed row). The button sets follow the owner's
+// state table exactly: Connecting/Downloading = Pause, Download later,
+// More; Paused = Resume, Download later, More; Waiting in queue = Start
+// now, Download later, More; In Download later = Start now, More; Failed
+// = Retry, More (the deliberate postpone is refused by the backend's own
+// move_to_later — Session 8 spec §2 leaves errors untouched — so the
+// honest set is Retry + More); Completed = Open file, Show in folder,
+// More. Every accessible name carries the filename (the owner's example:
+// "Pause Agisoft.Metashape.rar") so a screen reader announces which
+// download the action targets; the same string rides the 400ms tooltip.
 function moveLater(ids: number[]) {
   call("move_to_later", { ids }).catch(() => {});
 }
 function actions(it: Item) {
-  const b = (a: string, label: string, ic: string) => `<button type="button" data-a="${a}" title="${label}" aria-label="${label}">${icon(ic)}</button>`;
-  const first = it.status === "completed" ? b("open", "Open", "open")
-    : it.status === "error" ? b("resume", "Retry", "retry")
-    : isActive(it) ? b("pause", "Pause", "pause")
-    : b("resume", "Resume", "play");
-  const later = laterable(it) ? b("later", "Move to Download later", "clock") : "";
-  return `${first}${later}${b("folder", "Show in folder", "folder")}${b("more", "More", "more")}`;
+  const b = (a: string, label: string, ic: string) => `<button type="button" data-a="${a}" aria-label="${esc(label)}">${icon(ic)}</button>`;
+  const fn = it.filename;
+  const more = b("more", `More actions for ${fn}`, "more");
+  if (it.status === "completed") return b("open", `Open ${fn}`, "open") + b("folder", `Show ${fn} in folder`, "folder") + more;
+  if (it.status === "error") return b("resume", `Retry ${fn}`, "retry") + more;
+  if (it.status === "queued") return b("startnow", `Start ${fn} now`, "bolt") + b("later", `Move ${fn} to Download later`, "clock") + more;
+  const later = b("later", `Move ${fn} to Download later`, "clock");
+  if (it.status === "downloading") return b("pause", `Pause ${fn}`, "pause") + later + more;
+  const o = it.pauseOrigin ?? "user";
+  if (o === "later") return b("startnow", `Start ${fn} now`, "bolt") + more;
+  if (o === "shutdown") return b("resume", `Resume ${fn}`, "play") + more;
+  return b("resume", `Resume ${fn}`, "play") + later + more;
 }
 function updateRow(el: RowEl, it: Item) {
   el.classList.toggle("sel", state.selected === it.id || state.picked.has(it.id));
@@ -1551,6 +1570,13 @@ function act(name: string, it: Item | null | undefined, anchor?: HTMLElement) {
     case "pause": return pause([it.id]);
     case "resume": return resume([it.id]);
     case "later": return moveLater([it.id]);
+    // The inline-buttons spec's Start now (the owner's table): a waiting
+    // download rides the app's own expedite command (Download next — front
+    // of the queue, so the scheduler starts it at the next dispatch); a
+    // basket download rides the ordinary resume (back to waiting in place,
+    // then the scheduler decides by the real ceiling). Two honest single-
+    // item paths — never a hold or window bypass.
+    case "startnow": return void (it.status === "queued" ? downloadNext(it) : resume([it.id]));
     case "browser": return void call("open_in_browser", { url: it.url });
     case "copy": return void copy(it.url, "Link copied");
     case "copy-path": return void copy(it.path, "Path copied");
@@ -1574,15 +1600,21 @@ interface MenuEntry { label: string; icon?: string; keys?: string[]; enabled?: b
 type MenuLine = MenuEntry | "-" | { title: string };
 // The open menu owns the keyboard (spec §11: menus must work for mouse,
 // keyboard and touch): it takes focus on open, Esc closes it and hands focus
-// back to what opened it, and the arrows/Home/End walk its entries. The 2.2
-// pills reach it through act("more") and keep their own tab-stop path.
+// back to what opened it, and the arrows/Home/End walk its entries. The
+// row slot's buttons reach it through act("more") and keep their own tab-
+// stop path. The inline-buttons rework: while a menu is open with its
+// invoker inside a row's action slot, that row carries .menu-open — the
+// one state that keeps the buttons visible without hover or focus (the
+// owner's rule: the More menu must not blank the buttons that opened it).
 let menuInvoker: HTMLElement | null = null;
+let menuRow: HTMLElement | null = null;
 function closeMenu() {
   const menu = $("menu");
   if (menu.hidden) return;
   menu.hidden = true;
   const inv = menuInvoker;
   menuInvoker = null;
+  if (menuRow) { menuRow.classList.remove("menu-open"); menuRow = null; }
   if (inv && inv.isConnected) inv.focus();
 }
 function menuKey(k: string) {
@@ -1603,6 +1635,11 @@ function showMenu(x: number, y: number, entries: MenuLine[], above = false, invo
   menu.style.left = `${Math.max(8, Math.min(x, innerWidth - r.width - 8))}px`;
   menu.style.top = `${Math.max(8, Math.min(y, innerHeight - r.height - 8))}px`;
   menuInvoker = invoker ?? null;
+  // A menu opened from inside a row keeps that row's buttons visible for
+  // as long as it stays open (the .menu-open class, cleared in closeMenu).
+  if (menuRow) { menuRow.classList.remove("menu-open"); menuRow = null; }
+  menuRow = invoker?.closest<HTMLElement>(".row") ?? null;
+  if (menuRow && invoker?.closest(".r-act")) menuRow.classList.add("menu-open");
   [...menu.querySelectorAll<HTMLButtonElement>("button:not([disabled])")][0]?.focus();
 }
 async function downloadNext(it: Item) {
@@ -1712,7 +1749,7 @@ function itemMenu(it: Item, x: number, y: number, above = false, invoker?: HTMLE
     { icon: "trash", label: it.status === "completed" ? "Remove…" : "Cancel download…", keys: ["Del"], danger: true, run: () => askDelete(it) },
   ], above, invoker);
 }
-document.addEventListener("mousedown", (e) => { if (!target(e).closest<HTMLElement>("#menu") && !target(e).closest<HTMLElement>("#limit-btn") && !target(e).closest<HTMLElement>("[data-ins=more]")) { $("menu").hidden = true; menuInvoker = null; } });
+document.addEventListener("mousedown", (e) => { if (!target(e).closest<HTMLElement>("#menu") && !target(e).closest<HTMLElement>("#limit-btn") && !target(e).closest<HTMLElement>("[data-ins=more]")) { $("menu").hidden = true; menuInvoker = null; if (menuRow) { menuRow.classList.remove("menu-open"); menuRow = null; } } });
 document.addEventListener("contextmenu", (e) => { if (!target(e).closest<HTMLElement>("input, textarea")) e.preventDefault(); });
 
 // ---------- events ----------
@@ -1725,6 +1762,7 @@ document.addEventListener("contextmenu", (e) => { if (!target(e).closest<HTMLEle
 $("rows").addEventListener("click", (e) => {
   const b = target(e).closest<HTMLElement>(".r-act button");
   if (!b) return;
+  hideTip();
   const r = b.closest<HTMLElement>(".row");
   const it = r ? byId(Number(r.dataset.id)) : undefined;
   if (it) act(b.dataset.a!, it, b);
@@ -1739,6 +1777,64 @@ $("rows").addEventListener("click", (e) => {
   const it = r ? byId(Number(r.dataset.id)) : undefined;
   if (it) itemMenu(it, 0, 0, false, h);
 });
+// The inline-buttons rework — the keyboard paths the owner's spec adds:
+// Menu / Shift+F10 on any focused action button opens that row's More
+// menu anchored at the button (the same act("more") path the click takes;
+// the keydown's preventDefault also keeps the WebView's follow-up
+// contextmenu event from double-opening it). Enter/Space need nothing —
+// the buttons are real <button>s with their native activation.
+$("rows").addEventListener("keydown", (e) => {
+  const b = target(e).closest<HTMLElement>(".r-act button");
+  if (!b || !(e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey))) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const r = b.closest<HTMLElement>(".row");
+  const it = r ? byId(Number(r.dataset.id)) : undefined;
+  if (it) act("more", it, b);
+});
+// ---------- the action buttons' tooltip (the owner's ~400ms ask) ----------
+// One fixed-position layer for the slot's buttons: the accessible name
+// (verb + filename) shows after a 400ms dwell, above the button, clamped
+// inside the window — for the pointer AND for keyboard focus, so a sighted
+// keyboard user reads the icons too. Leaving the button, blurring it, a
+// click, a row rebuild that replaced the hovered button, or any list
+// scroll hides it. Reduced-motion does not change it (a tooltip is not
+// motion — it appears with no transition, exactly like the menu).
+let tipEl: HTMLElement | null = null;
+let tipBtn: HTMLElement | null = null;
+let tipTimer: number | undefined;
+function showTip(b: HTMLElement) {
+  if (!b.isConnected) { tipBtn = null; hideTip(); return; } // the row rebuilt under the pointer
+  const text = b.getAttribute("aria-label");
+  if (!text) return;
+  if (!tipEl) { tipEl = document.createElement("div"); tipEl.id = "tip"; document.body.append(tipEl); }
+  tipEl.textContent = text;
+  const r = b.getBoundingClientRect();
+  const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  tipEl.style.left = `${Math.max(6, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 6))}px`;
+  tipEl.style.top = `${Math.max(6, r.top - h - 6)}px`;
+}
+function hideTip() { if (tipEl) { tipEl.remove(); tipEl = null; } }
+function tipSchedule(b: HTMLElement | null) {
+  if (b === tipBtn) return; // still the same button — no restart
+  tipBtn = b;
+  if (tipTimer) { clearTimeout(tipTimer); tipTimer = undefined; }
+  hideTip();
+  if (b) tipTimer = window.setTimeout(() => { tipTimer = undefined; showTip(b); }, 400);
+}
+$("rows").addEventListener("pointerover", (e) => tipSchedule(target(e).closest<HTMLElement>(".r-act button")));
+$("rows").addEventListener("pointerout", (e) => {
+  const to = e.relatedTarget as HTMLElement | null;
+  if (to?.closest?.(".r-act button") === tipBtn) return; // still inside the same button
+  tipSchedule(null);
+});
+$("rows").addEventListener("focusin", (e) => tipSchedule(target(e).closest<HTMLElement>(".r-act button")));
+$("rows").addEventListener("focusout", (e) => {
+  const to = e.relatedTarget as HTMLElement | null;
+  if (to?.closest?.(".r-act button") === tipBtn) return;
+  tipSchedule(null);
+});
+$("list").addEventListener("scroll", hideTip, { passive: true });
 $("rows").addEventListener("mousedown", (e) => {
   if (target(e).closest<HTMLElement>(".r-act")) return; // the buttons act on the row; don't also select it
   if (target(e).closest<HTMLElement>(".r-handle")) return; // the grip reorders (drag or click), never selects
@@ -1760,7 +1856,15 @@ $("rows").addEventListener("mousedown", (e) => {
   state.picked.clear();
   select(it.id, false);
 });
-$("rows").addEventListener("contextmenu", (e) => { const r = target(e).closest<HTMLElement>(".row"); const it = r ? byId(Number(r.dataset.id)) : undefined; if (it && state.picked.size > 1 && state.picked.has(it.id)) { e.preventDefault(); manyMenu(chosen(), e.clientX, e.clientY); } else if (it) { e.preventDefault(); itemMenu(it, e.clientX, e.clientY); } });
+// A right-click inside the row opens the full item menu (the same surface
+// the More button reaches); the pointer event's own position anchors it. A
+// keyboard-synthesized contextmenu (detail 0 — the Menu key while a slot
+// button is focused) is skipped: the keydown handler above already opened
+// the anchored menu, and a (0,0) anchor would only misplace a duplicate.
+$("rows").addEventListener("contextmenu", (e) => {
+  if (e.detail === 0 && target(e).closest<HTMLElement>(".r-act button")) return;
+  const r = target(e).closest<HTMLElement>(".row"); const it = r ? byId(Number(r.dataset.id)) : undefined; if (it && state.picked.size > 1 && state.picked.has(it.id)) { e.preventDefault(); manyMenu(chosen(), e.clientX, e.clientY); } else if (it) { e.preventDefault(); itemMenu(it, e.clientX, e.clientY); }
+});
 $("list").addEventListener("mousedown", (e) => { if (!target(e).closest<HTMLElement>(".row") && !target(e).closest<HTMLElement>(".empty") && state.selected != null) { state.selected = null; render(); } });
 $("inspector").addEventListener("change", async (e) => {
   const input = target(e) as HTMLSelectElement;

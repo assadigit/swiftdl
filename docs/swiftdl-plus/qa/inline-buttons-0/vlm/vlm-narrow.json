@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) No — rows show only a file-type icon (some with a status badge), not action icon buttons.\n\n2) Only the first four active rows show a percentage (42%, 18%, 0%, 33%, 34%) at the right edge. The completed rows (green checkmark) show no percentage.\n\n3) No visible filenames appear in the rows at all — filenames are only shown in the details panel (\"ubuntu-26.04-desktop-amd64.iso\", not truncated with ellipsis in the title itself; the subtitle \"from downloads.exa…\" does use an ellipsis).\n\n4) No — icons, percentages, and progress bars are cleanly separated with no overlap.\n\n5) Nothing visibly broken; the layout looks intact. Minor note: the left sidebar's bottom \"Network\" panel has a faint progress bar area, and the rows lack visible filenames, which is unusual but appears intentional to the design.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798133109,
+  "id": "2026122501250530850489bffe4853",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026122501250530850489bffe4853",
+  "usage": {
+    "completion_tokens": 189,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 1097,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 1286
+  }
+}

@@ -410,17 +410,22 @@ kbd {
 /* rows */
 /* Wide two-line row (spec §4.3, DECISIONS.md #5): line 1 = filename with the
    state-colored percentage anchored at its right, line 2 = metrics, and the
-   full-width progress bar below, spanning the row edge to edge. Rows that
-   still owe progress carry the bar and get the reserved 100px hover-pill
-   gutter; completed rows keep the compact 2.2 single-line form (no bar —
-   the corner check is the success indication) with no gutter, so their
-   right-aligned metadata ends exactly where 2.2 put it. */
+   full-width progress bar below, spanning the row edge to edge. The
+   inline-buttons rework (the owner's spec): the reserved hover-pill gutter
+   is RETIRED — every row now carries one four-column geometry, tile / name /
+   action slot / %, with the slot a real 118px grid column (3 × 34px buttons
+   + 2 × 8px gaps) immediately LEFT of the fixed 64px % column, and a 16px
+   right padding after it. Long names ellipsize before the slot (min-width 0
+   + the track's own overflow clip), the % is never covered by anything, and
+   completed rows keep the empty % column reserved so the right edge aligns
+   across the list. The slot's 34px buttons fit the standing row heights
+   (46px compact / 62px with-bar), so no row ever grows on hover either. */
 .row {
   position: relative;
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) auto;
+  grid-template-columns: 34px minmax(0, 1fr) 118px 64px;
   align-items: center; column-gap: 12px; row-gap: 5px;
-  height: 46px; padding: 0 18px;
+  height: 46px; padding: 0 16px 0 18px;
   border-bottom: 1px solid var(--border);
   transition: background .06s;
 }
@@ -428,19 +433,12 @@ kbd {
    8px striped bar + 2 gaps + 8px breathing ≈ 62px — a calm step up from
    the 46px compact rows, kept minimal so the list stays dense (spec §4.2
    "without visual crowding"; the four extra px are the Session 10 owner
-   -directed 8px bar, up from the retired 4px hairline). */
-.row.with-bar { grid-template-columns: 34px minmax(0, 1fr) 100px; height: auto; min-height: 62px; padding: 6px 18px 7px; }
-/* Session 10.2 — the 820px scaling pass: at the minimum window width with
-   the detail panel open (820 − 200 sidebar − 320 inspector ≈ 98px for the
-   name line), the with-bar rows' reserved pill gutter (the 3.1 geometry,
-   kept untouched at normal widths) starves the name column and the
-   filename collapses to zero width. Below 920px the bar rows reuse the
-   compact-row geometry — the pill overlays the row's right end, the same
-   2.2-verified covering idiom the completed rows have always used — so the
-   filename keeps a real column at the app's own minimum size. */
-@media (max-width: 920px) {
-  .row.with-bar { grid-template-columns: 34px minmax(0, 1fr) auto; }
-}
+   -directed 8px bar, up from the retired 4px hairline). The one geometry
+   change: the right padding steps 18px → 16px (the owner's spec pins it);
+   the slot's before-gap reads 16px (12px column-gap + 4px margin on
+   r-lines) and its after-gap 16px (12px column-gap + 4px margin on rpct),
+   so the % column keeps its pinned 64px. */
+.row.with-bar { height: auto; min-height: 62px; padding: 6px 16px 7px 18px; }
 .row:hover { background: var(--hover); }
 /* Session 3 (queue-control pack, spec §4.3): the waiting rows' drag
    affordance. The grip sits in the row's left padding lane — absolutely
@@ -488,16 +486,24 @@ kbd {
 .r-status { position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); box-shadow: inset 0 0 0 1px var(--border); }
 .r-status .status { width: 13px; height: 13px; }
 /* Session 10 (§4): r-lines becomes a row flex — the text stack (.r-text,
-   the old column) on the left, the % block beside it, vertically centered
-   across both lines; completed rows' empty % collapses to nothing, so the
-   compact single-line form keeps its exact old geometry. Session 14: the
-   % block moved out into the row's own gutter column (the .rpct rule),
-   so r-lines now carries the text stack alone — the flex stays (the
-   spec-pinned geometry, harmless with one child). */
-.r-lines { display: flex; align-items: center; gap: 12px; min-width: 0; grid-area: 1 / 2; }
+   the old column) on the left. Session 14: the % block moved out into the
+   row's own gutter column (the .rpct rule), so r-lines carries the text
+   stack alone — the flex stays. The inline-buttons rework adds the two
+   guards the new pinned geometry needs: the 4px margin-right (the ≥16px
+   before-slot gap with the 12px column-gap) and the overflow clip (the
+   never-overlap floor at any window width). */
+.r-lines { display: flex; align-items: center; gap: 12px; min-width: 0; grid-area: 1 / 2; margin-right: 4px; overflow: hidden; }
 .r-text { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; flex: 1 1 auto; }
 .r-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.r-name { font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 64px; }
+/* min-width 0 (was 64px): the inline-buttons geometry pins the right zone
+   (118px slot + 64px %), so the name is the flexing column — it shrinks
+   all the way down and ellipsizes (never overflows into the slot, at any
+   window width) exactly as the owner's spec orders: long names truncate
+   BEFORE the action slot. The 4px margin-right on r-lines + the 12px
+   column-gap read as the spec's ≥16px before-slot gap. The overflow clip
+   on r-lines is the narrow-floor guard: the metrics line's fixed columns
+   can never paint over the slot or the %. */
+.r-name { font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 /* Completed rows read quieter than active ones (spec §4.1) — the filename
    steps down to the secondary ramp, still 7.0:1 light / 5.7:1 dark. */
 .row.done .r-name { color: var(--text-2); }
@@ -516,23 +522,25 @@ kbd {
    keeping the same big-digits / smaller-sign split (a full-size sign
    would read shouty). State colours unchanged (downloading green,
    paused amber, queued muted, failed red). Session 14 (the owner's
-   dd.png rectangle): the block leaves .r-lines and becomes the row's own
-   third-column child — the reserved pill gutter — so the % sits at the
-   card's right edge where the owner drew it, right-aligned against the
-   row's content edge; the remaining time rides beneath the digits
-   (updatePct). The min-width floor (64px, sized for "100%" at 24px
-   tabular digits) and the right alignment keep the edge steady, so the
-   text stack never jitters as the number grows. Empty
-   (completed, unknown size, indeterminate) collapses the block
-   entirely — a % must never be invented, and the compact completed rows
-   keep their exact old geometry (the gutter column is auto there). */
-.rpct { grid-area: 1 / 3; flex: none; min-width: 64px; text-align: right; font: 700 24px/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--accent-text); }
-/* Session 14: the remaining-time line under the digits — "66%" with
-   "(7s remaining)" beneath — the muted metrics voice, never the %'s
-   state colour, so the pair reads as one quiet unit (the digits keep
-   their salience) and clamps to the gutter's width. */
-.rpct .pct-eta { display: block; margin-top: 3px; font: 500 11px/1.2 var(--font); color: var(--muted); white-space: nowrap; }
-.rpct:empty { display: none; }
+   dd.png rectangle): the block is the row's own right-edge column,
+   right-aligned against the row's content edge; the remaining time rides
+   beneath the digits (updatePct). The inline-buttons rework: the column
+   is pinned at exactly 64px (sized for "100%" at the 24px tabular digits
+   + the sign), the 16px row padding after it, and the right alignment
+   keeps the edge steady so the text stack never jitters as the number
+   grows. Empty (completed, unknown size, indeterminate) still writes
+   nothing — a % must never be invented — but the column stays RESERVED
+   (the owner's spec: completed rows keep the empty % column so every
+   row's right edge aligns; the old auto-collapse is retired with the
+   pill gutter). */
+.rpct { grid-area: 1 / 4; flex: none; margin-left: 4px; text-align: right; font: 700 24px/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--accent-text); }
+/* Session 14: the remaining-time line under the digits — the muted metrics
+   voice, never the %'s state colour, so the pair reads as one quiet unit
+   (the digits keep their salience). The inline-buttons rework: the column
+   is pinned at exactly 64px, so the line clamps to it (never a wider
+   phrase that would bleed over the action slot) — the compact "(7s)"
+   form every real duration fits; anything longer ellipsizes honestly. */
+.rpct .pct-eta { display: block; margin-top: 3px; font: 500 11px/1.2 var(--font); color: var(--muted); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .rpct .pct-sign { font-size: 13px; font-weight: 650; }
 .rpct.paused { color: var(--amber); }
 .rpct.queued { color: var(--muted); }
@@ -585,7 +593,7 @@ kbd {
    .rbar, because the inspector's .ins-bar shares these state classes and
    keeps its frozen 3.1 treatment (4px, flat states) — see the inspector
    block. */
-.rbar { position: relative; grid-area: 2 / 1 / 3 / 4; }
+.rbar { position: relative; grid-area: 2 / 1 / 3 / 5; }
 .rbar i {
   display: block; height: 100%; border-radius: 2px; background: var(--accent);
   transition: width .5s linear; position: relative; overflow: hidden;
@@ -655,25 +663,45 @@ kbd {
 .rbar.indet:not(.dl) i { width: 100%; opacity: .35; }
 @keyframes indet-travel { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
 
-/* Hover/focus-revealed row actions (spec §4.4): one elevated pill floating
-   over the row's right edge — an opaque container (the app's segmented
-   control idiom) so no metadata text peeks out between the buttons and
-   nothing shifts layout. They stay in the tab order and are revealed by
-   :focus-within as focus arrives; on hover-less touch they appear on the
-   selected row (the context menu and inspector keep working as the other
-   paths). On bar rows the pill lands in the reserved gutter, covering no
-   text; on compact completed rows it overlays the row's right end as in 2.2
-   (recheck-verified there). */
-.r-act { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--elev); box-shadow: 0 0 0 1px var(--border-2), 0 1px 2px rgba(0, 0, 0, .08); opacity: 0; transition: opacity .08s; }
-.r-act button { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: var(--text-2); pointer-events: none; }
-.r-act button svg.ic { width: 15px; height: 15px; }
+/* The inline action slot (the owner's spec, superseding the old §4.4
+   floating pill outright — that pill is retired with all of its rules): a
+   FIXED 118px grid column immediately left of the % column — 3 × 34px
+   buttons joined by 8px gaps — holding the state's buttons right-aligned,
+   so More (always the last) sits pinned at the slot's right edge at a
+   constant x no matter how many companions the state carries. The slot is
+   a transparent lane on the row's own surface (no elevated container, no
+   pill chrome): each button is a plain 34×34 rounded-square target with a
+   20px icon, riding the app's existing colors and icon set. Reveal rules
+   (unchanged in spirit from the pill's): the buttons sit in the tab order
+   always (opacity, never visibility — a hidden-but-focusable lane) and
+   appear on row hover, on focus-within as keyboard focus arrives, while
+   the row's More menu is open (.menu-open), and on the selected row for
+   hover-less touch; the fade is a plain ≤100ms opacity step with NO
+   slide, and prefers-reduced-motion parks it at none. The four states:
+   rest (muted icon on the row surface), hover (the app's btn-hover wash),
+   pressed (:active — the stronger wash), focus (:focus-visible's accent
+   ring at the button's own 9px radius; icon contrast ≥3:1 on both
+   themes — --text-2 reads 7.0:1 light / 5.7:1 dark). */
+.r-act { grid-area: 1 / 3; display: flex; justify-content: flex-end; align-items: center; gap: 8px; opacity: 0; transition: opacity .1s; }
+.r-act button { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; color: var(--text-2); pointer-events: none; }
+.r-act button svg.ic { width: 20px; height: 20px; }
 .r-act button:hover { background: var(--btn-hover); color: var(--text); }
-.row:hover .r-act, .row:focus-within .r-act { opacity: 1; }
-.row:hover .r-act button, .row:focus-within .r-act button { pointer-events: auto; }
+.r-act button:active { background: var(--active); color: var(--text); }
+.r-act button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 1px; border-radius: 9px; }
+.row:hover .r-act, .row:focus-within .r-act, .row.menu-open .r-act { opacity: 1; }
+.row:hover .r-act button, .row:focus-within .r-act button, .row.menu-open .r-act button { pointer-events: auto; }
 @media (hover: none) {
   .row.sel .r-act { opacity: 1; }
   .row.sel .r-act button { pointer-events: auto; }
 }
+@media (prefers-reduced-motion: reduce) { .r-act { transition: none; } }
+
+/* The action buttons' tooltip layer (the owner's ~400ms ask): one
+   fixed-position surface carrying the button's accessible name (verb +
+   filename), drawn above the button and clamped inside the window — the
+   menu's own idiom (elevated surface, hairline ring), pointer-events
+   none so it never intercepts the row. */
+#tip { position: fixed; z-index: 90; pointer-events: none; max-width: 320px; padding: 5px 9px; border-radius: 7px; background: var(--menu); box-shadow: 0 0 0 1px var(--border-2), 0 4px 12px rgba(46, 52, 47, .16); color: var(--text); font-size: 11.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* onboarding card */
 /* "Connect your browser": a quiet bar in the list, like a group header */

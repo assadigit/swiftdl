@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**Light theme crop (23% row):**\n1) Pause (‖), clock/history circle, and three-dot (…) menu — left to right.\n2) Yes — the \"23%\" is fully visible on the right, not covered.\n3) No overlap or glitch; buttons and percentage are cleanly separated.\n\n**Dark-ish full app view (SwiftDL+):**\n1) Open/launch (outlined square with arrow), folder, and three-dot (…) menu — left to right (visible on the wallpaper-pack-aurora row).\n2) Yes — percentages (37%, 23%, 7%, 38%, 32%) are fully visible, none covered.\n3) No overlaps or misalignment; the revealed buttons sit clear of text and progress bars.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798133141,
+  "id": "20261225012538dc260f4624b94af9",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261225012538dc260f4624b94af9",
+  "usage": {
+    "completion_tokens": 157,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 1871,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2028
+  }
+}

@@ -4,6 +4,26 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- **The download rows' hover actions moved out of the floating pill and
+  into the row itself.** The old pill — a small circle that floated over
+  the row's right edge and covered the percentage while it showed — is
+  retired with all of its code. Every row now reserves a fixed 118px
+  action slot immediately left of the percentage column: three 34px
+  icon buttons with the app's own styling, in the state's own set
+  (Pause / Download later / More while transferring, Start now /
+  Download later / More while waiting, Open file / Show in folder / More
+  when completed, and so on), More always pinned at the slot's right
+  edge. The percentage is never covered by anything again, nothing
+  shifts on hover, long filenames ellipsize before the slot, and the
+  buttons appear on hover, on keyboard focus and while their More menu
+  is open — with tooltips after a short delay, the filename in every
+  button's accessible name, and Menu / Shift+F10 opening More from the
+  keyboard. Waiting rows also gain the deliberate Download-later
+  action on the row itself (they park into the later list directly).
+
 ## [0.13.6] - 2026-12-24
 
 ### Changed

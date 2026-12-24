@@ -1,0 +1,37 @@
+{
+  "captured": "2026-12-25",
+  "viewport": "1440x900 (normal) / 820x900 (the app's own minWidth, inspector open)",
+  "geometry_1440": {
+    "row_right_edge": 1432,
+    "percentage_box": { "left": 1356, "right": 1416, "content_width": 60, "track_width": 64, "margin_left": 4 },
+    "padding_right_after_pct": 16,
+    "buttons": { "size": "34x34", "gap": 8, "positions": { "first_left": 1222, "more_right": 1340 }, "slot_track": 118 },
+    "gap_before_slot": 16,
+    "gap_after_slot": 16,
+    "grid": "34px minmax(0,1fr) 118px 64px / column-gap 12px / padding 0 16px 0 18px"
+  },
+  "state_button_sets_verified_live": {
+    "downloading": ["pause", "later", "more"],
+    "queued": ["startnow", "later", "more"],
+    "paused_user": ["resume", "later", "more"],
+    "paused_globalhold": ["resume", "later", "more"],
+    "paused_shutdown": ["resume", "more"],
+    "paused_later_basket": ["startnow", "more"],
+    "error": ["resume_as_retry", "more"],
+    "completed": ["open", "folder", "more"]
+  },
+  "narrow_820_with_inspector": {
+    "list_width": 292,
+    "lines_right": 266, "act_left": 282, "act_right": 400, "pct_left": 416, "row_right": 492,
+    "overlap_checks": { "lines_no_bleed_into_slot": true, "buttons_before_pct": true, "everything_inside_row": true, "bar_below_buttons": true }
+  },
+  "behaviors": {
+    "reveal": "focus-within opacity 1, pointer-events auto",
+    "tooltip_after_400ms": "Pause ubuntu-26.04-desktop-amd64.iso",
+    "menu_key_opens_more": true,
+    "menu_open_keeps_buttons_visible": "row.menu-open, opacity 1 while menu open",
+    "esc_returns_focus_to_invoker": "data-a=pause",
+    "startnow_on_queued": "toast: Will download next",
+    "move_to_later_on_queued": "row parks into the basket, set becomes [startnow, more]"
+  }
+}
