@@ -114,7 +114,7 @@ sections), live-DOM geometry measured (16/16/64 exact, buttons
   305 KB under 0.13.6, the rustc line bump 1.100.1 → 1.101.0 the
   honest cause, the verification carrying the proof the app's own bits
   all ride; the extension zip 47,635 B; the firefox xpi 47,395 B;
-  SHA256SUMS.txt 285 B), the public download re-verified
+  SHA256SUMS.txt 269 B), the public download re-verified
   byte-identical and the public SHA256SUMS.txt matching the public
   exe; the macOS/Linux installers honestly pending the seventeen-tag
   wall.
