@@ -4731,3 +4731,146 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     identifier untouched; **no release cut** — [Unreleased] holds the
     three entries, the release_json_maps_to_the_update fixture stays
     at v0.13.6, the fifteen-tag Actions wall unchanged.
+
+92. **Network graph Session 6.2 — Release 0.13.6 cut on the owner's
+    "Release this new version and wrap up this session" directive
+    (2026-12-24).** The directive arriving with Session 6's
+    owner-fixes pass shipped and recorded (the fix `f32acf4`, the
+    records `4a317eb`) and [Unreleased] holding the pass's three
+    entries ready for the cut, a patch-level cut on the 0.13.x line:
+    **v0.13.6**. **(a) The cut (`3e3141a`)** — the version strings
+    0.13.5 → 0.13.6 across the five places (workspace Cargo.toml, the
+    three swiftdl-* Cargo.lock blocks, tauri.conf.json,
+    extension/manifest.json), the release_json_maps_to_the_update
+    fixture repositioned one version above the app again (**v0.13.7**
+    — the position the 0.13.5 cut had pre-set for its successor; every
+    fixture URL and asset filename carried correctly), and CHANGELOG
+    [0.13.6] - 2026-12-24 with the compare-link pair ([Unreleased]
+    re-pointed to v0.13.6...HEAD, [0.13.6] inserted) — the honest move
+    again: the three [Unreleased] entries MOVED under the dated
+    heading, leaving [Unreleased] empty as the 0.13.5 cut had left it.
+    Every replacement counted by the cut script
+    (`scripts/cut-0.13.6.py`, the 0.13.5 lineage): 14 replacements,
+    all exact, the residual guard clean. **Battery green before AND
+    after, identical counts, fresh in a fully-recycled sandbox** (the
+    sixth recycle; the SETUP-RUST-ENV recipe rebuilt from zero: rustup
+    stable 1.100.1 — the same line, the 83-deb /tmp sysroot with gtk
+    OK / webkit OK / alsa OK and the `libdbus-1.a` removal, npm ci
+    clean): pre-cut at `4a317eb` — vite build 608 ms (bundle
+    `main-DIeb3dBu.js`, the Session-6 graph code riding), npm run
+    check exit 0 (every contract group green incl. the §27
+    owner-superseded pins), `node tools/test_extension.cjs` exit 0,
+    cargo **165/0/11** (app 149, engine 16); the same at the cut state
+    — the **identical bundle hash `main-DIeb3dBu.js`** (no frontend
+    source changed at the cut), cargo **165/0/11**, the repositioned
+    fixture green on the first pass, identical counts to the 0.13.5
+    cut state's standing record. Commit `3e3141a`, tag `v0.13.6`
+    (lightweight, exactly like v0.13.5/v0.13.4 — the tag drives the
+    release), pushed with `git fetch --ff-only` discipline, tree clean
+    and synced. **The wall re-tested fresh at the tag:** the v0.13.6
+    workflow_dispatch returned the same 422 "Actions has been disabled
+    for this repository" — the wall now spans **sixteen tags** (v0.9.9
+    through v0.13.6). **(b) The Windows installer cross-built
+    out-of-CI the 0.13.5 way**, every recorded wall honored, with the
+    honest deltas of a from-zero rebuild (the recycle had taken the
+    whole environment again — /tmp's old clone had even lost its
+    .git): rustup stable 1.100.1 + **`rustup target add
+    x86_64-pc-windows-msvc` — one new operational find: the fresh
+    minimal profile carries no rust-std for the target; the build's
+    first attempt died fast with "Target x86_64-pc-windows-msvc is not
+    installed"**; the 83-deb /tmp sysroot, apt.llvm.org trixie **LLVM
+    20.1.8** (the #78 package set walked by URL — the pool Filename
+    paths resolve under http://apt.llvm.org/trixie/), the fresh **xwin
+    0.10.0** splat at the same pin (**SDK 10.0.26100, CRT
+    14.44.17.14**, default symlink layer, the windows.h case-collision
+    symlink verified) — the #90 CLI form held (`xwin --accept-license
+    --cache-dir ... --arch x86_64 download|splat`, splat `--output`),
+    the Debian **NSIS 3.11-1** tree through the NSISDIR/NSIS_PATH
+    Windows-layout tree at /tmp/nsiswin (makensis at its root) —
+    **second find, re-confirmed live: NSISDIR must ride even for
+    `makensis -VERSION`; the bare call reproduced the
+    /usr/share/nsis stub wall ("Error: reading stub
+    /usr/share/nsis/Stubs/zlib-x86-unicode") and the env var cured
+    it** — the Debian **7zip 25.01** real binary by absolute path (7z
+    + 7z.so co-located), the pcstub under all three appindicator names
+    (plus libayatana, the Libs: -L line carrying); the toolchain
+    smoke-tested before the big build (clang-cl compiled windows.h —
+    with LD_LIBRARY_PATH at the LLVM libs, the third find — lld-link
+    linked a **PE32+ x64 exe** against the splat CRT/SDK); the stale
+    target/debug (2.0 GB) wiped for disk and the windows target COLD,
+    ';'-separated INCLUDE/LIB with clang's intrinsic headers first,
+    RC=llvm-rc, OPENSSL_NO_SSE2_FOR_TESTING, CARGO_BUILD_JOBS=1,
+    CARGO_INCREMENTAL=0, the frontend built fresh inside the same
+    detached chain (the emptyOutDir trap; the bundle hash identical to
+    the battery's — no drift), tauri CLI via npx, `--bundles nsis
+    --target x86_64-pc-windows-msvc`, nsis_tauri_utils fetched by the
+    CLI. **The cold 436-crate release graph compiled in 11m 0s** (the
+    0.13.4/0.13.5 ~11-minute range) + NSIS: **SwiftDL_0.13.6_x64-setup.exe,
+    7,102,158 bytes PE32 GUI NSIS (+2,049 vs 0.13.5 — the Session-6
+    graph fixes riding), sha256
+    eb64a0a52114294a23145749bfee2a1e079e387ab1c62d4f5ec6bb97c0340921**,
+    unsigned like the CI default. **(c) The embedded frontend verified
+    at the 0.13.4 standard before publish, the tooling riding from the
+    cut session with the HTML attribution pass extended** (every token
+    divergence now classified mechanically against the codegen's own
+    transform): **16 of the 18 dist files' streams reproduced
+    byte-exact and paired by content hash against the codegen's own
+    OUT_DIR streams** (every js/css/svg/png/README — the shipped
+    bundle IS the battery's bundle, `main-DIeb3dBu.js`); **all 18
+    streams byte-present in the shipped payload binary — 398,970
+    bytes of streams over the eighteen (+42 vs 0.13.5, the graph fixes
+    riding)**, the 16 at their own offsets; **the 2 HTML streams (the
+    codegen's own OUT_DIR streams, byte-present at 19816835/19826539)
+    decompressed back and diffed against the dist HTMLs with every
+    token divergence attributed — 7/7 on download.html and 38/38 on
+    index.html, exactly the codegen's dom_query parse +
+    inject_nonce_token(Flag(false)) + serialize transform**: the
+    doctype case normalization (<!doctype> → <!DOCTYPE>), bare
+    attributes serialized as attr="" (crossorigin, data-tauri-drag-region,
+    required — 28/28), self-closing elements expanded with the
+    whitespace-before-`>` collapse (<path d="…" /> → <path
+    d="…"></path>), whitespace collapsed between tags, the trailing
+    newline dropped — **no script injected** (the app rides
+    withGlobalTauri); **the shipped payload binary is the same size as
+    the built one (25,168,384 bytes) and differs at exactly 3 bytes —
+    the tauri bundler's own __TAURI_BUNDLE_TYPE_VAR patch (UNK →
+    NSS)**, every stream clear of it. The extension legs verified
+    inside the installer: the chromium leg byte-identical to the tag
+    source (13 files, `diff -r` clean), every firefox-leg source
+    identical (12), both manifests 0.13.6, MIME_EXT in popup.js +
+    content.js and the Torrents group in filetypes.js in both legs.
+    The compiled literals verified: both assadigit/swiftdl URLs (the
+    LATEST endpoint + the /releases/download/ allowlist path — the
+    host+path form the source actually compiles), harshsinghsv
+    absent, update-progress, .part, com.swiftdl.app, **0.13.6**,
+    move_to_later, the shutdown warning (Turning off this computer).
+    **(d) Published live (latest, release 496171296,
+    2026-12-24T13:47:14Z), 4 assets** — the exe + the extension zip
+    (47,635 B) + the firefox xpi (47,394 B) + SHA256SUMS.txt (269 B),
+    the packaging built from the tag source exactly as the extension
+    job would (git archive v0.13.6; the xpi through the workflow's own
+    jq transform), SHA256SUMS assembled exactly as the checksums job
+    would from the API-re-downloaded assets (asset-ID endpoint,
+    octet-stream Accept alone plus -L; local, re-download and
+    GitHub-reported digests all agree, three-way); the create-or-get
+    discipline applied at the REST layer (GET by tag → 404 → POST
+    draft → upload → publish), no parallel drafts; **fourth find: the
+    asset upload must ride the uploads.github.com host (the release
+    object's own upload_url form) — the api.github.com
+    /releases/{id}/assets form returned 404 on the fresh draft**; the
+    SHA256SUMS dir held only the release assets when the sums were
+    assembled (the #90 scratch-digest trap dodged). The unauthenticated
+    public download re-verified: **200, 7,102,158 bytes, the same
+    sha256**, and the public SHA256SUMS.txt matches the public exe;
+    the release verified authenticated (the unauthenticated API
+    rate-limit trap dodged again — the #82 note). The macOS/Linux
+    installers stay honestly pending the sixteen-tag wall; the release
+    note carries the honest pending-platforms note updated to the
+    sixteen tags. Records: TEST-RESULTS "Network graph Session 6.2",
+    PROGRESS "Session 6.2", VLM-RESULTS none (no pixels changed at the
+    cut — no VLM round; Session 6's PIL-measured evidence covers the
+    shipped UI, the identical bundle hash before/after the cut the
+    proof), NEXT-SESSION rewritten (the fixture now pre-sets v0.13.7,
+    [Unreleased] empty, the wall at sixteen tags); `docs: record
+    Release 0.13.6 (Session 6.2)`. Engine crate and every identifier
+    untouched.

@@ -328,6 +328,111 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | Post-plan owner-directed | 12.1 Classic striped progress bar | **Complete** (this commit — the striped pack, on top of 11.5's RM fix / 0.9.4: the per-download window's bar becomes the classic macOS striped treatment — emerald #168C50 base, #35C879/#239F5D 135deg bands crawling exactly one 30px period per 1s, no wave/reflection/glow; paused amber + failed red as static stripes; queued/done untouched; the indeterminate band kept the clean flat idiom; CSS + §17 contract rewrite; VLM SHIP 0C/0M confirmed after triage) |
 
 
+## Network graph Session 6.2 — Release 0.13.6 cut on the owner's "Release this new version" (2026-12-24)
+
+The owner's "Release this new version and wrap up this session" with
+Session 6's owner-fixes pass shipped and recorded (`f32acf4` + the
+records `4a317eb`) and [Unreleased] holding the pass's three entries —
+a patch-level cut on the 0.13.x line: **v0.13.6** (DECISIONS #92
+carries the full record).
+
+1. **Sandbox recovery first** — the sixth full recycle: no cargo, no
+   sysroot, no node_modules, no clone (/tmp's old clone had even lost
+   its .git). The repo re-cloned from the remote truth and verified at
+   exactly the Session-6 records head `4a317eb` on the fix `f32acf4`
+   on the release-records `eb9f35b`; the environment rebuilt per
+   SETUP-RUST-ENV.md (rustup stable 1.100.1, the 83-deb sysroot, gtk
+   OK / webkit OK / alsa OK, `libdbus-1.a` removed, npm ci clean); the
+   token out-of-repo at `/home/z/my-project/.github-token` (never
+   echoed, never committed).
+2. **Battery BEFORE** at `4a317eb` (the pristine tree): vite build
+   green (608 ms, bundle `main-DIeb3dBu.js`), npm run check exit 0
+   (every contract group green incl. the §27 owner-superseded pins),
+   `node tools/test_extension.cjs` exit 0, cargo **165/0/11** — the
+   standing record reproduced fresh.
+3. **The cut** (`3e3141a`, scripts/cut-0.13.6.py): the version strings
+   0.13.5 → 0.13.6 across the five places (workspace Cargo.toml, the
+   three swiftdl-* Cargo.lock blocks, tauri.conf.json,
+   extension/manifest.json), the release_json_maps_to_the_update
+   fixture repositioned one version above the app again (**v0.13.7** —
+   the position the 0.13.5 cut pre-set for its successor), CHANGELOG
+   **[0.13.6] - 2026-12-24** with the compare-link pair — the three
+   [Unreleased] entries moved under the dated heading, [Unreleased]
+   left empty. 14 counted replacements, all exact, the residual guard
+   clean.
+4. **Battery AFTER** at the cut state: **identical** — vite 608 ms with
+   the identical bundle hash `main-DIeb3dBu.js` (no frontend source
+   changed at the cut), check exit 0, extension exit 0, cargo
+   **165/0/11**; the repositioned fixture (**v0.13.7**) green on the
+   first pass. Commit `3e3141a`, tag `v0.13.6` (lightweight, exactly
+   like v0.13.5/v0.13.4), pushed with `git fetch --ff-only` discipline,
+   tree clean and synced.
+5. **The wall re-tested fresh at the tag:** the v0.13.6
+   workflow_dispatch returned the same 422 "Actions has been disabled
+   for this repository" — the wall now spans **sixteen tags** (v0.9.9
+   through v0.13.6).
+6. **The Windows installer cross-built out-of-CI the 0.13.5 way** (the
+   whole toolchain rebuilt from zero after the recycle): rustup
+   1.100.1 + `rustup target add x86_64-pc-windows-msvc` (the fresh
+   minimal profile carries no rust-std for the target — new find), the
+   83-deb sysroot, apt.llvm.org trixie **LLVM 20.1.8** walked by URL,
+   the fresh **xwin 0.10.0** splat at SDK 10.0.26100 / CRT
+   14.44.17.14 (the windows.h case-collision symlink verified), the
+   Debian **NSIS 3.11-1** tree through NSISDIR/NSIS_PATH (makensis at
+   its root — and **NSISDIR must ride even for `makensis -VERSION`**,
+   re-confirmed live on the bare call), the Debian **7zip 25.01** real
+   binary by absolute path, the pcstub under all three appindicator
+   names; the toolchain smoke-tested first (clang-cl compiled
+   windows.h, lld-link linked a **PE32+ x64 exe**); the stale
+   target/debug (2.0 GB) wiped for disk and the windows target COLD;
+   the frontend built fresh inside the same detached chain (the bundle
+   hash identical to the battery's — no drift). **The cold 436-crate
+   release graph compiled in 11m 0s** + NSIS: **SwiftDL_0.13.6_x64-setup.exe,
+   7,102,158 bytes PE32 GUI NSIS (+2,049 vs 0.13.5 — the Session-6
+   graph fixes riding), sha256
+   eb64a0a52114294a23145749bfee2a1e079e387ab1c62d4f5ec6bb97c0340921**,
+   unsigned like the CI default.
+7. **The embedded frontend verified at the 0.13.4 standard before
+   publish** (the verify tooling riding from the cut session, the
+   HTML attribution pass extended to attribute every token divergence
+   mechanically): **16/18 byte-exact + OUT_DIR-paired** (incl. the
+   shipped bundle IS the battery's bundle — `main-DIeb3dBu.js`),
+   **18/18 streams byte-present — 398,970 bytes (+42 vs 0.13.5)**, the
+   2 HTMLs decompressed to the exactly-attributed codegen transform
+   (doctype case, self-closing expansion + whitespace-before-`>`
+   collapse, bare attrs 28/28), **no script injected**; the payload vs
+   the built exe the same size (25,168,384) with exactly the 3-byte
+   UNK → NSS `__TAURI_BUNDLE_TYPE_VAR` patch. The extension legs
+   verified inside the installer (chromium leg byte-identical to the
+   tag source, firefox-leg sources identical, both manifests 0.13.6,
+   MIME_EXT, the Torrents group); the compiled literals verified
+   (0.13.6, com.swiftdl.app, both assadigit/swiftdl URLs, update-progress,
+   .part, move_to_later, the shutdown warning; harshsinghsv absent).
+8. **Published live (latest, release 496171296, 2026-12-24T13:47:14Z),
+   4 assets** — the exe + the extension zip (47,635 B) + the firefox
+   xpi (47,394 B) + SHA256SUMS.txt (269 B), the packaging built from
+   the tag source exactly as the extension job would (git archive
+   v0.13.6; the xpi through the workflow's own jq transform),
+   SHA256SUMS assembled exactly as the checksums job would from the
+   API-re-downloaded assets (octet-stream Accept alone plus -L; local,
+   re-download and GitHub-reported digests all agree, three-way); the
+   create-or-get discipline applied at the REST layer (GET by tag →
+   404 → POST draft → upload → publish), no parallel drafts; the
+   upload riding the **uploads.github.com host** (the api.github.com
+   asset-upload form 404'd on the fresh draft — new operational find).
+   The unauthenticated public download re-verified: **200, 7,102,158
+   bytes, the same sha256**, and the public SHA256SUMS.txt matches the
+   public exe. The macOS/Linux installers stay honestly pending the
+   sixteen-tag wall; the release note carries the honest
+   pending-platforms note updated to the sixteen tags. Records:
+   TEST-RESULTS "Network graph Session 6.2", PROGRESS this section,
+   VLM-RESULTS none (no pixels changed at the cut — no VLM round;
+   Session 6's PIL-measured evidence covers the shipped UI, the
+   identical bundle hash before/after the cut the proof), NEXT-SESSION
+   rewritten (the fixture now pre-sets v0.13.7, [Unreleased] empty,
+   the wall at sixteen tags); `docs: record Release 0.13.6 (Session
+   6.2)`. Engine crate and every identifier untouched.
+
 ## Network graph Session 6 — the owner's graph visibility fixes (2026-12-24)
 
 The owner's three complaints against the shipped Speed graphs, with the
