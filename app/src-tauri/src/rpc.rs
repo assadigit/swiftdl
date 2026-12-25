@@ -89,6 +89,7 @@ impl Backend for Arc<DownloadManager> {
                 format: None,
                 size: None,
                 torrent_files: None,
+                torrent_file_info: None,
                 checksum: None,
                 mirrors: vec![],
             },

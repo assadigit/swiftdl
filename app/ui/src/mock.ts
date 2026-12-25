@@ -18,7 +18,7 @@ declare global { interface Window { __video?: unknown } }
   let nextId = 1;
   let settings: Settings = {
     downloadDir: "C:\\Users\\you\\Downloads", connections: 8, maxConcurrent: 3, queues: {}, speedLimitKib: 0,
-    sortIntoCategories: true, categories: defaultCategories(), fileTypeGroups: defaultFileTypeGroups(), fileTypesRev: 0, takeOverDownloads: true, askBeforeDownload: true, notifyOnComplete: true, notifySounds: true,
+    sortIntoCategories: true, categories: defaultCategories(), fileTypeGroups: defaultFileTypeGroups(), fileTypesRev: 0, takeOverDownloads: true, askBeforeDownload: true, notifyOnComplete: true, notifySounds: true, confirmClearCompleted: false,
     offerExtension: true, onboardingDismissed: false, showProgressWindow: true, closeToTray: true, theme: "system", seedUntil: "stop", whenDone: "nothing", startAt: 0, dailyStart: "", dailyEnd: "", manualHold: false, shutdownEnabled: false, shutdownAt: 0, proxy: "", bindAddress: "", watchClipboard: false, runAtStartup: true, extractArchives: false, debridProvider: "realdebrid", debridToken: "", uiScale: 100, videoDefault: "ask", videoSubtitles: "", videoSponsorblock: "off", videoEmbedInfo: true, apiEnabled: false, apiPort: 6800, apiSecret: "", apiLan: false, autoCheckUpdates: true, updateIntervalHours: 12, skippedUpdateVersion: "",
   };
   if (VIDEO) Object.assign(settings, { downloadDir: "C:\\Users\\Harsh\\Downloads", onboardingDismissed: true });
@@ -76,6 +76,89 @@ declare global { interface Window { __video?: unknown } }
     item("VSCodeUserSetup-x64-1.108.exe", 98 * MB, "completed", 1520),
     item("podcast-episode-212.mp3", 61 * MB, "completed", 4000),
   ];
+
+  // ---------- the torrent group fixture (spec §11) ----------
+  // Terra Nova S01: 10 episode files, 8 wanted (2 unchecked at add), a
+  // non-natural manifest order, one High and one Low, cap 3 — and a
+  // stepper that advances per-file progress THROUGH the tier-exclusive
+  // window semantics (the pure rule the Rust side pins, mirrored for
+  // the fixture only). The mock's set_torrent_files mirrors the real
+  // command's validation; ?torrent=plain boots the inert all-Normal
+  // variant (the v0.13.9 behavior proof).
+  const EP = 350 * MB;
+  function terraNova(plain: boolean): Item {
+    const paths = [
+      "Terra.Nova.S01E02.1080p.mkv", "Terra.Nova.S01E07.1080p.mkv", "Terra.Nova.S01E01.1080p.mkv",
+      "Terra.Nova.S01E05.1080p.mkv", "Terra.Nova.S01E09.1080p.mkv", "Terra.Nova.S01E03.1080p.mkv",
+      "Terra.Nova.S01E10.1080p.mkv", "Terra.Nova.S01E04.1080p.mkv", "Terra.Nova.S01E06.1080p.mkv",
+      "Terra.Nova.S01E08.1080p.mkv",
+    ];
+    // 8 wanted: indexes 4 (E09) and 8 (E06) unchecked at add.
+    const wanted = [true, true, true, true, false, true, true, true, false, true];
+    const info = paths.map((p, i) => ({ path: p, size: EP, wanted: wanted[i] }));
+    const it = item("Terra Nova S01", 10 * EP, "downloading", 4, {
+      url: "magnet:?xt=urn:btih:terranova-s01-fixture",
+      torrentFiles: [0, 1, 2, 3, 5, 6, 7, 9],
+      torrentFileInfo: info,
+      torrentFileOrder: plain ? null : [2, 0, 3, 7, 1, 6, 9, 5],
+      torrentFilePriority: plain ? null : [0, 0, 1, 0, 0, 0, 0, 0, 0, 2],
+      torrentParallel: plain ? null : 3,
+      torrentFileProgress: new Array(10).fill(0),
+      torrentSelected: [],
+    });
+    it.downloaded = 0;
+    sims.delete(it.id);
+    return it;
+  }
+  // The tier rank (spec §7.1's encoding trap): High first, Normal, Low
+  // last — NOT the byte order (0 Normal / 1 High / 2 Low).
+  const tierRank = (t: number) => (t === 1 ? 0 : t === 0 ? 1 : 2);
+  // The mock's window(): the pure rule mirrored for the fixture (spec
+  // §11). One tier's not-done files at a time, drag order within it,
+  // done files pinned, cap limiting the active tier.
+  function torrentWindow(it: Item): number[] {
+    const manifest = it.torrentFileInfo || [];
+    const order = it.torrentFileOrder?.length ? it.torrentFileOrder.filter((i) => manifest[i]?.wanted) : manifest.map((_, i) => i).filter((i) => manifest[i].wanted);
+    const progress = it.torrentFileProgress || [];
+    const done = (i: number) => progress[i] >= manifest[i].size;
+    const prio = (i: number) => it.torrentFilePriority?.[i] ?? 0;
+    const open = order.filter((i) => !done(i));
+    const ranked = open.slice().sort((a, b) => tierRank(prio(a)) - tierRank(prio(b)));
+    const best = ranked.length ? tierRank(prio(ranked[0])) : 0;
+    const group = ranked.filter((i) => tierRank(prio(i)) === best);
+    const cap = it.torrentParallel ?? group.length;
+    const admitted = group.slice(0, Math.max(1, cap));
+    const pinned = order.filter((i) => done(i));
+    return [...pinned, ...admitted];
+  }
+  // The fixture's stepper: the admitted window's files advance, the
+  // rest stand still — visibly tier by tier, file by file.
+  function stepTorrent(it: Item) {
+    const manifest = it.torrentFileInfo!;
+    const progress = it.torrentFileProgress!;
+    const admitted = torrentWindow(it);
+    it.torrentSelected = admitted;
+    for (const i of admitted) {
+      if (progress[i] >= manifest[i].size) continue;
+      progress[i] = Math.min(manifest[i].size, progress[i] + (1.4 + Math.random() * 0.8) * MB);
+    }
+    let got = 0;
+    for (let i = 0; i < manifest.length; i++) if (manifest[i].wanted) got += progress[i];
+    it.downloaded = got;
+    it.speed = 2.4 * MB;
+    it.connections = 9;
+    if (manifest.every((f, i) => !f.wanted || progress[i] >= f.size)) {
+      Object.assign(it, { status: "completed", completedAt: Date.now(), speed: 0, connections: 0 });
+      it.torrentSelected = [];
+    }
+  }
+  if (!VIDEO) {
+    const t = new URLSearchParams(location.search).get("torrent");
+    if (t === "group" || t === "plain") {
+      const it = terraNova(t === "group");
+      items.unshift(it);
+    }
+  }
 
   // Session 2 (queue-control pack): ?queue=… previews the toolbar's states
   // for the QA captures, the way ?noext/?updateerr preview their cases —
@@ -198,6 +281,7 @@ declare global { interface Window { __video?: unknown } }
     const active = items.filter((i) => i.status === "downloading");
     for (const it of items) {
       if (it.status !== "downloading") { it.speed = 0; it.connections = 0; continue; }
+      if (it.torrentFileInfo) { stepTorrent(it); continue; }
       const segs = sims.get(it.id) || (sims.set(it.id, makeSegs(it.size || 0, settings.connections)), sims.get(it.id)!);
       let perConn = (1.1 + Math.random() * 0.6) * MB; // like a server capping each connection
       if (limit) perConn = Math.min(perConn, limit / active.length / Math.max(1, segs.length));
@@ -530,6 +614,20 @@ declare global { interface Window { __video?: unknown } }
     is_media_url: ({ url }) => /(^|\.)(youtube\.com|youtu\.be|vimeo\.com)\//.test(url.replace(/^https?:\/\//, "").replace(/^www\./, "")),
     open_new_download: () => {},
     is_torrent_url: ({ url, filename }) => /^magnet:|\.torrent($|\?)/i.test(url) || /\.torrent$/i.test(filename || ""),
+    set_torrent_files: ({ id, order, priorities, cap }) => {
+      const it = items.find((i) => i.id === id);
+      if (!it) throw new Error("Download not found.");
+      const manifest = it.torrentFileInfo;
+      if (!manifest) throw new Error("This download has no torrent file list.");
+      const n = manifest.length;
+      if (order && (order.length !== n || new Set(order).size !== n || order.some((i) => i < 0 || i >= n))) throw new Error("The file order must list every file exactly once.");
+      if (priorities && (priorities.length !== n || priorities.some((t) => t > 2))) throw new Error("Every file needs a priority of Low, Normal or High.");
+      if (cap != null && (cap < 1 || cap > n)) throw new Error(`The cap is between 1 and ${n} files.`);
+      it.torrentFileOrder = order ?? null;
+      it.torrentFilePriority = priorities ?? null;
+      it.torrentParallel = cap ?? null;
+      emit("downloads", clone());
+    },
     probe_torrent: async () => {
       if (!VIDEO) await new Promise((r) => setTimeout(r, 1200));
       return { name: "Blender Open Movies Collection", size: 9.4 * GB, files: [

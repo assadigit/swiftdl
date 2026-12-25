@@ -45,6 +45,22 @@ export interface Item {
    *  basket, released by Start queue / Resume queue / the schedule's
    *  opening. */
   pauseOrigin?: "user" | "later" | "globalhold" | "shutdown" | "queue";
+  /** The torrent group manager (spec §6): the manifest captured at
+   *  add time — one entry per file in the torrent, wanted or not (the
+   *  modal shows the whole group; the wanted flag is fixed at add).
+   *  Older items carry nothing: no modal for those. */
+  torrentFileInfo?: TorrentFileEntry[] | null;
+  /** The drag order over the manifest indexes; null = manifest order. */
+  torrentFileOrder?: number[] | null;
+  /** One tier byte per manifest index: 0 Normal, 1 High, 2 Low
+   *  (rank High → Normal → Low — the rank is not the byte value). */
+  torrentFilePriority?: number[] | null;
+  /** How many files at a time the window admits; null = All. */
+  torrentParallel?: number | null;
+  /** Live bytes done per manifest index (the downloads event only). */
+  torrentFileProgress?: number[] | null;
+  /** The live window: manifest indexes currently admitted. */
+  torrentSelected?: number[] | null;
 }
 
 export interface Settings {
@@ -64,6 +80,11 @@ export interface Settings {
   /** The master switch behind the file-type gate; an older backend omits it. */
   takeOverDownloads?: boolean;
   askBeforeDownload: boolean;
+  /** The torrent group manager lane (spec §14): whether Clear list
+   *  asks before removing completed downloads. False (the owner's
+   *  chosen default — an older backend omits it) clears with no
+   *  dialog; true restores the confirm. */
+  confirmClearCompleted?: boolean;
   notifyOnComplete: boolean;
   /** Event sounds, independent of desktop notifications (Session 8.1;
    *  NOTIFICATIONS-SPEC §1). The audio itself arrives with Phase 9. */
@@ -153,9 +174,16 @@ export interface Quality { label: string; format: string; ext: string; size: num
 export interface PlaylistInfo { title: string; entries: { url: string; title: string; duration: number | null }[] }
 export interface MediaInfo { title: string; site: string; duration: number | null; qualities: Quality[] }
 export interface TorrentInfo { name: string; size: number; files: { path: string; size: number }[] }
+/** One file in a torrent's manifest (the torrent group manager, spec
+ *  §6): what it's called, how big it is, and whether it was chosen at
+ *  add time — the modal never changes the wanted flag (§4). */
+export interface TorrentFileEntry { path: string; size: number; wanted: boolean }
 export interface AddRequest {
   url: string; filename: string; dir: string; headers?: Header[]; start: boolean;
   window?: string | null; format?: string | null; size?: number | null; torrentFiles?: number[] | null;
+  /** The manifest captured at add time from the probe (spec §6) —
+   *  one entry per file, so the files modal has the full list. */
+  torrentFileInfo?: TorrentFileEntry[] | null;
   checksum?: string | null;
   mirrors?: string[];
 }
@@ -209,6 +237,10 @@ export interface Commands {
   is_media_url: [{ url: string }, boolean];
   is_torrent_url: [{ url: string; filename: string | null }, boolean];
   probe_torrent: [{ url: string; headers: Header[] }, TorrentInfo];
+  // The torrent group manager (spec §8.1): one command for the files
+  // modal's whole write — drag order + per-file tiers (0 Normal / 1
+  // High / 2 Low) + the "files at a time" cap, applied together.
+  set_torrent_files: [{ id: number; order?: number[] | null; priorities?: number[] | null; cap?: number | null }, void];
   open_new_download: [{ url: string }, void];
   default_dir: [{ filename: string }, string];
   add_download: [{ req: AddRequest }, number];

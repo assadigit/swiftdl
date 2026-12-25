@@ -252,6 +252,11 @@ pub struct AddRequest {
     /// A torrent: the files to download (see `Item::torrent_files`).
     #[serde(default)]
     pub torrent_files: Option<Vec<usize>>,
+    /// A torrent: the file manifest captured at add time from the
+    /// probe (spec §6) — one entry per file, wanted or not, so the
+    /// files modal has the whole group.
+    #[serde(default)]
+    pub torrent_file_info: Option<Vec<TorrentFileEntry>>,
 }
 
 // ---------- Session 5 (queue-control pack): the scheduled shutdown ----------
@@ -607,11 +612,11 @@ impl DownloadManager {
                 connections: 0,
                 format: req.format,
                 torrent_files: req.torrent_files,
+                torrent_file_info: req.torrent_file_info,
                 note: None,
                 checksum: req.checksum,
                 mirrors: req.mirrors,
                 verified: false,
-                torrent_file_info: None,
                 torrent_file_order: None,
                 torrent_file_priority: None,
                 torrent_parallel: None,
@@ -939,6 +944,7 @@ impl DownloadManager {
             format: None,
             size: m.size,
             torrent_files: None,
+            torrent_file_info: None,
             checksum: m.sha256,
             mirrors: m.urls[1..].to_vec(),
         });
@@ -1236,7 +1242,7 @@ impl DownloadManager {
             let probed = swiftdl_engine::probe(&this.client, &inc.url, &to_header_map(&headers)).await.ok().map(|r| r.filename);
             let filename = inc.suggested_name().or(probed).unwrap_or_else(|| "download.bin".into());
             let dir = this.default_dir(&this.category(&filename));
-            this.add(AddRequest { url: inc.url, filename, dir, headers, start, window: None, format: None, size: None, torrent_files: None, checksum: None, mirrors: vec![] });
+            this.add(AddRequest { url: inc.url, filename, dir, headers, start, window: None, format: None, size: None, torrent_files: None, torrent_file_info: None, checksum: None, mirrors: vec![] });
         });
     }
 
@@ -1256,6 +1262,7 @@ impl DownloadManager {
                 format: Some(format.to_string()),
                 size: None,
                 torrent_files: None,
+                torrent_file_info: None,
                 checksum: None,
                 mirrors: vec![],
             });
@@ -1306,6 +1313,7 @@ impl DownloadManager {
                 format: Some(q.format),
                 size: q.size,
                 torrent_files: None,
+                torrent_file_info: None,
                 checksum: None,
                 mirrors: vec![],
             });

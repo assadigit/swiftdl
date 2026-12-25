@@ -292,7 +292,11 @@ async function torrentView(token: number, inc: Incoming, settings: Settings, hea
     if (!sel.length) return;
     const files = sel.length === info.files.length ? [] : sel;
     const size = sel.reduce((a, i) => a + info!.files[i].size, 0);
-    const id = await addDownload({ url: inc.url, filename: info.name, dir, headers, start, window: win?.label, size, torrentFiles: files });
+    // The torrent group manager (spec §6): the manifest rides with the
+    // add — one entry per file with its wanted flag, so the download's
+    // files modal has the whole group to work over.
+    const manifest = info.files.map((f, i) => ({ path: f.path, size: f.size, wanted: files.length === 0 || files.includes(i) }));
+    const id = await addDownload({ url: inc.url, filename: info.name, dir, headers, start, window: win?.label, size, torrentFiles: files, torrentFileInfo: manifest });
     if (id == null) return;
     invoke("forget_confirm", { token });
     if (!start) { $("w-close").click(); return; }
