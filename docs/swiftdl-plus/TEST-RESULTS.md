@@ -1,3 +1,19 @@
+## Release 0.13.9 cut locally on the owner's standing directive — the battery green at the cut state, the publish BLOCKED by a read-only token (2026-12-25)
+
+The lane's standing "commit, push, and release" instruction, run at the
+C/D/E session's end. The cut itself was made and verified; the remote
+half (push, tag, GitHub Release) was refused by the pasted token — see
+the record below and NEXT-SESSION.md's finishing steps.
+
+| Check | Result |
+|---|---|
+| The cut (`7b6822b`) | The `cut-0.13.9.py` lineage (with an honest in-flight fix: one reposition pattern was swallowed by an earlier overlapping replacement, caught by the script's own counted-expect assert and completed exactly): 5 version strings 0.13.8 → 0.13.9 exact (workspace Cargo.toml, three swiftdl-* Cargo.lock blocks, tauri.conf.json, extension/manifest.json), the update fixture repositioned one version above the app again (**v0.13.10** — tag_name, both tag URLs, both asset filename occurrences, the download path, the version assert), CHANGELOG **[0.13.9] - 2026-12-25** with the compare-link pair and [Unreleased] left empty; the diff byte-matches the chore shape (6 files, +14/−13); residual guard clean (no 0.13.8 in any tracked version file) |
+| Battery at the cut state (local, tag `v0.13.9`) | **PASS** — vite build green (598 ms, bundle `main-D1nqmGpl.js` — the batch-summary fix riding); `npm run check` exit 0 (26 contract groups); `tools/test_extension.cjs` exit 0 (from the repo root — a cwd artifact worth remembering); cargo **155/0/11 + 16/0/0** — the repositioned fixture (**v0.13.10**) green on the first pass |
+| Extension assets | **BUILT AND STAGED** (not uploaded) — `swiftdl-extension.zip` (47,635 B — the same size as the 0.13.8 zip) and `swiftdl-firefox.xpi` (47,395 B, +1 vs 0.13.8 — the version string) from the v0.13.9 tag source exactly as the workflow's extension job does (git archive → zip; the xpi through the workflow's own jq transform); staged with `RELEASE_NOTES.md` (the v0.13.8 body's shape, every shipped feature listed) at `/home/z/my-project/download/release-0.13.9/` |
+| The push | **BLOCKED — the pasted token is read-scoped**: `git push origin main` → `remote: Permission to assadigit/swiftdl.git denied to assadigit.` (403); a scratch-branch push → the same 403; the decisive probe, `PUT /repos/assadigit/swiftdl/contents/.token-write-probe` → **403 "Resource not accessible by personal access token"**. Two red herrings ruled out and recorded: the repo view's `permissions.push: true` reflects the OWNER, not the token's grants, and a bare `POST .../releases` returns 422 (validation before the gate). Everything sits on the local `main` (4 commits + tag `v0.13.9`), the remote still at `a783ef4` |
+| The Windows installer | **NOT BUILT THIS SESSION** — the publish was token-blocked and the cross-build is a full environment rebuild (the DECISIONS #96 recipe); the next session builds it from the tag source before publishing, or swaps the release note's Windows bullet for an honest pending line (the macOS/Linux wall pattern) |
+| The Actions wall | **NOT RE-TESTED** — the workflow_dispatch needs the same write grant; with this cut the wall spans nineteen tags (v0.9.9 through v0.13.9), re-test fresh at the tag when the write token arrives |
+
 ## Cross-block drag, paste prompt, multi-row composer — the owner's items C/D/E: the battery, the evidence lane, two VLM rounds (2026-12-25)
 
 The carried-over prompt's Step-0 reconciliation verified items A and B
