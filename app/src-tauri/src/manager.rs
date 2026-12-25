@@ -359,6 +359,15 @@ struct Running {
     /// overwrites it (sticky, invariant 5); the global hold only takes
     /// downloads nobody else asked to pause.
     cancel_origin: Option<PauseOrigin>,
+    /// The torrent group manager (spec §7.3): the channel the files
+    /// modal's writes ride while the transfer runs (order / tiers /
+    /// cap, one authoritative write per gesture). Non-torrents carry
+    /// the field unused.
+    torrent_control: Option<tokio::sync::mpsc::UnboundedSender<crate::torrent::TorrentControl>>,
+    /// The torrent group manager (spec §6): the run task's live state
+    /// (per-file progress + the current window), copied into the Item
+    /// on each tick for the downloads event.
+    torrent_live: Option<Arc<std::sync::Mutex<crate::torrent::TorrentLive>>>,
 }
 
 struct Inner {
@@ -1071,6 +1080,69 @@ impl DownloadManager {
         self.inner.lock().unwrap().items.iter().find(|i| i.id == id).cloned()
     }
 
+    /// The torrent group manager (spec §8.1): one command for the files
+    /// modal's whole write — order + tiers + cap together, one
+    /// authoritative change per gesture. Validation in the house
+    /// string-error style: the id must be a torrent with a manifest;
+    /// the order must be a permutation of the manifest indexes (or
+    /// absent); the tiers same length with bytes in 0..=2; the cap
+    /// None or 1..=manifest len. Persists under the lock, then hands
+    /// the same write to a running task through its control channel.
+    pub fn set_torrent_files(self: &Arc<Self>, id: u64, order: Option<Vec<usize>>, priorities: Option<Vec<u8>>, cap: Option<usize>) -> Result<(), String> {
+        let sender = {
+            let mut g = self.inner.lock().unwrap();
+            let item = g.items.iter_mut().find(|i| i.id == id).ok_or("Download not found.")?;
+            let manifest = item.torrent_file_info.as_ref().ok_or("This download has no torrent file list.")?;
+            let n = manifest.len();
+            if let Some(o) = &order {
+                let mut seen = vec![false; n];
+                let mut ok = o.len() == n;
+                for i in o {
+                    if *i >= n || seen[*i] {
+                        ok = false;
+                        break;
+                    }
+                    seen[*i] = true;
+                }
+                if !ok {
+                    return Err("The file order must list every file exactly once.".into());
+                }
+            }
+            if let Some(p) = &priorities {
+                if p.len() != n {
+                    return Err("Every file needs a priority.".into());
+                }
+                if p.iter().any(|t| *t > 2) {
+                    return Err("Priorities are Low, Normal or High.".into());
+                }
+            }
+            if let Some(c) = cap {
+                if c < 1 || c > n {
+                    return Err(format!("The cap is between 1 and {n} files."));
+                }
+            }
+            item.torrent_file_order = order;
+            item.torrent_file_priority = priorities;
+            item.torrent_parallel = cap;
+            g.running.get(&id).and_then(|r| r.torrent_control.clone())
+        };
+        if let Some(tx) = sender {
+            // The running task gets the same write through its control
+            // channel (spec §7.3); the fields above are already the
+            // persisted truth it re-derives from.
+            let (order, priorities, cap) = {
+                let g = self.inner.lock().unwrap();
+                let it = g.items.iter().find(|i| i.id == id);
+                let layout = it.and_then(layout_of);
+                layout.map_or((vec![], vec![], None), |l| (l.order, l.priorities, l.cap))
+            };
+            let _ = tx.send(crate::torrent::TorrentControl::SetFiles { order, priorities, cap });
+        }
+        self.changed();
+        self.save();
+        Ok(())
+    }
+
     /// A download arrived from the browser extension. Like IDM, it gets its
     /// own small "New download" window rather than the main window.
     /// Starts looking a YouTube video up, so its download starts at once.
@@ -1298,7 +1370,7 @@ impl DownloadManager {
 
     /// Starts queued downloads until `max_concurrent` are running.
     fn schedule(self: &Arc<Self>) {
-        let (to_start, fired, released_later): (Vec<(u64, Request, Kind, Arc<Progress>, crate::media::Note, CancellationToken, Option<crate::torrent::TorrentLayout>)>, Vec<(u64, String, DownloadEvent)>, usize) = {
+        let (to_start, fired, released_later): (Vec<(u64, Request, Kind, Arc<Progress>, crate::media::Note, CancellationToken, Option<crate::torrent::TorrentLayout>, Option<(tokio::sync::mpsc::UnboundedSender<crate::torrent::TorrentControl>, tokio::sync::mpsc::UnboundedReceiver<crate::torrent::TorrentControl>)>, Option<Arc<std::sync::Mutex<crate::torrent::TorrentLive>>>)>, Vec<(u64, String, DownloadEvent)>, usize) = {
             let mut g = self.inner.lock().unwrap();
             let Inner { items, running, settings, restart, events, shutdown, expedite, sched_gate_prev, .. } = &mut *g;
             // Session 1 (model doc §5): one global reservation across every
@@ -1368,18 +1440,6 @@ impl DownloadManager {
                     progress.total.store(item.size.unwrap_or(0), Ordering::Relaxed);
                     let cancel = CancellationToken::new();
                     let note = crate::media::Note::default();
-                    running.insert(
-                        id,
-                        Running {
-                            path: item.path.clone(),
-                            cancel: cancel.clone(),
-                            progress: progress.clone(),
-                            last: (item.downloaded, Instant::now()),
-                            speed: 0.0,
-                            note: note.clone(),
-                            cancel_origin: None,
-                        },
-                    );
                     let kind = match (&item.torrent_files, &item.format) {
                         _ if crate::ftp::is_ftp(&item.url) => Kind::Ftp,
                         (Some(files), _) => Kind::Torrent(files.clone()),
@@ -1391,7 +1451,32 @@ impl DownloadManager {
                     // its windows from the Item's own manifest/order/tiers/
                     // cap as of the moment the transfer starts.
                     let layout = layout_of(item);
-                    Some((id, req, kind, progress, note, cancel, layout))
+                    // The torrent group manager (spec §8.1): the control
+                    // channel + the live state exist only for torrents
+                    // with a layout — every other download gets None and
+                    // behaves exactly as before.
+                    let (control, live_state) = match (&kind, &layout) {
+                        (Kind::Torrent(_), Some(_)) => {
+                            let (tx, rx) = tokio::sync::mpsc::unbounded_channel::<crate::torrent::TorrentControl>();
+                            (Some((tx, rx)), Some(Arc::new(std::sync::Mutex::new(crate::torrent::TorrentLive::default()))))
+                        }
+                        _ => (None, None),
+                    };
+                    running.insert(
+                        id,
+                        Running {
+                            path: item.path.clone(),
+                            cancel: cancel.clone(),
+                            progress: progress.clone(),
+                            last: (item.downloaded, Instant::now()),
+                            speed: 0.0,
+                            note: note.clone(),
+                            cancel_origin: None,
+                            torrent_control: control.as_ref().map(|(tx, _)| tx.clone()),
+                            torrent_live: live_state.clone(),
+                        },
+                    );
+                    Some((id, req, kind, progress, note, cancel, layout, control, live_state))
                 })
                 .collect();
             (to_start, fired, released_later)
@@ -1419,7 +1504,7 @@ impl DownloadManager {
             self.save();
         }
         self.open_progress_windows(&to_start.iter().map(|t| t.0).collect::<Vec<_>>());
-        for (id, req, kind, progress, note, cancel, layout) in to_start {
+        for (id, req, kind, progress, note, cancel, layout, control, live_state) in to_start {
             let this = self.clone();
             tauri::async_runtime::spawn(async move {
                 let check_note = note.clone();
@@ -1445,12 +1530,14 @@ impl DownloadManager {
                         // A torrent saves into a folder; `dest` is its name inside it.
                         let dir = req.dest.parent().map(Path::to_path_buf).unwrap_or_default();
                         let seed = crate::torrent::Seed::from_setting(&this.settings().seed_until);
-                        // The torrent group manager: the layout traveled
-                        // from the Item (manifest + order + tiers + cap)
-                        // into the run task (spec §6) — the window is
-                        // derived inside.
+                        // The torrent group manager (spec §6/§7.3): the
+                        // layout traveled from the Item (manifest +
+                        // order + tiers + cap), the control channel is
+                        // the files modal's write path while the
+                        // transfer runs, and the live state reports
+                        // per-file progress + the window back out.
                         let job = crate::torrent::Job { url: req.url.clone(), headers: req.headers.clone(), dir, files, seed, layout };
-                        crate::torrent::run(&this.client, job, progress, note, cancel).await
+                        crate::torrent::run_with_control(&this.client, job, progress, note, cancel, control.map(|(_, rx)| rx), live_state).await
                     }
                     Kind::Ftp => crate::ftp::run(req.url.clone(), req.dest.clone(), progress, cancel).await,
                     Kind::File => {
@@ -1546,6 +1633,12 @@ impl DownloadManager {
                     item.speed = 0.0;
                     item.connections = 0;
                     item.note = None;
+                    // The torrent group manager (spec §7.4): the live
+                    // fields die with the transfer — a completed torrent
+                    // shows its manifest read-only, a paused one re-derives
+                    // its window when it runs again.
+                    item.torrent_file_progress = None;
+                    item.torrent_selected = None;
                     match result {
                         Ok(Outcome::Completed) => {
                             completed = true;
@@ -2067,6 +2160,18 @@ impl DownloadManager {
                     item.remaining = r.progress.remaining.lock().unwrap().clone();
                     item.segments = r.progress.segments.lock().unwrap().clone();
                     item.note = r.note.lock().unwrap().clone();
+                    // The torrent group manager (spec §6): the run task's
+                    // live state lands in the Item — per-file progress and
+                    // the current window ride the downloads event out.
+                    if let Some(live) = &r.torrent_live {
+                        let l = live.lock().unwrap();
+                        if !l.file_progress.is_empty() {
+                            item.torrent_file_progress = Some(l.file_progress.clone());
+                        }
+                        if !l.selected.is_empty() {
+                            item.torrent_selected = Some(l.selected.clone());
+                        }
+                    }
                 }
             }
             let active = !running.is_empty();
@@ -3139,6 +3244,8 @@ mod queue_hold_tests {
             speed: 0.0,
             note: crate::media::Note::default(),
             cancel_origin: None,
+            torrent_control: None,
+            torrent_live: None,
         }
     }
     /// finish()'s Paused arm: the task ended cancelled, so the item
@@ -4080,6 +4187,8 @@ mod shutdown_tests {
             speed: 0.0,
             note: crate::media::Note::default(),
             cancel_origin: None,
+            torrent_control: None,
+            torrent_live: None,
         }
     }
 

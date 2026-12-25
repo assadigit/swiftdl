@@ -315,6 +315,14 @@ pub async fn probe_torrent(m: Mgr<'_>, url: String, headers: Vec<(String, String
     crate::torrent::probe(m.client(), &url, &to_header_map(&headers)).await.map_err(|e| format!("{e:#}"))
 }
 
+/// The torrent group manager (spec §8.1): one command for the files
+/// modal's whole write — drag order + per-file tiers (0 Normal / 1 High /
+/// 2 Low) + the "files at a time" cap, applied together and persisted.
+#[tauri::command]
+pub fn set_torrent_files(m: Mgr, id: u64, order: Option<Vec<usize>>, priorities: Option<Vec<u8>>, cap: Option<usize>) -> Result<(), String> {
+    m.set_torrent_files(id, order, priorities, cap)
+}
+
 #[tauri::command]
 pub fn is_media_url(url: String) -> bool {
     crate::media::is_media_url(url.trim())

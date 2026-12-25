@@ -203,6 +203,9 @@ fn main() {
             commands::park_to_queue,
             commands::promote_to_active,
             commands::reorder_active,
+            // The torrent group manager: the files modal's one write
+            // (order + tiers + cap) joins commands.rs only (spec §8.3).
+            commands::set_torrent_files,
             commands::set_queue,
             commands::cancel_shutdown,
             commands::postpone_shutdown,

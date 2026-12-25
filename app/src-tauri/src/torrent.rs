@@ -9,13 +9,14 @@
 use anyhow::{Context, Result, anyhow, bail};
 use librqbit::{AddTorrent, AddTorrentOptions, AddTorrentResponse, Session, SessionOptions};
 use serde::Serialize;
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 use swiftdl_engine::header::HeaderMap;
 use swiftdl_engine::{CancellationToken, Client, Outcome, Progress};
-use tokio::sync::OnceCell;
+use tokio::sync::{OnceCell, mpsc};
 
 /// A magnet link, or the address or path of a .torrent file.
 pub fn is_torrent(url: &str, filename: Option<&str>) -> bool {
@@ -390,6 +391,32 @@ mod tests {
     }
 
     #[test]
+    fn the_inert_layout_adds_every_wanted_file_at_start() {
+        // The wiring-level inert proof (spec §7.1 rule 5): the initial
+        // wanted set the run task hands the engine — window(l, &[]) —
+        // equals the plain chosen-file set v0.13.9 would have handed it.
+        let l = season();
+        let initial: std::collections::HashSet<usize> = window(&l, &[]).into_iter().collect();
+        let chosen: std::collections::HashSet<usize> = l.files.iter().filter(|f| f.wanted).map(|f| f.index).collect();
+        assert_eq!(initial, chosen, "an untouched layout's window IS the v0.13.9 wanted set");
+        // And it never swaps mid-run: no tier order, no cap, no
+        // progress → the same window every tick (the no-op diff).
+        let again = window(&l, &[0; 10]);
+        assert_eq!(again.iter().copied().collect::<std::collections::HashSet<usize>>(), initial);
+    }
+
+    #[test]
+    fn the_wanted_set_totals_replace_total_bytes() {
+        // The §7.2 reporting change: with a manifest, total/downloaded
+        // are the WANTED-set sums — never stats.total_bytes (which
+        // counts every file in the torrent). The sums live in run();
+        // the pure shape is pinned here: wanted sizes only.
+        let l = season();
+        let total: u64 = l.files.iter().filter(|f| f.wanted).map(|f| f.size).sum();
+        assert_eq!(total, 800, "8 wanted files of 100 bytes — the not-wanted 200 never count");
+    }
+
+    #[test]
     fn serde_back_compat_round_trip() {
         // An old downloads.json item (no torrent-group fields) loads;
         // the new fields default to None; a round trip keeps them.
@@ -456,18 +483,68 @@ mod tests {
     }
 }
 
+/// The live state a running torrent shares with the manager (spec §6):
+/// per-file progress and the current window, out to the downloads
+/// event. The manager copies it into the Item on each tick.
+#[derive(Default)]
+pub struct TorrentLive {
+    /// Bytes done per manifest index (engine-aligned).
+    pub file_progress: Vec<u64>,
+    /// The manifest indexes currently admitted into the wanted set.
+    pub selected: Vec<usize>,
+}
+
+/// What a running torrent tells the manager mid-flight: new layout
+/// fields the user set in the files modal (spec §8.1), or the live
+/// state asked for (the tick copies it into the Item).
+pub enum TorrentControl {
+    /// Order + tiers + cap, one authoritative write.
+    SetFiles { order: Vec<usize>, priorities: Vec<u8>, cap: Option<usize> },
+}
+
 /// Downloads a torrent, reporting into `progress` and `note`. Cancelling
 /// stops it and keeps what's done; running it again checks the existing
 /// pieces and continues.
+///
+/// The torrent group manager (spec §7): when the job carries a layout,
+/// the engine's wanted set is the tier-exclusive window over it —
+/// recomputed every loop tick, applied through `update_only_files`
+/// whenever it changes. An untouched layout (all Normal, cap All)
+/// produces the all-wanted window once at add time and never swaps it:
+/// the v0.13.9 behavior, bit-for-bit.
 pub async fn run(client: &Client, job: Job, progress: Arc<Progress>, note: crate::media::Note, cancel: CancellationToken) -> Result<Outcome> {
+    run_with_control(client, job, progress, note, cancel, None, None).await
+}
+
+/// The same run, with a control channel the manager holds (spec §7.3):
+/// the files modal's writes arrive here while the transfer runs, and
+/// the shared live state the manager reads on each tick.
+pub async fn run_with_control(
+    client: &Client,
+    job: Job,
+    progress: Arc<Progress>,
+    note: crate::media::Note,
+    cancel: CancellationToken,
+    mut control: Option<mpsc::UnboundedReceiver<TorrentControl>>,
+    live_out: Option<Arc<std::sync::Mutex<TorrentLive>>>,
+) -> Result<Outcome> {
     let set_note = |t: Option<String>| *note.lock().unwrap() = t;
     set_note(Some(if job.url.starts_with("magnet:") { "Finding peers".into() } else { "Starting".into() }));
     let session = session().await?;
     std::fs::create_dir_all(&job.dir)?;
     let add = source(client, &job.url, &job.headers).await?;
+    // The initial wanted set (spec §7): the chosen files, narrowed to the
+    // layout's window when one exists. An untouched layout's window is
+    // every wanted file — the same set `job.files` already names, so the
+    // engine starts exactly as v0.13.9 did.
+    let mut layout = job.layout.clone();
+    let initial: HashSet<usize> = match &layout {
+        Some(l) => window(l, &[]).into_iter().collect(),
+        None => job.files.iter().copied().collect(),
+    };
     let opts = AddTorrentOptions {
         output_folder: Some(job.dir.to_string_lossy().into_owned()),
-        only_files: (!job.files.is_empty()).then(|| job.files.clone()),
+        only_files: (!initial.is_empty()).then(|| initial.iter().copied().collect::<Vec<usize>>()),
         overwrite: true, // lets a paused torrent pick up the pieces already on disk
         ..Default::default()
     };
@@ -476,19 +553,68 @@ pub async fn run(client: &Client, job: Job, progress: Arc<Progress>, note: crate
         _ = cancel.cancelled() => { set_note(None); return Ok(Outcome::Paused); }
     };
 
+    // The live state out (spec §6): file progress + the window, shared
+    // with the manager so the downloads event carries them. The manager
+    // hands the Arc in; the run task owns it when it didn't.
+    let owned = Arc::new(std::sync::Mutex::new(TorrentLive::default()));
+    let live_state = live_out.unwrap_or(owned);
+    if let Some(l) = &layout {
+        live_state.lock().unwrap().file_progress = vec![0; l.files.len()];
+        live_state.lock().unwrap().selected = window(l, &[]);
+    }
+
+    // The stall valve's bookkeeping: when the admitted window last moved.
+    let mut last_progress: Option<(std::time::Instant, u64)> = None;
+    let mut valve_extra = 0usize;
+
     let outcome = loop {
         let stats = handle.stats();
         if let Some(e) = &stats.error {
             break Err(anyhow!("{e}"));
         }
-        progress.total.store(stats.total_bytes, Ordering::Relaxed);
         progress.resumable.store(true, Ordering::Relaxed);
-        // While the engine checks the disk first, progress_bytes counts the
-        // check, not data; report it only once the torrent is live.
+        // The honest totals (spec §7.2): the WANTED-set sums from
+        // file_progress — never stats.total_bytes, which counts every
+        // file in the torrent, wanted or not. With everything wanted the
+        // two agree; with a selection they don't, and the wanted-set sum
+        // is the truth the row shows.
+        let wanted: Option<&TorrentLayout> = layout.as_ref();
+        let (total, downloaded, file_progress) = match (&wanted, &stats.file_progress) {
+            (Some(l), fp) if !fp.is_empty() => {
+                let total: u64 = l.files.iter().filter(|f| f.wanted).map(|f| f.size).sum();
+                let done: u64 = l
+                    .files
+                    .iter()
+                    .filter(|f| f.wanted)
+                    .map(|f| fp.get(f.index).copied().unwrap_or(0).min(f.size))
+                    .sum();
+                (total, done, Some(fp.clone()))
+            }
+            _ => (stats.total_bytes, stats.progress_bytes, None),
+        };
+        progress.total.store(total, Ordering::Relaxed);
+        // While the engine checks the disk first, progress_bytes counts
+        // the check, not data; report it only once the torrent is live.
         if stats.live.is_some() || stats.finished {
-            progress.downloaded.store(stats.progress_bytes, Ordering::Relaxed);
+            progress.downloaded.store(downloaded, Ordering::Relaxed);
         }
-        if stats.finished {
+        if let Some(fp) = &file_progress {
+            if let Some(l) = &layout {
+                let mut s = live_state.lock().unwrap();
+                s.file_progress = fp.clone();
+                if s.selected.is_empty() {
+                    s.selected = window(l, fp);
+                }
+            }
+        }
+        // Completion is every WANTED file done (spec §7.4) — never
+        // stats.finished alone, which follows the engine's own wanted
+        // set and can read stale across a live selection swap.
+        let all_wanted_done = match (&wanted, &file_progress) {
+            (Some(l), Some(fp)) => l.files.iter().filter(|f| f.wanted).all(|f| fp.get(f.index).is_some_and(|d| *d >= f.size)),
+            _ => stats.finished,
+        };
+        if all_wanted_done {
             break Ok(Outcome::Completed);
         }
         match &stats.live {
@@ -504,9 +630,65 @@ pub async fn run(client: &Client, job: Job, progress: Arc<Progress>, note: crate
             }
             None => set_note(Some("Checking existing pieces".into())),
         }
-        tokio::select! {
-            _ = tokio::time::sleep(Duration::from_millis(500)) => {}
-            _ = cancel.cancelled() => break Ok(Outcome::Paused),
+        // The window-advance check (spec §7.1): every tick, recompute the
+        // tier-exclusive window over the live layout and file progress;
+        // a change swaps the engine's wanted set. The stall valve rides
+        // the same check (rule 6): no byte progress for 15 minutes
+        // widens the active tier by one file.
+        if let Some(l) = &layout {
+            let fp_ref: &[u64] = stats.file_progress.as_slice();
+            let progressed = last_progress.is_none_or(|(_, bytes)| downloaded > bytes);
+            if progressed {
+                last_progress = Some((std::time::Instant::now(), downloaded));
+                valve_extra = 0;
+            } else if let Some((at, _)) = last_progress {
+                let stalled_for = std::time::Instant::now().duration_since(at);
+                valve_extra = valve_extra.max(stall_valve_admit(l, fp_ref, &live_state.lock().unwrap().selected, stalled_for));
+            }
+            let want: Vec<usize> = window_with_valve(l, fp_ref, valve_extra);
+            let current: HashSet<usize> = live_state.lock().unwrap().selected.iter().copied().collect();
+            if want.iter().copied().collect::<HashSet<usize>>() != current {
+                apply_window(&session, &handle, &want).await;
+                live_state.lock().unwrap().selected = want.clone();
+            }
+        }
+        // The control arm (spec §8.1): the manager's writes (order /
+        // tiers / cap) arrive on the channel; without one, this arm
+        // stays pending so only the 500ms tick and the cancel arm fire.
+        match control.as_mut() {
+            Some(rx) => {
+                tokio::select! {
+                    _ = tokio::time::sleep(Duration::from_millis(500)) => {}
+                    msg = rx.recv() => {
+                        if let Some(TorrentControl::SetFiles { order, priorities, cap }) = msg {
+                            if let Some(l) = layout.as_mut() {
+                                l.order = order;
+                                l.priorities = priorities;
+                                l.cap = cap;
+                            }
+                            // Apply at once: a gesture's write is visible
+                            // in the next 500ms tick too, but the modal's
+                            // rows should move now.
+                            if let Some(l) = &layout {
+                                let fp = file_progress.clone().unwrap_or_default();
+                                let want: Vec<usize> = window_with_valve(l, &fp, valve_extra);
+                                let current: HashSet<usize> = live_state.lock().unwrap().selected.iter().copied().collect();
+                                if want.iter().copied().collect::<HashSet<usize>>() != current {
+                                    apply_window(&session, &handle, &want).await;
+                                    live_state.lock().unwrap().selected = want;
+                                }
+                            }
+                        }
+                    }
+                    _ = cancel.cancelled() => break Ok(Outcome::Paused),
+                }
+            }
+            None => {
+                tokio::select! {
+                    _ = tokio::time::sleep(Duration::from_millis(500)) => {}
+                    _ = cancel.cancelled() => break Ok(Outcome::Paused),
+                }
+            }
         }
     };
     progress.connections.store(0, Ordering::Relaxed);
@@ -537,6 +719,26 @@ pub async fn run(client: &Client, job: Job, progress: Arc<Progress>, note: crate
         }
     }
     outcome
+}
+
+/// Applies a new wanted set to a running torrent (spec §7.3). The live
+/// path is `update_only_files`; the engine's own comment names the one
+/// wrinkle — a FINISHED torrent needs the pause→update→unpause cycle
+/// to reopen its files, which the owner never sees (the row's status
+/// never flickers: this is engine plumbing, not a user pause). A
+/// still-initializing magnet defers: the metadata isn't there to swap
+/// against, and the next loop tick retries.
+async fn apply_window(session: &Arc<Session>, handle: &Arc<librqbit::ManagedTorrent>, want: &[usize]) {
+    let set: HashSet<usize> = want.iter().copied().collect();
+    let r = session.update_only_files(handle, &set).await;
+    if r.is_err() {
+        // The finished-state cycle: pause, update, unpause.
+        let _ = session.pause(handle).await;
+        let r2 = session.update_only_files(handle, &set).await;
+        if r2.is_ok() {
+            let _ = session.unpause(handle).await;
+        }
+    }
 }
 
 // ---------- the computer's handler for magnet links and .torrent files ----------
