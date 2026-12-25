@@ -4,6 +4,26 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **A torrent that carries many files — a TV season, a discography — is
+  now a group of downloads you can manage as one.** Its download row
+  wears a small stack badge and states its size in files ("8 of 10
+  files"); clicking the row (or double-clicking, pressing Enter, or the
+  item menu's Manage files) opens a files modal listing everything the
+  magnet is downloading. Inside it each file has a priority — Low,
+  Normal or High — and a drag grip to change the order, plus a "files
+  at a time" cap: this is the uTorrent model, so marking episode 1 and
+  2 High makes them finish first and watching starts while the rest
+  arrive. The priorities are finishing order, honestly: SwiftDL cannot
+  split speed between files, and the modal says so in plain words — it
+  downloads in the order you set, one priority tier at a time.
+- **Clear list now clears completed downloads with no confirmation.**
+  The files stay on disk and anything not finished is untouched — the
+  same removal it always did, minus the dialog. A new Settings → General
+  toggle, "Confirm clearing completed", brings the confirm back.
+
 ## [0.13.9] - 2026-12-25
 
 ### Added

@@ -1,22 +1,20 @@
 # SwiftDL+ — Next Session Prompt
 
-> **The 0.13.9 lane is COMPLETE — published live.** The owner's
-> "Publish and release and make sure everything is finished and
-> committed and pushed and released and nothing remain" directive
-> finished the whole lane with the fresh Contents-write token: the
-> four local commits + the tag pushed (`a783ef4..645327f`, tag
-> `v0.13.9` → `7b6822b`), the Actions wall re-tested fresh at the tag
-> (the same 422 "Actions has been disabled for this repository" —
-> **nineteen tags now, v0.9.9 through v0.13.9**), the Windows installer
-> cross-built out-of-CI from the tag source and verified at the
-> 0.13.4+ standard (VERDICT PASS), and the release published live —
-> **release 497540701, "SwiftDL v0.13.9", latest, 4 assets** (the exe
-> 7,076,437 B sha256 `18f1071f…`, the extension zip, the firefox xpi,
-> SHA256SUMS.txt), three-way digest agreement every asset, the public
-> unauthenticated download re-verified 200/same-sha on all four, the
-> public SHA256SUMS.txt matching the public exe. DECISIONS #100 carries
-> the full record; PROGRESS and TEST-RESULTS the session entries.
-> **Nothing remains in this lane.**
+> **The torrent group manager + Clear-list lane is IMPLEMENTED,
+> battery-green, and pushed — with the live-app QA and the VLM rounds
+> as the remaining items.** The owner's second 2026-12-25 ask (a
+> multi-file magnet treated as one group: row badge, files modal,
+> per-file Low/Normal/High + drag order + cap — the uTorrent model,
+> High files finish first; plus Clear list with no confirm by default
+> and a Settings toggle) is in main end to end: the pure Rust core
+> (tier-exclusive window + stall valve + the inert v0.13.9 pin), the
+> run() wiring (update_only_files live, wanted-set reporting,
+> every-wanted-done completion), the set_torrent_files command, the
+> row + modal + Clear list UI, the 51-assert contract test, and the
+> QA lane qa/torrent-group-1 PASS on the mock-provable checklist —
+> including the tier-exclusive advance captured live (the High file
+> alone at boot, then the widen to the first three Normal files in
+> drag order). DECISIONS #101 carries the full record.
 
 ---
 
@@ -97,3 +95,19 @@
    the governing spec's end-of-session format lays out. When the owner
    says "release it", cut the release per the spec's release lane and
    record it in DECISIONS and PROGRESS.
+
+## What remains in this lane (the honest short list)
+
+- **The live-app QA** — the two things the mock cannot prove:
+  pause/resume with order + priorities intact (the Item fields persist
+  under the lock; a resume re-derives the window from them), and a
+  real multi-file magnet through the real engine — the update-window
+  swap, the per-file progress, the completion at every-wanted-done.
+  `cargo test -p swiftdl-app live_torrent -- --ignored --nocapture`
+  is the on-demand probe for the engine path; the full app run rides
+  the built binary against a known multi-file torrent.
+- **The two VLM rounds** over the qa/torrent-group-1 captures (light
+  + dark + narrow), the triage discipline as every lane before it.
+- Then the **cut** (a release session's own concern): the fixture
+  pre-sets v0.13.10 — the update-check lane positions it the same way
+  `scripts/cut-0.13.9.py` did for its successor.

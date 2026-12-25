@@ -5844,3 +5844,65 @@ asset lane: Bundle A `SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip` for the
 Session 1.2 Part B production icon (plus Phase 5.1 category icons);
 Bundle B `SWIFTDL-PLUS-NOTIFICATION-SOUNDS-v1.zip` for Phase 9.2 sounds.
 Asset-independent sessions continue while those are pending.
+
+---
+
+## Session N+1 (2026-12-25, later) — the torrent group manager + Clear list (the owner's second 2026-12-25 lane)
+
+**Mission:** the TORRENT-GROUP-MANAGER-SPEC end to end — a multi-file
+magnet treated as one group of downloads (row badge, files modal,
+per-file Low/Normal/High + drag order + cap — the uTorrent model:
+High files finish first), plus Clear list with no confirmation by
+default and a Settings toggle.
+
+**Completed:**
+
+1. **The lane's authority in history first.** The spec was lost with
+   the sandbox recycle (a working-tree file, never committed);
+   reconstructed faithfully from the kickoff digest's full §-level
+   content and committed first (`25de927`), the loss recorded in the
+   file itself. The health check before any code: frontend battery
+   green, and the Rust environment rebuilt from zero (rustup + the
+   sysroot recipe) to re-establish the cargo baseline 155/0/11 +
+   16/0/0 — the exact v0.13.9 numbers.
+2. **Pure Rust core** (`f41aaef`): the Item fields (manifest + order +
+   tier bytes + cap, all Option + serde(default); live-only
+   file_progress/selected skip_deserializing), TorrentLayout in
+   torrent::Job, the tier-exclusive window() with the stall valve, 9
+   unit tests including the inert all-Normal+cap-All v0.13.9 pin and
+   the serde back-compat round trip.
+3. **The run() wiring + the command** (`5630bf3`): the initial window
+   at add_torrent, the 500 ms loop's control arm + window-advance
+   check, update_only_files live (the finished-state
+   pause→update→unpause cycle from the engine's own comment), the
+   §7.2 wanted-set reporting, §7.4 completion, TorrentLive out through
+   tick(), set_torrent_files with the validation battery and the
+   control channel. commands.rs + main.rs registration only.
+4. **The UI** (`63fe07e` + `55e25fe`): api.ts types + the manifest
+   handoff from the add window, the Terra Nova mock fixture with the
+   tier-exclusive stepper, the row (stack badge, "8 of 10 files" meta,
+   the four open paths), the dlg-torrent modal (drag + Alt+arrows,
+   tier selects, cap select, live rows, the honest hint, a11y, the
+   375px collapse), Clear list no-confirm + the toggle, and
+   tools/test_torrent_modal.cjs (51 contract asserts) into npm run
+   check.
+5. **The QA lane's own find, fixed honestly:** the fixture knob was
+   inverted (the group URL booted the plain shape — the first evidence
+   read showed cap:null); fixed, evidence re-run, and the
+   tier-exclusive advance captured live: the High file alone at boot,
+   then the widen to the first three Normal files in drag order.
+   qa/torrent-group-1/ PASS on the mock-provable §12 checklist (5
+   PIL-verified captures, light + dark + settings + 375px).
+
+**Verification:** npm run check exit 0 (tsc + the three contract
+tests), test_extension exit 0, vite build clean, cargo
+**166/0/11 + 16/0/0** (baseline +11 app tests: the window battery,
+the inert pins, the serde round trip, the wanted-set totals shape).
+
+**Known issues / honest remains:** the live-app QA (pause/resume with
+order+priorities intact, a real multi-file magnet through the real
+engine — `cargo test -p swiftdl-app live_torrent` remains the on-
+demand probe) and the two VLM rounds are the next session's work;
+[Unreleased] is open, nothing cut.
+
+**Risks / blockers:** none.

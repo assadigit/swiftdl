@@ -5427,3 +5427,56 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     the session entry, NEXT-SESSION rewritten (the lane complete;
     the fixture pre-sets v0.13.10, [Unreleased] empty, the wall at
     nineteen tags). Engine crate and every identifier untouched.
+
+101. **The torrent group manager + Clear-list lane (the owner's
+    2026-12-25 asks, TORRENT-GROUP-MANAGER-SPEC).** The honest feature
+    is a **finishing order, not a bandwidth split** — librqbit 9.1.0
+    has no per-file bandwidth priorities (verified against the crate
+    source, not guessed), so the whole implementation is a live
+    selection window: `Session::update_only_files` (public API) swaps
+    the engine's wanted set, recomputed every 500 ms from the pure
+    `window()` over the Item's persisted layout (manifest + drag order
+    + tier bytes + cap). **Tiers are window-exclusive — one tier's
+    non-done files at a time, High drains before Normal starts** —
+    because librqbit's piece picker is filename-sorted within any
+    selection, and mixing tiers would reproduce exactly the
+    "some from ep1, some from ep20" spread the owner wants gone (§15
+    answer 3). The encoding trap is honored in code and pinned by
+    tests: 0 Normal / 1 High / 2 Low bytes, rank order High → Normal
+    → Low (NOT byte order). The stall valve (§7.1 rule 6, 15-min
+    named constant) widens the active tier by one file so dead peers
+    cannot starve a tier. The §7.2 reporting change:
+    progress.total/downloaded are the WANTED-set sums from
+    stats.file_progress, never stats.total_bytes (which counts every
+    file, wanted or not); §7.4 completion is every-wanted-file-done,
+    never stats.finished alone. **The inert-until-used invariant is
+    load-bearing and pinned**: all-Normal + cap All produces the
+    v0.13.9 wanted set bit-for-bit (two tests: the pure window pin
+    and the wiring-level initial-set pin), and the finished-state
+    pause→update→unpause cycle is engine plumbing the owner never
+    sees. `set_torrent_files` (one command for order + tiers + cap,
+    house string-error validation) joins commands.rs only — engine
+    crate, extension, RPC/MCP, identifiers untouched (§8.3). Clear
+    list (§14): no dialog by default, the same single remove call,
+    `deleteFiles:false`, files stay on disk, the not-downloaded ones
+    untouched, the toggle `confirm_clear_completed` (serde-default
+    false) beside "Confirm browser downloads" in General. The QA
+    lane's own find, fixed honestly: the mock fixture knob was
+    inverted (`terranova(t === "group")` passing plain=true — the
+    first evidence read showed cap:null over the group URL; fixed to
+    `terranova(t === "plain")`, evidence re-run: cap:3, the High file
+    alone in the window at boot, then the widen to the first three
+    Normal files in drag order at [41,0,100,41,...] — the
+    tier-exclusive advance visibly file by file). The spec itself was
+    lost with the sandbox recycle (a working-tree file, never
+    committed) and reconstructed from the kickoff digest's full
+    §-level content, committed first with the loss recorded in the
+    file — the lane's authority is in history before any code, as
+    required. Lane state at this session's close: implemented and
+    battery-green end to end (cargo 166/0/11 + 16/0/0, npm check
+    51/51 contract asserts + build + extension test), the QA lane
+    qa/torrent-group-1 PASS on the mock-provable checklist; the
+    live-app QA (pause/resume survival with order+priorities intact,
+    a real multi-file magnet through the real engine) and the two
+    VLM rounds remain for the next session — [Unreleased] opened,
+    nothing cut.

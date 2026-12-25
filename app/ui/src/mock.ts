@@ -155,7 +155,7 @@ declare global { interface Window { __video?: unknown } }
   if (!VIDEO) {
     const t = new URLSearchParams(location.search).get("torrent");
     if (t === "group" || t === "plain") {
-      const it = terraNova(t === "group");
+      const it = terraNova(t === "plain");
       items.unshift(it);
     }
   }

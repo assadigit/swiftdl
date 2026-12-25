@@ -4446,3 +4446,24 @@ cargo test --workspace
 cd app && npm run dev &   # port 5179
 agent-browser set viewport 1120 700 && agent-browser open http://127.0.0.1:5179/
 ```
+
+---
+
+## Session N+1 — the torrent group manager + Clear list lane
+
+| Check | Result |
+|---|---|
+| Baseline re-established after the recycle (fresh rustup + sysroot) | cargo **155/0/11** + 16/0/0 — the exact v0.13.9 numbers |
+| The window battery (tier-exclusivity, the encoding trap, drag order, done-files pinned, the valve) | 9 tests green |
+| The inert-until-used invariant | 2 pins (the pure window pin + the wiring-level initial-set pin) — all-Normal + cap All = v0.13.9 bit-for-bit |
+| Serde back-compat round trip (old downloads.json) | green — every new field defaults |
+| The wanted-set reporting shape (§7.2) | green — wanted sums only, the not-wanted bytes never count |
+| cargo test --workspace at the lane's end | **166/0/11** + 16/0/0 |
+| npm run check (tsc + filetypes + download_dialog + **test_torrent_modal**) | exit 0 — **51/51** contract asserts |
+| tools/test_extension.cjs | exit 0 |
+| vite build | clean (main-CmpCCRDT.js lineage) |
+| tools/test_torrent_modal.cjs — the §12/§14.3 source contract | 51/51: the data model, the window semantics (pure fn, tier constants, rank-not-byte, the stall valve, update_only_files + the pause cycle, wanted-set sums, every-wanted-done), the command (validation, the control channel), the row (badge, meta, the four open paths), the modal (native dialog, cap select, tiers, the honest hint, tooltips, grip + Alt+arrows, drag, the estimate title, live updates, aria-live, responsive, read-only completed), the fixture (Terra Nova, 8 wanted, High+Low, cap 3, the stepper, the mirrored validation), Clear list (the no-confirm branch, the toggle, the settings fixture) |
+| QA evidence (mock, live in-page) | boot: `{files:10, wanted:8, cap:3, prio:[0,0,1,...,2], order:[2,0,3,7,...], selected:[2], progMoving:1}` — the High file alone; after E01 drained: `{sel:[2,0,3,7], pct:[41,0,100,41,...]}` — the tier-exclusive advance, visibly file by file; `?torrent=plain` boots the inert shape |
+| QA captures (PIL-verified non-blank) | light-row / light-modal / dark-modal / light-settings / narrow-modal (375px) — qa/torrent-group-1/README.md carries the table + the PASS verdict |
+| Live-network torrent test | NOT run this session (on-demand: `cargo test -p swiftdl-app live_torrent -- --ignored --nocapture`) — a next-session item with the real-engine QA |
+| VLM rounds | NOT run — a next-session item |
