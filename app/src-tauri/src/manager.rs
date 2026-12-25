@@ -1239,7 +1239,12 @@ impl DownloadManager {
                 return;
             }
             let headers = inc.headers();
-            let probed = swiftdl_engine::probe(&this.client, &inc.url, &to_header_map(&headers)).await.ok().map(|r| r.filename);
+            // The engine only speaks http(s); an ftp:// address names its file itself.
+            let probed = if crate::ftp::is_ftp(&inc.url) {
+                crate::ftp::file_name(&inc.url)
+            } else {
+                swiftdl_engine::probe(&this.client, &inc.url, &to_header_map(&headers)).await.ok().map(|r| r.filename)
+            };
             let filename = inc.suggested_name().or(probed).unwrap_or_else(|| "download.bin".into());
             let dir = this.default_dir(&this.category(&filename));
             this.add(AddRequest { url: inc.url, filename, dir, headers, start, window: None, format: None, size: None, torrent_files: None, torrent_file_info: None, checksum: None, mirrors: vec![] });
