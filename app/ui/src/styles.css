@@ -1476,3 +1476,54 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
   .toast { animation: none; }
   .toast.out { animation: none; opacity: 0; }
 }
+
+/* ---------- the torrent group manager (spec §9/§10) ---------- */
+/* The row's stack badge: the corner of the type tile, the family's
+   two-file mark at a small scale. */
+.r-tile { position: relative; }
+.r-badge {
+  position: absolute; right: -5px; bottom: -3px;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 14px; height: 14px;
+  background: var(--panel, var(--bg, #fff));
+  border-radius: 4px;
+}
+.r-badge .ic, .r-badge svg { width: 11px; height: 11px; color: var(--muted); }
+/* The meta line's file count: its own slot before the size. */
+.m-files { min-width: 90px; text-align: left; }
+/* The files modal: header, chips, the cap row, dense file rows. */
+.modal.torrent { width: min(680px, calc(100vw - 32px)); max-height: calc(100vh - 48px); }
+.tf-head h3 { margin: 0 0 2px; }
+.tf-head .muted { margin: 0 0 8px; font-size: 12px; }
+.tf-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.tf-chip {
+  font-size: 11px; padding: 2px 8px; border-radius: 999px;
+  border: 1px solid var(--border); color: var(--muted);
+}
+.tf-cap-row {
+  display: flex; align-items: center; gap: 8px; font-size: 12px;
+  margin-bottom: 8px; color: var(--muted);
+}
+.tf-cap-row select { min-width: 70px; }
+.tf-hint { font-size: 12px; color: var(--muted); margin: 0 0 8px; }
+.tf-list { overflow-y: auto; max-height: min(46vh, 380px); display: flex; flex-direction: column; gap: 2px; }
+.tf-row {
+  display: grid; align-items: center; gap: 8px;
+  grid-template-columns: 20px 18px minmax(0, 1fr) 76px minmax(60px, 96px) 64px 92px;
+  padding: 5px 6px; border-radius: 8px; font-size: 12px;
+}
+.tf-row:hover { background: rgba(128, 128, 128, 0.08); }
+.tf-grip { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); background: none; border: none; cursor: grab; }
+.tf-status { display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
+.tf-status.done { color: var(--green); }
+.tf-status.active { color: var(--accent); }
+.tf-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tf-size, .tf-speed { color: var(--muted); text-align: right; }
+.tf-bar { height: 4px; border-radius: 4px; background: rgba(128, 128, 128, 0.2); overflow: hidden; }
+.tf-bar i { display: block; height: 100%; background: var(--accent); }
+.tf-tier { font-size: 12px; }
+.tf-live { font-size: 11px; color: var(--muted); margin: 8px 0 0; min-height: 14px; }
+@media (max-width: 520px) {
+  .tf-row { grid-template-columns: 20px 18px minmax(0, 1fr) 92px; }
+  .tf-size, .tf-bar, .tf-speed { display: none; }
+}

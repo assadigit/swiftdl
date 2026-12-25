@@ -74,6 +74,9 @@ const P: Record<string, string> = {
   // Session 2 (queue-control pack): the Scheduled state's quiet clock —
   // the neutral "waiting for the allowed time" mark on the queue status.
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  // The torrent group manager (spec §9): the multi-file torrent's
+  // badge — a stack of files, the family's stroke idiom.
+  stack: '<rect x="8.5" y="4" width="11" height="14" rx="2"/><path d="M15.5 4H6.5a2 2 0 0 0-2 2v12"/>',
 };
 export type IconName = keyof typeof P | string;
 /** `small` picks the 16 px variant when one exists (bigger fold wedge, no

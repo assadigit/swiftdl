@@ -1,0 +1,88 @@
+// The torrent group manager + Clear-list contract (spec §12/§14.3):
+// source-contract asserts, in the house test idiom (tools/*.cjs).
+const fs = require("fs");
+const root = __dirname.replace(/\/tools$/, "");
+const read = (p) => fs.readFileSync(root + "/" + p.replace(/^\.\//, ""), "utf8");
+const src = {
+  main: read("app/ui/src/main.ts"),
+  api: read("app/ui/src/api.ts"),
+  mock: read("app/ui/src/mock.ts"),
+  html: read("app/ui/index.html"),
+  css: read("app/ui/src/styles.css"),
+  util: read("app/ui/src/util.ts"),
+  download: read("app/ui/src/download.ts"),
+  torrent: read("app/src-tauri/src/torrent.rs"),
+  manager: read("app/src-tauri/src/manager.rs"),
+  commands: read("app/src-tauri/src/commands.rs"),
+  settings: read("app/src-tauri/src/settings.rs"),
+};
+let n = 0, bad = 0;
+const ok = (name, cond) => { n++; if (cond) console.log(`  ok  ${name}`); else { bad++; console.log(`FAIL  ${name}`); } };
+
+console.log("torrent group — data model (§6)");
+ok("api.ts: TorrentFileEntry", /interface TorrentFileEntry \{ path: string; size: number; wanted: boolean \}/.test(src.api));
+ok("api.ts: the Item's five persisted fields", /torrentFileInfo\?: TorrentFileEntry\[\] \| null/.test(src.api) && /torrentFileOrder\?: number\[\] \| null/.test(src.api) && /torrentFilePriority\?: number\[\] \| null/.test(src.api) && /torrentParallel\?: number \| null/.test(src.api));
+ok("api.ts: the two live fields", /torrentFileProgress\?: number\[\] \| null/.test(src.api) && /torrentSelected\?: number\[\] \| null/.test(src.api));
+ok("manager.rs: the same fields on Item (serde default)", /pub torrent_file_info: Option<Vec<TorrentFileEntry>>/.test(src.manager) && /pub torrent_file_order: Option<Vec<usize>>/.test(src.manager) && /pub torrent_file_priority: Option<Vec<u8>>/.test(src.manager) && /pub torrent_parallel: Option<usize>/.test(src.manager));
+ok("manager.rs: live-only fields skip_deserializing", /skip_deserializing\)\]\s*\n\s*pub torrent_file_progress/.test(src.manager) && /skip_deserializing\)\]\s*\n\s*pub torrent_selected/.test(src.manager));
+
+console.log("torrent group — window semantics (§7.1)");
+ok("torrent.rs: the pure window()", /pub fn window\(layout: &TorrentLayout, done: &\[u64\]\) -> Vec<usize>/.test(src.torrent));
+ok("torrent.rs: the tier encoding constants", /pub const TIER_NORMAL: u8 = 0/.test(src.torrent) && /pub const TIER_HIGH: u8 = 1/.test(src.torrent) && /pub const TIER_LOW: u8 = 2/.test(src.torrent));
+ok("torrent.rs: the rank is not the byte value", /fn tier_rank\(tier: u8\) -> u8/.test(src.torrent) && /TIER_HIGH => 0/.test(src.torrent));
+ok("torrent.rs: the stall valve's named constant", /pub const STALL_VALVE_AFTER: Duration = Duration::from_secs\(15 \* 60\)/.test(src.torrent));
+ok("torrent.rs: the valve widens the active tier", /pub fn stall_valve_admit/.test(src.torrent) && /pub fn window_with_valve/.test(src.torrent));
+ok("torrent.rs: the inert v0.13.9 pin test", /fn all_normal_cap_all_is_v0139_behavior/.test(src.torrent) && /fn the_inert_layout_adds_every_wanted_file_at_start/.test(src.torrent));
+ok("torrent.rs: the serde back-compat round trip", /fn serde_back_compat_round_trip/.test(src.torrent));
+ok("torrent.rs: update_only_files applied live", /session\.update_only_files\(handle, &set\)/.test(src.torrent));
+ok("torrent.rs: the finished-state pause→update→unpause cycle", /session\.pause\(handle\)/.test(src.torrent) && /session\.unpause\(handle\)/.test(src.torrent));
+ok("torrent.rs: wanted-set sums reporting (§7.2)", /let total: u64 = l\.files\.iter\(\)\.filter\(\|f\| f\.wanted\)\.map\(\|f\| f\.size\)/.test(src.torrent));
+ok("torrent.rs: every-wanted-file-done completion (§7.4)", /\.all\(\|f\| fp\.get\(f\.index\)\.is_some_and\(\|d\| \*d >= f\.size\)\)/.test(src.torrent));
+
+console.log("torrent group — the command (§8.1)");
+ok("commands.rs: set_torrent_files", /pub fn set_torrent_files\(m: Mgr, id: u64, order: Option<Vec<usize>>, priorities: Option<Vec<u8>>, cap: Option<usize>\)/.test(src.commands));
+ok("main.rs registration", read("app/src-tauri/src/main.rs").includes("commands::set_torrent_files"));
+ok("api.ts: the command signature", /set_torrent_files: \[\{ id: number/.test(src.api));
+ok("manager.rs: validation battery (permutation / bytes / cap)", /The file order must list every file exactly once\./.test(src.manager) && /Priorities are Low, Normal or High\./.test(src.manager) && /The cap is between 1 and/.test(src.manager));
+ok("manager.rs: the control channel to a running task", /TorrentControl::SetFiles \{ order, priorities, cap \}/.test(src.manager));
+
+console.log("torrent group — the row (§9)");
+ok("util.ts: the stack icon", /stack: '<rect x="8\.5"/.test(src.util));
+ok("main.ts: the badge on the tile", /isGroup\(it\) \? `<span class="r-badge"/.test(src.main));
+ok("main.ts: N files in the meta line", /m-files/.test(src.main) && /of \$\{fAll\} files/.test(src.main));
+ok("main.ts: single-click opens", /if \(isGroup\(it\)\) openTorrentModal\(it\);\n}\);/.test(src.main));
+ok("main.ts: double-click opens", /if \(isGroup\(it\)\) openTorrentModal\(it\); else if \(it\.status === "completed"\)/.test(src.main));
+ok("main.ts: Enter opens", /if \(isGroup\(it\)\) openTorrentModal\(it\); else if \(it\.status === "completed"\) act\("open", it\)/.test(src.main));
+ok("main.ts: the item menu's Manage files", /"Manage files", enabled: isGroup\(it\)/.test(src.main));
+
+console.log("torrent group — the modal (§10)");
+ok("index.html: dlg-torrent native dialog", /<dialog id="dlg-torrent" class="modal torrent"/.test(src.html));
+ok("main.ts: showModal()", /\$\("dlg-torrent"\) as HTMLDialogElement\)\.showModal\(\)/.test(src.main));
+ok("main.ts: the cap select", /tf-cap/.test(src.main) && /Files at a time/.test(src.html));
+ok("main.ts: tier select Low/Normal/High", /<option value="0".*Normal<\/option>/.test(src.main) && /<option value="1".*High<\/option>/.test(src.main) && /<option value="2".*Low<\/option>/.test(src.main));
+ok("main.ts: the honest hint — no bandwidth percentage", /can't split speed between files/.test(src.main) && !/bandwidth %/.test(src.main));
+ok("main.ts: tier tooltips say first/waits", /downloads first/.test(src.main) && /waits until the rest finish/.test(src.main));
+ok("main.ts: the grip contract + Alt+arrows", /tf-grip/.test(src.main) && /e\.altKey && \(e\.key === "ArrowUp" \|\| e\.key === "ArrowDown"\)/.test(src.main));
+ok("main.ts: HTML5 drag rows", /dragstart/.test(src.main) && /tf-rows"\)\.addEventListener\("drop"/.test(src.main));
+ok("main.ts: speed as a UI-measured estimate (§10.3)", /estimated from recent progress/.test(src.main));
+ok("main.ts: live updates from the downloads event (§10.4)", /if \(\(\$\("dlg-torrent"\) as HTMLDialogElement\)\.open\) tfUpdate\(\)/.test(src.main));
+ok("main.ts: the live region announces moves (§10.6)", /aria-live="polite"/.test(src.html) && /tf-live/.test(src.main));
+ok("css: the modal's responsive grid (§10.7)", /@media \(max-width: 520px\)/.test(src.css) && /grid-template-columns/.test(src.css));
+ok("main.ts: completed torrents read-only (§10.8)", /Download complete\./.test(src.main) && /capSel\.disabled = it\.status === "completed"/.test(src.main));
+
+console.log("torrent group — the fixture (§11)");
+ok("mock.ts: Terra Nova 10 files", /Terra\.Nova\.S01E\d\d\.1080p\.mkv/.test(src.mock) && /terrano|terraNova/.test(src.mock));
+ok("mock.ts: 8 wanted, a High and a Low, cap 3", /torrentParallel: plain \? null : 3/.test(src.mock) && /torrentFilePriority: plain \? null : \[0, 0, 1, 0, 0, 0, 0, 0, 0, 2\]/.test(src.mock));
+ok("mock.ts: the tier-exclusive stepper", /function torrentWindow\(it: Item\)/.test(src.mock) && /function stepTorrent/.test(src.mock));
+ok("mock.ts: set_torrent_files mirrors validation", /set_torrent_files: \(\{ id, order, priorities, cap \}\)/.test(src.mock) && /The file order must list every file exactly once\./.test(src.mock));
+
+console.log("clear list (§14)");
+ok("settings.rs: confirm_clear_completed default false", /pub confirm_clear_completed: bool/.test(src.settings) && /confirm_clear_completed: false,/.test(src.settings));
+ok("index.html: the General toggle row", /set-clear-confirm/.test(src.html) && /Ask before Clear list removes completed downloads/.test(src.html));
+ok("main.ts: reads the toggle", /\$\("set-clear-confirm"\)\.checked = !!s\.confirmClearCompleted/.test(src.main));
+ok("main.ts: writes the toggle", /confirmClearCompleted: \$\("set-clear-confirm"\)\.checked,/.test(src.main));
+ok("main.ts: the no-confirm branch — same remove, files stay, not-downloaded untouched", /if \(!settings\(\)\.confirmClearCompleted\) \{\s*\n\s*call\("remove", \{ ids: items\.map\(\(i\) => i\.id\), deleteFiles: false \}\);/.test(src.main));
+ok("mock.ts: the settings fixture carries it", /confirmClearCompleted: false/.test(src.mock));
+
+console.log(`\n${n - bad}/${n} contract asserts pass`);
+process.exit(bad ? 1 : 0);

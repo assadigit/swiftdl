@@ -150,6 +150,11 @@ pub struct Settings {
     pub take_over_downloads: bool,
     /// Show the Add dialog for downloads caught from the browser.
     pub ask_before_download: bool,
+    /// The torrent group manager lane (spec §14): whether Clear list
+    /// asks before removing completed downloads. False is the owner's
+    /// chosen default — the no-confirm clear; older files load it false.
+    #[serde(default)]
+    pub confirm_clear_completed: bool,
     pub notify_on_complete: bool,
     /// Play the SwiftDL+ event sounds for download events. Independent of
     /// notify_on_complete (NOTIFICATIONS-SPEC §1): sounds off still allows
@@ -253,6 +258,7 @@ impl Default for Settings {
             file_types_rev: 0,
             take_over_downloads: true,
             ask_before_download: true,
+            confirm_clear_completed: false,
             notify_on_complete: true,
             notify_sounds: true,
             offer_extension: true,

@@ -899,18 +899,24 @@ function updatePct(el: RowEl, it: Item) {
 // state word / timestamp in the tail slot. Values the model does not have
 // stay "—" / empty — never fabricated (spec §5).
 function meta(it: Item) {
+  // The torrent group manager (spec §9): a multi-file torrent's meta
+  // line states its size in files — "8 of 10 files" when a selection
+  // exists, the plain count otherwise.
+  const fAll = it.torrentFileInfo?.length ?? 0;
+  const fWanted = it.torrentFileInfo?.filter((f) => f.wanted).length ?? 0;
+  const filesN = fAll > 1 ? `<span class="m-files">${fWanted === fAll ? `${fAll} files` : `${fWanted} of ${fAll} files`}</span>` : "";
   switch (it.status) {
     case "downloading":
-      return `<span class="m-size">${bytes(it.size)}</span><span class="m-dl">${bytes(it.downloaded)}</span><span class="m-speed">${it.speed > 0 ? speed(it.speed) : "Connecting…"}</span>`;
-    case "queued": return `<span class="m-size">${bytes(it.size)}</span><span class="m-state">Queued · #${queuePos(it)}</span>`;
-    case "paused": return `<span class="m-size">${bytes(it.size)}</span><span class="m-dl">${bytes(it.downloaded)}</span><span class="m-state st-paused">Paused</span>`;
-    case "error": return `<span class="m-size">${bytes(it.size)}</span><span class="m-dl">${bytes(it.downloaded)}</span><span class="m-when">${when(it.addedAt)}</span>`;
+      return `${filesN}<span class="m-size">${bytes(it.size)}</span><span class="m-dl">${bytes(it.downloaded)}</span><span class="m-speed">${it.speed > 0 ? speed(it.speed) : "Connecting…"}</span>`;
+    case "queued": return `${filesN}<span class="m-size">${bytes(it.size)}</span><span class="m-state">Queued · #${queuePos(it)}</span>`;
+    case "paused": return `${filesN}<span class="m-size">${bytes(it.size)}</span><span class="m-dl">${bytes(it.downloaded)}</span><span class="m-state st-paused">Paused</span>`;
+    case "error": return `${filesN}<span class="m-size">${bytes(it.size)}</span><span class="m-dl">${bytes(it.downloaded)}</span><span class="m-when">${when(it.addedAt)}</span>`;
     // The category moved onto the row tile, so the completed meta line is
     // just size + timestamp (spec §4.2); no bar, no % — the corner check is
     // the success indication (spec §4.3 static success). Session 14: the
     // size now sits first, under the name — the owner's "imagex / 20kb"
     // lockup.
-    default: return `<span class="m-size">${bytes(it.size)}</span><span class="m-when">${when(it.completedAt)}</span>`;
+    default: return `${filesN}<span class="m-size">${bytes(it.size)}</span><span class="m-when">${when(it.completedAt)}</span>`;
   }
 }
 // The wide progress component (spec §4.3, as the owner re-directed it
@@ -1020,7 +1026,10 @@ function updateRow(el: RowEl, it: Item) {
   // (owner decision, DECISIONS.md #39 — per-category colour tints were
   // retired), so the list reads as one surface.
   const c = cat(it);
-  set(el, 0, icon(c.icon));
+  // The torrent group manager (spec §9): the stack badge marks a
+  // multi-file torrent — a group of downloads riding one row.
+  const files = it.torrentFileInfo?.filter((f) => f.wanted).length ?? 0;
+  set(el, 0, icon(c.icon) + (isGroup(it) ? `<span class="r-badge" title="${files} files — a torrent group">${icon("stack")}</span>` : ""));
   set(el, 1, statusIcon(it));
   set(el, 2, nameLine(it));
   set(el, 3, meta(it));
@@ -1545,6 +1554,17 @@ function askDeleteMany(items: Item[]) {
 // pointing at removed rows is cleared with them so nothing dangles.
 function askClearCompleted(items: Item[]) {
   if (!items.length) return;
+  // The owner's 2026-12-25 ask (spec §14): Clear list clears the
+  // completed set with NO dialog by default — the same single remove
+  // call (files stay on disk), the same selection cleanup, the same
+  // toast. The Settings toggle brings the confirm back.
+  if (!settings().confirmClearCompleted) {
+    call("remove", { ids: items.map((i) => i.id), deleteFiles: false });
+    for (const i of items) state.picked.delete(i.id);
+    if (state.selected != null && items.some((i) => i.id === state.selected)) state.selected = null;
+    toast(`Cleared ${items.length} completed download${items.length === 1 ? "" : "s"}`, "ok");
+    return;
+  }
   const dlg = $("dlg-delete");
   const n = items.length;
   $("del-title").textContent = `Clear ${n} completed download${n === 1 ? "" : "s"}?`;
@@ -1828,6 +1848,8 @@ function itemMenu(it: Item, x: number, y: number, above = false, invoker?: HTMLE
     // §11's View details: the inspector is the detail surface (Session 3.2);
     // selecting the row shows it — the same path a plain click on the row takes.
     { icon: "info", label: "View details", run: () => select(it.id) },
+    // The torrent group manager (spec §9): the modal's menu path.
+    { icon: "stack", label: "Manage files", enabled: isGroup(it), run: () => openTorrentModal(it) },
     "-",
     isActive(it) ? { icon: "pause", label: "Pause", keys: ["Space"], run: () => pause([it.id]) }
       : { icon: it.status === "error" ? "retry" : "play", label: it.status === "error" ? "Retry" : "Resume", keys: ["Space"], enabled: it.status !== "completed", run: () => resume([it.id]) },
@@ -1855,6 +1877,227 @@ function itemMenu(it: Item, x: number, y: number, above = false, invoker?: HTMLE
 }
 document.addEventListener("mousedown", (e) => { if (!target(e).closest<HTMLElement>("#menu") && !target(e).closest<HTMLElement>("#limit-btn") && !target(e).closest<HTMLElement>("[data-ins=more]")) { $("menu").hidden = true; menuInvoker = null; if (menuRow) { menuRow.classList.remove("menu-open"); menuRow = null; } } });
 document.addEventListener("contextmenu", (e) => { if (!target(e).closest<HTMLElement>("input, textarea")) e.preventDefault(); });
+
+
+// ---------- the torrent files modal (spec §10) ----------
+// One dialog for a multi-file torrent: what the magnet is downloading,
+// per-file priority Low / Normal / High, the drag order and the cap.
+// The tiers are FINISHING ORDER, never a bandwidth percentage — the
+// honest hint line below says so in plain words.
+let tfId: number | null = null;
+let tfRows: HTMLDivElement[] = [];
+let tfPrev: Record<number, number> = {};
+let tfSpeeds: Record<number, number> = {};
+let tfDragIdx: number | null = null;
+const isGroup = (it: Item) => (it.torrentFileInfo?.length ?? 0) > 1;
+const tfItem = (): Item | undefined => (tfId == null ? undefined : byId(tfId));
+
+function tfApply(order: number[], priorities: number[], cap: number | null) {
+  if (tfId == null) return;
+  call("set_torrent_files", { id: tfId, order, priorities, cap }).catch((e) => toast(esc(String(e)), "err"));
+}
+function readTiers(): number[] {
+  const it = tfItem();
+  if (!it || !it.torrentFileInfo) return [];
+  const tiers: number[] = it.torrentFileInfo.map((_, i) => it.torrentFilePriority?.[i] ?? 0);
+  for (const el of tfRows) {
+    const i = Number(el.dataset.i);
+    const selEl = el.querySelector(".tf-tier") as HTMLSelectElement | null;
+    if (selEl) tiers[i] = Number(selEl.value);
+  }
+  return tiers;
+}
+function capVal(): number | null {
+  const capSel = $("tf-cap") as HTMLSelectElement;
+  return capSel.value ? Number(capSel.value) : null;
+}
+function tfOrder(it: Item): number[] {
+  const manifest = it.torrentFileInfo!;
+  const order = (it.torrentFileOrder?.length ? it.torrentFileOrder.slice() : manifest.map((_, i) => i)).filter((i) => manifest[i]?.wanted);
+  for (let i = 0; i < manifest.length; i++) if (manifest[i].wanted && !order.includes(i)) order.push(i);
+  return order;
+}
+
+function openTorrentModal(it: Item) {
+  if (!isGroup(it)) return;
+  tfId = it.id;
+  tfPrev = {};
+  tfSpeeds = {};
+  tfBuild();
+  ($("dlg-torrent") as HTMLDialogElement).showModal();
+}
+
+function tfBuild() {
+  const it = tfItem();
+  if (!it || !it.torrentFileInfo) return;
+  const manifest = it.torrentFileInfo;
+  const wanted = manifest.filter((f) => f.wanted).length;
+  $("tf-name").textContent = it.filename;
+  $("tf-sub").textContent = `${manifest.length} files · ${bytes(manifest.reduce((a, f) => a + f.size, 0))} · ${wanted} downloading`;
+  const tiers = it.torrentFilePriority || [];
+  const high = tiers.filter((t) => t === 1).length, low = tiers.filter((t) => t === 2).length;
+  $("tf-summary").innerHTML = `<span class="tf-chip">${wanted} of ${manifest.length} files download</span>` +
+    (high ? `<span class="tf-chip">${high} High</span>` : "") + (low ? `<span class="tf-chip">${low} Low</span>` : "");
+  const capSel = $("tf-cap") as HTMLSelectElement;
+  const opts = ["All", "1", "2", "3", "5", "8"];
+  capSel.innerHTML = opts.map((o) => `<option value="${o === "All" ? "" : o}">${o}</option>`).join("");
+  capSel.value = it.torrentParallel == null ? "" : String(it.torrentParallel);
+  capSel.disabled = it.status === "completed";
+  capSel.onchange = () => tfWrite();
+  $("tf-hint").textContent = it.status === "completed"
+    ? "Download complete."
+    : "High files finish first, Low files wait — the cap sets how many files download at once. SwiftDL can't split speed between files; it downloads in the order you set.";
+  tfRenderRows();
+}
+
+function tfRenderRows() {
+  const it = tfItem();
+  if (!it || !it.torrentFileInfo) return;
+  const manifest = it.torrentFileInfo;
+  const order = tfOrder(it);
+  const progress = it.torrentFileProgress || [];
+  const tiers = it.torrentFilePriority || [];
+  const sel = it.torrentSelected || [];
+  const itemDone = it.status === "completed";
+  const nodes: HTMLDivElement[] = [];
+  for (const i of order) {
+    const f = manifest[i];
+    const el = document.createElement("div");
+    el.className = "tf-row";
+    el.dataset.i = String(i);
+    el.draggable = !itemDone;
+    el.tabIndex = 0;
+    const p = progress[i] ?? 0;
+    const pctv = f.size ? Math.min(100, (p / f.size) * 100) : 0;
+    const fileDone = p >= f.size;
+    const tier = tiers[i] ?? 0;
+    el.innerHTML = `
+      <button type="button" class="tf-grip" title="Reorder ${esc(f.path)} — drag, or use the arrow keys" aria-label="Reorder ${esc(f.path)} — drag, or use the arrow keys">${icon("grip")}</button>
+      <span class="tf-status ${fileDone ? "done" : sel.includes(i) ? "active" : "wait"}" title="${fileDone ? "Done" : sel.includes(i) ? "Downloading now" : "Waiting"}">${fileDone ? icon("check") : sel.includes(i) ? icon("arrowDown") : icon("clock")}</span>
+      <span class="tf-name" title="${esc(f.path)}">${esc(f.path)}</span>
+      <span class="tf-size">${bytes(f.size)}</span>
+      <span class="tf-bar" role="progressbar" aria-label="${esc(f.path)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(pctv)}"><i style="width:${pctv}%"></i></span>
+      <span class="tf-speed">—</span>
+      <select class="tf-tier" aria-label="Priority for ${esc(f.path)}" ${fileDone || itemDone ? "disabled" : ""} title="${tier === 1 ? "downloads first" : tier === 2 ? "waits until the rest finish" : "downloads after High files"}">
+        <option value="0"${tier !== 1 && tier !== 2 ? " selected" : ""}>Normal</option>
+        <option value="1"${tier === 1 ? " selected" : ""}>High</option>
+        <option value="2"${tier === 2 ? " selected" : ""}>Low</option>
+      </select>`;
+    if (!fileDone && !itemDone) (el.querySelector(".tf-tier") as HTMLSelectElement).onchange = () => tfWrite();
+    el.addEventListener("dragstart", (e) => {
+      if (itemDone) return;
+      (e as DragEvent).dataTransfer?.setData(DRAG_MIME, String(i));
+      tfDragIdx = i;
+    });
+    el.addEventListener("keydown", (e) => {
+      if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+        e.preventDefault();
+        tfMove(i, e.key === "ArrowUp" ? -1 : 1);
+      }
+    });
+    nodes.push(el);
+  }
+  $("tf-rows").replaceChildren(...nodes);
+  tfRows = nodes;
+  tfSpeedTick();
+}
+
+// Per-file speed: a UI-measured delta of file progress between downloads
+// events, shown as an estimate (spec §10.3) — never an engine figure.
+function tfSpeedTick() {
+  const it = tfItem();
+  if (!it || !it.torrentFileInfo) return;
+  const progress = it.torrentFileProgress || [];
+  for (const k of Object.keys(tfPrev)) {
+    const i = Number(k);
+    const d = progress[i] ?? 0, prev = tfPrev[i] ?? d;
+    tfSpeeds[i] = d > prev ? (d - prev) / 0.5 : 0;
+  }
+  tfPrev = Object.fromEntries(progress.map((v, i) => [i, v]));
+  for (const el of tfRows) {
+    const i = Number(el.dataset.i);
+    const sp = tfSpeeds[i] || 0;
+    const cell = el.querySelector(".tf-speed") as HTMLElement;
+    cell.textContent = sp > 0 ? `${bytes(sp)}/s` : "—";
+    cell.title = "estimated from recent progress";
+  }
+}
+
+// One gesture = one authoritative write (spec §10.2's immediate apply).
+function tfWrite() {
+  const it = tfItem();
+  if (!it) return;
+  const order = tfRows.map((el) => Number(el.dataset.i));
+  tfApply(order, readTiers(), capVal());
+  $("tf-live").textContent = "Order and priorities applied";
+}
+
+function tfMove(i: number, dir: number) {
+  const order = tfRows.map((el) => Number(el.dataset.i));
+  const at = order.indexOf(i), to = at + dir;
+  if (at < 0 || to < 0 || to >= order.length) return;
+  order.splice(to, 0, order.splice(at, 1)[0]);
+  tfApply(order, readTiers(), capVal());
+  const it = tfItem();
+  if (it?.torrentFileInfo) $("tf-live").textContent = `Moved ${it.torrentFileInfo[i].path} to position ${to + 1}`;
+  tfReorder(order);
+}
+
+function tfReorder(order: number[]) {
+  const map = new Map(order.map((i, n) => [i, n]));
+  tfRows.sort((a, b) => map.get(Number(a.dataset.i))! - map.get(Number(b.dataset.i))!);
+  $("tf-rows").append(...tfRows);
+}
+
+// HTML5 drag with the list's own grip contract — synthetic DragEvents
+// drive the QA lane headless.
+$("tf-rows").addEventListener("dragover", (e) => e.preventDefault());
+$("tf-rows").addEventListener("drop", (e) => {
+  if (tfDragIdx == null) return;
+  e.preventDefault();
+  const row = (e.target as HTMLElement).closest?.(".tf-row") as HTMLElement | null;
+  if (!row) return;
+  const over = Number(row.dataset.i);
+  if (over === tfDragIdx) { tfDragIdx = null; return; }
+  const order = tfRows.map((el) => Number(el.dataset.i));
+  const from = order.indexOf(tfDragIdx), to = order.indexOf(over);
+  order.splice(to, 0, order.splice(from, 1)[0]);
+  tfApply(order, readTiers(), capVal());
+  tfReorder(order);
+  tfDragIdx = null;
+});
+
+// Live row updates from the downloads event (spec §10.4): in-place
+// text and bars; an order change rebuilds.
+function tfUpdate() {
+  const it = tfItem();
+  if (!it) { ($("dlg-torrent") as HTMLDialogElement).close(); return; }
+  const order = tfOrder(it);
+  const cur = tfRows.map((el) => Number(el.dataset.i));
+  if (order.join() !== cur.join()) { tfBuild(); return; }
+  if (!it.torrentFileInfo) return;
+  const progress = it.torrentFileProgress || [];
+  const sel = it.torrentSelected || [];
+  const manifest = it.torrentFileInfo;
+  for (const el of tfRows) {
+    const i = Number(el.dataset.i);
+    const f = manifest[i];
+    const p = progress[i] ?? 0;
+    const bar = el.querySelector(".tf-bar i") as HTMLElement | null;
+    if (bar && f.size) bar.style.width = `${Math.min(100, (p / f.size) * 100)}%`;
+    const st = el.querySelector(".tf-status") as HTMLElement | null;
+    const fileDone = p >= f.size;
+    if (st) {
+      st.className = `tf-status ${fileDone ? "done" : sel.includes(i) ? "active" : "wait"}`;
+      st.innerHTML = fileDone ? icon("check") : sel.includes(i) ? icon("arrowDown") : icon("clock");
+    }
+    const pb = el.querySelector(".tf-bar") as HTMLElement | null;
+    if (pb && f.size) pb.setAttribute("aria-valuenow", String(Math.floor(Math.min(100, (p / f.size) * 100))));
+  }
+  tfSpeedTick();
+}
+
+$("tf-close").onclick = () => ($("dlg-torrent") as HTMLDialogElement).close();
 
 // ---------- events ----------
 // Session 3: the Completed group header's Clear button is retired with
@@ -1944,7 +2187,7 @@ $("rows").addEventListener("mousedown", (e) => {
   if (target(e).closest<HTMLElement>(".r-handle")) return; // the grip reorders (drag or click), never selects
   const r = target(e).closest<HTMLElement>(".row"), it = r ? byId(Number(r.dataset.id)) : undefined;
   if (!it || e.button !== 0) return;
-  if (e.detail === 2) { if (it.status === "completed") act("open", it); else toggle(it); return; }
+  if (e.detail === 2) { if (isGroup(it)) openTorrentModal(it); else if (it.status === "completed") act("open", it); else toggle(it); return; }
   // Ctrl/Cmd+click adds or removes one; Shift+click takes everything in between.
   if (e.ctrlKey || e.metaKey) {
     if (state.selected != null) state.picked.add(state.selected);
@@ -1959,6 +2202,10 @@ $("rows").addEventListener("mousedown", (e) => {
   }
   state.picked.clear();
   select(it.id, false);
+  // The torrent group manager (spec §9): a multi-file torrent's
+  // plain click opens its files modal — the group IS the row's
+  // primary affordance (Ctrl/Shift clicks stay multi-select above).
+  if (isGroup(it)) openTorrentModal(it);
 });
 // A right-click inside the row opens the full item menu (the same surface
 // the More button reaches); the pointer event's own position anchors it. A
@@ -2111,7 +2358,7 @@ document.addEventListener("keydown", (e) => {
   else if (k === "ArrowDown" || k === "j") { e.preventDefault(); move(1); }
   else if (k === "ArrowUp" || k === "k") { e.preventDefault(); move(-1); }
   else if (k === " ") { e.preventDefault(); toggle(it); }
-  else if (k === "Enter" && it) { e.preventDefault(); if (it.status === "completed") act("open", it); else toggle(it); }
+  else if (k === "Enter" && it) { e.preventDefault(); if (isGroup(it)) openTorrentModal(it); else if (it.status === "completed") act("open", it); else toggle(it); }
   else if ((k === "Delete" || k === "Backspace") && (it || state.picked.size)) { e.preventDefault(); askDeleteMany(chosen()); }
   else if (k === "o" && it) act("folder", it);
   else if (k === "c" && it) act("copy", it);
@@ -2895,6 +3142,7 @@ function openSettings(tab = "general") {
   renderTypes();
   $("set-takeover").checked = s.takeOverDownloads ?? true;
   $("set-ask").checked = s.askBeforeDownload;
+  $("set-clear-confirm").checked = !!s.confirmClearCompleted;
   $("set-notify").checked = s.notifyOnComplete;
   $("set-notify-sounds").checked = s.notifySounds;
   $("set-clip").checked = s.watchClipboard;
@@ -3259,6 +3507,7 @@ $("form-settings").addEventListener("submit", async (e) => {
     queues,
     speedLimitKib: setLimitKib,
     askBeforeDownload: $("set-ask").checked,
+    confirmClearCompleted: $("set-clear-confirm").checked,
     notifyOnComplete: $("set-notify").checked,
     notifySounds: $("set-notify-sounds").checked,
     watchClipboard: $("set-clip").checked,
@@ -3694,7 +3943,7 @@ async function boot() {
   document.addEventListener("visibilitychange", () => { if (!document.hidden && hiddenDirty) { hiddenDirty = false; render(); } });
   await migrateSkippedUpdate();
   scheduleUpdateChecks();
-  await listen("downloads", (e) => { ingest(e.payload); if ($("dlg-review").open) renderReviewList(); });
+  await listen("downloads", (e) => { ingest(e.payload); if ($("dlg-review").open) renderReviewList(); if (($("dlg-torrent") as HTMLDialogElement).open) tfUpdate(); });
   // A one-time setting finished (when-done fired, or the queue's start time came).
   // Session 2: a settings event can also carry the queue hold (Pause/Resume
   // queue persist it), so the toolbar re-derives from the new authority.

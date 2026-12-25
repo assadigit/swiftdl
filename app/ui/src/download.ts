@@ -384,7 +384,7 @@ function render() {
   segBar(bar, null, undefined, pct);
   const row = (k: string, v: string, cls = "") => `<span class="k">${k}</span><span class="v"><span class="${cls}" title="${esc(v)}">${esc(v)}</span></span>`;
   const kv = row("Location", dir, "path") +
-    (state === "done" ? "" : torrent ? row("Files", it.torrentFiles!.length ? `${it.torrentFiles!.length} selected` : "All") : media ? row("Quality", qualityLabel(it.format)) : row("Resume", it.resumable ? "Supported" : "Not supported by this server")) +
+    (state === "done" ? "" : torrent ? row("Files", it.torrentFileInfo?.length ? (it.torrentFileInfo.filter((f) => f.wanted).length === it.torrentFileInfo.length ? `${it.torrentFileInfo.length} files` : `${it.torrentFileInfo.filter((f) => f.wanted).length} of ${it.torrentFileInfo.length} files`) : (it.torrentFiles!.length ? `${it.torrentFiles!.length} selected` : "All")) : media ? row("Quality", qualityLabel(it.format)) : row("Resume", it.resumable ? "Supported" : "Not supported by this server")) +
     row("Address", it.url);
   if ($("p-kv").innerHTML !== kv) $("p-kv").innerHTML = kv;
 

@@ -292,6 +292,7 @@
           </div>
           <div class="set-group">
             <label class="set-row"><div class="sr-text"><b>Confirm browser downloads</b><span>Show New download before a download from the browser starts</span></div><span class="switch"><input type="checkbox" id="set-ask"><i></i></span></label>
+            <label class="set-row"><div class="sr-text"><b>Confirm clearing completed</b><span>Ask before Clear list removes completed downloads</span></div><span class="switch"><input type="checkbox" id="set-clear-confirm"><i></i></span></label>
             <div class="set-row col"><div class="sr-text"><b>Video links</b><span>What to do when you download a video. Skip the window to start right away.</span></div>
               <div class="seg" id="set-videodef"><button type="button" data-v="ask">Ask each time</button><button type="button" data-v="high">Up to 1080p</button><button type="button" data-v="best">Best available</button><button type="button" data-v="audio">Audio only</button></div></div>
             <div class="set-row"><div class="sr-text"><b>Subtitles</b><span>Languages to add, like en or en, hi</span></div><input id="set-subs" class="txt" placeholder="None" spellcheck="false" autocomplete="off"></div>
@@ -451,6 +452,21 @@
         <button type="button" class="btn primary" id="ext-open">Open extension folder</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog id="dlg-torrent" class="modal torrent" aria-labelledby="tf-name">
+    <div class="tf-head">
+      <h3 id="tf-name">Torrent files</h3>
+      <p class="muted" id="tf-sub"></p>
+      <div class="tf-chips" id="tf-summary"></div>
+      <label class="tf-cap-row"><span>Files at a time</span><select id="tf-cap"></select></label>
+    </div>
+    <p class="tf-hint" id="tf-hint"></p>
+    <div class="tf-list" id="tf-rows" role="list"></div>
+    <p class="tf-live" id="tf-live" aria-live="polite"></p>
+    <div class="confirm-foot">
+      <button value="close" class="btn" id="tf-close">Done</button>
+    </div>
   </dialog>
 
   <dialog id="dlg-delete" class="modal confirm">
