@@ -132,6 +132,48 @@ pub struct Item {
     /// The finished file matched `checksum`.
     #[serde(default)]
     pub verified: bool,
+    /// The torrent group manager (TORRENT-GROUP-MANAGER-SPEC §6): one
+    /// manifest entry per file in the torrent — path, size, wanted —
+    /// captured at add time from the New download window's probe. Only
+    /// a torrent carries it; `None` for every other download and for
+    /// torrents added before this field existed (older downloads.json
+    /// loads keep working, no modal for those).
+    #[serde(default)]
+    pub torrent_file_info: Option<Vec<TorrentFileEntry>>,
+    /// The drag order over the manifest indexes (§6). `None` = the
+    /// manifest's own order (the user never dragged anything).
+    #[serde(default)]
+    pub torrent_file_order: Option<Vec<usize>>,
+    /// One tier byte per manifest index (§6): 0 Normal, 1 High, 2 Low.
+    /// `None` = all Normal. The rank order is High → Normal → Low,
+    /// which is byte order 1 → 0 → 2 — the rank is NOT the byte value
+    /// (window() sorts by (rank, position-in-order)).
+    #[serde(default)]
+    pub torrent_file_priority: Option<Vec<u8>>,
+    /// How many files at a time the live window admits (§7.1). `None` =
+    /// All — the v0.13.9 behavior for an untouched torrent, bit-for-bit.
+    #[serde(default)]
+    pub torrent_parallel: Option<usize>,
+    /// Live bytes done per manifest index, from the engine's
+    /// file_progress (§7.2). Live only; never on disk.
+    #[serde(default, skip_deserializing)]
+    pub torrent_file_progress: Option<Vec<u64>>,
+    /// The live window: the manifest indexes currently admitted into
+    /// the engine's wanted set (§7.1). Live only; never on disk.
+    #[serde(default, skip_deserializing)]
+    pub torrent_selected: Option<Vec<usize>>,
+}
+
+/// One file in a torrent's manifest (spec §6): what it's called, how
+/// big it is, and whether it was chosen at add time. The wanted flag is
+/// the add window's own checkbox — the modal never changes it (§4).
+#[derive(Clone, Serialize, Deserialize, PartialEq, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct TorrentFileEntry {
+    pub path: String,
+    pub size: u64,
+    /// False: not chosen at add time — never downloaded, never shown.
+    pub wanted: bool,
 }
 
 /// A download sent by the browser extension, waiting for the user to
@@ -560,6 +602,12 @@ impl DownloadManager {
                 checksum: req.checksum,
                 mirrors: req.mirrors,
                 verified: false,
+                torrent_file_info: None,
+                torrent_file_order: None,
+                torrent_file_priority: None,
+                torrent_parallel: None,
+                torrent_file_progress: None,
+                torrent_selected: None,
             });
             if let Some(label) = req.window {
                 g.windows.insert(id, label);
@@ -1250,7 +1298,7 @@ impl DownloadManager {
 
     /// Starts queued downloads until `max_concurrent` are running.
     fn schedule(self: &Arc<Self>) {
-        let (to_start, fired, released_later): (Vec<(u64, Request, Kind, Arc<Progress>, crate::media::Note, CancellationToken)>, Vec<(u64, String, DownloadEvent)>, usize) = {
+        let (to_start, fired, released_later): (Vec<(u64, Request, Kind, Arc<Progress>, crate::media::Note, CancellationToken, Option<crate::torrent::TorrentLayout>)>, Vec<(u64, String, DownloadEvent)>, usize) = {
             let mut g = self.inner.lock().unwrap();
             let Inner { items, running, settings, restart, events, shutdown, expedite, sched_gate_prev, .. } = &mut *g;
             // Session 1 (model doc §5): one global reservation across every
@@ -1338,7 +1386,12 @@ impl DownloadManager {
                         (None, Some(format)) => Kind::Media(format.clone()),
                         (None, None) => Kind::File,
                     };
-                    Some((id, req, kind, progress, note, cancel))
+                    // The torrent group manager (spec §6): the layout
+                    // snapshot travels with the kind — the run task builds
+                    // its windows from the Item's own manifest/order/tiers/
+                    // cap as of the moment the transfer starts.
+                    let layout = layout_of(item);
+                    Some((id, req, kind, progress, note, cancel, layout))
                 })
                 .collect();
             (to_start, fired, released_later)
@@ -1366,7 +1419,7 @@ impl DownloadManager {
             self.save();
         }
         self.open_progress_windows(&to_start.iter().map(|t| t.0).collect::<Vec<_>>());
-        for (id, req, kind, progress, note, cancel) in to_start {
+        for (id, req, kind, progress, note, cancel, layout) in to_start {
             let this = self.clone();
             tauri::async_runtime::spawn(async move {
                 let check_note = note.clone();
@@ -1392,7 +1445,11 @@ impl DownloadManager {
                         // A torrent saves into a folder; `dest` is its name inside it.
                         let dir = req.dest.parent().map(Path::to_path_buf).unwrap_or_default();
                         let seed = crate::torrent::Seed::from_setting(&this.settings().seed_until);
-                        let job = crate::torrent::Job { url: req.url.clone(), headers: req.headers.clone(), dir, files, seed };
+                        // The torrent group manager: the layout traveled
+                        // from the Item (manifest + order + tiers + cap)
+                        // into the run task (spec §6) — the window is
+                        // derived inside.
+                        let job = crate::torrent::Job { url: req.url.clone(), headers: req.headers.clone(), dir, files, seed, layout };
                         crate::torrent::run(&this.client, job, progress, note, cancel).await
                     }
                     Kind::Ftp => crate::ftp::run(req.url.clone(), req.dest.clone(), progress, cancel).await,
@@ -2126,6 +2183,29 @@ pub fn to_header_map(headers: &[(String, String)]) -> HeaderMap {
         }
     }
     map
+}
+
+/// The torrent group manager (spec §6): the Item's persisted fields as
+/// the run task's working layout. A torrent without a manifest (added
+/// before the lane, or a single-file torrent the add window never
+/// probed) gets `None` — and the run task then behaves exactly as
+/// v0.13.9 did (the inert-until-used invariant).
+pub(crate) fn layout_of(item: &Item) -> Option<crate::torrent::TorrentLayout> {
+    let manifest = item.torrent_file_info.as_ref()?;
+    let wanted: Vec<usize> = item.torrent_files.as_ref().map_or(
+        // No selection recorded: every manifest entry is wanted (the
+        // empty-selection "all" idiom).
+        manifest.iter().enumerate().filter(|(_, f)| f.wanted).map(|(i, _)| i).collect(),
+        |sel| if sel.is_empty() { manifest.iter().enumerate().filter(|(_, f)| f.wanted).map(|(i, _)| i).collect() } else { sel.clone() },
+    );
+    let files = manifest
+        .iter()
+        .enumerate()
+        .map(|(i, f)| crate::torrent::LayoutFile { index: i, size: f.size, wanted: wanted.contains(&i) })
+        .collect();
+    let order = item.torrent_file_order.clone().unwrap_or_default();
+    let priorities = item.torrent_file_priority.clone().unwrap_or_default();
+    Some(crate::torrent::TorrentLayout { files, order, priorities, cap: item.torrent_parallel })
 }
 
 fn tidy_loaded_items(items: &mut [Item], queues: &std::collections::BTreeMap<String, usize>, manual_hold: bool, shutdown_op_active: bool) {
