@@ -233,14 +233,18 @@ assert.ok(/label: it\.status === "error" \? "Retry" : "Resume", keys: \["Space"\
 // first-action matrix carries over: Open leads completed, Retry leads
 // failed, Pause leads transferring, Resume leads the paused rows, and
 // Start now leads the waiting and basket rows (the queued and paused-
-// later states the pill's old isActive chain never distinguished).
+// later states the pill's old isActive chain never distinguished). The
+// cancel ask (2026-12-25) adds the fourth button to every on-going /
+// in-progress set, riding the same delete path the menu's Cancel
+// download… entry rides.
 assert.ok(/it\.status === "completed"\) return b\("open", `Open \$\{fn\}`, "open"\) \+ b\("folder", `Show \$\{fn\} in folder`, "folder"\) \+ more/.test(mts), "the completed rows lead with Open + Show in folder + More (the owner's table)");
 assert.ok(/it\.status === "error"\) return b\("resume", `Retry \$\{fn\}`, "retry"\) \+ more/.test(mts), "the failed rows lead with Retry (the postpone is refused by move_to_later for errors — the honest set is Retry + More)");
-assert.ok(/it\.status === "queued"\) return b\("startnow", `Start \$\{fn\} now`, "bolt"\) \+ b\("later", `Move \$\{fn\} to Download later`, "clock"\) \+ more/.test(mts), "the waiting rows carry Start now + Download later + More (the owner's table)");
-assert.ok(/it\.status === "downloading"\) return b\("pause", `Pause \$\{fn\}`, "pause"\) \+ later \+ more/.test(mts), "the transferring rows carry Pause + Download later + More (connecting and downloading share the set)");
-assert.ok(/o === "later"\) return b\("startnow", `Start \$\{fn\} now`, "bolt"\) \+ more/.test(mts), "the basket rows carry Start now + More (the postpone is already in effect)");
-assert.ok(/o === "shutdown"\) return b\("resume", `Resume \$\{fn\}`, "play"\) \+ more/.test(mts), "the shutdown operation's pauses carry Resume + More (not laterable — never a dead button)");
-assert.ok(/return b\("resume", `Resume \$\{fn\}`, "play"\) \+ later \+ more;/.test(mts), "the user/hold-paused rows carry Resume + Download later + More");
+assert.ok(/it\.status === "queued"\) return b\("startnow", `Start \$\{fn\} now`, "bolt"\) \+ b\("later", `Move \$\{fn\} to Download later`, "clock"\) \+ cancel \+ more/.test(mts), "the waiting rows carry Start now + Download later + Cancel + More (the owner's table plus the cancel ask)");
+assert.ok(/it\.status === "downloading"\) return b\("pause", `Pause \$\{fn\}`, "pause"\) \+ later \+ cancel \+ more/.test(mts), "the transferring rows carry Pause + Download later + Cancel + More (connecting and downloading share the set)");
+assert.ok(/o === "later"\) return b\("startnow", `Start \$\{fn\} now`, "bolt"\) \+ more/.test(mts), "the basket rows carry Start now + More (the postpone is already in effect — a parked download is not on-going, so no Cancel)");
+assert.ok(/o === "shutdown"\) return b\("resume", `Resume \$\{fn\}`, "play"\) \+ cancel \+ more/.test(mts), "the shutdown operation's pauses carry Resume + Cancel + More (in-progress like every pause — not laterable, never a dead button)");
+assert.ok(/return b\("resume", `Resume \$\{fn\}`, "play"\) \+ later \+ cancel \+ more;/.test(mts), "the user/hold-paused rows carry Resume + Download later + Cancel + More");
+assert.ok(/const cancel = b\("delete", `Cancel \$\{fn\}`, "x"\);/.test(mts), "the cancel button is declared once with its filename-bearing accessible name and the app's own x glyph");
 assert.ok(/const anyActive = items\.some\(isActive\);/.test(mts) && /label: `Pause \$\{items\.length\}`, enabled: anyActive/.test(mts), "the multi menu must gate Pause on the selection holding an active item");
 assert.ok(/const anyHalted = items\.some\(\(i\) => i\.status === "paused" \|\| i\.status === "error"\);/.test(mts) && /label: `Resume \$\{items\.length\}`, enabled: anyHalted/.test(mts), "the multi menu must gate Resume on the selection holding a halted (paused/failed) item");
 assert.ok(/function closeMenu\(\) \{[\s\S]{0,240}if \(inv && inv\.isConnected\) inv\.focus\(\);/.test(mts), "closing the menu must hand focus back to what opened it");
@@ -1833,7 +1837,7 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   const rm23 = css23.slice(css23.lastIndexOf("@media (prefers-reduced-motion: reduce)"));
   assert.ok(/\.row \.rbar\.dl:not\(\.indet\) i \{ animation: none; \}/.test(rm23), "reduced-motion parks the row's striped crawl (the end-of-sheet guard)");
   assert.ok(/\.ins-bar\.dl i::after \{ content: none; animation: none; \}/.test(rm23), "the guard's sheen/glow rules follow the inspector to its new scope");
-  assert.ok(/^\s*\.row \{[^}]*grid-template-columns: 34px minmax\(0, 1fr\) 118px 64px;[^}]*padding: 0 16px 0 18px;/m.test(css23), "the one row geometry: tile / name / the 118px action slot / the 64px % column, with the spec's 16px right padding (the inline-buttons rework)");
+  assert.ok(/^\s*\.row \{[^}]*grid-template-columns: 34px minmax\(0, 1fr\) 160px 64px;[^}]*padding: 0 16px 0 18px;/m.test(css23), "the one row geometry: tile / name / the 160px action slot (the cancel ask's fourth button — 4×34 + 3×8) / the 64px % column, with the spec's 16px right padding (the inline-buttons rework)");
   assert.ok(!/^\s*\.row\.with-bar \{ grid-template-columns: /m.test(css23), "the with-bar rows share the base four-column geometry — the pill-gutter column split and its ≤920px starvation override are retired with the pill");
   assert.ok(/^\s*\.row\.with-bar \{ height: auto; min-height: 62px; padding: 6px 16px 7px 18px; \}$/m.test(css23), "the with-bar rows keep the 62px min-height and step to the 16px right padding");
   assert.ok(dcss23.includes("Session 10 addendum (ROW-CTA-GUIDE-POLISH-SPEC §3, DECISIONS #77)"), "download.css's DECISIONS #44 paragraph carries its honest addendum (the row now rides the compact scale; the window's 12px stays)");
@@ -2388,21 +2392,25 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
 
 // 28. The inline action slot (the owner's inline-buttons spec, superseding
 //     the §4.4 floating pill outright): the pill is retired with all of its
-//     rules — the actions live in a FIXED 118px grid column immediately
-//     left of the pinned 64px % column, 3 × 34px buttons joined by 8px gaps
-//     (118 = 3×34 + 2×8), right-aligned in the slot so More stays pinned at
-//     its right edge, revealed on hover/focus/menu-open with a ≤100ms fade
-//     and no slide (reduced-motion parks it), a 400ms tooltip carrying the
-//     filename-bearing accessible name, and the Menu/Shift+F10 keyboard
-//     path. The % is never covered by anything again, the buttons never
-//     overlap the bar, and no row changes height on hover. app/ui alone —
-//     zero Rust, zero extension.
+//     rules — the actions live in a FIXED 160px grid column immediately
+//     left of the pinned 64px % column, 4 × 34px buttons joined by 8px gaps
+//     (160 = 4×34 + 3×8; the cancel ask widened the lane from 118px for
+//     the on-going rows' fourth button), right-aligned in the slot so More
+//     stays pinned at its right edge, revealed on hover/focus/menu-open with
+//     a ≤100ms fade and no slide (reduced-motion parks it), a 400ms
+//     tooltip carrying the filename-bearing accessible name, and the
+//     Menu/Shift+F10 keyboard path. The % is never covered by anything
+//     again, the buttons never overlap the bar, and no row changes height
+//     on hover. The cancel ask (2026-12-25): the on-going / in-progress
+//     sets carry Cancel — riding the menu's own askDelete confirm, never
+//     a silent remove. app/ui alone — zero Rust, zero extension.
 {
   const css28 = fs.readFileSync(path.join(root, "app", "ui", "src", "styles.css"), "utf8");
   const mts28 = mts;
   const rule28 = (sel) => { const m = new RegExp("\\n" + sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + " \\{[^}]*\\}").exec(css28); assert.ok(m, `could not locate the ${sel} rule for the §28 slot contract`); return m[0]; };
 
-  // (a) The slot's geometry — the fixed 118px lane and its 34px buttons.
+  // (a) The slot's geometry — the fixed 160px lane and its 34px buttons.
+  assert.ok(/grid-template-columns: 34px minmax\(0, 1fr\) 160px 64px;/.test(css28), "the row grid reserves the 160px lane (4×34 + 3×8 — the cancel ask's fourth button) immediately left of the pinned 64px % column");
   const act = rule28(".r-act");
   assert.ok(/grid-area: 1 \/ 3;/.test(act) && /display: flex; justify-content: flex-end;/.test(act) && /gap: 8px;/.test(act), "the slot is the row's third grid column: right-aligned flex with the 8px button gaps (More pinned at the right edge)");
   assert.ok(/opacity: 0; transition: opacity \.1s;/.test(act) && !/position: absolute/.test(act), "the slot is in-layout (never absolutely positioned like the retired pill), hidden by a ≤100ms opacity fade with no slide");
@@ -2435,5 +2443,17 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   assert.ok(mts28.includes('updateRow') && /if \(active >= 0\) \(el\._c\[6\]\.children\[active\] as HTMLElement\)\.focus\(\);/.test(mts28), "a state flip still hands focus to the same button slot — keyboard users never lose it mid-interaction");
   assert.ok(css28.includes("#tip { position: fixed; z-index: 90; pointer-events: none;"), "the tooltip layer is a fixed, pointer-inert surface");
 
-  console.log("Inline action slot contract holds (§28: the floating pill retired outright — the fixed 118px slot immediately left of the pinned 64px % column, 3×34px r9 buttons with 20px icons in the four states, right-aligned so More stays pinned, revealed on hover/focus/menu-open with a ≤100ms fade and reduced-motion none, the filename-bearing accessible names, the 400ms tooltip, the Menu/Shift+F10 path, the never-overlap floor at the minimum window width, and the long-name ellipsis before the slot — app/ui alone, zero Rust, zero extension)");
+  // (c) The cancel ask (2026-12-25): the fourth button on every on-going /
+  //     in-progress row, riding the menu's own destructive path so the
+  //     confirm is never bypassed.
+  assert.ok(mts28.includes('const cancel = b("delete", `Cancel ${fn}`, "x");'), "Cancel is declared once with its filename-bearing accessible name (\"Cancel <file>\") and the app's own x glyph");
+  assert.ok(mts28.includes('if (it.status === "queued") return b("startnow", `Start ${fn} now`, "bolt") + b("later", `Move ${fn} to Download later`, "clock") + cancel + more;'), "the waiting rows carry Cancel as the fourth button: Start now + Download later + Cancel + More");
+  assert.ok(mts28.includes('if (it.status === "downloading") return b("pause", `Pause ${fn}`, "pause") + later + cancel + more;'), "the transferring rows (connecting included) carry Pause + Download later + Cancel + More");
+  assert.ok(mts28.includes('if (o === "shutdown") return b("resume", `Resume ${fn}`, "play") + cancel + more;'), "the shutdown-paused rows carry Resume + Cancel + More — every in-progress pause can cancel");
+  assert.ok(mts28.includes('return b("resume", `Resume ${fn}`, "play") + later + cancel + more;'), "the user/hold-paused rows carry Resume + Download later + Cancel + More");
+  assert.ok(mts28.includes('if (o === "later") return b("startnow", `Start ${fn} now`, "bolt") + more;') && mts28.includes('if (it.status === "error") return b("resume", `Retry ${fn}`, "retry") + more;') && mts28.includes('if (it.status === "completed") return b("open", `Open ${fn}`, "open") + b("folder", `Show ${fn} in folder`, "folder") + more;'), "the parked basket rows, failed rows and completed rows stay WITHOUT Cancel — never a destructive button a state cannot run");
+  assert.ok(mts28.includes('case "delete": return askDelete(it);'), "the inline Cancel rides act(\"delete\") — the same dispatch the menu's Cancel download… entry rides");
+  assert.ok(mts28.includes('$("del-title").textContent = live ? "Cancel this download?" : "Remove from list?";'), "the destructive confirm names the real semantics (stop + delete the partial data) — the inline shortcut never bypasses it");
+
+  console.log("Inline action slot contract holds (§28: the floating pill retired outright — the fixed 160px slot immediately left of the pinned 64px % column, 4×34px r9 buttons with 20px icons in the four states (the cancel ask's fourth button on every on-going/in-progress row, riding the askDelete confirm), right-aligned so More stays pinned, revealed on hover/focus/menu-open with a ≤100ms fade and reduced-motion none, the filename-bearing accessible names, the 400ms tooltip, the Menu/Shift+F10 path, the never-overlap floor at the minimum window width, and the long-name ellipsis before the slot — app/ui alone, zero Rust, zero extension)");
 }

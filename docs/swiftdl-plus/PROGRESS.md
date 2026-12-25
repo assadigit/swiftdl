@@ -328,6 +328,53 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | Post-plan owner-directed | 12.1 Classic striped progress bar | **Complete** (this commit — the striped pack, on top of 11.5's RM fix / 0.9.4: the per-download window's bar becomes the classic macOS striped treatment — emerald #168C50 base, #35C879/#239F5D 135deg bands crawling exactly one 30px period per 1s, no wave/reflection/glow; paused amber + failed red as static stripes; queued/done untouched; the indeterminate band kept the clean flat idiom; CSS + §17 contract rewrite; VLM SHIP 0C/0M confirmed after triage) |
 
 
+## Inline action slot Session 3 — the owner's cancel ask: the fourth button on every on-going/in-progress row (2026-12-25)
+
+The owner's word arriving on the shipped-and-released v0.13.7 lane:
+"I want to add this icon for relevant cases: A cancel button for
+on-going and in-progress downloads. then release new version." The
+feature half of the directive (the release half follows as Session 3.2;
+DECISIONS #95 carries the full record):
+
+1. **The sets** — every on-going / in-progress row gains Cancel as a
+   fourth slot button immediately left of More: transferring = Pause,
+   Download later, Cancel, More (connecting shares the set); waiting
+   in queue = Start now, Download later, Cancel, More; paused in
+   queue (user / globalhold / shutdown origins) = Resume, [Download
+   later where laterable], Cancel, More. The parked basket rows stay
+   Start now + More (not on-going), failed rows stay Retry + More,
+   completed rows stay Open file / Show in folder / More.
+2. **The path** — Cancel is `data-a="delete"` riding the existing
+   act("delete") → askDelete → remove chain the menu's own
+   "Cancel download…" entry rides: the "Cancel this download?"
+   confirm (stop + delete the partial data) is never bypassed. The
+   accessible name and 400ms tooltip read "Cancel <filename>".
+3. **The geometry** — the slot widens 118px → 160px (4×34 + 3×8) as
+   one lane for every row: shorter sets right-align inside it (More
+   stays pinned at the same x), the % column stays pinned at 64px,
+   live-rect verified (act 1180–1340, gaps exactly 8px, 16px before
+   and after, bar below the buttons, the completed row's More at the
+   same 1340).
+4. **The contracts** — §13's set assertions, §23's row-geometry
+   assertion and §28's whole group updated for the fourth button and
+   the 160px lane, plus a new §28(c) covering the cancel ask.
+5. **QA (qa/inline-buttons-1/)** — 10 captures, every state's set
+   verified live in the DOM, PIL ink counts per button all ≥30, two
+   VLM rounds (the 4-button rows in both themes, the cancel tooltip
+   above the x with its ring, the dialog, the 2-button basket, the
+   completed 3, the narrow-820 floor). The frozen-knob repaint find
+   and its settle recipe recorded in the computed evidence.
+6. **Battery green both sides** — build 607 ms (bundle
+   `main-P-QLvclj.js`), check exit 0 (§28 extended green), extension
+   exit 0, cargo 165/0/11 (the no-Rust-change guard) on the rebuilt
+   eighth-recycle env (rustup 1.101.0 the same line as the 0.13.7
+   cut, the 83-deb sysroot, npm ci).
+
+Files: app/ui/src/main.ts (the actions() sets + the comment),
+app/ui/src/styles.css (the 160px lane + the comments),
+tools/test_download_dialog.cjs (§13/§23/§28), CHANGELOG [Unreleased]
+(the Added entry), qa/inline-buttons-1/ (the evidence pack).
+
 ## Inline action slot Session 2 — Release 0.13.7 cut on the owner's "Push commit release the new version" directive (2026-12-25)
 
 The owner's directive arriving with the inline-action-slot work shipped

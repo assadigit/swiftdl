@@ -5079,3 +5079,57 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     fixture now pre-sets v0.13.8, [Unreleased] empty, the wall at
     seventeen tags); `docs: record Release 0.13.7 (Inline action slot
     Session 2)`. Engine crate and every identifier untouched.
+
+95. **Inline action slot Session 3 — the owner's cancel ask (2026-12-25).**
+    The owner's word: "I want to add this icon for relevant cases: A
+    cancel button for on-going and in-progress downloads." The
+    inline-buttons line's third session, app/ui alone (zero Rust, zero
+    extension). **(a) The set matrix.** Every on-going / in-progress
+    row gains Cancel as a fourth slot button, placed immediately left
+    of More: Connecting/Downloading = Pause, Download later, Cancel,
+    More; Waiting in queue = Start now, Download later, Cancel, More;
+    Paused in queue (user, globalhold and shutdown origins) = Resume,
+    [Download later where laterable], Cancel, More. The parked basket
+    rows (origin "later") stay Start now + More — a parked download is
+    not on-going, and their removal stays behind More; failed and
+    completed rows keep their own sets unchanged. **(b) The path.**
+    Cancel is `data-a="delete"` riding the existing act("delete") →
+    askDelete → `call("remove")` chain — the exact path the item menu's
+    "Cancel download…" entry rides — so the destructive confirm
+    ("Cancel this download?" — stop the transfer, delete the partial
+    data) is never bypassed by the one-hover shortcut. The accessible
+    name and 400ms tooltip read "Cancel <filename>" (the app's own x
+    glyph, the same icon the dismiss affordances use). **(c) The
+    geometry.** The slot widens 118px → **160px** (4×34 + 3×8) as ONE
+    lane for every row — completed/failed/basket rows right-align
+    their shorter sets inside the wider lane so More stays pinned at
+    the same x and the % column stays pinned at its 64px; the name
+    column simply cedes the 42px. Live-rect evidence: act 1180–1340,
+    buttons at 1180/1222/1264/1306 with exact 8px gaps, 16px before
+    and after the slot, bar below the buttons, the completed row's 3
+    buttons right-aligned at 1222/1264/1306 (More at 1340 — the same
+    x as the 4-button rows). **(d) The contracts.** §13's set
+    assertions, §23's row-geometry assertion and §28's whole group
+    updated for the fourth button + the 160px lane, with a new §28(c)
+    covering the cancel ask (the set matrix, the askDelete path, the
+    no-cancel rows). **(e) QA (qa/inline-buttons-1/).** 10 captures —
+    downloading light/dark, queued, shutdown-paused, basket,
+    completed, error, the cancel tooltip, the cancel dialog, the
+    narrow-820 floor — every state's set verified live in the DOM,
+    PIL ink counts per button box all ≥30 (the x glyph ~52, the
+    more-dots ~30, bolt ~89-105), two VLM rounds confirming the
+    4-button rows in both themes, the "Cancel ubuntu-26.04-desktop-
+    amd64.iso" tooltip above the x with its focus ring, the dialog
+    rendering cleanly, the basket holding exactly 2 buttons, and the
+    completed row's 3. **(f) Battery green before AND after: build
+    607 ms (bundle `main-P-QLvclj.js`), npm run check exit 0 (all
+    groups incl. §28 extended), test_extension exit 0, cargo
+    165/0/11** (app 149, engine 16 — the no-Rust-change guard, on
+    the rebuilt env: rustup 1.101.0 the same line as the 0.13.7 cut,
+    the 83-deb sysroot, npm ci — the eighth recycle). One
+    operational find recorded in the QA evidence: the frozen mock
+    knobs (?queue=scheduled/laterset/countdown) never repaint on
+    their own, so a headless capture taken right after focus can
+    catch the slot mid-fade — the settle recipe (focus + a translateZ
+    style nudge + ≥250 ms, retried until PIL-verified) is now the
+    recorded method. Engine crate and every identifier untouched.

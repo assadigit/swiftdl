@@ -4,6 +4,22 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **On-going and in-progress downloads can be cancelled right on the
+  row.** Connecting, downloading, waiting-in-queue and paused rows now
+  carry a fourth inline action button — Cancel, an X glyph immediately
+  left of More — in the row's action slot. It rides the exact path the
+  item menu's "Cancel download…" entry always rode: the "Cancel this
+  download?" confirm that stops the transfer and deletes the partial
+  data, so the one-hover shortcut never bypasses the safety dialog. The
+  slot widens from 118px to 160px to hold the fourth button (4 × 34px +
+  3 × 8px gaps) for every row — one geometry, the % column stays pinned
+  at its 64px — while completed, failed and parked-in-Download-later
+  rows keep their own unchanged button sets (a parked download is not
+  on-going; their removal stays behind More).
+
 ## [0.13.7] - 2026-12-25
 
 ### Changed

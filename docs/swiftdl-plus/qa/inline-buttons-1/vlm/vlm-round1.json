@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1. **Yes** — 4 buttons: pause, clock, X, three-dot more. Percentage \"44%\" fully visible (with \"(4m 52s)\" below). No overlaps/clipping; a second row's \"68%\" partially visible at bottom edge (cropped, but intact).\n\n2. **Yes** — 4 buttons: pause, clock, X, three-dot. \"37%\" fully visible (\"(6m 33s)\"). No overlaps; second row \"71%\" partially cropped at bottom.\n\n3. **Yes** — 4 buttons: bolt, clock, X, three-dot. \"32%\" fully visible. No overlaps; second row \"17%\" partially cropped at bottom.\n\n4. **No buttons visible on the active row** — instead a tooltip \"Open Annual-Report-2026.pdf\" is shown, which partially overlaps/floats left of the red \"30%\" (percentage itself not covered, fully visible). Below, the next row's buttons are clipped: an open/share icon visible inside green highlight, plus folder and three-dot glyphs partially cut at bottom edge. Only 2–3 of the 3 expected completed-row buttons discernible due to crop.\n\n5. **Partially** — failed row shows a retry arrow (green highlighted) and three-dot; a red \"30%\" at bottom right is cut off by the image edge. Percentage \"36%\" of the row above is fully visible. Retry-row buttons slightly clipped at bottom.\n\n6. **Yes** — 4 buttons: pause, clock, X (highlighted with green ring), three-dot; tooltip \"Cancel ubuntu-26.04-desktop-amd64.iso\" appears above the X, overlapping the row above's text (\"...buntu-26.04-desktop-amd64.iso\"). \"44%\" fully visible (\"(4m 53s)\"); \"70%\" below partially cropped. The tooltip overlapping the filename text is a deliberate tooltip, not a defect.\n\n7. **No hover buttons visible** — a confirmation dialog \"Cancel this download?\" with Cancel / Cancel download buttons overlays the list, obscuring the middle rows' right side and any percentage. No percentage numbers visible (covered by dialog). Dialog itself renders cleanly.\n\n8. **Yes** — 2 buttons: bolt, three-dot. \"0%\" fully visible on first row; second row's \"0%\" also visible (progress bar rows below are just cropped). No unexpected overlaps.",
+        "reasoning_content": "Evaluate each.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798161991,
+  "id": "20261225092620bf739ff9c0b64964",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261225092620bf739ff9c0b64964",
+  "usage": {
+    "completion_tokens": 504,
+    "completion_tokens_details": {
+      "reasoning_tokens": 4
+    },
+    "prompt_tokens": 1262,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 1766
+  }
+}

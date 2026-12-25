@@ -413,9 +413,14 @@ kbd {
    full-width progress bar below, spanning the row edge to edge. The
    inline-buttons rework (the owner's spec): the reserved hover-pill gutter
    is RETIRED — every row now carries one four-column geometry, tile / name /
-   action slot / %, with the slot a real 118px grid column (3 × 34px buttons
-   + 2 × 8px gaps) immediately LEFT of the fixed 64px % column, and a 16px
-   right padding after it. Long names ellipsize before the slot (min-width 0
+   action slot / %, with the slot a real 160px grid column (4 × 34px buttons
+   + 3 × 8px gaps — the on-going rows' Pause/Download later/Cancel/More)
+   immediately LEFT of the fixed 64px % column, and a 16px
+   right padding after it. The cancel ask (2026-12-25) widened the lane
+   118px → 160px for the fourth button; one geometry still fits every row,
+   so rows with three buttons (or two) simply right-align inside the wider
+   lane and the % column stays pinned for the whole list. Long names
+   ellipsize before the slot (min-width 0
    + the track's own overflow clip), the % is never covered by anything, and
    completed rows keep the empty % column reserved so the right edge aligns
    across the list. The slot's 34px buttons fit the standing row heights
@@ -423,7 +428,7 @@ kbd {
 .row {
   position: relative;
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) 118px 64px;
+  grid-template-columns: 34px minmax(0, 1fr) 160px 64px;
   align-items: center; column-gap: 12px; row-gap: 5px;
   height: 46px; padding: 0 16px 0 18px;
   border-bottom: 1px solid var(--border);
@@ -496,7 +501,7 @@ kbd {
 .r-text { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; flex: 1 1 auto; }
 .r-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
 /* min-width 0 (was 64px): the inline-buttons geometry pins the right zone
-   (118px slot + 64px %), so the name is the flexing column — it shrinks
+   (160px slot + 64px %), so the name is the flexing column — it shrinks
    all the way down and ellipsizes (never overflows into the slot, at any
    window width) exactly as the owner's spec orders: long names truncate
    BEFORE the action slot. The 4px margin-right on r-lines + the 12px
@@ -665,8 +670,10 @@ kbd {
 
 /* The inline action slot (the owner's spec, superseding the old §4.4
    floating pill outright — that pill is retired with all of its rules): a
-   FIXED 118px grid column immediately left of the % column — 3 × 34px
-   buttons joined by 8px gaps — holding the state's buttons right-aligned,
+   FIXED 160px grid column immediately left of the % column — 4 × 34px
+   buttons joined by 8px gaps (the cancel ask widened it from 118px; one
+   lane for every row, the three-button states right-aligned inside it) —
+   holding the state's buttons right-aligned,
    so More (always the last) sits pinned at the slot's right edge at a
    constant x no matter how many companions the state carries. The slot is
    a transparent lane on the row's own surface (no elevated container, no

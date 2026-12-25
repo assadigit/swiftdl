@@ -1,3 +1,30 @@
+## Inline action slot Session 3 — the owner's cancel ask: the battery, the live set matrix, the geometry, the PIL evidence, two VLM rounds (2026-12-25)
+
+The owner's cancel directive on the shipped v0.13.7 lane. The sandbox
+had recycled an eighth time — the environment rebuilt from zero
+(rustup stable 1.101.0, the same line as the 0.13.7 cut; the 83-deb
+sysroot with gtk/webkit/alsa OK and libdbus-1.a removed; npm ci), the
+clone re-synced from origin (stale remote refs only — `d79453d` →
+`780ab59`, the v0.13.7 release records).
+
+| Check | Result |
+|---|---|
+| Battery BEFORE (HEAD `780ab59`, the v0.13.7 SHA256SUMS fix) | **PASS** — vite build green, npm run check exit 0, tools/test_extension.cjs exit 0, cargo **165/0/11** (app 149, engine 16) — the standing record reproduced on the rebuilt env |
+| Battery AFTER (the change) | **PASS, identical counts** — vite build 607 ms, the new bundle `main-P-QLvclj.js` (the cancel code riding); npm run check exit 0 with **§28 extended green** (the §28(c) cancel-ask group new: the set matrix, the act("delete")/askDelete path, the no-cancel rows, the 160px lane assertion) and §13/§23 updated for the fourth button; test_extension exit 0; cargo **165/0/11** — the no-Rust-change guard (app/ui alone) |
+| The live set matrix (DOM-verified on the mock) | downloading/connecting = [pause, later, **delete**, more]; queued = [startnow, later, **delete**, more]; paused user/globalhold = [resume, later, **delete**, more]; paused shutdown = [resume, **delete**, more]; basket (origin later) = [startnow, more] — **no cancel**; error = [retry, more]; completed = [open, folder, more] |
+| The cancel path, live | the inline x button click opens the exact confirm: title "Cancel this download?", text ""<file>" will stop and its partial data will be deleted.", OK "Cancel download" — riding act("delete") → askDelete → remove, the same path the menu's Cancel download… entry rides |
+| The geometry (live rects, 1440x900) | act 1180–1340 = **160px** (4×34 + 3×8); buttons at 1180/1222/1264/1306, gaps exactly 8px; pct 1356–1416 (the pinned 64px track); 16px before the slot, 16px slot→pct, 16px row right padding; the completed row's 3 buttons right-aligned at 1222/1264/1306 — More at 1340, the same x as the 4-button rows; bar top 190 ≥ buttons' 182 |
+| The narrow 820 floor | lines right 544 vs act left 560 (16px); act 560–720, pct 736–796; every button inside the row; the bar below the buttons; r-lines overflow hidden — no bleed at any width |
+| PIL verification (qa/inline-buttons-1/pil-verify.py) | **PASS all 8 captures** — per-button ink counts: downloading light/dark [48,95,52,36]/[48,84,52,30], queued dark [89,84,52,30], shutdown-paused dark [84,52,30], basket dark [89,30] (2 buttons — no cancel), completed light [120,90,36], error light [172,36], narrow-820 [48,95,52,36]; the % band ink 227–519 on every %-bearing capture — the percentage never covered |
+| VLM round 1 (8 crops) | the 4-button sets read correctly in both themes (pause/clock/X/more; bolt/clock/X/more); the tooltip "Cancel ubuntu-26.04-desktop-amd64.iso" above the x glyph with its focus ring; the dialog renders cleanly; the basket row holds exactly 2 buttons; every % reported fully visible |
+| VLM round 2 (2 crops, the re-takes) | the completed row: 3 buttons, nothing misplaced; the narrow-820: 4 buttons, "65%" fully visible to their right, no overlaps |
+| Operational find (recorded in computed-evidence.json) | the frozen mock knobs (?queue=scheduled/laterset/countdown) never repaint on their own — a headless capture right after focus can catch the slot mid-fade (opacity 0 composited); the settle recipe: focus + a translateZ(0) style nudge + ≥250 ms, retried until PIL-verified (the shutdown capture additionally needs its boot dialog closed first) |
+
+No VLM Critical or Major findings stood: every crop confirmed the
+intended rendering. Evidence pack: qa/inline-buttons-1/ (10 captures,
+computed-evidence.json, pil-verification.json, vlm/ two rounds).
+app/ui alone — zero Rust, zero extension, cargo 165/0/11 unchanged.
+
 ## Inline action slot Session 2 — Release 0.13.7: the battery before and after, the wall, the cross-built installer verified and published (2026-12-25)
 
 The owner's "Push commit release the new version" with the

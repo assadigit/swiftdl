@@ -1,0 +1,128 @@
+{
+  "captured": "2026-12-25",
+  "viewport": "1440x900 (820 for narrow)",
+  "checks": {
+    "hover-downloading-light": {
+      "buttons_ink": [
+        48,
+        95,
+        52,
+        36
+      ],
+      "pct_ink": 510,
+      "verdict": "PASS"
+    },
+    "hover-downloading-dark": {
+      "buttons_ink": [
+        48,
+        84,
+        52,
+        30
+      ],
+      "pct_ink": 423,
+      "verdict": "PASS"
+    },
+    "hover-queued-dark": {
+      "buttons_ink": [
+        89,
+        84,
+        52,
+        30
+      ],
+      "pct_ink": 344,
+      "verdict": "PASS"
+    },
+    "hover-shutdown-paused-dark": {
+      "buttons_ink": [
+        84,
+        52,
+        30
+      ],
+      "pct_ink": 304,
+      "verdict": "PASS"
+    },
+    "hover-basket-dark": {
+      "buttons_ink": [
+        89,
+        30
+      ],
+      "pct_ink": 227,
+      "verdict": "PASS"
+    },
+    "hover-completed-light": {
+      "buttons_ink": [
+        120,
+        90,
+        36
+      ],
+      "pct_ink": null,
+      "verdict": "PASS"
+    },
+    "hover-error-light": {
+      "buttons_ink": [
+        172,
+        36
+      ],
+      "pct_ink": null,
+      "verdict": "PASS"
+    },
+    "narrow-820-light": {
+      "buttons_ink": [
+        48,
+        95,
+        52,
+        36
+      ],
+      "pct_ink": 519,
+      "verdict": "PASS"
+    }
+  },
+  "geometry": {
+    "slot": "160px = 4x34 + 3x8 (live rects: act 1180-1340)",
+    "pct": "1356-1416, pinned 64px track",
+    "gap_before_slot": 16,
+    "gap_slot_to_pct": 16,
+    "row_right_padding": 16,
+    "bar_below_buttons": true,
+    "narrow_820": "slot 560-720, pct 736-796, 16px gaps, all inside row",
+    "sets_verified_live": {
+      "downloading": [
+        "pause",
+        "later",
+        "delete",
+        "more"
+      ],
+      "queued": [
+        "startnow",
+        "later",
+        "delete",
+        "more"
+      ],
+      "paused_user/globalhold": [
+        "resume",
+        "later",
+        "delete",
+        "more"
+      ],
+      "paused_shutdown": [
+        "resume",
+        "delete",
+        "more"
+      ],
+      "paused_later_basket": [
+        "startnow",
+        "more"
+      ],
+      "error": [
+        "retry",
+        "more"
+      ],
+      "completed": [
+        "open",
+        "folder",
+        "more"
+      ]
+    }
+  },
+  "verdict": "PASS"
+}

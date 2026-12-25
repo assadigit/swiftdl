@@ -965,6 +965,15 @@ function updateBar(el: RowEl, it: Item) {
 // More. Every accessible name carries the filename (the owner's example:
 // "Pause Agisoft.Metashape.rar") so a screen reader announces which
 // download the action targets; the same string rides the 400ms tooltip.
+// The owner's cancel ask (2026-12-25): every on-going / in-progress row
+// (connecting, downloading, waiting in queue, paused in the queue — the
+// shutdown-paused included) carries Cancel as a fourth inline button
+// immediately left of More, riding act("delete") — the very path the
+// item menu's "Cancel download…" entry rides — so the destructive
+// confirm ("Cancel this download?" — stop the transfer, delete the
+// partial data) is never bypassed by the shortcut. The parked basket rows
+// (origin "later") stay Start now + More (a parked download is not
+// on-going), and failed/completed rows keep their own sets unchanged.
 function moveLater(ids: number[]) {
   call("move_to_later", { ids }).catch(() => {});
 }
@@ -972,15 +981,20 @@ function actions(it: Item) {
   const b = (a: string, label: string, ic: string) => `<button type="button" data-a="${a}" aria-label="${esc(label)}">${icon(ic)}</button>`;
   const fn = it.filename;
   const more = b("more", `More actions for ${fn}`, "more");
+  // The owner's cancel ask: the x-glyph button on every on-going /
+  // in-progress row, riding the existing delete path (askDelete opens the
+  // "Cancel this download?" confirm for live rows — the same safety the
+  // menu's entry gives, now one hover away).
+  const cancel = b("delete", `Cancel ${fn}`, "x");
   if (it.status === "completed") return b("open", `Open ${fn}`, "open") + b("folder", `Show ${fn} in folder`, "folder") + more;
   if (it.status === "error") return b("resume", `Retry ${fn}`, "retry") + more;
-  if (it.status === "queued") return b("startnow", `Start ${fn} now`, "bolt") + b("later", `Move ${fn} to Download later`, "clock") + more;
+  if (it.status === "queued") return b("startnow", `Start ${fn} now`, "bolt") + b("later", `Move ${fn} to Download later`, "clock") + cancel + more;
   const later = b("later", `Move ${fn} to Download later`, "clock");
-  if (it.status === "downloading") return b("pause", `Pause ${fn}`, "pause") + later + more;
+  if (it.status === "downloading") return b("pause", `Pause ${fn}`, "pause") + later + cancel + more;
   const o = it.pauseOrigin ?? "user";
   if (o === "later") return b("startnow", `Start ${fn} now`, "bolt") + more;
-  if (o === "shutdown") return b("resume", `Resume ${fn}`, "play") + more;
-  return b("resume", `Resume ${fn}`, "play") + later + more;
+  if (o === "shutdown") return b("resume", `Resume ${fn}`, "play") + cancel + more;
+  return b("resume", `Resume ${fn}`, "play") + later + cancel + more;
 }
 function updateRow(el: RowEl, it: Item) {
   el.classList.toggle("sel", state.selected === it.id || state.picked.has(it.id));

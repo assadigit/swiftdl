@@ -1,0 +1,51 @@
+{
+  "captured": "2026-12-25",
+  "session": "inline-buttons-1 — the owner's cancel ask (Session 3 of the inline-buttons line)",
+  "viewport": "1440x900 (normal) / 820x900 (the app's own minWidth)",
+  "geometry_1440": {
+    "slot_track": 160,
+    "slot_rule": "4 x 34px buttons + 3 x 8px gaps (the cancel ask widened the 118px lane)",
+    "row_right_edge": 1432,
+    "percentage_box": { "left": 1356, "right": 1416, "content_width": 60, "track_width": 64 },
+    "buttons": { "size": "34x34", "gap": 8, "first_left": 1180, "more_right": 1340 },
+    "gap_before_slot": 16, "gap_slot_to_pct": 16, "row_right_padding": 16,
+    "grid": "34px minmax(0,1fr) 160px 64px / column-gap 12px / padding 0 16px 0 18px",
+    "completed_row_alignment": "3 buttons right-aligned inside the same 160px lane (1222/1264/1306) — More sits at the same x (1340) as the 4-button rows"
+  },
+  "state_button_sets_verified_live": {
+    "downloading": ["pause", "later", "delete", "more"],
+    "queued": ["startnow", "later", "delete", "more"],
+    "paused_user": ["resume", "later", "delete", "more"],
+    "paused_globalhold": ["resume", "later", "delete", "more"],
+    "paused_shutdown": ["resume", "delete", "more"],
+    "paused_later_basket": ["startnow", "more"],
+    "error": ["retry", "more"],
+    "completed": ["open", "folder", "more"]
+  },
+  "cancel_semantics_verified_live": {
+    "button": "data-a=delete, x glyph, immediately left of More",
+    "accessible_name_and_tooltip": "Cancel ubuntu-26.04-desktop-amd64.iso (the 400ms tip rendered live)",
+    "click_opens": { "title": "Cancel this download?", "text": "“ubuntu-26.04-desktop-amd64.iso” will stop and its partial data will be deleted.", "ok": "Cancel download" },
+    "path": "act('delete') -> askDelete -> call('remove') — the same confirm the menu's Cancel download… entry rides, never bypassed"
+  },
+  "narrow_820": {
+    "slot": [560, 720], "pct": [736, 796],
+    "overlap_checks": { "lines_right_544_vs_act_560": 16, "act_right_720_vs_pct_736": 16, "everything_inside_row": true, "bar_below_buttons": true, "lines_overflow_hidden": true }
+  },
+  "captures": {
+    "hover-downloading-light/dark": "4 buttons, % visible (PIL ink [48,95,52,36] / [48,84,52,30])",
+    "hover-queued-dark": "4 buttons bolt/clock/x/more (PIL [89,84,52,30])",
+    "hover-shutdown-paused-dark": "3 buttons resume/x/more right-aligned (PIL [84,52,30])",
+    "hover-basket-dark": "2 buttons bolt/more — NO cancel on parked rows (PIL [89,30])",
+    "hover-completed-light": "3 buttons open/folder/more (PIL [120,90,36])",
+    "hover-error-light": "2 buttons retry/more (PIL [172,36])",
+    "tooltip-cancel-light": "the 400ms tooltip 'Cancel ubuntu-26.04-desktop-amd64.iso' above the x button with its focus ring",
+    "cancel-dialog-light": "the Cancel this download? confirm opened by the inline button",
+    "narrow-820-light": "4 buttons at the 820px geometry, % clear (PIL [48,95,52,36], pct 519)"
+  },
+  "vlm": {
+    "round1": "8 crops reviewed — the 4-button sets read correctly in both themes, the cancel tooltip above the x glyph with its ring, the dialog renders cleanly, the basket row holds exactly 2 buttons",
+    "round2": "the re-taken completed crop (3 buttons, nothing misplaced) and the narrow-820 crop (4 buttons, % fully visible, no overlaps) confirmed"
+  },
+  "operational_note": "the frozen mock knobs (?queue=scheduled/laterset/countdown) do not repaint on their own — a headless capture taken right after focus can catch the slot mid-fade (opacity 0 composited); the recipe that settles every capture: focus + a style nudge (translateZ(0)) + >=250ms before the shot, retried until PIL-verified — the queued/shutdown/basket/completed captures all took the verified path"
+}
