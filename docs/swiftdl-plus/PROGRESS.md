@@ -375,6 +375,52 @@ app/ui/src/styles.css (the 160px lane + the comments),
 tools/test_download_dialog.cjs (§13/§23/§28), CHANGELOG [Unreleased]
 (the Added entry), qa/inline-buttons-1/ (the evidence pack).
 
+## Inline action slot Session 3.2 — Release 0.13.8 cut on the owner's "then release new version" directive (2026-12-25)
+
+The directive's release half, arriving with the cancel ask shipped and
+pushed (`fa71e0f`, [Unreleased] holding the one Added entry) — a
+patch-level cut on the 0.13.x line, **v0.13.8** (DECISIONS #96 carries
+the full record):
+
+1. **The cut (`2e84579`)** — `scripts/cut-0.13.8.py` (the proven
+   lineage): 13 counted replacements, all exact; the fixture
+   repositioned one version above the app again (**v0.13.9**);
+   CHANGELOG [0.13.8] - 2026-12-25 with the compare-link pair, the one
+   Added entry (the cancel button) moved under the dated heading,
+   [Unreleased] left empty. Battery green before AND after at the
+   identical bundle hash `main-P-QLvclj.js` and cargo 165/0/11 both
+   sides; tag `v0.13.8` (lightweight) pushed with the fetch --ff-only
+   discipline. The wall re-tested fresh at the tag: 422 — **eighteen
+   tags now** (v0.9.9 through v0.13.8).
+2. **The Windows installer cross-built out-of-CI** — the whole
+   environment rebuilt from zero in the eighth-recycle sandbox, two new
+   operational finds recorded (`ln -s` now blocked outright — the
+   unsuffixed LLVM tools ride exec shell wrappers; a detached setsid
+   bash -c does not inherit ~/.cargo/bin — absolute paths required):
+   **SwiftDL_0.13.8_x64-setup.exe, 7,065,941 bytes, sha256
+   1060e4f4fc9482475fddad3b76d11dfde5d46215e46b48e26bf6e6f10ba56b16**,
+   unsigned like the CI default.
+3. **The verification at the 0.13.4+ standard** (`scripts/verify-0.13.8.py`,
+   VERDICT PASS) — the payload same-size with exactly the 3-byte
+   UNK→NSS patch; 18/18 streams byte-present (399,581 B, +17 vs 0.13.7
+   — the cancel UI riding), 16/18 byte-exact paired; the 2 HTMLs
+   verified **DOM-equivalent** after normalizing the codegen's own
+   re-serialization effects (the html-event-stream method — the stronger
+   form of the 0.13.4 token attribution); the extension legs
+   byte-identical/identical with 0.13.8 manifests; every compiled
+   literal present, harshsinghsv absent.
+4. **Published live** — release 496820067 (2026-12-25T01:55:48Z UTC),
+   4 assets, three-way digest agreement on every asset, the create-or-get
+   REST discipline honored, the uploads on the
+   uploads.github.com host. Public re-verification: the unauthenticated
+   download 200 / 7,065,941 B / the same sha; the public SHA256SUMS.txt
+   matching; **`releases/latest` → v0.13.8**. The macOS/Linux installers
+   honestly pending the eighteen-tag wall; the release note carries the
+   honest note updated to eighteen tags.
+
+Records: TEST-RESULTS "Inline action slot Session 3.2", DECISIONS #96,
+NEXT-SESSION rewritten. Engine crate and every identifier untouched.
+
 ## Inline action slot Session 2 — Release 0.13.7 cut on the owner's "Push commit release the new version" directive (2026-12-25)
 
 The owner's directive arriving with the inline-action-slot work shipped

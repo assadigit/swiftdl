@@ -5133,3 +5133,80 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     catch the slot mid-fade — the settle recipe (focus + a translateZ
     style nudge + ≥250 ms, retried until PIL-verified) is now the
     recorded method. Engine crate and every identifier untouched.
+
+96. **Inline action slot Session 3.2 — Release 0.13.8 cut on the owner's
+    "then release new version" directive (2026-12-25).** The directive's
+    release half arriving with the cancel ask already shipped and pushed
+    (`fa71e0f`, [Unreleased] holding the one Added entry) — a patch-level
+    cut on the 0.13.x line: **v0.13.8**. **(a) The cut (`2e84579`)** —
+    `scripts/cut-0.13.8.py` (the 0.13.5/0.13.6/0.13.7 lineage): 13 counted
+    replacements, all exact — the version strings 0.13.7 → 0.13.8 across
+    the five places (workspace Cargo.toml, the three swiftdl-* Cargo.lock
+    blocks, tauri.conf.json, extension/manifest.json), the
+    release_json_maps_to_the_update fixture repositioned one version above
+    the app again (**v0.13.9**), and CHANGELOG **[0.13.8] - 2026-12-25**
+    with the compare-link pair — the one [Unreleased] Added entry (the
+    cancel button) moved under the dated heading, [Unreleased] left empty;
+    residual guard clean; the diff byte-matches the chore shape (6 files,
+    +14/−13). Battery green before AND after with the identical bundle
+    hash `main-P-QLvclj.js` (no frontend source changed at the cut) and
+    cargo **165/0/11** both sides. Tag `v0.13.8` (lightweight, exactly
+    like every prior tag), pushed with the fetch --ff-only discipline.
+    **The wall re-tested fresh at the tag: 422 — the wall now spans
+    EIGHTEEN tags (v0.9.9 through v0.13.8).** **(b) The Windows installer
+    cross-built out-of-CI the 0.13.7 way**, the whole environment rebuilt
+    from zero in the eighth-recycle sandbox with **two new operational
+    finds: the sandbox now blocks `ln -s` outright** — the unsuffixed
+    lld-link/llvm-rc/llvm-ar tools ride small `exec` shell wrappers
+    instead of symlinks (the clang-cl `--driver-mode=cl` wrapper unchanged,
+    LD_LIBRARY_PATH at the LLVM libs still riding for every call), and
+    **a detached `setsid bash -c` does not inherit ~/.cargo/bin** — xwin
+    and the other cargo-driven pieces need absolute paths inside the
+    detached chain. The rest the proven recipe: rustup 1.101.0 + the
+    windows target std, the LLVM 20.1.8 pool walk by URL, xwin 0.10.0 via
+    `cargo install` (1m 50s) with the splat pinned SDK 10.0.26100 /
+    CRT 14.44.17.14 (631 MB), the NSISDIR tree from BOTH the nsis and
+    nsis-common debs (makensis 3.11-1 at the root), the 7z co-location,
+    the pcstub under four names, the toolchain smoke-tested (clang-cl
+    compiled windows.h; lld-link linked a PE32+ x64 exe), the frontend
+    built fresh inside the same detached chain (identical bundle), the
+    cold graph at CARGO_BUILD_JOBS=1. **SwiftDL_0.13.8_x64-setup.exe,
+    7,065,941 bytes (−993 vs 0.13.7), sha256
+    1060e4f4fc9482475fddad3b76d11dfde5d46215e46b48e26bf6e6f10ba56b16**,
+    unsigned like the CI default. **(c) The verification at the 0.13.4+
+    standard** (`scripts/verify-0.13.8.py`, VERDICT PASS): the payload
+    binary the same size as the built exe (24,863,232 — the same size as
+    0.13.7's, the same rustc line) differing at exactly the 3 bytes
+    (20187248–50, U→N — the bundler's own `__TAURI_BUNDLE_TYPE_VAR`
+    patch); **18/18 codegen streams byte-present, 399,581 bytes (+17 vs
+    0.13.7 — the cancel UI riding), 16/18 byte-exact and paired by
+    content hash**; the 2 HTML streams decompressed and verified
+    **DOM-equivalent** after normalizing the codegen's own
+    re-serialization effects (doctype case, whitespace collapse, bare
+    attr quoting, void-tag slash — the html-event-stream method, a
+    stronger form of the 0.13.4 token attribution), no script injected;
+    the chromium leg byte-identical to the tag source, the firefox leg
+    identical (manifest excepted), both manifests 0.13.8, MIME_EXT and
+    the Torrents group in both legs; the compiled literals all present
+    (0.13.8 ×3, com.swiftdl.app, both assadigit/swiftdl URL forms,
+    update-progress, .part, move_to_later, the shutdown warning) and
+    **harshsinghsv absent**. **(d) Published live (latest, release
+    496820067, 2026-12-25T01:55:48Z UTC), 4 assets** — the exe + the
+    extension zip (47,635 B) + the firefox xpi (47,394 B) +
+    SHA256SUMS.txt, the packaging built from the tag source exactly as
+    the extension job would (git archive v0.13.8, the xpi through the
+    workflow's own jq transform), the SHA256SUMS assembled from the
+    API-re-downloaded assets with **three-way digest agreement** (local =
+    re-download = GitHub-reported, every asset), the create-or-get
+    discipline honored (GET by tag → 404 → POST draft → upload →
+    publish), the uploads on the uploads.github.com host, the sums dir
+    holding only the release assets. **Public re-verification: the
+    unauthenticated download 200 / 7,065,941 bytes / the same sha256, the
+    public SHA256SUMS.txt matching, and `releases/latest` → v0.13.8
+    (authenticated).** The macOS/Linux installers honestly pending the
+    eighteen-tag wall; the release note carries the honest note updated
+    to the eighteen tags. Records: TEST-RESULTS "Inline action slot
+    Session 3/3.2", PROGRESS (the two entries), NEXT-SESSION rewritten
+    (the fixture pre-sets v0.13.9, [Unreleased] empty, the wall at
+    eighteen tags); `docs: record Release 0.13.8 (Inline action slot
+    Sessions 3/3.2)`. Engine crate and every identifier untouched.
