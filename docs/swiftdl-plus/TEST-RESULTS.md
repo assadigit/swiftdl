@@ -1,3 +1,24 @@
+## Cross-block drag, paste prompt, multi-row composer — the owner's items C/D/E: the battery, the evidence lane, two VLM rounds (2026-12-25)
+
+The carried-over prompt's Step-0 reconciliation verified items A and B
+already shipped (v0.13.7/v0.13.8, spec-compliant, not redone); this
+session ships C/D/E. The sandbox environment rebuilt per
+SETUP-RUST-ENV.md (rustup stable + the sysroot debs + the
+CARGO_PROFILE_DEV_DEBUG=0 recipe); the battery run fresh at the
+implementation state.
+
+| Check | Result |
+|---|---|
+| Battery (implementation state) | **PASS** — `tsc --noEmit` clean; vite build green (616 ms, bundle `main-CohPRBdp.js`); `npm run check` exit 0 — **26 contract groups** (§19's drag pins amended to the two-live-blocks reality, the four new §29/§29b/§30/§30b/§31 groups green); `node tools/test_filetypes.cjs` exit 0; `node tools/test_extension.cjs` exit 0; cargo **155/0/11** (app 149 + the six cross_block_drag_tests) + 16/0/0 (engine) |
+| The owner's own X/Z/Y case | **PASS, end to end through the mock** — the frozen scheduled preview (three waiting rows X, Z, Y in vector order): dragstart Y, dragover Z's upper half, drop → the list renders X, Y, Z with the real `Queued · #1/#2/#3` chips; the UI-side target also pinned in the §29b matrix (dropPosition 1) and the backend's landing pinned by the Rust tests |
+| The park (C) | **PASS** — indicator label exactly "Move to queue — pauses download" with the drop-above edge; the drop lands `Queued · #1` with the toast "Moved to Queued #1 — the transfer pauses, progress kept" under a pinned max_concurrent=1 ceiling (the freed slot otherwise refills at the next dispatch, honest scheduler behavior, recorded); the pure seat + the data-kept semantics pinned in cross_block_drag_tests |
+| The promote (C) | **PASS, both halves** — indicator label exactly "Start now"; under the pinned full ceiling the drop leaves the row `Queued · #1` with the toast "will download next" (never a bypass); raising the ceiling to 3 starts it at the next dispatch (the queue's own order) — the meta leaves the Queued chip |
+| The keyboard path (C) | **PASS** — the grip's accessible name "Reorder <filename> — drag, or use the arrow keys"; Alt+ArrowDown on the focused grip moves the row and the polite #row-live region announces "moved to position" |
+| The paste prompt (D) | **PASS** — single link: "Link detected" + the "Download link" chip (the .iso extension) + focus on Download now; the all-silence rules: prose around a link, an empty clipboard and Esc dismissal all leave nothing showing; multi-line: "3 links detected" + "Download links"; **Download now adds 3 real items** (rows 9→12 through the mock's now-real add_links) and **Download later parks 2 in the basket** (two Paused rows); §30b runs pastedLinks/classifyLink directly (extension hosts, query strings, magnet/ftp/mixed/absurd-length all null) |
+| The multi-row composer (E) | **PASS** — Add-another ×2 → 3 rows with the live batch summary; a bad row + a duplicate row flag exactly "Not a web, ftp or magnet link" and "Duplicate of row 1" and **block the submit** (dialog open, first bad row focused); fixed rows submit the whole batch (+3 rows, the toast "Adding 3 downloads"); **a 10-line paste into row 1 auto-creates 10 rows with focus on the last**; remove-row works (9 rows, 8 X's, row 1 protected by construction); Enter in the last row appends the next |
+| QA evidence (qa/cross-block-paste-batch-1/) | 17 computed-evidence steps, 0 failed; **13 PIL-verified captures** (all non-blank, luminance std 16–28); two VLM rounds — round 1 (composer errors + the prompt card) and round 2 (the drag pill + the 10-row batch) both **PASS**, no blocking defects; the two recorded finds: the pill's clamped-top placement slightly covers the first row's metadata (a fixed-position pill's owed clamp, recorded), and the stale "0 filled" batch summary (the VLM round-1 find, FIXED with updateBatchSummary and re-captured) |
+| The QA lane's own finds (fixed in this session) | `novalidate` on the composer's form — native type=url/required constraint validation silently blocked a batch submit over one invalid row before the per-row message could show; the batch summary's filled count re-derived on every keystroke |
+
 ## Inline action slot Session 3.2 — Release 0.13.8: the battery before and after, the wall, the cross-built installer verified and published (2026-12-25)
 
 The owner's "then release new version" with the cancel ask shipped and

@@ -5210,3 +5210,127 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     (the fixture pre-sets v0.13.9, [Unreleased] empty, the wall at
     eighteen tags); `docs: record Release 0.13.8 (Inline action slot
     Sessions 3/3.2)`. Engine crate and every identifier untouched.
+97. **The cross-block drag — the owner's 2026-12-25 ask, item C (rows
+    within — and between — the Downloading and Queued parts of the
+    list).** The v0.12.0 reorder stays intact for waiting rows
+    (reorder_queue, the grip, the green insertion edges); the rework
+    widens the drag surface to the TWO live blocks and adds the two
+    crossings, one backend authority each. **(a) The park — a
+    transferring row dropped into the waiting block** (`park_to_queue`):
+    the stop rides the running task's cancel token with the new
+    `PauseOrigin::Queue`, whose landing rule in `pause_lands` is
+    `LandsAs::Queued` — the item lands back in the waiting line through
+    `finish()` at the seat `park_into_queued` prepared under the same
+    mutex (the move_to_later precedent: an item shows Queued only after
+    its transfer really stopped; the pure seat never flips the status).
+    The partial data is KEPT — only Cancel's confirm deletes it — and the
+    resumed transfer continues from the saved ranges, exactly like a
+    paused one. **(b) The promote — a waiting row dropped into the
+    running block** (`promote_to_active`): `promote_toward_active` seats
+    the item at the dropped display position among the transferring rows
+    AND never behind another waiter (the insertion point clamps to the
+    first other waiting item — Start now's own front-of-queue truth),
+    then the scheduler is nudged: a free slot starts it at once, a full
+    ceiling honestly leaves it first in line ("will download next") —
+    never a bypass of the global ceiling, the schedule or the manual
+    hold, exactly the Start-now semantics the inline buttons ride.
+    **(c) The running-block display reorder** (`reorder_active_items`
+    through `reorder_active`): display order only — nothing cancelled,
+    nothing started, the waiting priority untouched, the arrangement
+    persisting with the record. **(d) The UI**: `dragStatus` captures the
+    drag's origin block as the INTENT, so a state that changed mid-drag
+    resolves to the honest refusal ("started downloading — order kept" /
+    "is no longer transferring — order kept"), never, say, parking a
+    download that started on its own after the drag began; the
+    insertion edge labels the two crossings ("Move to queue — pauses
+    download", "Start now" — the #drag-label pill, position-only, no
+    animation, reduced-motion a non-event); paused/failed/completed rows
+    are not drag sources or drop targets; the grip's accessible name
+    carries the filename ("Reorder <file> — drag, or use the arrow
+    keys"); Alt+ArrowUp/Down moves the focused row within its block and
+    every surface (drag, Alt+arrows, grip arrows, Move up/down) announces
+    through one polite #row-live region. §19's waiting-only pins amended
+    the §28-supersession way; §29/§29b added (source + the pure-helper
+    matrix incl. the owner's own X/Z/Y case: dropping Y on Z lands X, Y,
+    Z); the Rust core pinned by `cross_block_drag_tests` (155/0/11).
+    Verified: qa/cross-block-paste-batch-1 (17 computed-evidence steps,
+    13 PIL-verified captures, two VLM rounds — the pill "slightly covers
+    the underlying row's progress metadata" per the round-2 review, the
+    clamped-top placement the fixed-position pill owes the first row;
+    recorded, not papered over). Honest deviations: the park's "demote to
+    queued" is a real waiting seat (a parked item resumes in queue
+    order), not a manual pause — the owner's "equivalent to Pause" is
+    carried by the partial-data-kept semantics, the label and the stop,
+    and a park's freed slot may refill at the next dispatch exactly as
+    the queue's own order dictates (the QA pass pins the parked state
+    under a pinned ceiling to show the seat itself).
+98. **The paste prompt — the owner's Ctrl+V ask, item D (global
+    direct-link detection).** The old window-level paste listener (any
+    first URL → the composer) is retired; the new one runs
+    `pastedLinks` (pure, util.ts): one http(s) URL, or multi-line text
+    where EVERY non-empty line is one — anything else (mixed text, prose
+    around a link, magnet:/ftp: (a future extension, honestly noted in
+    the util doc), an empty or unreadable clipboard, an absurd length)
+    is COMPLETELY silent, never a guess. Suppressed while any dialog is
+    open or an editable field (input/textarea/select/contenteditable)
+    is focused — the Add dialog handles its own paste. The prompt
+    (#paste-prompt) is a NON-MODAL role=dialog card at the toasts'
+    corner: the URL preview (or "N links detected"), the classification
+    LABEL (classifyLink, pure — "Download link" for common download
+    extensions or the known direct-download hosts: releases/download,
+    dl.dropboxusercontent.com, drive.google.com/uc, docs.google.com,
+    sourceforge.net, mediafire.com, cdn.discordapp.com; plain "Link"
+    otherwise — a label only, both actions always offered), and the Add
+    dialog's own two choices: **Download now** (add_links, started) and
+    **Download later** (add_links later:true — the batch born into the
+    queue's later basket, the composer's own Download-later choice
+    applied at once). Focus lands on the primary action; Esc (layered
+    after any open menu), click-away and the × dismiss; NO auto-dismiss;
+    a re-paste replaces the content. `add_links` gains the `later` flag
+    (video/torrent links keep their own window either way — a quality
+    or file choice is a per-window question); `add_quiet` takes the
+    start flag; the mock's add_links stub became a real item creator so
+    the preview and the QA lane exercise the real flow. §30/§30b added
+    (source + the pastedLinks/classifyLink matrix). Honest deviation:
+    "Queue for later" is the app's established "Download later" basket
+    semantics (the add flow's own now-vs-queue choice, verified in
+    Step 0 as the spec directed) — a full-URL batch joins the waiting
+    queue through Download now exactly as the Add dialog's Download
+    button does when the ceiling is full.
+99. **The multi-row batch composer — the owner's "another link" ask,
+    item E.** The composer grows rows: **Add another link** appends a
+    focused row (soft cap 50, the button resting disabled at it), every
+    extra row removable except the protected last (row 1 carries no X by
+    construction), a multi-line paste into any row SPLITTING across rows
+    starting there (N lines fill N rows, creating what is missing; focus
+    on the last; a 10-line paste = 10 rows — pinned in the QA evidence),
+    Enter in a filled row appending the next row, Shift+Enter (and the
+    standing Ctrl+Enter) submitting, Tab moving natively. With one row
+    the single-file behavior stands EXACTLY (probe, chips, filename,
+    folder, mirrors, checksum, both buttons); with more the dialog
+    becomes a batch — #add-file/#add-chips/the Advanced disclosure hide,
+    the batch summary states the truth live ("N link rows · M filled —
+    each file's name and folder come from its server"), and submitAdd
+    validates every row: not a web/ftp/magnet link → "Not a web, ftp or
+    magnet link"; a URL already seen → "Duplicate of row N" (1-based);
+    any flag blocks the submission (the first bad row focused) until
+    fixed or removed — the classic, predictable block, a "submit valid
+    only" mode left for a future pass; the whole batch then rides the
+    dialog's existing Download/Download-later choice through the one
+    add_links(later) lane. Two honest fixes found by the QA lane itself:
+    the form now carries `novalidate` — native type=url/required
+    constraint validation silently blocked a batch submit over one
+    invalid row BEFORE the per-row message could show (the composer's
+    own validation paths govern; the single-row path was never reachable
+    with an invalid URL, its probe gate owning that), and the batch
+    summary's filled count re-derives on every keystroke (the VLM
+    round-1 find: a stale "0 filled" over filled rows). The old
+    immediate add_links on a multi-line paste is retired with the split
+    (reviewed before anything is added); the one-line [01-50] pattern
+    keeps its old immediate expansion in single-row mode, and a batch
+    submit still expands patterns server-side. probe() carries a batch
+    guard and renderComposerMode bumps add.seq so a late probe result
+    never writes the hidden file block. §31 added (source contract);
+    the QA evidence pins the acceptance set end to end (rows grow,
+    10-line split, errors block, fixed batch adds 3, remove-row,
+    last-row protection, Enter appends).

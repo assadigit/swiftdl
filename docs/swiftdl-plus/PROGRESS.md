@@ -328,6 +328,69 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | Post-plan owner-directed | 12.1 Classic striped progress bar | **Complete** (this commit — the striped pack, on top of 11.5's RM fix / 0.9.4: the per-download window's bar becomes the classic macOS striped treatment — emerald #168C50 base, #35C879/#239F5D 135deg bands crawling exactly one 30px period per 1s, no wave/reflection/glow; paused amber + failed red as static stripes; queued/done untouched; the indeterminate band kept the clean flat idiom; CSS + §17 contract rewrite; VLM SHIP 0C/0M confirmed after triage) |
 
 
+## Cross-block drag, paste prompt, multi-row composer — the owner's 2026-12-25 batch, items C/D/E (2026-12-25)
+
+The owner's carried-over implementation prompt (the full context block,
+resolved against the repo's own record: items A and B were found already
+shipped in v0.13.7/v0.13.8 — the inline action slot and the cancel ask —
+verified spec-compliant rather than redone). This session ships the three
+new asks in one lane (the Session-13 three-part precedent), all verified
+in one QA pass:
+
+1. **C — the cross-block drag** (DECISIONS #97): rows within — and
+   between — the transferring and waiting blocks. The park
+   (`park_to_queue`) stops a transferring row like a pause (partial data
+   kept) through `PauseOrigin::Queue`'s `LandsAs::Queued` rule and lands
+   it in the waiting line at the dropped seat; the promote
+   (`promote_to_active`) seats a waiting row at the dropped display
+   position AND the front of the queue, then nudges the scheduler (a full
+   ceiling leaves it "will download next" — never a bypass); the running
+   block reorders display-only (`reorder_active`). The insertion edge
+   labels both crossings ("Move to queue — pauses download" / "Start
+   now"), `dragStatus` keeps the drag's intent against mid-drag races,
+   Alt+arrows + the grip + the menu all move rows within their block
+   through one live region, and the order persists with the queue.
+   §19's waiting-only pins amended; §29/§29b + the Rust
+   `cross_block_drag_tests` added (the owner's own X/Z/Y case pinned:
+   dropping Y on Z lands X, Y, Z).
+2. **D — the paste prompt** (DECISIONS #98): pasting one http(s) link —
+   or all-URL multi-line text — outside any editable field and dialog
+   opens the non-modal #paste-prompt: the URL preview (or "N links
+   detected"), the classification label ("Download link" for extensions
+   and known direct-download hosts, plain "Link" otherwise), and the Add
+   dialog's own two choices — Download now (started) / Download later
+   (the basket) through `add_links(later)`. Everything else silent
+   (mixed text, prose, magnet:/ftp: — a future extension, empty
+   clipboard); Esc/click-away/× dismiss; no auto-dismiss. The old
+   first-URL-opens-composer listener retired; the mock's add_links stub
+   became a real creator. §30/§30b added.
+3. **E — the multi-row batch composer** (DECISIONS #99): "Add another
+   link" + multi-line paste split grow up to 50 rows (the last one
+   protected), Enter appends / Shift+Enter submits, per-row submit
+   validation (invalid + "Duplicate of row N") blocks until fixed or
+   removed, and the batch rides the dialog's existing Download /
+   Download-later choice through the one batch lane; one row keeps the
+   exact single-file behavior. Two QA-lane finds fixed honestly:
+   `novalidate` on the form (native type=url constraint validation
+   silently blocked batch submits before the per-row message could
+   show) and the live filled-count in the batch summary. §31 added.
+4. **QA (qa/cross-block-paste-batch-1/)** — 17 computed-evidence steps
+   all green (the park's landing under a pinned ceiling, the promote's
+   full-ceiling "will download next" + start-when-free, the X/Z/Y case,
+   Alt+arrow + live region, the prompt's appearance/silence/both
+   actions, the composer's grow/split/block/submit/remove/protection
+   set), 13 PIL-verified captures, two VLM rounds (both PASS; the
+   pill-covers-metadata placement on the first row recorded, the stale
+   filled-count found and fixed).
+5. **Battery green both sides** — build 616 ms, tsc clean, check exit 0
+   (26 contract groups incl. the four new §29–§31 groups), extension
+   exit 0, cargo **155/0/11** (149 + the six cross-block tests) +
+   16/0/0 on the env rebuilt per SETUP-RUST-ENV.md (rustup stable,
+   sysroot debs, the CARGO_PROFILE_DEV_DEBUG=0 recipe).
+
+Records: DECISIONS #97/#98/#99, TEST-RESULTS (the session's row),
+NEXT-SESSION rewritten ([Unreleased] holding the three entries).
+
 ## Inline action slot Session 3 — the owner's cancel ask: the fourth button on every on-going/in-progress row (2026-12-25)
 
 The owner's word arriving on the shipped-and-released v0.13.7 lane:
