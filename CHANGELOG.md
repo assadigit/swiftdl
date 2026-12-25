@@ -4,6 +4,61 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Download rows can now be dragged within — and between — the
+  transferring and waiting parts of the list.** Waiting rows were already
+  reorderable among themselves; now a transferring row can also be dropped
+  into the waiting line — it pauses the way Pause does (its partial data
+  is kept, never discarded) and lands in the waiting line at the dropped
+  position, so the queue resumes it in its own order — and a waiting row
+  can be dropped among the transferring rows, which seats it there and
+  starts it now when a slot is free, or leaves it first in line with a
+  "will download next" when the maximum simultaneous downloads is reached.
+  A drop that crosses between the two parts labels what it means — "Move
+  to queue — pauses download", "Start now" — so a status change is never a
+  surprise; within the transferring part a move changes the display order
+  only (concurrent transfers keep running), and within the waiting part
+  the real start order changes as before. The drag handle and the menu's
+  Move up / Move down follow their own part of the list, Alt+ArrowUp /
+  Alt+ArrowDown moves the focused row, every completed move is announced
+  politely to screen readers, and a row whose state changed mid-drag is
+  refused with an honest note instead of a corrupted order. The new
+  arrangement persists with the queue, like every reorder before it.
+- **The New download dialog can hold a whole batch of links at once.**
+  **Add another link** appends a new link row (already focused, up to
+  50), and pasting a multi-line list of links into any row splits it
+  across rows starting there — a 10-line paste becomes 10 rows, with the
+  focus landing on the last one. With more than one row the dialog
+  becomes a batch add: each row is validated on submit, a row that isn't
+  a web, ftp or magnet link — or one that duplicates an earlier row
+  ("Duplicate of row 3") — is flagged in red and nothing is added until
+  it is fixed or removed, while the two standing buttons apply the
+  dialog's existing Download / Download later choice to every valid row at
+  once. Enter in a filled row adds the next row, Shift+Enter (or the
+  Download button) submits, and every row but the last can be removed.
+  With a single row the dialog behaves exactly as it always has — file
+  details, category, folder, mirrors and checksum included.
+
+### Changed
+- **Pasting a link anywhere outside a text field now shows a small
+  non-modal offer instead of opening the New download window.** Pasting
+  one http(s) link — or several lines where every line is one — shows the
+  URL (or "3 links detected") with a label: "Download link" when it
+  points at a file (a common download extension or a known
+  direct-download host like a GitHub releases/download link, Dropbox's
+  direct host, Drive, SourceForge or MediaFire), plain "Link" otherwise —
+  either way both actions are offered. **Download now** adds and starts
+  the link(s) right away; **Download later** parks the batch in the
+  queue's Download-later basket — the two choices the New download dialog
+  itself offers, applied without opening it. Anything else stays
+  completely silent: prose around a link, mixed text, magnet or ftp
+  links (a possible future addition, honestly noted), an empty clipboard.
+  Esc, clicking away, or the × closes the offer — it never dismisses
+  itself — and the New download window stays one Ctrl N away for picking
+  a folder, a category or a checksum.
+
 ## [0.13.8] - 2026-12-25
 
 ### Added

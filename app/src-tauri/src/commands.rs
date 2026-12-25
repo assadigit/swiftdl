@@ -407,6 +407,36 @@ pub fn reorder_queue(m: Mgr, id: u64, pos: usize) -> Result<usize, String> {
     m.reorder_queue(id, pos)
 }
 
+/// (the cross-block drag, part 1) A transferring download dropped into the
+/// waiting block: stops like a pause — the partial data KEPT, never
+/// discarded — and lands back in the waiting line at the dropped
+/// position, so the queue's own dispatch resumes it in order. The manager's
+/// state under its lock is the authority; an item shows Queued only after
+/// its transfer really stopped (the move_to_later precedent).
+#[tauri::command]
+pub fn park_to_queue(m: Mgr, id: u64, pos: usize) -> Result<usize, String> {
+    m.park_to_queue(id, pos)
+}
+
+/// (the cross-block drag, part 2) A waiting download dropped into the
+/// running block: Start now's own truth — the dropped display position
+/// among the transferring rows, the front of the waiting queue, then a
+/// scheduler nudge; the global ceiling keeps gating (a full ceiling
+/// leaves it "will download next"). Returns whether it started.
+#[tauri::command]
+pub fn promote_to_active(m: Mgr, id: u64, pos: usize) -> Result<bool, String> {
+    m.promote_to_active(id, pos)
+}
+
+/// (the cross-block drag, part 3) Reorder within the running block —
+/// display order only: the moved item keeps transferring, nothing is
+/// cancelled or started, the waiting priority is untouched, and the new
+/// arrangement persists with the record.
+#[tauri::command]
+pub fn reorder_active(m: Mgr, id: u64, pos: usize) -> Result<usize, String> {
+    m.reorder_active(id, pos)
+}
+
 /// Session 5 (queue-control pack, model doc §8 "Cancel/postpone"): the
 /// countdown warning's Cancel — removes only the shutdown hold, restores
 /// the pre-operation state (a manual pause stays) and disarms the passed
@@ -444,10 +474,14 @@ pub fn set_url(m: Mgr, id: u64, url: String) -> Result<(), String> {
     m.set_url(id, &url)
 }
 
-/// Adds every link in pasted text (lists and `[01-50]` patterns). Returns how many.
+/// Adds every link in pasted text (lists and `[01-50]` patterns), each
+/// probed and started right away — or, when `later` is set, parked in the
+/// queue's Download-later basket (the Add dialog's two submit choices
+/// applied to a batch, the cross-block/paste lanes share it). Returns
+/// how many.
 #[tauri::command]
-pub fn add_links(m: Mgr, text: String) -> usize {
-    m.add_links(&text)
+pub fn add_links(m: Mgr, text: String, later: bool) -> usize {
+    m.add_links(&text, later)
 }
 
 #[tauri::command]

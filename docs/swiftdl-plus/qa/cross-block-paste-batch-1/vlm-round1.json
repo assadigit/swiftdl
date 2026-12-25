@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**(1) Image 1:** Yes — there are multiple link input rows (the summary bar says \"3 link rows · 0 filled\"; two error rows plus an empty field above). Yes — red error text appears under rows (\"Not a web, ftp or magnet link\" and \"Duplicate of row 1\"), and the errored fields have red rings/borders. No overlap or misalignment in the dialog itself; layout looks clean. Minor note: the placeholder/filled text \"https://example.com/one.\" appears truncated with a period, but no clipping of the inputs.\n\n**(2) Image 2:** Yes — the bottom-right card is readable: title \"Link detected\", a green \"Download link\" chip, a URL line (wrapping to two lines), and two buttons: \"Download later\" and \"Download now\". Nothing is clipped or overlapping; the card sits cleanly in the corner.\n\n**(3) Defects:** No broken text, overlaps, or cut-off buttons in either image. Only cosmetic observations: the truncated \"https://example.com/one.\" text in image 1's fields, and error text truncation \"link may have ex…\" in the background list rows (by design, likely). Both pass QA visually.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798214425,
+  "id": "202612260000205e464fbe3ea6419b",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612260000205e464fbe3ea6419b",
+  "usage": {
+    "completion_tokens": 256,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 3635,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 3891
+  }
+}

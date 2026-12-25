@@ -4,7 +4,7 @@
 import "./styles.css";
 import { invoke, listen, currentWindow, $ } from "./api";
 import type { Item, Settings, IntegrationStatus, BrowserStatus, Incoming, ProbeInfo, Header, Status, Commands, UpdateInfo, PhoneLink } from "./api";
-import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, fmtNextStart, inProgressView, laterView, laterable, unifiedOrder, queuePositions, dropPosition, stepPosition, localInputOf, parseLocalInput, shutdownProblem, shutdownHint, shutdownWarningText, countdownText, reviewLabels } from "./util";
+import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, fmtNextStart, inProgressView, laterView, laterable, unifiedOrder, queuePositions, dropPosition, stepPosition, parkPosition, promotePosition, activeDropPosition, activeStepPosition, pastedLinks, classifyLink, localInputOf, parseLocalInput, shutdownProblem, shutdownHint, shutdownWarningText, countdownText, reviewLabels } from "./util";
 import type { Category, FileTypeGroup, QueuePending } from "./util";
 import { pushSample, pruneSamples, windowSamples, windowPeak, WINDOW_MS } from "./history";
 import type { Sample } from "./history";
@@ -1002,14 +1002,19 @@ function updateRow(el: RowEl, it: Item) {
   // steps down to the secondary text ramp — still 7.0:1 light / 5.7:1 dark on
   // the row surface, so it stays comfortably legible.
   el.classList.toggle("done", it.status === "completed");
-  // Session 3 (spec §4.3): only waiting rows carry the drag affordance —
-  // the grip and the native draggable flag arrive and leave with the
-  // waiting state, so an active, paused, failed or finished row can never
-  // start a reorder drag (and a row that started mid-drag loses its own
-  // handle on the next authoritative render).
+  // The cross-block drag (the owner's 2026-12-25 ask): the reorder
+  // affordance rides BOTH live blocks — the waiting rows (the queue's own
+  // priority, unchanged since the queue-control pack) and the
+  // transferring rows (the display order + the two block-crossing
+  // drops). Paused, failed and finished rows keep no affordance: they
+  // are not part of either block, and a row whose state changed mid-drag
+  // loses its own handle on the next authoritative render.
+  const reorderable = it.status === "queued" || it.status === "downloading";
   const handle = el.firstElementChild as HTMLElement;
-  handle.hidden = it.status !== "queued";
-  el.draggable = it.status === "queued";
+  handle.hidden = !reorderable;
+  handle.setAttribute("aria-label", `Reorder ${it.filename} — drag, or use the arrow keys`);
+  handle.title = `Reorder ${it.filename} — drag, or use the arrow keys`;
+  el.draggable = reorderable;
   (el.children[1] as HTMLElement).title = it.category;
   // The family glyph renders in the row tile's neutral muted grey
   // (owner decision, DECISIONS.md #39 — per-category colour tints were
@@ -1669,11 +1674,19 @@ async function downloadNext(it: Item) {
 // position from the authoritative array (stepPosition / dropPosition in
 // util.ts) — so no display arrangement (view filter, search, the unified
 // block order itself) can ever leak into the execution priority.
+// The cross-block drag (the owner's 2026-12-25 ask) adds three siblings
+// beside reorder_queue — the park (a transferring download dropped into
+// the waiting block: it pauses like a pause, its partial data kept, and
+// lands in the waiting line at the dropped position), the promote (a
+// waiting download dropped into the running block: Start now's truth,
+// the max-concurrent ceiling respected — a full ceiling leaves it "will
+// download next") and the running-block display reorder (concurrent
+// transfers keep transferring) — with the same one-authority shape.
 async function moveTo(it: Item, pos: number | null, silent = false) {
   if (pos === null) return; // not waiting, or already at the edge — nothing to ask
   try {
     const landed = await invoke("reorder_queue", { id: it.id, pos });
-    if (!silent) toast(`Moved to Queued #${landed + 1}`, "ok");
+    if (!silent) { toast(`Moved to Queued #${landed + 1}`, "ok"); announceMove(it, landed + 1, state.items.filter((i) => i.status === "queued").length); }
   } catch (e) {
     // The refusal is the race answer: the item stopped waiting (it started
     // while the drag or the menu was open) — the queue kept its order.
@@ -1681,20 +1694,81 @@ async function moveTo(it: Item, pos: number | null, silent = false) {
   }
 }
 const moveBy = (it: Item, delta: 1 | -1) => moveTo(it, stepPosition(state.items, it.id, delta));
-// The drag wire: only a waiting row ever starts a drag (updateRow clears
-// draggable with the waiting state); the drop target must be a waiting
-// row too. The custom MIME type keeps the app's own dragged-URL overlay
+// The cross-block siblings: the display move rides reorder_active; the
+// two block-crossing drops ride park_to_queue / promote_to_active. Each
+// computes its target from the authoritative array through the pure
+// helpers in util.ts, and the backend's refusal is the race answer.
+async function moveActive(it: Item, pos: number | null, silent = false) {
+  if (pos === null) return;
+  try {
+    const landed = await invoke("reorder_active", { id: it.id, pos });
+    if (!silent) { toast("Moved — the transfer keeps running", "ok"); announceMove(it, landed + 1, state.items.filter((i) => i.status === "downloading").length); }
+  } catch (e) { toast(esc(String(e)), "err"); }
+}
+const moveActiveBy = (it: Item, delta: 1 | -1) => moveActive(it, activeStepPosition(state.items, it.id, delta));
+async function parkToQueue(it: Item, pos: number | null) {
+  if (pos === null) return;
+  try {
+    const landed = await invoke("park_to_queue", { id: it.id, pos });
+    toast(`Moved to Queued #${landed + 1} — the transfer pauses, progress kept`, "ok");
+    announceMove(it, landed + 1, state.items.filter((i) => i.status === "queued").length);
+  } catch (e) { toast(esc(String(e)), "err"); }
+}
+async function promoteToActive(it: Item, pos: number | null) {
+  if (pos === null) return;
+  try {
+    const started = await invoke("promote_to_active", { id: it.id, pos });
+    toast(started ? `Started ${it.filename}` : `${it.filename} will download next`, started ? "dl" : "ok");
+  } catch (e) { toast(esc(String(e)), "err"); }
+}
+// One polite live region announces every completed move — the drag, Alt +
+// arrows, the grip's arrows, the menu's Move up/Move down: the row, its
+// landed position and its block's size, once per move.
+function announceMove(it: Item, oneBased: number, of: number) {
+  $("row-live").textContent = `${it.filename} moved to position ${oneBased} of ${of}`;
+}
+// The drag wire: a waiting OR transferring row can start a drag (updateRow
+// clears the flag with the state); the drop target must be a row of the
+// same two live blocks — paused, failed and finished rows are not drop
+// targets. The custom MIME type keeps the app's own dragged-URL overlay
 // out of it, and every drag state is cleared in endDrag — on drop, on
 // dragend (cancel) and on the render that follows a backend push.
+// `dragStatus` remembers which block the drag started in: the INTENT the
+// drop resolves against, so a download that changed state mid-drag falls
+// to the honest race answer (never, say, parking a download that started
+// on its own after the drag began).
+let dragStatus: "queued" | "downloading" | null = null;
 function endDrag() {
   dragId = null;
+  dragStatus = null;
+  hideDragLabel();
   for (const el of $("rows").querySelectorAll(".dragging, .drop-above, .drop-below")) el.classList.remove("dragging", "drop-above", "drop-below");
 }
+// The semantic label (the owner's rule: a cross-block drop announces
+// itself, so a status change is never a surprise): a small pill pinned
+// above the insertion edge — "Move to queue — pauses download" when a
+// transferring row is dragged into the waiting block, "Start now" when a
+// waiting row is dragged into the running one. Within one block the
+// green insertion line alone stays (the v0.12.0 language). Position-only
+// and never animating: reduced motion changes nothing about it.
+let dragLabel: HTMLElement | null = null;
+function showDragLabel(anchor: HTMLElement, dragged: Item, anchorIt: Item) {
+  const intoQueue = dragged.status === "downloading" && anchorIt.status === "queued";
+  const intoActive = dragged.status === "queued" && anchorIt.status === "downloading";
+  if (!intoQueue && !intoActive) return hideDragLabel();
+  if (!dragLabel) { dragLabel = document.createElement("div"); dragLabel.id = "drag-label"; dragLabel.setAttribute("aria-hidden", "true"); document.body.append(dragLabel); }
+  dragLabel.textContent = intoQueue ? "Move to queue — pauses download" : "Start now";
+  const r = anchor.getBoundingClientRect();
+  dragLabel.style.left = `${Math.max(6, Math.min(r.left + 10, innerWidth - dragLabel.offsetWidth - 6))}px`;
+  dragLabel.style.top = `${Math.max(6, r.top - dragLabel.offsetHeight - 6)}px`;
+}
+function hideDragLabel() { dragLabel?.remove(); dragLabel = null; }
 $("rows").addEventListener("dragstart", (e) => {
   const r = target(e).closest<HTMLElement>(".row");
   const it = r ? byId(Number(r.dataset.id)) : undefined;
-  if (!r || !it || it.status !== "queued" || !e.dataTransfer) { e.preventDefault(); return; } // waiting rows only
+  if (!r || !it || (it.status !== "queued" && it.status !== "downloading") || !e.dataTransfer) { e.preventDefault(); return; } // the two live blocks only
   dragId = it.id;
+  dragStatus = it.status;
   e.dataTransfer.setData(DRAG_MIME, String(it.id));
   e.dataTransfer.effectAllowed = "move";
   r.classList.add("dragging");
@@ -1704,11 +1778,13 @@ $("rows").addEventListener("dragover", (e) => {
   for (const el of $("rows").querySelectorAll(".drop-above, .drop-below")) el.classList.remove("drop-above", "drop-below");
   const r = target(e).closest<HTMLElement>(".row");
   const it = r ? byId(Number(r.dataset.id)) : undefined;
-  if (!r || !it || it.status !== "queued") { e.dataTransfer.dropEffect = "none"; return; } // waiting rows only
+  if (!r || !it || (it.status !== "queued" && it.status !== "downloading")) { e.dataTransfer.dropEffect = "none"; hideDragLabel(); return; } // the two live blocks only
   e.preventDefault();
   e.dataTransfer.dropEffect = "move";
   const rect = r.getBoundingClientRect();
   r.classList.add(e.clientY > rect.top + rect.height / 2 ? "drop-below" : "drop-above");
+  const dragged = byId(dragId);
+  if (dragged) showDragLabel(r, dragged, it);
 });
 $("rows").addEventListener("drop", async (e) => {
   if (dragId === null) return;
@@ -1717,13 +1793,25 @@ $("rows").addEventListener("drop", async (e) => {
   const below = r?.classList.contains("drop-below") ?? false;
   const dragged = byId(dragId);
   const anchor = r ? byId(Number(r.dataset.id)) : undefined;
+  const intent = dragStatus;
   endDrag();
-  if (!r || !dragged || !anchor) return;
-  // The race guard (model doc §6): if the dragged download started while
-  // the drag was in flight, there is nothing to reorder — the backend
-  // would refuse it anyway; the local check just keeps the toast honest.
-  if (dragged.status !== "queued") { toast(`${dragged.filename} started downloading — order kept`, "err"); return; }
-  await moveTo(dragged, dropPosition(state.items, dragged.id, anchor.id, below));
+  // A drop outside the live blocks — or on the row itself — is a no-op.
+  if (!r || !dragged || !anchor || intent === null || dragged.id === anchor.id) return;
+  // The four resolutions, by the drag's own origin block and the anchor's
+  // live state: the authoritative array decides, and a state that changed
+  // mid-drag falls to the command's own refusal with an honest toast.
+  if (intent === "queued") {
+    // The race guard (model doc §6): a waiting row that started mid-drag
+    // has nothing to reorder or promote — the order it would have written
+    // never happens.
+    if (dragged.status !== "queued") { toast(`${dragged.filename} started downloading — order kept`, "err"); return; }
+    if (anchor.status === "queued") return void moveTo(dragged, dropPosition(state.items, dragged.id, anchor.id, below));
+    if (anchor.status === "downloading") return void promoteToActive(dragged, promotePosition(state.items, dragged.id, anchor.id, below));
+    return;
+  }
+  if (dragged.status !== "downloading") { toast(`${dragged.filename} is no longer transferring — order kept`, "err"); return; }
+  if (anchor.status === "downloading") return void moveActive(dragged, activeDropPosition(state.items, dragged.id, anchor.id, below));
+  if (anchor.status === "queued") return void parkToQueue(dragged, parkPosition(state.items, dragged.id, anchor.id, below));
 });
 $("rows").addEventListener("dragend", endDrag);
 // A link that expired: copy the fresh one, then this carries on where it stopped.
@@ -1747,14 +1835,16 @@ function itemMenu(it: Item, x: number, y: number, above = false, invoker?: HTMLE
     // where the row pill offers it, so the two surfaces never disagree.
     { icon: "clock", label: "Move to Download later", enabled: laterable(it), run: () => moveLater([it.id]) },
     { icon: "retry", label: "Start over", enabled: it.status === "error" && !it.format && !it.torrentFiles, run: () => restart([it.id]) },
-    // Session 3 (spec §4.3): the queue-ordering actions, waiting rows
-    // only — Move up / Move down ride the same reorder_queue command as
-    // drag-and-drop, and Download next stays the retained move-to-front
-    // (the pack's "Move to front / Download next" pair, one behavior).
-    // The enablement reads the real waiting positions (qpos), so the
-    // entries grey out at the queue's edges.
-    { icon: "chevUp", label: "Move up", enabled: it.status === "queued" && queuePos(it) > 1, run: () => moveBy(it, -1) },
-    { icon: "chevDown", label: "Move down", enabled: it.status === "queued" && queuePos(it) < state.items.filter((i) => i.status === "queued").length, run: () => moveBy(it, 1) },
+    // Session 3 (spec §4.3) + the cross-block rework: Move up / Move down
+    // ride the same command drag-and-drop resolves to within the row's
+    // OWN block — reorder_queue for waiting rows (the real priority),
+    // reorder_active for transferring rows (display order, the transfer
+    // keeps running) — and Download next stays the retained move-to-front
+    // (waiting rows only). The enablement reads the real waiting
+    // positions (qpos) or the running block's size, so the entries grey
+    // out at the block's edges.
+    { icon: "chevUp", label: "Move up", enabled: it.status === "queued" ? queuePos(it) > 1 : it.status === "downloading" && state.items.filter((i) => i.status === "downloading").length > 1, run: () => (it.status === "downloading" ? moveActiveBy(it, -1) : moveBy(it, -1)) },
+    { icon: "chevDown", label: "Move down", enabled: it.status === "queued" ? queuePos(it) < state.items.filter((i) => i.status === "queued").length : it.status === "downloading" && state.items.filter((i) => i.status === "downloading").length > 1, run: () => (it.status === "downloading" ? moveActiveBy(it, 1) : moveBy(it, 1)) },
     { icon: "play", label: "Download next", enabled: it.status === "queued", run: () => downloadNext(it) },
     { icon: "open", label: "Download in browser", enabled: it.status === "error", run: () => act("browser", it) },
     { icon: "link", label: "Replace link from clipboard", enabled: it.status === "error" || it.status === "paused", run: () => replaceLink(it) },
@@ -1976,17 +2066,37 @@ document.addEventListener("keydown", (e) => {
     if (k === "Escape") { e.preventDefault(); closeMenu(); return; }
     if (k === "ArrowDown" || k === "ArrowUp" || k === "Home" || k === "End") { e.preventDefault(); menuKey(k); return; }
   }
+  // The paste prompt's own Esc — layered after the menu (a menu above it
+  // owns the key first) and never against a dialog (pasting is suppressed
+  // while any dialog is open, so the two never share the stage).
+  if (k === "Escape" && !$("paste-prompt").hidden && !document.querySelector("dialog[open]")) { hidePastePrompt(); return; }
   if (document.querySelector("dialog[open]") || target(e).closest?.("input, textarea, select")) return;
-  // Session 3 (spec §4.3): the drag handle's keyboard path — with the grip
-  // focused, the arrow keys move the waiting row through the same
-  // reorder_queue command a drag resolves to, instead of walking the list.
-  // They take the handle's focus as their scope, exactly like the menu's
-  // own arrow handling above.
+  // The cross-block drag's keyboard path (the owner's ask): Alt + Arrow
+  // moves the FOCUSED row within its own block — a waiting row through
+  // the queue's real priority, a transferring row through the display
+  // order — through the same commands the mouse paths ride, announced
+  // through the live region. Focus anywhere inside a row counts (its
+  // buttons, its grip): rows themselves are not focusable elements.
+  if (e.altKey && (k === "ArrowUp" || k === "ArrowDown")) {
+    const rowEl = target(e).closest?.(".row") as HTMLElement | null;
+    const rowIt = rowEl ? byId(Number(rowEl.dataset.id)) : null;
+    if (rowIt && (rowIt.status === "queued" || rowIt.status === "downloading")) {
+      e.preventDefault();
+      if (rowIt.status === "queued") moveBy(rowIt, k === "ArrowUp" ? -1 : 1);
+      else moveActiveBy(rowIt, k === "ArrowUp" ? -1 : 1);
+    }
+    return;
+  }
+  // Session 3 (spec §4.3) + the cross-block rework: the drag handle's
+  // keyboard path — with the grip focused, the arrow keys move the row
+  // through its own block's command (a drag's exact resolution), instead
+  // of walking the list. They take the handle's focus as their scope,
+  // exactly like the menu's own arrow handling above.
   const grip = target(e).closest?.(".r-handle") as HTMLElement | null;
   if (grip && !grip.hidden && (k === "ArrowUp" || k === "ArrowDown")) {
     e.preventDefault();
     const rowIt = byId(Number(grip.closest<HTMLElement>(".row")?.dataset.id));
-    if (rowIt) moveBy(rowIt, k === "ArrowUp" ? -1 : 1);
+    if (rowIt) (rowIt.status === "downloading" ? moveActiveBy(rowIt, k === "ArrowUp" ? -1 : 1) : moveBy(rowIt, k === "ArrowUp" ? -1 : 1));
     return;
   }
   // A focused button (row action, header Clear) handles Space/Enter with its
@@ -2013,10 +2123,60 @@ document.addEventListener("keydown", (e) => {
 });
 
 const firstUrl = (t: string | null | undefined) => (t || "").split(/\s+/).find((s) => /^(https?:\/\/|magnet:\?)\S+$/i.test(s));
+// ---------- the paste prompt (the owner's Ctrl+V ask) ----------
+// Plain-text paste detection: anywhere outside an editable field and
+// outside every dialog (the Add dialog handles its own paste), a paste
+// that is one http(s) URL — or several lines where every line is one —
+// opens the NON-MODAL prompt below instead of the composer: the preview,
+// the classification label and the two actions the Add dialog itself
+// offers. Anything else stays COMPLETELY silent (pastedLinks' rules:
+// mixed text, prose around a link, non-http schemes — magnet: and ftp:
+// wait for a future extension, honestly noted — an empty or unreadable
+// clipboard, absurd lengths). The composer stays one keystroke away
+// (Ctrl N) and its own rows keep their paste; this surface is the
+// direct, glanceable offer.
+let pasteLinks: string[] = [];
+function showPastePrompt(links: string[]) {
+  pasteLinks = links;
+  const one = links.length === 1;
+  $("pp-title").textContent = one ? "Link detected" : `${links.length} links detected`;
+  // The classification label (a LABEL only — both actions are offered
+  // either way): "Download link" when the URL points at a file or a known
+  // direct-download host, plain "Link" otherwise.
+  const dl = links.filter((l) => classifyLink(l) === "download").length;
+  $("pp-chip").textContent = one ? (dl ? "Download link" : "Link") : dl === links.length ? "Download links" : dl ? `${dl} download links` : "Links";
+  $("pp-url").textContent = one ? links[0] : links.slice(0, 3).join("  ·  ") + (links.length > 3 ? `  ·  +${links.length - 3} more` : "");
+  $("pp-url").title = one ? links[0] : links.join("\n");
+  $("pp-now").textContent = one ? "Download now" : `Download ${links.length} now`;
+  $("pp-later").textContent = one ? "Download later" : `Put ${links.length} in Download later`;
+  $("paste-prompt").hidden = false;
+  $("pp-now").focus();
+}
+function hidePastePrompt() { $("paste-prompt").hidden = true; }
+// Both actions feed the normal add flow — the same batch path the
+// composer's multi-row submit rides: Download now probes each name and
+// starts it (a full ceiling seats the rest in the waiting queue),
+// Download later parks the batch in the queue's later basket (the Add
+// dialog's own two choices, applied at once). Video and torrent links
+// keep their own window, exactly as adding them anywhere does; duplicate
+// URLs surface through the add flow's own rules.
+async function runPastePrompt(later: boolean) {
+  const links = pasteLinks;
+  hidePastePrompt();
+  const n = await call("add_links", { text: links.join("\n"), later });
+  if (state.view !== "all" && state.view !== "active") state.view = "all";
+  toast(later ? `Added ${n} download${n === 1 ? "" : "s"} for later` : `Adding ${n} download${n === 1 ? "" : "s"}`, later ? "ok" : "dl");
+}
+$("pp-now").onclick = () => void runPastePrompt(false);
+$("pp-later").onclick = () => void runPastePrompt(true);
+$("pp-x").onclick = hidePastePrompt;
+// Click-away dismisses; no auto-dismiss — the prompt waits for an answer,
+// and a re-paste replaces its content (the same URL prompts again).
+document.addEventListener("mousedown", (e) => { if (!$("paste-prompt").hidden && !target(e).closest("#paste-prompt")) hidePastePrompt(); });
 document.addEventListener("paste", (e) => {
-  if (document.querySelector("dialog[open]") || target(e).closest?.("input, textarea, select")) return;
-  const url = firstUrl(e.clipboardData?.getData("text"));
-  if (url) openComposer({ url });
+  if (document.querySelector("dialog[open]") || target(e).closest?.("input, textarea, select, [contenteditable]")) return;
+  const links = pastedLinks(e.clipboardData?.getData("text"));
+  if (links) showPastePrompt(links);
 });
 let drag = 0;
 document.addEventListener("dragenter", (e) => { if ([...(e.dataTransfer?.types || [])].some((t) => t === "text/uri-list" || t === "text/plain")) { drag++; $("drop").hidden = false; } });
@@ -2124,6 +2284,11 @@ function openComposer(incoming?: ComposerInput) {
   add.probedUrl = "";
   add.cat = "Other";
   add.dir = state.settings?.downloadDir || "";
+  // (the multi-row batch, E) every open starts from ONE row — the batch
+  // rows of a previous session clear, the first row keeping its exact
+  // single-file behavior.
+  for (const row of [...document.querySelectorAll<HTMLElement>("#add-urls .comp-row")].slice(1)) row.remove();
+  clearRowError($("add-url") as HTMLInputElement);
   $("add-url").value = incoming?.url || "";
   $("add-file").hidden = true;
   // Collapsed on every open (spec §6); typed values stay (they live in the
@@ -2132,11 +2297,149 @@ function openComposer(incoming?: ComposerInput) {
   $("add-adv-body").hidden = true;
   renderChips();
   setState("idle");
+  renderComposerMode();
   dlg.showModal();
   $("add-url").focus();
   if (incoming?.url) probe();
   else readClip().then((u) => { if (u && !$("add-url").value) { $("add-url").value = u; $("add-url").select(); probe(); } });
 }
+// ---------- the multi-row batch (the owner's "another link" ask, E) ----------
+// The composer grows rows: "Add another link" appends a focused input row
+// (the fast path to pasting a batch of links in one sitting), a
+// multi-line paste into any row splits across rows starting there, and
+// with more than one row the dialog becomes a BATCH add — the per-file
+// surfaces (the probe block, the chips, Mirrors/SHA-256) hide, every row
+// validates at submit (a bad or duplicate row blocks it until fixed or
+// removed), and the two standing buttons apply the dialog's existing
+// now-vs-later choice to ALL rows at once through the one batch add
+// path. ONE row keeps the exact single-file behavior, probe and all.
+const ROWS_MAX = 50; // the soft cap: the Add-another button rests disabled
+const composerRows = (): HTMLInputElement[] => [...document.querySelectorAll<HTMLInputElement>("#add-urls input.comp-url")];
+function makeComposerRow(): HTMLElement {
+  const row = document.createElement("div");
+  row.className = "comp-row";
+  row.innerHTML = `<input class="comp-url" type="url" placeholder="Paste a link…" autocomplete="off" spellcheck="false" aria-label="Download link"><button type="button" class="comp-row-x sq-btn" aria-label="Remove this link" title="Remove this link">${icon("x")}</button><span class="comp-row-err" aria-live="polite"></span>`;
+  return row;
+}
+function addComposerRow(value = "", focusRow = true): HTMLInputElement | null {
+  const rows = composerRows();
+  if (rows.length >= ROWS_MAX) { toast(`Up to ${ROWS_MAX} links at once`, "err"); return null; }
+  const row = makeComposerRow();
+  const input = row.querySelector("input")!;
+  if (value) input.value = value;
+  $("add-urls").append(row);
+  renderComposerMode();
+  if (focusRow) { input.focus(); row.scrollIntoView({ block: "nearest" }); }
+  return input;
+}
+// The batch summary line — re-derived on every keystroke while the dialog
+// is a batch (the filled count is live, never stale), and the per-file
+// surfaces' visibility, in one place: with one row the single-file
+// behavior stands exactly as before; with more, the summary states the
+// truth (each file's name and folder come from its server at add time)
+// and the buttons arm for the batch submit. The in-flight probe of the
+// single-row era is discarded when rows appear (add.seq), so a late
+// probe result can never write the hidden file block.
+function updateBatchSummary() {
+  const rows = composerRows();
+  const filled = rows.filter((r) => r.value.trim()).length;
+  $("add-batch").textContent = `${rows.length} link rows · ${filled} filled — each file's name and folder come from its server when it's added`;
+}
+function renderComposerMode() {
+  const rows = composerRows();
+  const batch = rows.length > 1;
+  $("add-file").hidden = batch || !add.info;
+  $("add-chips").hidden = batch;
+  ($("add-adv").closest(".adv") as HTMLElement).hidden = batch;
+  $("add-batch").hidden = !batch;
+  if (batch) {
+    clearTimeout(add.timer);
+    add.seq++;
+    updateBatchSummary();
+    $("add-state").hidden = true;
+    $("add-start").disabled = $("add-later").disabled = false;
+  }
+  $("add-more").disabled = rows.length >= ROWS_MAX;
+}
+function rowErrorEl(input: HTMLInputElement): HTMLElement | null { return input.closest(".comp-row")?.querySelector(".comp-row-err") || null; }
+function clearRowError(input: HTMLInputElement) { const el = rowErrorEl(input); if (el) el.textContent = ""; input.classList.remove("bad"); input.removeAttribute("title"); }
+function flagRowError(input: HTMLInputElement, msg: string) { const el = rowErrorEl(input); if (el) el.textContent = msg; input.classList.add("bad"); input.title = msg; }
+// Enter in a filled row appends the next row (the keyboard path to a
+// batch); Shift+Enter (like Ctrl+Enter, the button's printed hint)
+// submits with the dialog's primary choice. The form-submit an Enter in
+// an input would fire natively is suppressed — the key belongs to the
+// row. Tab moves between rows natively.
+$("add-urls").addEventListener("keydown", (e) => {
+  const input = target(e) as HTMLInputElement;
+  if (!input.classList.contains("comp-url") || e.key !== "Enter") return;
+  e.preventDefault();
+  if (e.shiftKey || e.ctrlKey || e.metaKey) { if (!$("add-start").disabled) submitAdd(true); return; }
+  if (input.value.trim()) addComposerRow();
+});
+// A multi-line paste splits across rows starting at the row that received
+// it: N lines fill N rows (creating what is missing, capping at the soft
+// limit), and the focus lands on the last one — the owner's "10 lines
+// pasted into row 1 auto-create 10 rows" path. A single-line paste keeps
+// the native behavior: row 1 probes it exactly as before.
+$("add-urls").addEventListener("paste", (e) => {
+  const input = target(e) as HTMLInputElement;
+  if (!input.classList.contains("comp-url")) return;
+  const text = e.clipboardData?.getData("text") || "";
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (lines.length < 2) {
+    // The single-row era's one convenience kept verbatim: a one-line
+    // [01-50] pattern expands at once through the batch add. In a batch
+    // it stays in its row — the batch submit expands it server-side.
+    if (/\[\d+-\d+\]/.test(text) && composerRows().length === 1) {
+      e.preventDefault();
+      void invoke("add_links", { text, later: false }).then((n) => {
+        if (!n) return toast("No links found in what you pasted", "err");
+        $("dlg-add").close();
+        if (state.view !== "all" && state.view !== "active") state.view = "all";
+        toast(`Adding ${n} download${n === 1 ? "" : "s"}`, "dl");
+      }).catch(() => toast("No links found in what you pasted", "err"));
+    }
+    return;
+  }
+  e.preventDefault();
+  const rows = composerRows();
+  const at = Math.max(0, rows.indexOf(input));
+  let last: HTMLInputElement | null = null;
+  for (let i = 0; i < lines.length; i++) {
+    const row = rows[at + i] || addComposerRow("", false);
+    if (!row) break;
+    row.value = lines[i];
+    last = row;
+  }
+  renderComposerMode();
+  last?.focus();
+  last?.closest(".comp-row")?.scrollIntoView({ block: "nearest" });
+});
+// Per-row remove: the last remaining row is protected (row 1 carries no
+// X at all), focus hands to the row that took this one's place, and a
+// return to one row re-enters the single-file behavior (probe included).
+$("add-urls").addEventListener("click", (e) => {
+  const x = target(e).closest<HTMLElement>(".comp-row-x");
+  if (!x) return;
+  const row = x.closest<HTMLElement>(".comp-row");
+  const rows = composerRows();
+  const at = rows.indexOf(row?.querySelector("input.comp-url") as HTMLInputElement);
+  row?.remove();
+  renderComposerMode();
+  const after = composerRows();
+  (after[Math.min(at, after.length - 1)] || after[0])?.focus();
+  if (after.length === 1 && $("add-url").value.trim()) { add.info = null; add.probedUrl = ""; probe(); }
+});
+// Typing clears the row's submit-time error state and keeps the batch
+// summary's filled count live; row 1's own input listener keeps the
+// single-file probe debounce.
+$("add-urls").addEventListener("input", (e) => {
+  const input = target(e) as HTMLInputElement;
+  if (!input.classList.contains("comp-url")) return;
+  clearRowError(input);
+  if (composerRows().length > 1) updateBatchSummary();
+});
+$("add-more").onclick = () => addComposerRow();
 // Opt-in: switching back to SwiftDL after copying a download link offers to download it.
 let lastClip = "";
 window.addEventListener("focus", async () => {
@@ -2191,6 +2494,11 @@ function renderChips() {
   }
 }
 async function probe() {
+  // The batch never probes one URL: with more than one row the add is a
+  // batch add (each file's details come from its own server at submit),
+  // so validation happens per row then. An in-flight probe from the
+  // single-row era is discarded by renderComposerMode's add.seq bump.
+  if (composerRows().length > 1) return;
   const url = $("add-url").value.trim();
   if (!/^(https?:\/\/|ftp:\/\/|magnet:\?)\S+/i.test(url)) { add.info = null; add.probedUrl = ""; $("add-file").hidden = true; renderChips(); if (url) setState("error", "Paste a web link (http://, https:// or ftp://) or a magnet link"); else setState("idle"); return; }
   // A playlist page: choose which videos, and video or audio.
@@ -2339,23 +2647,18 @@ $("grab-chips").addEventListener("click", (e) => { const b = target(e).closest<H
 $("grab-list").addEventListener("change", (e) => { const i = target(e) as HTMLInputElement; if (i.dataset.u) { i.checked ? grab.picked.add(i.dataset.u) : grab.picked.delete(i.dataset.u); renderGrab(); } });
 $("grab-all").onclick = () => { const list = grabVisible(); const all = list.every((f) => grab.picked.has(f.url)); list.forEach((f) => (all ? grab.picked.delete(f.url) : grab.picked.add(f.url))); renderGrab(); };
 $("grab-go").onclick = async () => {
-  const n = await invoke("add_links", { text: [...grab.picked].join("\n") }).catch(() => 0);
+  const n = await invoke("add_links", { text: [...grab.picked].join("\n"), later: false }).catch(() => 0);
   $("dlg-grab").close();
   if (state.view !== "all" && state.view !== "active") state.view = "all";
   toast(`Adding ${n} download${n === 1 ? "" : "s"}`, "dl");
 };
-
-// Several links, or a [01-50] pattern: add them all at once.
-$("add-url").addEventListener("paste", async (e) => {
-  const text = e.clipboardData?.getData("text") || "";
-  if (!/\s/.test(text.trim()) && !/\[\d+-\d+\]/.test(text)) return;
-  e.preventDefault();
-  const n = await invoke("add_links", { text }).catch(() => 0);
-  if (!n) return toast("No links found in what you pasted", "err");
-  $("dlg-add").close();
-  if (state.view !== "all" && state.view !== "active") state.view = "all";
-  toast(`Adding ${n} download${n === 1 ? "" : "s"}`, "dl");
-});
+// (the multi-row batch, E) The multi-line paste handler that lived here —
+// an immediate add_links on any multi-line or pattern paste — is retired
+// with the batch rows: a multi-line paste now SPLITS across the rows (the
+// delegated handler in the composer block above), reviewed before
+// anything is added, and the one-line [01-50] pattern keeps its old
+// immediate expansion through the same handler. Row 1's input listener
+// keeps the single-file probe debounce.
 $("add-url").addEventListener("input", () => { clearTimeout(add.timer); add.timer = window.setTimeout(probe, 400); });
 $("add-chips").addEventListener("click", async (e) => {
   if (!target(e).closest<HTMLElement>("#add-folder")) return;
@@ -2380,13 +2683,57 @@ $("add-adv").onclick = () => {
 };
 $("add-mirrors").addEventListener("input", () => $("add-mirrors").classList.remove("bad"));
 $("add-sum").addEventListener("input", () => $("add-sum").classList.remove("bad"));
-$("add-paste").onclick = async () => { const u = await readClip(); if (u) { $("add-url").value = u; probe(); } else toast("No link on the clipboard"); };
+$("add-paste").onclick = async () => {
+  const u = await readClip();
+  if (!u) return toast("No link on the clipboard");
+  // In a batch, the clipboard's link fills the first empty row (or grows
+  // one); alone, row 1 keeps its exact probe path.
+  if (composerRows().length > 1) {
+    const empty = composerRows().find((r) => !r.value.trim());
+    const row = empty || addComposerRow("", false);
+    if (row) { row.value = u; row.focus(); }
+    return;
+  }
+  $("add-url").value = u; probe();
+};
 $("add-x").onclick = () => $("dlg-add").close();
 $("add-later").onclick = () => submitAdd(false);
 $("form-add").addEventListener("submit", (e) => { e.preventDefault(); if (!$("add-start").disabled) submitAdd(true); });
 $("dlg-add").addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !$("add-start").disabled) { e.preventDefault(); submitAdd(true); } });
 $("dlg-add").addEventListener("close", () => { add.seq++; setTimeout(nextPending, 150); });
 async function submitAdd(start: boolean) {
+  // (the multi-row batch, E) The batch path — more than one row: every
+  // non-empty row must be a web/ftp/magnet link and unique within the
+  // batch ("Duplicate of row N", 1-based); the first bad row takes focus
+  // with its message and NOTHING is added until it is fixed or removed —
+  // the classic, predictable block. The whole batch then rides the
+  // dialog's existing now-vs-later choice (Download = start now; Download
+  // later = the basket) through the one batch add path. An empty row is
+  // skipped, not an error.
+  const inputs = composerRows();
+  if (inputs.length > 1) {
+    const seen = new Map<string, number>();
+    const valid: string[] = [];
+    const flagged: HTMLInputElement[] = [];
+    inputs.forEach((input, i) => {
+      clearRowError(input);
+      const v = input.value.trim();
+      if (!v) return;
+      if (!/^(https?:\/\/|ftp:\/\/|magnet:\?)\S+$/i.test(v)) { flagRowError(input, "Not a web, ftp or magnet link"); flagged.push(input); return; }
+      const dupe = seen.get(v);
+      if (dupe !== undefined) { flagRowError(input, `Duplicate of row ${dupe}`); flagged.push(input); return; }
+      seen.set(v, i + 1);
+      valid.push(v);
+    });
+    const firstBad = flagged[0] || null;
+    if (firstBad) { firstBad.focus(); return; } // blocked: fix or remove the row
+    if (!valid.length) return;
+    const n = await call("add_links", { text: valid.join("\n"), later: !start });
+    $("dlg-add").close();
+    if (state.view !== "all" && state.view !== "active") state.view = "all";
+    toast(start ? `Adding ${n} download${n === 1 ? "" : "s"}` : `Added ${n} download${n === 1 ? "" : "s"} for later`, start ? "dl" : "ok");
+    return;
+  }
   const filename = $("add-filename").value.trim();
   if (!filename) return;
   // Advanced values validate exactly like the per-download window: a SHA-256

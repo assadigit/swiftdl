@@ -475,6 +475,10 @@ kbd {
 .row.dragging { opacity: .45; }
 .row.drop-above { box-shadow: inset 0 2px 0 0 var(--accent); }
 .row.drop-below { box-shadow: inset 0 -2px 0 0 var(--accent); }
+/* (the cross-block drag, C) The semantic label riding a block-crossing
+   drop — same fixed-pill family as #tip, position-only and never
+   animating, so reduced motion changes nothing about it. */
+#drag-label { position: fixed; z-index: 95; pointer-events: none; padding: 4px 9px; border-radius: 7px; background: var(--menu); box-shadow: 0 0 0 1px var(--accent-text), 0 4px 12px rgba(46, 52, 47, .16); color: var(--text); font-size: 11.5px; font-weight: 500; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {
   .r-handle { transition: none; }
 }
@@ -1028,6 +1032,25 @@ button.chip:hover { background: var(--hover); color: var(--text); }
 .crumb-cur { font-size: 12.5px; color: var(--muted); font-weight: 500; }
 .comp-url { margin: 6px 20px 0; border: 0; outline: none; background: none; font: 500 18px/1.4 var(--font-display); letter-spacing: -.012em; color: var(--text); user-select: text; }
 .comp-url::placeholder { color: var(--faint); }
+/* (the multi-row batch, E) The composer's link rows: each row is one URL
+   input with its own remove affordance (extra rows only — the last
+   remaining row is protected by construction, row 1 carries no X) and
+   its own submit-time error slot. Row 1 keeps the single-file geometry
+   exactly — the .comp-url margins are untouched. */
+.comp-urls .comp-row { position: relative; }
+.comp-urls .comp-row-x { position: absolute; top: 7px; right: 24px; color: var(--muted); }
+.comp-row-err { display: block; margin: 1px 20px 0; font-size: 11.5px; font-weight: 500; color: var(--red); }
+.comp-row-err:empty { display: none; }
+.comp-urls .comp-url.bad { padding: 3px 6px; margin: 6px 14px 0; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--red); }
+/* "Add another link" — the batch's grow control, the quiet ghost line
+   under the rows; it rests disabled at the 50-row soft cap. */
+.add-more { display: inline-flex; align-items: center; gap: 6px; margin: 2px 20px 0; padding: 5px 8px 5px 4px; border: 0; background: none; border-radius: 6px; color: var(--muted); font: 500 12.5px/1 var(--font); cursor: pointer; }
+.add-more svg.ic { width: 13px; height: 13px; }
+.add-more:hover:not(:disabled) { color: var(--text-2); background: var(--hover); }
+.add-more:disabled { opacity: .45; cursor: default; }
+/* The batch summary line — the per-file surfaces' replacement while the
+   dialog is a batch. */
+.comp-batch { margin: 14px 20px 0; padding: 9px 12px; border-radius: 8px; background: var(--group); box-shadow: inset 0 0 0 1px var(--border); color: var(--text-2); font-size: 12.5px; }
 .comp-file { display: flex; align-items: center; gap: 12px; margin: 18px 20px 0; padding: 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--border); animation: fade .18s ease-out; }
 @keyframes fade { from { opacity: 0; transform: translateY(2px); } }
 .cf-body { flex: 1; min-width: 0; }
@@ -1242,6 +1265,19 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 .toast .t-ic.ok { color: var(--green); }
 .toast .t-ic.err { color: var(--red); }
 .toast span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* (the paste prompt, D) The non-modal offer for links pasted anywhere
+   outside an editable field: a small fixed card over the toasts' corner,
+   the app's own surface tokens, never a modal and never an animation —
+   it appears when there is something to ask and waits for an answer
+   (Esc, click-away or the X dismiss; nothing auto-dismisses). */
+.paste-prompt { position: fixed; right: 20px; bottom: 20px; z-index: 75; width: min(340px, calc(100vw - 40px)); padding: 13px 14px 12px; border-radius: 12px; background: var(--elev); box-shadow: var(--shadow-pop), 0 0 0 1px var(--border-2); }
+.paste-prompt .pp-head { display: flex; align-items: center; gap: 8px; }
+.paste-prompt .pp-head b { flex: 1 1 auto; min-width: 0; font: 600 13.5px/1.2 var(--font-display); letter-spacing: -.008em; color: var(--text); }
+.pp-chip { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--accent-text); color: var(--accent-text); font-size: 11px; font-weight: 600; white-space: nowrap; }
+.paste-prompt .pp-x { color: var(--muted); }
+.pp-url { margin-top: 7px; font: 500 12px/1.45 var(--font); color: var(--muted); word-break: break-all; max-height: 68px; overflow: hidden; }
+.pp-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 11px; }
 
 .drop { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 8%, transparent); backdrop-filter: blur(3px); pointer-events: none; }
 .drop-card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 40px; border-radius: 16px; background: var(--elev); box-shadow: var(--shadow-pop); outline: 1.5px dashed var(--accent); outline-offset: -10px; }

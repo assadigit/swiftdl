@@ -44,7 +44,7 @@ export interface Item {
    *  shutdown / Postpone alone); Session 8 adds "later" — the queue's
    *  basket, released by Start queue / Resume queue / the schedule's
    *  opening. */
-  pauseOrigin?: "user" | "later" | "globalhold" | "shutdown";
+  pauseOrigin?: "user" | "later" | "globalhold" | "shutdown" | "queue";
 }
 
 export interface Settings {
@@ -167,7 +167,7 @@ export interface Commands {
   probe_url: [{ url: string; headers: Header[] }, ProbeInfo];
   probe_media: [{ url: string; headers: Header[] }, MediaInfo];
   probe_note: [void, string | null];
-  add_links: [{ text: string }, number];
+  add_links: [{ text: string; later: boolean }, number];
   is_playlist_url: [{ url: string }, boolean];
   probe_playlist: [{ url: string }, PlaylistInfo];
   add_playlist: [{ entries: { url: string; title: string }[]; mode: string }, number];
@@ -180,6 +180,18 @@ export interface Commands {
   // waiting any more is refused — the race answer for a drop whose drag
   // outlived a dispatch.
   reorder_queue: [{ id: number; pos: number }, number];
+  // The cross-block drag (the owner's 2026-12-25 ask): three siblings of
+  // reorder_queue, one authority each. The park stops a transferring
+  // download like a pause (partial data KEPT) and lands it back in the
+  // waiting line at the dropped position; the promote seats a waiting
+  // download at the dropped display position among the transferring rows
+  // AND at the front of the queue, then nudges the scheduler (the result
+  // is whether it actually started — a full ceiling leaves it "will
+  // download next"); the running-block reorder is display order only.
+  // Every one refuses a state that changed mid-drag.
+  park_to_queue: [{ id: number; pos: number }, number];
+  promote_to_active: [{ id: number; pos: number }, boolean];
+  reorder_active: [{ id: number; pos: number }, number];
   set_queue: [{ id: number; queue: string }, void];
   // Session 5 (queue-control pack, model doc §8): the countdown warning's
   // two ways out. Cancel removes only the shutdown hold and disarms the

@@ -59,6 +59,15 @@ pub enum PauseOrigin {
     /// operation is transient, so startup releases it back to waiting
     /// (there is no live operation to own it any more).
     Shutdown,
+    /// The cross-block drag (the owner's 2026-12-25 ask): a transferring
+    /// download dropped into the waiting block parks into the queue — the
+    /// transfer stops like a pause (its partial data kept, never
+    /// discarded — the distinction the Cancel confirm owns) but the item
+    /// lands back in the waiting line at the dropped position, so the
+    /// queue's own dispatch resumes it in order. Transient by design: it
+    /// is only ever the origin of a cancel in flight; the item it belongs
+    /// to lands `Queued`, so this origin never persists on disk.
+    Queue,
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -914,6 +923,76 @@ impl DownloadManager {
         Ok(landed)
     }
 
+    /// (the cross-block drag, part 1) A transferring download dropped into
+    /// the waiting block: stop the transfer like a pause — the partial data
+    /// is KEPT, never discarded, the distinction the Cancel confirm owns —
+    /// and land it back in the waiting line at the dropped position, so the
+    /// queue's own dispatch resumes it in order. The stop rides the
+    /// running task's cancel token with the Queue origin; the landing in
+    /// finish() (the Queue origin's LandsAs::Queued rule) flips the item
+    /// to waiting the moment its transfer really stopped — the
+    /// move_to_later precedent: an item shows Queued only after its
+    /// engine task acknowledged the stop. Refuses anything not
+    /// transferring — the same refuse-never-corrupt race answer
+    /// reorder_queue keeps. Returns the landed position (0-based, in the
+    /// queue's own space).
+    pub fn park_to_queue(self: &Arc<Self>, id: u64, pos: usize) -> Result<usize, String> {
+        let landed = {
+            let mut g = self.inner.lock().unwrap();
+            let status_ok = g.items.iter().find(|i| i.id == id).map(|i| i.status == Status::Downloading).unwrap_or(false);
+            if !status_ok || !g.running.contains_key(&id) {
+                return Err("Only transferring downloads can move into the queue.".into());
+            }
+            // A stop discards any expedite ask — the newest intent owns
+            // what happens next, exactly like pause() and move_to_later().
+            g.expedite.remove(&id);
+            if let Some(r) = g.running.get_mut(&id) {
+                r.cancel_origin = Some(PauseOrigin::Queue);
+                r.cancel.cancel(); // the task's end lands it queued, at the seat below
+            }
+            park_into_queued(&mut g.items, id, pos).ok_or_else(|| "Only transferring downloads can move into the queue.".to_string())?
+        };
+        self.changed();
+        self.save();
+        Ok(landed)
+    }
+
+    /// (the cross-block drag, part 2) A waiting download dropped into the
+    /// running block: Start now's own truth — the item moves to the
+    /// dropped display position among the transferring rows AND to the
+    /// front of the waiting queue, then the scheduler is nudged: a free
+    /// slot starts it at once, a full ceiling leaves it first in line
+    /// ("will download next"). The global ceiling, the start-at /
+    /// daily-window schedule and the manual hold all keep gating exactly
+    /// as Start now does — never a bypass. Returns whether the transfer
+    /// actually started.
+    pub fn promote_to_active(self: &Arc<Self>, id: u64, pos: usize) -> Result<bool, String> {
+        {
+            let mut g = self.inner.lock().unwrap();
+            promote_toward_active(&mut g.items, id, pos).ok_or_else(|| "Only waiting downloads can start now.".to_string())?;
+        }
+        self.changed();
+        self.save();
+        self.schedule();
+        Ok(self.inner.lock().unwrap().running.contains_key(&id))
+    }
+
+    /// (the cross-block drag, part 3) Reorder WITHIN the running block —
+    /// display only: the moved item keeps transferring (nothing is
+    /// cancelled, nothing starts), the waiting priority is untouched,
+    /// and the new arrangement persists with the record. Refuses
+    /// anything not transferring. Returns the landed position among the
+    /// transferring (0-based).
+    pub fn reorder_active(self: &Arc<Self>, id: u64, pos: usize) -> Result<usize, String> {
+        let landed = {
+            let mut g = self.inner.lock().unwrap();
+            reorder_active_items(&mut g.items, id, pos).ok_or_else(|| "Only transferring downloads can be reordered.".to_string())?
+        };
+        self.changed();
+        self.save();
+        Ok(landed)
+    }
+
     /// Move a stopped or queued item to a configured queue.
     pub fn set_queue(self: &Arc<Self>, id: u64, queue: String) -> Result<(), String> {
         let queue = queue.trim().to_string();
@@ -974,7 +1053,7 @@ impl DownloadManager {
             self.new_download_window(inc);
             return;
         }
-        self.add_quiet(inc);
+        self.add_quiet(inc, true);
     }
 
     /// A link from an AI assistant (MCP) or a script: started straight away,
@@ -998,28 +1077,36 @@ impl DownloadManager {
             self.prepare(&inc);
             self.add_video_quietly(inc, quality);
         } else {
-            self.add_quiet(inc);
+            self.add_quiet(inc, true);
         }
         Ok(())
     }
 
     /// Links pasted in bulk (a list, or a pattern like `file[01-50].zip`):
-    /// each is probed for its name and started, without a window per file.
-    pub fn add_links(self: &Arc<Self>, text: &str) -> usize {
+    /// each is probed for its name and started, without a window per
+    /// file — or, when `later` is set, parked into the queue's
+    /// Download-later basket (born paused with the later origin, released
+    /// by the queue's own events): the Add dialog's two submit choices
+    /// applied to a whole batch. Video and torrent links keep their own
+    /// window either way — a quality or file choice is a per-window
+    /// question, never a batch one.
+    pub fn add_links(self: &Arc<Self>, text: &str, later: bool) -> usize {
         let links = crate::batch::expand_links(text);
         for url in &links {
             let inc = Incoming { url: url.clone(), filename: None, referrer: None, cookies: None, user_agent: None, qualities: None, pick: None };
             if crate::media::is_media_url(url) || crate::torrent::is_torrent(url, None) {
                 self.new_download_window(inc);
             } else {
-                self.add_quiet(inc);
+                self.add_quiet(inc, !later);
             }
         }
         links.len()
     }
 
-    /// Probes for the real file name, then starts the download right away.
-    fn add_quiet(self: &Arc<Self>, inc: Incoming) {
+    /// Probes for the real file name, then starts the download right
+    /// away — or parks it in the queue's later basket when `start` is
+    /// false, the composer's own Download-later choice.
+    fn add_quiet(self: &Arc<Self>, inc: Incoming, start: bool) {
         let this = self.clone();
         tauri::async_runtime::spawn(async move {
             if this.has_stopped_files() && this.continue_with(&inc).await {
@@ -1029,7 +1116,7 @@ impl DownloadManager {
             let probed = swiftdl_engine::probe(&this.client, &inc.url, &to_header_map(&headers)).await.ok().map(|r| r.filename);
             let filename = inc.suggested_name().or(probed).unwrap_or_else(|| "download.bin".into());
             let dir = this.default_dir(&this.category(&filename));
-            this.add(AddRequest { url: inc.url, filename, dir, headers, start: true, window: None, format: None, size: None, torrent_files: None, checksum: None, mirrors: vec![] });
+            this.add(AddRequest { url: inc.url, filename, dir, headers, start, window: None, format: None, size: None, torrent_files: None, checksum: None, mirrors: vec![] });
         });
     }
 
@@ -2123,6 +2210,94 @@ fn reorder_queued(items: &mut Vec<Item>, id: u64, pos: usize) -> Option<usize> {
     Some(pos)
 }
 
+// ---------- the cross-block drag (the owner's 2026-12-25 ask) ----------
+// Three pure decision functions in reorder_queued's own shape: the
+// park (a transferring download dropped into the waiting block), the
+// promote (a waiting download dropped into the running block — Start
+// now's truth) and the running-block display reorder. Every one refuses
+// a state that changed mid-drag (None, never a corrupted order) and
+// keeps every other record in its own relative order.
+
+/// (part 1 — the park) Seat a TRANSFERRING download at `pos` (0-based
+/// among the OTHER waiting downloads — the dragged item is still
+/// Downloading while its stop acknowledges, clamped to the end) so the
+/// landing in finish() — which flips it to Queued through the Queue
+/// origin's LandsAs::Queued rule — finds it already at the dropped
+/// queue position. Returns the landed position, or None when `id` is
+/// not transferring (unknown, waiting, paused, finished).
+fn park_into_queued(items: &mut Vec<Item>, id: u64, pos: usize) -> Option<usize> {
+    let at = items.iter().position(|i| i.id == id && i.status == Status::Downloading)?;
+    // The landing slots are among the OTHER waiting items (the dragged one
+    // is not waiting yet): pos clamps to their count, so a drop below the
+    // last waiter appends to the queue's end.
+    let others: Vec<usize> = items.iter().enumerate().filter(|(_, i)| i.status == Status::Queued).map(|(n, _)| n).collect();
+    let pos = pos.min(others.len());
+    let item = items.remove(at);
+    // Vector indices above the removal point shift down one; `others` was
+    // collected before the remove, so remap before inserting.
+    let seated: Vec<usize> = others.iter().map(|&n| if n > at { n - 1 } else { n }).collect();
+    let insert_at = match seated.get(pos) {
+        Some(&before) => before,
+        None => seated.last().map_or(items.len(), |&last| last + 1),
+    };
+    items.insert(insert_at, item);
+    Some(pos)
+}
+
+/// (part 2 — the promote) Move a WAITING download to `pos` (0-based
+/// among the TRANSFERRING downloads, clamped to the end of the running
+/// block) so a start lands its display at the dropped position — but
+/// never behind another waiting download: the insertion point clamps to
+/// just before the first other waiting item, so the promoted download
+/// is also FIRST in the queue (Start now's own "will download next"
+/// truth). Returns the landed position among the waiting, or None when
+/// `id` is not waiting.
+fn promote_toward_active(items: &mut Vec<Item>, id: u64, pos: usize) -> Option<usize> {
+    let at = items.iter().position(|i| i.id == id && i.status == Status::Queued)?;
+    let actives: Vec<usize> = items.iter().enumerate().filter(|(_, i)| i.status == Status::Downloading).map(|(n, _)| n).collect();
+    let item = items.remove(at);
+    // Post-remap: indices above the removal point shift down one. The
+    // ceiling is the first other waiting item AFTER the remove (a fresh
+    // read — no remap needed), the floor is the dropped display position.
+    let seated: Vec<usize> = actives.iter().map(|&n| if n > at { n - 1 } else { n }).collect();
+    let before_active = seated.get(pos.min(actives.len())).copied();
+    let ceiling = items.iter().position(|i| i.status == Status::Queued);
+    let insert_at = match (before_active, ceiling) {
+        (Some(b), Some(c)) => b.min(c),
+        (Some(b), None) => b,
+        (None, Some(c)) => c,
+        (None, None) => items.len(),
+    };
+    items.insert(insert_at, item);
+    // The honest report: where it now sits in the waiting line (0 = the
+    // front — "will download next").
+    Some(items.iter().filter(|i| i.status == Status::Queued).position(|i| i.id == id)?)
+}
+
+/// (part 3 — the running-block reorder, display only) Move a
+/// TRANSFERRING download to `pos` (0-based among the transferring set,
+/// clamped to the last position) while every other item keeps its
+/// relative order: nothing is cancelled, nothing starts, the waiting
+/// priority is untouched — the concurrent transfers keep transferring,
+/// only their arrangement in the list changes (and persists with the
+/// record). None when `id` is not transferring.
+fn reorder_active_items(items: &mut Vec<Item>, id: u64, pos: usize) -> Option<usize> {
+    let dragged_at = items.iter().position(|i| i.id == id && i.status == Status::Downloading)?;
+    let actives: Vec<usize> = items.iter().enumerate().filter(|(_, i)| i.status == Status::Downloading).map(|(n, _)| n).collect();
+    let pos = pos.min(actives.len() - 1);
+    if pos == actives.iter().position(|&n| n == dragged_at)? {
+        return Some(pos); // already there — the honest no-op
+    }
+    let item = items.remove(dragged_at);
+    let remaining: Vec<usize> = items.iter().enumerate().filter(|(_, i)| i.status == Status::Downloading).map(|(n, _)| n).collect();
+    let insert_at = match remaining.get(pos) {
+        Some(&before) => before,
+        None => remaining.last().map_or(items.len(), |&last| last + 1),
+    };
+    items.insert(insert_at, item);
+    Some(pos)
+}
+
 fn mark_restart(items: &mut [Item], ids: &[u64]) -> Vec<u64> {
     let mut marked = vec![];
     for item in items.iter_mut().filter(|i| ids.contains(&i.id)) {
@@ -2367,6 +2542,12 @@ fn pause_lands(origin: PauseOrigin, manual_hold: bool, shutdown_op_active: bool)
         PauseOrigin::GlobalHold => LandsAs::Queued,
         PauseOrigin::Shutdown if shutdown_op_active => LandsAs::Paused,
         PauseOrigin::Shutdown => LandsAs::Queued,
+        // The cross-block drag's park: always back to waiting — the drop
+        // chose the queue as the item's home, so that is where it lands
+        // (with its partial data kept for the resume). Unlike the two
+        // revocable holds above there is nothing that could have released
+        // mid-acknowledgement: the drop is the newest intent.
+        PauseOrigin::Queue => LandsAs::Queued,
     }
 }
 
@@ -3343,6 +3524,161 @@ mod queue_reorder_tests {
         assert_eq!(reorder_queued(&mut items, 2, 0), Some(0));
         assert_eq!(reorder_queued(&mut items, 2, 5), Some(0), "clamped to the only waiting slot");
         assert_eq!(ids(&items), vec![1, 2, 3]);
+    }
+}
+
+/// (the cross-block drag, the owner's 2026-12-25 ask) The three block
+/// moves driven as the pure decision functions the manager's command
+/// paths use — the same shape as queue_reorder_tests above. The
+/// semantics pinned here: the park seats a transferring download into
+/// the waiting line at the dropped position (its partial data kept —
+/// the data lives in the record and the .part file, never touched by the
+/// seat) and refuses every non-transferring state; the promote seats a
+/// waiting download at the dropped display position among the
+/// transferring rows while NEVER landing behind another waiter (Start
+/// now's front-of-queue truth); the running reorder is display-only —
+/// the waiting priority and every other record keep their own order;
+/// and the Queue origin's landing rule is Queued, the hook finish()
+/// rides to flip a parked transfer back to waiting when it really
+/// stopped.
+#[cfg(test)]
+mod cross_block_drag_tests {
+    use super::*;
+
+    fn spec(id: u64, status: &str) -> String {
+        format!(r#"{{"id":{id},"url":"https://a/{id}.bin","filename":"{id}.bin","path":"{id}.bin","size":100,"downloaded":10,"status":"{status}","error":null,"category":"Other","addedAt":{id},"completedAt":null,"resumable":true}}"#)
+    }
+    fn items(specs: &[(u64, &str)]) -> Vec<Item> {
+        let arr: Vec<String> = specs.iter().map(|(id, status)| spec(*id, status)).collect();
+        serde_json::from_str(&format!("[{}]", arr.join(","))).unwrap()
+    }
+    fn ids(items: &[Item]) -> Vec<u64> {
+        items.iter().map(|i| i.id).collect()
+    }
+    fn of_status(items: &[Item], status: Status) -> Vec<u64> {
+        items.iter().filter(|i| i.status == status).map(|i| i.id).collect()
+    }
+
+    #[test]
+    fn the_park_seats_a_transferring_download_into_the_queue_at_the_dropped_position() {
+        // The owner's own example shape: X transferring, Z and Y waiting.
+        // Dropping X ONTO Z (the upper half — insert at Z's index) seats X
+        // into the queue right before Z; dropping it below Y seats it after
+        // the last waiter.
+        let mut list = items(&[(10, "downloading"), (11, "queued"), (12, "queued")]);
+        assert_eq!(park_into_queued(&mut list, 10, 0), Some(0), "X dropped on Z (the first waiter) seats at Z's index");
+        assert_eq!(ids(&list), vec![10, 11, 12], "the seat keeps the vector adjacency of the queue");
+        assert_eq!(of_status(&list, Status::Downloading), vec![10], "the pure seat does not flip the status — finish() owns that landing");
+        // The landing (finish(), through the Queue origin's rule) is what
+        // puts the parked X into the waiting line — at its seat.
+        list.iter_mut().find(|i| i.id == 10).unwrap().status = Status::Queued;
+        assert_eq!(of_status(&list, Status::Queued), vec![10, 11, 12], "the vector order among the waiting is the priority: the parked X leads the queue at its dropped seat (Z's index, ahead of both waiters)");
+        // A park onto the LOWER half of the last waiter appends to the
+        // queue's end; the records around it keep their own order.
+        let mut list = items(&[(10, "downloading"), (20, "completed"), (11, "queued"), (12, "queued")]);
+        assert_eq!(park_into_queued(&mut list, 10, 2), Some(2));
+        assert_eq!(ids(&list), vec![20, 11, 12, 10]);
+        list.iter_mut().find(|i| i.id == 10).unwrap().status = Status::Queued; // the finish() landing
+        assert_eq!(of_status(&list, Status::Queued), vec![11, 12, 10]);
+        let records: Vec<u64> = list.iter().filter(|i| i.status != Status::Queued).map(|i| i.id).collect();
+        assert_eq!(records, vec![20], "the finished records keep their order");
+        // A park past the end clamps to the queue's end.
+        let mut list = items(&[(10, "downloading"), (11, "queued")]);
+        assert_eq!(park_into_queued(&mut list, 10, 99), Some(1));
+        assert_eq!(ids(&list), vec![11, 10]);
+        list.iter_mut().find(|i| i.id == 10).unwrap().status = Status::Queued;
+        assert_eq!(of_status(&list, Status::Queued), vec![11, 10]);
+    }
+
+    #[test]
+    fn the_park_keeps_the_partial_data_and_refuses_every_non_transferring_state() {
+        // The data distinction the spec pins: a park never touches the
+        // record's downloaded bytes — the transfer's stop keeps them and
+        // the resume continues from them (only Cancel deletes).
+        let mut list = items(&[(10, "downloading"), (11, "queued")]);
+        list[0].downloaded = 64;
+        park_into_queued(&mut list, 10, 0).unwrap();
+        assert_eq!(list.iter().find(|i| i.id == 10).unwrap().downloaded, 64, "the partial data rides the seat untouched");
+        // Every non-transferring state is refused — the mid-drag race
+        // answer, never a corrupted order.
+        let mut list = items(&[(1, "queued"), (2, "paused"), (3, "completed"), (4, "error")]);
+        let before = ids(&list);
+        for id in [1u64, 2, 3, 4, 99] {
+            assert_eq!(park_into_queued(&mut list, id, 0), None, "id {id} is not transferring — the park refuses");
+        }
+        assert_eq!(ids(&list), before, "a refused park never touches the list");
+    }
+
+    #[test]
+    fn the_park_persists_across_restart_through_the_record() {
+        // The seat lives in the items vector, so it persists the same way
+        // every queue order does — and the Queue landing rule means the
+        // restored item comes back waiting, ready for the queue's own
+        // dispatch.
+        let mut list = items(&[(10, "downloading"), (11, "queued"), (12, "queued")]);
+        park_into_queued(&mut list, 10, 1).unwrap();
+        let json = serde_json::to_string(&list).unwrap();
+        let restored: Vec<Item> = serde_json::from_str(&json).unwrap();
+        assert_eq!(ids(&restored), ids(&list), "the seat survives the round trip");
+        assert!(matches!(pause_lands(PauseOrigin::Queue, false, false), LandsAs::Queued));
+        assert!(matches!(pause_lands(PauseOrigin::Queue, true, true), LandsAs::Queued), "the park's landing never depends on a hold — the drop is the newest intent");
+        assert_eq!(PauseOrigin::Queue, serde_json::from_str::<PauseOrigin>("\"queue\"").unwrap(), "the origin serializes lowercase like every variant");
+    }
+
+    #[test]
+    fn the_promote_seats_at_the_dropped_display_position_and_leads_the_queue() {
+        // A waiting download dropped between two transferring rows lands
+        // at that display position AND at the front of the waiting queue.
+        let mut list = items(&[(1, "downloading"), (2, "downloading"), (3, "queued"), (4, "queued")]);
+        assert_eq!(promote_toward_active(&mut list, 4, 1), Some(0), "dropped between the two transferring rows → position 1 among them, and FIRST in the queue");
+        assert_eq!(ids(&list), vec![1, 4, 2, 3], "the vector seat: between 1 and 2");
+        assert_eq!(of_status(&list, Status::Queued), vec![4, 3], "the promoted download leads the waiting queue — Start now's truth");
+        // Dropped BELOW the last transferring row: the seat follows the
+        // running block's end (it displays last when it starts), still
+        // first in the queue.
+        let mut list = items(&[(1, "downloading"), (2, "downloading"), (3, "queued")]);
+        assert_eq!(promote_toward_active(&mut list, 3, 2), Some(0));
+        assert_eq!(ids(&list), vec![1, 2, 3]);
+        assert_eq!(of_status(&list, Status::Queued), vec![3]);
+        // The honest clamp: a waiter sitting EARLIER in the vector than
+        // the dropped display position still outranks nothing — the
+        // promoted item never lands behind another waiter. Dropping 4
+        // below BOTH transferring rows when the waiter 3 sits before them
+        // seats 4 just before 3: first in the queue, display as close as
+        // the queue's truth allows.
+        let mut list = items(&[(3, "queued"), (1, "downloading"), (2, "downloading"), (4, "queued")]);
+        assert_eq!(promote_toward_active(&mut list, 4, 2), Some(0), "never behind the other waiter — the queue's truth wins over the display ask");
+        assert_eq!(of_status(&list, Status::Queued), vec![4, 3]);
+    }
+
+    #[test]
+    fn the_promote_refuses_non_waiting_states() {
+        let mut list = items(&[(1, "downloading"), (2, "paused"), (3, "completed"), (4, "error")]);
+        let before = ids(&list);
+        for id in [1u64, 2, 3, 4, 99] {
+            assert_eq!(promote_toward_active(&mut list, id, 0), None, "id {id} is not waiting — the promote refuses");
+        }
+        assert_eq!(ids(&list), before);
+    }
+
+    #[test]
+    fn the_running_reorder_is_display_only() {
+        // Within the running block the arrangement is display order: the
+        // move never touches the waiting priority, and every other record
+        // keeps its own relative order.
+        let mut list = items(&[(1, "downloading"), (2, "downloading"), (3, "queued"), (4, "completed"), (5, "downloading")]);
+        assert_eq!(reorder_active_items(&mut list, 1, 2), Some(2));
+        assert_eq!(of_status(&list, Status::Downloading), vec![2, 5, 1], "the moved row lands at the dropped display position");
+        assert_eq!(of_status(&list, Status::Queued), vec![3], "the waiting priority is untouched — nothing was cancelled or started");
+        let records: Vec<u64> = list.iter().filter(|i| i.status != Status::Downloading).map(|i| i.id).collect();
+        assert_eq!(records, vec![3, 4], "the non-running records keep their own order");
+        // A single running download is stationary; a clamp past the end
+        // holds the last slot; a non-running id is refused.
+        let mut list = items(&[(1, "downloading"), (2, "queued")]);
+        assert_eq!(reorder_active_items(&mut list, 1, 5), Some(0), "clamped to the only running slot");
+        let before = ids(&list);
+        assert_eq!(reorder_active_items(&mut list, 2, 0), None, "a waiting id cannot ride the running reorder");
+        assert_eq!(ids(&list), before);
     }
 }
 

@@ -1263,34 +1263,45 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   assert.ok(main.includes("qpos = queuePositions(state.items);"), "the render computes the waiting positions from the authoritative items");
   assert.ok(/Queued · #\$\{queuePos\(it\)\}/.test(main), "a waiting row shows its real queue position");
   assert.ok(util.includes("export function queuePositions("), "queuePositions is the pure position derivation in util.ts");
-  // (c) Drag-and-drop for waiting downloads ONLY — the drag source, the
-  //     drop target and the visible affordance all gate on the waiting
-  //     state, so an active, paused, failed or finished row can neither
-  //     start a reorder nor receive one.
+  // (c) Drag-and-drop — AMENDED by the cross-block rework (the owner's
+  //     2026-12-25 ask, §29 below): the drag source, the drop target and
+  //     the visible affordance gate on the TWO LIVE BLOCKS — waiting and
+  //     transferring — so a paused, failed or finished row can neither
+  //     start a drag nor receive one, and the v0.12.0 waiting-only rule
+  //     gains the running block plus the two block-crossing drops.
   assert.ok(/const DRAG_MIME = "application\/x-swiftdl-queue";/.test(main), "the row drag rides a private MIME type (the dragged-URL overlay must not react)");
-  assert.ok(/handle\.hidden = it\.status !== "queued";/.test(main) && /el\.draggable = it\.status === "queued";/.test(main), "only a waiting row carries the grip and the draggable flag");
-  assert.ok(/if \(!r \|\| !it \|\| it\.status !== "queued" \|\| !e\.dataTransfer\) \{ e\.preventDefault\(\); return; \}/.test(main), "a drag may only start on a waiting row");
-  assert.ok(/if \(!r \|\| !it \|\| it\.status !== "queued"\) \{ e\.dataTransfer\.dropEffect = "none"; return; \}/.test(main), "a drop is only offered on a waiting row");
+  assert.ok(/const reorderable = it\.status === "queued" \|\| it\.status === "downloading";/.test(main) && /el\.draggable = reorderable;/.test(main) && /handle\.hidden = !reorderable;/.test(main), "a waiting OR transferring row carries the grip and the draggable flag (the cross-block amendment)");
+  assert.ok(/Reorder \$\{it\.filename\} — drag, or use the arrow keys/.test(main), "the grip's accessible name carries the filename (the owner's 'Reorder <filename>' ask)");
+  assert.ok(/if \(!r \|\| !it \|\| \(it\.status !== "queued" && it\.status !== "downloading"\) \|\| !e\.dataTransfer\) \{ e\.preventDefault\(\); return; \}/.test(main), "a drag may only start on one of the two live blocks");
+  assert.ok(/if \(!r \|\| !it \|\| \(it\.status !== "queued" && it\.status !== "downloading"\)\) \{ e\.dataTransfer\.dropEffect = "none"/.test(main), "a drop is only offered on one of the two live blocks");
+  assert.ok(/let dragStatus: "queued" \| "downloading" \| null = null;/.test(main) && /dragStatus = it\.status;/.test(main) && /const intent = dragStatus;/.test(main), "the drag carries its origin block as the INTENT — a state that changed mid-drag resolves against what the drag meant, never blindly");
   assert.ok(css.includes(".r-handle {") && css.includes(".row:hover .r-handle, .row:focus-within .r-handle { opacity: 1; }"), "the grip is revealed on hover/focus only (spec §4.3: no permanent clutter)");
   assert.ok(css.includes(".row.drop-above {") && css.includes(".row.drop-below {") && css.includes(".row.dragging {"), "the drop insertion edges and the dragging dim exist");
   assert.ok(/addEventListener\("dragend", endDrag\)/.test(main), "a cancelled drag clears every drag state");
   // (d) ONE scheduler API behind every mode: drag, Move up, Move down and
   //     the grip's arrow keys all resolve to reorder_queue; Download next
-  //     keeps its own retained command (move-to-front).
+  //     keeps its own retained command (move-to-front). The cross-block
+  //     rework adds its own three sibling commands (§29) — one authority
+  //     per block-crossing move, the same one-call-site discipline each.
   assert.ok((main.match(/invoke\("reorder_queue"/g) || []).length === 1, "exactly one reorder_queue call site — moveTo, shared by every mode");
   assert.ok(/const moveBy = \(it: Item, delta: 1 \| -1\) => moveTo\(it, stepPosition\(state\.items, it\.id, delta\)\);/.test(main), "Move up / Move down compute their target through stepPosition and ride moveTo");
-  assert.ok(/await moveTo\(dragged, dropPosition\(state\.items, dragged\.id, anchor\.id, below\)\);/.test(main), "the drop computes its target through dropPosition and rides moveTo");
-  assert.ok(/moveBy\(rowIt, k === "ArrowUp" \? -1 : 1\)/.test(main) && /target\(e\)\.closest\?\.\("\.r-handle"\)/.test(main), "the grip's arrow keys move the row through the same moveBy path");
+  assert.ok(/await moveTo\(dragged, dropPosition\(state\.items, dragged\.id, anchor\.id, below\)\);/.test(main) || /return void moveTo\(dragged, dropPosition\(state\.items, dragged\.id, anchor\.id, below\)\);/.test(main), "the drop computes its target through dropPosition and rides moveTo");
+  assert.ok(/\(rowIt\.status === "downloading" \? moveActiveBy\(rowIt, k === "ArrowUp" \? -1 : 1\) : moveBy\(rowIt, k === "ArrowUp" \? -1 : 1\)\)/.test(main), "the grip's arrow keys move the row through its own block's path (the cross-block amendment)");
+  assert.ok(/if \(e\.altKey && \(k === "ArrowUp" \|\| k === "ArrowDown"\)\)/.test(main), "Alt+Arrow moves the focused row within its own block (the required keyboard alternative)");
+  assert.ok(/\$\("row-live"\)\.textContent = `\$\{it\.filename\} moved to position \$\{oneBased\} of \$\{of\}`;/.test(main), "every completed move is announced through the polite live region");
   assert.ok(main.includes('label: "Move up"') && main.includes('label: "Move down"'), "the context menu carries the accessible Move up / Move down actions");
-  assert.ok(main.includes('label: "Download next"') && /icon: "play", label: "Download next", enabled: it\.status === "queued"/.test(main), "the existing Download next action is retained verbatim");
+  assert.ok(/label: "Download next", enabled: it\.status === "queued"/.test(main), "the existing Download next action is retained verbatim (waiting rows only)");
   assert.ok(/invoke\("download_next", \{ id: it\.id \}\)/.test(main), "Download next keeps its own command (the retained move-to-front API)");
   // (e) The race answer: a dragged download that started mid-drag resolves
-  //     to a refusal, never a corrupted order.
-  assert.ok(/if \(dragged\.status !== "queued"\) \{ toast\(`\$\{dragged\.filename\} started downloading — order kept`/.test(main), "a drop whose drag outlived a dispatch reports the honest no-op");
+  //     to a refusal, never a corrupted order. The cross-block rework
+  //     keeps the same honest toast, resolved against the drag's own
+  //     origin block (the intent captured at dragstart).
+  assert.ok(/toast\(`\$\{dragged\.filename\} started downloading — order kept`, "err"\)/.test(main), "a waiting-row drag whose download started mid-drag reports the honest no-op");
+  assert.ok(/toast\(`\$\{dragged\.filename\} is no longer transferring — order kept`, "err"\)/.test(main), "a transferring-row drag that ended mid-drag reports the honest no-op too");
   // (f) The typed bridge and the mock mirror the command; the Rust side
   //     registers it and refuses non-waiting ids.
-  assert.ok(/reorder_queue: \[\{ id: number; pos: number \}, number\];/.test(api), "api.ts types the reorder command");
   assert.ok(/reorder_queue: \(\{ id, pos \}\) => \{/.test(mock) && mock.includes('throw new Error("Only waiting downloads can be reordered.");'), "the mock mirrors the Rust refusal semantics");
+  assert.ok(/reorder_queue: \[\{ id: number; pos: number \}, number\];/.test(api), "api.ts types the reorder command");
   assert.ok(commandsRs.includes("pub fn reorder_queue(m: Mgr, id: u64, pos: usize) -> Result<usize, String>"), "commands.rs exposes the reorder command");
   assert.ok(mainRs.includes("commands::reorder_queue,"), "main.rs registers the reorder command");
   assert.ok(managerRs.includes("pub fn reorder_queue(&self, id: u64, pos: usize) -> Result<usize, String>") && managerRs.includes("fn reorder_queued(items: &mut Vec<Item>, id: u64, pos: usize) -> Option<usize>"), "the manager implements the reorder under its one lock, as a pure decision function");
@@ -2456,4 +2467,251 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   assert.ok(mts28.includes('$("del-title").textContent = live ? "Cancel this download?" : "Remove from list?";'), "the destructive confirm names the real semantics (stop + delete the partial data) — the inline shortcut never bypasses it");
 
   console.log("Inline action slot contract holds (§28: the floating pill retired outright — the fixed 160px slot immediately left of the pinned 64px % column, 4×34px r9 buttons with 20px icons in the four states (the cancel ask's fourth button on every on-going/in-progress row, riding the askDelete confirm), right-aligned so More stays pinned, revealed on hover/focus/menu-open with a ≤100ms fade and reduced-motion none, the filename-bearing accessible names, the 400ms tooltip, the Menu/Shift+F10 path, the never-overlap floor at the minimum window width, and the long-name ellipsis before the slot — app/ui alone, zero Rust, zero extension)");
+}
+
+// 29. The cross-block drag (the owner's 2026-12-25 ask, superseding §19(c)'s
+//     waiting-only drag rule the way §28 superseded §23's covering idiom):
+//     rows within — and between — the two live blocks reorder by
+//     drag-and-drop. Within the waiting block the v0.12.0 priority reorder
+//     stands unchanged; within the running block the reorder is DISPLAY
+//     only (concurrent transfers keep transferring); crossing blocks rides
+//     two new backend commands with Pause / Start now semantics — a
+//     transferring row dropped into the waiting block stops like a pause
+//     (partial data KEPT, never discarded) and lands in the waiting line at
+//     the dropped position; a waiting row dropped into the running block
+//     seats at the dropped display position AND the front of the queue
+//     (Start now's truth, the max-concurrent ceiling respected). The
+//     insertion indicator labels the cross-block semantic, Alt+Arrow moves
+//     the focused row within its block through a live region, and every
+//     path refuses a state that changed mid-drag.
+{
+  const main = fs.readFileSync(path.join(root, "app", "ui", "src", "main.ts"), "utf8");
+  const util = fs.readFileSync(path.join(root, "app", "ui", "src", "util.ts"), "utf8");
+  const api = fs.readFileSync(path.join(root, "app", "ui", "src", "api.ts"), "utf8");
+  const mock = fs.readFileSync(path.join(root, "app", "ui", "src", "mock.ts"), "utf8");
+  const css = fs.readFileSync(path.join(root, "app", "ui", "src", "styles.css"), "utf8");
+  const commandsRs = fs.readFileSync(path.join(root, "app", "src-tauri", "src", "commands.rs"), "utf8");
+  const mainRs = fs.readFileSync(path.join(root, "app", "src-tauri", "src", "main.rs"), "utf8");
+  const managerRs = fs.readFileSync(path.join(root, "app", "src-tauri", "src", "manager.rs"), "utf8");
+
+  // (a) The four drop resolutions, one backend authority each — and only
+  //     those four call sites.
+  assert.ok((main.match(/invoke\("reorder_active"/g) || []).length === 1, "exactly one reorder_active call site — moveActive");
+  assert.ok((main.match(/invoke\("park_to_queue"/g) || []).length === 1, "exactly one park_to_queue call site — parkToQueue");
+  assert.ok((main.match(/invoke\("promote_to_active"/g) || []).length === 1, "exactly one promote_to_active call site — promoteToActive");
+  assert.ok(/return void moveTo\(dragged, dropPosition\(state\.items, dragged\.id, anchor\.id, below\)\);/.test(main), "queued → queued keeps the v0.12.0 reorder_queue path");
+  assert.ok(/return void moveActive\(dragged, activeDropPosition\(state\.items, dragged\.id, anchor\.id, below\)\);/.test(main), "transferring → transferring rides the display-only reorder_active");
+  assert.ok(/return void parkToQueue\(dragged, parkPosition\(state\.items, dragged\.id, anchor\.id, below\)\);/.test(main), "transferring → waiting rides the park");
+  assert.ok(/return void promoteToActive\(dragged, promotePosition\(state\.items, dragged\.id, anchor\.id, below\)\);/.test(main), "waiting → transferring rides the promote");
+  assert.ok(/if \(!r \|\| !dragged \|\| !anchor \|\| intent === null \|\| dragged\.id === anchor\.id\) return;/.test(main), "a drop outside the live blocks or on the row itself is a no-op");
+  // (b) The labeled indicator: the cross-block semantic announces itself.
+  assert.ok(main.includes('"Move to queue — pauses download"') && main.includes('"Start now"'), "the drop indicator labels both cross-block semantics");
+  assert.ok(/intoQueue \? "Move to queue — pauses download" : "Start now"/.test(main) && /if \(!intoQueue && !intoActive\) return hideDragLabel\(\);/.test(main), "the label rides ONLY the block-crossing drags — within one block the v0.12.0 green line stays");
+  assert.ok(css.includes("#drag-label {") && css.includes("pointer-events: none"), "the label is a position-only fixed pill (no animation, reduced motion changes nothing)");
+  // (c) The Pause/Start-now semantics stated honestly where they act.
+  assert.ok(managerRs.includes("pub fn park_to_queue(self: &Arc<Self>, id: u64, pos: usize) -> Result<usize, String>") && managerRs.includes("r.cancel_origin = Some(PauseOrigin::Queue);"), "the park stops the transfer through the cancel token with the Queue origin — the pause path, partial data kept");
+  assert.ok(managerRs.includes("PauseOrigin::Queue => LandsAs::Queued,") && managerRs.includes("fn park_into_queued(items: &mut Vec<Item>, id: u64, pos: usize) -> Option<usize>"), "the park lands back in the waiting line through finish()'s LandsAs::Queued rule, seated by the pure function");
+  assert.ok(managerRs.includes("pub fn promote_to_active(self: &Arc<Self>, id: u64, pos: usize) -> Result<bool, String>") && managerRs.includes("self.schedule();\n        Ok(self.inner.lock().unwrap().running.contains_key(&id))"), "the promote nudges the scheduler and reports whether it actually started — the ceiling is never bypassed");
+  assert.ok(managerRs.includes("fn promote_toward_active(items: &mut Vec<Item>, id: u64, pos: usize) -> Option<usize>"), "the promote seats through its own pure decision function");
+  assert.ok(managerRs.includes("fn reorder_active_items(items: &mut Vec<Item>, id: u64, pos: usize) -> Option<usize>") && managerRs.includes("mod cross_block_drag_tests"), "the running-block display reorder is a pure decision function, pinned by its own test module");
+  assert.ok(managerRs.includes("pub fn add_links(self: &Arc<Self>, text: &str, later: bool) -> usize"), "add_links carries the batch's later flag (the park's sibling lane, §30/§31 share it)");
+  // (d) The bridge, the mock and the registration — three siblings of
+  //     reorder_queue, same discipline.
+  assert.ok(api.includes("park_to_queue: [{ id: number; pos: number }, number];") && api.includes("promote_to_active: [{ id: number; pos: number }, boolean];") && api.includes("reorder_active: [{ id: number; pos: number }, number];"), "api.ts types the three cross-block commands");
+  assert.ok(/park_to_queue: \(\{ id, pos \}\) => \{/.test(mock) && mock.includes('throw new Error("Only transferring downloads can move into the queue.");') && /promote_to_active: \(\{ id, pos \}\) => \{/.test(mock) && mock.includes('throw new Error("Only waiting downloads can start now.");') && /reorder_active: \(\{ id, pos \}\) => \{/.test(mock) && mock.includes('throw new Error("Only transferring downloads can be reordered.");'), "the mock mirrors all three refusals and their exact texts");
+  assert.ok(commandsRs.includes("pub fn park_to_queue(m: Mgr, id: u64, pos: usize) -> Result<usize, String>") && commandsRs.includes("pub fn promote_to_active(m: Mgr, id: u64, pos: usize) -> Result<bool, String>") && commandsRs.includes("pub fn reorder_active(m: Mgr, id: u64, pos: usize) -> Result<usize, String>"), "commands.rs exposes all three");
+  assert.ok(mainRs.includes("commands::park_to_queue,") && mainRs.includes("commands::promote_to_active,") && mainRs.includes("commands::reorder_active,"), "main.rs registers all three");
+  console.log("Cross-block drag contract holds (§29: the four drop resolutions — within-queue reorder_queue unchanged, within-running display-only reorder_active, the park with Pause semantics landing at the dropped queue position through the Queue origin's LandsAs::Queued rule, the promote with Start-now semantics at the dropped display position + the front of the queue — the labeled insertion indicator, the dragStatus intent against mid-drag races, Alt+Arrow + live region, refusals mirrored in Rust + mock + bridge)");
+}
+
+// 29b. The cross-block drag's behavior — the pure target derivations run
+//      directly (the §18b transpile pattern): the owner's own X/Z/Y
+//      example pinned exactly, the park/promote/running targets in
+//      authoritative space, and the refuse-never-corrupt rule on both
+//      ends of every crossing.
+{
+  const ts = require(path.join(root, "app", "node_modules", "typescript"));
+  const src29 = fs.readFileSync(path.join(root, "app", "ui", "src", "util.ts"), "utf8");
+  const js29 = ts.transpileModule(src29, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+  const exports29 = {};
+  vm.runInContext(js29, vm.createContext({ exports: exports29, module: { exports: exports29 }, console, URL }));
+  const u = exports29;
+  assert.ok(u.parkPosition && u.promotePosition && u.activeDropPosition && u.activeStepPosition, "the cross-block helpers must export from util.ts");
+
+  const t = (n, over = {}) => ({ id: n, status: "queued", addedAt: 1000 - n, completedAt: null, ...over });
+  // The owner's own example, verified with this exact case: the queue shows
+  // X, Z, Y → the user drags Y and drops it on Z → the result is X, Y, Z
+  // (insert-based: dropping ON a row lands at that row's index).
+  const xyz = [t(1), t(2), t(3)]; // X=1, Z=2, Y=3 in vector order
+  assert.equal(u.dropPosition(xyz, 3, 2, false), 1, "Y dropped on Z (upper half) targets Z's index");
+  // (The backend's reorder_queued lands Y at index 1 — X, Y, Z — pinned by
+  // the Rust tests; this is the UI-side target of that exact drop.)
+
+  // The park: a transferring download dropped onto a waiting row targets
+  // the anchor's queue index (lower half = after it), clamped to the end.
+  const mixed = [t(10, { status: "downloading" }), t(11), t(12), t(13, { status: "paused" })];
+  assert.equal(u.parkPosition(mixed, 10, 11, false), 0, "parked above the first waiter → the front of the queue");
+  assert.equal(u.parkPosition(mixed, 10, 12, true), 2, "parked below the second waiter → behind it");
+  assert.equal(u.parkPosition(mixed, 10, 12, false), 1, "parked above the second waiter → its index");
+  assert.equal(u.parkPosition(mixed, 10, 13, true), null, "a paused row is not a park target");
+  assert.equal(u.parkPosition(mixed, 11, 12, true), null, "a waiting row cannot be the parked one");
+  assert.equal(u.parkPosition(mixed, 13, 11, true), null, "a paused row cannot be the dragged one");
+
+  // The promote: a waiting download dropped onto a transferring row
+  // targets the anchor's display index (lower half = after it), clamped
+  // to the running block's end (the backend never seats it behind another
+  // waiter).
+  const promo = [t(20, { status: "downloading" }), t(21, { status: "downloading" }), t(22), t(23)];
+  assert.equal(u.promotePosition(promo, 22, 20, false), 0, "dropped above the first running row → position 0");
+  assert.equal(u.promotePosition(promo, 22, 21, true), 2, "dropped below the last running row → the running block's end");
+  assert.equal(u.promotePosition(promo, 22, 21, false), 1, "dropped between the two running rows → position 1");
+  assert.equal(u.promotePosition(promo, 20, 21, true), null, "a transferring row cannot be the promoted one");
+  assert.equal(u.promotePosition(promo, 22, 23, true), null, "a waiting row is not a promote target");
+
+  // The running-block display drop and step: authoritative space, null at
+  // the edges and for anything not transferring.
+  const run = [t(30, { status: "downloading" }), t(31, { status: "downloading" }), t(32, { status: "downloading" }), t(33)];
+  assert.equal(u.activeDropPosition(run, 30, 32, false), 1, "dropped above the third running row → between the second and third");
+  assert.equal(u.activeDropPosition(run, 30, 32, true), 2, "dropped below it → the last display slot");
+  assert.equal(u.activeDropPosition(run, 30, 31, true), 1, "a no-op move within the block");
+  assert.equal(u.activeDropPosition(run, 33, 30, false), null, "a waiting row cannot ride the display reorder");
+  assert.equal(u.activeStepPosition(run, 30, -1), null, "the first running row cannot move up");
+  assert.equal(u.activeStepPosition(run, 32, 1), null, "the last running row cannot move down");
+  assert.equal(u.activeStepPosition(run, 31, -1), 0, "Move up lands at the previous display slot");
+  assert.equal(u.activeStepPosition(run, 33, 1), null, "a waiting row has no running step");
+
+  // Mid-drag races resolve to null on both ends: every helper refuses a
+  // dragged id or anchor that lost its live state.
+  const flipped = [t(40, { status: "downloading" }), t(41, { status: "downloading" })];
+  assert.equal(u.parkPosition(flipped, 41, 40, false), null, "an item that started mid-drag is not a parked transferring row any more");
+  assert.equal(u.promotePosition(flipped, 40, 41, true), null, "an item that finished mid-drag is not a promoted waiting row any more");
+  console.log("Cross-block order semantics hold (§29b: the owner's X/Z/Y example landing at Z's index, the park/promote/display targets in authoritative space with lower-half-after insert rules and honest clamps, the waiting/paused/finished refusals on both ends of every crossing, the running steps at the edges, and the mid-drag races resolving to null — never a corrupted order)");
+}
+
+// 30. The paste prompt (the owner's Ctrl+V ask): pasting one http(s) URL —
+//     or multi-line text where every line is one — anywhere outside an
+//     editable field and outside every dialog opens a NON-MODAL prompt
+//     with the URL preview, the classification label, and the Add
+//     dialog's own two choices. Everything else stays completely silent.
+{
+  const main = fs.readFileSync(path.join(root, "app", "ui", "src", "main.ts"), "utf8");
+  const util = fs.readFileSync(path.join(root, "app", "ui", "src", "util.ts"), "utf8");
+  const api = fs.readFileSync(path.join(root, "app", "ui", "src", "api.ts"), "utf8");
+  const mock = fs.readFileSync(path.join(root, "app", "ui", "src", "mock.ts"), "utf8");
+  const html = fs.readFileSync(path.join(root, "app", "ui", "index.html"), "utf8");
+  const css = fs.readFileSync(path.join(root, "app", "ui", "src", "styles.css"), "utf8");
+
+  // (a) The suppression rules: editable fields, every open dialog, and
+  //     anything pastedLinks does not recognize stay silent.
+  assert.ok(/document\.addEventListener\("paste", \(e\) => \{/.test(main) && /if \(document\.querySelector\("dialog\[open\]"\) \|\| target\(e\)\.closest\?\.\("input, textarea, select, \[contenteditable\]"\)\) return;/.test(main), "the paste listener is suppressed while any dialog is open or an editable field is focused (the Add dialog handles its own paste)");
+  assert.ok(/const links = pastedLinks\(e\.clipboardData\?\.getData\("text"\)\);\n  if \(links\) showPastePrompt\(links\);/.test(main), "the detection reads pastedLinks — anything else stays completely silent");
+  assert.ok(util.includes("export function pastedLinks(") && util.includes("t.length > 10_000"), "the link rules live in util.ts with the absurd-length guard");
+  assert.ok(!/firstUrl\(e\.clipboardData\?\.getData\("text"\)\)/.test(main.slice(main.indexOf("document.addEventListener(\"paste\""))), "the old take-any-first-URL paste path is retired from the listener (the prompt's rules govern)");
+  // (b) The prompt itself: non-modal, previewed, labeled, two actions, no
+  //     auto-dismiss, fully keyboard-operable.
+  assert.ok(html.includes('id="paste-prompt" role="dialog" aria-modal="false"'), "the prompt is a non-modal dialog in the markup");
+  assert.ok(html.includes('id="pp-now"') && html.includes('id="pp-later"') && html.includes('id="pp-x"'), "the prompt carries Download now, Download later and the close X");
+  assert.ok(main.includes('"Link detected"') && main.includes("`${links.length} links detected`"), "single link previews, multiple state the count");
+  assert.ok(main.includes('links.filter((l) => classifyLink(l) === "download").length') && main.includes('"Download link" : "Link"'), "the classification label rides the prompt");
+  assert.ok(util.includes("export function classifyLink(") && util.includes("DL_LINK_EXT") && util.includes("releases\\/download"), "the classifier lives in util.ts — extensions and known direct-download hosts");
+  assert.ok(/\$\("pp-now"\)\.focus\(\);/.test(main), "the prompt takes focus on show (keyboard operable)");
+  assert.ok(/if \(k === "Escape" && !\$\("paste-prompt"\)\.hidden/.test(main), "Esc dismisses the prompt");
+  assert.ok(/document\.addEventListener\("mousedown", \(e\) => \{ if \(!\$\("paste-prompt"\)\.hidden && !target\(e\)\.closest\("#paste-prompt"\)\) hidePastePrompt\(\); \}\);/.test(main), "click-away dismisses; nothing auto-dismisses");
+  assert.ok(!/setTimeout\([^)]*hidePastePrompt/.test(main), "no auto-dismiss timer exists");
+  assert.ok(css.includes(".paste-prompt {") && css.includes(".pp-chip {"), "the prompt's fixed card and label are styled");
+  // (c) Both actions feed the normal add flow — the batch lane with its
+  //     later flag, the same path the composer's multi-row submit rides.
+  assert.ok(/await call\("add_links", \{ text: links\.join\("\\n"\), later \}\);/.test(main), "both actions ride add_links with the batch's now-vs-later flag");
+  assert.ok(api.includes("add_links: [{ text: string; later: boolean }, number];"), "the bridge types the later flag");
+  assert.ok(/add_links: \(\{ text, later \}\) => \{/.test(mock) && mock.includes('later ? "paused" : "queued"') && mock.includes('it.pauseOrigin = "later";'), "the mock creates real items — started or parked in the later basket");
+  console.log("Paste prompt contract holds (§30: window-level paste detection suppressed in editables/dialogs, one URL or all-URL multi-line detected by pastedLinks, silence for mixed text and non-http schemes, the non-modal prompt with preview + classification label + the Add dialog's own two choices feeding add_links, Esc/click-away/X dismissal with no auto-dismiss, keyboard focus)");
+}
+
+// 30b. The paste rules' behavior — pastedLinks and classifyLink run
+//      directly (the §18b transpile pattern): the exact candidate rules
+//      and the label-only classification.
+{
+  const ts = require(path.join(root, "app", "node_modules", "typescript"));
+  const src30 = fs.readFileSync(path.join(root, "app", "ui", "src", "util.ts"), "utf8");
+  const js30 = ts.transpileModule(src30, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+  const exports30 = {};
+  vm.runInContext(js30, vm.createContext({ exports: exports30, module: { exports: exports30 }, console, URL }));
+  const u = exports30;
+  assert.ok(u.pastedLinks && u.classifyLink, "the paste helpers must export from util.ts");
+
+  // One URL — with surrounding whitespace and a trailing newline — is one link.
+  assert.deepEqual(u.pastedLinks("https://example.com/file.zip"), ["https://example.com/file.zip"]);
+  assert.deepEqual(u.pastedLinks("  https://example.com/a\r\nhttps://example.com/b \n"), ["https://example.com/a", "https://example.com/b"], "multi-line text where every non-empty line is a URL is the batch");
+  // Mixed text, prose around a link, non-http schemes, emptiness and
+  // absurd lengths are ALL silent — null, never a guess.
+  assert.equal(u.pastedLinks("check this https://example.com/file.zip please"), null, "prose around a link is mixed text — silent");
+  assert.equal(u.pastedLinks("https://example.com/a\nnot a link"), null, "one bad line makes the whole text mixed — silent");
+  assert.equal(u.pastedLinks("magnet:?xt=urn:btih:abc"), null, "magnet: is ignored in v1 (a future extension, honestly noted)");
+  assert.equal(u.pastedLinks("ftp://example.com/file.zip"), null, "ftp: is ignored in v1 (a future extension, honestly noted)");
+  assert.equal(u.pastedLinks(""), null);
+  assert.equal(u.pastedLinks(null), null, "an unreadable clipboard is silent");
+  assert.equal(u.pastedLinks("https://example.com/x " + "a".repeat(10_000)), null, "very long text is not a link — silent");
+
+  // The classification label — both actions are offered either way, so
+  // this is a LABEL, never a gate.
+  assert.equal(u.classifyLink("https://example.com/ubuntu-24.04.iso"), "download");
+  assert.equal(u.classifyLink("https://github.com/assadigit/swiftdl/releases/download/v0.13.8/file.zip"), "download", "a known direct-download path (releases/download)");
+  assert.equal(u.classifyLink("https://dl.dropboxusercontent.com/x/file.rar"), "download");
+  assert.equal(u.classifyLink("https://drive.google.com/uc?id=abc"), "download");
+  assert.equal(u.classifyLink("https://sourceforge.net/settings/mirror/downloads"), "download");
+  assert.equal(u.classifyLink("https://example.com/watch?v=abc"), "link", "a plain page is a plain link — and SwiftDL+ can attempt any http(s) URL");
+  assert.equal(u.classifyLink("https://example.com/files/archive.tar.gz?token=1"), "download", "query strings do not hide the extension");
+  assert.equal(u.classifyLink("not a url"), "link");
+  console.log("Paste rule semantics hold (§30b: one URL and all-URL multi-line detected, mixed/prose/magnet/ftp/empty/absurd lengths all silent, and the download-link label carried by extensions and known direct-download hosts — a label only, both actions always offered)");
+}
+
+// 31. The multi-row batch composer (the owner's "another link" ask): the
+//     Add dialog grows rows — "Add another link" and multi-line paste
+//     split append focused rows (soft cap 50, the last row protected),
+//     with one row the single-file behavior stands exactly, and with more
+//     every row validates at submit (invalid + duplicate rows block it)
+//     while the two standing buttons apply the dialog's existing
+//     now-vs-later choice to ALL rows at once.
+{
+  const main = fs.readFileSync(path.join(root, "app", "ui", "src", "main.ts"), "utf8");
+  const html = fs.readFileSync(path.join(root, "app", "ui", "index.html"), "utf8");
+  const css = fs.readFileSync(path.join(root, "app", "ui", "src", "styles.css"), "utf8");
+
+  // (a) The rows: the container, the grow control, the remove affordance
+  //     and the soft cap.
+  assert.ok(html.includes('class="comp-urls" id="add-urls"') && html.includes('id="add-more"'), "the composer carries the rows container and the Add another link button");
+  assert.ok(html.includes('id="add-urls"') && (html.match(/comp-row/g) || []).length >= 1, "row 1 lives in the container from the markup (the last remaining row has no remove button by construction)");
+  assert.ok(main.includes("const ROWS_MAX = 50;"), "the soft cap is 50 rows");
+  assert.ok(/rows\.length >= ROWS_MAX\) \{ toast\(`Up to \$\{ROWS_MAX\} links at once`, "err"\); return null; \}/.test(main), "the cap refuses quietly and honestly");
+  assert.ok(/\$\("add-more"\)\.disabled = rows\.length >= ROWS_MAX;/.test(main), "the Add-another button rests disabled at the cap");
+  assert.ok(/if \(focusRow\) \{ input\.focus\(\); row\.scrollIntoView/.test(main), "a new row is auto-focused and scrolled into view");
+  // (b) The REQUIRED multi-line paste split: N URL lines starting at the
+  //     current row, focus on the last.
+  assert.ok(/const lines = text\.split\(\/\\r\?\\n\/\)\.map\(\(l\) => l\.trim\(\)\)\.filter\(Boolean\);/.test(main), "the split reads the paste's non-empty lines");
+  assert.ok(/if \(lines\.length < 2\) \{/.test(main), "a single-line paste keeps the native behavior (row 1 probes it)");
+  assert.ok(/const row = rows\[at \+ i\] \|\| addComposerRow\("", false\);/.test(main) && /row\.value = lines\[i\];/.test(main), "N lines fill N rows starting at the one that received the paste, creating what is missing");
+  assert.ok(/last\?\.focus\(\);\n  last\?\.closest\(\"\.comp-row\"\)\?\.scrollIntoView/.test(main), "focus lands on the last row");
+  assert.ok(!/\$\("add-url"\)\.addEventListener\("paste", async \(e\) =>/.test(main), "the old immediate add_links on a multi-line paste is retired — the split reviews before anything is added");
+  assert.ok(/\[\d+-\d+\]/.test(main) && /composerRows\(\)\.length === 1\)/.test(main), "the one-line [01-50] pattern keeps its old immediate expansion in single-row mode");
+  // (c) Validation on submit: per-row errors, duplicate flags, and the
+  //     blocked submission.
+  assert.ok(main.includes("Not a web, ftp or magnet link") && main.includes("Duplicate of row ${dupe}"), "per-row errors: the invalid message and the duplicate flag naming the first row");
+  assert.ok(/if \(firstBad\) \{ firstBad\.focus\(\); return; \}/.test(main), "while any row is invalid, submission is blocked — the first bad row takes focus");
+  assert.ok(/seen\.set\(v, i \+ 1\);/.test(main), "the duplicate flag is 1-based like the rows the user sees");
+  assert.ok(/const n = await call\("add_links", \{ text: valid\.join\("\\n"\), later: !start \}\);/.test(main), "the whole batch rides the dialog's existing now-vs-later choice through the one batch path");
+  assert.ok(css.includes(".comp-row-err {") && css.includes(".comp-urls .comp-url.bad {"), "the inline error highlight and the red row ring are styled");
+  assert.ok(css.includes(".add-more {") && css.includes(".comp-batch {"), "the grow control and the batch summary are styled");
+  // (d) One row keeps the exact single-file behavior: the probe guard and
+  //     the batch-mode visibility live in one renderer.
+  assert.ok(/if \(composerRows\(\)\.length > 1\) return;/.test(main), "the probe never runs in a batch (each file's details come from its server at submit)");
+  assert.ok(/\$\("add-batch"\)\.hidden = !batch;/.test(main) && /\$\("add-chips"\)\.hidden = batch;/.test(main), "the batch summary replaces the per-file surfaces with more than one row");
+  assert.ok(/add\.seq\+\+;/.test(main), "an in-flight single-row probe is discarded when the batch appears");
+  // (e) The keyboard: Enter appends, Shift+Enter submits, Tab moves
+  //     natively; Ctrl+Enter keeps the standing shortcut.
+  assert.ok(/if \(input\.classList\.contains\("comp-url"\) \|\| e\.key !== "Enter"\) return;/.test(main) || /if \(!input\.classList\.contains\("comp-url"\) \|\| e\.key !== "Enter"\) return;/.test(main), "Enter is handled on the link rows themselves");
+  assert.ok(/if \(e\.shiftKey \|\| e\.ctrlKey \|\| e\.metaKey\) \{ if \(!\$\("add-start"\)\.disabled\) submitAdd\(true\); return; \}/.test(main), "Shift+Enter submits (Ctrl+Enter keeps the standing shortcut)");
+  assert.ok(/if \(input\.value\.trim\(\)\) addComposerRow\(\);/.test(main), "Enter in a filled row appends the next row");
+  assert.ok(html.includes("<kbd>Shift ↵</kbd>"), "the primary button prints the Shift+Enter hint");
+  assert.ok(/if \(!x\) return;/.test(main) && /after\[Math\.min\(at, after\.length - 1\)\]/.test(main), "the per-row remove hands focus to the row that took its place");
+  console.log("Multi-row batch composer contract holds (§31: Add-another + multi-line paste split with focus on the last row, 50-row soft cap with the protected last row, per-row invalid + duplicate flags blocking the submit, the batch riding the dialog's existing now-vs-later choice through add_links, one row keeping the exact single-file probe behavior, Enter appends / Shift+Enter submits / Tab native)");
 }

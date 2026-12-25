@@ -197,6 +197,12 @@ fn main() {
             commands::add_metalink,
             commands::download_next,
             commands::reorder_queue,
+            // The cross-block drag: the park, the promote and the
+            // running-block display reorder — three siblings of
+            // reorder_queue above, one authority each.
+            commands::park_to_queue,
+            commands::promote_to_active,
+            commands::reorder_active,
             commands::set_queue,
             commands::cancel_shutdown,
             commands::postpone_shutdown,

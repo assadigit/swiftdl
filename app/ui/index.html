@@ -92,6 +92,10 @@
         <!-- The state word alone rides a polite live region; the visible
              counts update freely without narrating every tick. -->
         <span class="sr-only" id="q-live" role="status" aria-live="polite"></span>
+        <!-- (the cross-block drag, C) the reorder surfaces' polite live
+             region: the drag, Alt+arrows, the grip's arrows and the menu's
+             Move up / Move down announce the landed position here. -->
+        <span class="sr-only" id="row-live" role="status" aria-live="polite"></span>
         <div class="h-actions">
           <div class="h-search" id="h-search">
             <i data-icon="search"></i>
@@ -137,6 +141,19 @@
   </div>
 
   <div class="toasts" id="toasts"></div>
+  <!-- (the paste prompt, D) A non-modal offer for links pasted anywhere
+       outside an editable field and outside every dialog: the URL preview
+       (or "N links detected"), the classification label, and the Add
+       dialog's own two choices. Esc, click-away or the corner X dismiss;
+       nothing auto-dismisses. -->
+  <div class="paste-prompt" id="paste-prompt" role="dialog" aria-modal="false" aria-labelledby="pp-title" hidden>
+    <div class="pp-head"><b id="pp-title">Link detected</b><span class="pp-chip" id="pp-chip">Link</span><button type="button" class="sq-btn pp-x" id="pp-x" title="Close (Esc)" aria-label="Dismiss the paste prompt"><i data-icon="x"></i></button></div>
+    <div class="pp-url" id="pp-url"></div>
+    <div class="pp-foot">
+      <button type="button" class="btn" id="pp-later">Download later</button>
+      <button type="button" class="btn primary" id="pp-now">Download now</button>
+    </div>
+  </div>
   <div class="drop" id="drop" hidden><div class="drop-card"><i data-icon="download"></i><b>Drop to download</b><span>SwiftDL+ will fetch the file's details first</span></div></div>
 
   <!-- Command palette -->
@@ -148,13 +165,31 @@
 
   <!-- New download -->
   <dialog id="dlg-add" class="modal composer">
-    <form method="dialog" id="form-add">
+    <!-- novalidate: the composer's own validation governs (the probe gates a
+         single row; the batch flags each row) — native type=url/required
+         constraint validation would silently block a batch submit over one
+         invalid row before the per-row message could even show. -->
+    <form method="dialog" id="form-add" novalidate>
       <div class="comp-top">
         <span class="crumb"><img src="logo.svg" alt="" width="14" height="14">SwiftDL+</span><i data-icon="chevron" class="crumb-sep"></i><span class="crumb-cur">New download</span>
         <span class="grow"></span>
         <button type="button" class="sq-btn" id="add-x" title="Close (Esc)"><i data-icon="x"></i></button>
       </div>
-      <input id="add-url" class="comp-url" type="url" placeholder="Paste a link…" required autocomplete="off" spellcheck="false">
+      <!-- (the multi-row batch, E) The composer's link rows: row 1 keeps
+           its exact single-file behavior — the probe, the chips, the
+           filename, Mirrors/SHA-256, both standing buttons. "Add another
+           link" and a multi-line paste grow the batch (a soft cap of 50
+           rows, each removable except the last), every row validates at
+           submit, and the two buttons apply the dialog's existing
+           now-vs-later choice to ALL rows at once. -->
+      <div class="comp-urls" id="add-urls">
+        <div class="comp-row">
+          <input id="add-url" class="comp-url" type="url" placeholder="Paste a link…" required autocomplete="off" spellcheck="false">
+          <span class="comp-row-err" aria-live="polite"></span>
+        </div>
+      </div>
+      <button type="button" class="add-more" id="add-more" title="Add another download link row (Enter in a filled row does the same)"><i data-icon="plus"></i>Add another link</button>
+      <div class="comp-batch" id="add-batch" role="status" aria-live="polite" hidden></div>
       <div class="comp-file" id="add-file" hidden>
         <div id="add-tile"></div>
         <div class="cf-body">
@@ -181,7 +216,7 @@
         <button type="button" class="ghost-btn" id="add-grab" title="List the files a web page links to"><i data-icon="search"></i>Find files on a page</button>
         <span class="grow"></span>
         <button type="button" class="btn" id="add-later">Download later</button>
-        <button type="submit" class="btn primary" id="add-start">Download <kbd>Ctrl ↵</kbd></button>
+        <button type="submit" class="btn primary" id="add-start">Download <kbd>Shift ↵</kbd></button>
       </div>
     </form>
   </dialog>

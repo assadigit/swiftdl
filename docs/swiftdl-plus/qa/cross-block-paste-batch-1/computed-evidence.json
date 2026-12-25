@@ -1,0 +1,248 @@
+{
+  "started": "2026-12-25T16:01:06.981Z",
+  "steps": [
+    {
+      "step": "C-park-indicator",
+      "ok": true,
+      "label": "Move to queue — pauses download",
+      "anchorEdge": "above",
+      "grip": "Reorder ubuntu-26.04-desktop-amd64.iso — drag, or use the arrow keys"
+    },
+    {
+      "step": "C-park-landed",
+      "ok": true,
+      "meta": "6.10 GBQueued · #1",
+      "toasts": [
+        "Moved to Queued #1 — the transfer pauses, progress kept"
+      ],
+      "dragLabelGone": true
+    },
+    {
+      "step": "C-promote-indicator",
+      "ok": true,
+      "label": "Start now"
+    },
+    {
+      "step": "C-promote-full-ceiling",
+      "ok": true,
+      "meta": "412 MBQueued · #1",
+      "toasts": [
+        "Moved to Queued #1 — the transfer pauses, progress kept",
+        "blender-5.2-windows-x64.msi will download next"
+      ]
+    },
+    {
+      "step": "C-promote-starts-when-free",
+      "ok": true,
+      "meta": "412 MB9.45 MB9.44 MB/s"
+    },
+    {
+      "step": "C-xyz-owner-case",
+      "ok": true,
+      "before": [
+        {
+          "name": "ubuntu-26.04-desktop-amd64",
+          "meta": "6.10 GBQueued · #1"
+        },
+        {
+          "name": "Big_Buck_Bunny_4K_60fps",
+          "meta": "812 MBQueued · #2"
+        },
+        {
+          "name": "blender-5.2-windows-x64",
+          "meta": "412 MBQueued · #3"
+        },
+        {
+          "name": "lofi-sessions-vol3",
+          "meta": "286 MB111 MBPaused"
+        },
+        {
+          "name": "dataset-images-2026.tar",
+          "meta": "3.40 GB1.02 GB1:01 PM"
+        },
+        {
+          "name": "Annual-Report-2026",
+          "meta": "14.2 MB39m ago"
+        },
+        {
+          "name": "wallpaper-pack-aurora",
+          "meta": "88.0 MBYesterday"
+        },
+        {
+          "name": "VSCodeUserSetup-x64-1.108",
+          "meta": "98.0 MBYesterday"
+        },
+        {
+          "name": "podcast-episode-212",
+          "meta": "61.0 MBDec 22"
+        }
+      ],
+      "after": [
+        {
+          "name": "ubuntu-26.04-desktop-amd64",
+          "meta": "6.10 GBQueued · #1"
+        },
+        {
+          "name": "blender-5.2-windows-x64",
+          "meta": "412 MBQueued · #2"
+        },
+        {
+          "name": "Big_Buck_Bunny_4K_60fps",
+          "meta": "812 MBQueued · #3"
+        },
+        {
+          "name": "lofi-sessions-vol3",
+          "meta": "286 MB111 MBPaused"
+        },
+        {
+          "name": "dataset-images-2026.tar",
+          "meta": "3.40 GB1.02 GB1:01 PM"
+        },
+        {
+          "name": "Annual-Report-2026",
+          "meta": "14.2 MB39m ago"
+        },
+        {
+          "name": "wallpaper-pack-aurora",
+          "meta": "88.0 MBYesterday"
+        },
+        {
+          "name": "VSCodeUserSetup-x64-1.108",
+          "meta": "98.0 MBYesterday"
+        },
+        {
+          "name": "podcast-episode-212",
+          "meta": "61.0 MBDec 22"
+        }
+      ]
+    },
+    {
+      "step": "C-alt-arrow",
+      "ok": true,
+      "K": {
+        "live": "blender-5.2-windows-x64.msi moved to position 2 of 3",
+        "gripped": "Reorder ubuntu-26.04-desktop-amd64.iso — drag, or use the arrow keys"
+      },
+      "after": [
+        {
+          "meta": "412 MBQueued · #1"
+        },
+        {
+          "meta": "6.10 GBQueued · #2"
+        },
+        {
+          "meta": "812 MBQueued · #3"
+        },
+        {
+          "meta": "286 MB111 MBPaused"
+        },
+        {
+          "meta": "3.40 GB1.02 GB1:01 PM"
+        },
+        {
+          "meta": "14.2 MB39m ago"
+        },
+        {
+          "meta": "88.0 MBYesterday"
+        },
+        {
+          "meta": "98.0 MBYesterday"
+        },
+        {
+          "meta": "61.0 MBDec 22"
+        }
+      ]
+    },
+    {
+      "step": "D-single-link",
+      "ok": true,
+      "visible": true,
+      "title": "Link detected",
+      "chip": "Download link",
+      "url": "https://releases.ubuntu.com/26.04/ubuntu-26.04-desktop-amd64.iso",
+      "focused": "pp-now"
+    },
+    {
+      "step": "D-silence-and-esc",
+      "ok": true,
+      "hiddenAfterEsc": true,
+      "proseHidden": true,
+      "emptyHidden": true
+    },
+    {
+      "step": "D-multi-links",
+      "ok": true,
+      "title": "3 links detected",
+      "chip": "Download links",
+      "visible": true
+    },
+    {
+      "step": "D-download-now-adds",
+      "ok": true,
+      "rowsBefore": 9,
+      "rowsAfterNow": 12
+    },
+    {
+      "step": "D-download-later-parks",
+      "ok": true
+    },
+    {
+      "step": "E-rows-grow",
+      "ok": true,
+      "E1": {
+        "rows": 1,
+        "moreVisible": true
+      },
+      "E2": {
+        "rows": 3,
+        "batchLine": "3 link rows · 3 filled — each file's name and folder come from its server when it's added",
+        "focused": "comp-url"
+      }
+    },
+    {
+      "step": "E-validation-blocks",
+      "ok": true,
+      "open": true,
+      "errs": [
+        "Not a web, ftp or magnet link",
+        "Duplicate of row 1"
+      ],
+      "bad": 2,
+      "focused": "INPUT"
+    },
+    {
+      "step": "E-batch-submits",
+      "ok": true,
+      "rowsBeforeBatch": 14,
+      "rowsAfterBatch": 17,
+      "E5": {
+        "open": false,
+        "toast": "Adding 3 downloads"
+      }
+    },
+    {
+      "step": "E-ten-line-split",
+      "ok": true,
+      "rows": 10,
+      "focusedLast": true,
+      "values": [
+        "https://example.com/part-0.zip",
+        "https://example.com/part-1.zip",
+        "https://example.com/part-2.zip"
+      ]
+    },
+    {
+      "step": "E-remove-and-enter",
+      "ok": true,
+      "E7": {
+        "rowsAfterRemove": 9,
+        "xCount": 8,
+        "protectedFirstRow": true
+      },
+      "E8": {
+        "before": 9,
+        "after": 10
+      }
+    }
+  ]
+}

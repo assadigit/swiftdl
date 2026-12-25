@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**Image 1 — PASS.** The pill is fully visible, readable, and sits on the row edge with the green insertion line clearly drawn beneath it. It slightly covers the underlying row's progress metadata, but that's expected for a drag tooltip; no clipping or unreadable text.\n\n**Image 2 — PASS.** All 10 link rows are evenly aligned, each remove ✕ sits inside its row with no overlap, and the dialog (including the \"Add another link\" button, footer buttons, and hint bar) fits without clipping. The \"Download · Shift ↵\" badge is tight to the dialog edge but not cut off. Toasts at bottom-right overlap the list, not the dialog.\n\nNo blocking defects in either image.",
+        "reasoning_content": "Image 1: pill overlaps the Big_Buck_Bunny row's progress bar area slightly? The pill sits over the row but that's the drag tooltip — it's readable, green line visible. It appears to overlap row content (the 412 MB / progress text partly covered — actually the pill covers part of the row's progress bar and second-line text). Pill is at y≈214, over the row between progress bars; it hides the size text \"012 MB / 52 MB\"? Slight overlap but tooltip is expected. However it may overlap the progress bar text of row 2. Judgment: minor overlap but tooltip; likely PASS. Actually pill covers \"…012 MB / 52 MB\" region partially — text underneath hidden but that's expected for a drag tooltip. I'll say PASS with note.\n\nImage 2: dialog rows — 10 rows, aligned, X buttons inside rows, dialog not clipped. Toasts overlap bottom-right but that's app-level. Dialog title row: \"New download\" label dimmed but fine. \"Download Shift ↵\" button at edge — text appears slightly clipped by dialog edge? \"Shift ↵\" sits at right edge, tight. Row 10 text \"://example.com/part-9.zip\" — input text scrolled, fine. Seems PASS.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798214492,
+  "id": "202612260001225fb3ddd693cc41e9",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612260001225fb3ddd693cc41e9",
+  "usage": {
+    "completion_tokens": 421,
+    "completion_tokens_details": {
+      "reasoning_tokens": 269
+    },
+    "prompt_tokens": 3601,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 4022
+  }
+}

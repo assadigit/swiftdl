@@ -411,6 +411,60 @@ declare global { interface Window { __video?: unknown } }
       emit("downloads", clone());
       return to;
     },
+    // The cross-block drag (the owner's 2026-12-25 ask), mirroring the Rust
+    // manager's three commands. One honest preview divergence, noted here:
+    // the park lands at once — the preview has no engine task whose stop
+    // needs acknowledging, so the queued status flips immediately instead of
+    // through finish(); the refusal texts and the seat math match the
+    // manager's. The promote attempts a start through the same schedule()
+    // the preview already runs; the running reorder is the display-only
+    // move. The `[01-50]` pattern expansion stays a Rust-side behavior the
+    // preview does not need.
+    park_to_queue: ({ id, pos }) => {
+      const it = items.find((i) => i.id === id);
+      if (!it || it.status !== "downloading") throw new Error("Only transferring downloads can move into the queue.");
+      const at = items.indexOf(it);
+      items.splice(at, 1);
+      const waiting = items.filter((i) => i.status === "queued");
+      const to = Math.max(0, Math.min(pos, waiting.length));
+      const before = to < waiting.length ? items.indexOf(waiting[to]) : (waiting.length ? items.indexOf(waiting[waiting.length - 1]) + 1 : items.length);
+      items.splice(before, 0, it);
+      it.status = "queued";
+      it.speed = 0;
+      it.connections = 0;
+      emit("downloads", clone());
+      return to;
+    },
+    promote_to_active: ({ id, pos }) => {
+      const it = items.find((i) => i.id === id);
+      if (!it || it.status !== "queued") throw new Error("Only waiting downloads can start now.");
+      const at = items.indexOf(it);
+      items.splice(at, 1);
+      const actives = items.filter((i) => i.status === "downloading");
+      const firstOther = items.findIndex((i) => i.status === "queued");
+      const before = pos < actives.length ? items.indexOf(actives[Math.max(0, Math.min(pos, actives.length - 1))]) : null;
+      const insertAt = before == null ? (firstOther >= 0 ? firstOther : items.length) : firstOther >= 0 ? Math.min(before, firstOther) : before;
+      items.splice(insertAt, 0, it);
+      schedule();
+      emit("downloads", clone());
+      // A fresh read after schedule(): the mock's scheduler may have
+      // started the promoted item (or not — a full ceiling leaves it
+      // waiting at the front).
+      const after = items.find((i) => i.id === id);
+      return after != null && after.status === "downloading";
+    },
+    reorder_active: ({ id, pos }) => {
+      const it = items.find((i) => i.id === id);
+      if (!it || it.status !== "downloading") throw new Error("Only transferring downloads can be reordered.");
+      const at = items.indexOf(it);
+      items.splice(at, 1);
+      const actives = items.filter((i) => i.status === "downloading");
+      const to = Math.max(0, Math.min(pos, actives.length));
+      const insertAt = to < actives.length ? items.indexOf(actives[to]) : (actives.length ? items.indexOf(actives[actives.length - 1]) + 1 : items.length);
+      items.splice(insertAt, 0, it);
+      emit("downloads", clone());
+      return to;
+    },
     set_queue: ({ id, queue }) => { const it = items.find((i) => i.id === id); if (it) it.queue = queue; schedule(); }, add_metalink: async () => ["ubuntu.iso", 3],
     is_playlist_url: ({ url }: { url: string }) => /playlist\?list=/.test(url),
     probe_playlist: async () => ({ title: "Popular Music Videos", entries: [
@@ -425,7 +479,28 @@ declare global { interface Window { __video?: unknown } }
       { url: "https://example.com/photo1.jpg", name: "photo1.jpg" }, { url: "https://example.com/photo2.jpg", name: "photo2.jpg" },
       { url: "https://example.com/talk.mp4", name: "talk.mp4" }, { url: "https://example.com/data.zip", name: "data.zip" },
       { url: "https://example.com/about", name: "about" },
-    ], open_in_browser: () => {}, add_links: ({ text }: { text: string }) => text.split(/\s+/).filter((t) => /^https?:/i.test(t)).length, show_main: () => {},
+    ], open_in_browser: () => {},
+    // The batch add the paste prompt and the multi-row composer ride: each
+    // plain link becomes a real preview item — the name comes from the
+    // URL's last segment, the way the Rust path probes it — started right
+    // away or parked in the later basket (born paused with the later
+    // origin), the Add dialog's two submit choices. The `[01-50]` pattern
+    // expansion stays a Rust-side behavior the preview does not simulate.
+    add_links: ({ text, later }) => {
+      const links = text.split(/[\s,]+/).filter((t) => /^(https?|ftp):\/\//i.test(t) || /^magnet:\?/i.test(t));
+      for (const url of links) {
+        const name = decodeURIComponent(url.split("?")[0].split("#")[0].split("/").filter(Boolean).pop() || "") || "download.bin";
+        const it = item(name, Math.round((120 + Math.random() * 600) * MB), later ? "paused" : "queued", 0);
+        it.url = url;
+        it.addedAt = Date.now();
+        if (later) it.pauseOrigin = "later";
+        items.push(it);
+      }
+      if (!later) schedule();
+      emit("downloads", clone());
+      return links.length;
+    },
+    show_main: () => {},
     check_update: () => {
       if (location.search.includes("updateerr")) throw new Error("HTTP status client error (403 rate limit exceeded) for url (https://api.github.com/repos/assadigit/swiftdl/releases/latest)");
       if (location.search.includes("uptodate")) return null;

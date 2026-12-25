@@ -602,3 +602,91 @@ export function stepPosition(items: { id: number; status: string }[], id: number
   const to = cur + delta;
   return to >= 0 && to < waiting.length ? to : null;
 }
+
+// ---------- the cross-block drag (the owner's 2026-12-25 ask) ----------
+// Pure target derivations for the two block-crossing drops and the
+// within-running display reorder, in the same authoritative space as the
+// Session-3 helpers above: the UI only computes WHICH move a drop means,
+// never writes an order itself. The same refuse-never-corrupt contract
+// holds — a state that changed mid-drag resolves to null, and the
+// backend's own refusal is the final answer.
+
+/** The queue position (0-based among the waiting) a TRANSFERRING download
+ * lands at when dropped onto a waiting row — the park: insert at the
+ * anchor's index (the anchor's lower half = after it), clamped to the
+ * queue's end. Null when either side lost its state mid-drag. */
+export function parkPosition(items: { id: number; status: string }[], draggedId: number, anchorId: number, below: boolean): number | null {
+  if (!items.some((i) => i.id === draggedId && i.status === "downloading") || !items.some((i) => i.id === anchorId && i.status === "queued")) return null;
+  const waiting = items.filter((i) => i.status === "queued");
+  const at = waiting.findIndex((i) => i.id === anchorId);
+  return at < 0 ? null : Math.min(waiting.length, at + (below ? 1 : 0));
+}
+
+/** The display position (0-based among the transferring) a WAITING
+ * download is promoted to when dropped onto a transferring row — the
+ * Start-now drop: insert at the anchor's index (lower half = after),
+ * clamped to the running block's end. The backend never seats a promote
+ * behind another waiter. Null on any mid-drag state change. */
+export function promotePosition(items: { id: number; status: string }[], draggedId: number, anchorId: number, below: boolean): number | null {
+  if (!items.some((i) => i.id === draggedId && i.status === "queued") || !items.some((i) => i.id === anchorId && i.status === "downloading")) return null;
+  const actives = items.filter((i) => i.status === "downloading");
+  const at = actives.findIndex((i) => i.id === anchorId);
+  return at < 0 ? null : Math.min(actives.length, at + (below ? 1 : 0));
+}
+
+/** The display position (0-based among the transferring) for a drop
+ * within the running block — display order only. Null on state changes. */
+export function activeDropPosition(items: { id: number; status: string }[], draggedId: number, anchorId: number, below: boolean): number | null {
+  if (!items.some((i) => i.id === draggedId && i.status === "downloading") || !items.some((i) => i.id === anchorId && i.status === "downloading")) return null;
+  const without = items.filter((i) => i.status === "downloading" && i.id !== draggedId);
+  const at = without.findIndex((i) => i.id === anchorId);
+  return at < 0 ? null : at + (below ? 1 : 0);
+}
+
+/** One Move up / Move down step within the running block (display
+ * order). Null at the edges and for anything not transferring. */
+export function activeStepPosition(items: { id: number; status: string }[], id: number, delta: 1 | -1): number | null {
+  const actives = items.filter((i) => i.status === "downloading");
+  const cur = actives.findIndex((i) => i.id === id);
+  if (cur < 0) return null;
+  const to = cur + delta;
+  return to >= 0 && to < actives.length ? to : null;
+}
+
+// ---------- the paste prompt (the owner's Ctrl+V ask) ----------
+// The plain-text link rules and the classification label, pure so the
+// contract test runs them directly (the §18b pattern). Both live here so
+// the mock, the prompt and any future surface read ONE rule set.
+
+/** The http(s) link(s) plain text carries: one URL, or multi-line text
+ * where EVERY non-empty line is one http(s) URL. Anything else — mixed
+ * text, prose around a link, non-http schemes (magnet: and ftp: wait for
+ * a future extension, honestly noted), an empty or unreadable clipboard,
+ * or an absurd length — reads as null: the prompt stays COMPLETELY
+ * silent, never a guess. */
+export function pastedLinks(text: string | null | undefined): string[] | null {
+  if (!text) return null;
+  const t = text.trim();
+  if (!t || t.length > 10_000) return null;
+  const lines = t.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (!lines.length || lines.some((l) => !/^https?:\/\/\S+$/i.test(l))) return null;
+  return lines;
+}
+
+const DL_LINK_EXT = /\.(zip|rar|7z|tar|gz|tgz|bz2|xz|iso|exe|msi|dmg|pkg|apk|deb|rpm|bin|pdf|mp3|flac|wav|ogg|m4a|mp4|mkv|webm|mov|avi|doc|docx|xls|xlsx|ppt|pptx|epub|jar)([?#].*)?$/i;
+const DL_LINK_HOST = /(^|\.)(dl\.dropboxusercontent\.com|drive\.google\.com|docs\.google\.com|sourceforge\.net|mediafire\.com|cdn\.discordapp\.com)$/i;
+
+/** The classification LABEL only — both actions are offered either way:
+ * "download" when the URL points at a file (a common download extension
+ * on its path, or a known direct-download host — GitHub's
+ * releases/download, Dropbox's direct host, Google Drive's uc/export,
+ * SourceForge, MediaFire), plain "link" otherwise — SwiftDL+ can attempt
+ * any http(s) URL, so nothing is ever refused on the label's say-so. */
+export function classifyLink(url: string): "download" | "link" {
+  try {
+    const u = new URL(url);
+    if (DL_LINK_EXT.test(u.pathname)) return "download";
+    if (DL_LINK_HOST.test(u.hostname) || /\/releases\/download\//.test(u.pathname) || /^\/uc\b|^\/export\b/.test(u.pathname)) return "download";
+  } catch { /* not parseable — a plain link at best */ }
+  return "link";
+}

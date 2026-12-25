@@ -1,0 +1,97 @@
+{
+  "tool": "PIL/numpy",
+  "pass": true,
+  "files": {
+    "composer-batch-added-dark.png": {
+      "bytes": 126127,
+      "w": 1440,
+      "h": 900,
+      "luminance_std": 18.94,
+      "pass": true
+    },
+    "composer-batch-errors-dark.png": {
+      "bytes": 138025,
+      "w": 1440,
+      "h": 900,
+      "luminance_std": 18.01,
+      "pass": true
+    },
+    "composer-batch-split10-dark.png": {
+      "bytes": 164640,
+      "w": 1440,
+      "h": 900,
+      "luminance_std": 16.11,
+      "pass": true
+    },
+    "drag-park-indicator-dark.png": {
+      "bytes": 113747,
+      "w": 1440,
+      "h": 900,
+      "luminance_std": 17.3,
+      "pass": true
+    },
+    "drag-park-landed-dark.png": {
+      "bytes": 114169,
+      "w": 1440,
+      "h": 900,
+      "luminance_std": 17.94,
+      "pass": true
+    },
+    "drag-promote-ceiling-dark.png": {
+      "bytes": 117773,
+      "w": 1440,
+      "h": 900,
+      "luminance_std": 18.21,
+      "pass": true
+    },
+    "drag-promote-indicator-dark.png": {
+      "bytes": 114584,
+      "w": 1440,
+      "h": 900,
+      "luminance_std": 17.66,
+      "pass": true
+    },
+    "drag-promote-landed-dark.png": {
+      "bytes": 119126,
+      "w": 1440,
+      "h": 900,
+      "luminance_std": 18.39,
+      "pass": true
+    },
+    "drag-xyz-queue-dark.png": {
+      "bytes": 108947,
+      "w": 1440,
+      "h": 900,
+      "luminance_std": 17.39,
+      "pass": true
+    },
+    "paste-added-three-dark.png": {
+      "bytes": 127966,
+      "w": 1440,
+      "h": 900,
+      "luminance_std": 18.98,
+      "pass": true
+    },
+    "paste-prompt-multi-dark.png": {
+      "bytes": 126726,
+      "w": 1440,
+      "h": 900,
+      "luminance_std": 19.74,
+      "pass": true
+    },
+    "paste-prompt-single-dark.png": {
+      "bytes": 126709,
+      "w": 1440,
+      "h": 900,
+      "luminance_std": 21.26,
+      "pass": true
+    },
+    "paste-prompt-single-light.png": {
+      "bytes": 164980,
+      "w": 1440,
+      "h": 900,
+      "luminance_std": 27.4,
+      "pass": true
+    }
+  }
+}
