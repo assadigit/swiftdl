@@ -5334,3 +5334,96 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     the QA evidence pins the acceptance set end to end (rows grow,
     10-line split, errors block, fixed batch adds 3, remove-row,
     last-row protection, Enter appends).
+
+100. **Release 0.13.9 published — the write-token finish of the owner's
+    "Publish and release and make sure everything is finished and
+    committed and pushed and released and nothing remain" directive
+    (2026-12-25).** The directive arriving with the whole 0.13.9 lane
+    implemented, tested, cut and tagged LOCALLY and the one blocker the
+    read-only token (the 645327f record); the owner's fresh fine-grained
+    token carrying Contents: "Read and write" on this repo carried the
+    finish. **(a) The battery re-run green at the unchanged cut state**
+    (vite 675 ms with the identical bundle `main-D1nqmGpl.js`, `npm run
+    check` exit 0 — 26 contract groups, `tools/test_extension.cjs` exit
+    0, cargo **155/0/11 + 16/0/0** — identical counts), then the
+    `git fetch` + `pull --ff-only` sync (the remote still at `a783ef4`,
+    the local/remote tag diff exactly `v0.13.9`) and the push: **origin
+    main `a783ef4..645327f` + the tag `v0.13.9` → `7b6822b`** — the
+    read-only-token wall broken. **(b) The wall re-tested fresh at the
+    tag BEFORE the publish** — release.yml workflow_dispatch (ref main,
+    inputs.tag=v0.13.9) → the same **422 "Actions has been disabled for
+    this repository"** — the wall now spans **NINETEEN tags** (v0.9.9
+    through v0.13.9). **(c) The Windows installer cross-built
+    out-of-CI from the v0.13.9 tag source** (git archive of the tag,
+    the frontend built fresh inside the same chain at the identical
+    bundle) exactly the #96 recipe, the whole environment rebuilt from
+    zero — rustup target x86_64-pc-windows-msvc; **LLVM 20.1.8 from
+    the apt.llvm.org trixie pool walked by URL** (https + `curl -L`,
+    and this recycle's small find: **the pool listing itself arrives
+    gzip — `--compressed` required or the walk sees binary garbage**);
+    the exec-wrapper layer (the sandbox still blocks `ln -s`); **xwin
+    0.10.0** via cargo install --locked with the splat pinned **SDK
+    10.0.26100 / CRT 14.44.17.14** (631 MB); the NSISDIR/NSIS_PATH
+    tree from the nsis + nsis-common debs (makensis 3.11-1 at its
+    root); 7zip 25.01 real binary + 7z.so co-located; the pcstub under
+    four appindicator names; the toolchain smoke test (clang-cl
+    compiled windows.h, lld-link linked a PE32+ x64 exe) — with **one
+    new operational find recorded: the NSISDIR tree needs `Contrib/`
+    too** (MUI2.nsh includes `Contrib\Modern UI 2\MUI2.nsh`; the
+    Debian share tree ships it, but the #96 tree recipe had carried
+    only Include/Stubs/Plugins/Bin — the first bundling pass died on
+    "!include: could not find" until Contrib joined, the cargo graph
+    itself already green: the cold 436-crate release graph **10m 37s**
+    at CARGO_BUILD_JOBS=1 + a **3m 23s** relink after the fix).
+    **SwiftDL_0.13.9_x64-setup.exe, 7,076,437 bytes PE32 GUI NSIS
+    (+10,496 vs 0.13.8 — the C/D/E UI riding), the payload binary
+    24,885,248 bytes (+22,016 vs 0.13.8), sha256
+    18f1071f5fdb9c53088a25f3f9242ce65e0e8a6beb45ff825dd7f37762903f26**,
+    unsigned like the CI default. **(d) The verification at the
+    0.13.4+ standard**, the tooling rebuilt for this cut
+    (`scripts/winbuild/07-verify.py`, VERDICT PASS — **84 rows, zero
+    FAIL**): the shipped payload binary the **same size as the built
+    exe (24,885,248)** and differing at exactly the 3 bytes
+    (20206720–22, **UNK→NSS** — the bundler's own
+    `__TAURI_BUNDLE_TYPE_VAR` patch), every stream clear of it;
+    **18/18 codegen OUT_DIR streams byte-present** (offsets
+    19566922–19970318), **16/18 byte-exact paired by content hash**
+    against the dist files (the codegen stores streams under hash
+    names — decompress + hash-pair, incl. the battery's own
+    `main-D1nqmGpl.js`); the **2 HTML streams** decompressed and
+    verified **DOM-equivalent through the html-event-stream method**
+    (download.html 42 events, index.html 1666 events) — no script
+    injected (withGlobalTauri); the extension legs verified inside
+    the installer — the chromium leg byte-identical to the tag source
+    (`diff -r` clean), every firefox-leg source identical (manifest
+    excepted, semantically identical to the workflow's own jq
+    transform), both manifests **0.13.9**, MIME_EXT in popup.js +
+    content.js and the Torrents group in filetypes.js in both legs;
+    the compiled literals all present (0.13.9 ×4, com.swiftdl.app,
+    both assadigit/swiftdl URL forms, update-progress, .part,
+    move_to_later, the shutdown warning) and **harshsinghsv absent**.
+    **(e) Published live (latest, release 497540701, published
+    2026-12-25T17:10:46Z UTC), 4 assets** — the exe + the extension
+    zip (47,635 B) + the firefox xpi (47,395 B) + SHA256SUMS.txt
+    (269 B); the staged zip/xpi re-verified against the tag source
+    trees before upload (the zip contents byte-identical to the tag
+    source extension/, the xpi contents identical to the installer's
+    own firefox leg); the create-or-get discipline at the REST layer
+    (GET by tag → 404 → the draft list checked clean → POST draft →
+    upload → publish), no parallel drafts; the uploads on the
+    **uploads.github.com host**; SHA256SUMS assembled exactly as the
+    checksums job would from the API-re-downloaded assets (asset-ID
+    endpoint, octet-stream Accept alone plus -L) with **local =
+    re-download = GitHub-reported, three-way, every asset**; the sums
+    dir held only the release assets; the release body the staged
+    RELEASE_NOTES.md with the pending-platforms paragraph updated to
+    the fresh dispatch re-test (nineteen tags, v0.9.9 through
+    v0.13.9). **Public re-verification: the unauthenticated download
+    of all four assets HTTP 200 with the identical sha256s (7,076,437
+    / 47,635 / 47,395 / 269 B), the public SHA256SUMS.txt matching the
+    public exe, and `releases/latest` → v0.13.9 authenticated.** The
+    macOS/Linux installers stay honestly pending the nineteen-tag
+    wall. Records: TEST-RESULTS "Release 0.13.9 published", PROGRESS
+    the session entry, NEXT-SESSION rewritten (the lane complete;
+    the fixture pre-sets v0.13.10, [Unreleased] empty, the wall at
+    nineteen tags). Engine crate and every identifier untouched.

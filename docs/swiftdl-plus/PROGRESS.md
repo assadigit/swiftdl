@@ -328,6 +328,50 @@ in `DECISIONS.md`, test evidence in `TEST-RESULTS.md`, visual evidence in
 | Post-plan owner-directed | 12.1 Classic striped progress bar | **Complete** (this commit — the striped pack, on top of 11.5's RM fix / 0.9.4: the per-download window's bar becomes the classic macOS striped treatment — emerald #168C50 base, #35C879/#239F5D 135deg bands crawling exactly one 30px period per 1s, no wave/reflection/glow; paused amber + failed red as static stripes; queued/done untouched; the indeterminate band kept the clean flat idiom; CSS + §17 contract rewrite; VLM SHIP 0C/0M confirmed after triage) |
 
 
+## Release 0.13.9 published — the write-token finish of the C/D/E cut on the owner's "Publish and release and make sure everything is finished and committed and pushed and released and nothing remain" directive (2026-12-25)
+
+The directive arriving with the whole 0.13.9 lane staged local and the
+one blocker the read-only token; the owner's fresh Contents-write token
+carried the finish (DECISIONS #100 carries the full record):
+
+1. **The battery re-run green at the unchanged cut state** (vite 675
+   ms with the identical bundle `main-D1nqmGpl.js`, check exit 0 — 26
+   contract groups, extension harness exit 0, cargo 155/0/11 +
+   16/0/0), then the fetch --ff-only sync (remote still `a783ef4`)
+   and the push: **`a783ef4..645327f` + the tag `v0.13.9` → `7b6822b`**
+   — the read-only-token wall broken.
+2. **The wall re-tested fresh at the tag before the publish** — the
+   release.yml dispatch returned the same 422 "Actions has been
+   disabled for this repository": **nineteen tags now** (v0.9.9
+   through v0.13.9).
+3. **The Windows installer cross-built out-of-CI from the v0.13.9 tag
+   source**, the whole environment rebuilt from zero per the #96
+   recipe, one new operational find recorded (**the NSISDIR tree needs
+   `Contrib/` too** — MUI2's include path; one `cp -r` fix after the
+   first bundling pass refused): **SwiftDL_0.13.9_x64-setup.exe,
+   7,076,437 bytes, payload 24,885,248 bytes, sha256
+   `18f1071f5fdb9c53088a25f3f9242ce65e0e8a6beb45ff825dd7f37762903f26`**,
+   unsigned like the CI default. Verified at the 0.13.4+ standard
+   (`scripts/winbuild/07-verify.py`, VERDICT PASS — 84 rows, zero
+   FAIL): the 3-byte UNK→NSS bundler patch alone, 18/18 streams
+   byte-present, 16/18 byte-exact paired by content hash, the 2 HTMLs
+   DOM-equivalent (the html-event-stream method), the extension legs
+   byte-identical/identical with 0.13.9 manifests, every compiled
+   literal present, harshsinghsv absent.
+4. **Published live** — release 497540701 (2026-12-25T17:10:46Z UTC),
+   4 assets (the exe + the zip 47,635 B + the xpi 47,395 B +
+   SHA256SUMS.txt 269 B), the create-or-get REST discipline honored,
+   the uploads on the uploads.github.com host, three-way digest
+   agreement on every asset, the release body the staged notes with
+   the pending-platforms paragraph updated to the fresh re-test.
+   Public re-verification: the unauthenticated download of all four
+   assets 200 with the identical sha256s, the public SHA256SUMS.txt
+   matching the public exe, **`releases/latest` → v0.13.9**. The
+   macOS/Linux installers honestly pending the nineteen-tag wall.
+
+Records: TEST-RESULTS "Release 0.13.9 published", DECISIONS #100,
+NEXT-SESSION rewritten. Engine crate and every identifier untouched.
+
 ## Cross-block drag, paste prompt, multi-row composer — the owner's 2026-12-25 batch, items C/D/E (2026-12-25)
 
 The owner's carried-over implementation prompt (the full context block,
