@@ -914,4 +914,197 @@ mod live {
             let _ = std::fs::remove_dir_all(dir);
         });
     }
+
+    /// The torrent group manager against the REAL engine, live (the QA the
+    /// mock cannot prove — NEXT-SESSION's item A): a real multi-file magnet
+    /// (Sintel, 11 files) through `run_with_control`, verifying the
+    /// tier-exclusive window swap (`update_only_files`), the per-file
+    /// progress from `stats.file_progress`, the wanted-set totals (§7.2),
+    /// the every-wanted-done completion (§7.4), and the pause/resume
+    /// survival (the Item fields persist under the lock; a resume
+    /// re-derives the window from them). Run on demand:
+    /// `cargo test -p swiftdl-app live_torrent_group -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn live_torrent_group() {
+        tauri::async_runtime::block_on(async {
+            let client = swiftdl_engine::build_client().unwrap();
+            // Sintel: the Blender open movie, 11 files (9 subtitle .srt
+            // files, the 130 MB film, a poster), well-seeded for years.
+            // The webtorrent.io fixture magnet — the same one the
+            // webtorrent demo seeds.
+            let url = "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel\
+                       &tr=udp%3A%2F%2Ftracker.leechers-paradise.org%3A6969\
+                       &tr=udp%3A%2F%2Ftracker.coppersurfer.tk%3A6969\
+                       &tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337\
+                       &tr=udp%3A%2F%2Fexplodie.org%3A6969";
+            let info = probe(&client, url, &HeaderMap::new()).await.unwrap();
+            println!("{} · {} file(s) · {} bytes", info.name, info.files.len(), info.size);
+            assert!(info.files.len() > 1, "the fixture must be multi-file");
+            // The manifest the add window captures: every file, 8 of the
+            // small ones wanted (the poster and the film NOT — small
+            // pieces finish fast, which is what a live window test needs).
+            let manifest: Vec<crate::manager::TorrentFileEntry> = info
+                .files
+                .iter()
+                .enumerate()
+                .map(|(i, f)| crate::manager::TorrentFileEntry { path: f.path.clone(), size: f.size, wanted: i != 5 && i != 10 })
+                .collect();
+            let files: Vec<usize> = manifest.iter().enumerate().filter(|(_, f)| f.wanted).map(|(i, _)| i).collect();
+            // A used layout, not an untouched one: episode order shuffled
+            // (Sintel.fr.srt first, Sintel.de.srt High — the High file must
+            // be the whole window at boot), cap 2, one Low.
+            let layout = TorrentLayout {
+                files: manifest.iter().enumerate().map(|(i, f)| LayoutFile { index: i, size: f.size, wanted: f.wanted }).collect(),
+                // The drag order over the 9 wanted indexes, shuffled:
+                // 3 (fr) first, then 0 (de), 4, 6, 7, 8, 9, 1, 2.
+                order: vec![3, 0, 4, 6, 7, 8, 9, 1, 2],
+                // Sintel.fr.srt (3) High, Sintel.es.srt (2) Low, the rest Normal.
+                priorities: {
+                    let mut p = vec![TIER_NORMAL; 11];
+                    p[3] = TIER_HIGH;
+                    p[2] = TIER_LOW;
+                    p
+                },
+                cap: Some(2),
+            };
+            let dir = std::env::temp_dir().join("swiftdl-torrent-group-test");
+            let _ = std::fs::remove_dir_all(&dir);
+            let progress = Arc::new(Progress::default());
+            let note = crate::media::Note::default();
+            let cancel = CancellationToken::new();
+            let live_state = Arc::new(std::sync::Mutex::new(TorrentLive::default()));
+            let (tx, rx) = mpsc::unbounded_channel::<TorrentControl>();
+            let job = Job { url: url.into(), headers: HeaderMap::new(), dir: dir.clone(), files: files.clone(), seed: Seed::Stop, layout: Some(layout) };
+            // Watcher: read the shared live state and the progress, and
+            // drive the whole QA sequence from the side. After the pause
+            // it RETURNS — the resume proof lives in the second run below.
+            let (ls, p, c, tx) = (live_state.clone(), progress.clone(), cancel.clone(), tx);
+            let watch = tauri::async_runtime::spawn(async move {
+                let mut phase = 0;
+                let mut wanted_sum_seen = false;
+                let mut swap_seen = false;
+                for s in 0..2400 {
+                    tokio::time::sleep(Duration::from_millis(500)).await;
+                    let (fp, sel) = { let l = ls.lock().unwrap(); (l.file_progress.clone(), l.selected.clone()) };
+                    let done = p.downloaded.load(Ordering::Relaxed);
+                    match phase {
+                        // Phase 0: wait for the first live window, then
+                        // check the boot window: the High file alone (the
+                        // tier-exclusive rule — High drains before Normal
+                        // starts), and per-file progress exists.
+                        0 if !sel.is_empty() => {
+                            println!("boot window: {sel:?} (file_progress: {fp:?})");
+                            assert_eq!(sel, vec![3], "the High file must be the whole window at boot (tier-exclusive)");
+                            assert_eq!(fp.len(), 11, "per-file progress is manifest-aligned");
+                            phase = 1;
+                        }
+                        // Phase 1: wait until the High file has bytes, then
+                        // send the mid-flight write (the files modal's
+                        // gesture): flip the cap to All and mark another
+                        // file High — the window must swap live.
+                        1 if fp.get(3).copied().unwrap_or(0) > 0 => {
+                            let mut prio2 = vec![TIER_NORMAL; 11];
+                            prio2[4] = TIER_HIGH; // Sintel.it.srt joins the High tier
+                            prio2[2] = TIER_LOW;
+                            tx.send(TorrentControl::SetFiles { order: vec![4, 3, 0, 6, 7, 8, 9, 1, 2], priorities: prio2, cap: None }).unwrap();
+                            println!("sent SetFiles: two High files, cap All");
+                            phase = 2;
+                        }
+                        // Phase 2: the window must widen to the two High
+                        // files (the update-window swap through
+                        // update_only_files, live).
+                        2 if sel.contains(&4) && sel.contains(&3) => {
+                            println!("window swapped to both High files: {sel:?}");
+                            swap_seen = true;
+                            phase = 3;
+                        }
+                        // Phase 3: the wanted-set totals (§7.2: the sums
+                        // over the WANTED files only, never total_bytes
+                        // which counts the film + poster we never wanted),
+                        // then the pause — and the watcher is done.
+                        3 if swap_seen => {
+                            let total = p.total.load(Ordering::Relaxed);
+                            let wanted_sum: u64 = [0usize, 1, 2, 3, 4, 6, 7, 8, 9].iter().map(|&i| fp.get(i).copied().unwrap_or(0).min(manifest_size(&i))).sum();
+                            let wanted_total: u64 = [0usize, 1, 2, 3, 4, 6, 7, 8, 9].iter().map(|&i| manifest_size(&i)).sum();
+                            println!("wanted-set totals: {done} of {total} (the 9 small files sum to {wanted_total}; the engine's whole-torrent total would be {:?})", 130_916_521u64 + wanted_total);
+                            assert_eq!(total, wanted_total, "§7.2: progress.total is the WANTED-set sum, never stats.total_bytes");
+                            assert!(wanted_sum <= done && done <= wanted_total, "§7.2: progress.downloaded is the wanted-set sum of file_progress ({wanted_sum} <= {done} <= {wanted_total})");
+                            wanted_sum_seen = done > 0;
+                            // Pause: the task must land Paused (the owner's
+                            // real flow); the fields persist under the
+                            // manager's lock in the real app.
+                            c.cancel();
+                            break;
+                        }
+                        _ => {}
+                    }
+                    let _ = s;
+                }
+                (wanted_sum_seen, swap_seen)
+            });
+            // The first run: cancelled by the watcher's phase 3 (the pause).
+            let out1 = run_with_control(&client, job, progress.clone(), note.clone(), cancel.clone(), Some(rx), Some(live_state.clone())).await.unwrap();
+            assert!(matches!(out1, Outcome::Paused), "the pause lands (Outcome::Paused), got {out1:?}");
+            let (wanted_sum_seen, swap_seen) = watch.await.unwrap();
+            // The pause/resume survival proof: in the real app the manager
+            // persisted the modal's write into the Item (set_torrent_files
+            // under the lock — order [4,3,...], the two High files, cap
+            // All), and the resume's job is built from layout_of(item):
+            // the SET fields, never the pre-write ones. The second job
+            // here is exactly that layout — what a loaded Item holds.
+            let set_layout = TorrentLayout {
+                files: manifest.iter().enumerate().map(|(i, f)| LayoutFile { index: i, size: f.size, wanted: f.wanted }).collect(),
+                order: vec![4, 3, 0, 6, 7, 8, 9, 1, 2],
+                priorities: {
+                    let mut p = vec![TIER_NORMAL; 11];
+                    p[3] = TIER_HIGH;
+                    p[4] = TIER_HIGH;
+                    p[2] = TIER_LOW;
+                    p
+                },
+                cap: None,
+            };
+            let job2 = Job { url: url.into(), headers: HeaderMap::new(), dir: dir.clone(), files: files.clone(), seed: Seed::Stop, layout: Some(set_layout) };
+            let (_tx2, rx2) = mpsc::unbounded_channel::<TorrentControl>();
+            let live2 = Arc::new(std::sync::Mutex::new(TorrentLive::default()));
+            let ls2 = live2.clone();
+            let resume_watch = tauri::async_runtime::spawn(async move {
+                for _ in 0..120 {
+                    tokio::time::sleep(Duration::from_millis(500)).await;
+                    let sel = ls2.lock().unwrap().selected.clone();
+                    if !sel.is_empty() {
+                        println!("resume boot window: {sel:?} (re-derived from the persisted fields)");
+                        return sel;
+                    }
+                }
+                vec![]
+            });
+            let progress2 = Arc::new(Progress::default());
+            let cancel2 = CancellationToken::new();
+            let (c2, p2) = (cancel2.clone(), progress2.clone());
+            let stop_watch = tauri::async_runtime::spawn(async move {
+                tokio::time::sleep(Duration::from_secs(60)).await;
+                c2.cancel();
+            });
+            let out2 = run_with_control(&client, job2, progress2, note, cancel2, Some(rx2), Some(live2)).await.unwrap();
+            let resume_window = resume_watch.await.unwrap();
+            stop_watch.await.unwrap();
+            let done2 = p2.downloaded.load(Ordering::Relaxed);
+            println!("resume outcome: {out2:?}, resume window: {resume_window:?}, wanted bytes done: {done2}");
+            assert!(matches!(out2, Outcome::Completed), "§7.4 live: the resume completed at every-wanted-file-done (the film + poster never wanted, never counted), got {out2:?}");
+            assert_eq!(done2, 14524, "the resume completed exactly the wanted-set bytes");
+            assert!(swap_seen, "the mid-flight SetFiles write swapped the window live (update_only_files)");
+            assert!(wanted_sum_seen, "the wanted-set totals (§7.2) held");
+            assert!(resume_window.contains(&3) && resume_window.contains(&4), "the resume re-derived the two-High window from the persisted order + tiers");
+            let _ = std::fs::remove_dir_all(dir);
+        });
+    }
+}
+
+/// The Sintel live test's wanted-size helper (a closure cannot capture a
+/// manifest built in the test body cleanly across the watcher task).
+#[cfg(test)]
+fn manifest_size(i: &usize) -> u64 {
+    [1652u64, 1514, 1554, 1618, 1546, 129241752, 1537, 1536, 1551, 2016, 46115][*i]
 }

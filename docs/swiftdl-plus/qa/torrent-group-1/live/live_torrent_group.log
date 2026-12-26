@@ -1,0 +1,114 @@
+warning: unused field `repository` in `workspace.package`
+ --> Cargo.toml:9:1
+  |
+9 | repository = "https://github.com/harshsinghsv/swiftdl"
+  | ^^^^^^^^^^
+  |
+  = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
+help: consider removing the field `workspace.package.repository`
+warning: workspace (manifest) generated 1 warning
+   Compiling swiftdl-app v0.13.9 (/home/z/my-project/swiftdl/app/src-tauri)
+warning: unnecessary trailing semicolon
+  --> app/src-tauri/src/main.rs:53:85
+   |
+53 |     let quit = MenuItem::with_id(app, "quit", "Quit SwiftDL+", true, None::<&str>)?;;
+   |                                                                                     ^ help: remove this semicolon
+   |
+   = note: `#[warn(redundant_semicolons)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `resolution` is never read
+    --> app/src-tauri/src/manager.rs:2083:30
+     |
+2083 |         let mut resolution = Resolution::Dropped;
+     |                              ^^^^^^^^^^^^^^^^^^^ this value is reassigned later and never used
+...
+2090 |             resolution = resolve_review(&mut g.items, running_empty, action);
+     |             ---------------------------------------------------------------- `resolution` is overwritten here before the previous value is read
+     |
+     = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> app/src-tauri/src/manager.rs:3396:17
+     |
+3396 |         let mut items = items(&[
+     |             ----^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> app/src-tauri/src/manager.rs:4209:17
+     |
+4209 |         let mut settings = armed(1_000);
+     |             ----^^^^^^^^
+     |             |
+     |             help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> app/src-tauri/src/manager.rs:4240:17
+     |
+4240 |         let mut settings = armed(1_000);
+     |             ----^^^^^^^^
+     |             |
+     |             help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> app/src-tauri/src/manager.rs:4258:17
+     |
+4258 |         let mut settings = armed(1_000);
+     |             ----^^^^^^^^
+     |             |
+     |             help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> app/src-tauri/src/manager.rs:4427:17
+     |
+4427 |         let mut list = items(&[("paused", "shutdown")]);
+     |             ----^^^^
+     |             |
+     |             help: remove this `mut`
+
+warning: constant `STORE_UPDATE_URL` is never used
+  --> app/src-tauri/src/browser.rs:28:11
+   |
+28 | pub const STORE_UPDATE_URL: &str = "https://clients2.google.com/service/update2/crx";
+   |           ^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `holds_starts` is never used
+   --> app/src-tauri/src/manager.rs:332:12
+    |
+329 | impl ShutdownOp {
+    | --------------- method in this implementation
+...
+332 |     pub fn holds_starts(&self) -> bool {
+    |            ^^^^^^^^^^^^
+
+warning: field `backend` is never read
+   --> app/src-tauri/src/sounds.rs:193:5
+    |
+190 | pub struct SoundService {
+    |            ------------ field in this struct
+...
+193 |     backend: Arc<dyn SoundBackend>,
+    |     ^^^^^^^
+
+warning: `swiftdl-app` (bin "swiftdl-app" test) generated 10 warnings (run `cargo fix --bin "swiftdl-app" -p swiftdl-app --tests` to apply 5 suggestions)
+    Finished `test` profile [unoptimized] target(s) in 7.79s
+     Running unittests src/main.rs (target/debug/build/swiftdl-app/7693b14e09880f84/out/swiftdl_app-7693b14e09880f84)
+
+running 1 test
+Sintel · 11 file(s) · 129302391 bytes
+boot window: [3] (file_progress: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+sent SetFiles: two High files, cap All
+window swapped to both High files: [0, 1, 2, 3, 4, 6, 7, 8, 9]
+wanted-set totals: 7884 of 14524 (the 9 small files sum to 14524; the engine's whole-torrent total would be 130931045)
+resume boot window: [3, 4] (re-derived from the persisted fields)
+test torrent::live::live_torrent_group has been running for over 60 seconds
+resume outcome: Completed, resume window: [3, 4], wanted bytes done: 14524
+test torrent::live::live_torrent_group ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 177 filtered out; finished in 69.48s
+

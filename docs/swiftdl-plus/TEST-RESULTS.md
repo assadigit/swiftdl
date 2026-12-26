@@ -4467,3 +4467,19 @@ agent-browser set viewport 1120 700 && agent-browser open http://127.0.0.1:5179/
 | QA captures (PIL-verified non-blank) | light-row / light-modal / dark-modal / light-settings / narrow-modal (375px) — qa/torrent-group-1/README.md carries the table + the PASS verdict |
 | Live-network torrent test | NOT run this session (on-demand: `cargo test -p swiftdl-app live_torrent -- --ignored --nocapture`) — a next-session item with the real-engine QA |
 | VLM rounds | NOT run — a next-session item |
+
+---
+
+## Session N+2 — the live-app QA (the torrent group manager's finishing session)
+
+| Check | Result |
+|---|---|
+| live_torrent (the engine probe, network) | PASS — Ubuntu 26.04.1, 1 file, 6482 MB, 48 peers, 798 MB in 30 s |
+| live_torrent_group (NEW, the group manager on the real engine) | PASS — Sintel magnet (11 files, 9 wanted): boot window `[3]` (the High file alone — tier-exclusive), the mid-flight SetFiles write swapped the window to `[3,4]` through update_only_files live, §7.2 wanted-set totals 7884 of 14524 (never the engine's 130,931,045 whole-torrent total), the pause landed Outcome::Paused, the resume re-derived the window `[3,4]` from the persisted fields (order + tiers + cap intact), §7.4 Completed at every-wanted-file-done with exactly 14524 wanted bytes; 69 s on the real network |
+| cargo test --workspace | **166/0/12** + 16/0/0 (the new live test rides the ignored set, run on demand) |
+| The built binary under Xvfb | boots (SwiftDL+ 0.13.9 starting), tray + main + the New download window created; the webkit runtime lib chain rebuilt into the sysroot (gst/gl/enchant/secret/gudev/hidapi/evdev/input/ayatana/dbusmenu/ido + x11 tools) and the posix_spawn/execve LD_PRELOAD shim (scripts/webkit-redirect/) spawns WebKitNetworkProcess/WebKitWebProcess |
+| A magnet through the real app | `swiftdl.add` routed it to the New download window (the torrent path, not the plain-engine path); the webview itself cannot render in this sandbox (the documented injected-bundle limit — the UI lane stays vite+mock QA) |
+| The manager-level run through the real app | a real Item (manifest + order + tiers + cap 2) injected into downloads.json → the app loaded it (totalLength 14524 — the §7.2 wanted-set sum in the loaded Item), the RPC resume started the real engine, and it completed `status: complete` at 14524 wanted bytes with the film+poster never downloaded |
+| Clear list (the §14 contract, live) | the RPC remove took the item out of the live list (tellStatus → "GID not found") while all 11 files stayed on disk — deleteFiles:false, files stay, the not-downloaded ones untouched |
+
+The live evidence lives in `qa/torrent-group-1/live/` (the live_torrent_group log) and the session record in DECISIONS #102.

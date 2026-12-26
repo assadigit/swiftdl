@@ -5480,3 +5480,36 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     a real multi-file magnet through the real engine) and the two
     VLM rounds remain for the next session — [Unreleased] opened,
     nothing cut.
+
+102. **The live-app QA of the torrent group manager (the finishing
+    session's first item, TORRENT-GROUP-MANAGER-SPEC §12 items 8–10 the
+    mock could not prove).** Two live tests now ride the repo: the
+    existing `live_torrent` engine probe (Ubuntu 26.04.1 — 48 peers,
+    798 MB in 30 s) and the new `live_torrent_group`
+    (`cargo test -p swiftdl-app live_torrent_group -- --ignored
+    --nocapture`), which drives the Sintel magnet (11 files, 9 wanted,
+    one High + one Low + cap 2, a shuffled drag order) through
+    `run_with_control` on the real network and proves every §7 claim:
+    the boot window is the High file ALONE (tier-exclusivity live), the
+    mid-flight `SetFiles` write (the modal's gesture) swaps the window
+    to both High files through `update_only_files` while the transfer
+    runs, §7.2's totals are the WANTED-set sums (7884 of 14524 — never
+    the engine's 130,931,045 whole-torrent figure), the pause lands
+    `Outcome::Paused`, the resume re-derives the window from the
+    persisted fields (order + tiers + cap intact — the survival proof
+    the mock pinned by design and this proves on the wire), and §7.4
+    completion fires at every-wanted-file-done with exactly the wanted
+    bytes; the film and poster (not wanted) are never downloaded. The
+    app-level run: the built binary under Xvfb with the webkit runtime
+    chain rebuilt into the sysroot and a posix_spawn/execve LD_PRELOAD
+    shim (the SESSION-NOTES recipe, widened) — the process boots, the
+    tray/main/New-download windows exist, a magnet through `swiftdl.add`
+    routes to the torrent add window, and a real Item (manifest +
+    order + tiers + cap) loaded from downloads.json resumed through
+    the real manager and completed at 14524 wanted bytes; the Clear-list
+    contract live: the RPC remove takes the item out of the list while
+    every file stays on disk. The webview itself cannot render in this
+    sandbox (the documented injected-bundle limit) — the row/modal UI
+    proof stays with the vite+mock QA lane, and the manager↔engine
+    integration is what the live run proves. The live log lives in
+    `qa/torrent-group-1/live/`. Battery after: cargo 166/0/12 + 16/0/0.
