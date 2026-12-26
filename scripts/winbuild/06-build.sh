@@ -50,7 +50,8 @@ export CFLAGS_x86_64_pc_windows_msvc="-DOPENSSL_NO_SSE2_FOR_TESTING"
 
 # the tag's exact source
 rm -rf /tmp/wbsrc && mkdir -p /tmp/wbsrc
-git -C /home/z/my-project/swiftdl archive v0.13.13 | tar -x -C /tmp/wbsrc
+TAG="${1:-v0.13.14}"
+git -C /home/z/my-project/swiftdl archive "$TAG" | tar -x -C /tmp/wbsrc
 cd /tmp/wbsrc/app
 
 # the dist: npm ci + vite (the record: the 18-file dist diff -r identical to the battery's)

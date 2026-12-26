@@ -16,7 +16,7 @@ Rows:
   9-10  the extension legs inside the installer: the chromium leg
         diff -r clean against the source, the firefox leg the build.rs
         transform
-  11-12 both manifests 0.13.13; MIME_EXT + the Torrents group in both
+  11-12 both manifests 0.13.14; MIME_EXT + the Torrents group in both
         legs' filetypes.js
   13-14 the compiled literals present; harshsinghsv absent
   15-18 the sounds resources present by name; the NSIS plugin set; the
@@ -31,7 +31,7 @@ def ok(name, cond, detail=""):
     print(("ok  " if cond else "FAIL"), name, "—" + (" " + detail if detail else ""))
 
 SRC = "/tmp/wbsrc"
-INST = f"{SRC}/target/x86_64-pc-windows-msvc/release/bundle/nsis/SwiftDL_0.13.13_x64-setup.exe"
+INST = f"{SRC}/target/x86_64-pc-windows-msvc/release/bundle/nsis/SwiftDL_0.13.14_x64-setup.exe"
 BUILT = f"{SRC}/target/x86_64-pc-windows-msvc/release/swiftdl-app.exe"
 UNP = "/tmp/nsis-unpack"
 CG = f"{SRC}/target/x86_64-pc-windows-msvc/release/build/swiftdl-app/9c416ec45ac4b242/out/tauri-codegen-assets"
@@ -45,7 +45,7 @@ built = open(BUILT, "rb").read()
 shipped = open(f"{UNP}/swiftdl-app.exe", "rb").read()
 
 # rows 1-2: the installer's shape
-ok("the installer: SwiftDL_0.13.13_x64-setup.exe, PE32 GUI NSIS",
+ok("the installer: SwiftDL_0.13.14_x64-setup.exe, PE32 GUI NSIS",
    inst[:2] == b"MZ" and b"Nullsoft" not in inst[:2] and len(inst) == 7108375,
    f"{len(inst)} B")
 hdr = subprocess.run(["file", INST], capture_output=True, text=True).stdout
@@ -131,7 +131,7 @@ ok("the firefox leg = the build.rs transform (source-identical)", r2.returncode 
 import json
 m1 = json.load(open(f"{UNP}/extension/manifest.json"))
 m2 = json.load(open(f"{UNP}/extension-firefox/manifest.json"))
-ok("both manifests 0.13.13", m1["version"] == m2["version"] == "0.13.13", f'{m1["version"]} / {m2["version"]}')
+ok("both manifests 0.13.14", m1["version"] == m2["version"] == "0.13.14", f'{m1["version"]} / {m2["version"]}')
 ok("the firefox manifest: background scripts, no key, webRequestBlocking, swiftdl@harshhh.me",
    m2["background"] == {"scripts": ["background.js"]} and "key" not in m2 and "webRequestBlocking" in m2["permissions"]
    and m2["browser_specific_settings"]["gecko"]["id"] == "swiftdl@harshhh.me", "")
