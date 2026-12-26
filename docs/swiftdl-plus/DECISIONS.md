@@ -6165,3 +6165,88 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     the installer rows in the release table, PROGRESS the session
     entry, NEXT-SESSION rewritten. Engine, RPC/MCP, extension,
     identifiers untouched.
+
+111. **The owner's 2026-12-26 live-app report answered — the six fixes
+    + the v0.13.12 release (2026-12-26, the fifth-recycle sandbox, the
+    toolchain warm from the #110 session).** The owner ran the real
+    app and reported six things: prioritizing WORKS; the active
+    download not visible enough; the chevron misaligned; the
+    dropdowns hard or impossible to click; the "__" line next to
+    Bandwidth priority redundant; the drag dead; the edge spacing
+    still tight. **(a) The root causes — three of the six were the
+    SAME wall, and none was what the headless lane could have
+    caught:** **(1) the dropdowns didn't open because
+    `styledSelect` appended the `.dd-menu` to `document.body`, and a
+    native `<dialog>` renders in the browser's TOP LAYER — the menu
+    painted BEHIND the modal, present in the DOM (the headless
+    asserts passed because they asserted existence, never
+    through-the-paint visibility).** The menu now homes inside
+    `sel.closest("dialog[open]")` (body as the fallback for the
+    download window's non-dialog surfaces), positioned against the
+    button's viewport rect with the dialog's origin subtracted. **(2)
+    the clicks never landed because the modal rows were
+    `draggable` — in the webview a mousedown inside a draggable
+    ancestor starts an HTML5 drag gesture and swallows the click
+    before it reaches the button.** The rows are no longer draggable
+    (the pointer drag owns reordering now), and the `.dd` button +
+    its menu stop mousedown propagation. **(3) the drag was dead
+    because no webview ever delivered the native HTML5 drop — the
+    Session C verdict confirmed, and the PRE-SPEC'D FALLBACK RODE:
+    the pointer-based drag** (press on the grip, button 0 only; the
+    rows between light the main list's own drop-above/below insertion
+    edges; the release performs the drop's exact move — the same
+    single `set_torrent_files` write, the same order math, the live
+    region announcing "Moved … to position N"). The HTML5
+    dragstart/dragover/drop listeners and tfDragIdx retired with the
+    dead gesture; Alt+arrows unchanged. **(b) The other three:** the
+    active download highlighted — `.row.downloading` (7% accent
+    wash + the 3px accent edge on the left rim, toggled in updateRow;
+    stacking on `.sel` at 12% over the selection ground; completed/
+    paused/failed keep plain surfaces so "downloading" stays the
+    ONLY tinted state); the default Maximum simultaneous downloads
+    **1** (the owner's "[default 1]" sketch applied — settings.rs
+    `max_concurrent: 1`, the older-settings test now pinning that
+    Default AND the legacy-file path agree on 1, the mock + every UI
+    fallback `?? 1` and both clamps' fallback 1); the "__" line
+    retired — the per-file tf-speed placeholder column REMOVED
+    everywhere (the cell, the header slot, the speed tick + its
+    state vars; the bandwidth header rides column 6 directly over
+    the dropdowns); the edge spacing widened (the modal 16→22px
+    insets, the main rows 18/16→20px both edges, the header
+    18/8→20/14px). **(c) The QA lane** (`qa/owner-report-1/`, the
+    harness serving the BUILT dist over http — file:// blocks module
+    scripts from the null origin, the standing trap): **17/17
+    measured checks** — the menu inside the dialog within its
+    geometry aligned under its button, the chevron gap 10px at the
+    right edge, a pick landing through the guard, the fresh mock
+    reading 1, zero `.tf-speed` cells + a six-column grid, the
+    pointer reorder `2,0,3,7,1,6,9,5 → 0,3,7,2,1,6,9,5` with the
+    live-region announcement, the three computed paddings; 4 captures
+    PIL-verified (modal-open, dropdown-open showing the menu INSIDE
+    the dialog, modal-dark, main-list-highlight — the wash sampled
+    81.7% of the row band, the left rim 183/244 green pixels). The
+    ux-fixes-1 README's native-gesture note ANSWERED — the drag does
+    NOT work in the real app, the fallback recorded as ridden the
+    same day. **(d) The contract suite 103 → 119** (16 new §6
+    asserts; the stale pins retired in place — the HTML5-drag
+    contract asserts rewired to the pointer contract, the 16px-inset
+    pin to 22px, the `?? 3` mirror pin to `?? 1`, the
+    download-dialog suite's row-geometry pins to the 20px edges).
+    The battery green before AND after (119/119, extension exit 0,
+    `main-B_rNzTkR.js`, cargo 166/0/12 + 16/0/0 — identical counts).
+    **(e) The v0.13.12 release** (§5.3's recipe): the version
+    strings (workspace Cargo.toml, the three swiftdl-* Cargo.lock
+    blocks, tauri.conf.json, extension/manifest.json), the
+    release_json_maps_to_the_update fixture repositioned to v0.13.13
+    (the app at 0.13.12 below it), CHANGELOG folded under the dated
+    [0.13.12] heading with the compare-link pair, a fresh
+    [Unreleased] opened; commit `fc0d986`, tag `v0.13.12` pushed,
+    **release 498576695 published live** with the report-answering
+    body; the extension zip + firefox xpi built from the tag's exact
+    source and uploaded (assets 947241032 / 947241156, the same
+    47,635 / 47,395 byte sizes as 0.13.11's — the source delta is
+    the manifest version alone). The Windows installer + SHA256SUMS
+    attach through the warm winbuild chain (the #110 session's
+    /tmp toolchain survived the recycle — LLVM 20.1.8, the xwin
+    splat WITH the batched case fixes, NSIS 3.11, the wrappers, the
+    pcstubs). Engine, RPC/MCP, extension, identifiers untouched.

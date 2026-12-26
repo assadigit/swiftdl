@@ -6307,3 +6307,63 @@ session); the standing wall (the 422 on the workflow_dispatch —
 release.yml's create-or-get fix lands first when capacity returns,
 and the macOS/Linux installers ride it); nothing else — the lane's
 spec §3/§4/§5 and the release are closed.
+
+## Session N+11 (2026-12-26, the owner's report answered) — the six fixes + the v0.13.12 release
+
+The owner ran the real app and reported six things (the bb.png report):
+prioritizing works; the active download not visible enough; the chevron
+misaligned; the dropdowns hard or impossible to click (max simultaneous /
+files-at-a-time); the "__" line next to Bandwidth priority redundant; the
+drag dead; the edge spacing still too tight.
+
+The root causes (DECISIONS #111): **three of the six were the same wall,
+and none of them could the headless lane have caught** — the dd-menu
+appended to document.body painted BEHIND the native dialog's TOP LAYER
+(present in the DOM, invisible through the paint; the headless asserts
+checked existence, never visibility); the modal rows were HTML5
+draggable, so a press on a .dd started a drag gesture and swallowed the
+click; and no webview ever delivered the native drop — the Session C
+verdict confirmed, the pre-spec'd pointer fallback ridden the same day
+(press on the grip, the insertion edges, the release performing the
+drop's own single set_torrent_files write with the live-region
+announcement; the HTML5 listeners + tfDragIdx retired; Alt+arrows
+unchanged). The other three: `.row.downloading` (a 7% accent wash + the
+3px left rim, the ONLY tinted state); the default Maximum simultaneous
+downloads 1 (settings.rs + the mock + every UI fallback, the
+older-settings test pinning Default and the legacy path agree); the
+tf-speed placeholder column REMOVED everywhere (the bandwidth header at
+column 6 over the dropdowns); the edge spacing widened (the modal 22px,
+the rows 20px, the header 20/14px).
+
+The QA lane (qa/owner-report-1, the harness serving the BUILT dist over
+http — file:// blocks module scripts, the standing trap): **17/17
+measured checks** — the menu inside the dialog within its geometry
+aligned under its button, the chevron gap 10px at the right edge, a
+pick landing through the guard, the fresh mock reading 1, zero
+tf-speed cells + a six-column grid, the pointer reorder
+2,0,3,7,1,6,9,5 → 0,3,7,2,1,6,9,5 with the announcement, the three
+computed paddings; 4 captures PIL-verified (the dropdown-open capture
+shows the menu INSIDE the dialog; the main-list capture sampled the
+wash at 81.7% of the row band and the rim at 183/244 green pixels).
+The ux-fixes-1 README's native-gesture note ANSWERED.
+
+The contract suite 103 → **119/119** (16 new §6 asserts; the stale
+HTML5-drag, 16px-inset, `?? 3` and row-geometry pins retired in
+place). The battery green before AND after (extension exit 0,
+`main-B_rNzTkR.js`, cargo 166/0/12 + 16/0/0 identical counts; the
+disk wall hit and cleared once — the debug artifacts wiped, the
+battery re-run green).
+
+**The v0.13.12 release** rode the session's end per §5.3's recipe: the
+version strings (workspace, the three swiftdl-* lock blocks,
+tauri.conf.json, the extension manifest), the update fixture
+repositioned to v0.13.13, CHANGELOG folded under the dated [0.13.12]
+heading with the compare-link pair; commit `fc0d986`, tag `v0.13.12`
+pushed, **release 498576695 published live** with the report-answering
+body; the extension zip + firefox xpi built from the tag's exact
+source and uploaded (47,635 / 47,395 B, assets 947241032 / 947241156).
+The Windows installer + SHA256SUMS attach through the warm winbuild
+chain (the #110 /tmp toolchain survived the recycle).
+
+Records: DECISIONS #111, TEST-RESULTS the Session N+11 table, this
+entry, NEXT-SESSION rewritten.
