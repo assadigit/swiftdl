@@ -5719,3 +5719,58 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     session entry, NEXT-SESSION updated (the body fixed, the wall
     re-test dated, the no-empty-cut rule spelled out for the next
     release call). Engine crate and every identifier untouched.
+
+106. **The Torrent UX Fixes lane speced — the owner's bug list turned
+    into the three-session authority (2026-12-26, the planning
+    session).** The owner reported the bugs with two screenshots
+    (1.png the New download window in the magnet phase, 2.png the
+    torrent files modal) and one general ask, and directed: spec it,
+    plan multiple sessions with clear checkpoints, regular push
+    commits, tests and VLM — then hand back the next-session prompt.
+    **(a) The evidence:** VLM round 0 over both screenshots confirmed
+    every visual claim (the frozen-ring spinner reading static, the
+    bare "Selected —" with no clue what the magnet is, the native
+    Windows-98 selects, the 4px unlabelled bar, the gray Done with no
+    close, the edge-crammed layout, the untitled priority column).
+    **(b) The diagnosis — every defect mapped to its mechanism:**
+    the spinner parks under the `prefers-reduced-motion` guard
+    (styles.css:1475) with no non-animated liveness cue; torrentView
+    never parses the magnet's `dn=`/`xt`/`tr` (download.ts:247-262) —
+    the title is available client-side before any peer; the modal's
+    selects are bare while `styledSelect` (download.ts:437, "the
+    system dropdown is a plain white list on Windows") already ships
+    the fix, never ported to the main window; **the drag lacks the
+    effectAllowed/dropEffect contract the working list drag sets**
+    (main.ts:1786-1805 vs 1987-2068) plus the tfBuild
+    `replaceChildren` rebuild risk mid-gesture — the synthetic-event
+    QA could not catch a native-initiation failure; `.tf-bar` is a
+    4px plain track (styles.css:1522) vs the 8px striped `.rbar.dl`;
+    the tier column has no header and reads "Normal" where the owner
+    wrote Medium; **the 100% flash is the unknown-size indeterminate
+    band** — updateBar returns without a width when the size is
+    unknown (main.ts:955) and the `indet` class paints `width: 100%;
+    opacity: .35` (styles.css:672), a full-width fill that reads as
+    100% until the size lands and the bar drops to ~0. (c) The spec:
+    `TORRENT-UX-FIXES-SPEC.md` — Session A the New download window
+    (the essential-status spinner exemption + the elapsed-seconds
+    counter, the Start button's indeterminate green sweep with no
+    fake percentage, the magnet's dn/hash details, the flash fix
+    with the never-wider-than-real-progress contract), Session B the
+    modal's visual lane (the owner's H structure, the shared
+    styledSelect, the Bandwidth priority header with the
+    Low/Medium/High relabel — serialization untouched, the striped
+    8px bar with the "678 MB · 10% (67 MB)" label, the Done CTA + the
+    × close, the owner's result-oriented copy), Session C the
+    functional lane + the release (the drag's effect contract +
+    mid-gesture stability + the owner's live verification, the
+    Maximum simultaneous downloads dropdown — 1-5 + Custom with a
+    field and Apply, riding the existing `max_concurrent` setting,
+    default 3 honest: the owner's sketch said "[default 1]" and the
+    spec pins the dropdown to mirror the standing app setting, a
+    default change being the owner's separate call). The lane is
+    **UI-layer only** — no new commands, the engine/RPC/extension
+    untouched, the inert-until-used invariant pinned. The QA lane
+    `qa/ux-fixes-1/` with computed evidence (the two-frame pixel
+    diff for motion, the creation-sequence fill-width trace for the
+    flash) + VLM rounds per session. Records: PROGRESS the session
+    entry, NEXT-SESSION rewritten with the Session A kickoff.

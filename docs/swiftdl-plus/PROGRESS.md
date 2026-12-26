@@ -6026,3 +6026,47 @@ state green through the session (check 51/51, extension exit 0, vite
 636 ms with the identical `main-B0cR5TAw.js`, cargo 166/0/12 + 16/0/0,
 the env rebuilt from zero). Records: DECISIONS #105, TEST-RESULTS the
 completeness-pass table, NEXT-SESSION updated.
+
+## Session N+6 (2026-12-26, the planning session) — the Torrent UX Fixes lane speced
+
+**Mission:** the owner's bug list (two screenshots + one general ask),
+speced and planned into a multi-session lane with checkpoints,
+regular commits, tests and VLM — then the next-session prompt.
+
+**Completed:** (1) the sandbox recycled again mid-turn — the repo
+re-cloned at `0fba25c` (the #105 records on the remote), the push
+remote re-set with the owner's token; (2) VLM round 0 over the two
+screenshots — every visual claim confirmed (the frozen-ring spinner,
+the clueless "Selected —", the native selects, the 4px bar, the gray
+Done, no close, the crammed edges, the untitled priority column);
+(3) the code study with every defect mapped to its mechanism — the
+reduced-motion guard parking the spinner; the magnet's dn/xt/tr never
+parsed though available client-side immediately; styledSelect existing
+in download.ts but never ported to the main window; **the modal drag
+missing the effectAllowed/dropEffect contract the working list drag
+sets** (plus the tfBuild replaceChildren rebuild risk mid-gesture);
+the 4px tf-bar vs the 8px striped rbar.dl; the untitled "Normal"
+column; **the 100% flash = the unknown-size indeterminate band**
+(updateBar returns without a width, the indet class paints a
+full-width 35% fill that reads as 100% until the size lands); the
+max_concurrent setting (default 3) surfaced only in Settings; (4)
+the spec written: `TORRENT-UX-FIXES-SPEC.md` — Session A the New
+download window + the flash (the essential-status spinner exemption,
+the elapsed-seconds counter, the Start button's indeterminate green
+sweep with no fake percentage, the magnet details, the
+never-wider-than-real flash contract), Session B the modal's visual
+lane (the owner's H structure, the shared styledSelect, the
+Bandwidth priority header + the Low/Medium/High relabel, the striped
+bar with the "678 MB · 10% (67 MB)" label, the Done CTA + the ×
+close, the result-oriented copy), Session C the functional lane + the
+release (the drag's effect contract + mid-gesture stability + the
+owner's live verification, the Maximum simultaneous downloads
+dropdown riding max_concurrent, then the v0.13.11 cut + the #103/#104
+recipe); the QA lane `qa/ux-fixes-1/` with computed evidence (the
+two-frame pixel diff, the fill-width trace) + VLM rounds. The lane
+is UI-layer only — no new commands, the engine/RPC/extension
+untouched, the inert-until-used invariant pinned. Records: DECISIONS
+#106, NEXT-SESSION rewritten with the Session A kickoff.
+
+**Remains (the honest list):** the lane's three implementation
+sessions per the spec's §8 checkpoints, starting with Session A.
