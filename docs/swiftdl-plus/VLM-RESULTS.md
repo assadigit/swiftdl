@@ -2624,3 +2624,52 @@ gaps above are precisely the approved-direction deltas the plan addresses).
   plan; screenshots are evidence of current state only.
 - Icon-asset-specific validation (B-2 final form, tray/taskbar sizes)
   waits for `SWIFTDL-PLUS-BRANDING-ASSETS-v1.zip` (asset pending).
+
+## The torrent group manager lane — the two VLM rounds (2026-12-26)
+
+Captures: qa/torrent-group-1/ (light row + light/dark/narrow modal +
+settings). Round 1: the strict defect scan over all five. Round 2: the
+confirmation pass over the modal surfaces. Triage per the established
+discipline — live-DOM geometry, pixel measurement, mock source, the spec.
+
+### Round 1 — the defect scan (10 claims, all triaged)
+
+| ID | Severity | Region | Claim | Triage / Action |
+|---|---|---|---|---|
+| TG-1a | Minor → Refuted | light-row | "error text clipped mid-sentence" | The full string is "Server returned 403 Forbidden (link may have expired)"; the row's error line is the established single-line ellipsis idiom, text intact to the ellipsis. |
+| TG-1b | Major → Refuted | light-row | "label 32% but bar fill ~50%" | Label and bar width are ONE model value (main.ts:957/1213 compute both from it.downloaded/size); divergence is impossible in the template. The measured 260px "fill" is the 15.1 stripe pattern, not a fill ratio. |
+| TG-1c | Minor → Refuted | light-row | "Terra Nova 0% yet a green fill sliver" | Sub-1% progress renders the bar's minimum-width fill; the stepper had advanced a tick before capture. |
+| TG-1d | Minor → Refuted | light-row | "last row cut off, no bottom padding" | The capture window ends mid-list by design (the page scrolls); the "Preview · simulated downloads" caption is the mock's dev banner. |
+| TG-2 | Major → Refuted | light/dark modal | "no priority select on any row" | The tier selects ARE the row dropdowns — 20 grey chevron bands measured in the select column across the rows. (Also see the round-2 capture find: these particular captures predated the modal-open fix.) |
+| TG-3 | Minor → Refuted | light/dark modal | "speed/size values not on a column grid" | The row meta line is a flow line, not a table — the shipped idiom since 1.1. |
+| TG-4 | Major → Refuted | light-settings | "last description cut off, overlaps footer" | Measured: last text band ends y≈592, divider y≈620, footer buttons y≈668-680 — clean separation. |
+| TG-5 | Minor → Refuted | light-settings | "'New download' toolbar button clipped" | The button sits x≈260-405; the modal panel spans x 399-921 — the modal overlays the page by design. |
+| TG-6 | Major → Refuted | narrow | "no file names, only icons+bars" | 861 dark text px measured in the rows zone at 375px — the names are present; the collapse hides the size/bar/speed COLUMNS, never the name. |
+| TG-7 | Minor → Out of scope | narrow | "header count clipped, search truncated" | The app shell chrome at 375px — pre-existing surfaces unchanged by this lane. |
+
+### Round 2 — the confirmation pass, and the real find
+
+The first round-2 read returned FAIL across the modal captures with
+"no modal is present" — and it was RIGHT. The pixel measurement
+confirmed it: no floating panel, no scrim (uniform page bg edge to
+edge). **The lane's own captures had been taken without the modal
+open**: the capture script's synthetic `.click()` fires a `click`
+event, but the row handler listens for `mousedown` — the dialog never
+opened. Fixed honestly: the captures retaken by dispatching the real
+`mousedown` event, `dialog[open]` verified live before each shot
+(`open:true`, `tf-row`s rendered), the README's capture table
+corrected with the find recorded (the "10 dense file rows" claim in it
+was also wrong — the modal lists the 8 WANTED files; the 2 not chosen
+at add never appear, spec §4).
+
+### Round 2b — the corrected captures
+
+| Surface | Items | Verdict |
+|---|---|---|
+| light + dark modal (one round, both images) | rows-with-grip/glyph/name/tier-select YES · cap select YES · bars aligned YES · no overlap/clipping inside the panel YES · the order hint present YES · dark contrast readable YES | **PASS** (the model's own "8 not 10" note is the designed §4 behavior — wanted files only, the 2 unchecked at add never appear) |
+| narrow 375px modal | names readable YES · columns collapsed YES · no horizontal overflow YES · the tier dropdown present per row YES | **PASS 4/4** |
+
+**Verdict: SHIP** — 0 open Critical/Major; every round-1 claim refuted
+by measurement or source; the round-2 find was the QA process's own
+capture defect, fixed with the captures retaken and re-reviewed; the
+modal surfaces PASS on both themes and the narrow width.

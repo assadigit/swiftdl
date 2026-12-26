@@ -16,10 +16,23 @@ inversion fix — see the session record):
 | File | Content |
 |---|---|
 | `light-row.png` | The group row: the stack badge on the tile corner, "8 of 10 files" in the meta line (light theme) |
-| `light-modal.png` | The dlg-torrent files modal open from the row click: header + chips + cap select + the 10 dense file rows with tiers (light) |
+| `light-modal.png` | The dlg-torrent files modal open from the row click: header + chips + cap select + the 8 wanted file rows with tiers (light — the 2 not chosen at add never appear, §4) |
 | `dark-modal.png` | The same modal in dark |
 | `light-settings.png` | Settings → General with the "Confirm clearing completed" toggle beside "Confirm browser downloads" |
 | `narrow-modal.png` | The modal at 375px — the responsive collapse (size/bar/speed columns hide) |
+
+## The round-2 capture find, fixed honestly
+
+The original modal captures (light/dark/narrow) were taken WITHOUT the
+modal open — the capture script's synthetic `.click()` fires a `click`
+event, but the row handler listens for `mousedown` (a plain click's
+first half), so the dialog never opened and the captures showed the
+bare page. The round-2 VLM pass caught it ("no modal is present"),
+the pixel measurement confirmed it (no floating panel, no scrim), and
+the captures were retaken by dispatching the real `mousedown` event
+with `dialog[open]` verified live (`open:true`, `tf-row`s rendered)
+before each shot. The row capture was retaken the same way for
+uniformity; light-settings.png was verified correct as-is.
 
 ## Verdict
 
