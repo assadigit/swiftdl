@@ -5940,3 +5940,26 @@ qa/torrent-group-1 captures, then the v0.13.10 cut (a release session's
 own concern). The webview cannot render in this sandbox (the documented
 injected-bundle limit) — the row/modal UI proof remains the vite+mock
 QA lane's PASS.
+
+---
+
+## Session N+3 (2026-12-26, later) — the wrap-up: the VLM rounds + the 0.13.10 cut + publish
+
+**Mission:** the finishing session's items B and C, then the close-out.
+
+**Completed:** (1) the two VLM rounds over qa/torrent-group-1 —
+round 1's ten claims all refuted (pixel measurement, the model-source
+single-value proof, the spec's own §4), round 2's real find (the modal
+captures were taken without the modal open — the synthetic click trap)
+fixed honestly with the captures retaken via the real mousedown and
+`dialog[open]` verified live, round 2b PASS (b779d84); (2) the cut
+`142a76b` — cut-0.13.10.py, 13 counted replacements, the fixture to
+v0.13.11, battery green both sides, tagged and pushed; (3) the wall
+re-tested at the tag (422, twenty tags); (4) the release published
+live (draft 497881326 → both extension assets from the tag source →
+publish → the public re-download three-way verified, latest →
+v0.13.10). **The Windows installer + SHA256SUMS stay pending
+out-of-CI** (the #96/#100 recipe, the next session's first leg — the
+cross-build chain exceeded this session's step budget; the release body
+states it). Records: DECISIONS #103, TEST-RESULTS "Release 0.13.10
+published", VLM-RESULTS the rounds, NEXT-SESSION rewritten.
