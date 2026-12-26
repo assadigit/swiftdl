@@ -5906,3 +5906,37 @@ demand probe) and the two VLM rounds are the next session's work;
 [Unreleased] is open, nothing cut.
 
 **Risks / blockers:** none.
+
+---
+
+## Session N+2 (2026-12-26) — the live-app QA (item A of the finishing session)
+
+**Mission:** the two things the mock cannot prove — pause/resume with
+order + priorities intact, and a real multi-file magnet through the real
+engine — plus the full app run on the built binary.
+
+**Completed:** the Rust environment rebuilt from zero (rustup 1.101 +
+the sysroot recipe), the baseline battery green, then the live proofs:
+(1) `live_torrent` re-run PASS (Ubuntu 26.04.1, 48 peers, 798 MB/30s);
+(2) a NEW live test `live_torrent_group` committed — the Sintel magnet
+(11 files, 9 wanted, High/Low/cap 2/shuffled drag order) through
+`run_with_control`: the boot window is the High file alone, a mid-flight
+`SetFiles` write swaps the window live through `update_only_files`, the
+§7.2 wanted-set totals hold (never `total_bytes`), the pause lands, the
+resume re-derives the window from the persisted fields, and §7.4
+completion fires at every-wanted-file-done with exactly the wanted
+bytes; (3) the built binary under Xvfb — the webkit runtime chain
+rebuilt into the sysroot + a posix_spawn/execve LD_PRELOAD shim
+(`/home/z/my-project/scripts/webkit-redirect/`) so WebKitNetwork/
+WebProcess spawn; the magnet routed to the New download window through
+the RPC; a real Item loaded from downloads.json resumed through the
+real manager and completed at 14524 wanted bytes; the Clear-list
+contract proven live (the item leaves the list, every file stays on
+disk). Committed e04ce3a, pushed. Records: DECISIONS #102, TEST-RESULTS
+the session table, qa/torrent-group-1/live/ the log.
+
+**Remains (the honest list):** the two VLM rounds over the
+qa/torrent-group-1 captures, then the v0.13.10 cut (a release session's
+own concern). The webview cannot render in this sandbox (the documented
+injected-bundle limit) — the row/modal UI proof remains the vite+mock
+QA lane's PASS.
