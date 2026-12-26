@@ -1,70 +1,63 @@
-# NEXT SESSION — the Torrent UX Fixes close-out + the installer remainder
+# NEXT SESSION — the lane closed, the release whole
 
-The lane is DONE (A + B + C, spec §3/§4/§5): every contract
-battery-proven, the QA lane PASS, the v0.13.11 release published
-(release 498448066 at the tag — the extension assets live and
-re-verified unauthenticated).
+The Torrent UX Fixes lane is DONE end to end (Sessions A + B + C,
+spec §3/§4/§5, every contract battery-proven, the QA lane PASS), and
+the v0.13.11 release is WHOLE: release 498448066 carries its full
+4-asset set — the extension zip + firefox xpi (Session C's end), the
+Windows installer + SHA256SUMS (Session N+10's close-out, #110),
+all re-verified unauthenticated, the release body's completion truth
+in place. main = origin/main = the records commit, tree clean,
+battery 103/103 + 166/0/12 + 16/0/0.
 
-## The mission, in order
+## What rides next, in order
 
 1. **First five minutes**: re-clone from
    https://github.com/assadigit/swiftdl.git at the lane's final
-   commit (the v0.13.11 tag + the records commit), set the remote
-   with the owner's token (supplied in the kickoff; never committed).
-   Read TORRENT-UX-FIXES-SPEC.md §5, DECISIONS #109 (the Session C
-   record + the release's own record), PROGRESS's Session N+9 entry,
-   TEST-RESULTS's Session C + release tables, qa/ux-fixes-1/README
-   (the lane verdict). Health: `cd app && npm install && npm run
-   check` (103/103), `node ../tools/test_extension.cjs` (repo
-   root), `npm run build`; Rust per SETUP-RUST-ENV.md then
+   commit, set the remote with the owner's token (supplied in the
+   kickoff; never committed). Read DECISIONS #110 (the installer
+   close-out — this session's two new winbuild traps live there),
+   PROGRESS's Session N+10 entry, TEST-RESULTS's release + installer
+   tables. Health: `cd app && npm install && npm run check`
+   (103/103), `node ../tools/test_extension.cjs` (repo root),
+   `npm run build`; Rust per SETUP-RUST-ENV.md then
    CARGO_PROFILE_DEV_DEBUG=0 cargo test --workspace (166/0/12 +
    16/0/0).
 
-2. **The Windows installer + SHA256SUMS remainder (the primary
-   mission)**: the out-of-CI cross-build per the #96/#100/#104
-   recipe from the v0.13.11 tag's exact source, onto the PUBLISHED
-   release 498448066. **The new standing trap (recorded this
-   session, DECISIONS #109): apt.llvm.org's pool 404s every package
-   right now** — LLVM 20 unreachable; the proven fallback is
-   Debian's own clang-19/lld-19 (1:19.1.7-3+b1, clang-cl targets
-   x86_64-pc-windows-msvc, lld-link 19.1.7), with the xwin splat
-   run with --disable-symlinks and the case-collision fixes BATCHED
-   UP FRONT (the session found them one include at a time: shared/
-   DriverSpecs.h, um/winbase.h — copy the real files, a symlink
-   looped). Then: the build (git archive v0.13.11 → npm ci → vite →
-   cargo build --release at CARGO_BUILD_JOBS=1 with
-   CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER at the idempotent
-   lld-link wrapper → the tauri CLI's NSIS bundle with makensis on
-   PATH) → 07-verify at the 0.13.4+ standard → the upload → the
-   three-way SHA256SUMS (the API-re-downloaded assets + local
-   hashes + GitHub's digests) uploaded LAST → the release body's
-   pending paragraph replaced with the completion truth.
+2. **The standing wall — release.yml's create-or-get fix — is the
+   capacity-gated FIRST-MOVER** (unchanged position): the
+   workflow_dispatch 422s on every tag (twenty tags now) because the
+   release job POSTs a fresh draft where the run's re-drive finds one
+   already live; the fix is resolve-or-create (GET by tag → use it,
+   else POST), the same discipline the out-of-CI passes apply
+   manually at the REST layer (#104/#110's (e) legs). Until capacity
+   returns, the macOS/Linux installers stay honestly pending it —
+   and when it lands, they ride CI the way Windows rides CI.
 
-3. **The records**: DECISIONS #110 (the installer close-out, the
-   same shape as #104), TEST-RESULTS + PROGRESS entries, this file
-   rewritten for whatever rides next (the standing wall's
-   create-or-get fix in release.yml stays the capacity-gated
-   first-mover; the macOS/Linux installers stay pending it).
+3. **The owner's standing verifications**: the native-gesture drag
+   check in the real app (the qa/ux-fixes-1/README.md note stays
+   PENDING until the owner reports — if the contract lines still
+   leave it dead, the pre-spec'd fallback is a pointer-based drag,
+   its own session); the live-app probe leg of Session A (as
+   before).
 
 ## The standing traps (all hold)
 
 SETUP-RUST-ENV.md for cargo; CARGO_PROFILE_DEV_DEBUG=0 (the disk
 wall); the tauri CLI takes build directly; asset uploads ride
 uploads.github.com; resolve the existing release, never POST a
-parallel draft (498448066 IS the live release for v0.13.11); the
-wall is account-level (422, twenty tags); the webview cannot render
-in this sandbox (the QA rides vite+mock + measurement); the modal
-row handlers listen on mousedown; the mock's knobs (?torrent=seed,
-?queue=review for the completed state, ?flash=trace, ?slow); a
-magnet's dn= is untrusted text (property assignments only);
-styledSelect keeps the native select as the value holder (the lazy
-prototype descriptor — util.ts loads in the Node-VM harness); the
-serialized tier bytes 0/1/2 UNTOUCHED (labels only); the new
-winbuild traps above (the pool down + the batched case-fixes).
-
-## The owner's standing verifications
-
-The native-gesture drag check in the real app (the README note
-PENDING — if the contract lines still leave it dead, the
-pre-spec'd fallback is a pointer-based drag, its own session). The
-live-app probe leg of Session A (as before).
+parallel draft; the wall is account-level (422, twenty tags); the
+webview cannot render in this sandbox (the QA rides vite+mock +
+measurement); the modal row handlers listen on mousedown; the mock's
+knobs (?torrent=seed, ?queue=review for the completed state,
+?flash=trace, ?slow); a magnet's dn= is untrusted text (property
+assignments only); styledSelect keeps the native select as the value
+holder (the lazy prototype descriptor — util.ts loads in the
+Node-VM harness); the serialized tier bytes 0/1/2 UNTOUCHED (labels
+only); **the winbuild traps of #109 + #110** (the pool can 404
+again — Debian clang-19/lld-19 is the proven fallback; the xwin
+splat rides --disable-symlinks with the case fixes BATCHED in one
+transitive pass, ~170 copies, both quoted and angle includes; the
+SDK's mixed-case .Lib files need lowercase copies for lld-link;
+xwin's real lib layout is the three dirs; CC_x86_64_pc_windows_msvc
+must point at clang-cl for aws-lc-sys; NSISDIR + makensis on PATH;
+the npx subshell needs the cargo env re-sourced).

@@ -6246,3 +6246,64 @@ macOS/Linux installers stay pending the standing wall.
 (the lane's standing split); the standing wall (the 422 on the
 workflow_dispatch — the create-or-get fix lands first when capacity
 returns); the macOS/Linux installers pending the same position.
+
+## Session N+10 (2026-12-26, the installer close-out) — the v0.13.11 Windows installer + SHA256SUMS, the one honest remainder finished
+
+The out-of-CI cross-build session per the #104 recipe, from the
+v0.13.11 tag's exact source onto the PUBLISHED release 498448066.
+The sandbox recycled again (fourth time this lane) — the repo
+re-cloned at `118961e`, the remote reset with the owner's token, the
+Rust env rebuilt from zero per SETUP-RUST-ENV.md.
+
+The work, in order: (1) the BEFORE battery green (npm check 103/103,
+extension exit 0, `main-s9wqMUJT.js`, cargo 166/0/12 + 16/0/0 — the
+lane's baseline identical); (2) the pool re-check first — **healed**:
+apt.llvm.org's trixie LLVM 20 index answers 85 packages, so LLVM
+20.1.8 restored per the original recipe (#109's Debian-19 fallback
+retired unused); (3) the winbuild toolchain rebuilt — the wrappers,
+xwin 0.10.0 splat with --disable-symlinks, and **the case fixes
+BATCHED in one transitive pass** (~170 exact-name copies: every
+include ref, quoted and angle, over all file types, matched
+case-insensitively — closing the whole class #109 met one include
+at a time), plus two NEW traps recorded: the SDK's mixed-case
+`.Lib` import libs (lld-link on Linux is case-sensitive — lowercase
+copies created) and xwin's real three-dir lib layout; NSISDIR
+makensis 3.11 on PATH, 7-Zip 25.01 co-located, the pcstubs under
+four appindicator names, the toolchain smoke test PASS (clang-cl
+compiled windows.h, lld-link linked a PE32+ x64 GUI exe); (4) the
+build from the tag's exact source (git archive v0.13.11 → npm ci →
+vite with the dist diff -r-identical → cargo release cross-build
+**10m 34s** with **CC_x86_64_pc_windows_msvc at clang-cl** — cc-rs
+otherwise rides the host gcc and dies on pthread types — plus
+OPENSSL_NO_SSE2_FOR_TESTING → the tauri CLI's NSIS bundle):
+**SwiftDL_0.13.11_x64-setup.exe, 7,110,091 bytes PE32 GUI NSIS,
+sha256 fecff1b2…f31a2a, unsigned like CI**; (5) 07-verify at the
+0.13.4+ standard — **VERDICT PASS, 18 rows zero FAIL**: the 3-byte
+UNK→NSS window at 20288177–79, 18/18 codegen streams byte-present,
+16/16 hash-paired, both HTML streams DOM-equivalent (1736 + 39
+events) with no script injected, the extension legs verified inside
+the installer (chromium `diff -r` clean, firefox the build.rs
+transform, both manifests 0.13.11), the literals present,
+harshsinghsv absent; (6) the upload — release 498448066 resolved
+by ID (never a parallel draft), the installer on uploads.github.com
+(asset 946975082, GitHub digest = local), the **three-way
+SHA256SUMS** (local = API-re-download = GitHub digest, every asset)
+uploaded LAST (asset 946977270, 270 B), the release body's pending
+paragraph replaced with the completion truth; (7) the public
+re-verification — all four assets unauthenticated HTTP 200 at the
+exact sizes, `sha256sum -c` OK ×3, the release page clean of the
+pending wording, `releases/latest` → v0.13.11 (that check through
+the token — the sandbox IP rate-limited on the bare API; the
+downloads themselves unauthenticated).
+
+**The v0.13.11 release now carries its full 4-asset set.** Records:
+DECISIONS #110, TEST-RESULTS the installer table, this entry,
+NEXT-SESSION rewritten.
+
+**Remains (the honest list):** the owner's native-gesture drag
+verification (PENDING in qa/ux-fixes-1/README.md until the owner
+reports; the pre-spec'd fallback a pointer-based drag, its own
+session); the standing wall (the 422 on the workflow_dispatch —
+release.yml's create-or-get fix lands first when capacity returns,
+and the macOS/Linux installers ride it); nothing else — the lane's
+spec §3/§4/§5 and the release are closed.

@@ -6040,3 +6040,128 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     heals or the case-fix script is batched up front — both winbuild
     traps already recorded). macOS/Linux installers stay pending the
     standing wall.
+
+110. **The v0.13.11 Windows installer + SHA256SUMS close-out — the
+    one honest remainder finished (2026-12-26, the out-of-CI
+    cross-build lane, a fourth-recycle sandbox).** #109's remainder
+    executed exactly as the #104 recipe spells it, with the pool
+    healed and the case fixes finally batched. **(a) The battery
+    green at the release state before anything was touched:** npm
+    install + `npm run check` **103/103**, `tools/test_extension.cjs`
+    exit 0, vite 645 ms with the identical bundle `main-s9wqMUJT.js`;
+    the Rust env rebuilt from zero per SETUP-RUST-ENV.md (rustup
+    stable 1.101.0, the 83-deb /tmp sysroot, gtk/webkit/alsa OK,
+    `libdbus-1.a` removed) and `CARGO_PROFILE_DEV_DEBUG=0 cargo test
+    --workspace` **166/0/12 + 16/0/0** — the lane's baseline. **(b)
+    The cross-build environment rebuilt, and THE POOL HEALED:** one
+    curl at the trixie LLVM 20 Packages.gz answered 85 packages —
+    LLVM 20.1.8 restored (the same line as every prior cut; the
+    #109 Debian-19 fallback retired unused but kept recorded). The
+    11 debs walked by URL, extracted to /tmp/llvm20, clang-cl
+    targeting x86_64-pc-windows-msvc and lld-link 20.1.8 verified;
+    the idempotent lld-link wrapper at /tmp/wrappers (still stripping
+    a leading `-flavor link` before adding its own — the rustc
+    double-flavor wall); xwin 0.10.0 via cargo install --locked, the
+    splat at SDK 10.0.26100 / CRT 14.44.17.14 **with
+    --disable-symlinks** per #109's trap, and then **the case fixes
+    BATCHED IN ONE TRANSITIVE PASS — this session's main tooling
+    improvement over #109:** a single scan over every include
+    reference (quoted AND angle, ALL file types) matched
+    case-insensitively against every splat file, an exact-name copy
+    created for each collision — ~170 copies in one shot
+    (windows.h/WinBase.h/DriverSpecs.h from #109 plus winuser.h,
+    winnls.h, unknwn.h, unknwnbase.h and the rest of the
+    windows.h graph — #109 found these one include at a time and
+    burned the budget; the full-ref scan closes the whole class).
+    **Two NEW traps recorded for the lineage:** **(1) the SDK's
+    import libraries ship mixed-case (`kernel32.Lib`,
+    `Uuid.Lib`)** — lld-link on Linux is case-sensitive, so every
+    `.Lib` needed a lowercase `.lib` copy in sdk/lib/um/x86_64 (the
+    smoke link died "could not open kernel32.lib" with the file
+    sitting right there); **(2) xwin's real lib layout is
+    sdk/lib/um/x86_64 + sdk/lib/ucrt/x86_64 + crt/lib/x86_64** — NOT
+    the flat sdk/lib/x86_64 the earlier recipe sketch implies; the
+    working LIB env rides the three real dirs. The NSISDIR tree at
+    /tmp/nsiswin from the nsis + nsis-common debs (makensis 3.11-1,
+    NSISDIR exported BEFORE any invocation — the compiled-in
+    /usr/share/nsis stub wall, and makensis ON PATH for the tauri
+    bundler, Contrib/ included); 7-Zip 25.01 (the 2025 tarball ships
+    `7zz`/`7zzs` — renamed to `7z`/`7z.so`, co-located); the pcstub
+    under four appindicator names (Libs: -L…-lappindicator carrying);
+    the toolchain smoke test PASS before the long build (clang-cl
+    compiled windows.h, lld-link linked a PE32+ x64 GUI exe). **(c)
+    The build from the tag's exact source:** `git archive v0.13.11`
+    (`a5fba20`, both version places verified 0.13.11) → npm ci →
+    vite 655 ms (the 18-file dist `diff -r`-identical to the
+    battery's, the identical bundle `main-s9wqMUJT.js`) → cargo
+    build --release --target x86_64-pc-windows-msvc at
+    CARGO_BUILD_JOBS=1 **in 10m 34s** (the ~11-minute family), with
+    **CC_x86_64_pc_windows_msvc at the clang-cl wrapper** —
+    aws-lc-sys's C must ride clang-cl too (cc-rs falls back to the
+    host gcc and dies on pthread types in the msvc path otherwise)
+    — plus OPENSSL_NO_SSE2_FOR_TESTING as the MSVC-equivalent scalar
+    hrss gate, RC=llvm-rc, and the tauri CLI's NSIS bundle (npx
+    @tauri-apps/cli@2 `build --bundles nsis --target
+    x86_64-pc-windows-msvc`, cargo env re-sourced for the npx
+    subshell — a bare npx loses cargo from PATH and the CLI dies at
+    `cargo metadata`).
+    **SwiftDL_0.13.11_x64-setup.exe, 7,110,091 bytes PE32 GUI NSIS
+    (+4,876 vs 0.13.10 — the Torrent UX Fixes lane riding), the
+    payload binary 24,979,456 bytes (-4,608 vs 0.13.10), sha256
+    fecff1b276b89c5bbc317ce6094afaf7b3f31acc7020567570ef4abcdfc31a2a**,
+    unsigned like the CI default. **(d) The verification at the
+    0.13.4+ standard** (`scripts/winbuild/07-verify.py`, VERDICT
+    PASS — **18 rows, zero FAIL**): the shipped payload binary the
+    same size as the built exe (24,979,456) and differing at
+    exactly the 3 bytes (20288177–79 1-based, **UNK→NSS** — the
+    bundler's own `__TAURI_BUNDLE_TYPE_VAR` patch); **18/18 codegen
+    OUT_DIR streams byte-present** in the payload (read from the
+    build's own tauri-codegen-assets dir, offsets 19642666–20025548
+    — the 0.13.11 dist), **16/16 non-HTML streams content-hash-paired**
+    against the dist files (incl. the battery's own
+    `main-s9wqMUJT.js`); the **2 HTML streams** (index.html 1736
+    events, download.html 39 events — the transformed sizes 45719 /
+    1494 vs the dist's 45580 / 1463, the nonce injection's growth)
+    verified **DOM-equivalent through the html-event-stream method**
+    with the doctype-case and void-tag-close normalizations the
+    serializer itself introduces — no script injected (the streams'
+    script tags equal the dist's own one-for-one; withGlobalTauri);
+    the extension legs verified inside the installer — the chromium
+    leg byte-identical to the tag source (`diff -r` clean, 13
+    files), every firefox-leg source identical to the chromium
+    sources (manifest excepted, verified as the build.rs transform:
+    background scripts, no key, webRequestBlocking,
+    swiftdl@harshhh.me), both manifests 0.13.11, MIME_EXT in
+    popup.js + content.js and the Torrents group in filetypes.js in
+    both legs; the compiled literals all present (0.13.11 ×4,
+    com.swiftdl.app, the URL forms, releases/latest,
+    releases/download, update-progress, .part, move_to_later) and
+    **harshsinghsv absent**. **(e) The upload onto the PUBLISHED
+    release 498448066** — the create-or-get discipline honored (GET
+    by ID → the published v0.13.11 release with its two extension
+    assets, digests 0be30d20…/9ee1c6e0… matching #109's record;
+    never a second draft); the installer uploaded on the
+    uploads.github.com host (asset 946975082, GitHub-reported digest
+    = the local sha256); then **SHA256SUMS.txt assembled exactly as
+    the checksums job would** from the API-re-downloaded assets
+    (asset-ID endpoint, octet-stream Accept alone plus -L) with
+    **local = re-download = GitHub-reported, three-way, every
+    asset** (installer + zip + xpi), and uploaded LAST (asset
+    946977270, 270 B). The release now carries its full 4-asset
+    set. The release body's pending paragraph replaced with the
+    completion truth (the installer + sums in the Assets line, the
+    macOS/Linux position unchanged). **Public re-verification: the
+    unauthenticated download of all four assets HTTP 200 at the
+    exact sizes (47,635 / 47,395 / 7,110,091 / 270 B) with the
+    identical sha256s, the public SHA256SUMS.txt matching every
+    asset (`sha256sum -c` OK ×3), the release page showing all four
+    assets with the pending wording gone, and `releases/latest` →
+    v0.13.11** (the last check through the token — the sandbox IP
+    hit the unauthenticated API rate limit mid-verification; the
+    asset downloads themselves were unauthenticated and clean). The
+    macOS/Linux installers stay honestly pending the twenty-tag wall
+    (the standing position unchanged; release.yml's create-or-get
+    fix stays the capacity-gated first-mover). Records: TEST-RESULTS
+    the installer rows in the release table, PROGRESS the session
+    entry, NEXT-SESSION rewritten. Engine, RPC/MCP, extension,
+    identifiers untouched.
