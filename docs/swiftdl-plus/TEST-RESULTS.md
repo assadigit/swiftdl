@@ -4582,3 +4582,24 @@ the full series lives in `qa/ux-fixes-1/` (evidence-session-b.json, the
 four new captures, the README's Session B section). DECISIONS #108
 carries the record; the drag contract and the max-simultaneous wiring
 ride Session C per the spec's session split.
+
+## Session C of the Torrent UX Fixes lane (2026-12-26, the functional lane + the release)
+
+| Check | Result |
+|---|---|
+| Battery BEFORE any change | npm check 92/92 · test_extension exit 0 (repo root) · vite build `main-BKlt5jwR.js` · cargo **166/0/12 + 16/0/0** (env rebuilt from zero per SETUP-RUST-ENV.md: rustup 1.101.0, the sysroot, gtk/webkit/alsa pkg-config OK) |
+| Battery AFTER the lane | npm check **103/103** exit 0 (92 + the 11 new §5 asserts in tools/test_torrent_modal.cjs; the one stale §4 placeholder pin updated in place) · test_extension exit 0 · vite build `main-s9wqMUJT.js` · cargo **166/0/12 + 16/0/0** — identical counts both sides |
+| §5.1 the drag — source contract | the modal's dragstart sets `setData(DRAG_MIME, i)` AND `effectAllowed = "move"`; the dragover sets `preventDefault()` AND `dropEffect = "move"` — line-for-line the working list drag's pair (main.ts:1789-1805 the reference); Alt+arrows stays, the grip tooltip keeps the arrow-keys words |
+| §5.1 the drag — synthetic drop (measured) | real `DataTransfer` + synthetic DragEvents on the seeded modal: order `2,0,3,7,1,6,9,5` → drop on row 4 → `0,3,7,2,1,6,9,5`, the MIME carried, `preventDefault` observed, and **exactly one** `set_torrent_files` write (intercepted at the invoke boundary) matching the DOM order |
+| §5.1 the drag — stability leg | a pinned row node held through the mock's live tick mid-gesture (1.2 s) stayed in the DOM, still the first row (replaceChildren never fired while tfDragging); after the drop the same node sat at position 3 via tfReorder; the dragend-only path: order unchanged, no write |
+| §5.1 the recorded trap | this headless chromium's `DataTransfer.effectAllowed`/`dropEffect` read `none` after synthetic assignment (the drag store never opens outside a native gesture) — the effect lines are pinned by source asserts, the runtime proof is the drop landing + the write firing + the order moving; **the owner's native-gesture verification: PENDING** (the fallback: a pointer-based drag, its own follow-up session, if the real app still refuses) |
+| §5.2 the mirror (measured) | options `1|2|3|4|5|custom`, the standing value selected (3), the control enabled on a downloading item; Custom reveals the number field + Apply (pre-filled 3, the app's bordered-control recipe — `--panel` ground, `--border-2` ring, 30px) |
+| §5.2 the write path (measured) | input 7 + Apply → **one** `set_settings {maxConcurrent: 7}` at the invoke boundary, `get_state` round-trips 7, the live region "Now downloading up to 7 files at the same time"; the Settings → General stepper then reads 7 (the same value, both surfaces); the reopen sits on Custom with the field at 7; a direct pick (5) writes once; input 99 clamps to 10; the completed item renders the select/field/Apply all disabled, rows not draggable, "Download complete." |
+| §5.2 the narrow fit | at 375px the custom row 295px inside the 327px modal, the input 84px, scrollWidth = clientWidth = 375 (no overflow) |
+| The QA lane harness | 3 captures (custom-open, custom-narrow, completed) PIL-verified non-blank (0.596 / 0.391 / 0.635 non-white) + the in-page evidence JSON (`evidence-session-c.json`) + the QA README's Session C section |
+| The finds of the run | none new — the session's two traps are the standing ones (the mousedown modal-open trap; the headless DataTransfer drag-store read `none`), both recorded in the README; the one pin updated (the §4 placeholder → the §5.2 live-control contract) |
+
+Every number above is DOM-measured or intercepted at the invoke
+boundary, not eyeballed; the full series lives in `qa/ux-fixes-1/`
+(evidence-session-c.json, the three captures, the README's Session C
+section). DECISIONS #109 carries the record.

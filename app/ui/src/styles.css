@@ -1536,6 +1536,16 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 .tf-opt-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-2); }
 .tf-opt-row span { color: var(--muted); }
 .tf-opt-row .dd { height: 30px; padding: 0 10px; font-size: 12.5px; border-radius: 8px; }
+/* §5.2's Custom branch: the number field + Apply revealed under the
+   max-simultaneous row — the app's bordered-control recipe, aligned
+   with the dropdown's left edge. */
+.tf-max-custom { display: flex; align-items: center; gap: 8px; }
+.tf-max-custom input {
+  width: 84px; height: 30px; padding: 0 10px; font-size: 12.5px; border-radius: 8px;
+  background: var(--panel); box-shadow: inset 0 0 0 1px var(--border-2);
+  border: none; color: var(--text); font-family: inherit;
+}
+.tf-max-custom .btn { height: 30px; padding: 0 12px; font-size: 12.5px; border-radius: 8px; }
 .tf-drag-line { margin: 0; font-size: 12px; color: var(--muted); }
 .tf-rule { border: 0; border-top: 1px solid var(--border); margin: 12px 0 8px; }
 /* The visible column header (spec §4.3): "Bandwidth priority" sits over

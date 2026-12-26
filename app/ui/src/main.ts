@@ -1892,6 +1892,22 @@ let tfRows: HTMLDivElement[] = [];
 let tfPrev: Record<number, number> = {};
 let tfSpeeds: Record<number, number> = {};
 let tfDragIdx: number | null = null;
+// §5.1's stability leg: while a gesture is live, tfBuild's
+// replaceChildren never fires — a rebuild mid-drag would drop the
+// dragged row's source element (the drop then lands on a dead node).
+// Live updates keep the in-place tfUpdate path; the rebuild defers
+// until the drop or the dragend settles it.
+let tfDragging = false;
+// The deferred rebuild's marker: set when tfBuild was suppressed
+// mid-gesture, consumed when the gesture settles.
+let tfPendingBuild = false;
+// §5.1's settle path: the drag's own end (drop/dragend) clears the
+// gesture state; a rebuild deferred mid-gesture runs here, outside it.
+function tfSettle() {
+  tfDragIdx = null;
+  tfDragging = false;
+  if (tfPendingBuild) { tfPendingBuild = false; tfBuild(); }
+}
 const isGroup = (it: Item) => (it.torrentFileInfo?.length ?? 0) > 1;
 const tfItem = (): Item | undefined => (tfId == null ? undefined : byId(tfId));
 
@@ -1932,6 +1948,11 @@ function openTorrentModal(it: Item) {
 
 function tfBuild() {
   const it = tfItem();
+  // §5.1's stability leg: a rebuild mid-gesture replaces every row
+  // node (replaceChildren) — the drag's source element included — so it
+  // waits for the gesture to settle. The queued rebuild runs at the
+  // drop/dragend (tfSettle below).
+  if (it && tfDragging) { tfPendingBuild = true; return; }
   if (!it || !it.torrentFileInfo) return;
   const manifest = it.torrentFileInfo;
   const wanted = manifest.filter((f) => f.wanted).length;
@@ -1942,12 +1963,19 @@ function tfBuild() {
   $("tf-summary").innerHTML = `<span class="tf-chip">${wanted} of ${manifest.length} files download</span>` +
     (high ? `<span class="tf-chip">${high} High</span>` : "") + (low ? `<span class="tf-chip">${low} Low</span>` : "");
   const itemDone = it.status === "completed";
-  // The max-simultaneous placeholder (the owner's H structure, spec §4.2):
-  // it mirrors the app-wide setting; the Apply wiring is Session C (§5.2),
-  // so it renders disabled until then — never a control that lies.
+  // The max-simultaneous control, live (§5.2): options 1–5 + Custom with
+  // the app-wide setting preselected — the same maxConcurrent the
+  // Settings → General stepper edits, written through the same save
+  // path (never a default change: the mirror, not a new value). Custom
+  // reveals the number field (1–10, the stepper's range) + Apply.
+  // Completed torrents render it disabled (§10.8's read-only rule).
   const maxSel = $("tf-max") as HTMLSelectElement;
-  maxSel.innerHTML = ["1", "2", "3", "4", "5"].map((o) => `<option value="${o}"${o === "3" ? " selected" : ""}>${o}</option>`).join("");
-  maxSel.disabled = true;
+  const cur = state.settings?.maxConcurrent ?? 3;
+  const inRange = [1, 2, 3, 4, 5].includes(cur);
+  const optsMax = ["1", "2", "3", "4", "5", "Custom"];
+  maxSel.innerHTML = optsMax.map((o) => `<option value="${o === "Custom" ? "custom" : o}"${(o === "Custom" ? !inRange : cur === Number(o)) ? " selected" : ""}>${o}</option>`).join("");
+  maxSel.disabled = itemDone;
+  tfMaxCustom(itemDone);
   const capSel = $("tf-cap") as HTMLSelectElement;
   const opts = ["All", "1", "2", "3", "5", "8"];
   capSel.innerHTML = opts.map((o) => `<option value="${o === "All" ? "" : o}">${o}</option>`).join("");
@@ -1956,8 +1984,49 @@ function tfBuild() {
   styledSelect(maxSel);
   styledSelect(capSel);
   capSel.onchange = () => tfWrite();
+  maxSel.onchange = () => {
+    if (maxSel.value === "custom") { tfMaxCustom(false); return; }
+    // A direct selection applies through the same settings save path
+    // (§5.2): the queue re-plans on the next start pass.
+    const v = Number(maxSel.value);
+    if (itemDone) return;
+    void saveSettings({ ...settings(), maxConcurrent: v }).then(() => {
+      $("tf-live").textContent = `Now downloading up to ${v} files at the same time`;
+    });
+  };
   $("tf-live").textContent = itemDone ? "Download complete." : "";
   tfRenderRows();
+}
+
+// §5.2's Custom branch: selecting Custom reveals the number field
+// (1–10, the Settings stepper's range) + Apply; the Apply writes
+// maxConcurrent through the existing settings save path (the same
+// value the Settings page edits — the queue re-plans on the next
+// start pass). Any other selection applies immediately on change.
+function tfMaxCustom(itemDone: boolean) {
+  const maxSel = $("tf-max") as HTMLSelectElement;
+  const box = $("tf-max-custom") as HTMLElement | null;
+  const input = $("tf-max-n") as HTMLInputElement | null;
+  const apply = $("tf-max-apply") as HTMLButtonElement | null;
+  if (!box || !input || !apply) return;
+  const custom = maxSel.value === "custom";
+  box.hidden = !custom;
+  if (custom) {
+    const cur = state.settings?.maxConcurrent ?? 3;
+    input.value = String(cur);
+    if (!itemDone) input.focus();
+  }
+  input.disabled = itemDone;
+  apply.disabled = itemDone;
+}
+async function tfMaxApply() {
+  const input = $("tf-max-n") as HTMLInputElement | null;
+  if (!input) return;
+  const clamp = (v: number, lo: number, hi: number, d: number) => Math.min(hi, Math.max(lo, Number.isFinite(v) ? v : d));
+  const v = clamp(Math.floor(Number(input.value) || 0), 1, 10, 3);
+  await saveSettings({ ...settings(), maxConcurrent: v });
+  $("tf-live").textContent = `Now downloading up to ${v} files at the same time`;
+  tfMaxCustom(false);
 }
 
 function tfRenderRows() {
@@ -2002,8 +2071,13 @@ function tfRenderRows() {
     }
     el.addEventListener("dragstart", (e) => {
       if (itemDone) return;
+      // The effect contract the working list drag sets (§5.1): without
+      // effectAllowed the webview can treat the drag as unplaceable and
+      // never deliver the drop.
       (e as DragEvent).dataTransfer?.setData(DRAG_MIME, String(i));
+      if ((e as DragEvent).dataTransfer) (e as DragEvent).dataTransfer!.effectAllowed = "move";
       tfDragIdx = i;
+      tfDragging = true;
     });
     el.addEventListener("keydown", (e) => {
       if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
@@ -2065,32 +2139,40 @@ function tfReorder(order: number[]) {
   $("tf-rows").append(...tfRows);
 }
 
-// HTML5 drag with the list's own grip contract — synthetic DragEvents
-// drive the QA lane headless.
-$("tf-rows").addEventListener("dragover", (e) => e.preventDefault());
+// HTML5 drag with the list's own effect contract (§5.1) — the
+// dragstart's setData + effectAllowed "move" pair with the dragover's
+// preventDefault + dropEffect "move", mirroring the working list drag
+// line-for-line; synthetic DragEvents drive the QA lane headless.
+$("tf-rows").addEventListener("dragover", (e) => {
+  if (tfDragIdx == null) return;
+  e.preventDefault();
+  if ((e as DragEvent).dataTransfer) (e as DragEvent).dataTransfer!.dropEffect = "move";
+});
 $("tf-rows").addEventListener("drop", (e) => {
   if (tfDragIdx == null) return;
   e.preventDefault();
   const row = (e.target as HTMLElement).closest?.(".tf-row") as HTMLElement | null;
-  if (!row) return;
-  const over = Number(row.dataset.i);
-  if (over === tfDragIdx) { tfDragIdx = null; return; }
+  const over = row ? Number(row.dataset.i) : null;
+  const from = tfDragIdx;
+  tfSettle();
+  if (over == null || over === from) return;
   const order = tfRows.map((el) => Number(el.dataset.i));
-  const from = order.indexOf(tfDragIdx), to = order.indexOf(over);
-  order.splice(to, 0, order.splice(from, 1)[0]);
+  const fromIdx = order.indexOf(from), to = order.indexOf(over);
+  order.splice(to, 0, order.splice(fromIdx, 1)[0]);
   tfApply(order, readTiers(), capVal());
   tfReorder(order);
-  tfDragIdx = null;
 });
+$("tf-rows").addEventListener("dragend", () => tfSettle());
 
 // Live row updates from the downloads event (spec §10.4): in-place
-// text and bars; an order change rebuilds.
+// text and bars; an order change rebuilds — never mid-gesture (§5.1's
+// stability leg: the deferral runs once the drag settles).
 function tfUpdate() {
   const it = tfItem();
   if (!it) { ($("dlg-torrent") as HTMLDialogElement).close(); return; }
   const order = tfOrder(it);
   const cur = tfRows.map((el) => Number(el.dataset.i));
-  if (order.join() !== cur.join()) { tfBuild(); return; }
+  if (order.join() !== cur.join()) { if (!tfDragging) tfBuild(); return; }
   if (!it.torrentFileInfo) return;
   const progress = it.torrentFileProgress || [];
   const sel = it.torrentSelected || [];
@@ -2129,6 +2211,9 @@ function tfUpdate() {
 // §4.5: both close affordances — the × icon button (Esc stays native).
 $("tf-x").onclick = () => ($("dlg-torrent") as HTMLDialogElement).close();
 $("tf-close").onclick = () => ($("dlg-torrent") as HTMLDialogElement).close();
+// §5.2: the Custom branch's Apply — one click, one settings write.
+$("tf-max-apply").onclick = () => void tfMaxApply();
+$("tf-max-n").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); void tfMaxApply(); } });
 
 // ---------- events ----------
 // Session 3: the Completed group header's Clear button is retired with

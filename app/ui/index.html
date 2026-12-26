@@ -463,6 +463,10 @@
     </div>
     <div class="tf-opts">
       <label class="tf-opt-row" title="How many files download at the same time."><span>Maximum simultaneous downloads :</span><select id="tf-max"></select></label>
+      <div class="tf-max-custom" id="tf-max-custom" hidden>
+        <input id="tf-max-n" type="number" min="1" max="10" step="1" inputmode="numeric" aria-label="Custom maximum simultaneous downloads">
+        <button type="button" class="btn" id="tf-max-apply">Apply</button>
+      </div>
       <label class="tf-opt-row" title="How many files of this torrent download at once."><span>Files at a time :</span><select id="tf-cap"></select></label>
       <p class="tf-drag-line">Drag and drop: use the handle to set the order downloads finish in.</p>
     </div>

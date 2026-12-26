@@ -1,0 +1,41 @@
+{
+  "session": "C (the functional lane)",
+  "date": "2026-12-26",
+  "surface": "vite dev mock at 127.0.0.1:5199, agent-browser headless, ?torrent=seed (+ &queue=review for the completed state)",
+  "dragContract": {
+    "sourceContract": "dragstart: setData(DRAG_MIME, i) + effectAllowed = 'move'; dragover: preventDefault() + dropEffect = 'move' (tools/test_torrent_modal.cjs §5.1 asserts)",
+    "syntheticDrop": {
+      "method": "real DataTransfer + synthetic DragEvent('dragstart'/'dragover'/'drop') on the seeded modal — the existing lane's method",
+      "orderBefore": "2,0,3,7,1,6,9,5",
+      "mimeCarried": "application/x-swiftdl-queue",
+      "dropDefaultPrevented": true,
+      "orderAfter": "0,3,7,2,1,6,9,5",
+      "setTorrentFilesSent": "order [0,3,7,2,1,6,9,5] — exactly one write (intercepted at the invoke boundary)",
+      "domMatchesWrite": true
+    },
+    "stabilityLeg": {
+      "method": "pinned the first row node mid-gesture (dragstart fired, gesture left open), let the mock's downloads tick run 1.2 s",
+      "pinnedNodeStillInDom": true,
+      "sameNodeStillFirstRow": true,
+      "afterDropPinnedSurvived": "pinned node position 3 after the reorder — replaceChildren never fired mid-gesture; the drop's tfReorder moved the same nodes"
+    },
+    "dragendSettle": {
+      "orderAfterDragendOnly": "2,0,3,7,1,6,9,5 (unchanged — no write, no reorder)",
+      "gestureStateCleared": true
+    },
+    "ownerLiveVerification": "PENDING — the owner verifies native DnD in the real app at the checkpoint (the sandbox cannot exercise the native gesture; this lane proves the source contract + the synthetic sequence). If the contract lines still leave the drag dead in the owner's app, the pre-spec'd fallback is a pointer-based drag (mousedown/move/up on the grip), its own follow-up session.",
+    "keyboardPath": "Alt+ArrowUp/Down stays (tfMove) — the grip's tooltip keeps 'drag, or use the arrow keys'"
+  },
+  "maxSimultaneous": {
+    "initialMirror": "the dropdown reads the standing setting (mock default 3): options 1|2|3|4|5|custom, selected 3, control enabled on a downloading item",
+    "customBranch": "selecting Custom reveals the number field + Apply under the row (input pre-filled with the standing value 3)",
+    "applyWritesThroughSavePath": "input 7 + Apply → set_settings {maxConcurrent: 7} intercepted at the invoke boundary; get_state round-trips maxConcurrent 7; the live region reads 'Now downloading up to 7 files at the same time'",
+    "settingsPageSameValue": "after the modal write, the Settings → General stepper reads 7 — the modal and the Settings page read and write the same value",
+    "reopenMirrors": "reopening the modal after the write: the dropdown sits on Custom (7 outside 1-5), the number field pre-filled 7",
+    "directSelection": "choosing 5 directly: set_settings {maxConcurrent: 5} sent once, live region updated, dropdown reads 5",
+    "clamp": "input 99 + Apply clamps to 10 (the Settings stepper's range): get_state maxConcurrent 10",
+    "completedState": "on the completed item (&queue=review): the select, the number field and the Apply all disabled, rows not draggable, live region 'Download complete.' (§10.8)",
+    "narrow": "at 375px the custom row measures 295px inside the 327px modal, input 84px, Apply visible, no horizontal overflow (scrollWidth 375 = clientWidth 375)"
+  },
+  "captures": ["modal-completed.png (PIL non-white 0.6346)", "modal-custom-open.png (PIL non-white 0.5961, the Custom row revealed, input+Apply measured)", "modal-custom-narrow.png (375px, PIL non-white 0.3907)"]
+}

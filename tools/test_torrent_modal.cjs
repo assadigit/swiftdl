@@ -118,7 +118,7 @@ ok("download.ts: the New download window still serves through the shared home", 
 ok("util.ts: the native <select> stays the value holder", /nativeValue !\?\.get/.test(src.util) || /nativeValue!\.get!\.call\(sel\)/.test(src.util));
 ok("main.ts: the cap select renders through styledSelect (no bare select visible)", /styledSelect\(capSel\);/.test(src.main));
 ok("main.ts: the per-row tier selects render through styledSelect", /styledSelect\(tierSel\);/.test(src.main));
-ok("main.ts: the max-simultaneous placeholder in the H structure (§4.2, wiring §5.2 is Session C)", /tf-max/.test(src.html) && /Maximum simultaneous downloads :<\/span>/.test(src.html) && /maxSel\.disabled = true;/.test(src.main));
+ok("main.ts: the max-simultaneous control live (§5.2) — the dropdown mirrors the standing setting, never a fake default", /tf-max/.test(src.html) && /Maximum simultaneous downloads :<\/span>/.test(src.html) && /maxSel\.disabled = itemDone;/.test(src.main) && /state\.settings\?\.maxConcurrent \?\? 3/.test(src.main));
 ok("index.html: the owner's H structure — heading, metadata, the rule, the drag line (§4/§4.6)", /id="tf-name"/.test(src.html) && /id="tf-sub"/.test(src.html) && /class="tf-rule"/.test(src.html) && /Drag and drop: use the handle to set the order downloads finish in\./.test(src.html));
 ok("index.html: the result-oriented copy — Maximum simultaneous downloads means how many (§4.6)", /How many files download at the same time\./.test(src.html));
 ok("index.html: the Bandwidth priority column header is visible (§4.3)", /tf-cols-bandwidth[^>]*>Bandwidth priority</.test(src.html));
@@ -135,6 +135,21 @@ ok("index.html: the × icon button, aria-label Close (§4.5)", /class="tf-x" id=
 ok("main.ts: both close affordances close the dialog (§4.5)", /\$\("tf-x"\)\.onclick = \(\) => \(\$\("dlg-torrent"\) as HTMLDialogElement\)\.close\(\);/.test(src.main));
 ok("css: the modal moves to the card rhythm — 16px insets, the 6px list gap, the foot padding (§4.1)", /\.modal\.torrent \{[\s\S]*?padding: 16px; \}/.test(src.css) && /gap: 6px; \}/.test(src.css) && /\.tf-foot \{ margin-top: 16px; padding-top: 12px; border-top: 1px solid var\(--border\); \}/.test(src.css));
 ok("css: the progress label survives the 375px collapse (§4.4)", /\.tf-name::after \{[\s\S]*?content: attr\(data-size\);/.test(src.css) && /data-size="\$\{sizeTxt\}"/.test(src.main));
+
+console.log("torrent ux fixes — the drag effect contract (§5.1)");
+ok("main.ts: the modal's dragstart sets setData AND effectAllowed = move", /dataTransfer\?\.setData\(DRAG_MIME, String\(i\)\);/.test(src.main) && /dataTransfer!\.effectAllowed = "move";/.test(src.main));
+ok("main.ts: the modal's dragover sets preventDefault AND dropEffect = move", /tf-rows"\)\.addEventListener\("dragover", \(e\) => \{\s*\n\s*if \(tfDragIdx == null\) return;\s*\n\s*e\.preventDefault\(\);/.test(src.main) && /dataTransfer!\.dropEffect = "move";/.test(src.main));
+ok("main.ts: the stability leg — replaceChildren never fires mid-gesture (the dragging flag defers the rebuild)", /if \(it && tfDragging\) \{ tfPendingBuild = true; return; \}/.test(src.main) && /if \(!tfDragging\) tfBuild\(\); return;/.test(src.main));
+ok("main.ts: the settle path clears the gesture and runs the deferred rebuild", /function tfSettle\(\) \{\s*\n\s*tfDragIdx = null;\s*\n\s*tfDragging = false;\s*\n\s*if \(tfPendingBuild\) \{ tfPendingBuild = false; tfBuild\(\); \}/.test(src.main) && /\$\("tf-rows"\)\.addEventListener\("dragend", \(\) => tfSettle\(\)\);/.test(src.main));
+ok("main.ts: Alt+arrows stays (the keyboard path)", /e\.altKey && \(e\.key === "ArrowUp" \|\| e\.key === "ArrowDown"\)/.test(src.main) && /tfMove\(i, e\.key === "ArrowUp" \? -1 : 1\);/.test(src.main));
+
+console.log("torrent ux fixes — the max-simultaneous control live (§5.2)");
+ok("main.ts: options 1–5 + Custom, the standing value preselected", /\["1", "2", "3", "4", "5", "Custom"\]/.test(src.main) && /cur === Number\(o\)/.test(src.main));
+ok("main.ts: Custom reveals the number field + Apply, the write through the settings save path", /tfMaxCustom/.test(src.main) && /saveSettings\(\{ \.\.\.settings\(\), maxConcurrent: v \}\)/.test(src.main));
+ok("main.ts: the Apply button + Enter path wired", /\$\("tf-max-apply"\)\.onclick = \(\) => void tfMaxApply\(\);/.test(src.main) && /e\.key === "Enter"\)/.test(src.main));
+ok("index.html: the Custom field + Apply in the H structure (1–10, the stepper's range)", /id="tf-max-custom" hidden/.test(src.html) && /id="tf-max-n" type="number" min="1" max="10"/.test(src.html) && /id="tf-max-apply">Apply</.test(src.html));
+ok("main.ts: the completed modal renders the control disabled (§10.8)", /input\.disabled = itemDone;\s*\n\s*apply\.disabled = itemDone;/.test(src.main));
+ok("main.ts: a direct selection applies immediately — the same value the Settings page edits", /saveSettings\(\{ \.\.\.settings\(\), maxConcurrent: v \}/.test(src.main) && /Now downloading up to \$\{v\} files at the same time/.test(src.main));
 
 console.log(`\n${n - bad}/${n} contract asserts pass`);
 process.exit(bad ? 1 : 0);

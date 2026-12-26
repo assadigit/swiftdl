@@ -6172,3 +6172,62 @@ wiring riding max_concurrent through the settings save path with the
 1-5 + Custom + number-field + Apply shape) — then the v0.13.11 release
 per the #103/#104 recipe (the full 4-asset set, the publish, the
 three-way SHA256SUMS uploaded last).
+
+## Session N+9 (2026-12-26, the third implementation session) — the Torrent UX Fixes Session C: the functional lane + the v0.13.11 release
+
+The lane's last implementation session (spec §5): the drag's effect
+contract + the max-simultaneous wiring, then the release. The sandbox
+recycled (the third time this lane) — the repo re-cloned, the remote
+reset with the owner's token, the Rust env rebuilt from zero per
+SETUP-RUST-ENV.md (rustup 1.101.0, the 82-deb sysroot, gtk/webkit/alsa
+pkg-config OK, CARGO_PROFILE_DEV_DEBUG=0 the disk-wall recipe).
+
+The work, in order: (1) the BEFORE battery green (92/92, extension
+exit 0, `main-BKlt5jwR.js`, cargo 166/0/12 + 16/0/0); (2) **§5.1 the
+drag fix** — the PRIMARY leg: the modal's dragstart now sets
+`setData(DRAG_MIME, i)` AND `effectAllowed = "move"`, the dragover
+sets `preventDefault()` AND `dropEffect = "move"` (line-for-line the
+working list drag's pair, main.ts:1789-1805 the reference); the
+STABILITY leg: a `tfDragging` flag gates tfBuild's replaceChildren —
+mid-gesture the rebuild is deferred (tfPendingBuild), the settle
+path (tfSettle, run at the drop/dragend) clears the gesture state and
+runs the queued rebuild; live updates keep the in-place tfUpdate path;
+Alt+arrows stays, the grip tooltip unchanged; (3) **§5.2 the
+max-simultaneous control live** — the dropdown mirrors the standing
+setting (options 1–5 + Custom, `state.settings.maxConcurrent` the
+source, never a fake default): a direct pick writes through the
+existing settings save path (saveSettings — the same set_settings the
+Settings → General stepper rides); Custom reveals the number field
+(1–10, the stepper's range) + Apply (clamped, Enter wired, the live
+region "Now downloading up to N files at the same time"); the completed
+item renders the select/field/Apply all disabled (§10.8); the honest
+scope held — the app-wide setting surfaced, the fresh-install default
+3 untouched; (4) the QA lane: the source-contract asserts + the
+synthetic drop sequence (a real DataTransfer on the seeded modal —
+order 2,0,3,7,1,6,9,5 → 0,3,7,2,1,6,9,5, exactly one
+set_torrent_files intercepted, the DOM matching) + the stability
+measurement (a pinned node held through the live tick mid-gesture,
+never replaced) + the max-sim round-trip (7 → get_state 7 → the
+Settings stepper reads 7 → the reopen sits on Custom) + 3 captures
+(custom-open, custom-narrow, completed) + the owner's
+live-verification note recorded PENDING; the recorded trap: this
+headless chromium's DataTransfer effect fields read `none` outside a
+native gesture — the effect lines are pinned by source asserts, the
+runtime proof is the drop landing; (5) the contract asserts 92 → 103
+(11 new §5 asserts, the one stale §4 placeholder pin updated in
+place); CHANGELOG [Unreleased] gained the two functional lines (the
+drag Fixed line, the max-simultaneous Added line); (6) the AFTER
+battery green (103/103, extension exit 0, `main-s9wqMUJT.js`, cargo
+166/0/12 + 16/0/0 — identical counts). Records: DECISIONS #109,
+TEST-RESULTS the Session C table, this entry.
+
+**The v0.13.11 release (§5.3) then rides this session's end per the
+#103/#104 recipe** — the version strings, the fixture, the CHANGELOG
+fold, the assets, the publish, the out-of-CI Windows installer + the
+three-way SHA256SUMS, the public re-verification (recorded below in
+this entry's release line once complete).
+
+**Remains (the honest list):** the owner's native-gesture verification
+(the lane's standing split); the standing wall (the 422 on the
+workflow_dispatch — the create-or-get fix lands first when capacity
+returns); the macOS/Linux installers pending the same position.

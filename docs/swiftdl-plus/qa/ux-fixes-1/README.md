@@ -214,3 +214,101 @@ header placement, the label wrap) fixed honestly and the captures
 retaken. The contract asserts grew 70 → 92 (22 new §4 asserts). The
 drag fix and the max-simultaneous Apply wiring ride Session C, per
 the spec's session split.
+
+## Session C (2026-12-26) — the functional lane (spec §5)
+
+URLs (vite dev, the mock): `/?torrent=seed` (the drag + the
+max-simultaneous wiring) and `/?torrent=seed&queue=review` (the
+completed-item state — the review knob completes every download, so the
+modal renders its read-only form). The modal opens by the recorded
+mousedown trap (mousedown + mouseup + click on the row).
+
+### §5.1 The drag — the effect contract + the stability leg
+
+- **The source contract** (tools/test_torrent_modal.cjs §5.1 asserts):
+  the modal's dragstart sets `setData(DRAG_MIME, i)` AND
+  `effectAllowed = "move"`; the dragover sets `preventDefault()` AND
+  `dropEffect = "move"` — line-for-line the working list drag's pair
+  (main.ts:1789-1805 the reference).
+- **The synthetic drop sequence** (the existing lane's method — a real
+  `DataTransfer` carried by synthetic `DragEvent`s on the seeded modal):
+  order before `2,0,3,7,1,6,9,5`, the MIME carried
+  `application/x-swiftdl-queue`, the drop's `preventDefault` observed,
+  order after `0,3,7,2,1,6,9,5` — and the write intercepted at the
+  invoke boundary: exactly ONE `set_torrent_files` with the same
+  order, the DOM matching the write.
+- **The stability leg**: a pinned row node held through the mock's
+  live downloads tick mid-gesture (1.2 s) stayed in the DOM, still the
+  first row — `replaceChildren` never fired while `tfDragging`; after
+  the drop the same node had moved to position 3 by `tfReorder`, never
+  replaced. The `dragend`-only path: order unchanged, no write — the
+  settle path clears the gesture and runs the deferred rebuild.
+- **The recorded trap, re-measured**: this headless chromium's
+  `DataTransfer.effectAllowed` and `dropEffect` read `none` after
+  synthetic assignment (the drag store never opens outside a native
+  gesture) — so the QA cannot observe the effect fields at runtime;
+  the effect-contract lines are pinned by the source asserts, and the
+  runtime proof is the drop landing, the write firing and the order
+  moving (all measured above). The owner verifies the native gesture
+  in the real app at the checkpoint — **the owner's live-verification
+  note: PENDING** (recorded either way once the owner reports; if the
+  contract lines still leave the drag dead in the real app, the
+  pre-spec'd fallback is a pointer-based drag, its own follow-up
+  session).
+- **Alt+arrows stays** (the keyboard path, unchanged), the grip's
+  tooltip keeping "drag, or use the arrow keys" (the discoverability
+  re-check).
+
+### §5.2 The Maximum simultaneous downloads control, live
+
+Measured in-page (the mock's standing `maxConcurrent`):
+
+- **The mirror**: the dropdown renders options `1|2|3|4|5|custom`
+  with the standing value selected (3) and the control ENABLED on a
+  downloading item — never a fake default.
+- **Custom**: selecting it reveals the number field + Apply under the
+  row (measured: the box visible, the input pre-filled with the
+  standing value, computed styles the app's bordered-control recipe —
+  `--panel` ground + the `--border-2` ring, 30px height matching the
+  dropdown).
+- **Apply writes through the save path**: input 7 + Apply → exactly
+  one `set_settings {maxConcurrent: 7}` (intercepted at the invoke
+  boundary); `get_state` round-trips 7; the live region reads "Now
+  downloading up to 7 files at the same time". The Settings → General
+  stepper then reads 7 — the modal and the Settings page read and
+  write the same value. Reopening the modal: the dropdown sits on
+  Custom with the field at 7.
+- **A direct selection** (5): one `set_settings {maxConcurrent: 5}`,
+  the live region updated, the dropdown reading 5.
+- **The clamp**: input 99 + Apply writes 10 (the Settings stepper's
+  1–10 range), `get_state` confirming.
+- **The completed item** (`&queue=review`): the select, the number
+  field and the Apply all render DISABLED, the rows not draggable, the
+  live region "Download complete." (§10.8's read-only rule).
+- **375px narrow**: the custom row 295px inside the 327px modal, the
+  input 84px, no horizontal overflow (scrollWidth = clientWidth = 375).
+
+### Captures (PIL-verified non-blank)
+
+| File | Content |
+|---|---|
+| `modal-custom-open.png` | The modal with Custom selected — the number field + Apply revealed under the max-simultaneous row, the app's bordered-control recipe |
+| `modal-custom-narrow.png` | The same at 375px — the custom row fits, no overflow |
+| `modal-completed.png` | The completed item's read-only modal — the control disabled, "Download complete." in the live region |
+
+No VLM round this session: the §5 surface is wiring, not pixels —
+every claim above is a DOM measurement or an intercepted write, the
+pixel-level contracts having carried their PASS at Session B (the
+lane's protocol: VLM rounds per session where there are pixels to
+judge; here the two real finds would be invisible to a VLM by
+construction). The evidence JSON: `evidence-session-c.json`.
+
+**Session C verdict: PASS** on every §5 contract the mock can prove —
+the effect contract pinned by source asserts, the drop sequence
+landing with its single authoritative write, the stability leg holding
+the nodes through the live tick, the max-simultaneous round-trip
+through the real save path (both branches, the clamp, the completed
+disable, the narrow fit). The owner's native-gesture verification
+rides the checkpoint as the lane's standing split allows. The contract
+asserts grew 92 → 103 (11 new §5 asserts, the one stale §4 placeholder
+pin updated in place).

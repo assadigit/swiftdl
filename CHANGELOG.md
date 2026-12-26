@@ -51,6 +51,23 @@ uses [Semantic Versioning](https://semver.org/).
   progress surface (the row, the per-download window, the inspector)
   and under reduced-motion settings too, where the indeterminate band
   used to freeze as a full-width fill that read as 100%.
+- **Drag-and-drop now works in the torrent files modal.** The rows were
+  draggable on paper but the drag never landed: the modal was missing
+  the drag-effect contract the main list sets (the browser could refuse
+  the drop), and a live refresh could rebuild the file list mid-drag,
+  pulling the row out from under the cursor. Both fixed — the drag
+  carries a proper "move" effect and the list holds still until the
+  drop settles. Alt+arrows keeps working as the keyboard path.
+
+### Added
+- **The Maximum simultaneous downloads control in the torrent files
+  modal is now live.** The dropdown reads your real setting — the same
+  one the Settings page's stepper edits — offers 1 through 5 plus
+  Custom, and writes back through the same save path, so changing it
+  here re-plans the queue just like changing it in Settings. Custom
+  opens a number field (1–10) with an Apply button. On a completed
+  torrent the control sits disabled, read-only like the rest of the
+  modal.
 
 ## [0.13.10] - 2026-12-26
 

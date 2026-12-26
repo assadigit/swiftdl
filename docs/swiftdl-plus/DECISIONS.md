@@ -5949,3 +5949,76 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     TEST-RESULTS the Session B table, PROGRESS the session entry,
     NEXT-SESSION rewritten for Session C. The drag effect contract and
     the max-simultaneous Apply wiring are Session C's, per the spec.
+
+109. **The Torrent UX Fixes Session C accepted — the functional lane
+    (the drag's effect contract + the max-simultaneous wiring), the
+    v0.13.11 release riding the session's end per §5.3 (2026-12-26,
+    the third-recycle sandbox).** Spec §5, UI-layer only (index.html /
+    main.ts / styles.css / the QA lane); engine, RPC/MCP, extension,
+    identifiers untouched; the inert-until-used invariant pinned (its
+    two tests green in the unchanged 166+16); everything rides the
+    existing commands (set_torrent_files, set_settings — no new
+    surface). **(a) §5.1 the drag fix:** the PRIMARY leg — the modal's
+    dragstart sets `setData(DRAG_MIME, i)` AND `effectAllowed =
+    "move"`, the dragover sets `preventDefault()` AND `dropEffect =
+    "move"` (line-for-line the working list drag's pair, main.ts's
+    queue drag the reference — the diagnosis: the modal set only the
+    data, never the effect, so the webview could refuse the drop). The
+    STABILITY leg — a `tfDragging` flag gates tfBuild's
+    replaceChildren: mid-gesture the rebuild is deferred
+    (tfPendingBuild), the settle path (tfSettle, at the drop/dragend)
+    clears the gesture and runs the queued rebuild; live updates keep
+    the in-place tfUpdate path. Alt+arrows stays; the grip tooltip's
+    discoverability re-checked (unchanged — "drag, or use the arrow
+    keys"). The DIAGNOSTIC PROTOCOL held: the sandbox cannot exercise
+    native DnD, so the QA asserts the source contract (11 new asserts)
+    and the synthetic drop sequence (a real DataTransfer on the seeded
+    modal: order 2,0,3,7,1,6,9,5 → 0,3,7,2,1,6,9,5, exactly ONE
+    set_torrent_files intercepted at the invoke boundary, the DOM
+    matching; the pinned-node stability measurement; the dragend-only
+    no-op) — and the OWNER verifies live in the real app at the
+    checkpoint, the README recording the note PENDING. The recorded
+    trap: this headless chromium's `DataTransfer.effectAllowed`/
+    `dropEffect` read `none` after synthetic assignment (the drag
+    store never opens outside a native gesture) — so the effect
+    fields are pinned by source asserts and the runtime proof is the
+    drop landing + the write firing. The pre-spec'd fallback if the
+    owner's app still refuses: a pointer-based drag
+    (mousedown/move/up on the grip), its own follow-up session —
+    never smuggled in here. **(b) §5.2 the max-simultaneous control
+    live:** the dropdown mirrors the standing setting (`state.settings
+    .maxConcurrent`, default 3 — the MIRROR, never a default change;
+    the owner's "[default 1]" sketch stays the owner's separate call)
+    — options 1–5 + Custom with the current value preselected; a
+    direct pick writes through the existing settings save path
+    (saveSettings → set_settings, the same maxConcurrent the Settings
+    → General stepper edits, taking effect live as the queue re-plans
+    on the next start pass); Custom reveals the number field (1–10,
+    the stepper's range, clamped) + Apply (Enter wired); the live
+    region announces "Now downloading up to N files at the same time";
+    the completed item renders the control disabled (§10.8). Measured:
+    the write round-trips (7 → get_state 7 → the Settings stepper
+    reads 7 → the modal's reopen sits on Custom with the field at 7),
+    the direct pick writes once, 99 clamps to 10, the completed state
+    disables all three affordances, 375px fits with no overflow. The
+    honest scope held: the app-wide across-every-queue setting
+    surfaced in the modal, both surfaces reading and writing the same
+    value. **(c) The QA lane grows:** evidence-session-c.json (the
+    drag contract, the synthetic drop, the stability measurement, the
+    max-sim round-trip, the completed state, the narrow fit), 3
+    captures (custom-open, custom-narrow, completed) PIL-verified, the
+    README's Session C section — no VLM round this session (§5 is
+    wiring, not pixels; every claim a DOM measurement or an
+    intercepted write; the two real finds of such a session would be
+    invisible to a VLM by construction). **(d) The contract asserts
+    92 → 103** (11 new §5 asserts; the one stale §4 placeholder pin —
+    "the max-simultaneous renders disabled" — updated in place to the
+    live-control contract). CHANGELOG [Unreleased] gains the two
+    functional lines (the drag Fixed line, the max-simultaneous Added
+    line). The battery green before AND after (92/92 → 103/103,
+    extension exit 0 both sides, `main-BKlt5jwR.js` →
+    `main-s9wqMUJT.js`, cargo 166/0/12 + 16/0/0 identical). Records:
+    TEST-RESULTS the Session C table, PROGRESS the session entry,
+    NEXT-SESSION rewritten for the post-lane state. The v0.13.11
+    release (§5.3) rides this same session's end per the #103/#104
+    recipe, its verdict recorded in TEST-RESULTS and PROGRESS.
