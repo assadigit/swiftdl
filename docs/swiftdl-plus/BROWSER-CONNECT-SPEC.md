@@ -54,6 +54,29 @@ design space:
    "up to seven business days."
 5. **Firefox Add-ons was free** and the listing is already live
    (since v0.3.0).
+6. **A script that operates Chrome's own UI — toggle Developer mode,
+   click Load unpacked, type into the folder picker — is ruled out on
+   evidence, not taste.** The DevTools protocol cannot drive chrome://
+   WebUI pages at all, and since Chrome 136 (March 2025) the
+   remote-debugging switches are ignored on the default profile
+   entirely — Google's own announcement: they "will no longer be
+   respected if attempting to debug the default Chrome data
+   directory," a deliberate anti-malware hardening. Writing the
+   extension straight into the profile is equally dead: extension
+   install state lives in Secure Preferences nodes that Chrome covers
+   with HMACs and verifies at startup, resetting entries an outside
+   program wrote — unless the script *forges* valid MACs, which is
+   the documented technique of the adware family that protection
+   exists to catch. That leaves blind synthetic input (SendInput /
+   UIA / AppleScript) into a browser that never consented to be
+   driven — which breaks per locale (the toggle is
+   "Entwicklermodus" on a German machine), per Chrome UI redesign,
+   per display scale, needs a macOS Accessibility grant on Mac, and
+   matches the behavioral signature (a program clicking inside a
+   browser) that SmartScreen/EDR heuristics and Chrome's own 2025
+   anti-sideload campaign (§1.3) exist to flag. The guide already
+   automates everything Chrome permits a program to do; the gestures
+   that remain are Chrome's own consent gate, which is the point.
 
 Net: on consumer Windows/macOS, a Chromium browser installs from its
 accepted store or by the user's own hands in Developer mode. Nothing
