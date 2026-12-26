@@ -1694,11 +1694,19 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 /* The owner's third report §4 — the tier signal lives on the CLOSED
    control alone, and the open menu is the app's own neutral dropdown
    (the standard .menu/.dd-menu tokens every other menu uses, no
-   colour): High alone carries the mild red wash, Low reads more muted
-   than a standard control (the muted label on the neutral ground),
-   Normal is the plain bordered recipe — nothing, passive. */
+   colour): High alone carries the mild red wash, Normal is the plain
+   bordered recipe — nothing, passive. The owner's fourth report: muted
+   TEXT alone did not separate Low from Normal, so Low now also carries
+   a quiet grey wash — visibly a step down from the plain control while
+   still a full-strength, clickable, bordered control (NOT the disabled
+   look: Low stays an active state, just a low priority). */
 .tf-row .dd.tier-high { background: color-mix(in srgb, #C0392B 10%, var(--panel)); }
-.tf-row .dd.tier-low { color: var(--muted); }
+.tf-row .dd.tier-low { color: var(--muted); background: color-mix(in srgb, #64748B 9%, var(--panel)); }
+/* The owner's fourth report: the whole-torrent estimate, one quiet line
+   under the subtitle — the time itself carries the weight (the strong
+   accent), the speed and seed context read muted beside it. */
+.tf-eta { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+.tf-eta:not([hidden]) { display: block; }
 /* The sort status and its reset chip share the line under the list —
    the chip can never move a header column from there (§3). Wraps at
    the narrow widths so a long move announcement never overflows. */

@@ -459,6 +459,11 @@
     <div class="tf-head">
       <h3 id="tf-name">Torrent files</h3>
       <p class="muted" id="tf-sub"></p>
+      <!-- The owner's fourth report: the whole-torrent estimate — remaining
+           bytes over the measured speed, with the seed count beside it when
+           the engine reports one. Live per downloads event; hidden while
+           there is nothing measurable to say (paused, stalled, done). -->
+      <p class="tf-eta" id="tf-eta" hidden></p>
       <div class="tf-chips" id="tf-summary"></div>
     </div>
     <div class="tf-opts">

@@ -4,6 +4,39 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- **Only the file actually downloading reads as downloading.** The
+  v0.13.14 "begun" test (any bytes on disk) was the wrong signal: a
+  torrent's pieces can span file boundaries and an earlier window can
+  leave bytes behind, so waiting files held a few megabytes while one
+  file moved — and lit up green three-wide while the setting said one. A
+  row is now active only while its byte count is actually rising (a gain
+  in the last few seconds keeps it lit through the per-second jitter,
+  and a fresh modal session makes no claim until the first event
+  arrives); waiting rows keep their clock no matter what they hold.
+- **The estimate counts what you asked for.** A torrent's size counts
+  every file in the manifest, so the two unchecked episodes would have
+  sat inside the estimate forever (24m on a torrent that finishes in
+  19m). The remaining bytes now come from the wanted files' own
+  unfetched bytes.
+
+### Changed
+- **The priority menu reads High / Normal / Low top to bottom** — High
+  at the top, Normal the default in the middle.
+- **Low is now clearly quieter than Normal** — the muted label on a
+  grey-washed ground, a real step down from the plain control while
+  still a full-strength, clickable dropdown (never the disabled look —
+  Low is an active state, just a low priority).
+
+### Added
+- **The torrent files window now shows the estimated completion time**
+  of the whole torrent in its header — remaining bytes over the
+  currently measured speed, with the seed count beside it, updated live
+  with every event. Hidden while there is nothing measurable to say
+  (paused, stalled, done).
+
 ## [0.13.14] - 2026-12-27
 
 ### Fixed

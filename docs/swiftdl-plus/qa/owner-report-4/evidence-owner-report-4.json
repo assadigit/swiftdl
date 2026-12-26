@@ -1,0 +1,58 @@
+{
+  "(§1a) exactly ONE moving row — the wide window with spillover bytes lights one arrow, not three": {
+    "pass": true,
+    "detail": "1 moving of 8 rows; rows with bytes: 2,0,1"
+  },
+  "(§1b) the trap's precondition reproduced — at least three admitted rows hold bytes while one moves (the old p>0 rule would light them all)": {
+    "pass": true,
+    "detail": "3 rows hold bytes: 2,0,1"
+  },
+  "(§1c) every non-moving, non-done row keeps the clock (no arrow, no wash)": {
+    "pass": true,
+    "detail": "7 waiting rows"
+  },
+  "(§1d) across a second only the mover advances percent — the dripped rows' fractions never light the wash": {
+    "pass": true,
+    "detail": "advanced: 0 · .dl rows: 0"
+  },
+  "(§2a) the tier menu reads High / Normal / Low top to bottom (values 1 / 0 / 2)": {
+    "pass": true,
+    "detail": "values 1,0,2"
+  },
+  "(§2b) the labels spell High, Normal, Low — Normal the default in the middle": {
+    "pass": true,
+    "detail": "High / Normal / Low"
+  },
+  "(§3a) the picked row's closed control carries the Low signal (tier-low), a plain control stays Normal": {
+    "pass": true,
+    "detail": "low bg color(srgb 0.927451 0.929529 0.919804) vs plain rgb(250, 249, 244)"
+  },
+  "(§3b) Low reads MUTED against its own ground — measurably quieter than a Normal control's label (a real step down, not the same look)": {
+    "pass": true,
+    "detail": "low label 4.69:1 vs normal 12.09:1"
+  },
+  "(§3c) Low is still a FULL-STRENGTH control — no disabled look (opacity 1, the pointer-events the app's own .dd idiom carries), and the label stays readable (≥3:1)": {
+    "pass": true,
+    "detail": "opacity 1 · pointer-events auto · cursor default · 4.69:1"
+  },
+  "(§4a) the estimate line shows in the header — remaining over the measured speed, the seed count beside it": {
+    "pass": true,
+    "detail": "{\"text\":\"About 19m 16s left · at 2.40 MB/s · 14 seeds\",\"hidden\":false}"
+  },
+  "(§4b) the estimate's math is the honest one — the WANTED 8×350 MiB at 2.4 MB/s lands in the 18–21 minute window (the two unchecked episodes never ride in)": {
+    "pass": true,
+    "detail": "About 19m 16s left · at 2.40 MB/s · 14 seeds"
+  },
+  "(§4c) the estimate rides the events — it re-renders live as the remaining shrinks": {
+    "pass": true,
+    "detail": "About 19m 16s left · at 2.40 MB/s · 14 seeds → About 19m 15s left · at 2.40 MB/s · 14 seeds"
+  },
+  "(R1) the × still closes — open=false AND display:none (the third report's CSS guard holds)": {
+    "pass": true,
+    "detail": "{\"open\":false,\"n\":1,\"shown\":\"none\"}"
+  },
+  "(R2) Done still closes — the form's native method=dialog path agrees": {
+    "pass": true,
+    "detail": "{\"open\":false,\"n\":2,\"shown\":\"none\"}"
+  }
+}

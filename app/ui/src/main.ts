@@ -2017,8 +2017,34 @@ function openTorrentModal(it: Item) {
   if (!isGroup(it)) return;
   tfId = it.id;
   tfSort = null; // a fresh modal session opens in the default view
+  tfMotion.delete(it.id); // ...and with no motion claim (the first event lights the mover)
   tfBuild();
   ($("dlg-torrent") as HTMLDialogElement).showModal();
+}
+
+// The owner's fourth report: the whole-torrent estimate, in the modal's
+// own header — the same honest math the details panel's "Time left" row
+// uses (the wanted bytes still missing over the currently measured
+// speed), with the seed count beside it when the engine reports one.
+// Hidden whenever there is nothing measurable to say: a paused or
+// stalled torrent (speed 0) shows no number rather than an invented
+// one, and a completed torrent already reads "Download complete."
+function tfEta(it: Item) {
+  const el = $("tf-eta") as HTMLParagraphElement | null;
+  if (!el) return;
+  // The remaining bytes of what was actually ASKED FOR: the wanted
+  // files' own unfetched bytes, not `size - downloaded` (an item's size
+  // counts every file in the manifest — the two unchecked episodes
+  // would sit in the estimate forever, the fourth report's own
+  // measured find: 24m on an 8-of-10 torrent that finishes in 19m).
+  const rem = it.torrentFileInfo
+    ? it.torrentFileInfo.reduce((a, f, n) => a + (f.wanted ? Math.max(0, f.size - (it.torrentFileProgress?.[n] ?? 0)) : 0), 0)
+    : it.size ? it.size - it.downloaded : 0;
+  if (it.status !== "downloading" || !it.speed || rem <= 0) { el.hidden = true; return; }
+  const bits = [`About ${dur(rem / it.speed)} left`, `at ${speed(it.speed)}`];
+  if (it.seeds) bits.push(`${it.seeds} seed${it.seeds === 1 ? "" : "s"}`);
+  el.textContent = bits.join(" · ");
+  el.hidden = false;
 }
 
 function tfBuild() {
@@ -2038,6 +2064,7 @@ function tfBuild() {
   // file at a time. The count says SELECTED; the rows themselves say
   // which file is downloading NOW (tfRenderRows's moving rule).
   $("tf-sub").textContent = `${manifest.length} files · ${bytes(manifest.reduce((a, f) => a + f.size, 0))} · ${wanted} selected`;
+  tfEta(it);
   const tiers = it.torrentFilePriority || [];
   const high = tiers.filter((t) => t === 1).length, low = tiers.filter((t) => t === 2).length;
   const normal = manifest.filter((f, i) => f.wanted && tiers[i] !== 1 && tiers[i] !== 2).length;
@@ -2074,6 +2101,7 @@ function tfBuild() {
     });
   };
   $("tf-live").textContent = itemDone ? "Download complete." : "";
+  tfEta(it);
   tfRenderRows();
 }
 
@@ -2122,6 +2150,26 @@ function syncTierBtn(tierSel: HTMLSelectElement) {
   else if (v === 2) tierBtn.classList.add("tier-low");
 }
 
+// The owner's fourth report: bytes on disk is not motion — the piece
+// picker's multi-file pieces land incidental bytes on waiting files, so
+// the v0.13.14 "begun" test (`p > 0`) lit three rows green while one
+// file moved. The honest signal is MOTION: a row is downloading now
+// only while its byte count is actually rising, a gain inside the last
+// few seconds keeping the arrow lit through the per-tick jitter. A
+// fresh modal session makes NO motion claim (the tracker resets on
+// open) — the first downloads event, about a second, lights the mover
+// and only the mover.
+const MOTION_MS = 5000;
+const tfMotion = new Map<number, { prev: number[]; last: number[] }>();
+function tfMovingRow(it: Item, i: number, p: number, fileDone: boolean): boolean {
+  let m = tfMotion.get(it.id);
+  if (!m) { m = { prev: [], last: [] }; tfMotion.set(it.id, m); }
+  const now = Date.now();
+  if (p > (m.prev[i] ?? p)) m.last[i] = now;
+  m.prev[i] = p;
+  return it.status === "downloading" && !fileDone && (it.torrentSelected || []).includes(i) && now - (m.last[i] ?? 0) < MOTION_MS;
+}
+
 function tfRenderRows() {
   const it = tfItem();
   if (!it || !it.torrentFileInfo) return;
@@ -2129,7 +2177,6 @@ function tfRenderRows() {
   const order = tfView(it); // §6: the VIEW (the sort or the natural default); the engine order stays the authority
   const progress = it.torrentFileProgress || [];
   const tiers = it.torrentFilePriority || [];
-  const sel = it.torrentSelected || [];
   const itemDone = it.status === "completed";
   const nodes: HTMLDivElement[] = [];
   for (const i of order) {
@@ -2145,15 +2192,13 @@ function tfRenderRows() {
     const pctv = f.size ? Math.min(100, (p / f.size) * 100) : 0;
     const fileDone = p >= f.size;
     const tier = tiers[i] ?? 0;
-    // §1, the owner's third report: the file DOWNLOADING NOW is the one
-    // the window admits AND that has begun moving — admission alone is
-    // not motion. With every tier Normal and no per-torrent cap the
-    // window admits the whole manifest at once, so the old
-    // `sel.includes(i)` read every admitted row as downloading (all 22
-    // arrows green while one file moved). A waiting row keeps the
-    // clock; only a moving row carries the wash, the arrow and the
-    // striped crawl.
-    const moving = it.status === "downloading" && sel.includes(i) && !fileDone && p > 0;
+    // §1, the owner's third report + the fourth's correction: the file
+    // DOWNLOADING NOW is the one the window admits AND whose byte count
+    // is actually rising — admission alone is not motion, and neither is
+    // a few incidental bytes on disk (the multi-file pieces). A waiting
+    // row keeps the clock; only a moving row carries the wash, the arrow
+    // and the striped crawl.
+    const moving = tfMovingRow(it, i, p, fileDone);
     el.classList.toggle("dl", moving);
     const pctTxt = fileDone ? "100%" : `${Math.floor(pctv)}%`;
     const sizeTxt = pctv < 0.5 ? bytes(f.size) : `${bytes(f.size)} · ${pctTxt}${fileDone ? "" : ` (${bytes(p)})`}`;
@@ -2164,16 +2209,17 @@ function tfRenderRows() {
       <span class="tf-size">${sizeTxt}</span>
       <span class="tf-bar${fileDone ? "" : moving ? " dl" : ""}" role="progressbar" aria-label="${esc(f.path)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(pctv)}"><i style="width:${pctv}%"></i></span>
       <select class="tf-tier" aria-label="Bandwidth priority for ${esc(f.path)}" ${fileDone || itemDone ? "disabled" : ""} title="${tier === 1 ? "downloads first" : tier === 2 ? "waits until the rest finish" : "downloads after High files"}">
-        <option value="2"${tier === 2 ? " selected" : ""}>Low</option>
-        <option value="0"${tier !== 1 && tier !== 2 ? " selected" : ""}>Normal</option>
         <option value="1"${tier === 1 ? " selected" : ""}>High</option>
+        <option value="0"${tier !== 1 && tier !== 2 ? " selected" : ""}>Normal</option>
+        <option value="2"${tier === 2 ? " selected" : ""}>Low</option>
       </select>`;
-    // §4, the owner's third report: the menu reads Low / Normal / High
-    // top to bottom — Normal in the middle, Normal the default — while
-    // the serialized values stay FROZEN at 0/1/2 (the engine's own
-    // encoding). Every row's dropdown is the app's own styled control;
-    // a finished file keeps the same (disabled) control, never a bare
-    // native select, and the open menu carries no tier tint at all.
+    // §4, the owner's fourth report: the menu reads High / Normal / Low
+    // top to bottom — High at the top, Normal the default in the middle
+    // — while the serialized values stay FROZEN at 0/1/2 (the engine's
+    // own encoding). Every row's dropdown is the app's own styled
+    // control; a finished file keeps the same (disabled) control, never
+    // a bare native select, and the open menu carries no tier tint at
+    // all.
     const tierSel = el.querySelector(".tf-tier") as HTMLSelectElement;
     if (!fileDone && !itemDone) tierSel.onchange = () => { syncTierBtn(tierSel); tfWrite(); };
     styledSelect(tierSel);
@@ -2299,7 +2345,6 @@ function tfUpdate() {
   if (order.join() !== cur.join()) { if (!tfDragging) tfBuild(); return; }
   if (!it.torrentFileInfo) return;
   const progress = it.torrentFileProgress || [];
-  const sel = it.torrentSelected || [];
   const manifest = it.torrentFileInfo;
   for (const el of tfRows) {
     const i = Number(el.dataset.i);
@@ -2307,10 +2352,11 @@ function tfUpdate() {
     const p = progress[i] ?? 0;
     const pctv = f.size ? Math.min(100, (p / f.size) * 100) : 0;
     const fileDone = p >= f.size;
-    // §1, the owner's third report: the moving rule, kept live — a row
-    // is active while the window admits it AND it has begun (bytes on
-    // disk) AND the item itself runs; admission alone is not motion.
-    const moving = it.status === "downloading" && sel.includes(i) && !fileDone && p > 0;
+    // §1 + the fourth report's correction: the moving rule, kept live —
+    // a row is active while the window admits it AND its byte count is
+    // actually rising (motion, not mere bytes on disk) AND the item
+    // itself runs; admission alone is not motion.
+    const moving = tfMovingRow(it, i, p, fileDone);
     // The owner's progress label (§4.4), kept live: total · percent
     // (downloaded); 0% shows the total alone, 100% reads 100%.
     const sizeTxt = fileDone ? `${bytes(f.size)} · 100%` : pctv < 0.5 ? bytes(f.size) : `${bytes(f.size)} · ${Math.floor(pctv)}% (${bytes(p)})`;
@@ -2337,6 +2383,7 @@ function tfUpdate() {
     // the stepper admits it, dims when it finishes.
     el.classList.toggle("dl", moving);
   }
+  tfEta(it); // the estimate rides every event — speed and remaining move per tick
 }
 
 // The owner's third report §2 — the REAL close bug, root-caused at

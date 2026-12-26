@@ -106,7 +106,14 @@ declare global { interface Window { __video?: unknown } }
       torrentFileProgress: new Array(10).fill(0),
       torrentSelected: [],
     });
-    it.downloaded = 0;
+    // The owner's fourth report's trap, seeded honestly: the two files
+    // behind the picker's front hold static spillover bytes (landed once,
+    // never growing — exactly the owner's live screenshot: three rows
+    // with bytes, one row actually moving). The OLD p>0 rule lit all
+    // three; the motion rule lights the mover alone.
+    it.torrentFileProgress![1] = 4.2 * MB;
+    it.torrentFileProgress![2] = 4.8 * MB;
+    it.downloaded = 9 * MB;
     sims.delete(it.id);
     return it;
   }
@@ -152,8 +159,12 @@ declare global { interface Window { __video?: unknown } }
     it.downloaded = got;
     it.speed = 2.4 * MB;
     it.connections = 9;
+    // The seeds field rides the fixture too (the engine reports it on
+    // live torrents; the modal's estimate line shows it beside the ETA).
+    it.seeds = 14;
     if (manifest.every((f, i) => !f.wanted || progress[i] >= f.size)) {
       Object.assign(it, { status: "completed", completedAt: Date.now(), speed: 0, connections: 0 });
+      it.seeds = null;
       it.torrentSelected = [];
     }
   }
