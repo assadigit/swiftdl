@@ -146,6 +146,10 @@ kbd {
 .sidebar { display: flex; flex-direction: column; min-height: 0; padding: 0 10px 10px; background: var(--sidebar); }
 .side-top { display: flex; align-items: center; gap: 4px; height: 52px; padding: 0 2px 0 6px; flex: none; }
 .brand { flex: 1; display: flex; align-items: center; gap: 9px; font: 600 14px/1 var(--font-display); letter-spacing: -.01em; }
+/* The version beside the brand (§8, the owner's second report): the
+   state's version string in faded text, small, inside the drag region
+   (it rides the brand div — the window drag stays whole). */
+.brand-ver { color: var(--faint); font-size: 11px; font-weight: 500; margin-left: 2px; }
 /* Session 19: the square tool buttons keep their 28px size and join the
    rounder system (r 7 → 9, the ladder's sm rung). */
 .sq-btn { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; color: var(--muted); transition: background .1s, color .1s; }
@@ -1524,7 +1528,14 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
    priority" header, and the per-file bar inherits the row bar's .rbar.dl
    language (8px, the 999px track, the striped crawl). */
 .modal.torrent { width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 48px); display: flex; flex-direction: column; padding: 22px; }
-.tf-head { position: relative; padding-right: 28px; }
+/* §1(a) of the owner's second report: the head is a full-width
+   position:relative box that painted OVER the ×'s corner region (the
+   measured elementFromPoint find) — nothing in the head is interactive
+   (the name is text-only), so the whole head goes pointer-transparent
+   and the × rides above it (z-index 2). §2: the × moves off the very
+   corner (the guide-x top:10/right:12 rhythm) and grows 28→32px with
+   the head's padding-right reservation following (28→44px). */
+.tf-head { position: relative; padding-right: 44px; pointer-events: none; }
 .tf-head h3 { margin: 0 0 2px; }
 .tf-head .muted { margin: 0 0 8px; font-size: 12px; }
 .tf-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 0; }
@@ -1532,24 +1543,47 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
   font-size: 11px; padding: 2px 8px; border-radius: 999px;
   border: 1px solid var(--border); color: var(--muted);
 }
-/* The × close (spec §4.5): the window button's idiom, sized for the card. */
+/* The × close (§4.5 + the owner's second report §1/§2): the window
+   button's idiom, sized for the card — 32px, off the very corner,
+   above the head (z-index 2), with its own focus ring (the app's
+   inset accent-text recipe). */
 .tf-x {
-  position: absolute; top: 0; right: 0; width: 28px; height: 28px;
-  display: grid; place-items: center; border: 0; border-radius: 8px;
+  position: absolute; top: 10px; right: 12px; width: 32px; height: 32px; z-index: 2;
+  display: grid; place-items: center; border: 0; border-radius: 10px;
   background: none; color: var(--faint); cursor: pointer;
 }
 .tf-x:hover { background: var(--btn-hover); color: var(--text); }
-.tf-x svg.ic { width: 13px; height: 13px; }
+.tf-x:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--accent-text); }
+.tf-x svg.ic { width: 15px; height: 15px; }
 /* The owner's H structure (spec §4): the two dropdown rows + the drag
    line, then the border, then the list. */
 .tf-opts { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
 .tf-opt-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-2); }
 .tf-opt-row span { color: var(--muted); }
+/* The styledSelect shared component's BASE rule (the owner's second
+   report §4, the deeper root cause): the component moved to util.ts in
+   the Torrent UX Fixes lane but its base CSS stayed in download.css —
+   a SEPARATE page — so the MAIN window's modal dropdowns rendered the
+   label + chevron as inline content, the svg riding the text BASELINE
+   (measured 2.6px high in the 30px button; the v0.13.12 "gap 10px"
+   check passed on the button's padding alone). The base rule lives in
+   the shared home now: the chevron centers against the label and pins
+   to the right edge — with the symmetric viewBox (util.ts) completing
+   the optical centering. */
+.dd { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 100%; border: 0; padding: 0 12px; border-radius: 8px; background: var(--btn-bg); color: var(--text); font: inherit; }
+.dd:hover { background: var(--btn-hover); }
+.dd:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--accent-text); }
+.dd span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd svg.ic { width: 12px; height: 12px; flex: none; color: var(--muted); }
 .tf-opt-row .dd { height: 30px; padding: 0 10px; font-size: 12.5px; border-radius: 8px; }
-/* §5.2's Custom branch: the number field + Apply revealed under the
-   max-simultaneous row — the app's bordered-control recipe, aligned
-   with the dropdown's left edge. */
-.tf-max-custom { display: flex; align-items: center; gap: 8px; }
+/* §5.2's Custom branch + the owner's second report §3: the number
+   field + Apply revealed INLINE on the max row's own line, immediately
+   right of the dropdown (the black-rectangle reading) — the app's
+   bordered-control recipe. The [hidden] guard is explicit: a class
+   display rule would otherwise out-rank the bare attribute on engines
+   where [hidden] carries no !important. */
+.tf-max-custom { display: inline-flex; align-items: center; gap: 8px; margin-left: 8px; }
+.tf-max-custom[hidden] { display: none; }
 .tf-max-custom input {
   width: 84px; height: 30px; padding: 0 10px; font-size: 12.5px; border-radius: 8px;
   background: var(--panel); box-shadow: inset 0 0 0 1px var(--border-2);
@@ -1558,21 +1592,44 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 .tf-max-custom .btn { height: 30px; padding: 0 12px; font-size: 12.5px; border-radius: 8px; }
 .tf-drag-line { margin: 0; font-size: 12px; color: var(--muted); }
 .tf-rule { border: 0; border-top: 1px solid var(--border); margin: 12px 0 8px; }
-/* The visible column header (spec §4.3): "Bandwidth priority" sits over
-   the tier column, "Files" over the names — placed on the row grid so
-   the header reads as the column's own label, never as free-floating
-   text (the VLM round-2 find). The honesty sentence (SwiftDL can't
-   split speed between files) rides the header's tooltip. */
-.tf-cols { display: grid; grid-template-columns: 20px 18px minmax(0, 1fr) minmax(150px, 176px) minmax(60px, 96px) 108px; gap: 8px; padding: 0 6px; margin: 2px 0 6px; font-size: 11px; font-weight: 550; color: var(--muted); }
+/* The visible column header (§4.3 + the sort lane §6.3): "Bandwidth
+   priority" over the tier column, "Files" and "Size" over theirs —
+   placed on the row grid so each header reads as its column's own
+   label. The sort handles ride the Files and Size cells (three-state
+   ↑/↓/off, one sort at a time, NO handle on the tier column — the
+   tiers are the priority INPUT); the reset chip rides the row's right
+   end. The 7th grid column grows the header past the row grid without
+   shifting the first six. */
+.tf-cols { display: grid; grid-template-columns: 20px 18px minmax(0, 1fr) minmax(150px, 176px) minmax(60px, 96px) 108px auto; gap: 8px; padding: 0 6px; margin: 2px 0 6px; font-size: 11px; font-weight: 550; color: var(--muted); align-items: center; }
 .tf-cols-files { grid-column: 3; }
+.tf-cols-size { grid-column: 5; display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
 .tf-cols-bandwidth { grid-column: 6; text-align: left; cursor: help; }
-.tf-list { overflow-y: auto; max-height: min(46vh, 380px); display: flex; flex-direction: column; gap: 6px; }
+.tf-sort { display: inline-flex; align-items: center; justify-content: center; padding: 1px; margin-left: 4px; border: 0; background: none; color: var(--faint); cursor: pointer; border-radius: 5px; }
+.tf-sort:hover { color: var(--text); background: var(--btn-hover); }
+.tf-sort:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--accent-text); }
+.tf-sort .ic { width: 10px; height: 10px; }
+.tf-sort.on { color: var(--accent); }
+/* The reset-to-default chip: rendered only while a sort is engaged
+   (the [hidden] guard explicit — see .tf-max-custom). */
+.tf-sort-reset { grid-column: 7; justify-self: end; background: none; cursor: pointer; font-family: inherit; }
+.tf-sort-reset:hover { color: var(--text); background: var(--btn-hover); }
+.tf-sort-reset[hidden] { display: none; }
+.tf-list { overflow-y: auto; max-height: min(37vh, 304px); display: flex; flex-direction: column; gap: 6px; }
 .tf-row {
   display: grid; align-items: center; gap: 8px;
   grid-template-columns: 20px 18px minmax(0, 1fr) minmax(150px, 176px) minmax(60px, 96px) 108px;
   padding: 6px 6px; border-radius: 10px; font-size: 12px;
 }
 .tf-row:hover { background: rgba(128, 128, 128, 0.08); }
+/* §7, the owner's second report: the file downloading NOW carries the
+   main list's own highlight idiom — the 3px inset accent edge on the
+   left rim + a soft 8% accent wash (never animated; the striped bar
+   already carries the motion), the name at full --text contrast, the
+   status glyph on a deeper accent backdrop. Waiting rows keep the
+   plain ground; done rows keep the green check. */
+.tf-row.dl { background: color-mix(in srgb, var(--accent) 8%, transparent); box-shadow: inset 3px 0 0 0 var(--accent); }
+.tf-row.dl .tf-name { color: var(--text); }
+.tf-row.dl .tf-status { background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 6px; }
 /* The pointer drag's own states (the owner's 2026-12-26 report: the HTML5
    gesture never landed in the webview): the pressed row dims, and the row
    under the pointer carries the same quiet accent insertion edge the main
@@ -1617,6 +1674,17 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 }
 .tf-row .dd { height: 26px; padding: 0 8px; font-size: 12px; border-radius: 7px; }
 .tf-row .dd svg.ic { width: 10px; height: 10px; }
+/* §5, the owner's second report — the pastel tier tints: High a tinge
+   of red (10% of a mid red over the panel ground), Normal (the renamed
+   Medium) a tinge of orange; Low STAYS grey (the owner's words — the
+   bordered recipe is the neutral). The label text is unchanged, so
+   AA rides the body-text ratio over the 10% wash (measured both
+   themes). The open menu's current option carries the same family
+   (each tier's tint when .on), so the menu agrees with the button. */
+.tf-row .dd.tier-high { background: color-mix(in srgb, #C0392B 10%, var(--panel)); }
+.tf-row .dd.tier-normal { background: color-mix(in srgb, #E67E22 10%, var(--panel)); }
+.tier-menu [data-v="1"].on { background: color-mix(in srgb, #C0392B 10%, var(--elev)); }
+.tier-menu [data-v="0"].on { background: color-mix(in srgb, #E67E22 10%, var(--elev)); }
 .tf-live { font-size: 11px; color: var(--muted); margin: 8px 0 0; min-height: 14px; }
 .tf-foot { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
 @media (max-width: 520px) {

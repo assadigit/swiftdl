@@ -4,7 +4,7 @@
 import "./styles.css";
 import { invoke, listen, currentWindow, $ } from "./api";
 import type { Item, Settings, IntegrationStatus, BrowserStatus, Incoming, ProbeInfo, Header, Status, Commands, UpdateInfo, PhoneLink } from "./api";
-import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, styledSelect, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, fmtNextStart, inProgressView, laterView, laterable, unifiedOrder, queuePositions, dropPosition, stepPosition, parkPosition, promotePosition, activeDropPosition, activeStepPosition, pastedLinks, classifyLink, localInputOf, parseLocalInput, shutdownProblem, shutdownHint, shutdownWarningText, countdownText, reviewLabels } from "./util";
+import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, styledSelect, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, fmtNextStart, inProgressView, laterView, laterable, unifiedOrder, queuePositions, dropPosition, stepPosition, parkPosition, promotePosition, activeDropPosition, activeStepPosition, pastedLinks, classifyLink, localInputOf, parseLocalInput, shutdownProblem, shutdownHint, shutdownWarningText, countdownText, reviewLabels, compareFiles } from "./util";
 import type { Category, FileTypeGroup, QueuePending } from "./util";
 import { pushSample, pruneSamples, windowSamples, windowPeak, WINDOW_MS } from "./history";
 import type { Sample } from "./history";
@@ -1915,7 +1915,22 @@ const tfItem = (): Item | undefined => (tfId == null ? undefined : byId(tfId));
 
 function tfApply(order: number[], priorities: number[], cap: number | null) {
   if (tfId == null) return;
-  call("set_torrent_files", { id: tfId, order, priorities, cap }).catch((e) => toast(esc(String(e)), "err"));
+  // The write carries the FULL permutation the manager's validation
+  // demands (the order must list every file exactly once) — the moved
+  // wanted files in their new order, then every manifest index the
+  // partial view order doesn't name (the unwanted files, manifest
+  // order). The engine's TorrentLayout.order is itself "a permutation
+  // of the WANTED files' positions" and filters to wanted before use,
+  // so the pad is invisible to the window math — but without it the
+  // modal's write was REJECTED for any torrent with unchecked files
+  // (the v0.13.12 lane's measured move was the local re-append; the
+  // toast was the only trace). Found by the sort lane's write-count
+  // QA, fixed at the write boundary.
+  const it = tfItem();
+  const manifest = it?.torrentFileInfo;
+  const full = order.slice();
+  if (manifest) for (let i = 0; i < manifest.length; i++) if (!full.includes(i)) full.push(i);
+  call("set_torrent_files", { id: tfId, order: full, priorities, cap }).catch((e) => toast(esc(String(e)), "err"));
 }
 function readTiers(): number[] {
   const it = tfItem();
@@ -1928,10 +1943,12 @@ function readTiers(): number[] {
   }
   return tiers;
 }
-function capVal(): number | null {
-  const capSel = $("tf-cap") as HTMLSelectElement;
-  return capSel.value ? Number(capSel.value) : null;
-}
+// §3 of the owner's second report: "Files at a time" is RETIRED from the
+// modal, but the set_torrent_files write KEEPS its cap parameter — the
+// item's CURRENT cap rides through on every write, so a reorder or tier
+// change never silently resets it (null = no per-torrent cap, exactly
+// the no-op the engine treats it as).
+const capVal = (): number | null => tfItem()?.torrentParallel ?? null;
 function tfOrder(it: Item): number[] {
   const manifest = it.torrentFileInfo!;
   const order = (it.torrentFileOrder?.length ? it.torrentFileOrder.slice() : manifest.map((_, i) => i)).filter((i) => manifest[i]?.wanted);
@@ -1939,9 +1956,65 @@ function tfOrder(it: Item): number[] {
   return order;
 }
 
+// ---------- the modal's sort lane (§6 — THE SORT IS A VIEW) ----------
+// The sort state is UI-LOCAL and NEVER written to the engine: the
+// engine's order stays THE authority for downloads, a sort click only
+// re-renders the view (set_torrent_files is never fired by sorting).
+// The DEFAULT view (tfSort null) is the engine order — except a torrent
+// whose engine order is UNTOUCHED (no explicit order ever written):
+// there the view is the natural filename order, the owner's "the system
+// intelligently sorts based on the file name conventions" for fresh
+// torrents. The moment a drag writes the engine order, the engine order
+// IS the default view — one authority, one smart default, nothing
+// applied silently.
+let tfSort: { col: "name" | "size"; dir: 1 | -1 } | null = null;
+
+// The view order: the engine order seen through tfSort (or the natural
+// filename default for an untouched torrent). Pure — never a write.
+function tfView(it: Item): number[] {
+  const order = tfOrder(it);
+  const manifest = it.torrentFileInfo!;
+  const untouched = !it.torrentFileOrder?.length;
+  if (!tfSort && !untouched) return order;
+  const byName = (a: number, b: number) => compareFiles(manifest[a].path, manifest[b].path);
+  if (!tfSort) return order.slice().sort(byName); // the untouched default: natural filename order
+  const cmp = tfSort.col === "name" ? byName : (a: number, b: number) => manifest[a].size - manifest[b].size;
+  return order.slice().sort((a, b) => cmp(a, b) * tfSort!.dir); // ties ride the stable engine order
+}
+
+// The header's three-state handles (↑ / ↓ / off), the engaged column's
+// accent, the aria-sort cells and the reset chip — kept in step here so
+// every path (open, sort click, reset, live rebuild) shows the same state.
+function tfSyncSortUI() {
+  const nameBtn = $("tf-sort-name") as HTMLButtonElement;
+  const sizeBtn = $("tf-sort-size") as HTMLButtonElement;
+  const reset = $("tf-sort-reset") as HTMLElement;
+  for (const [btn, cell, col] of [[nameBtn, "tf-cols-files", "name"], [sizeBtn, "tf-cols-size", "size"]] as const) {
+    const on = tfSort?.col === col;
+    const dir = on ? tfSort!.dir : 0;
+    btn.className = `tf-sort${on ? " on" : ""}`;
+    btn.innerHTML = dir === 1 ? icon("chevUp") : dir === -1 ? icon("chevDown") : icon("sortPair");
+    btn.setAttribute("aria-label", on ? (col === "name" ? `Sort by filename, ${dir === 1 ? "ascending" : "descending"}` : `Sort by file size, ${dir === 1 ? "smallest first" : "largest first"}`) : col === "name" ? "Sort by filename" : "Sort by file size");
+    $(cell).setAttribute("aria-sort", dir === 1 ? "ascending" : dir === -1 ? "descending" : "none");
+  }
+  reset.hidden = !tfSort;
+}
+
+// A handle click cycles ↑ → ↓ → off and RE-RENDERS ONLY — the engine
+// order is never written by a sort interaction (the §6.1 contract).
+function tfSortClick(col: "name" | "size") {
+  tfSort = !tfSort || tfSort.col !== col ? { col, dir: 1 } : tfSort.dir === 1 ? { col, dir: -1 } : null;
+  tfSyncSortUI();
+  tfRenderRows();
+  $("tf-live").textContent = tfSort
+    ? tfSort.col === "name" ? `Sorted by filename${tfSort.dir === -1 ? ", reversed" : ""}` : `Sorted by size, ${tfSort.dir === 1 ? "smallest first" : "largest first"}`
+    : "Default sorting";
+}
+
 function openTorrentModal(it: Item) {
   if (!isGroup(it)) return;
   tfId = it.id;
+  tfSort = null; // a fresh modal session opens in the default view
   tfBuild();
   ($("dlg-torrent") as HTMLDialogElement).showModal();
 }
@@ -1960,8 +2033,12 @@ function tfBuild() {
   $("tf-sub").textContent = `${manifest.length} files · ${bytes(manifest.reduce((a, f) => a + f.size, 0))} · ${wanted} downloading`;
   const tiers = it.torrentFilePriority || [];
   const high = tiers.filter((t) => t === 1).length, low = tiers.filter((t) => t === 2).length;
+  const normal = manifest.filter((f, i) => f.wanted && tiers[i] !== 1 && tiers[i] !== 2).length;
+  // §5, the owner's second report: the keyword set is Normal / High / Low
+  // (Medium becomes Normal) — the serialized bytes 0/1/2 are FROZEN, only
+  // the labels change.
   $("tf-summary").innerHTML = `<span class="tf-chip">${wanted} of ${manifest.length} files download</span>` +
-    (high ? `<span class="tf-chip">${high} High</span>` : "") + (low ? `<span class="tf-chip">${low} Low</span>` : "");
+    (normal ? `<span class="tf-chip">${normal} Normal</span>` : "") + (high ? `<span class="tf-chip">${high} High</span>` : "") + (low ? `<span class="tf-chip">${low} Low</span>` : "");
   const itemDone = it.status === "completed";
   // The max-simultaneous control, live (§5.2): options 1–5 + Custom with
   // the app-wide setting preselected — the same maxConcurrent the
@@ -1976,14 +2053,8 @@ function tfBuild() {
   maxSel.innerHTML = optsMax.map((o) => `<option value="${o === "Custom" ? "custom" : o}"${(o === "Custom" ? !inRange : cur === Number(o)) ? " selected" : ""}>${o}</option>`).join("");
   maxSel.disabled = itemDone;
   tfMaxCustom(itemDone);
-  const capSel = $("tf-cap") as HTMLSelectElement;
-  const opts = ["All", "1", "2", "3", "5", "8"];
-  capSel.innerHTML = opts.map((o) => `<option value="${o === "All" ? "" : o}">${o}</option>`).join("");
-  capSel.value = it.torrentParallel == null ? "" : String(it.torrentParallel);
-  capSel.disabled = itemDone;
+  tfSyncSortUI();
   styledSelect(maxSel);
-  styledSelect(capSel);
-  capSel.onchange = () => tfWrite();
   maxSel.onchange = () => {
     if (maxSel.value === "custom") { tfMaxCustom(false); return; }
     // A direct selection applies through the same settings save path
@@ -2029,11 +2100,21 @@ async function tfMaxApply() {
   tfMaxCustom(false);
 }
 
+// §5: the tier .dd button's pastel tint — red for High, orange for
+// Normal, grey stays for Low — synced from the hidden select's value.
+function syncTierBtn(tierSel: HTMLSelectElement) {
+  const tierBtn = tierSel.nextElementSibling as HTMLElement | null;
+  if (!tierBtn) return;
+  const v = Number(tierSel.value);
+  tierBtn.classList.remove("tier-high", "tier-normal", "tier-low");
+  tierBtn.classList.add(v === 1 ? "tier-high" : v === 2 ? "tier-low" : "tier-normal");
+}
+
 function tfRenderRows() {
   const it = tfItem();
   if (!it || !it.torrentFileInfo) return;
   const manifest = it.torrentFileInfo;
-  const order = tfOrder(it);
+  const order = tfView(it); // §6: the VIEW (the sort or the natural default); the engine order stays the authority
   const progress = it.torrentFileProgress || [];
   const tiers = it.torrentFilePriority || [];
   const sel = it.torrentSelected || [];
@@ -2052,6 +2133,10 @@ function tfRenderRows() {
     const pctv = f.size ? Math.min(100, (p / f.size) * 100) : 0;
     const fileDone = p >= f.size;
     const tier = tiers[i] ?? 0;
+    // §7: the row downloading NOW carries the .dl highlight (the accent
+    // edge + wash idiom, the main list's own language) — kept in step by
+    // tfUpdate as the window moves.
+    el.classList.toggle("dl", sel.includes(i) && !fileDone);
     const pctTxt = fileDone ? "100%" : `${Math.floor(pctv)}%`;
     const sizeTxt = pctv < 0.5 ? bytes(f.size) : `${bytes(f.size)} · ${pctTxt}${fileDone ? "" : ` (${bytes(p)})`}`;
     el.innerHTML = `
@@ -2061,14 +2146,20 @@ function tfRenderRows() {
       <span class="tf-size">${sizeTxt}</span>
       <span class="tf-bar${fileDone ? "" : sel.includes(i) ? " dl" : ""}" role="progressbar" aria-label="${esc(f.path)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(pctv)}"><i style="width:${pctv}%"></i></span>
       <select class="tf-tier" aria-label="Bandwidth priority for ${esc(f.path)}" ${fileDone || itemDone ? "disabled" : ""} title="${tier === 1 ? "downloads first" : tier === 2 ? "waits until the rest finish" : "downloads after High files"}">
-        <option value="0"${tier !== 1 && tier !== 2 ? " selected" : ""}>Medium</option>
+        <option value="0"${tier !== 1 && tier !== 2 ? " selected" : ""}>Normal</option>
         <option value="1"${tier === 1 ? " selected" : ""}>High</option>
         <option value="2"${tier === 2 ? " selected" : ""}>Low</option>
       </select>`;
     if (!fileDone && !itemDone) {
       const tierSel = el.querySelector(".tf-tier") as HTMLSelectElement;
-      tierSel.onchange = () => tfWrite();
+      // §5: the tier menu carries the tint family on its current option
+      // (the .tier-menu hook), and the .dd button's ground carries the
+      // tier's own pastel tint — kept in step on every pick. The labels
+      // read Normal/High/Low; the serialized values stay 0/1/2.
+      tierSel.dataset.menuClass = "tier-menu";
+      tierSel.onchange = () => { syncTierBtn(tierSel); tfWrite(); };
       styledSelect(tierSel);
+      syncTierBtn(tierSel);
     }
     const grip = el.querySelector(".tf-grip") as HTMLButtonElement;
     grip.addEventListener("pointerdown", (e) => {
@@ -2102,12 +2193,21 @@ function tfRenderRows() {
         const target = over;
         tfSettle();
         if (target) {
-          const order = tfRows.map((r) => Number(r.dataset.i));
+          // §6: THE DRAG WRITES THE ENGINE ORDER IT ALWAYS WROTE. The
+          // from/to math runs against the ENGINE order (the authority) —
+          // the dragged file lands at the target's ENGINE position,
+          // whether the view is sorted or not; unsorted, visible ===
+          // engine and this is bit-for-bit today's splice. The live
+          // region announces the ENGINE position, so the two orders
+          // never blur (§6.1's honesty rule).
+          const it = tfItem();
+          if (!it || !it.torrentFileInfo) return;
+          const order = tfOrder(it);
           const fromIdx = order.indexOf(i), to = order.indexOf(Number(target.dataset.i));
           if (to >= 0 && fromIdx >= 0 && to !== fromIdx) {
             order.splice(to, 0, order.splice(fromIdx, 1)[0]);
             tfApply(order, readTiers(), capVal());
-            tfReorder(order);
+            if (!tfSort) tfReorder(order); // an engaged sort keeps its arrangement — the engine order rides beneath
             $("tf-live").textContent = `Moved ${f.path} to position ${to + 1}`;
           }
         }
@@ -2128,23 +2228,27 @@ function tfRenderRows() {
 }
 
 // One gesture = one authoritative write (spec §10.2's immediate apply).
+// The order written is the ENGINE order — a tier change while sorted
+// never bakes the sort into the engine (§6.1).
 function tfWrite() {
   const it = tfItem();
   if (!it) return;
-  const order = tfRows.map((el) => Number(el.dataset.i));
-  tfApply(order, readTiers(), capVal());
+  tfApply(tfOrder(it), readTiers(), capVal());
   $("tf-live").textContent = "Order and priorities applied";
 }
 
+// Alt+arrows: the same engine-order math as the pointer drag — the
+// file steps one ENGINE position, the live region says the engine place.
 function tfMove(i: number, dir: number) {
-  const order = tfRows.map((el) => Number(el.dataset.i));
+  const it = tfItem();
+  if (!it) return;
+  const order = tfOrder(it);
   const at = order.indexOf(i), to = at + dir;
   if (at < 0 || to < 0 || to >= order.length) return;
   order.splice(to, 0, order.splice(at, 1)[0]);
   tfApply(order, readTiers(), capVal());
-  const it = tfItem();
-  if (it?.torrentFileInfo) $("tf-live").textContent = `Moved ${it.torrentFileInfo[i].path} to position ${to + 1}`;
-  tfReorder(order);
+  if (it.torrentFileInfo) $("tf-live").textContent = `Moved ${it.torrentFileInfo[i].path} to position ${to + 1}`;
+  if (!tfSort) tfReorder(order);
 }
 
 function tfReorder(order: number[]) {
@@ -2166,7 +2270,10 @@ function tfReorder(order: number[]) {
 function tfUpdate() {
   const it = tfItem();
   if (!it) { ($("dlg-torrent") as HTMLDialogElement).close(); return; }
-  const order = tfOrder(it);
+  // §6: the live-update compare runs against the VIEW (the sort, or the
+  // natural default) — a sorted modal must not rebuild on every tick
+  // just because the view differs from the engine order.
+  const order = tfView(it);
   const cur = tfRows.map((el) => Number(el.dataset.i));
   if (order.join() !== cur.join()) { if (!tfDragging) tfBuild(); return; }
   if (!it.torrentFileInfo) return;
@@ -2200,12 +2307,41 @@ function tfUpdate() {
       st.className = `tf-status ${fileDone ? "done" : sel.includes(i) ? "active" : "wait"}`;
       st.innerHTML = fileDone ? icon("check") : sel.includes(i) ? icon("arrowDown") : icon("clock");
     }
+    // §7: the .dl highlight rides live — the window's files light up as
+    // the stepper admits them, dim when they finish.
+    el.classList.toggle("dl", sel.includes(i) && !fileDone);
   }
 }
 
-// §4.5: both close affordances — the × icon button (Esc stays native).
-$("tf-x").onclick = () => ($("dlg-torrent") as HTMLDialogElement).close();
-$("tf-close").onclick = () => ($("dlg-torrent") as HTMLDialogElement).close();
+// §4.5 + the owner's second report §1: both close affordances. The
+// diagnosis ladder ran headless first: the wiring worked in every
+// engine tried, but the head's box measurably swallowed the ×'s
+// bottom-left corner (fixed by the CSS: z-index 2 + the
+// pointer-transparent head), and the Done button was outside any form
+// (it now sits in a <form method="dialog">, so the click, Enter and
+// Escape native paths all agree). Because the live webview still
+// reported both dead while headless passed, the recorded webview trap
+// rides as the belt-and-braces: close() AND the open=false attribute
+// flip — if a webview ever ignores the method, the flip still hides
+// the modal and its backdrop.
+function tfClose() {
+  const dlg = $("dlg-torrent") as HTMLDialogElement;
+  dlg.close();
+  dlg.open = false;
+}
+$("tf-x").onclick = () => tfClose();
+$("tf-close").onclick = () => tfClose();
+// §6.3/§6.4: the three-state sort handles (one sort at a time — the
+// second column's click clears the first) and the reset chip, rendered
+// only while a sort is engaged. A sort click NEVER writes.
+$("tf-sort-name").onclick = () => tfSortClick("name");
+$("tf-sort-size").onclick = () => tfSortClick("size");
+$("tf-sort-reset").onclick = () => {
+  tfSort = null;
+  tfSyncSortUI();
+  tfRenderRows();
+  $("tf-live").textContent = "Default sorting";
+};
 // §5.2: the Custom branch's Apply — one click, one settings write.
 $("tf-max-apply").onclick = () => void tfMaxApply();
 $("tf-max-n").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); void tfMaxApply(); } });
@@ -4041,6 +4177,9 @@ async function boot() {
   state.pending = s.pending;
   state.version = s.version;
   $("version").textContent = `Version ${s.version}`;
+  // §8, the owner's second report: the version beside the brand in the
+  // sidebar — exactly the state's string, faded.
+  $("brand-ver").textContent = s.version;
   ingest(s.items);
   nextPending();
   loadIntegration();

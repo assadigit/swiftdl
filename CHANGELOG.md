@@ -6,6 +6,40 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.13.13] - 2026-12-27
+
+### Fixed
+- **The torrent files window's close button and Done button now close the window.**
+  The window's own header panel no longer swallows their clicks, and every close path —
+  the ×, Done, Enter and Escape — now agrees. A belt-and-braces guard also flips the
+  window-closed flag directly, in case a webview build ever ignores the standard close call.
+- **The dropdown chevrons are now properly centered against their labels.** The shared
+  dropdown style was missing from the main window (it only existed in the download
+  window), so the chevron sat on the text baseline; the glyph itself is now symmetric too.
+- **Reordering a torrent's files now actually saves** when the torrent has unchecked
+  files. The save was being silently rejected by validation for partially-selected
+  torrents; the order now lists every file exactly as the engine requires.
+
+### Changed
+- **"Files at a time" retired from the torrent files window** — Maximum simultaneous
+  downloads is the one that matters. The torrent's own cap rides through every change
+  untouched.
+- **Picking Custom now reveals the number field and Apply inline**, on the same line
+  right of the dropdown, not on the next one.
+- **Medium is now Normal** (the priority wording): the tiers read Normal / High / Low,
+  with a slight pastel tint — a tinge of red for High, orange for Normal, Low stays grey.
+- **The files list is about 20% shorter** and scrolls more of the rows.
+- The version number now shows in the sidebar next to SwiftDL+.
+
+### Added
+- **Sorting in the torrent files window.** The Files and size columns gain ↑/↓ sort
+  handles; the natural filename order understands episodes (S01E01 before S01E10),
+  plain numbers, roman numerals and spelled Greek names. Sorting never changes the
+  download order — the drag stays the authority — and a Default sorting button brings
+  the original view back.
+- **The file downloading now is highlighted in the files window** — the same accent
+  edge and wash the main list uses.
+
 ## [0.13.12] - 2026-12-26
 
 ### Fixed
@@ -1519,7 +1553,8 @@ uses [Semantic Versioning](https://semver.org/).
 [0.11.0]: https://github.com/assadigit/swiftdl/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/assadigit/swiftdl/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/assadigit/swiftdl/compare/v0.9.13...v0.10.0
-[Unreleased]: https://github.com/assadigit/swiftdl/compare/v0.13.12...HEAD
+[Unreleased]: https://github.com/assadigit/swiftdl/compare/v0.13.13...HEAD
+[0.13.13]: https://github.com/assadigit/swiftdl/compare/v0.13.12...v0.13.13
 [0.13.12]: https://github.com/assadigit/swiftdl/compare/v0.13.11...v0.13.12
 [0.13.11]: https://github.com/assadigit/swiftdl/compare/v0.13.10...v0.13.11
 [0.13.10]: https://github.com/assadigit/swiftdl/compare/v0.13.9...v0.13.10

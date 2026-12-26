@@ -601,15 +601,15 @@ mod tests {
         // The pick is this platform's (in place on Windows only), but the
         // version and page come through everywhere.
         let rel = serde_json::json!({
-            "tag_name": "v0.13.13",
-            "html_url": "https://github.com/assadigit/swiftdl/releases/tag/v0.13.13",
-            "assets": [{ "name": "SwiftDL_0.13.13_x64-setup.exe", "browser_download_url": "https://github.com/assadigit/swiftdl/releases/download/v0.13.13/SwiftDL_0.13.13_x64-setup.exe", "digest": format!("sha256:{}", "ab".repeat(32)), "size": 31_000_000u64 }]
+            "tag_name": "v0.13.14",
+            "html_url": "https://github.com/assadigit/swiftdl/releases/tag/v0.13.14",
+            "assets": [{ "name": "SwiftDL_0.13.14_x64-setup.exe", "browser_download_url": "https://github.com/assadigit/swiftdl/releases/download/v0.13.14/SwiftDL_0.13.14_x64-setup.exe", "digest": format!("sha256:{}", "ab".repeat(32)), "size": 31_000_000u64 }]
         });
         let up = from_release(&rel).expect("a newer release maps to an update");
-        assert_eq!(up.version, "0.13.13");
+        assert_eq!(up.version, "0.13.14");
         assert_eq!(
             up.page,
-            "https://github.com/assadigit/swiftdl/releases/tag/v0.13.13"
+            "https://github.com/assadigit/swiftdl/releases/tag/v0.13.14"
         );
         assert_eq!(up.can_install, cfg!(windows));
         // An old version, a draft or a prerelease is not an update at all.

@@ -154,7 +154,7 @@ declare global { interface Window { __video?: unknown } }
   }
   if (!VIDEO) {
     const t = new URLSearchParams(location.search).get("torrent");
-    if (t === "group" || t === "plain" || t === "seed") {
+    if (t === "group" || t === "plain" || t === "seed" || t === "scrambled") {
       const it = terraNova(t === "plain");
       // ?torrent=seed (the Session B QA knob): the fixture lands with the
       // High file at 100%, the admitted window mid-climb and one at 10% —
@@ -167,6 +167,20 @@ declare global { interface Window { __video?: unknown } }
         let got = 0;
         for (let i = 0; i < it.torrentFileInfo!.length; i++) if (it.torrentFileInfo![i].wanted) got += it.torrentFileProgress[i];
         it.downloaded = got;
+      }
+      // ?torrent=scrambled (the sort lane's QA knob, §6.5): the engine
+      // order is UNTOUCHED (identity — no order ever written) while the
+      // manifest's NAMES arrive out of episode order, and the sizes vary
+      // — so the modal's natural-filename default visibly re-orders the
+      // rows, the descending and size sorts each have a measurable
+      // effect, and a drag while sorted proves the engine-order math
+      // against a known identity baseline.
+      if (t === "scrambled") {
+        const SIZES = [700, 350, 500, 150, 900, 250, 450, 400, 800, 300].map((m) => m * MB);
+        it.torrentFileInfo = it.torrentFileInfo!.map((f, i) => ({ ...f, size: SIZES[i] }));
+        it.torrentFileOrder = null;
+        it.size = SIZES.reduce((a, s) => a + s, 0);
+        it.torrentSelected = [];
       }
       items.unshift(it);
     }
@@ -357,7 +371,7 @@ declare global { interface Window { __video?: unknown } }
 
   type Impl = { [K in keyof Commands]: (args: Commands[K][0]) => Commands[K][1] | Promise<Commands[K][1]> };
   const commands: Impl = {
-    get_state: () => ({ items: clone(), settings: { ...settings }, pending: [], version: "0.9.13 (preview)" }),
+    get_state: () => ({ items: clone(), settings: { ...settings }, pending: [], version: "0.13.13 (preview)" }),
     probe_url: async ({ url }) => {
       if (!VIDEO) await new Promise((r) => setTimeout(r, 700));
       let name = decodeURIComponent(new URL(url).pathname.split("/").filter(Boolean).pop() || "download.bin");
@@ -623,7 +637,7 @@ declare global { interface Window { __video?: unknown } }
     check_update: () => {
       if (location.search.includes("updateerr")) throw new Error("HTTP status client error (403 rate limit exceeded) for url (https://api.github.com/repos/assadigit/swiftdl/releases/latest)");
       if (location.search.includes("uptodate")) return null;
-      return { version: "0.10.0", page: "https://github.com/assadigit/swiftdl/releases/latest", size: location.search.includes("updateUnknown") ? 0 : 31 * MB, canInstall: true };
+      return { version: "0.14.0", page: "https://github.com/assadigit/swiftdl/releases/latest", size: location.search.includes("updateUnknown") ? 0 : 31 * MB, canInstall: true };
     },
     set_skipped_update_version: ({ version }: { version: string }) => { settings = { ...settings, skippedUpdateVersion: version }; },
     // The streamed install's event sequence, as the backend's

@@ -14,9 +14,18 @@ const P: Record<string, string> = {
   play: '<path d="M8 5.5v13l10.5-6.5z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5a13 13 0 0 1 0 17M12 3.5a13 13 0 0 0 0 17"/>',
-  chevron: '<path d="m9.5 6 6 6-6 6"/>',
-  chevDown: '<path d="m6 9.5 6 6 6-6"/>',
-  chevUp: '<path d="m6 14.5 6-6 6 6"/>',
+  // The chevron family (§4 of the second live report's spec): the glyphs'
+  // viewBoxes are SYMMETRIC about 12/12 — chevDown y 9→15 (was 9.5→15.5,
+  // the measured 9.5/8.5 asymmetry that sat the ink visually low against
+  // the button's centered text), chevUp the mirror, chevron x 9→15. The
+  // fix is in the glyph definition so every site inherits it.
+  chevron: '<path d="m9 6 6 6-6 6"/>',
+  chevDown: '<path d="m6 9 6 6 6-6"/>',
+  chevUp: '<path d="m6 15 6-6 6 6"/>',
+  // The sort handles' neutral mark (the modal's per-column sort, §6.3):
+  // both arrows stacked, symmetric about 12 — the "sortable, not engaged"
+  // hint; the engaged states ride chevUp/chevDown at 10px.
+  sortPair: '<path d="m8 9 4-4 4 4"/><path d="m8 15 4 4 4-4"/>',
   // Session 3 (queue-control pack): the waiting rows' drag handle — a
   // six-dot grip, the established "this row moves" mark. The dots are
   // SOLID (fill overrides the icon set's fill=none stroke outline: an
@@ -328,9 +337,9 @@ export function styledSelect(sel: HTMLSelectElement) {
     e.stopPropagation();
     document.querySelector(".dd-menu")?.remove();
     const menu = document.createElement("div");
-    menu.className = "menu dd-menu";
+    menu.className = `menu dd-menu${sel.dataset.menuClass ? " " + sel.dataset.menuClass : ""}`;
     menu.innerHTML = [...sel.options].map((o, i) =>
-      `<button type="button" data-i="${i}" class="${i === sel.selectedIndex ? "on" : ""}">${esc(o.text)}</button>`).join("");
+      `<button type="button" data-i="${i}" data-v="${esc(o.value)}" class="${i === sel.selectedIndex ? "on" : ""}">${esc(o.text)}</button>`).join("");
     const home = menuHome();
     home.append(menu);
     const r = btn.getBoundingClientRect();
@@ -509,6 +518,80 @@ export function fmtNextStart(ms: number, now: number): string {
   const d = new Date(ms);
   const t = hhmmOf(ms);
   return d.toDateString() === new Date(now).toDateString() ? t : `${WD[d.getDay()]} ${t}`;
+}
+
+// ---------- the natural filename comparator (the torrent modal's sort) ----------
+// TORRENT-MODAL-SORT-AND-POLISH-SPEC §6.2 — the owner's examples are the
+// QA table: S01E01 < S01E02 < S01E10 (the episodic convention dominant,
+// season-major/episode-minor), File 1 < File 2 < File 10 (numeric runs,
+// never lexicographic), part 1/2/3, File I < File IV < File V1 (roman
+// numerals on word boundaries — "Vive" is never 5), File Alpha < File
+// Beta (the spelled Greek letters), plain text by localeCompare. Pure,
+// no DOM — the contract harness runs this in Node.
+
+/** The episodic convention: S01E01, s1e1, s01e01e02 (multi-episode). */
+const EPI = /s(\d{1,4})e(\d{1,4})(?:e(\d{1,4}))?/i;
+// Roman numerals as STANDALONE tokens, the practical range 1–39,
+// case-insensitive — built from the tens and units so no entry is a
+// typo. A letters run is one token, so "Vive"/"mix" never match.
+const ROMAN: Record<string, number> = {};
+{
+  const U = ["", "i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix"];
+  for (let t = 0; t <= 3; t++) for (let u = 1; u <= 9; u++) {
+    const s = "x".repeat(t) + U[u];
+    if (s) ROMAN[s] = t * 10 + u;
+  }
+}
+// The spelled Greek letters' alphabet positions (alpha=0 … omega=23).
+const GREEK: Record<string, number> = {};
+["alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta", "iota", "kappa",
+  "lambda", "mu", "nu", "xi", "omicron", "pi", "rho", "sigma", "tau", "upsilon",
+  "phi", "chi", "psi", "omega"].forEach((g, i) => { GREEK[g] = i; });
+
+export type FileTok = { t: "epi"; s: number; e: number; e2: number } | { t: "num"; n: number } | { t: "text"; s: string };
+
+/** The natural-sort key: the episodic pattern (dominant, position 0)
+ *  then the name's runs — digits compare numerically, letters by
+ *  localeCompare; roman numerals and the spelled Greek letters become
+ *  their ordinal values. */
+export function fileOrderKey(name: string): FileTok[] {
+  const lower = name.toLowerCase();
+  const key: FileTok[] = [];
+  const m = EPI.exec(lower);
+  if (m) key.push({ t: "epi", s: Number(m[1]), e: Number(m[2]), e2: m[3] ? Number(m[3]) : 0 });
+  for (const run of lower.matchAll(/[\p{L}]+|[\p{N}]+/gu)) {
+    const tok = run[0];
+    if (/^[\p{N}]+$/u.test(tok)) key.push({ t: "num", n: Number(tok) });
+    else if (ROMAN[tok] != null) key.push({ t: "num", n: ROMAN[tok] });
+    else if (GREEK[tok] != null) key.push({ t: "num", n: GREEK[tok] });
+    else key.push({ t: "text", s: tok });
+  }
+  return key;
+}
+
+/** Natural filename order: the episodic pattern first (a name carrying
+ *  SxxEyy sorts before one without — the season's episodes lead), then
+ *  run by run — numbers before words, numbers numerically, words by
+ *  localeCompare; the raw string is the deterministic last resort. */
+export function compareFiles(a: string, b: string): number {
+  const ka = fileOrderKey(a), kb = fileOrderKey(b);
+  const rank = (t: FileTok) => (t.t === "epi" ? 0 : t.t === "num" ? 1 : 2);
+  const n = Math.min(ka.length, kb.length);
+  for (let i = 0; i < n; i++) {
+    const ta = ka[i], tb = kb[i];
+    if (ta.t !== tb.t) return rank(ta) - rank(tb);
+    if (ta.t === "epi" && tb.t === "epi") {
+      const d = ta.s - tb.s || ta.e - tb.e || ta.e2 - tb.e2;
+      if (d) return d;
+    } else if (ta.t === "num" && tb.t === "num") {
+      const d = ta.n - tb.n;
+      if (d) return d;
+    } else if (ta.t === "text" && tb.t === "text") {
+      const d = ta.s.localeCompare(tb.s);
+      if (d) return d;
+    }
+  }
+  return ka.length - kb.length || a.localeCompare(b);
 }
 
 /** Derive the toolbar's aggregate queue view (queue-control pack spec

@@ -6403,3 +6403,67 @@ contract suite's stale-pin retirement list is spec §10 (~119 → ~150).
 No code changed this session — the owner's explicit instruction. The
 next session's kickoff prompt (with the token, never committed) is
 delivered in the reply and saved to download/.
+
+## Session N+13 (2026-12-27, implementation) — the owner's second report implemented, the ten items of the spec
+
+The next session the owner asked for: TORRENT-MODAL-SORT-AND-POLISH-
+SPEC.md ridden in its order, the battery green before (119/119,
+extension 0, cargo 166/0/12 + 16/0/0 — the env rebuilt from zero) and
+after (159/159, extension 0, `main-al8QFpFS.js`, cargo identical).
+
+**The P0 close-bug's ladder, honestly run:** headless FIRST — real
+page.clicks on ×, Done and Escape all closed the modal (the headless
+engine clean), while elementFromPoint MEASURED the head's full-width
+box swallowing the ×'s bottom-left corner. The (a) fix rides
+(z-index 2 + the pointer-transparent head — nothing in the head is
+interactive), the (b) guard rides (the foot in a form method=dialog,
+all three native paths agreeing), and since headless passed while the
+owner saw both dead live, the (c) webview trap rides as the
+belt-and-braces: close() plus the open=false flip, recorded.
+
+**Two measured finds beyond the spec's own diagnosis:** (1) the main
+window's modal dropdowns had NO .dd base CSS — the shared component's
+rule stayed download.css-scoped, so the chevron rode the text
+BASELINE 2.6px high (the v0.13.12 "gap 10px" check passed on the
+padding alone). The base rule moved to styles.css; with the symmetric
+viewBoxes the PIL ink centroids land Δ0.30/0.66px against the labels —
+the ±1px contract met at every site. (2) the modal's write was being
+REJECTED for torrents with unchecked files (the UI wrote the
+wanted-only permutation, the manager validates the FULL one) — the
+v0.13.12 lane's measured "move" was the local re-append, the toast the
+only trace. tfApply now pads to the full permutation; the engine's
+window math is unchanged and the QA asserts the padded write.
+
+**The rest of the ten:** the × at 10/12 off the corner, 32px, the
+glyph 15px, the head's 44px reservation, its focus ring; Files at a
+time RETIRED (the wire keeps the cap parameter — the item's CURRENT
+cap rides every write) with Custom revealed INLINE inside the
+now-div max row (measured same-line, Enter→Apply intercepted); the
+pastel tints — High 10% red, Normal 10% orange, Low grey — PIL-distinct
+both themes, AA 10.45–12.09:1 light / 10.36–11.99:1 dark, the Normal
+rename with the bytes 0/1/2 FROZEN (an intercepted tier write), the
+chips "6 Normal · 1 High · 1 Low", the tier menu carrying the tint
+family; **the sorting system — THE SORT IS A VIEW**: compareFiles in
+util.ts runs the owner's exact table in Node (12 asserts), the
+untouched torrent's default view is the natural filename order (the
+new ?torrent=scrambled knob makes it observable), a sort click NEVER
+writes (zero set_torrent_files across ↑/↓/size/reset — the invoke
+intercepted), one sort at a time, the reset chip only while engaged,
+the drag while sorted writing the ENGINE order (the from/to math on
+tfOrder, the live region announcing the engine position, the sorted
+arrangement preserved, a tier change writing the engine order too);
+`.tf-row.dl` with the inset 3px accent edge + the 8% wash (the main
+list's idiom, PIL green lift 3.9/4.9 both themes); #brand-ver from
+state.version in faded 11px inside the drag region (the mock's
+0.9.13 → "0.13.12 (preview)", the update fixture re-based 0.14.0);
+the list at min(37vh, 304px) scrolling (340 > 259).
+
+**The QA lane owner-report-2:** 36/36 measured + 8/8 PIL over the
+built dist (the http trap), the v0.13.12 lane re-run 17/17. The
+stale pins retired in place; the suite 119 → 159. DECISIONS #113 the
+verdicts; TEST-RESULTS the table. The two §0 interpretation flags
+stand (the black rectangle = the same-line Custom anchor, the
+container = the file list) — the owner corrects either in one line;
+the mechanisms are pinned regardless. The v0.13.13 release rides the
+session's end per §5.3's recipe — the close-bug's fix alone justifies
+it; the owner verifies the ten live at the checkpoint either way.

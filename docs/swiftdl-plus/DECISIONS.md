@@ -6298,3 +6298,125 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     line. The next session implements against the spec; the suite
     lands ~119 → ~150; the v0.13.13 release question rides the
     session's end.
+
+113. **The owner's second live report implemented — the ten items of
+    TORRENT-MODAL-SORT-AND-POLISH-SPEC.md ride, the battery green
+    before AND after (119 → 159, cargo identical), the QA lane
+    owner-report-2 36/36 measured + 8/8 PIL, the v0.13.12 lane re-run
+    17/17 (no regression).** **(a) The close-bug (P0)** — the ladder ran
+    headless FIRST with real page.clicks: all three paths (×, Done,
+    Escape) closed the modal, close events firing — the headless engine
+    clean — but elementFromPoint MEASURED the head's full-width
+    position:relative box swallowing the ×'s bottom-left corner (a 6×6
+    dead zone; §2's new top:10/right:12/32px geometry would grow it to
+    22×20). The (a) fix rides: `.tf-x { z-index: 2 }` + `.tf-head
+    { pointer-events: none }` (nothing in the head is interactive —
+    the name is text-only); the (b) guard rides: the foot wrapped in
+    `<form method="dialog">` so the click, Enter and Escape native
+    paths agree with the onclick; and because headless passed all
+    paths while the owner still saw both dead LIVE, the (c) webview
+    trap rides as the belt-and-braces: `close()` plus the `open =
+    false` attribute flip, recorded as the trap — the owner verifies
+    live at the checkpoint. **(b) TWO FINDS beyond the spec's own
+    diagnosis, both measured:** (1) the MAIN window's modal dropdowns
+    had NO .dd base CSS — the shared styledSelect moved to util.ts in
+    the UX-fixes lane but its base rule (`inline-flex;
+    align-items:center; justify-content: space-between`) stayed in
+    download.css, a SEPARATE page, so the modal's label + chevron
+    rendered as inline content, the svg riding the text BASELINE
+    (measured 2.6px high in the 30px button; the v0.13.12 "chevron gap
+    10px" check passed on the button's padding alone, never proving
+    the flex). The base rule now lives in styles.css (the shared
+    home), and with the SYMMETRIC viewBoxes (chevDown y 9→15 — the
+    9.5/8.5 asymmetry fixed in the glyph; chevUp/chevron mirrored; the
+    sortPair mark born symmetric) the PIL-measured ink centroids land
+    Δ0.30px (the max dropdown) and Δ0.66px (the 10px row variant)
+    against the label text — inside the spec's ±1px at every site.
+    (2) the modal's set_torrent_files write was being REJECTED for
+    any torrent with unchecked files: the UI wrote the wanted-only
+    permutation while manager.rs's validation demands the FULL one
+    (`o.len() == n`) — though the engine's own TorrentLayout.order is
+    documented as "a permutation of the WANTED files' positions" and
+    filters to wanted before use. The v0.13.12 lane's measured "move"
+    was the local re-append; the toast was the only trace of the
+    rejection. The write now PADS to the full permutation at the
+    tfApply boundary (the wanted move, then the unnamed manifest
+    indexes) — invisible to the engine's window math, the write
+    actually lands, and the QA asserts the padded write on every
+    drag/tier interaction. **(c) §3** — Files at a time RETIRED (the
+    set_torrent_files wire keeps its cap parameter: capVal() became
+    the item's CURRENT torrentParallel, riding through every write so
+    a reorder or tier change never silently resets it); the max row
+    became a `<div>` (the label-activation trap) with the Custom
+    reveal INSIDE it — measured on the SAME line (top within 2px of
+    the dropdown's, left right-of it, no new row), the field click
+    focusing IT, Enter firing Apply (one save_settings intercepted).
+    **(d) §5** — the pastel tints: High 10% #C0392B over the panel,
+    Normal 10% #E67E22, Low STAYS grey; PIL-measured distinct in BOTH
+    themes (Δ(H,N) 5.2 / Δ(N,L) 51.3 light; 10.1 / 25.8 dark) with
+    the hue families read correctly (orange's green-over-blue step
+    exceeds red's: 12.7 vs 6.1 light, 7.7 vs 1.1 dark); AA measured
+    10.45 / 11.00 / 12.09:1 light and 11.25 / 10.36 / 11.99:1 dark —
+    the 10% calibration held, no 8%/12% adjustment needed; the Normal
+    rename with the serialized bytes 0/1/2 FROZEN (a tier change
+    intercepted writing priorities [1,0,1,0,0,0,0,0,0,2] — in-kind
+    bytes only); the chips read "6 Normal · 1 High · 1 Low"; the tier
+    menu carries the tint family on its current option (the
+    `.tier-menu` hook through styledSelect's data-v). **(e) §6 THE
+    SORT IS A VIEW** — the design decision: fileOrderKey + compareFiles
+    in util.ts (the no-DOM shared home; the contract harness
+    transpiles with the local TypeScript and RUNS the owner's exact
+    table in Node — the episodic S01E01 < S01E02 < S01E10
+    season-major, the numeric runs File 1 < File 2 < File 10, part
+    1/2/3, the roman numerals File I < File IV < File V1 plus the
+    discriminating V.mkv < IX.mkv ("ix" beats "v" as text — only the
+    numeral reads 5 < 9), "Vive" never 5, the spelled Greek Alpha <
+    Beta case-insensitively, plain localeCompare text, the
+    multi-episode s01e01e02, the after-pattern stability ties — 12
+    comparator asserts). The default view for an UNTOUCHED torrent is
+    the natural filename order (measured on the new ?torrent=scrambled
+    knob: identity engine order, names scrambled out of episode order,
+    sizes varied — the smart default visibly re-orders E01 first); a
+    sort click NEVER writes (set_torrent_files counted ZERO across
+    the ↑/↓/size/reset interactions, the invoke intercepted); ONE
+    sort at a time (the size handle clears the files handle,
+    aria-sort in step); the reset chip renders only while engaged and
+    restores the default view ("Default sorting" announced); the drag
+    while sorted writes the ENGINE order it always wrote — the
+    from/to math runs on tfOrder (the dragged file to the target's
+    ENGINE position), the live region announcing the ENGINE position,
+    the sorted arrangement preserved (the rows never jump); a tier
+    change while sorted writes the engine order too (tfWrite passes
+    tfOrder, never the sorted view — the sort is never baked into the
+    engine); Alt+arrows moved to the same engine math. The moment a
+    drag writes, the engine order IS the default view — one authority,
+    one smart default, nothing applied silently. **(f) §7** —
+    `.tf-row.dl` gains the inset 3px accent edge + the 8% accent wash
+    (the main list's own idiom), the name pinned at full --text
+    (measured: the waiting names already rendered at --text — the
+    emphasis comes from the wash + edge + the glyph's deeper 12%
+    backdrop), kept in step live by tfUpdate — computed + PIL-measured
+    against the waiting neighbours in both themes (green lift 3.9
+    light / 4.9 dark; the waiting row's ground rgba(0,0,0,0), shadow
+    none). **(g) §8** — #brand-ver beside "SwiftDL+" in --faint 11px
+    inside the drag-region brand div (the drag region verified whole),
+    filled from state.version at the state's landing; the mock's
+    ancient "0.9.13 (preview)" became "0.13.12 (preview)" —
+    tauri.conf.json's version with the preview marker kept — and the
+    mock's update fixture re-based above it (0.10.0 → 0.14.0,
+    Session 23's design intent), the dialog suite's two version pins
+    retired to the new truth. **(h) §9** — the list's max-height
+    min(46vh, 380px) → min(37vh, 304px) (the −20% both terms), the
+    seeded 8-row fixture scrolls (340 > 259 at the 700px viewport).
+    **(i) The stale pins retired in place:** the cap-select pins
+    (flipped to "the control retired, the write keeps the parameter"),
+    the Medium option strings (Normal, values frozen), the tf-cols
+    grid (the size cell at column 5, the 7th right-end slot for the
+    reset), the completed-modal capSel pin, the mock version pins;
+    the suite lands 119 → 159 green (tsc + the three contract
+    harnesses). The two §0 interpretation flags stand as spec'd (the
+    black rectangle read as the same-line Custom anchor; the
+    container read as the modal's file list) — the owner corrects
+    either in one line at the checkpoint; the mechanisms are pinned
+    regardless. The v0.13.13 release rides the session's end per
+    §5.3's recipe — the close-bug's fix alone justifies it.

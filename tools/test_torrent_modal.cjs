@@ -1,6 +1,11 @@
 // The torrent group manager + Clear-list contract (spec §12/§14.3):
 // source-contract asserts, in the house test idiom (tools/*.cjs).
+// The comparator table (the owner's second report §6.2) RUNS the real
+// compareFiles in Node — util.ts transpiled with the local TypeScript,
+// the same sandbox idiom tools/test_filetypes.cjs uses.
 const fs = require("fs");
+const vm = require("vm");
+const ts = require(__dirname.replace(/\/tools$/, "") + "/app/node_modules/typescript");
 const root = __dirname.replace(/\/tools$/, "");
 const read = (p) => fs.readFileSync(root + "/" + p.replace(/^\.\//, ""), "utf8");
 const src = {
@@ -59,8 +64,8 @@ ok("main.ts: the item menu's Manage files", /"Manage files", enabled: isGroup\(i
 console.log("torrent group — the modal (§10)");
 ok("index.html: dlg-torrent native dialog", /<dialog id="dlg-torrent" class="modal torrent"/.test(src.html));
 ok("main.ts: showModal()", /\$\("dlg-torrent"\) as HTMLDialogElement\)\.showModal\(\)/.test(src.main));
-ok("main.ts: the cap select", /tf-cap/.test(src.main) && /Files at a time/.test(src.html));
-ok("main.ts: tier select Low/Medium/High (0/1/2 serialized, §4.3)", /<option value="0"\$\{tier !== 1 && tier !== 2 \? " selected" : ""\}>Medium<\/option>/.test(src.main) && /<option value="1"\$\{tier === 1 \? " selected" : ""\}>High<\/option>/.test(src.main) && /<option value="2"\$\{tier === 2 \? " selected" : ""\}>Low<\/option>/.test(src.main));
+ok("main.ts: the cap control RETIRED — #tf-cap and the row gone; the set_torrent_files write KEEPS the cap parameter, the item's CURRENT cap riding through so a reorder never resets it (§3)", !/tf-cap/.test(src.main) && !/<span>Files at a time/.test(src.html) && !/<select id="tf-cap"/.test(src.html) && /torrentParallel \?\? null/.test(src.main) && /tfApply\(tfOrder\(it\), readTiers\(\), capVal\(\)\);/.test(src.main));
+ok("main.ts: tier select Normal/High/Low — the labels renamed, the serialized VALUES FROZEN at 0/1/2 (§5)", /<option value="0"\$\{tier !== 1 && tier !== 2 \? " selected" : ""\}>Normal<\/option>/.test(src.main) && /<option value="1"\$\{tier === 1 \? " selected" : ""\}>High<\/option>/.test(src.main) && /<option value="2"\$\{tier === 2 \? " selected" : ""\}>Low<\/option>/.test(src.main) && !/>Medium<\/option>/.test(src.main));
 ok("main.ts: the honesty sentence lives in the header's tooltip — no bandwidth percentage anywhere", !/bandwidth %/i.test(src.main) && !/bandwidth %/i.test(src.html));
 ok("main.ts: tier tooltips say first/waits", /downloads first/.test(src.main) && /waits until the rest finish/.test(src.main));
 ok("main.ts: the grip contract + Alt+arrows", /tf-grip/.test(src.main) && /e\.altKey && \(e\.key === "ArrowUp" \|\| e\.key === "ArrowDown"\)/.test(src.main));
@@ -69,7 +74,7 @@ ok("main.ts: the per-file speed column retired (the owner's 2026-12-26 report: t
 ok("main.ts: live updates from the downloads event (§10.4)", /if \(\(\$\("dlg-torrent"\) as HTMLDialogElement\)\.open\) tfUpdate\(\)/.test(src.main));
 ok("main.ts: the live region announces moves (§10.6)", /aria-live="polite"/.test(src.html) && /tf-live/.test(src.main));
 ok("css: the modal's responsive grid (§10.7)", /@media \(max-width: 520px\)/.test(src.css) && /grid-template-columns/.test(src.css));
-ok("main.ts: completed torrents read-only (§10.8)", /Download complete\./.test(src.main) && /capSel\.disabled = itemDone;/.test(src.main));
+ok("main.ts: completed torrents read-only (§10.8)", /Download complete\./.test(src.main) && /maxSel\.disabled = itemDone;/.test(src.main));
 
 console.log("torrent group — the fixture (§11)");
 ok("mock.ts: Terra Nova 10 files", /Terra\.Nova\.S01E\d\d\.1080p\.mkv/.test(src.mock) && /terrano|terraNova/.test(src.mock));
@@ -116,14 +121,13 @@ console.log("torrent ux fixes — the files modal, the visual lane (§4)");
 ok("util.ts: styledSelect in its shared home (§4.2)", /export function styledSelect\(sel: HTMLSelectElement\) \{/.test(src.util) && !/function styledSelect/.test(src.download));
 ok("download.ts: the New download window still serves through the shared home", /styledSelect\(\$\("c-cat"\) as HTMLSelectElement\);/.test(src.download) && /styledSelect\(\$\("c-qs"\) as HTMLSelectElement\);/.test(src.download));
 ok("util.ts: the native <select> stays the value holder", /nativeValue !\?\.get/.test(src.util) || /nativeValue!\.get!\.call\(sel\)/.test(src.util));
-ok("main.ts: the cap select renders through styledSelect (no bare select visible)", /styledSelect\(capSel\);/.test(src.main));
-ok("main.ts: the per-row tier selects render through styledSelect", /styledSelect\(tierSel\);/.test(src.main));
+ok("main.ts: the tier selects render through styledSelect with the .tier-menu hook — the open menu's current option carries the tint family (§5)", /styledSelect\(tierSel\);/.test(src.main) && /dataset\.menuClass = "tier-menu"/.test(src.main));
 ok("main.ts: the max-simultaneous control live (§5.2) — the dropdown mirrors the standing setting, default 1 (the owner\'s 2026-12-26 report)", /tf-max/.test(src.html) && /Maximum simultaneous downloads :<\/span>/.test(src.html) && /maxSel\.disabled = itemDone;/.test(src.main) && /state\.settings\?\.maxConcurrent \?\? 1/.test(src.main));
 ok("index.html: the owner's H structure — heading, metadata, the rule, the drag line (§4/§4.6)", /id="tf-name"/.test(src.html) && /id="tf-sub"/.test(src.html) && /class="tf-rule"/.test(src.html) && /Drag and drop: use the handle to set the order downloads finish in\./.test(src.html));
 ok("index.html: the result-oriented copy — Maximum simultaneous downloads means how many (§4.6)", /How many files download at the same time\./.test(src.html));
 ok("index.html: the Bandwidth priority column header is visible (§4.3)", /tf-cols-bandwidth[^>]*>Bandwidth priority</.test(src.html));
 ok("index.html: the honesty sentence rides the header's tooltip (§4.3)", /tf-cols-bandwidth[^>]*title="[^"]*can't split speed between files[^"]*"/.test(src.html));
-ok("index.html: the Low/Medium/High value copy in the header tooltip (§4.3/§4.6)", /Pick High for files you want to download faster\./.test(src.html));
+ok("index.html: the Low/Normal/High value copy in the header tooltip — Medium retired everywhere it renders (§4.3/§5)", /Pick High for files you want to download faster\./.test(src.html) && /Low, Normal or High\./.test(src.html) && !/Medium/.test(src.html));
 ok("main.ts: the tier tooltips keep the behavior words", /downloads first/.test(src.main) && /waits until the rest finish/.test(src.main) && /downloads after High files/.test(src.main));
 ok("main.ts: the progress label in the owner's format — total · percent (downloaded) (§4.4)", /· \$\{pctTxt\}/.test(src.main) && / \(\$\{bytes\(p\)\}\)/.test(src.main));
 ok("main.ts: 0% shows the total alone; 100% reads 100%", /pctv < 0\.5 \? bytes\(f\.size\) : /.test(src.main) && /fileDone \? "100%" : /.test(src.main));
@@ -132,7 +136,7 @@ ok("css: the two-shade striped crawl while the file downloads + the solid green 
 ok("css: the 3px minimum fill (§4.4)", /\.tf-bar i \{[\s\S]*?min-width: 3px;/.test(src.css));
 ok("css: the Done CTA is the green primary (§4.5)", /class="btn primary" id="tf-close"/.test(src.html));
 ok("index.html: the × icon button, aria-label Close (§4.5)", /class="tf-x" id="tf-x" aria-label="Close"/.test(src.html));
-ok("main.ts: both close affordances close the dialog (§4.5)", /\$\("tf-x"\)\.onclick = \(\) => \(\$\("dlg-torrent"\) as HTMLDialogElement\)\.close\(\);/.test(src.main));
+ok("main.ts: both close affordances close the dialog — close() + the webview-quirk open=false fallback (§1c's recorded trap)", /\$\("tf-x"\)\.onclick = \(\) => tfClose\(\);/.test(src.main) && /\$\("tf-close"\)\.onclick = \(\) => tfClose\(\);/.test(src.main) && /dlg\.close\(\);\s*\n\s*dlg\.open = false;/.test(src.main));
 ok("css: the modal moves to the card rhythm — 22px insets (the owner\'s 2026-12-26 more-spacing report), the 6px list gap, the foot padding (§4.1)", /\.modal\.torrent \{[\s\S]*?padding: 22px; \}/.test(src.css) && /gap: 6px; \}/.test(src.css) && /\.tf-foot \{ margin-top: 16px; padding-top: 12px; border-top: 1px solid var\(--border\); \}/.test(src.css));
 ok("css: the progress label survives the 375px collapse (§4.4)", /\.tf-name::after \{[\s\S]*?content: attr\(data-size\);/.test(src.css) && /data-size="\$\{sizeTxt\}"/.test(src.main));
 
@@ -168,6 +172,70 @@ ok("css: the tf-speed column retired everywhere — the redundant __ line gone",
 ok("css: the bandwidth header rides column 6 over the tier dropdowns (the speed slot gone)", /\.tf-cols-bandwidth \{ grid-column: 6;/.test(src.css));
 ok("css: the pointer-drag states — dragging dims, the insertion edges", /\.tf-row\.dragging \{ opacity: \.45; \}/.test(src.css) && /\.tf-row\.drop-above \{ box-shadow: inset 0 2px 0 0 var\(--accent\); \}/.test(src.css));
 ok("css: more spacing from the edges — the modal 22px, the rows 20px, the header 20/14", /padding: 22px; \}/.test(src.css) && /padding: 0 20px 0 20px;/.test(src.css) && /padding: 0 14px 0 20px;/.test(src.css));
+
+console.log("the owner's second report — the close-bug's ladder + the × polish (§1/§2)");
+ok("css: the × rides above the head — z-index 2, the head pointer-transparent (the §1a elementFromPoint find: the head's full-width box swallowed the ×'s corner)", /\.tf-x \{[\s\S]*?z-index: 2;/.test(src.css) && /\.tf-head \{ position: relative; padding-right: 44px; pointer-events: none; \}/.test(src.css));
+ok("index.html: the Done button rides <form method=dialog> — the click, Enter and Escape native paths agree (§1b)", /<form method="dialog" class="confirm-foot tf-foot">/.test(src.html) && /id="tf-close"/.test(src.html));
+ok("main.ts: the webview-quirk fallback — close() AND the open attribute flip (§1c, the recorded trap)", /function tfClose\(\) \{[\s\S]*?dlg\.close\(\);[\s\S]*?dlg\.open = false;[\s\S]*?\}/.test(src.main));
+ok("css: the × off the very corner + bigger — the guide-x rhythm top:10px right:12px, 32px, the glyph 15px (§2)", /\.tf-x \{[\s\S]*?top: 10px; right: 12px; width: 32px; height: 32px;/.test(src.css) && /\.tf-x svg\.ic \{ width: 15px; height: 15px; \}/.test(src.css));
+ok("css: the ×'s focus-visible ring — the window button's inset accent-text recipe (§2)", /\.tf-x:focus-visible \{ outline: none; box-shadow: inset 0 0 0 1px var\(--accent-text\); \}/.test(src.css));
+
+console.log("the owner's second report — Custom inline, Files-at-a-time retired (§3)");
+ok("index.html: the max row is a DIV (the label-activation trap) with the Custom field INSIDE it, right of the dropdown", /<div class="tf-opt-row" title="How many files download at the same time\."><span>Maximum simultaneous downloads :<\/span><select id="tf-max"><\/select>/.test(src.html) && /<span class="tf-max-custom" id="tf-max-custom" hidden>/.test(src.html) && !/<label class="tf-opt-row"/.test(src.html));
+ok("css: the reveal is INLINE on the same flex line — margin-left 8px, the [hidden] guard explicit (§3)", /\.tf-max-custom \{ display: inline-flex; align-items: center; gap: 8px; margin-left: 8px; \}/.test(src.css) && /\.tf-max-custom\[hidden\] \{ display: none; \}/.test(src.css));
+
+console.log("the owner's second report — the chevron's optical centering (§4)");
+ok("util.ts: chevDown's viewBox SYMMETRIC — y 9→15, the measured 9.5/8.5 asymmetry fixed in the glyph (§4)", /chevDown: '<path d="m6 9 6 6 6-6"\/>'/.test(src.util));
+ok("util.ts: the family symmetric — chevUp the mirror at 15, chevron x 9→15, the sortPair mark symmetric about 12 (§4/§6.3)", /chevUp: '<path d="m6 15 6-6 6 6"\/>'/.test(src.util) && /chevron: '<path d="m9 6 6 6-6 6"\/>'/.test(src.util) && /sortPair: '<path d="m8 9 4-4 4 4"\/><path d="m8 15 4 4 4-4"\/>'/.test(src.util));
+
+console.log("the owner's second report — the pastel tier tints (§5)");
+ok("css: High the 10% red mix over the panel, Normal the 10% orange — Low STAYS the grey bordered recipe (§5)", /\.tf-row \.dd\.tier-high \{ background: color-mix\(in srgb, #C0392B 10%, var\(--panel\)\); \}/.test(src.css) && /\.tf-row \.dd\.tier-normal \{ background: color-mix\(in srgb, #E67E22 10%, var\(--panel\)\); \}/.test(src.css) && !/tier-low \{ background/.test(src.css));
+ok("css: the open menu's current option carries the same tint family (§5)", /\.tier-menu \[data-v="1"\]\.on \{ background: color-mix\(in srgb, #C0392B 10%, var\(--elev\)\); \}/.test(src.css) && /\.tier-menu \[data-v="0"\]\.on \{ background: color-mix\(in srgb, #E67E22 10%, var\(--elev\)\); \}/.test(src.css));
+ok("main.ts: the tier button's tint synced from the hidden select's value on every pick (§5)", /function syncTierBtn\(tierSel: HTMLSelectElement\)/.test(src.main) && /tier-high/.test(src.main) && /tier-normal/.test(src.main));
+ok("main.ts: the summary chips read Normal · High · Low (§5's QA wording)", /\$\{normal\} Normal<\/span>/.test(src.main) && /\$\{high\} High<\/span>/.test(src.main) && /\$\{low\} Low<\/span>/.test(src.main));
+
+console.log("the owner's second report — the natural filename comparator (§6.2, run in Node)");
+{
+  const ujs = ts.transpileModule(read("app/ui/src/util.ts"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+  const exports_ = {};
+  vm.runInContext(ujs, vm.createContext({ exports: exports_, module: { exports: exports_ }, console }));
+  const util = exports_;
+  const asc = (a, b) => util.compareFiles(a, b) < 0 && util.compareFiles(b, a) > 0;
+  ok("comparator: the episodic table — S01E01 < S01E02 < S01E03, season-major S01E02 < S02E01", asc("Show S01E01.mkv", "Show S01E02.mkv") && asc("Show S01E02.mkv", "Show S01E03.mkv") && asc("Show S01E02.mkv", "Show S02E01.mkv"));
+  ok("comparator: the episodes compare NUMERICALLY — Terra.Nova.S01E02 < Terra.Nova.S01E10 (never lexicographic)", asc("Terra.Nova.S01E02.1080p.mkv", "Terra.Nova.S01E10.1080p.mkv"));
+  ok("comparator: multi-episode s01e01e02 sorts before s01e02", asc("Show s01e01e02.mkv", "Show s01e02.mkv"));
+  ok("comparator: numeric runs — File 1 < File 2 < File 10", asc("File 1.mkv", "File 2.mkv") && asc("File 2.mkv", "File 10.mkv"));
+  ok("comparator: part 1 < part 2 < part 3", asc("part 1.mkv", "part 2.mkv") && asc("part 2.mkv", "part 3.mkv"));
+  ok("comparator: roman numerals on word boundaries — File I < File IV < File V1", asc("File I.mkv", "File IV.mkv") && asc("File IV.mkv", "File V1.mkv"));
+  ok("comparator: a roman numeral beats text order — V.mkv < IX.mkv (as words 'ix' < 'v' — only the numeral reads 5 < 9)", asc("V.mkv", "IX.mkv"));
+  ok("comparator: 'Vive' is never 5 — it stays a word: File Alpha < File Vive", asc("File Alpha.mkv", "File Vive.mkv"));
+  ok("comparator: the spelled Greek — File Alpha < File Beta, case-insensitive file alpha < File Beta", asc("File Alpha.mkv", "File Beta.mkv") && asc("file alpha.mkv", "File Beta.mkv"));
+  ok("comparator: plain text alphabetical — readme.txt < zebras.zip; all-numeric names numeric — 7.mkv < 10.mkv", asc("readme.txt", "zebras.zip") && asc("7.mkv", "10.mkv"));
+  ok("comparator: stability — two names differing only after the episode pattern tie on the pattern, then localeCompare", asc("Show S01E01 alpha.mkv", "Show S01E01 beta.mkv"));
+  ok("comparator: the owner's whole table in one sorted run", util.compareFiles("File 1.mkv", "File 10.mkv") < 0 && ["part 3.mkv", "part 1.mkv", "part 2.mkv"].sort(util.compareFiles).join("|") === "part 1.mkv|part 2.mkv|part 3.mkv" && ["File IV.mkv", "File V1.mkv", "File I.mkv"].sort(util.compareFiles).join("|") === "File I.mkv|File IV.mkv|File V1.mkv");
+}
+
+console.log("the owner's second report — the sort lane's view contract (§6)");
+ok("index.html: the three-state handles on Files + Size with aria-sort cells — NO handle on the tier column (§6.3)", /id="tf-sort-name"/.test(src.html) && /id="tf-sort-size"/.test(src.html) && /aria-sort="none"/.test(src.html) && !/tf-sort-tier/.test(src.html));
+ok("index.html: the reset chip #tf-sort-reset in the .tf-chip family, hidden until engaged (§6.4)", /class="tf-chip tf-sort-reset" id="tf-sort-reset" hidden/.test(src.html));
+ok("css: the header grid grows the size cell at column 5 + the 7th right-end slot for the reset (§6.3/§6.4)", /108px auto; gap: 8px; padding: 0 6px; margin: 2px 0 6px; font-size: 11px; font-weight: 550; color: var\(--muted\); align-items: center; \}/.test(src.css) && /\.tf-cols-size \{ grid-column: 5;/.test(src.css) && /\.tf-sort-reset \{ grid-column: 7;/.test(src.css));
+ok("main.ts: one sort at a time — the three-state cycle ↑/↓/off; the reset restores the default view (§6.3/§6.4)", /tfSort = !tfSort \|\| tfSort\.col !== col \? \{ col, dir: 1 \} : tfSort\.dir === 1 \? \{ col, dir: -1 \} : null;/.test(src.main) && /\$\("tf-sort-reset"\)\.onclick/.test(src.main) && /tfSort = null; \/\/ a fresh modal session opens in the default view/.test(src.main));
+ok("main.ts: a sort click NEVER writes — the sort path renders only, no tfApply in it (§6.1)", (() => { const f = (src.main.match(/function tfSortClick[\s\S]*?\n\}/) || [""])[0]; return /tfSyncSortUI\(\)/.test(f) && /tfRenderRows\(\)/.test(f) && !/tfApply/.test(f); })());
+ok("main.ts: the default view — an UNTOUCHED torrent renders the natural filename order; a touched torrent the ENGINE order (§6.1)", /function tfView\(it: Item\): number\[\] \{/.test(src.main) && /const untouched = !it\.torrentFileOrder\?\.length;/.test(src.main) && /compareFiles\(manifest\[a\]\.path, manifest\[b\]\.path\)/.test(src.main));
+ok("main.ts: the drag while sorted writes the ENGINE order — the from/to math on tfOrder, the live region announcing the ENGINE position (§6.5)", /const order = tfOrder\(it\);\s*\n\s*const fromIdx = order\.indexOf\(i\), to = order\.indexOf\(Number\(target\.dataset\.i\)\);/.test(src.main) && /if \(!tfSort\) tfReorder\(order\);/.test(src.main));
+ok("main.ts: a tier change while sorted writes the ENGINE order too — tfWrite passes tfOrder, never the sorted view (§6.1)", /tfApply\(tfOrder\(it\), readTiers\(\), capVal\(\)\);/.test(src.main));
+ok("main.ts: the write pads the partial view order to the FULL permutation the manager's validation demands — the wanted move, then the unnamed manifest indexes (the v0.13.12 latent: a wanted-only write was REJECTED for torrents with unchecked files)", /const full = order\.slice\(\);/.test(src.main) && /if \(!full\.includes\(i\)\) full\.push\(i\);/.test(src.main) && /order: full, priorities, cap/.test(src.main));
+ok("mock.ts: the ?torrent=scrambled knob — identity engine order, scrambled names, varied sizes (§6.5)", /t === "group" \|\| t === "plain" \|\| t === "seed" \|\| t === "scrambled"/.test(src.mock) && /it\.torrentFileOrder = null;\s*\n\s*it\.size = SIZES\.reduce/.test(src.mock));
+
+console.log("the owner's second report — the downloading file's contrast (§7)");
+ok("css: .tf-row.dl — the inset 3px accent edge + the 8% wash, the main list's own idiom (§7)", /\.tf-row\.dl \{ background: color-mix\(in srgb, var\(--accent\) 8%, transparent\); box-shadow: inset 3px 0 0 0 var\(--accent\); \}/.test(src.css));
+ok("css: the downloading name at full --text contrast, the status glyph on a deeper accent backdrop (§7)", /\.tf-row\.dl \.tf-name \{ color: var\(--text\); \}/.test(src.css) && /\.tf-row\.dl \.tf-status \{ background: color-mix\(in srgb, var\(--accent\) 12%, transparent\); border-radius: 6px; \}/.test(src.css));
+ok("main.ts: the .dl class computed from the live window — render and live update in step (§7)", (src.main.match(/el\.classList\.toggle\("dl", sel\.includes\(i\) && !fileDone\);/g) || []).length === 2);
+
+console.log("the owner's second report — the sidebar version + the list height (§8/§9)");
+ok("index.html: #brand-ver beside SwiftDL+, inside the drag-region brand div (§8)", /<span>SwiftDL\+<\/span><span class="brand-ver" id="brand-ver"><\/span><\/div>/.test(src.html) && /class="brand" data-tauri-drag-region/.test(src.html));
+ok("main.ts + css + mock: the span filled from state.version, faded --faint 11px; the mock carries the real version string (§8)", /\$\("brand-ver"\)\.textContent = s\.version;/.test(src.main) && /\.brand-ver \{ color: var\(--faint\); font-size: 11px; font-weight: 500; margin-left: 2px; \}/.test(src.css) && /version: "0\.13\.13 \(preview\)"/.test(src.mock));
+ok("css: the list height −20% — min(37vh, 304px), the overflow takes the rows (§9/§0.2)", /\.tf-list \{ overflow-y: auto; max-height: min\(37vh, 304px\);/.test(src.css));
 
 console.log(`\n${n - bad}/${n} contract asserts pass`);
 process.exit(bad ? 1 : 0);

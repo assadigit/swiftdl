@@ -10,7 +10,7 @@
     <!-- Sidebar -->
     <aside class="sidebar">
       <div class="side-top" data-tauri-drag-region>
-        <div class="brand" data-tauri-drag-region><img src="logo.svg" alt="" width="20" height="20"><span>SwiftDL+</span></div>
+        <div class="brand" data-tauri-drag-region><img src="logo.svg" alt="" width="20" height="20"><span>SwiftDL+</span><span class="brand-ver" id="brand-ver"></span></div>
         <button class="sq-btn" id="btn-palette" title="Search and commands (Ctrl K)"><i data-icon="search"></i></button>
         <button class="sq-btn bordered" id="btn-add" title="New download (Ctrl N)"><i data-icon="compose"></i></button>
       </div>
@@ -462,24 +462,32 @@
       <div class="tf-chips" id="tf-summary"></div>
     </div>
     <div class="tf-opts">
-      <label class="tf-opt-row" title="How many files download at the same time."><span>Maximum simultaneous downloads :</span><select id="tf-max"></select></label>
-      <div class="tf-max-custom" id="tf-max-custom" hidden>
-        <input id="tf-max-n" type="number" min="1" max="10" step="1" inputmode="numeric" aria-label="Custom maximum simultaneous downloads">
-        <button type="button" class="btn" id="tf-max-apply">Apply</button>
+      <!-- The owner's second report, §3: the row is a DIV, not a label —
+           the Custom reveal rides INSIDE it (the label-activation trap:
+           an interactive child inside <label> can re-dispatch to the
+           hidden select on some engines), and "Files at a time" is
+           RETIRED (maxConcurrent is the one that matters; the write
+           keeps the cap parameter, the item's current cap rides through). -->
+      <div class="tf-opt-row" title="How many files download at the same time."><span>Maximum simultaneous downloads :</span><select id="tf-max"></select>
+        <span class="tf-max-custom" id="tf-max-custom" hidden>
+          <input id="tf-max-n" type="number" min="1" max="10" step="1" inputmode="numeric" aria-label="Custom maximum simultaneous downloads">
+          <button type="button" class="btn" id="tf-max-apply">Apply</button>
+        </span>
       </div>
-      <label class="tf-opt-row" title="How many files of this torrent download at once."><span>Files at a time :</span><select id="tf-cap"></select></label>
       <p class="tf-drag-line">Drag and drop: use the handle to set the order downloads finish in.</p>
     </div>
     <hr class="tf-rule">
-    <div class="tf-cols">
-      <span class="tf-cols-files">Files</span>
-      <span class="tf-cols-bandwidth" title="Low, Medium or High. Pick High for files you want to download faster. SwiftDL can't split speed between files; this is the order they finish in.">Bandwidth priority</span>
+    <div class="tf-cols" id="tf-cols">
+      <span class="tf-cols-files" role="columnheader" aria-sort="none" id="tf-cols-files">Files<button type="button" class="tf-sort" id="tf-sort-name" aria-label="Sort by filename" title="Sort by filename"></button></span>
+      <span class="tf-cols-size" role="columnheader" aria-sort="none" id="tf-cols-size">Size<button type="button" class="tf-sort" id="tf-sort-size" aria-label="Sort by file size" title="Sort by file size"></button></span>
+      <span class="tf-cols-bandwidth" title="Low, Normal or High. Pick High for files you want to download faster. SwiftDL can't split speed between files; this is the order they finish in.">Bandwidth priority</span>
+      <button type="button" class="tf-chip tf-sort-reset" id="tf-sort-reset" hidden>Default sorting</button>
     </div>
     <div class="tf-list" id="tf-rows" role="list"></div>
     <p class="tf-live" id="tf-live" aria-live="polite"></p>
-    <div class="confirm-foot tf-foot">
+    <form method="dialog" class="confirm-foot tf-foot">
       <button value="close" class="btn primary" id="tf-close">Done</button>
-    </div>
+    </form>
   </dialog>
 
   <dialog id="dlg-delete" class="modal confirm">

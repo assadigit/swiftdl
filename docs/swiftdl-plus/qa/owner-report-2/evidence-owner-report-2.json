@@ -1,0 +1,146 @@
+{
+  "(§1a) the head is pointer-transparent and the × rides above it — the corner that returned .tf-head now returns the × or its own subtree": {
+    "pass": true,
+    "detail": "BUTTON#tf-x · head pointer-events none · × z 2"
+  },
+  "(§1) the real page.click on the × closes the modal (open=false, close event fired)": {
+    "pass": true,
+    "detail": "{\"open\":false,\"n\":1}"
+  },
+  "(§1) the real page.click on Done closes the modal (the form method=dialog native path agrees)": {
+    "pass": true,
+    "detail": "{\"open\":false,\"n\":2}"
+  },
+  "(§1) Escape closes the modal (the cancel path)": {
+    "pass": true,
+    "detail": "{\"open\":false,\"n\":3}"
+  },
+  "(§2) the × 12px off the right edge, 10px off the top, 32×32, the glyph 15px": {
+    "pass": true,
+    "detail": "12 / 10 / 32×32 / glyph 15px"
+  },
+  "(§2) the head's text never underflows the bigger × (the 44px reservation)": {
+    "pass": true,
+    "detail": "name right 1"
+  },
+  "(§3) #tf-cap retired — zero in the DOM, no Files-at-a-time row, one opt row": {
+    "pass": true,
+    "detail": "{\"cap\":0,\"rowText\":false,\"rows\":1}"
+  },
+  "(§3) picking Custom reveals the field INLINE — same line, right of the dropdown, no new row (the opts block still 2 children)": {
+    "pass": true,
+    "detail": "{\"hidden\":false,\"sameLine\":true,\"rightOf\":true,\"kids\":2}"
+  },
+  "(§3) a click on the revealed number field focuses IT (no label re-dispatch — the row is a div)": {
+    "pass": true,
+    "detail": "{\"focused\":true,\"label\":false}"
+  },
+  "(§3) Enter in the field fires Apply — one settings write, the live region answers (the field stays while the dropdown reads Custom)": {
+    "pass": true,
+    "detail": "{\"saves\":1,\"live\":\"Now downloading up to 7 files at the same time\"}"
+  },
+  "(§4) the chevron's viewBox symmetric — the glyph d=m6 9 6 6 6-6 (y 9→15, the 9.5/8.5 asymmetry fixed)": {
+    "pass": true,
+    "detail": "m6 9 6 6 6-6"
+  },
+  "(§5) a tier change writes priorities bytes 0/1/2 exactly — the values FROZEN; the menu homes with the .tier-menu hook": {
+    "pass": true,
+    "detail": "1 write · bytes [1,0,1,0,0,0,0,0,0,2] · menu menu dd-menu tier-menu"
+  },
+  "(§5) the open menu's CURRENT option carries its tint family (the .on Normal sampled orange-family, not the plain active ground)": {
+    "pass": true,
+    "detail": "the .on ground color(srgb 0.990196 0.949412 0.913333)"
+  },
+  "(§6 pin rides here) the tier write carries the FULL order permutation (the padded write) + the item's current cap": {
+    "pass": true,
+    "detail": "order len 10 · cap 3"
+  },
+  "(§5) the three grounds distinct — High red-family, Normal orange-family, Low the grey neutral (light theme)": {
+    "pass": true,
+    "detail": "H color(srgb 0.957647 0.901176 0.878039) · N color(srgb 0.972549 0.928235 0.87451) · L rgb(250, 249, 244)"
+  },
+  "(§5) the labels read Normal / High / Low in the DOM (the rename; Medium gone from every one of the eight rows' options)": {
+    "pass": true,
+    "detail": "[\"0:Normal\",\"1:High\",\"2:Low\"]"
+  },
+  "(§5) AA measured — the label text keeps 4.5:1+ on every tinted ground (light theme)": {
+    "pass": true,
+    "detail": "H 10.45:1 · N 11.00:1 · L 12.09:1"
+  },
+  "(§5) the summary chips read the Normal wording": {
+    "pass": true,
+    "detail": "8 of 10 files download · 6 Normal · 1 High · 1 Low"
+  },
+  "(§5) the picked row's button flips to the High tint class (the live sync)": {
+    "pass": true,
+    "detail": ""
+  },
+  "(§7) .tf-row.dl computed — the 8% accent wash + the inset 3px accent edge, absent on the waiting neighbour": {
+    "pass": true,
+    "detail": "dl color(srgb 0.156863 0.486274 0.301961 / 0.08) · wait rgba(0, 0, 0, 0)"
+  },
+  "(§7) the downloading name at full --text contrast, the glyph on its deeper accent backdrop": {
+    "pass": true,
+    "detail": "name rgb(46, 52, 47) · glyph-bg color(srgb 0.156863 0.486275 0.301961 / 0.12)"
+  },
+  "(§8) #brand-ver shows EXACTLY the state's version, faded --faint 11px, inside the drag region": {
+    "pass": true,
+    "detail": "0.13.13 (preview) · rgb(116, 122, 114) · 11px"
+  },
+  "(§9) the list's max-height −20% — min(37vh, 304px) computes": {
+    "pass": true,
+    "detail": "computed 259px"
+  },
+  "(§9) the seeded fixture scrolls (scrollHeight > clientHeight)": {
+    "pass": true,
+    "detail": "340 > 259 (8 rows)"
+  },
+  "(§5) AA measured on the dark theme too — the tints hold the ratio": {
+    "pass": true,
+    "detail": "H 11.25:1 · N 10.36:1 · L 11.99:1"
+  },
+  "(§5/§7) the three dark grounds distinct + the dl wash visible on dark": {
+    "pass": true,
+    "detail": "H color(srgb 0.227059 0.174118 0.168627) · N color(srgb 0.241961 0.201176 0.165098) · L rgb(43, 43, 43) · dl color(srgb 0.211765 0.654902 0.396078 / 0.08)"
+  },
+  "(§6.1) the DEFAULT view of an untouched torrent is the natural filename order (E01 first — the smart default), not the manifest order": {
+    "pass": true,
+    "detail": "2,0,5,7,3,1,9,6 vs 2,0,5,7,3,1,9,6"
+  },
+  "(§6.3) Files ↑ engages — the accent handle, aria-sort=ascending, the reset chip appears, the arrangement is the natural order": {
+    "pass": true,
+    "detail": "{\"nameBtn\":\"tf-sort on\",\"aria\":\"ascending\",\"resetHidden\":false,\"live\":\"Sorted by filename\",\"sizeBtn\":\"tf-sort\",\"writes\":0}"
+  },
+  "(§6.3) the second click reverses — the natural order mirrored, aria-sort=descending": {
+    "pass": true,
+    "detail": "6,9,1,3,7,5,0,2 · aria descending"
+  },
+  "(§6.3) the size handle sorts smallest-first and CLEARS the files handle — one sort at a time": {
+    "pass": true,
+    "detail": "3,5,9,1,7,6,2,0 · size ascending · files none"
+  },
+  "(§6.3) the second size click flips to largest-first": {
+    "pass": true,
+    "detail": "0,2,6,7,1,9,5,3"
+  },
+  "(§6.4) the reset restores the default view, hides the chip, announces — and set_torrent_files was NEVER fired by a sort click": {
+    "pass": true,
+    "detail": "2,0,5,7,3,1,9,6 · live \"Default sorting\" · writes 0"
+  },
+  "(§6.5) the drag while sorted fires exactly ONE set_torrent_files with the ENGINE-order splice math (the padded full write)": {
+    "pass": true,
+    "detail": "from file 0 onto 7 → write 1,2,3,5,6,7,0,9,4,8 (engine 1,2,3,5,6,7,0,9)"
+  },
+  "(§6.5) the live region announces the ENGINE position, and the sorted VIEW keeps its arrangement (the rows didn't jump)": {
+    "pass": true,
+    "detail": "\"Moved Terra.Nova.S01E02.1080p.mkv to position 7\" · view unchanged true"
+  },
+  "(§6.1) a tier change while sorted writes the ENGINE order — the sorted view is never baked into the engine": {
+    "pass": true,
+    "detail": "order 1,2,3,5,6,7,0,9 · engine 1,2,3,5,6,7,0,9"
+  },
+  "(§6.1) after the drag the default view IS the (now custom) engine order — the authority never blurs": {
+    "pass": true,
+    "detail": "1,2,3,5,6,7,0,9 vs engine 1,2,3,5,6,7,0,9"
+  }
+}
