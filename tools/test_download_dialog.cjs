@@ -947,7 +947,7 @@ console.log("Upstream mirror pack A holds (Session 21 §22: context-menu and \"a
   // mock UI shows the banner. The owner's second report §8: the mock's app
   // version became the REAL one (tauri.conf.json's, preview marker kept) —
   // the pin retired to the new truth, the update fixture re-based above it.
-  assert.ok(mock23.includes('version: "0.13.14 (preview)"'), "the mock's app version must read the real tauri.conf.json version with the preview marker (§8)");
+  assert.ok(mock23.includes('version: "0.13.15 (preview)"'), "the mock's app version must read the real tauri.conf.json version with the preview marker (§8)");
   assert.ok(mock23.includes('version: "0.14.0"'), "the mock's update version must read 0.14.0 — above the app version (Session 23's intent)");
   assert.ok(mock23.includes('"uptodate"') && mock23.includes('"updateerr"'), "the mock must drive the manual check's up-to-date and error outcomes (Session 23)");
   assert.ok(!mock23.includes("harshsinghsv"), "the mock must never point at the original repo (Session 23)");

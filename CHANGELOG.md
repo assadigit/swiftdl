@@ -4,7 +4,7 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.13.15] - 2026-12-27
 
 ### Fixed
 - **Only the file actually downloading reads as downloading.** The
@@ -1625,7 +1625,8 @@ uses [Semantic Versioning](https://semver.org/).
 [0.11.0]: https://github.com/assadigit/swiftdl/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/assadigit/swiftdl/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/assadigit/swiftdl/compare/v0.9.13...v0.10.0
-[Unreleased]: https://github.com/assadigit/swiftdl/compare/v0.13.14...HEAD
+[Unreleased]: https://github.com/assadigit/swiftdl/compare/v0.13.15...HEAD
+[0.13.15]: https://github.com/assadigit/swiftdl/compare/v0.13.14...v0.13.15
 [0.13.14]: https://github.com/assadigit/swiftdl/compare/v0.13.13...v0.13.14
 [0.13.13]: https://github.com/assadigit/swiftdl/compare/v0.13.12...v0.13.13
 [0.13.12]: https://github.com/assadigit/swiftdl/compare/v0.13.11...v0.13.12

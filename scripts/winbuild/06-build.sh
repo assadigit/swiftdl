@@ -50,7 +50,7 @@ export CFLAGS_x86_64_pc_windows_msvc="-DOPENSSL_NO_SSE2_FOR_TESTING"
 
 # the tag's exact source
 rm -rf /tmp/wbsrc && mkdir -p /tmp/wbsrc
-TAG="${1:-v0.13.14}"
+TAG="${1:-v0.13.15}"
 git -C /home/z/my-project/swiftdl archive "$TAG" | tar -x -C /tmp/wbsrc
 cd /tmp/wbsrc/app
 
