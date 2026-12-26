@@ -666,10 +666,18 @@ kbd {
 /* indeterminate: a band travels the track (clipped by the bar); no fill
    percentage exists anywhere on the row for this state; the clean-band
    idiom — flat var(--accent), never striped, never the gloss (the
-   window's 11.3 decision), the band's own travel unchanged */
+   window's 11.3 decision), the band's own travel unchanged.
+   The Torrent UX Fixes lane (spec §3.4): the not-yet-downloading
+   unknown-size band is RETIRED — it painted width: 100% at .35 opacity,
+   a full-track fill that read as 100% until the size landed and the bar
+   dropped to its real value (the owner's flash). An unknown size now
+   paints NO fill at all — the row's status text ("Connecting…",
+   "Starting…") carries the state; min-width: 0 overrides the .rbar i
+   3px sliver so nothing shows. The downloading band keeps its 30%
+   traveling form: it reads as activity, not progress. */
 .rbar.indet { overflow: hidden; }
 .rbar.dl.indet i { width: 30%; animation: indet-travel 1.3s ease-in-out infinite; box-shadow: none; }
-.rbar.indet:not(.dl) i { width: 100%; opacity: .35; }
+.rbar.indet:not(.dl) i { width: 0; min-width: 0; }
 @keyframes indet-travel { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
 
 /* The inline action slot (the owner's spec, superseding the old §4.4
@@ -1444,9 +1452,11 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 /* Reduced motion (spec §4.3) — the app's first guard, for the continuous
    progress animations this session adds or owns: the sheen and the glow come
    off the downloading fill (the green fill itself stays — a clear static
-   state), and the indeterminate band stops travelling and reads as a dim
-   full-track band (still never a percentage). The per-download window's
-   indeterminate segbar gets the same treatment.
+   state), and the indeterminate band stops travelling. The per-download
+   window's indeterminate segbar gets the same treatment.
+   The Torrent UX Fixes lane (spec §3.4) retires the old dim full-track
+   park: the band now parks at its own 30% width — a full-width park
+   read as a 100% fill the moment motion stopped.
    Session 10 — the row bar's striped crawl parks here (the window's own
    guard does the same for .dlw .segbar in download.css): MOTION stops, the
    static character stays — the striped fill and its restrained gloss are
@@ -1465,8 +1475,13 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
   .ins-bar.dl i::after { content: none; animation: none; }
   .ins-bar.dl i { box-shadow: none; }
   .row .rbar.dl:not(.indet) i { animation: none; }
-  .rbar.dl.indet i, .rbar.indet i { animation: none; width: 100%; opacity: .35; }
-  .segbar.indet i { animation: none; width: 100% !important; opacity: .35; }
+  /* The indeterminate bands park at their OWN width (30%), never the
+     full track (spec §3.4): a full-width park under this guard was a
+     second flash — the traveling band froze as a 100% fill the moment
+     a machine reported reduced motion. The not-downloading band needs
+     no line here: the base rule above already paints it nothing, and
+     at higher specificity than this block's old full-width line. */
+  .rbar.dl.indet i, .segbar.indet i { animation: none; }
   .rbar i { transition: none; }
   .modal[open] { animation: none; }
   .menu { animation: none; }

@@ -925,8 +925,10 @@ function meta(it: Item) {
 // emerald crawl (the window's living calibration, styles.css); paused
 // amber, failed red, queued neutral — all static, never animated; the
 // sheen/glow are retired for the row (the stripes are the surface).
-// Unknown total size → the indeterminate clean band (a clearly
-// indeterminate treatment, no invented %).
+// Unknown total size: downloading paints the 30% traveling band; every
+// other state paints NO fill at all (the retired full-width band read
+// as 100% until the size landed — the owner's flash, spec §3.4) — the
+// row's status text carries those states.
 // The bar's DOM is built once per shape (state, indeterminate) and updated
 // imperatively after that, so progress ticks move the fill through its CSS
 // transition instead of rebuilding it — the crawl would restart on every
@@ -1219,9 +1221,10 @@ function renderInspector() {
   // with gaps between them read as a broken/dashed bar on the 4px skin;
   // the segmentation detail belongs in the marks, not in splitting the
   // fill). segBar(null-mode) builds exactly one <i> fill + <b> marks at
-  // segment boundaries.
+  // segment boundaries. The fill's width is segBar's alone — the old
+  // `width = ""` reset before it was retired with the flash fix (an
+  // unset width on the block-level <i> fills the track; spec §3.4).
   if (it.size && (it.segments || []).length > 1) {
-    (bar.firstElementChild as HTMLElement).style.width = "";
     segBar(bar, null, undefined, pct(it));
     (it.segments || []).slice(1).forEach(([s]) => {
       if (s >= it.size!) return;

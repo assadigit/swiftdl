@@ -6,6 +6,37 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **The New download window now tells you what a magnet link is before
+  anyone shares it.** The moment the window opens, the link's own name
+  sits in the title field and its identity — "Magnet link · the short
+  hash · how many trackers" — sits under it, so you always know what
+  you were trying to download, even while the peers are still being
+  found. Until the details arrive, the Selected row honestly says
+  "Resolving…" instead of a bare dash.
+
+### Changed
+- **The finding-peers wait now visibly moves.** The spinner keeps
+  spinning even on systems that turn animations off (it is the one
+  essential exception — a frozen ring reads as a dead search), and the
+  wait line counts the seconds for you: "Finding peers who share it…
+  12 s".
+- **The Start download button becomes its own loading indicator while
+  SwiftDL+ asks the peers for the file list:** a soft green sweep
+  travels across the button until it resolves — never a fake percentage,
+  because peer discovery has no knowable duration — then the button
+  turns to the solid, clickable green and takes the focus.
+
+### Fixed
+- **A new download no longer flashes a 100% bar for a split second
+  before starting from zero.** While a download's size is still unknown
+  it shows no fill at all — the status text carries the state — and the
+  moment the size is known the bar starts at a true 0% and climbs from
+  there, never wider than the real progress. This holds on every
+  progress surface (the row, the per-download window, the inspector)
+  and under reduced-motion settings too, where the indeterminate band
+  used to freeze as a full-width fill that read as 100%.
+
 ## [0.13.10] - 2026-12-26
 
 ### Added

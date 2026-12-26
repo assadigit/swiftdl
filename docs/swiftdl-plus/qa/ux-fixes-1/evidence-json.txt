@@ -1,0 +1,221 @@
+{
+  "results": [
+    {
+      "name": "§3.3 the dn as the interim title",
+      "pass": true,
+      "detail": "Blender Open Movies Collection"
+    },
+    {
+      "name": "§3.3 the sub-line: the short hash + the tracker count",
+      "pass": true,
+      "detail": "Magnet link · dd8255ec · 2 trackers"
+    },
+    {
+      "name": "§3.3 'Selected' reads Resolving…",
+      "pass": true,
+      "detail": "Resolving…"
+    },
+    {
+      "name": "§3.1 the elapsed-seconds counter (the … N s form)",
+      "pass": true,
+      "detail": "Finding peers who share it… 3 s"
+    },
+    {
+      "name": "§3.2 the button stays disabled while probing",
+      "pass": true,
+      "detail": "true"
+    },
+    {
+      "name": "§3.2 the indeterminate sweep inside the button",
+      "pass": true,
+      "detail": "animation indet-travel"
+    },
+    {
+      "name": "the media state emulated",
+      "pass": true,
+      "detail": "true"
+    },
+    {
+      "name": "§3.1 the counter still counts under the guard",
+      "pass": true,
+      "detail": "Finding peers who share it… 3 s"
+    },
+    {
+      "name": "§3.1 the torrent-wait spinner exempted (still spinning)",
+      "pass": true,
+      "detail": "spin"
+    },
+    {
+      "name": "§3.2 the sweep parks at none under the guard",
+      "pass": true,
+      "detail": "none / 0"
+    },
+    {
+      "name": "§3.2 the button stays disabled under the guard",
+      "pass": true,
+      "detail": "true"
+    },
+    {
+      "name": "§3.3 the real torrent name replaces the dn",
+      "pass": true,
+      "detail": "Blender Open Movies Collection"
+    },
+    {
+      "name": "§3.3 the sub-line keeps the link's identity",
+      "pass": true,
+      "detail": "Magnet link · dd8255ec · 2 trackers"
+    },
+    {
+      "name": "§3.3 the real file count lands",
+      "pass": true,
+      "detail": "5 of 5 files · 9.40 GB / 5"
+    },
+    {
+      "name": "§3.2 the button enabled, the sweep gone",
+      "pass": true,
+      "detail": "false/false"
+    },
+    {
+      "name": "§3.2 the resolved button carries the focus",
+      "pass": true,
+      "detail": "true"
+    },
+    {
+      "name": "§3.2 no percentage ever appears on the button",
+      "pass": true,
+      "detail": "Start download"
+    },
+    {
+      "name": "§3.4 row: queued+unknown paints NO fill (the retired band)",
+      "pass": true,
+      "detail": "0% (r-bar rbar queued indet)"
+    },
+    {
+      "name": "§3.4 row: the unknown-downloading band is its 30% traveling form",
+      "pass": true,
+      "detail": "30% (r-bar rbar dl indet)"
+    },
+    {
+      "name": "§3.4 row: the first known-size paint reads ~0%",
+      "pass": true,
+      "detail": "0.62%"
+    },
+    {
+      "name": "§3.4 row: the climb reads real progress (~5%)",
+      "pass": true,
+      "detail": "5.08%"
+    },
+    {
+      "name": "§3.4 window: queued+unknown paints NO fill (the retired band)",
+      "pass": true,
+      "detail": "0% (segbar paused queued)"
+    },
+    {
+      "name": "§3.4 window: the unknown-downloading band is its 30% traveling form",
+      "pass": true,
+      "detail": "30% (segbar run indet)"
+    },
+    {
+      "name": "§3.4 window: the first known-size paint reads ~0%",
+      "pass": true,
+      "detail": "0.2%"
+    },
+    {
+      "name": "§3.4 window: the climb reads real progress (~5%)",
+      "pass": true,
+      "detail": "5.08%"
+    },
+    {
+      "name": "§3.4 row-reduced: queued+unknown paints NO fill (the retired band)",
+      "pass": true,
+      "detail": "0% (r-bar rbar queued indet)"
+    },
+    {
+      "name": "§3.4 row-reduced: the unknown-downloading band is its 30% traveling form",
+      "pass": true,
+      "detail": "30% (r-bar rbar dl indet)"
+    },
+    {
+      "name": "§3.4 row-reduced: the first known-size paint reads ~0%",
+      "pass": true,
+      "detail": "0.62%"
+    },
+    {
+      "name": "§3.4 row-reduced: the climb reads real progress (~5%)",
+      "pass": true,
+      "detail": "5.08%"
+    },
+    {
+      "name": "§3.4 window-reduced: queued+unknown paints NO fill (the retired band)",
+      "pass": true,
+      "detail": "0% (segbar paused queued)"
+    },
+    {
+      "name": "§3.4 window-reduced: the unknown-downloading band is its 30% traveling form",
+      "pass": true,
+      "detail": "30% (segbar run indet)"
+    },
+    {
+      "name": "§3.4 window-reduced: the first known-size paint reads ~0%",
+      "pass": true,
+      "detail": "0.2%"
+    },
+    {
+      "name": "§3.4 window-reduced: the climb reads real progress (~5%)",
+      "pass": true,
+      "detail": "5.08%"
+    },
+    {
+      "name": "§3.4 the row's band advances (motion, not a static fill)",
+      "pass": true,
+      "detail": "true"
+    },
+    {
+      "name": "§3.4 the reduced-motion band parks (never travels)",
+      "pass": true,
+      "detail": "false"
+    },
+    {
+      "name": "§3.4 the inspector: queued+unknown paints no fill",
+      "pass": true,
+      "detail": "0%"
+    },
+    {
+      "name": "§3.4 the inspector: the size-landed paint reads 0%",
+      "pass": true,
+      "detail": "3px / 0%"
+    }
+  ],
+  "trace": [
+    "\n== the magnet phase (normal motion) ==",
+    "{\"title\":\"Blender Open Movies Collection\",\"sub\":\"Magnet link · dd8255ec · 2 trackers\",\"selected\":\"Resolving…\",\"wait\":\"Finding peers who share it… 3 s\",\"btnDisabled\":true,\"btnProbing\":true,\"sweep\":\"indet-travel\"}",
+    "\n== the magnet phase (prefers-reduced-motion: reduce) ==",
+    "{\"media\":true,\"wait\":\"Finding peers who share it… 3 s\",\"btnDisabled\":true,\"sweepAnim\":\"none\",\"sweepOpacity\":\"0\",\"spinAnim\":\"spin\"}",
+    "\n== the resolved window ==",
+    "{\"name\":\"Blender Open Movies Collection\",\"sub\":\"Magnet link · dd8255ec · 2 trackers\",\"selected\":\"5 of 5 files · 9.40 GB\",\"files\":5,\"btnDisabled\":false,\"btnProbing\":false,\"focused\":true,\"btnText\":\"Start download\"}",
+    "\n== the creation-sequence trace (the row + the inspector, reduced=false) ==",
+    "s0 queued/unknown: row {\"cls\":\"r-bar rbar queued indet\",\"track\":482,\"fill\":0,\"pct\":0} insp {\"cls\":\"ins-bar rbar queued indet\",\"track\":279,\"fill\":0,\"pct\":0,\"pctText\":\"\"}",
+    "s1 downloading/unknown (the 30% band): row {\"cls\":\"r-bar rbar dl indet\",\"track\":482,\"fill\":144.59,\"pct\":30} insp {\"cls\":\"ins-bar rbar dl indet\",\"track\":279,\"fill\":83.69,\"pct\":30,\"pctText\":\"\"}",
+    "band transform moving: advancing",
+    "s2 size-landed (the first known-size paint): row {\"cls\":\"r-bar rbar dl\",\"track\":482,\"fill\":3,\"pct\":0.62} insp {\"cls\":\"ins-bar rbar dl\",\"track\":279,\"fill\":3,\"pct\":1.08,\"pctText\":\"0%\"}",
+    "s3 climbing (~5%): row {\"cls\":\"r-bar rbar dl\",\"track\":482,\"fill\":24.47,\"pct\":5.08} insp {\"cls\":\"ins-bar rbar dl\",\"track\":279,\"fill\":14.16,\"pct\":5.07,\"pctText\":\"5%\"}",
+    "\n== the creation-sequence trace (the window segbar, reduced=false) ==",
+    "s0 queued/unknown: segbar {\"cls\":\"segbar paused queued\",\"track\":1000,\"fill\":0,\"pct\":0}",
+    "s1 downloading/unknown (the 30% band): segbar {\"cls\":\"segbar run indet\",\"track\":1000,\"fill\":300,\"pct\":30}",
+    "band transform moving: advancing",
+    "s2 size-landed (the first known-size paint): segbar {\"cls\":\"segbar run\",\"track\":1000,\"fill\":1.95,\"pct\":0.2}",
+    "s3 climbing (~5%): segbar {\"cls\":\"segbar run\",\"track\":1000,\"fill\":50.78,\"pct\":5.08}",
+    "\n== the creation-sequence trace (the row + the inspector, reduced=true) ==",
+    "s0 queued/unknown: row {\"cls\":\"r-bar rbar queued indet\",\"track\":482,\"fill\":0,\"pct\":0} insp {\"cls\":\"ins-bar rbar queued indet\",\"track\":279,\"fill\":0,\"pct\":0,\"pctText\":\"\"}",
+    "s1 downloading/unknown (the 30% band): row {\"cls\":\"r-bar rbar dl indet\",\"track\":482,\"fill\":144.59,\"pct\":30} insp {\"cls\":\"ins-bar rbar dl indet\",\"track\":279,\"fill\":83.69,\"pct\":30,\"pctText\":\"\"}",
+    "band transform parked: identical",
+    "s2 size-landed (the first known-size paint): row {\"cls\":\"r-bar rbar dl\",\"track\":482,\"fill\":3,\"pct\":0.62} insp {\"cls\":\"ins-bar rbar dl\",\"track\":279,\"fill\":3,\"pct\":1.08,\"pctText\":\"0%\"}",
+    "s3 climbing (~5%): row {\"cls\":\"r-bar rbar dl\",\"track\":482,\"fill\":24.47,\"pct\":5.08} insp {\"cls\":\"ins-bar rbar dl\",\"track\":279,\"fill\":14.16,\"pct\":5.07,\"pctText\":\"5%\"}",
+    "\n== the creation-sequence trace (the window segbar, reduced=true) ==",
+    "s0 queued/unknown: segbar {\"cls\":\"segbar paused queued\",\"track\":1000,\"fill\":0,\"pct\":0}",
+    "s1 downloading/unknown (the 30% band): segbar {\"cls\":\"segbar run indet\",\"track\":1000,\"fill\":300,\"pct\":30}",
+    "band transform parked: identical",
+    "s2 size-landed (the first known-size paint): segbar {\"cls\":\"segbar run\",\"track\":1000,\"fill\":1.95,\"pct\":0.2}",
+    "s3 climbing (~5%): segbar {\"cls\":\"segbar run\",\"track\":1000,\"fill\":50.78,\"pct\":5.08}"
+  ]
+}

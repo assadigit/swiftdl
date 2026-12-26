@@ -314,6 +314,20 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 .d-foot { display: flex; align-items: center; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
 .d-foot .btn { height: 42px; padding: 0 20px; border-radius: 11px; }
 .d-foot .btn.primary { padding: 0 24px; font-weight: 600; }
+/* The Start button as its own loading container while the torrent is
+   probed (spec §3.2): an indeterminate green sweep — the same
+   indet-travel band the bars use — travels the button's own green
+   ground, so the wait reads as progress being made. No percentage
+   ever: peer discovery has no knowable duration, so the treatment is
+   the sweep, never a fill fraction. The button keeps its disabled
+   state the whole time (opacity restored — the .btn:disabled 40% wash
+   would mute the sweep out of existence). */
+.d-foot .btn.primary.probing { position: relative; overflow: hidden; opacity: 1; }
+.d-foot .btn.primary.probing::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 30%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .32), transparent);
+  animation: indet-travel 1.3s ease-in-out infinite;
+}
 /* Session 14.1 (DECISIONS #47): the armed cancel confirms in the
    standard vibrant red the owner asked for — #DC2626, one token in both
    themes (white label 4.83:1) — instead of the muted brick/salmon
@@ -349,8 +363,16 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
    emerald striped fill and the restrained sheen are lighting, not
    movement, so a machine with OS animations off still shows the
    concept's character, frozen (spec §6: the same emerald striped fill
-   as a static pattern). The styles.css guard already parks the
-   indeterminate band (full-track, dim). */
+   as a static pattern). The styles.css guard parks the indeterminate
+   band at its own width (spec §3.4 — never the full track).
+   The Torrent UX Fixes lane (spec §3.1): the finding-peers spinner is
+   the one EXEMPTION — an essential status indicator (WCAG 2.3.3:
+   essential-activity), scoped to the torrent wait state alone, because
+   a frozen ring reads as a dead search. The Start button's sweep is
+   decorative next to it and parks at none: the elapsed-seconds counter
+   carries that liveness with no animation at all. */
 @media (prefers-reduced-motion: reduce) {
   .dlw .segbar.run:not(.indet) i { animation: none; }
+  .t-wait .spinner { animation: spin .7s linear infinite; }
+  .d-foot .btn.primary.probing::after { animation: none; opacity: 0; }
 }

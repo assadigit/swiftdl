@@ -1,0 +1,37 @@
+{
+  "spinner-normal": {
+    "diff": 13353,
+    "size": [
+      54,
+      54
+    ]
+  },
+  "spinner-reduced": {
+    "diff": 13353,
+    "size": [
+      54,
+      54
+    ]
+  },
+  "magnet-phase.png": {
+    "size": [
+      1376,
+      724
+    ],
+    "non-white": 0.9987
+  },
+  "magnet-phase-reduced.png": {
+    "size": [
+      1376,
+      724
+    ],
+    "non-white": 0.9986
+  },
+  "magnet-resolved.png": {
+    "size": [
+      1376,
+      1016
+    ],
+    "non-white": 0.9987
+  }
+}

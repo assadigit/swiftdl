@@ -9,6 +9,7 @@ const src = {
   mock: read("app/ui/src/mock.ts"),
   html: read("app/ui/index.html"),
   css: read("app/ui/src/styles.css"),
+  downloadCss: read("app/ui/src/download.css"),
   util: read("app/ui/src/util.ts"),
   download: read("app/ui/src/download.ts"),
   torrent: read("app/src-tauri/src/torrent.rs"),
@@ -83,6 +84,33 @@ ok("main.ts: reads the toggle", /\$\("set-clear-confirm"\)\.checked = !!s\.confi
 ok("main.ts: writes the toggle", /confirmClearCompleted: \$\("set-clear-confirm"\)\.checked,/.test(src.main));
 ok("main.ts: the no-confirm branch — same remove, files stay, not-downloaded untouched", /if \(!settings\(\)\.confirmClearCompleted\) \{\s*\n\s*call\("remove", \{ ids: items\.map\(\(i\) => i\.id\), deleteFiles: false \}\);/.test(src.main));
 ok("mock.ts: the settings fixture carries it", /confirmClearCompleted: false/.test(src.mock));
+
+console.log("torrent ux fixes — the finding-peers motion (§3.1)");
+ok("download.css: the essential-status spinner exemption, scoped to the torrent wait", /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.t-wait \.spinner \{ animation: spin \.7s linear infinite; \}/.test(src.downloadCss));
+ok("download.ts: the elapsed-seconds counter (mediaView's pattern)", /const started = Date\.now\(\);\s*\n\s*const tick = setInterval\(/.test(src.download) && /Finding peers who share it… \$\{s\} s/.test(src.download));
+ok("download.ts: the counter stops when the probe settles", /finally \{[\s\S]*?clearInterval\(tick\);[\s\S]*?classList\.remove\("probing"\);/.test(src.download));
+
+console.log("torrent ux fixes — the Start button as a loading container (§3.2)");
+ok("download.ts: the sweep rides the disabled Start button from the first paint", /class="btn primary probing" id="c-start" disabled/.test(src.download));
+ok("download.ts: the sweep stops on resolve AND failure (the finally path)", /\$\("c-start"\)\.classList\.remove\("probing"\);/.test(src.download));
+ok("download.css: the sweep is the indet-travel band — never a fill fraction", /\.d-foot \.btn\.primary\.probing::after[\s\S]*?animation: indet-travel 1\.3s ease-in-out infinite;/.test(src.downloadCss) && !/c-start"\)\.textContent/.test(src.download));
+ok("download.css: the sweep parks under the guard — the counter carries the liveness", /\.d-foot \.btn\.primary\.probing::after \{ animation: none; opacity: 0; \}/.test(src.downloadCss));
+
+console.log("torrent ux fixes — the magnet details (§3.3)");
+ok("download.ts: the magnet parsed client-side on arrival (dn/xt/tr)", /const q = inc\.url\.slice\(inc\.url\.indexOf\("\?"\) \+ 1\);/.test(src.download) && /vals\("dn"\)/.test(src.download) && /vals\("tr"\)/.test(src.download));
+ok("download.ts: xt→urn:btih:→ the short hash, first 8 chars", /\^urn:btih:\/i\.exec\(v\) \? v\.slice\(9\) : ""/.test(src.download) && /\.slice\(0, 8\)/.test(src.download));
+ok("download.ts: a malformed escape drops the fact, never the window", /catch \{ return ""; \}/.test(src.download));
+ok("download.ts: the dn rides .value/.title — untrusted text never interpolated", /\$\("c-name"\)\.value = magnetFacts\.dn; \$\("c-name"\)\.title = magnetFacts\.dn;/.test(src.download));
+ok("download.ts: 'Untitled magnet' when the link names nothing", /placeholder="\$\{magnet \? "Untitled magnet" : "Reading the torrent…"\}"/.test(src.download));
+ok("download.ts: the sub-line — the esc'd short hash and the tracker count", /· \$\{esc\(magnetFacts!\.hash\)\}/.test(src.download) && /tracker\$\{magnetFacts!\.trackers === 1 \? "" : "s"\}/.test(src.download));
+ok("download.ts: 'Selected' reads Resolving… until the metadata lands", /id="t-sel"><span class="muted">Resolving…<\/span>/.test(src.download));
+
+console.log("torrent ux fixes — the flash fix (§3.4)");
+ok("styles.css: the full-width unknown-size band retired — no fill at all", /\.rbar\.indet:not\(\.dl\) i \{ width: 0; min-width: 0; \}/.test(src.css) && !/\.rbar\.indet:not\(\.dl\) i \{ width: 100%/.test(src.css));
+ok("styles.css: the downloading band keeps its 30% traveling form", /\.rbar\.dl\.indet i \{ width: 30%; animation: indet-travel 1\.3s ease-in-out infinite;/.test(src.css));
+ok("styles.css: the guard parks the bands at their own width, never the full track", /\.rbar\.dl\.indet i, \.segbar\.indet i \{ animation: none; \}/.test(src.css) && !/width: 100% !important; opacity: \.35/.test(src.css));
+ok("main.ts: the inspector's width=\"\" reset retired (an unset block-level i fills the track)", !/style\.width = "";/.test(src.main));
+ok("download.ts: the segbar rebuilds on the indeterminate flip — no band→fill transition", /if \(\(bar\.dataset\.indet === "1"\) !== indet\) \{ bar\.dataset\.indet = indet \? "1" : ""; bar\.innerHTML = ""; \}/.test(src.download));
 
 console.log(`\n${n - bad}/${n} contract asserts pass`);
 process.exit(bad ? 1 : 0);

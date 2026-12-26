@@ -5774,3 +5774,83 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     diff for motion, the creation-sequence fill-width trace for the
     flash) + VLM rounds per session. Records: PROGRESS the session
     entry, NEXT-SESSION rewritten with the Session A kickoff.
+
+107. **The Torrent UX Fixes Session A accepted — the New download
+    window answers and moves, the flash is dead (2026-12-26, the
+    eleventh-recycle sandbox).** Spec §3, all four items, UI-layer only
+    (download.ts / main.ts / the CSS + the mock's QA knobs); engine,
+    RPC/MCP, extension, identifiers untouched; the inert-until-used
+    invariant pinned (its two tests green in the unchanged 166+16).
+    **(a) §3.1 the motion:** the `.t-wait .spinner` exemption under the
+    reduced-motion guard — an essential status indicator (WCAG 2.3.3),
+    scoped to the torrent wait state alone (specificity (0,2,0) beats
+    the guard's (0,1,0) kill, no !important needed) — plus the
+    elapsed-seconds counter in mediaView's exact pattern ("Finding peers
+    who share it… N s"), a liveness cue that needs no animation setting;
+    the button's sweep is NOT exempt (decorative next to the counter)
+    and parks at `animation: none; opacity: 0` under the guard. QA
+    proves motion by computation: two spinner frames 300 ms apart
+    pixel-diffed — non-zero under BOTH media states. **(b) §3.2 the
+    button:** the probing sweep rides `.d-foot
+    .btn.primary.probing::after` (width 30%, the indet-travel keyframes
+    reused verbatim — no new animation language), the button keeps its
+    disabled attribute the whole time but its green ground (opacity
+    restored from the .btn:disabled 40% wash, else the sweep reads at
+    half strength — the VLM round recorded the resulting look, a solid
+    green button with a traveling highlight, as design, not defect);
+    on resolve it becomes the solid enabled focused primary (the
+    existing focus call); on failure the finally path strips the class
+    and the plain disabled state returns; NO percentage ever (the
+    label never leaves "Start download" — asserted). **(c) §3.3 the
+    magnet details:** dn/xt/tr parsed client-side on arrival by hand
+    (split on &, NOT URLSearchParams — a "+" in a dn stays a literal
+    plus, form-decoding is not magnet's convention; percent-decoding
+    per value with a per-value try/catch — a malformed escape drops the
+    fact, never the window). The dn rides the input's .value/.title
+    (property assignments, injection-safe by construction, the same
+    idiom info.name already uses — so no esc() is due on it; the esc
+    rule applies where HTML is interpolated, and the sub-line's hash is
+    esc()d). Interpretations recorded: "Untitled magnet" is the
+    PLACEHOLDER (a value could never be submitted — Start is disabled
+    until resolve — but the placeholder keeps the field honestly
+    empty); the sub-line's hash+trackers STAY after resolve (they are
+    the link's own identity, true before and after; only the interim
+    dn gives way to the real name); "Resolving…" covers both the magnet
+    and the .torrent-file wait (both are resolving metadata). The mock
+    fixture magnet was rewritten to the honest form for the new parse:
+    dn percent-encoded with %20 (was `+`-encoded), two tr= params, the
+    btih unchanged. **(d) §3.4 the flash:** the not-downloading
+    unknown-size band is retired by REPLACEMENT, not deletion
+    (`.rbar.indet:not(.dl) i { width: 0; min-width: 0 }` — deleting the
+    rule would leave the block-level `<i>` width:auto, which fills the
+    track: the original bug's mechanism, so the zero is load-bearing);
+    the downloading band keeps its 30% travel; the reduced-motion guard
+    now parks both bands (row + segbar) at their OWN width instead of
+    `width: 100%` (the old park was a second flash on
+    reduced-motion machines); the window segbar rebuilds its fill on
+    the indeterminate flip (`bar.dataset.indet`) so the reused `<i>`
+    and its .45 s width transition can never animate 30%→1% (wider
+    than real for the transition's whole run); the inspector's
+    `style.width = ""` reset line is retired outright (redundant before
+    segBar and a footgun — the unset-width-fills-the-track risk the
+    spec named); the row's updateBar needed no change (its key change
+    already rebuilds the fill). QA: the `?flash=trace` creation-
+    sequence knob (boot → t700 downloading-unknown → t1500 size at
+    0.19% → t2300 5.08%, the mock's step loop frozen for the trace's
+    lifetime so the series is deterministic), DOM-measured on all
+    three surfaces × both media states: queued+unknown paints 0 (was
+    the 100%-reading band), first known-size paint 0.62%/3 px "0%"/
+    0.2%, the climb exact at 5.08%, the band 30% (advancing normally,
+    parked identically under the guard — never 100%). **(e) The QA
+    lane `qa/ux-fixes-1/` opened** (the house shape): 37/37 in-page +
+    5/5 PIL + VLM round 1 17/17 PASS (the one note — the probing
+    button reads solid green — recorded as §3.2's design). Two finds
+    of the run, both fixed: the hash slice off-by-one (`urn:btih:` is
+    9 chars — `slice(8)` leaked a leading colon; the harness's text
+    assert caught it before the VLM did), and the Playwright trap (a
+    rotating spinner has no stable bounding box, so element
+    screenshots retry until detach — clip-based page screenshots are
+    the recorded workaround). Contract asserts 51 → 70. CHANGELOG
+    [Unreleased] opened with the four user-facing lines (Added/Changed/
+    Fixed). Records: TEST-RESULTS the Session A table, PROGRESS the
+    session entry, NEXT-SESSION rewritten for Session B.

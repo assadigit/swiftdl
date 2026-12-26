@@ -160,6 +160,28 @@ declare global { interface Window { __video?: unknown } }
     }
   }
 
+  // The Torrent UX Fixes lane (spec §3.4 QA): the creation-sequence trace.
+  // A download is born queued with NO size yet (the HTTP response or the
+  // magnet's metadata still on the way), goes downloading still unknown,
+  // then the size lands at ~1% and climbs — every step emitting so the QA
+  // lane can DOM-measure the fill width at each paint. The retired
+  // full-width band used to read as 100% at the first of these steps (the
+  // owner's flash). The step loop is frozen for the trace's lifetime: the
+  // scripted events are the only movement, so the series is deterministic.
+  const flashTrace = !VIDEO && new URLSearchParams(location.search).get("flash") === "trace";
+  if (flashTrace) {
+    items.length = 0;
+    sims.clear();
+    const it = item("ubuntu-27.04-beta-desktop-amd64.iso", 0, "queued", 0);
+    it.url = "https://releases.example.com/27.04/ubuntu-27.04-beta-desktop-amd64.iso";
+    it.path = `${dirFor(it.category)}\\ubuntu-27.04-beta-desktop-amd64.iso`;
+    items.push(it);
+    const step1 = () => emit("downloads", clone());
+    setTimeout(() => { Object.assign(it, { status: "downloading", connections: 3 }); step1(); }, 700);
+    setTimeout(() => { Object.assign(it, { size: 512 * MB, downloaded: MB, remaining: [[MB, 512 * MB]], segments: [[0, MB, 512 * MB]] }); step1(); }, 1500);
+    setTimeout(() => { Object.assign(it, { downloaded: 26 * MB, remaining: [[26 * MB, 512 * MB]], segments: [[0, 26 * MB, 512 * MB]] }); step1(); }, 2300);
+  }
+
   // Session 2 (queue-control pack): ?queue=… previews the toolbar's states
   // for the QA captures, the way ?noext/?updateerr preview their cases —
   // paused (the manual hold on, its work settled), scheduled (a one-shot
@@ -277,6 +299,7 @@ declare global { interface Window { __video?: unknown } }
   }
 
   function step() {
+    if (flashTrace) return; // the scripted creation sequence owns the page
     const limit = settings.speedLimitKib * 1024;
     const active = items.filter((i) => i.status === "downloading");
     for (const it of items) {
@@ -464,7 +487,7 @@ declare global { interface Window { __video?: unknown } }
     }),
     open_store: () => {}, open_extensions_page: () => {}, open_log: () => {},
     get_item: ({ id }) => JSON.parse(JSON.stringify(items.find((i) => i.id === id) || null)),
-    confirm_info: () => (location.search.includes("torrent") ? { url: "magnet:?xt=urn:btih:dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c&dn=Blender+Open+Movies", filename: "" } : VIDEO && !location.search.includes("yt") ? { url: "https://releases.ubuntu.com/26.04.1/ubuntu-26.04.1-desktop-amd64.iso", filename: "", referrer: "https://ubuntu.com/download/desktop" } : location.search.includes("yt") ? { url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ", filename: "" } : { url: "https://cdn.example.net/releases/Obsidian-2.4.1-setup.exe", filename: "", referrer: "https://obsidian.example.net/download" }),
+    confirm_info: () => (location.search.includes("torrent") ? { url: "magnet:?xt=urn:btih:dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c&dn=Blender%20Open%20Movies%20Collection&tr=udp%3A%2F%2Ftracker.example.com%3A1337&tr=udp%3A%2F%2Ftracker2.example.org%3A80", filename: "" } : VIDEO && !location.search.includes("yt") ? { url: "https://releases.ubuntu.com/26.04.1/ubuntu-26.04.1-desktop-amd64.iso", filename: "", referrer: "https://ubuntu.com/download/desktop" } : location.search.includes("yt") ? { url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ", filename: "" } : { url: "https://cdn.example.net/releases/Obsidian-2.4.1-setup.exe", filename: "", referrer: "https://obsidian.example.net/download" }),
     forget_confirm: () => {}, probe_note: () => null, set_url: () => {},
     // Session 3 (queue-control pack): the reorder semantics of the Rust
     // manager — only waiting downloads move, the position is 0-based
@@ -629,7 +652,10 @@ declare global { interface Window { __video?: unknown } }
       emit("downloads", clone());
     },
     probe_torrent: async () => {
-      if (!VIDEO) await new Promise((r) => setTimeout(r, 1200));
+      // ?slow stretches the probe (the QA's magnet-phase capture): five
+      // seconds is enough for the elapsed-seconds counter to reach its
+      // "… 4 s" form and for the two spinner frames 300 ms apart.
+      if (!VIDEO) await new Promise((r) => setTimeout(r, location.search.includes("slow") ? 5200 : 1200));
       return { name: "Blender Open Movies Collection", size: 9.4 * GB, files: [
         { path: "Big Buck Bunny/big_buck_bunny_1080p.mp4", size: 3.1 * GB }, { path: "Big Buck Bunny/subtitles/en.srt", size: 42 * 1024 },
         { path: "Sintel/sintel_1080p.mkv", size: 2.6 * GB }, { path: "Tears of Steel/tears_of_steel_1080p.mov", size: 3.7 * GB },

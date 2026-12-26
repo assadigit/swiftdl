@@ -247,19 +247,51 @@ async function mediaView(token: number, inc: Incoming, settings: Settings, heade
 async function torrentView(token: number, inc: Incoming, settings: Settings, headers: Header[]) {
   let dir = settings.downloadDir, info: TorrentInfo | null = null;
   const magnet = inc.url.startsWith("magnet:");
+  // The magnet's own facts, parsed client-side on arrival (spec §3.3): the
+  // dn display name, the btih hash and the tracker count are all IN the
+  // link, so the window answers "what was I trying to download?" before
+  // any peer is found. The query is split by hand, not URLSearchParams —
+  // a "+" in a dn is a plus, not a space — and a malformed percent escape
+  // just drops the fact, never the window. A magnet's dn is untrusted
+  // text: it only ever rides .value/.title, never an HTML interpolation.
+  const magnetFacts = (() => {
+    if (!magnet) return null;
+    const q = inc.url.slice(inc.url.indexOf("?") + 1);
+    const vals = (k: string) => q.split("&").filter((p) => p.startsWith(k + "=")).map((p) => p.slice(k.length + 1));
+    const dec = (s: string) => { try { return decodeURIComponent(s); } catch { return ""; } };
+    const hash = (vals("xt").map((v) => /^urn:btih:/i.exec(v) ? v.slice(9) : "").find(Boolean) || "").slice(0, 8);
+    return { dn: dec(vals("dn")[0] || ""), hash, trackers: vals("tr").length };
+  })();
+  // The sub-line beside the name: the link's own identity, true from the
+  // first paint and after the metadata lands alike.
+  const sub = magnet
+    ? `Magnet link${magnetFacts!.hash ? ` · ${esc(magnetFacts!.hash)}` : ""}${magnetFacts!.trackers ? ` · ${magnetFacts!.trackers} tracker${magnetFacts!.trackers === 1 ? "" : "s"}` : ""}`
+    : "Torrent";
   view.innerHTML = `
-    <div class="d-head"><span class="tile">${glyph("Compressed")}</span><div class="d-name"><input id="c-name" spellcheck="false" placeholder="${magnet ? "Asking peers for the details…" : "Reading the torrent…"}" readonly><div class="d-sub"><span class="st">${magnet ? "Magnet link" : "Torrent"}</span></div></div></div>
-    <div class="t-files" id="t-files"><div class="t-wait"><span class="spinner"></span><span class="muted">${magnet ? "Finding peers who share it. This can take a few seconds." : "Reading the file list…"}</span></div></div>
+    <div class="d-head"><span class="tile">${glyph("Compressed")}</span><div class="d-name"><input id="c-name" spellcheck="false" placeholder="${magnet ? "Untitled magnet" : "Reading the torrent…"}" readonly><div class="d-sub"><span class="st">${sub}</span></div></div></div>
+    <div class="t-files" id="t-files"><div class="t-wait"><span class="spinner"></span><span class="muted" id="t-wait-text">${magnet ? "Finding peers who share it. This can take a few seconds." : "Reading the file list…"}</span></div></div>
     <div class="d-fields">
-      <div class="f-row"><span class="f-k">Selected</span><span class="f-v" id="t-sel">—</span></div>
+      <div class="f-row"><span class="f-k">Selected</span><span class="f-v" id="t-sel"><span class="muted">Resolving…</span></span></div>
       <div class="f-row"><span class="f-k">Save to</span><span class="f-v"><span class="path" id="c-dir" title=""></span><button class="btn sm" id="c-browse">Change</button></span></div>
     </div>
     <div class="d-foot">
       <button class="btn" id="c-later" disabled>Download later</button>
       <span class="grow"></span>
       <button class="btn" id="c-cancel">Cancel</button>
-      <button class="btn primary" id="c-start" disabled>Start download</button>
+      <button class="btn primary probing" id="c-start" disabled>Start download</button>
     </div>`;
+  if (magnetFacts?.dn) { $("c-name").value = magnetFacts.dn; $("c-name").title = magnetFacts.dn; }
+  // The wait line's seconds-so-far counter (mediaView's pattern, spec §3.1):
+  // a liveness cue that depends on no animation setting.
+  const started = Date.now();
+  const tick = setInterval(() => {
+    const el = document.getElementById("t-wait-text");
+    if (!el) return;
+    const s = Math.round((Date.now() - started) / 1000);
+    el.textContent = magnet
+      ? s < 3 ? "Finding peers who share it. This can take a few seconds." : `Finding peers who share it… ${s} s`
+      : s < 3 ? "Reading the file list…" : `Reading the file list… ${s} s`;
+  }, 500);
   const setDir = (d: string) => { dir = d; $("c-dir").textContent = d; $("c-dir").title = d; };
   setDir(dir);
   const chosen = (): number[] => [...view.querySelectorAll<HTMLInputElement>(".t-file input[data-i]:checked")].map((c) => Number(c.dataset.i));
@@ -272,6 +304,7 @@ async function torrentView(token: number, inc: Incoming, settings: Settings, hea
   try {
     info = await invoke("probe_torrent", { url: inc.url, headers });
     $("c-name").value = info.name;
+    $("c-name").title = info.name;
     const many = info.files.length > 1;
     $("t-files").innerHTML = (many ? `<label class="t-file t-allrow"><input type="checkbox" id="t-all" checked><span>All files</span><span class="muted">${bytes(info.size)}</span></label>` : "") +
       info.files.map((f, i) => `<label class="t-file"><input type="checkbox" data-i="${i}" checked><span title="${esc(f.path)}">${esc(f.path)}</span><span class="muted">${bytes(f.size)}</span></label>`).join("");
@@ -283,6 +316,12 @@ async function torrentView(token: number, inc: Incoming, settings: Settings, hea
     $("c-start").focus();
   } catch (e) {
     $("t-files").innerHTML = `<div class="t-wait"><span class="err">${esc(String(e))}</span></div>`;
+  } finally {
+    // The probe is over either way: the counter stops, the sweep stops, the
+    // button settles — solid green and enabled when files came back, the
+    // plain disabled state when they didn't (spec §3.2).
+    clearInterval(tick);
+    $("c-start").classList.remove("probing");
   }
   $("c-browse").onclick = async () => { const d = await invoke("pick_folder", { start: dir }); if (d) setDir(d); };
   $("c-cancel").onclick = () => { invoke("forget_confirm", { token }); $("w-close").click(); };
@@ -380,7 +419,14 @@ function render() {
   // `queued` rides along `paused` (the window's state machine has no queued
   // card): download.css gives it the neutral waiting treatment the spec's
   // state table asks for, instead of paused amber.
-  bar.className = ["segbar", state, it.status === "queued" ? "queued" : "", !it.size && state === "run" ? "indet" : ""].filter(Boolean).join(" ");
+  const indet = !it.size && state === "run";
+  bar.className = ["segbar", state, it.status === "queued" ? "queued" : "", indet ? "indet" : ""].filter(Boolean).join(" ");
+  // The traveling band and a real fill never share an element: the width
+  // transition would animate 30% → 1%, painting wider than real progress
+  // for its whole run. Rebuild the fill on the indeterminate flip so the
+  // first known-size paint reads the real percent, never a band's shadow
+  // (spec §3.4).
+  if ((bar.dataset.indet === "1") !== indet) { bar.dataset.indet = indet ? "1" : ""; bar.innerHTML = ""; }
   segBar(bar, null, undefined, pct);
   const row = (k: string, v: string, cls = "") => `<span class="k">${k}</span><span class="v"><span class="${cls}" title="${esc(v)}">${esc(v)}</span></span>`;
   const kv = row("Location", dir, "path") +

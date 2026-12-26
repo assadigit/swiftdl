@@ -6070,3 +6070,50 @@ untouched, the inert-until-used invariant pinned. Records: DECISIONS
 
 **Remains (the honest list):** the lane's three implementation
 sessions per the spec's §8 checkpoints, starting with Session A.
+
+## Session N+7 (2026-12-26, the implementation session) — the Torrent UX Fixes Session A: the New download window + the flash fix
+
+**Mission:** spec §3 — the four Session A items, the QA lane opened,
+the contract asserts grown, VLM round 1, the records, commit + push.
+
+**Completed:** (1) the sandbox had recycled again — re-cloned at
+`ec2e1c3` (the #106 spec commit), the push remote re-set with the
+owner's token (never committed), the BEFORE battery green at it
+(51/51, extension exit 0, the identical `main-B0cR5TAw.js`, cargo
+166/0/12 + 16/0/0 after the full env rebuild from zero); (2) §3.1 —
+the torrent-wait spinner exempted from the reduced-motion kill (the
+WCAG 2.3.3 essential-status exemption, scoped to `.t-wait` alone) +
+the elapsed-seconds counter in mediaView's pattern; (3) §3.2 — the
+Start button's indeterminate green sweep while probing (the
+indet-travel keyframes reused, no percentage ever), solid
+green + enabled + focused on resolve, the plain disabled state on
+failure; (4) §3.3 — the magnet parsed client-side on arrival (dn →
+the interim title, the short hash + the tracker count in the sub-line,
+"Resolving…" in the Selected row, "Untitled magnet" when the link
+names nothing); (5) §3.4 — the 100% flash killed on all three
+surfaces: the full-width unknown-size band retired (replaced with an
+explicit zero — an unset width on the block-level fill fills the
+track), the reduced-motion guard parking the kept bands at their own
+30% instead of full width, the segbar rebuilding its fill on the
+indeterminate flip (no band→real transition), the inspector's
+`width = ""` reset retired; (6) the QA lane `qa/ux-fixes-1/` opened —
+the harness 37/37, PIL 5/5 (the two-frame spinner pixel-diff non-zero
+under BOTH media states), the creation-sequence fill-width trace
+DOM-measured on the row + the inspector + the window segbar × both
+media states (queued+unknown paints 0; first known paint 0%; the
+climb exact at 5.08%), VLM round 1 17/17 PASS; (7) the finds of the
+run fixed honestly: the hash slice off-by-one (urn:btih: is 9 chars —
+the harness caught it) and the Playwright rotating-element stability
+trap (clip-based screenshots recorded as the workaround); (8) the
+contract asserts 51 → 70; CHANGELOG [Unreleased] opened; the AFTER
+battery green (70/70, extension exit 0, `main-B3XYBtZe.js`, cargo
+166/0/12 + 16/0/0). Records: DECISIONS #107, TEST-RESULTS the Session
+A table, this entry, NEXT-SESSION rewritten for Session B.
+
+**Remains (the honest list):** Session B (§4, the files modal's visual
+lane — the owner's H structure, the shared styledSelect, the
+Bandwidth priority header + the Low/Medium/High relabel, the striped
+8px bar with the "678 MB · 10% (67 MB)" label, the Done CTA + the ×
+close, the owner's copy) and Session C (§5, the functional lane — the
+drag's effect contract + the max-simultaneous control riding
+max_concurrent — then the v0.13.11 release per the #103/#104 recipe).

@@ -4542,3 +4542,21 @@ outstanding platforms stay the wall-blocked macOS/Linux installers
 carries the record, including why no empty 0.13.11 was cut (zero code
 changes since the tag; the pre-set position stays ready for the next
 real lane).
+
+## Session A of the Torrent UX Fixes lane (2026-12-26, the New download window + the flash fix)
+
+| Check | Result |
+|---|---|
+| Battery BEFORE any change | npm check 51/51 · test_extension exit 0 · vite 1.31 s (the baseline `main-B0cR5TAw.js`) · cargo **166/0/12 + 16/0/0** (env rebuilt from zero: rustup + the 83-deb sysroot) |
+| Battery AFTER the lane | npm check **70/70** (51 + the 19 new §3 contract asserts in tools/test_torrent_modal.cjs) · test_extension exit 0 · vite 646 ms (`main-B3XYBtZe.js`) · cargo **166/0/12 + 16/0/0** — identical counts both sides |
+| §3.1 the motion proof | the two-frame spinner pixel-diff **non-zero under BOTH media states** (13353 / 13353 over a 54×54 box — the deterministic 300 ms = 154° rotation both runs); in-page: the exempted spinner's computed animation reads `spin` under the guard |
+| §3.1 the counter | "Finding peers who share it… 3 s" measured live in both media states (the `?slow` 5.2 s probe knob) |
+| §3.2 the button | probing: `disabled` + `.probing` + `::after` animation `indet-travel`, label never leaves "Start download"; resolved: enabled, sweep gone, focused; under the guard: the sweep parks at `animation: none; opacity: 0` |
+| §3.3 the magnet details | before any peer: the dn "Blender Open Movies Collection" in the name field, the sub-line "Magnet link · dd8255ec · 2 trackers", Selected "Resolving…"; after: the real name + "5 of 5 files · 9.40 GB" |
+| §3.4 the fill-width trace | `?flash=trace` (the creation-sequence knob), all three surfaces × both media states: queued+unknown paints **0** (the retired 100% band), the kept band 30.0% (advancing / parked), the first known-size paint **0.62% / 3 px sliver "0%" / 0.2%** (row / inspector / segbar — the segbar's inline true 0.195%), the climb 5.08% exact everywhere |
+| The QA lane harness | 37/37 in-page checks + 5/5 PIL (three captures non-blank) + VLM round 1: 17/17 claims PASS, no defects |
+| The finds of the run | the hash slice off-by-one (`urn:btih:` is 9 chars; `slice(8)` leaked ":dd8255e" — caught by the harness text assert, fixed to slice(9)); the Playwright trap (a rotating spinner has no stable bounding box — element screenshots retry until the element detaches; clip-based page screenshots are the workaround) |
+
+Every number above is DOM-measured, not eyeballed; the full series lives
+in `qa/ux-fixes-1/` (evidence-json.txt, pil-results.json, the four
+spinner frames, the three captures). DECISIONS #107 carries the record.
