@@ -1,4 +1,4 @@
-# BROWSER-CONNECT-SPEC — the extension installs itself (the next sprint)
+# BROWSER-CONNECT-SPEC v2 — the extension installs itself, without a paid store
 
 The owner's ask, 2026-12-26: *getting SwiftDL+ into Chrome today is a
 painstaking manual path (chrome://extensions → Developer mode → Load
@@ -7,184 +7,253 @@ power users ever connect a browser. Make the process flawless, easy as
 a piece of cake, nearly instant — the software does the work, the user
 approves and authorizes.*
 
-This spec is the implementation companion to the sprint plan document
-(`download/SwiftDL-Next-Sprint-Plan-Browser-Connect.docx`). It is what
-the implementing session works from: the audit's file:line facts, the
-design, the three sessions, the QA lane, the risks.
+The v1 spec leaned on a Chrome Web Store listing. The owner then ruled
+out the one-time US$5 CWS registration (no payment method available),
+so **v2 was re-researched from zero under a hard constraint: no paid
+accounts anywhere.** This file replaces v1 wholesale. The companion plan
+document is `download/SwiftDL-Next-Sprint-Plan-Browser-Connect.docx`
+(v2.0), which carries the full reasoning and the source list.
 
 ## §0 The one-line summary
 
-Roughly ninety percent of the effortless path is already built and
-dormant. The app already writes the sanctioned external-extensions
-registrations, already has the store buttons, already detects the
-connection. Everything waits on `STORE_PUBLISHED = false`
-(app/src-tauri/src/browser.rs:33) because the extension has never been
-published to the Chrome Web Store. Publish it, flip the flag, redesign
-the connect dialog, ship v0.13.16.
+For Chrome on a consumer machine, Google has closed every non-store
+door — verified from their own policy templates, not assumed (§1). So
+the sprint automates the browsers whose doors are open and free:
+**Edge gets the full one-click treatment via Edge Add-ons (free
+registration, GitHub sign-in), Firefox is already done, Linux gets the
+sanctioned self-hosted silent install, and Chrome gets the fastest
+guided install Chrome permits — with the connect dialog leading with
+the easiest browser the user has installed.**
 
-## §1 Current state, from the audit (v0.13.15)
+## §1 Verified constraints (checked December 2026 — do not re-litigate)
+
+Each of these is quoted from the primary source (§8). They define the
+design space:
+
+1. **Policy force-install (ExtensionInstallForcelist /
+   ExtensionSettings) is dead on consumer machines.** Google's ADMX:
+   "On Microsoft Windows instances, apps and extensions from outside
+   the Chrome Web Store can only be forced installed if the instance
+   is joined to a Microsoft Active Directory domain, joined to
+   Microsoft Azure Active Directory or enrolled in Chrome Enterprise
+   Core." (macOS: MDM / MCX / CEC.) A home PC is none of these.
+   Same sentence in ExtensionSettings. Edge's policy page has the
+   same clause — non-domain Windows Edge force-installs are limited
+   to **Edge Add-ons items**, which is exactly the door we use.
+2. **External extensions (the registry offer the app already writes)
+   must resolve to the store on Windows and macOS.** Local-CRX
+   external installs: blocked since Chrome 33 (Windows) and 44 (macOS).
+   Self-hosted update URLs survive **only on Linux, system-wide**.
+3. **--load-extension is dead in Chrome branded stable since 137** —
+   and it was a launch argument (per-process), never a persistent
+   install, so it was never a solution even where it existed.
+4. **Edge Add-ons is free** — "There is no registration fee for
+   submitting extensions to the Microsoft Edge program" — and Partner
+   Center sign-in works **with a GitHub account** (an MSA is created
+   from it). Individual accounts, short verification. Certification:
+   "up to seven business days."
+5. **Firefox Add-ons was free** and the listing is already live
+   (since v0.3.0).
+
+Net: on consumer Windows/macOS, a Chromium browser installs from its
+accepted store or by the user's own hands in Developer mode. Nothing
+else. No engineering should be spent trying to beat that.
+
+## §2 Current state, from the audit (v0.13.15)
 
 | What | Where | Status |
 | --- | --- | --- |
 | The 4-step manual guide (chrome://extensions, Developer mode, Load unpacked, paste `%LOCALAPPDATA%\SwiftDL\extension`) | `app/ui/index.html` `dlg-ext` (line 430+); `openExtensionGuide()` in `app/ui/src/main.ts:1375` | The only path offered to Chromium users |
 | Native messaging host registration, self-healing every launch (`com.swiftdl.host`) | `browser.rs register()` (~line 105); HKCU `NativeMessagingHosts` per browser on Windows, profile folders on macOS/Linux, plus the Firefox `allowed_extensions` form | Live |
-| The external-extensions offer: HKCU `Software\<Browser>\Extensions\<id>` with `update_url` = the Web Store, for Chrome/Edge/Brave (Windows) and External Extensions JSON (macOS); per-user, no admin | `browser.rs offer_extension()` (line 312), wired to the `offer_extension` setting (default true) at `main.rs:125` and `manager.rs:863` | **Built, dormant** — browsers only resolve this for items that exist on the Web Store |
+| The external-extensions offer: HKCU `Software\<Browser>\Extensions\<id>` with `update_url`, for Chrome/Edge/Brave (Windows) and External Extensions JSON (macOS); per-user, no admin | `browser.rs offer_extension()` (line 312), wired to the `offer_extension` setting (default true) | **Built, dormant** — needs a store the browser accepts (see §1) |
 | Store buttons + onboarding banner branch + Settings → Browser per-browser rows and "asks to enable on next start" subtitles | `main.ts renderOnboard()` (1355), `renderBrowserPanel()` (1428); `openStore()` (1424) → `open_store_in` in `browser.rs` (381) | Built, gated on `storeAvailable` |
 | Connection detection: the native host stamps last-seen per browser; the guide polls every 1.5 s and auto-closes | `browser.rs mark_extension_seen()` (~line 83); `guidePoll` in `main.ts:1395` | Live |
-| The stable extension ID, pinned by the manifest `key` | `extension/manifest.json` `key`; `EXTENSION_IDS = ["knmfjbmojepkdiflnckpfjimfmjfcbgh"]` in `browser.rs:28`; the native host's `allowed_origins` pins the same | Pinned — must survive publishing |
-| Firefox | live on Firefox Add-ons since v0.3.0 (`FIREFOX_STORE_URL`), one click via `openStore("firefox")` | Done |
-| The `STORE_PUBLISHED` gate | `browser.rs:33` with the flip-me comment; surfaces as `IntegrationStatus.store_available` (`status()`, line ~388) | **The blocker** |
+| The stable extension ID, pinned by the manifest `key` | `extension/manifest.json` `key`; `EXTENSION_IDS = ["knmfjbmojepkdiflnckpfjimfmjfcbgh"]` in `browser.rs:28`; `allowed_origins` pins the same | Pinned — but the **private key is not in the repo** (CONTRIBUTING.md: "The key isn't in the repository, so keep it safe"). If lost, a fresh pair is fine for the Linux lane (self-published ID joins `allowed_origins`). |
+| Firefox | live on Firefox Add-ons (`FIREFOX_STORE_URL`), one click via `openStore("firefox")` | Done |
+| The release chain hosts `swiftdl-extension.zip` + `swiftdl-firefox.xpi` on GitHub releases | `.github/workflows/release.yml` (extension job, line 127) | The CRX + update manifest slot in here |
 
 Read on "pro users": no license, payment or Pro gate exists anywhere in
 the app or extension (the audit searched). The owner's "only pro users
-can install" reads as *power users* — the manual flow is the filter. If a
-paid tier was meant, that is a separate product decision.
+can install" reads as *power users* — the manual flow is the filter.
 
-## §2 The design: the three-tier connect ladder
+## §3 The design: a strategy per browser
 
-The mechanism is the one the browsers document for exactly this case —
-software that bundles an extension. Verified against the official docs
-(§7):
+| Browser | Route | User effort | Cost |
+| --- | --- | --- | --- |
+| **Edge** | Edge Add-ons listing + the existing registry offer with the **Edge store** update URL | One click on Edge's own enable prompt | Free |
+| **Firefox** | Already live on AMO | One click + one confirm | Already paid |
+| **Any Chromium on Linux** | System-wide external-extensions JSON → self-hosted CRX on GitHub releases | Silent (next browser start) | Free |
+| **Chrome / Brave / Vivaldi / Chromium (Win + macOS)** | The guided install, polished; dialog leads with the easiest browser | The clicks Chrome itself demands | Free |
 
-- **Tier 0 — the automatic offer (zero navigation).** The app's existing
-  `offer_extension(true)` write. On the browser's next start it fetches
-  the extension from the store and shows **its own enable prompt**
-  ("New extension added"); one click on Enable finishes the install,
-  with auto-updates. Chrome, Edge, Brave on Windows and macOS (Edge's
-  docs explicitly accept the Chrome Web Store `update_url`). New UX
-  duty: the dialog must say the prompt appears on next start, and offer
-  to restart the browser (the exe paths are already known via
-  `browser_exe()`).
-- **Tier 1 — the one-click store button.** `open_store_in()` opens the
-  listing directly in the chosen browser; the user clicks Add +
-  confirms. Covers Vivaldi (installs from the Chrome Web Store natively)
-  and unbranded Chromium, and every Linux user (Linux ignores per-user
-  external extensions). Firefox already works this way.
-- **Tier 2 — the manual guide, demoted.** Today's dialog stays reachable
-  as `Advanced: install manually` — for offline machines, enterprise
-  policies (`BlockExternalExtensions`), or a store outage. Never the
-  first thing a user sees.
+### 3.1 Edge — the flagship, fully automatic
+- **Publishing (Session A, owner-side, free):** register at Partner
+  Center **signing in with the GitHub account**; upload the existing
+  `swiftdl-extension.zip`; privacy page — single purpose: *send
+  downloads to SwiftDL with the page's own cookies/referrer*; justify
+  the broad host permission (*downloads happen on any site*) and
+  `nativeMessaging`; remote code: **No** (MV3, none); data usage
+  certifications; privacy-policy URL; 300×300 logo from the extension
+  icons; description ≥250 chars; certification notes explaining the
+  native host. Visibility: Public (like AMO) or Hidden (link-only).
+  Review: up to seven business days.
+- **The wiring (Session B):** `offer_extension()` writes
+  `HKCU\Software\Microsoft\Edge\Extensions\<edge-id>` with
+  `update_url = https://edge.microsoft.com/extensionwebstorebase/v1/crx`
+  (the value Microsoft's own distribution doc specifies). On Edge's
+  next start: the extension resolves from the store and **Edge shows
+  its own enable prompt** — the user clicks Enable, done. The store
+  button opens the listing in Edge (`open_store_in`).
+- **The ID is data, not a redesign:** the Edge listing may carry its
+  own extension ID (distinct from the manifest-key ID). Read it off the
+  live listing; `EXTENSION_IDS` / `allowed_origins` take a list; the
+  registry key name is the Edge ID. Build against a mocked ID while
+  certification runs; swap in the real one when live.
 
-Publishing shape: **unlisted** — no store listing/search, but anyone
-with the link installs. Updates then flow through the store channel
-(today's bundled-folder installs only refresh when the app updates).
+### 3.2 Firefox — done, keep pinned
+One click via AMO. No work. QA keeps it.
 
-## §3 The three sessions
+### 3.3 Linux — the sanctioned self-hosted lane
+- The `.deb`/`.rpm` **post-install** writes
+  `/usr/share/<browser>/extensions/swiftdl.json` for each installed
+  Chromium-family browser (google-chrome, microsoft-edge, chromium,
+  brave), each with `external_update_url` → an **update manifest
+  (gupdate XML)** served from GitHub releases:
+  `<gupdate><app appid="<id>"><updatecheck codebase="<crx url>"
+  version="<x.y.z>"/></app></gupdate>` — HTTPS codebase, version must
+  match the CRX's manifest, same private key across updates.
+- The release chain (`.github/workflows/release.yml`, extension job)
+  packs the **CRX** alongside the zip/xpi and generates the update
+  manifest. Packing needs the private key — if the owner's key is
+  lost, generate a fresh pair; its ID simply joins `allowed_origins`
+  (this lane is self-published, so the ID is ours to define).
+- Silent install on next browser start (Linux needs no enable prompt).
+- **This is the one lane fully testable in the sandbox:** install
+  Chromium here, drop the system-wide JSON, serve the manifest + CRX
+  locally, verify the silent install end to end.
 
-### Session A — the unlock (publishing, near-zero code)
-1. Register the CWS developer account (one-time US$5; **the owner must
-   do this — it needs a payment method the sandbox does not have**).
-2. Upload the existing `swiftdl-extension.zip` (the release artifact,
-   47 KB, MV3).
-3. **Verify the uploaded item's ID is still
-   `knmfjbmojepkdiflnckpfjimfmjfcbgh`** — the manifest `key` pins it and
-   the native host's `allowed_origins` depends on it. If it drifted,
-   stop and update `EXTENSION_IDS` + retest before any code flip.
-4. Privacy tab, honest: single purpose — send downloads to SwiftDL with
-   the page's own cookies/referrer; broad host permission because
-   downloads happen on any site; native messaging to the local app.
-5. Visibility: unlisted. Submit for review.
-   - Known platform facts: brand-new publishers are capped at two
-     published extensions initially; after review passes there is a
-     30-day window to publish before the submission reverts to draft;
-     review time is not guaranteed on any timeline — hence Session B
-     lands behind the flag either way.
-6. Smoke test from the link (the owner's machine or a clean profile):
-   install, the connect dialog notices (`mark_extension_seen`), one
-   download is caught.
+### 3.4 Chrome / Brave / Vivaldi (Win + macOS) — guided, made optimal
+- The guide already: opens the browser's own extensions page by
+  launching the exe with the right internal URL, pre-copies the folder
+  path, polls every 1.5 s, auto-closes on connect. The remaining steps
+  (Developer mode toggle, Load unpacked, paste) are Chrome's own
+  demands. Polish: step highlighting, an always-visible
+  copy-path-again button, honest copy ("Chrome only allows extensions
+  from Google's own store").
+- **The strategic move — the connect dialog redesign:** a row per
+  installed browser **sorted by ease** (Edge / Firefox one-click rows
+  first, Chrome's steps next). Every Windows machine has Edge; the
+  dialog converts Google's wall into a nudge toward the browser that
+  says yes.
 
-**Exit:** the listing installs from its direct link and the extension
-connects to the app; review at least submitted.
+## §4 The three sessions
 
-### Session B — the flip and the flow (the code)
-1. `browser.rs:33` → `STORE_PUBLISHED = true`. The onboarding banner and
-   Settings → Browser switch to store buttons automatically (they branch
-   on `storeAvailable` already).
-2. The connect dialog (`dlg-ext`) redesign:
-   - a row per installed browser: logo, name, a short state line
-     (Connected · last active … / Not connected), one **Add to <name>**
-     button → `open_store_in`;
-   - a **restart hint** while a Tier 0 registration is pending
-     ("Chrome will ask you to enable SwiftDL on its next start"), with a
-     restart offer;
-   - keep the existing waiting-for-connection poll + auto-close;
-   - an **Advanced: install manually** link → today's guide (Tier 2).
-3. The mock preview knob: `?store=1` fakes
-   `IntegrationStatus.storeAvailable` (the mock's `integration`
-   command result) so the store-mode UI is testable headlessly here.
-4. Contract pins + the headless lane (§4).
+### Session A — the Edge unlock (publishing, near-zero code)
+1. Owner-side, free: Partner Center registration via the GitHub
+   sign-in. (This is the ONLY owner-side step left, and it costs
+   nothing.)
+2. Publish per §3.1; submit; record the listing's extension ID.
+3. Smoke test from the listing link (owner's machine or a clean
+   profile): install, the app's connect detection fires, one download
+   is caught.
 
-**Exit:** the full battery green over the built app; VLM-verified
-captures of the new dialog in store mode.
+**Exit:** the listing installs from its link and the extension
+connects; review at least submitted.
 
-### Session C — hardening and release v0.13.16
-1. Edge cases: Vivaldi and Chromium rows (Tier 1 only — `external:
-   false` is correct for Vivaldi; leave it), Linux (store button only),
-   the manual fallback reachable and documented.
-2. Copy polish + the changelog fold; the standard release chain
+### Session B — the connect flow (the code)
+1. `browser.rs`: per-browser store availability (Edge store ID +
+   URL constants; `IntegrationStatus` gets per-browser availability
+   instead of the single `store_available`; `allowed_origins` gains
+   the Edge ID; the offer writes the Edge key with the Edge URL).
+2. The connect dialog (`dlg-ext`) redesign: per-browser rows sorted
+   by ease; the Edge restart hint ("Edge will ask you to enable
+   SwiftDL on its next start") with a restart offer; the Chrome guide
+   with step highlighting + copy-path-again + honest copy; keep the
+   1.5 s poll + auto-close.
+3. The mock knob: `?store=edge` fakes the Edge store availability so
+   the new UI is testable headlessly here (no real Edge in the
+   sandbox).
+4. Contract pins + the headless battery with captures (§5).
+
+**Exit:** full QA battery green over the built app; VLM-verified
+captures of the new dialog in Edge mode.
+
+### Session C — the Linux lane + release v0.13.16
+1. CRX packing in the release chain (key question resolved — see
+   §2), gupdate manifest generation, the `.deb`/`.rpm` post-install
+   writes.
+2. The in-sandbox end-to-end Linux external-install test (§3.3).
+3. Copy polish + the changelog fold; the standard release chain
    (winbuild 06/07, three-way sums, public re-verification).
-3. **Release blocker:** the owner's two-minute real-Windows smoke test
-   — install from the store link, watch the dialog close itself, catch
-   one download. The sandbox cannot run a real Chrome; this gate is the
-   only thing it cannot cover.
+4. **Release blockers (owner-side, two minutes each):** the Edge
+   one-click connect on a real Windows machine; one fresh walkthrough
+   of the Chrome guide.
 
-## §4 The QA lane
+## §5 The QA lane
 
-- **Contract pins** (`tools/test_extension.cjs`, plus the modal file's
-  pattern): `STORE_PUBLISHED == true`; the dialog's store-mode markup
-  (per-browser rows, the restart hint, the manual link demoted); the
-  onboarding banner's store-button branch; the `?store=1` knob.
+- **Contract pins** (`tools/test_extension.cjs` + the modal file's
+  pattern): the per-browser store availability surface; the dialog's
+  Edge mode (rows, restart hint, ordering) and Chrome mode (guide,
+  highlighting); the registry offer writing the Edge URL under the
+  Edge key; the `?store=edge` knob.
 - **Headless over the built dist** (the house pattern,
-  `scripts/qa-owner-report-*.mjs`): open the connect dialog, assert the
-  browser rows, the pending-restart hint, the manual fallback, and the
-  connected transition when the mock's `lastSeen` flips; capture + VLM.
-- **The extension battery** (`tools/test_extension.cjs`) keeps guarding
-  the extension code — this sprint does not change it.
+  `scripts/qa-owner-report-*.mjs`): drive both dialog modes, flip the
+  mock's store availability and `lastSeen` stamps, capture + VLM.
+- **The extension battery** (`tools/test_extension.cjs`) keeps
+  guarding the extension code — this sprint does not change it.
+- **The Linux lane** gets the real in-sandbox Chromium install test.
 - **The release battery** is the standard chain.
 
-## §5 Risks
+## §6 Risks
 
 | Risk | Read | Mitigation |
 | --- | --- | --- |
-| Review slow / objects to broad host permissions | Real, timeline unguaranteed | Submit first; the code lands behind the flag regardless; appeal with the single-purpose justification; Tier 2 keeps working throughout |
-| The upload mints a different ID | Low — the `key` pins it | Verify immediately after upload; if drifted, update `EXTENSION_IDS` and retest, never ship blind |
-| Tier 0 needs a browser restart | Expected | The dialog states it and offers the restart; Tier 1 stays one click away |
-| `BlockExternalExtensions` / enterprise policy | Out of scope to fight | Tier 2 documented; the store button often still works where only external installs are blocked |
-| Linux per-user external extensions unsupported | Platform fact | Tier 1 covers Linux |
-| Unlisted still requires review — not instantly live | Platform rule | The flip waits on the listing resolving, not on submission |
+| Certification slow (≤7 business days quoted) or objects to broad host permissions | Real | Submit first; Session B runs against a mocked ID; appeal with the narrative that passed Mozilla's review for the identical code; Hidden listing preserves the mechanism |
+| The Edge listing carries a different extension ID | Likely; data | `allowed_origins` / `EXTENSION_IDS` take a list — a second ID is a constant, not a redesign |
+| The owner's private key is lost (CRX packing) | Possible | Fresh key pair; the Linux lane's ID is self-published and simply joins `allowed_origins` |
+| Chrome/Brave/Vivaldi users still face the manual path | Certain; Google's wall | The guide does every step the browser permits; the dialog leads with Edge (every Windows machine has it) |
+| Edge Add-ons updates also pass certification | Known behavior | The extension changes rarely; guide-path installs keep refreshing with app updates via the bundled folder |
+| Users distrust the Edge enable prompt | Low | It is Edge's own UI naming the extension + listing; the dialog explains exactly what to expect and when |
 
-## §6 Next-session kickoff, in order
+## §7 Next-session kickoff, in order
 
 1. Read this file end to end; re-verify the audit lines against the
-   then-current tree.
-2. Ask the owner to do the US$5 developer registration (the one step the
-   agent cannot).
-3. Publish per §3-A; verify the ID first.
-4. Flip + build per §3-B; run the §4 lane with captures.
-5. Release v0.13.16 through the standard chain; the owner's real-Chrome
-   smoke test is the last gate.
+   then-current tree. **Do not re-litigate §1** — those doors are
+   closed by Google, verified against their own templates.
+2. Owner-side, free: register at Partner Center via the GitHub
+   sign-in, publish per §3.1, record the Edge listing ID.
+3. Build Session B against the mocked Edge ID; swap in the real ID
+   when live.
+4. Run the full battery with captures, including the in-sandbox Linux
+   external-install test.
+5. Release v0.13.16 through the standard chain, gated on the owner's
+   two smoke tests.
 
-## §7 Verified sources (2026-12-27)
+## §8 Verified sources (December 2026)
 
-- Chrome external extensions — developer.chrome.com/docs/extensions/how-to/distribute/install-extensions:
-  on Windows/macOS the `update_url` "must point to the Chrome Web
-  Store"; users "will have to enable the extension using the following
-  confirmation dialog"; local-CRX external installs blocked since
-  Chrome 33 (Win) / 44 (mac); Linux keeps local CRX, system-wide dirs
-  only.
-- Edge alternate distribution — learn.microsoft.com/en-us/microsoft-edge/extensions-chromium/developer-guide/alternate-distribution-options:
-  the registry method accepts `update_url =
-  https://clients2.google.com/service/update2/crx`; the
-  `BlockExternalExtensions` policy exists.
-- CWS publish — developer.chrome.com/docs/webstore/publish: deferred
-  publishing, the two-published-extensions cap for new publishers, the
-  30-day post-review publish window.
-- CWS distribution — developer.chrome.com/docs/webstore/cws-dashboard-distribution:
-  unlisted items create no listing but allow anyone with the link to
-  install.
-- CWS registration — developer.chrome.com/docs/webstore/register: the
-  one-time fee.
-- Vivaldi — help.vivaldi.com/desktop/appearance-customization/extensions
-  and vivaldi.com/blog/chrome-web-store-extensions-in-vivaldi-browser:
-  Vivaldi installs from the Chrome Web Store (Settings → Privacy and
-  Security → Google Extensions → Web Store).
+- **Google Chrome administrative templates** (official download:
+  `dl.google.com/dl/edgedl/chrome/policy/policy_templates.zip`), the
+  `ExtensionInstallForcelist` + `ExtensionSettings` entries — the
+  AD / Azure AD / Chrome Enterprise Core clause (Windows) and the
+  MDM / MCX / CEC clause (macOS); entry format `ID;update URL`;
+  silent install, non-removable while listed; removal auto-uninstalls.
+- **Chrome external extensions** —
+  developer.chrome.com/docs/extensions/how-to/distribute/install-extensions:
+  Windows/macOS update URLs must point to the Chrome Web Store;
+  local-CRX blocked since Chrome 33 (Win) / 44 (mac); Linux keeps
+  self-hosting (system-wide, silent).
+- **Chrome hosting on Linux** —
+  developer.chrome.com/docs/extensions/how-to/distribute/host-on-linux:
+  the gupdate XML (`appid` / `codebase` / `version`), HTTPS codebase,
+  same-private-key rule.
+- **Edge registration** —
+  learn.microsoft.com/en-us/microsoft-edge/extensions-chromium/publish/create-dev-account:
+  no fee; GitHub sign-in; individual accounts.
+- **Edge publishing** —
+  learn.microsoft.com/en-us/microsoft-edge/extensions-chromium/publish/publish-extension:
+  Partner Center flow, privacy page, Hidden visibility, certification
+  ≤7 business days.
+- **Edge alternate distribution** —
+  learn.microsoft.com/en-us/microsoft-edge/extensions-chromium/developer-guide/alternate-distribution-options:
+  the registry method with the Edge store update URL
+  (`https://edge.microsoft.com/extensionwebstorebase/v1/crx`); the
+  non-domain restriction.
