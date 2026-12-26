@@ -59,10 +59,13 @@ dist over http; elementFromPoint over assumption; SETUP-RUST-ENV.md;
 CARGO_PROFILE_DEV_DEBUG=0 (the disk wall — watch df); uploads ride
 uploads.github.com; resolve the existing release by tag, never POST
 a parallel draft; the serialized tier bytes 0/1/2 UNTOUCHED; a
-magnet's dn= is untrusted; the winbuild chain (LLVM 20 + xwin + NSIS
-in /tmp — the chain is GONE if /tmp was recycled; rebuild per
-#109/#110 if the installer must ride) — retarget 06/06b/07 at the
-new version and verify the installer before any upload; SHA256SUMS
+magnet's dn= is untrusted; the winbuild chain is COMMITTED now
+(scripts/winbuild/01-07 — the #109/#110 scripts were never committed
+and were lost to the recycle; this session reconstructed + committed
+them, the 8 new traps in DECISIONS #114) — the /tmp toolchain itself
+still recycles per session: re-run 01/02/03 then 06/06b/06c/07,
+retarget the verify at the new version, and verify before any
+upload; SHA256SUMS
 three-way, uploaded last; the unauthenticated re-verification closes
 every release; macOS/Linux installers stay pending the tag wall
 (release.yml's create-or-get fix = the capacity-gated first-mover).

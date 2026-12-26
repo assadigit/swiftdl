@@ -6464,6 +6464,25 @@ stale pins retired in place; the suite 119 → 159. DECISIONS #113 the
 verdicts; TEST-RESULTS the table. The two §0 interpretation flags
 stand (the black rectangle = the same-line Custom anchor, the
 container = the file list) — the owner corrects either in one line;
-the mechanisms are pinned regardless. The v0.13.13 release rides the
-session's end per §5.3's recipe — the close-bug's fix alone justifies
-it; the owner verifies the ten live at the checkpoint either way.
+the mechanisms are pinned regardless. **The v0.13.13 release RODE, the whole §5.3 recipe in the same
+session:** the versions + the fixture reposition + the CHANGELOG fold,
+commit 9656672, tag v0.13.13, release 498692535 published live with
+the ten-items body; the extension assets from the tag's exact source
+(47,635 / 47,394 B); the Windows installer through the winbuild chain
+REBUILT FROM ZERO — the #109/#110 toolchain and the never-committed
+scripts were lost to the sandbox recycle, so scripts/winbuild/01-07
+were reconstructed (and COMMITTED this time): LLVM 20.1.8 from
+apt.llvm.org's unstable suite (the trixie suite retired — the pool
+moved under per-suite roots), the xwin splat + the class-closing case
+scan + the CRT intrinsic-header deletions (the _mm_* extern-decl
+trap: MSVC's own emmintrin.h declares them extern, clang-cl does not
+resolve them — 8 new traps recorded in DECISIONS #114), the
+appindicator pcstubs under the probe's real names, the cross-build,
+the NSIS bundle — SwiftDL_0.13.13_x64-setup.exe 7,108,375 B PE32 GUI
+NSIS, the payload 24,983,552 B (+4,096 — the lineage's exact step);
+07-verify RECONSTRUCTED and PASSED 20/20 (the brotli pairing + the
+parsed-tag-multiset DOM equivalence both found and pinned); the
+installer + the three-way SHA256SUMS uploaded (the sums LAST), the
+release body's completion truth patched; the public re-verification
+all-200 unauthenticated with sha256sum -c OK ×3 and releases/latest →
+v0.13.13. macOS/Linux installers stay pending the tag wall.

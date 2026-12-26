@@ -6420,3 +6420,69 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     either in one line at the checkpoint; the mechanisms are pinned
     regardless. The v0.13.13 release rides the session's end per
     §5.3's recipe — the close-bug's fix alone justifies it.
+
+114. **The v0.13.13 release — the full §5.3 recipe ridden in the same
+    session, the winbuild chain REBUILT FROM ZERO and COMMITTED (the
+    #109/#110 scripts were never committed and were lost to the
+    sandbox recycle; scripts/winbuild/01-07 live in the repo now).**
+    The release: version strings 0.13.13 everywhere (workspace, the
+    three lock blocks, tauri.conf.json, the extension manifest), the
+    release_json_maps_to_the_update fixture repositioned to v0.13.14,
+    CHANGELOG folded with the compare-link pair, commit 9656672, tag
+    v0.13.13 pushed, **release 498692535 published live** with the
+    ten-items body; the extension zip 47,635 B + xpi 47,394 B from the
+    tag's exact source (assets 947801747 / 947801825 — the same
+    lineage sizes as 0.13.11/0.13.12, the source delta the manifest
+    version alone). The Windows installer through the REBUILT chain:
+    **SwiftDL_0.13.13_x64-setup.exe 7,108,375 B PE32 GUI NSIS, the
+    payload 24,983,552 B (+4,096 over 0.13.12's — the lineage's exact
+    step), sha256 aefe5db9…73c449, unsigned like CI**; 07-verify
+    RECONSTRUCTED from the #110/#111 rows and run — **VERDICT PASS
+    20/20 rows**: the 3-byte UNK→NSS window at 20290096–98, 18/18
+    codegen streams byte-present, 16/16 non-HTML streams
+    content-hash-paired against the dist BROTLI-DECOMPRESSED (the
+    pairing's own find), both HTML streams DOM-equivalent by parsed tag
+    multisets (751/751 and 22/22 — a naive regex is fooled by "<"
+    inside scripts), no script injected, the chromium leg diff -r
+    clean, the firefox leg the build.rs transform, both manifests
+    0.13.13, harshsinghsv absent; the installer asset 948197955;
+    **SHA256SUMS.txt three-way (local = API re-download = GitHub
+    digest, every asset) uploaded LAST — asset 948202425, 270 B**;
+    the release body's pending paragraph replaced with the completion
+    truth. The public re-verification: all four assets unauthenticated
+    HTTP 200 at the exact sizes with sha256sum -c OK ×3, and
+    releases/latest 302 → v0.13.13 (the redirect unauthenticated; the
+    JSON API hit the sandbox IP's rate limit again — the recorded trap —
+    and answered through the token). **The rebuilt chain's NEW traps,
+    all recorded:** (1) apt.llvm.org's trixie suite retired — the SAME
+    LLVM 20.1.8 debs walk from the unstable suite, and the pool moved
+    under per-suite roots (the bare /pool path 404s;
+    /unstable/pool/… answers — the Packages index's Filename field is
+    suite-relative now); (2) xwin's CRT splat ships MSVC's own x86
+    intrinsic headers whose <emmintrin.h> declares _mm_cvtsi128_si32
+    etc. as EXTERN functions — MSVC's compiler magic resolves them,
+    clang-cl does NOT, so aws-lc's SSE2 code linked with undefined
+    _mm_* symbols: delete ONLY the intrinsic family from the CRT copy
+    (emmintrin/xmmintrin/mmintrin/immintrin/ammintrin/nmmintrin/
+    mm3dnow/x86intrin/xsaveintrin/intrin) — NOT the whole clang
+    overlap (vadefs.h/float.h/stdarg.h use include_next and need the
+    CRT copy present); (3) OPENSSL_NO_SSE2_FOR_TESTING must ride the cc
+    command line too — cc-rs appends CFLAGS_<target>, the env var
+    alone does nothing (aws-lc's hrss hits the clang-cl union-|= wall
+    without it); (4) the lld-link wrapper's -flavor strip must drop
+    the PAIR (a per-arg skip flag, not the last-arg dance); (5) the
+    tauri bundler's appindicator probe asks pkg-config for
+    appindicator3-0.1 / ayatana-appindicator3-0.1 (NOT the
+    libappindicator-3.0 family) and the pkg-config crate's probe
+    validates the -l .so EXISTS — the pcstub answers those two names
+    with .pc + .so + .so.1 files; (6) Debian's 7z resolves 7z.so from
+    the INVOKING cwd — run it from its own dir; (7) the NSIS bundle
+    re-ran cargo and rebuilt the payload at the CLI's own profile —
+    the final exe 24,983,552 B restores the CI lineage's exact +4,096
+    step (the first debug=0-override build measured 24,570,368 B and
+    was superseded); (8) the codegen OUT_DIR's embedded frontend
+    assets are BROTLI-COMPRESSED — the verify's hash pairing and the
+    HTML equivalence run over the decompressed bytes. Engine, RPC/MCP,
+    extension, identifiers untouched. The honest pending: macOS/Linux
+    installers stay pending the tag wall (release.yml's create-or-get
+    fix = the capacity-gated first-mover).
