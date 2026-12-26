@@ -49,7 +49,7 @@ shipped = open(f"{UNP}/swiftdl-app.exe", "rb").read()
 
 # rows 1-2: the installer's shape
 ok("the installer: SwiftDL_0.13.15_x64-setup.exe, PE32 GUI NSIS",
-   inst[:2] == b"MZ" and b"Nullsoft" not in inst[:2] and len(inst) == 7115919,
+   inst[:2] == b"MZ" and b"Nullsoft" not in inst[:2] and len(inst) == 7106199,
    f"{len(inst)} B")
 hdr = subprocess.run(["file", INST], capture_output=True, text=True).stdout
 ok("file(1): PE32 executable (GUI), Nullsoft Installer self-extracting archive",
@@ -159,7 +159,7 @@ ok("the NSIS plugin set rides (StartMenu, nsis_tauri_utils, nsDialogs, System)",
 ph = subprocess.run(["file", f"{UNP}/swiftdl-app.exe"], capture_output=True, text=True).stdout
 ok("the payload: PE32+ executable (console) x86-64", "PE32+" in ph and "x86-64" in ph, ph.strip()[:60])
 main_js = [f for f in os.listdir(f"{DIST}/assets") if f.startswith("main-") and f.endswith(".js")]
-ok("the dist's built main bundle is the battery's main-DZtMqS7L.js", main_js == ["main-DZtMqS7L.js"], str(main_js))
+ok("the dist's built main bundle is the battery's main-D5AOBJRc.js", main_js == ["main-D5AOBJRc.js"], str(main_js))
 
 print(f"\nVERDICT: {'PASS' if not FAIL else 'FAIL'} — {len(PASS)}/{len(PASS) + len(FAIL)} rows, {len(FAIL)} FAIL")
 for f in FAIL:
