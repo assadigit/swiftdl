@@ -1913,7 +1913,7 @@ function tfSettle() {
 const isGroup = (it: Item) => (it.torrentFileInfo?.length ?? 0) > 1;
 const tfItem = (): Item | undefined => (tfId == null ? undefined : byId(tfId));
 
-function tfApply(order: number[], priorities: number[], cap: number | null) {
+function tfApply(order: number[] | null, priorities: number[], cap: number | null) {
   if (tfId == null) return;
   // The write carries the FULL permutation the manager's validation
   // demands (the order must list every file exactly once) — the moved
@@ -1925,11 +1925,13 @@ function tfApply(order: number[], priorities: number[], cap: number | null) {
   // modal's write was REJECTED for any torrent with unchecked files
   // (the v0.13.12 lane's measured move was the local re-append; the
   // toast was the only trace). Found by the sort lane's write-count
-  // QA, fixed at the write boundary.
+  // QA, fixed at the write boundary. Null order = "no order write"
+  // (the engine keeps whatever it had — the manager's Option, the
+  // untouched torrent's natural default).
   const it = tfItem();
   const manifest = it?.torrentFileInfo;
-  const full = order.slice();
-  if (manifest) for (let i = 0; i < manifest.length; i++) if (!full.includes(i)) full.push(i);
+  const full = order == null ? null : order.slice();
+  if (full && manifest) for (let i = 0; i < manifest.length; i++) if (!full.includes(i)) full.push(i);
   call("set_torrent_files", { id: tfId, order: full, priorities, cap }).catch((e) => toast(esc(String(e)), "err"));
 }
 function readTiers(): number[] {
@@ -2030,7 +2032,12 @@ function tfBuild() {
   const manifest = it.torrentFileInfo;
   const wanted = manifest.filter((f) => f.wanted).length;
   $("tf-name").textContent = it.filename;
-  $("tf-sub").textContent = `${manifest.length} files · ${bytes(manifest.reduce((a, f) => a + f.size, 0))} · ${wanted} downloading`;
+  // The owner's third report §1: "22 downloading" read as a lie — every
+  // WANTED file is selected, but an all-Normal torrent admits the whole
+  // manifest into the window at once while the engine still moves one
+  // file at a time. The count says SELECTED; the rows themselves say
+  // which file is downloading NOW (tfRenderRows's moving rule).
+  $("tf-sub").textContent = `${manifest.length} files · ${bytes(manifest.reduce((a, f) => a + f.size, 0))} · ${wanted} selected`;
   const tiers = it.torrentFilePriority || [];
   const high = tiers.filter((t) => t === 1).length, low = tiers.filter((t) => t === 2).length;
   const normal = manifest.filter((f, i) => f.wanted && tiers[i] !== 1 && tiers[i] !== 2).length;
@@ -2051,6 +2058,7 @@ function tfBuild() {
   const inRange = [1, 2, 3, 4, 5].includes(cur);
   const optsMax = ["1", "2", "3", "4", "5", "Custom"];
   maxSel.innerHTML = optsMax.map((o) => `<option value="${o === "Custom" ? "custom" : o}"${(o === "Custom" ? !inRange : cur === Number(o)) ? " selected" : ""}>${o}</option>`).join("");
+  maxSel.value = maxSel.value; // the option swap doesn't run styledSelect's label setter — this re-renders the .dd label
   maxSel.disabled = itemDone;
   tfMaxCustom(itemDone);
   tfSyncSortUI();
@@ -2100,14 +2108,18 @@ async function tfMaxApply() {
   tfMaxCustom(false);
 }
 
-// §5: the tier .dd button's pastel tint — red for High, orange for
-// Normal, grey stays for Low — synced from the hidden select's value.
+// The owner's third report §4: the CLOSED tier control carries the
+// tier's own signal and nothing else — High the one colour (the mild
+// red wash), Low the muted label, Normal the plain neutral control
+// (no class at all). The OPEN menu is the app's standard neutral
+// dropdown; no tier paints a menu.
 function syncTierBtn(tierSel: HTMLSelectElement) {
   const tierBtn = tierSel.nextElementSibling as HTMLElement | null;
   if (!tierBtn) return;
+  tierBtn.classList.remove("tier-high", "tier-low");
   const v = Number(tierSel.value);
-  tierBtn.classList.remove("tier-high", "tier-normal", "tier-low");
-  tierBtn.classList.add(v === 1 ? "tier-high" : v === 2 ? "tier-low" : "tier-normal");
+  if (v === 1) tierBtn.classList.add("tier-high");
+  else if (v === 2) tierBtn.classList.add("tier-low");
 }
 
 function tfRenderRows() {
@@ -2133,34 +2145,39 @@ function tfRenderRows() {
     const pctv = f.size ? Math.min(100, (p / f.size) * 100) : 0;
     const fileDone = p >= f.size;
     const tier = tiers[i] ?? 0;
-    // §7: the row downloading NOW carries the .dl highlight (the accent
-    // edge + wash idiom, the main list's own language) — kept in step by
-    // tfUpdate as the window moves.
-    el.classList.toggle("dl", sel.includes(i) && !fileDone);
+    // §1, the owner's third report: the file DOWNLOADING NOW is the one
+    // the window admits AND that has begun moving — admission alone is
+    // not motion. With every tier Normal and no per-torrent cap the
+    // window admits the whole manifest at once, so the old
+    // `sel.includes(i)` read every admitted row as downloading (all 22
+    // arrows green while one file moved). A waiting row keeps the
+    // clock; only a moving row carries the wash, the arrow and the
+    // striped crawl.
+    const moving = it.status === "downloading" && sel.includes(i) && !fileDone && p > 0;
+    el.classList.toggle("dl", moving);
     const pctTxt = fileDone ? "100%" : `${Math.floor(pctv)}%`;
     const sizeTxt = pctv < 0.5 ? bytes(f.size) : `${bytes(f.size)} · ${pctTxt}${fileDone ? "" : ` (${bytes(p)})`}`;
     el.innerHTML = `
       <button type="button" class="tf-grip" title="Reorder ${esc(f.path)} — drag, or use the arrow keys" aria-label="Reorder ${esc(f.path)} — drag, or use the arrow keys">${icon("grip")}</button>
-      <span class="tf-status ${fileDone ? "done" : sel.includes(i) ? "active" : "wait"}" title="${fileDone ? "Done" : sel.includes(i) ? "Downloading now" : "Waiting"}">${fileDone ? icon("check") : sel.includes(i) ? icon("arrowDown") : icon("clock")}</span>
+      <span class="tf-status ${fileDone ? "done" : moving ? "active" : "wait"}" title="${fileDone ? "Done" : moving ? "Downloading now" : "Waiting"}">${fileDone ? icon("check") : moving ? icon("arrowDown") : icon("clock")}</span>
       <span class="tf-name" title="${esc(f.path)}" data-size="${sizeTxt}">${esc(f.path)}</span>
       <span class="tf-size">${sizeTxt}</span>
-      <span class="tf-bar${fileDone ? "" : sel.includes(i) ? " dl" : ""}" role="progressbar" aria-label="${esc(f.path)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(pctv)}"><i style="width:${pctv}%"></i></span>
+      <span class="tf-bar${fileDone ? "" : moving ? " dl" : ""}" role="progressbar" aria-label="${esc(f.path)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(pctv)}"><i style="width:${pctv}%"></i></span>
       <select class="tf-tier" aria-label="Bandwidth priority for ${esc(f.path)}" ${fileDone || itemDone ? "disabled" : ""} title="${tier === 1 ? "downloads first" : tier === 2 ? "waits until the rest finish" : "downloads after High files"}">
+        <option value="2"${tier === 2 ? " selected" : ""}>Low</option>
         <option value="0"${tier !== 1 && tier !== 2 ? " selected" : ""}>Normal</option>
         <option value="1"${tier === 1 ? " selected" : ""}>High</option>
-        <option value="2"${tier === 2 ? " selected" : ""}>Low</option>
       </select>`;
-    if (!fileDone && !itemDone) {
-      const tierSel = el.querySelector(".tf-tier") as HTMLSelectElement;
-      // §5: the tier menu carries the tint family on its current option
-      // (the .tier-menu hook), and the .dd button's ground carries the
-      // tier's own pastel tint — kept in step on every pick. The labels
-      // read Normal/High/Low; the serialized values stay 0/1/2.
-      tierSel.dataset.menuClass = "tier-menu";
-      tierSel.onchange = () => { syncTierBtn(tierSel); tfWrite(); };
-      styledSelect(tierSel);
-      syncTierBtn(tierSel);
-    }
+    // §4, the owner's third report: the menu reads Low / Normal / High
+    // top to bottom — Normal in the middle, Normal the default — while
+    // the serialized values stay FROZEN at 0/1/2 (the engine's own
+    // encoding). Every row's dropdown is the app's own styled control;
+    // a finished file keeps the same (disabled) control, never a bare
+    // native select, and the open menu carries no tier tint at all.
+    const tierSel = el.querySelector(".tf-tier") as HTMLSelectElement;
+    if (!fileDone && !itemDone) tierSel.onchange = () => { syncTierBtn(tierSel); tfWrite(); };
+    styledSelect(tierSel);
+    syncTierBtn(tierSel);
     const grip = el.querySelector(".tf-grip") as HTMLButtonElement;
     grip.addEventListener("pointerdown", (e) => {
       if (itemDone || e.button !== 0) return;
@@ -2228,12 +2245,16 @@ function tfRenderRows() {
 }
 
 // One gesture = one authoritative write (spec §10.2's immediate apply).
-// The order written is the ENGINE order — a tier change while sorted
-// never bakes the sort into the engine (§6.1).
+// The order written is the ENGINE order when one exists — a tier change
+// while sorted never bakes the sort into the engine (§6.1) — and on an
+// UNTOUCHED torrent a tier change writes NO order at all: writing the
+// standing identity order would flip the view from the natural filename
+// default to the manifest order (the visible shuffle on a mere
+// priority pick, found driving the owner's third report §4).
 function tfWrite() {
   const it = tfItem();
   if (!it) return;
-  tfApply(tfOrder(it), readTiers(), capVal());
+  tfApply(it.torrentFileOrder?.length ? tfOrder(it) : null, readTiers(), capVal());
   $("tf-live").textContent = "Order and priorities applied";
 }
 
@@ -2286,6 +2307,10 @@ function tfUpdate() {
     const p = progress[i] ?? 0;
     const pctv = f.size ? Math.min(100, (p / f.size) * 100) : 0;
     const fileDone = p >= f.size;
+    // §1, the owner's third report: the moving rule, kept live — a row
+    // is active while the window admits it AND it has begun (bytes on
+    // disk) AND the item itself runs; admission alone is not motion.
+    const moving = it.status === "downloading" && sel.includes(i) && !fileDone && p > 0;
     // The owner's progress label (§4.4), kept live: total · percent
     // (downloaded); 0% shows the total alone, 100% reads 100%.
     const sizeTxt = fileDone ? `${bytes(f.size)} · 100%` : pctv < 0.5 ? bytes(f.size) : `${bytes(f.size)} · ${Math.floor(pctv)}% (${bytes(p)})`;
@@ -2293,9 +2318,9 @@ function tfUpdate() {
     if (bar && f.size) bar.style.width = `${pctv}%`;
     const barEl = el.querySelector(".tf-bar") as HTMLElement | null;
     if (barEl) {
-      // The striped crawl only while the file downloads (§4.4); done is
+      // The striped crawl only while the file moves (§4.4); done is
       // the solid green; a waiting file's fill stands still.
-      barEl.className = `tf-bar${fileDone ? "" : sel.includes(i) ? " dl" : ""}`;
+      barEl.className = `tf-bar${fileDone ? "" : moving ? " dl" : ""}`;
       if (f.size) barEl.setAttribute("aria-valuenow", String(Math.floor(pctv)));
     }
     const sizeEl = el.querySelector(".tf-size") as HTMLElement | null;
@@ -2304,32 +2329,31 @@ function tfUpdate() {
     if (nameEl) nameEl.dataset.size = sizeTxt;
     const st = el.querySelector(".tf-status") as HTMLElement | null;
     if (st) {
-      st.className = `tf-status ${fileDone ? "done" : sel.includes(i) ? "active" : "wait"}`;
-      st.innerHTML = fileDone ? icon("check") : sel.includes(i) ? icon("arrowDown") : icon("clock");
+      st.className = `tf-status ${fileDone ? "done" : moving ? "active" : "wait"}`;
+      st.title = fileDone ? "Done" : moving ? "Downloading now" : "Waiting";
+      st.innerHTML = fileDone ? icon("check") : moving ? icon("arrowDown") : icon("clock");
     }
-    // §7: the .dl highlight rides live — the window's files light up as
-    // the stepper admits them, dim when they finish.
-    el.classList.toggle("dl", sel.includes(i) && !fileDone);
+    // §7: the .dl highlight rides live — the moving file lights up as
+    // the stepper admits it, dims when it finishes.
+    el.classList.toggle("dl", moving);
   }
 }
 
-// §4.5 + the owner's second report §1: both close affordances. The
-// diagnosis ladder ran headless first: the wiring worked in every
-// engine tried, but the head's box measurably swallowed the ×'s
-// bottom-left corner (fixed by the CSS: z-index 2 + the
-// pointer-transparent head), and the Done button was outside any form
-// (it now sits in a <form method="dialog">, so the click, Enter and
-// Escape native paths all agree). Because the live webview still
-// reported both dead while headless passed, the recorded webview trap
-// rides as the belt-and-braces: close() AND the open=false attribute
-// flip — if a webview ever ignores the method, the flip still hides
-// the modal and its backdrop.
+// The owner's third report §2 — the REAL close bug, root-caused at
+// last: the closed dialog STAYED PAINTED. An author `display` rule
+// (.modal.torrent's flex column) outranks the UA sheet's
+// `dialog:not([open]) { display: none }` outright, so every close path —
+// the ×, Done's method="dialog" submit, Escape, tfUpdate — flipped the
+// open flag while the box kept painting over the window with
+// pointer-events live, swallowing every click (the task-manager
+// force-close was the only way out). The fix is the CSS [open] guard
+// (styles.css); close() alone is the whole truth now. The old
+// open-flag-flip belt-and-braces is RETIRED — it only made the FLAG
+// read honest, which is exactly how the headless QA passed while the
+// screen stayed broken.
 function tfClose() {
-  const dlg = $("dlg-torrent") as HTMLDialogElement;
-  dlg.close();
-  dlg.open = false;
-}
-$("tf-x").onclick = () => tfClose();
+  ($("dlg-torrent") as HTMLDialogElement).close();
+}$("tf-x").onclick = () => tfClose();
 $("tf-close").onclick = () => tfClose();
 // §6.3/§6.4: the three-state sort handles (one sort at a time — the
 // second column's click clears the first) and the reset chip, rendered

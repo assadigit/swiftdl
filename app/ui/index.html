@@ -481,10 +481,17 @@
       <span class="tf-cols-files" role="columnheader" aria-sort="none" id="tf-cols-files">Files<button type="button" class="tf-sort" id="tf-sort-name" aria-label="Sort by filename" title="Sort by filename"></button></span>
       <span class="tf-cols-size" role="columnheader" aria-sort="none" id="tf-cols-size">Size<button type="button" class="tf-sort" id="tf-sort-size" aria-label="Sort by file size" title="Sort by file size"></button></span>
       <span class="tf-cols-bandwidth" title="Low, Normal or High. Pick High for files you want to download faster. SwiftDL can't split speed between files; this is the order they finish in.">Bandwidth priority</span>
-      <button type="button" class="tf-chip tf-sort-reset" id="tf-sort-reset" hidden>Default sorting</button>
     </div>
     <div class="tf-list" id="tf-rows" role="list"></div>
-    <p class="tf-live" id="tf-live" aria-live="polite"></p>
+    <!-- The sort status and its reset chip ride one line under the list —
+         never inside the header grid, whose 7th slot for the chip stole
+         ~111px from the name column the moment it appeared and dragged
+         "Bandwidth priority" over the progress bars (the owner's third
+         report §3). -->
+    <div class="tf-live-row">
+      <p class="tf-live" id="tf-live" aria-live="polite"></p>
+      <button type="button" class="tf-chip tf-sort-reset" id="tf-sort-reset" hidden>Default sorting</button>
+    </div>
     <form method="dialog" class="confirm-foot tf-foot">
       <button value="close" class="btn primary" id="tf-close">Done</button>
     </form>

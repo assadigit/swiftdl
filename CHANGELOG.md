@@ -6,6 +6,45 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- **The torrent files window now actually closes.** The real bug was CSS, not
+  wiring: an author `display: flex` on the window outranked the browser's own
+  closed-dialog `display: none`, so every close path — the ×, Done, Enter and
+  Escape — flipped the closed flag while the window stayed painted on screen,
+  swallowing every click in the app (the task-manager force-close was the only
+  way out). The flex column now rides behind an `[open]` guard and every close
+  path hides the window again.
+- **Only the file actually moving reads as downloading now.** Every admitted
+  file was marked an active download — with all-Normal priorities and no
+  per-file cap the engine admits the whole manifest into the window at once,
+  so every row lit up with the green arrow while one file moved. A row is
+  active only while the window admits it AND it has begun (bytes on disk):
+  one arrow, one striped bar, one wash; waiting files show the clock. The
+  subtitle now counts "selected", not "downloading".
+- **Sorting no longer breaks the column header.** The "Default sorting" chip
+  shared the header's grid, so the moment it appeared it stole ~111px from the
+  name column and dragged "Bandwidth priority" over the progress bars (its
+  phantom seventh track had also been shifting every header 8px left of its
+  column, and the Size header never sat over the size column at all). The
+  header now rides the row grid's own six tracks; the reset chip rides the
+  sort-status line under the list, where it can never move a column.
+- **A finished file keeps the app's styled priority control** (disabled)
+  instead of a bare native select.
+- **Picking a priority no longer reshuffles an untouched file list.** A
+  tier change used to write the standing identity order too, which flipped
+  the view from the natural filename order to the raw manifest order. A
+  priority pick now writes only the priorities; a real reorder (drag,
+  Alt+arrows) is what writes an order.
+
+### Changed
+- **The priority dropdown speaks the app's own neutral design tokens** — no
+  warm tint on the menu, the Normal option or the default control. Only the
+  chosen tier carries a signal: High a mild red wash, Normal nothing, Low a
+  muted label. The list reads Low / Normal / High top to bottom with Normal
+  the default (the serialized values stay 0/1/2).
+- **Done is slightly bigger** — the footer's own call-to-action scale, a step
+  above the standard button.
+
 ## [0.13.13] - 2026-12-27
 
 ### Fixed

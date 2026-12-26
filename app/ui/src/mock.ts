@@ -131,16 +131,21 @@ declare global { interface Window { __video?: unknown } }
     const pinned = order.filter((i) => done(i));
     return [...pinned, ...admitted];
   }
-  // The fixture's stepper: the admitted window's files advance, the
-  // rest stand still — visibly tier by tier, file by file.
+  // The fixture's stepper: the admitted window's FIRST file advances, the
+  // rest stand still — visibly tier by tier, file by file. One file at a
+  // time mirrors the real engine's filename-sorted piece picker within
+  // any selection (the owner's third report: all-admitted is not
+  // all-downloading — a wide torrentSelected with one row moving).
   function stepTorrent(it: Item) {
     const manifest = it.torrentFileInfo!;
     const progress = it.torrentFileProgress!;
     const admitted = torrentWindow(it);
     it.torrentSelected = admitted;
-    for (const i of admitted) {
-      if (progress[i] >= manifest[i].size) continue;
+    const order = it.torrentFileOrder?.length ? it.torrentFileOrder : manifest.map((_, i) => i);
+    for (const i of order) {
+      if (!admitted.includes(i) || progress[i] >= manifest[i].size) continue;
       progress[i] = Math.min(manifest[i].size, progress[i] + (1.4 + Math.random() * 0.8) * MB);
+      break;
     }
     let got = 0;
     for (let i = 0; i < manifest.length; i++) if (manifest[i].wanted) got += progress[i];

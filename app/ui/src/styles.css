@@ -1527,7 +1527,17 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
    elsewhere rounds here), the tier column gains its visible "Bandwidth
    priority" header, and the per-file bar inherits the row bar's .rbar.dl
    language (8px, the 999px track, the striped crawl). */
-.modal.torrent { width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 48px); display: flex; flex-direction: column; padding: 22px; }
+.modal.torrent { width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 22px; }
+/* The owner's third report, the P0: a closed dialog must fall back to
+   the UA sheet's `dialog:not([open]) { display: none }` — but an
+   AUTHOR `display` rule outranks the user-agent origin outright, so the
+   flex that used to sit on .modal.torrent kept the closed window
+   painted on screen with pointer-events live: every close path (the ×,
+   Done's method="dialog" submit, Escape, tfUpdate) flipped the open
+   flag while the box kept swallowing every click in the window — the
+   task-manager force-close was the only way out. The flex column now
+   rides behind the [open] guard; closing hides the window again. */
+.modal.torrent[open] { display: flex; flex-direction: column; }
 /* §1(a) of the owner's second report: the head is a full-width
    position:relative box that painted OVER the ×'s corner region (the
    measured elementFromPoint find) — nothing in the head is interactive
@@ -1597,21 +1607,27 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
    placed on the row grid so each header reads as its column's own
    label. The sort handles ride the Files and Size cells (three-state
    ↑/↓/off, one sort at a time, NO handle on the tier column — the
-   tiers are the priority INPUT); the reset chip rides the row's right
-   end. The 7th grid column grows the header past the row grid without
-   shifting the first six. */
-.tf-cols { display: grid; grid-template-columns: 20px 18px minmax(0, 1fr) minmax(150px, 176px) minmax(60px, 96px) 108px auto; gap: 8px; padding: 0 6px; margin: 2px 0 6px; font-size: 11px; font-weight: 550; color: var(--muted); align-items: center; }
+   tiers are the priority INPUT). The owner's third report §3: the
+   template is the ROW grid's own six tracks, gap for gap — the old
+   7th `auto` slot for the reset chip stole its width from the name
+   track the moment it appeared (~111px — "Bandwidth priority" slid
+   over the progress bars), and the phantom 7th gap had been shifting
+   every header 8px left of its column even while hidden. The reset
+   chip now rides the live line under the list (.tf-live-row), where
+   it can never move a column. */
+.tf-cols { display: grid; grid-template-columns: 20px 18px minmax(0, 1fr) minmax(150px, 176px) minmax(60px, 96px) 108px; gap: 8px; padding: 0 6px; margin: 2px 0 6px; font-size: 11px; font-weight: 550; color: var(--muted); align-items: center; }
 .tf-cols-files { grid-column: 3; }
-.tf-cols-size { grid-column: 5; display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.tf-cols-size { grid-column: 4; display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
 .tf-cols-bandwidth { grid-column: 6; text-align: left; cursor: help; }
 .tf-sort { display: inline-flex; align-items: center; justify-content: center; padding: 1px; margin-left: 4px; border: 0; background: none; color: var(--faint); cursor: pointer; border-radius: 5px; }
 .tf-sort:hover { color: var(--text); background: var(--btn-hover); }
 .tf-sort:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--accent-text); }
 .tf-sort .ic { width: 10px; height: 10px; }
 .tf-sort.on { color: var(--accent); }
-/* The reset-to-default chip: rendered only while a sort is engaged
-   (the [hidden] guard explicit — see .tf-max-custom). */
-.tf-sort-reset { grid-column: 7; justify-self: end; background: none; cursor: pointer; font-family: inherit; }
+/* The reset-to-default chip: rendered only while a sort is engaged,
+   riding the live line right of the sort-status text (the [hidden]
+   guard explicit — see .tf-max-custom). */
+.tf-sort-reset { background: none; cursor: pointer; font-family: inherit; }
 .tf-sort-reset:hover { color: var(--text); background: var(--btn-hover); }
 .tf-sort-reset[hidden] { display: none; }
 .tf-list { overflow-y: auto; max-height: min(37vh, 304px); display: flex; flex-direction: column; gap: 6px; }
@@ -1674,19 +1690,24 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 }
 .tf-row .dd { height: 26px; padding: 0 8px; font-size: 12px; border-radius: 7px; }
 .tf-row .dd svg.ic { width: 10px; height: 10px; }
-/* §5, the owner's second report — the pastel tier tints: High a tinge
-   of red (10% of a mid red over the panel ground), Normal (the renamed
-   Medium) a tinge of orange; Low STAYS grey (the owner's words — the
-   bordered recipe is the neutral). The label text is unchanged, so
-   AA rides the body-text ratio over the 10% wash (measured both
-   themes). The open menu's current option carries the same family
-   (each tier's tint when .on), so the menu agrees with the button. */
+.dd:disabled { opacity: .55; cursor: default; pointer-events: none; }
+/* The owner's third report §4 — the tier signal lives on the CLOSED
+   control alone, and the open menu is the app's own neutral dropdown
+   (the standard .menu/.dd-menu tokens every other menu uses, no
+   colour): High alone carries the mild red wash, Low reads more muted
+   than a standard control (the muted label on the neutral ground),
+   Normal is the plain bordered recipe — nothing, passive. */
 .tf-row .dd.tier-high { background: color-mix(in srgb, #C0392B 10%, var(--panel)); }
-.tf-row .dd.tier-normal { background: color-mix(in srgb, #E67E22 10%, var(--panel)); }
-.tier-menu [data-v="1"].on { background: color-mix(in srgb, #C0392B 10%, var(--elev)); }
-.tier-menu [data-v="0"].on { background: color-mix(in srgb, #E67E22 10%, var(--elev)); }
-.tf-live { font-size: 11px; color: var(--muted); margin: 8px 0 0; min-height: 14px; }
+.tf-row .dd.tier-low { color: var(--muted); }
+/* The sort status and its reset chip share the line under the list —
+   the chip can never move a header column from there (§3). Wraps at
+   the narrow widths so a long move announcement never overflows. */
+.tf-live-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 0; }
+.tf-live { font-size: 11px; color: var(--muted); margin: 0; min-height: 14px; }
 .tf-foot { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+/* The owner's third report §5: Done slightly bigger — the foot's own
+   CTA scale, a step above the 32px .btn default. */
+.tf-foot .btn.primary { height: 36px; padding: 0 24px; font-size: 13.5px; border-radius: 11px; }
 @media (max-width: 520px) {
   .tf-row { grid-template-columns: 20px 18px minmax(0, 1fr) 108px; }
   .tf-size, .tf-bar { display: none; }
