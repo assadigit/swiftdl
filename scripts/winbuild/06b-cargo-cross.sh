@@ -5,7 +5,7 @@ set -e -o pipefail
 # for a tray library even when bundling for Windows — four names answered
 # by a stub)
 mkdir -p /tmp/pcstub
-for name in libappindicator-3.0 libappindicator3-0.1 libayatana-appindicator-3.0 libayatana-appindicator3-0.1; do
+for name in libappindicator-3.0 libappindicator3-0.1 libayatana-appindicator-3.0 libayatana-appindicator3-0.1 appindicator3-0.1 ayatana-appindicator3-0.1; do # + the UN-prefixed pair (found 2026-12-27: the floating @tauri-apps/cli@2 grew new probe names — appindicator3-0.1 / ayatana-appindicator3-0.1 — the four lib-prefixed stubs alone no longer answer, the bundler panics "Can't detect any appindicator library" mid-NSIS)
 cat > /tmp/pcstub/$name.pc <<EPCS
 prefix=/tmp/pcstub
 libdir=\${prefix}/lib
@@ -19,7 +19,7 @@ Cflags: -I\${includedir}
 EPCS
 done
 mkdir -p /tmp/pcstub/lib
-for name in libappindicator-3.0 libappindicator3-0.1 libayatana-appindicator-3.0 libayatana-appindicator3-0.1; do
+for name in libappindicator-3.0 libappindicator3-0.1 libayatana-appindicator-3.0 libayatana-appindicator3-0.1 appindicator3-0.1 ayatana-appindicator3-0.1; do
   touch /tmp/pcstub/lib/$name.so
 done
 export PKG_CONFIG_PATH="/tmp/pcstub:/usr/lib/x86_64-linux-gnu/pkgconfig:/tmp/sysroot/usr/lib/x86_64-linux-gnu/pkgconfig"
