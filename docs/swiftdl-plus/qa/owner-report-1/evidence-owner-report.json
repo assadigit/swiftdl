@@ -1,0 +1,70 @@
+{
+  "the seeded modal opens": {
+    "pass": true,
+    "detail": ""
+  },
+  "(1) a downloading row carries .downloading": {
+    "pass": true,
+    "detail": "bg color(srgb 0.165177 0.386508 0.260392 / 0.185569) · edge rgb(40, 124, 77) 3px 0px 0px 0px inset"
+  },
+  "(1) the tint + the left edge computed (color-mix resolves to a live srgb tint)": {
+    "pass": true,
+    "detail": "color(srgb 0.165177 0.386508 0.260392 / 0.185569) · rgb(40, 124, 77) 3px 0px 0px 0px inset"
+  },
+  "(1) completed rows keep no accent edge": {
+    "pass": true,
+    "detail": "none"
+  },
+  "(3) the fresh mock defaults to 1 (default must be 1)": {
+    "pass": true,
+    "detail": "{\"value\":\"1\",\"label\":\"1\"}"
+  },
+  "(2) the dd-menu lives inside the open dialog (the top-layer wall fixed)": {
+    "pass": true,
+    "detail": "inside-dialog"
+  },
+  "(2) the menu is visible + within the dialog's geometry": {
+    "pass": true,
+    "detail": "true true"
+  },
+  "(2) the menu aligns under its button": {
+    "pass": true,
+    "detail": ""
+  },
+  "(2) the chevron pinned at the button's right edge": {
+    "pass": true,
+    "detail": "gap 10px"
+  },
+  "(2) a pick lands through the guard (value 2 selected)": {
+    "pass": true,
+    "detail": "value 2"
+  },
+  "(4) no .tf-speed cells render": {
+    "pass": true,
+    "detail": "cells 0"
+  },
+  "(4) the row grid is six columns (the speed slot gone)": {
+    "pass": true,
+    "detail": "cols 6"
+  },
+  "(5) the pointer drag reorders the rows": {
+    "pass": true,
+    "detail": "2,0,3,7,1,6,9,5 → 0,3,7,2,1,6,9,5"
+  },
+  "(5) the move announced in the live region": {
+    "pass": true,
+    "detail": "Moved Terra.Nova.S01E01.1080p.mkv to position 4"
+  },
+  "(6) the modal insets 22px": {
+    "pass": true,
+    "detail": "22px"
+  },
+  "(6) the main rows pad 20px at the edges (with-bar rows: 6px 20px 7px)": {
+    "pass": true,
+    "detail": "6px 20px 7px"
+  },
+  "(6) the header pads 20px left / 14px right": {
+    "pass": true,
+    "detail": "0px 14px 0px 20px"
+  }
+}

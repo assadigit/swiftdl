@@ -251,13 +251,76 @@ mousedown trap (mousedown + mouseup + click on the row).
   runtime proof is the drop landing, the write firing and the order
   moving (all measured above). The owner verifies the native gesture
   in the real app at the checkpoint — **the owner's live-verification
-  note: PENDING** (recorded either way once the owner reports; if the
-  contract lines still leave the drag dead in the real app, the
-  pre-spec'd fallback is a pointer-based drag, its own follow-up
-  session).
+  note: ANSWERED (2026-12-26): the drag does NOT work in the real
+  app** — the pre-spec'd fallback rode the same day as the report
+  (see "The owner's 2026-12-26 report" below): the native HTML5 drag
+  is RETIRED on the modal rows in favour of the pointer-based drag —
+  which is also what un-broke the dropdown clicks (a press on a `.dd`
+  inside a draggable row started a drag instead of a click).
 - **Alt+arrows stays** (the keyboard path, unchanged), the grip's
   tooltip keeping "drag, or use the arrow keys" (the discoverability
   re-check).
+
+## The owner's 2026-12-26 report — the six fixes, measured
+(`qa/owner-report-1/`, evidence-owner-report.json — 17/17 checks)
+
+The owner ran the real app and reported: prioritizing works; the active
+download not visible enough; the chevron misaligned; the dropdowns hard
+or impossible to click (max simultaneous, files-at-a-time); the "__"
+line next to Bandwidth priority redundant; the drag dead; the spacing
+from the edges still too tight. Every line root-caused, fixed and
+measured headless (the harness serves the built dist over http —
+file:// blocks module scripts from the null origin, the standing trap):
+
+1. **The active download highlighted**: `.row.downloading` — a 7%
+   accent wash + a 3px accent edge on the row's left rim, toggled in
+   updateRow; completed/paused/failed rows keep plain surfaces.
+   Measured: the computed bg resolves to a live srgb tint, the left
+   rim paints 183/244 green pixels, a `.row.done` carries no accent
+   edge. The tint stacks on `.sel` (12% over the selection ground).
+2. **The dropdowns open**: the root cause was NOT the click wiring —
+   `styledSelect` appended the `.dd-menu` to `document.body`, and a
+   native `<dialog>` renders in the browser's TOP LAYER, so the menu
+   painted BEHIND the modal (present in the DOM, invisible to the
+   user; the headless asserts passed because they never looked
+   through the paint). The menu now homes inside
+   `sel.closest("dialog[open]")` (body as the fallback), positioned
+   against the button's viewport rect. The chevron: pinned right via
+   `justify-content: space-between`, the downward glyph (`chevDown`),
+   the 90° rotation retired. The clicks: the modal rows were
+   `draggable` — a press on the `.dd` started an HTML5 drag in the
+   webview and swallowed the click; the rows are no longer draggable
+   (the pointer drag owns reordering), and the `.dd` + its menu stop
+   mousedown propagation. Measured: the menu lives inside the dialog,
+   within its geometry, aligned under its button; the chevron gap
+   10px at the right edge; a pick lands (value 2 selected through
+   the guard).
+3. **The default is 1**: `max_concurrent: 1` in settings.rs (the
+   older-settings test now pins that Default AND the legacy-file path
+   agree on 1 — never 3), the mock and every UI fallback (`?? 1`,
+   both clamps) matching. Measured: the fresh mock's dropdown
+   reads 1.
+4. **The "__" line retired**: the per-file speed cell (a mostly-
+   placeholder "—" beside every tier dropdown) is gone — the column,
+   the header slot, the speed tick and its state all removed; the
+   bandwidth header rides column 6 directly over the dropdowns.
+   Measured: zero `.tf-speed` cells, a six-column row grid.
+5. **The drag works — the pointer fallback**: press on the grip
+   (button 0 only), the rows between light the insertion edges, the
+   release performs the drop's own move — the same single
+   `set_torrent_files` write, the same order math, the live region
+   announcing the move. Alt+arrows unchanged. Measured: the reorder
+   `2,0,3,7,1,6,9,5 → 0,3,7,2,1,6,9,5`, "Moved Terra.Nova… position 4".
+6. **More edge spacing**: the modal 16→22px insets, the main rows
+   18/16→20px at both edges, the header 18/8→20/14px. Measured: all
+   three computed paddings; the row band samples the wash across its
+   width.
+
+Captures (PIL-verified non-blank, all 1120×700): modal-open (the
+dropdowns + the retired column), dropdown-open (the menu inside the
+dialog, under its button), modal-dark (the dark pair),
+main-list-highlight (the wash + the rim). The contract suite grew to
+**119/119** (16 new §6 asserts; the stale HTML5-drag pins retired).
 
 ### §5.2 The Maximum simultaneous downloads control, live
 

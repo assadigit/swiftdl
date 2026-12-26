@@ -6,6 +6,29 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.13.12] - 2026-12-26
+
+### Fixed
+- **The dropdown menus in the torrent files window now actually open.**
+  They were rendering behind the window itself — the menu now opens on
+  top of it, aligned under its button, and the chevron sits properly
+  at the button's right edge. Clicks land the first time.
+- **Drag and drop in the torrent files window now works.** The rows
+  reorder when you press the handle, drag and release — the previous
+  drag never started in the app's browser.
+- **The download running right now is clearly marked in the list** —
+  a soft green highlight and a green edge on its left, so the active
+  download stands out at a glance.
+
+### Changed
+- **New installs download one file at a time by default.** The
+  Maximum simultaneous downloads setting now starts at 1 (change it
+  any time — 1 to 10, or per window in the torrent files modal).
+- **The redundant dash line next to Bandwidth priority is gone**, and
+  the header sits right above the priority dropdowns.
+- **More breathing room from the edges** — the torrent files window,
+  the download list and the header all gain wider insets.
+
 ## [0.13.11] - 2026-12-26
 
 ### Added
@@ -1496,7 +1519,8 @@ uses [Semantic Versioning](https://semver.org/).
 [0.11.0]: https://github.com/assadigit/swiftdl/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/assadigit/swiftdl/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/assadigit/swiftdl/compare/v0.9.13...v0.10.0
-[Unreleased]: https://github.com/assadigit/swiftdl/compare/v0.13.11...HEAD
+[Unreleased]: https://github.com/assadigit/swiftdl/compare/v0.13.12...HEAD
+[0.13.12]: https://github.com/assadigit/swiftdl/compare/v0.13.11...v0.13.12
 [0.13.11]: https://github.com/assadigit/swiftdl/compare/v0.13.10...v0.13.11
 [0.13.10]: https://github.com/assadigit/swiftdl/compare/v0.13.9...v0.13.10
 [0.13.9]: https://github.com/assadigit/swiftdl/compare/v0.13.8...v0.13.9

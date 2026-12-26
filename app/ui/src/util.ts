@@ -300,13 +300,30 @@ export function styledSelect(sel: HTMLSelectElement) {
   btn.id = `${sel.id}-btn`;
   if (sel.disabled) btn.disabled = true;
   sel.after(btn);
-  const label = () => { btn.innerHTML = `<span>${esc(sel.selectedOptions[0]?.text || "")}</span>${icon("chevron")}`; };
+  // The chevron rides its own slot pinned to the button's right edge
+  // (the owner's 2026-12-26 report: it floated mid-button after the
+  // label text). space-between keeps the text left and the glyph right
+  // at every width; the downward chevron needs no rotation.
+  const label = () => { btn.innerHTML = `<span>${esc(sel.selectedOptions[0]?.text || "")}</span>${icon("chevDown")}`; };
   // Keep the button in step when code sets the value.
   Object.defineProperty(sel, "value", {
     get: () => nativeValue!.get!.call(sel),
     set: (v) => { nativeValue!.set!.call(sel, v); label(); },
   });
   label();
+  // The menu's home layer (the owner's 2026-12-26 report: the menus
+  // "didn't open" in the real app): a native <dialog> renders in the
+  // browser's TOP LAYER, so a menu appended to document.body paints
+  // behind the modal — present in the DOM (headless asserts passed)
+  // but invisible to the user. The menu now appends inside the select's
+  // own open dialog (the modal's stacking context), positioning against
+  // the button's viewport rect unchanged (the .dd-menu is fixed).
+  const menuHome = () => sel.closest("dialog[open]") ?? document.body;
+  // A mousedown inside a draggable ancestor starts an HTML5 drag gesture
+  // in the webview, which swallows the click before it lands on the
+  // button (the "hard to click / not clickable at all" report). Stop the
+  // propagation so the press stays a press.
+  btn.addEventListener("mousedown", (e) => e.stopPropagation());
   btn.onclick = (e) => {
     e.stopPropagation();
     document.querySelector(".dd-menu")?.remove();
@@ -314,15 +331,28 @@ export function styledSelect(sel: HTMLSelectElement) {
     menu.className = "menu dd-menu";
     menu.innerHTML = [...sel.options].map((o, i) =>
       `<button type="button" data-i="${i}" class="${i === sel.selectedIndex ? "on" : ""}">${esc(o.text)}</button>`).join("");
-    document.body.append(menu);
+    const home = menuHome();
+    home.append(menu);
     const r = btn.getBoundingClientRect();
-    menu.style.minWidth = `${r.width}px`;
-    menu.style.left = `${Math.min(r.left, innerWidth - menu.offsetWidth - 8)}px`;
-    // Open downward if it fits, else upward; scroll if neither does.
-    const below = innerHeight - r.bottom - 8, above = r.top - 8;
-    const down = menu.offsetHeight <= below || below >= above;
-    menu.style.maxHeight = `${down ? below : above}px`;
-    menu.style.top = down ? `${r.bottom + 4}px` : `${r.top - 4 - Math.min(menu.offsetHeight, above)}px`;
+    const isFixed = getComputedStyle(menu).position === "fixed";
+    if (!isFixed) {
+      // An absolutely-positioned menu inside the dialog is placed from
+      // the dialog's own origin — translate the viewport rect by it.
+      const hr = home.getBoundingClientRect();
+      menu.style.left = `${Math.min(r.left - hr.left, hr.width - menu.offsetWidth - 8)}px`;
+      menu.style.top = "0px";
+      const below = innerHeight - r.bottom - 8, above = r.top - 8;
+      const down = menu.offsetHeight <= below || below >= above;
+      menu.style.maxHeight = `${down ? below : above}px`;
+      menu.style.top = down ? `${r.bottom - hr.top + 4}px` : `${r.top - hr.top - 4 - Math.min(menu.offsetHeight, above)}px`;
+    } else {
+      menu.style.minWidth = `${r.width}px`;
+      menu.style.left = `${Math.min(r.left, innerWidth - menu.offsetWidth - 8)}px`;
+      const below = innerHeight - r.bottom - 8, above = r.top - 8;
+      const down = menu.offsetHeight <= below || below >= above;
+      menu.style.maxHeight = `${down ? below : above}px`;
+      menu.style.top = down ? `${r.bottom + 4}px` : `${r.top - 4 - Math.min(menu.offsetHeight, above)}px`;
+    }
     (menu.querySelector(".on") as HTMLElement | null)?.scrollIntoView({ block: "nearest" });
     const close = () => { menu.remove(); document.removeEventListener("click", close); };
     menu.onclick = (ev) => {
@@ -333,6 +363,7 @@ export function styledSelect(sel: HTMLSelectElement) {
       sel.dispatchEvent(new Event("change"));
       close();
     };
+    menu.addEventListener("mousedown", (ev) => ev.stopPropagation());
     setTimeout(() => document.addEventListener("click", close));
   };
 }

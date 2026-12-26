@@ -1,0 +1,13 @@
+import { chromium } from "playwright";
+const b = await chromium.launch();
+const p = await b.newPage();
+p.on("console", m => console.log("console:", m.type(), m.text().slice(0,120)));
+p.on("pageerror", e => console.log("pageerror:", String(e).slice(0,160)));
+await p.goto("file:///home/z/my-project/swiftdl/app/dist/index.html?torrent=seed");
+await p.waitForTimeout(800);
+const rows = await p.evaluate(() => document.querySelectorAll(".row").length);
+const tauri = await p.evaluate(() => !!window.__TAURI__);
+const items = await p.evaluate(() => document.body.innerText.slice(0, 200));
+console.log("rows:", rows, "| tauri mock present:", tauri);
+console.log("text:", items.replace(/\n/g, " | ").slice(0, 180));
+await b.close();

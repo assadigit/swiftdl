@@ -17,7 +17,7 @@ declare global { interface Window { __video?: unknown } }
   const now = Date.now();
   let nextId = 1;
   let settings: Settings = {
-    downloadDir: "C:\\Users\\you\\Downloads", connections: 8, maxConcurrent: 3, queues: {}, speedLimitKib: 0,
+    downloadDir: "C:\\Users\\you\\Downloads", connections: 8, maxConcurrent: 1, queues: {}, speedLimitKib: 0,
     sortIntoCategories: true, categories: defaultCategories(), fileTypeGroups: defaultFileTypeGroups(), fileTypesRev: 0, takeOverDownloads: true, askBeforeDownload: true, notifyOnComplete: true, notifySounds: true, confirmClearCompleted: false,
     offerExtension: true, onboardingDismissed: false, showProgressWindow: true, closeToTray: true, theme: "system", seedUntil: "stop", whenDone: "nothing", startAt: 0, dailyStart: "", dailyEnd: "", manualHold: false, shutdownEnabled: false, shutdownAt: 0, proxy: "", bindAddress: "", watchClipboard: false, runAtStartup: true, extractArchives: false, debridProvider: "realdebrid", debridToken: "", uiScale: 100, videoDefault: "ask", videoSubtitles: "", videoSponsorblock: "off", videoEmbedInfo: true, apiEnabled: false, apiPort: 6800, apiSecret: "", apiLan: false, autoCheckUpdates: true, updateIntervalHours: 12, skippedUpdateVersion: "",
   };

@@ -1010,6 +1010,12 @@ function updateRow(el: RowEl, it: Item) {
   // steps down to the secondary text ramp — still 7.0:1 light / 5.7:1 dark on
   // the row surface, so it stays comfortably legible.
   el.classList.toggle("done", it.status === "completed");
+  // The active-download highlight (the owner's 2026-12-26 report): the
+  // transferring row reads at a glance — the accent-tinted ground + the
+  // left accent edge (.row.downloading in styles.css). The one state the
+  // tint marks is "downloading"; every other state keeps its plain row
+  // surface.
+  el.classList.toggle("downloading", it.status === "downloading");
   // The cross-block drag (the owner's 2026-12-25 ask): the reorder
   // affordance rides BOTH live blocks — the waiting rows (the queue's own
   // priority, unchanged since the queue-control pack) and the
@@ -1889,9 +1895,6 @@ document.addEventListener("contextmenu", (e) => { if (!target(e).closest<HTMLEle
 // honest hint line below says so in plain words.
 let tfId: number | null = null;
 let tfRows: HTMLDivElement[] = [];
-let tfPrev: Record<number, number> = {};
-let tfSpeeds: Record<number, number> = {};
-let tfDragIdx: number | null = null;
 // §5.1's stability leg: while a gesture is live, tfBuild's
 // replaceChildren never fires — a rebuild mid-drag would drop the
 // dragged row's source element (the drop then lands on a dead node).
@@ -1904,7 +1907,6 @@ let tfPendingBuild = false;
 // §5.1's settle path: the drag's own end (drop/dragend) clears the
 // gesture state; a rebuild deferred mid-gesture runs here, outside it.
 function tfSettle() {
-  tfDragIdx = null;
   tfDragging = false;
   if (tfPendingBuild) { tfPendingBuild = false; tfBuild(); }
 }
@@ -1940,8 +1942,6 @@ function tfOrder(it: Item): number[] {
 function openTorrentModal(it: Item) {
   if (!isGroup(it)) return;
   tfId = it.id;
-  tfPrev = {};
-  tfSpeeds = {};
   tfBuild();
   ($("dlg-torrent") as HTMLDialogElement).showModal();
 }
@@ -1970,7 +1970,7 @@ function tfBuild() {
   // reveals the number field (1–10, the stepper's range) + Apply.
   // Completed torrents render it disabled (§10.8's read-only rule).
   const maxSel = $("tf-max") as HTMLSelectElement;
-  const cur = state.settings?.maxConcurrent ?? 3;
+  const cur = state.settings?.maxConcurrent ?? 1;
   const inRange = [1, 2, 3, 4, 5].includes(cur);
   const optsMax = ["1", "2", "3", "4", "5", "Custom"];
   maxSel.innerHTML = optsMax.map((o) => `<option value="${o === "Custom" ? "custom" : o}"${(o === "Custom" ? !inRange : cur === Number(o)) ? " selected" : ""}>${o}</option>`).join("");
@@ -2012,7 +2012,7 @@ function tfMaxCustom(itemDone: boolean) {
   const custom = maxSel.value === "custom";
   box.hidden = !custom;
   if (custom) {
-    const cur = state.settings?.maxConcurrent ?? 3;
+    const cur = state.settings?.maxConcurrent ?? 1;
     input.value = String(cur);
     if (!itemDone) input.focus();
   }
@@ -2023,7 +2023,7 @@ async function tfMaxApply() {
   const input = $("tf-max-n") as HTMLInputElement | null;
   if (!input) return;
   const clamp = (v: number, lo: number, hi: number, d: number) => Math.min(hi, Math.max(lo, Number.isFinite(v) ? v : d));
-  const v = clamp(Math.floor(Number(input.value) || 0), 1, 10, 3);
+  const v = clamp(Math.floor(Number(input.value) || 0), 1, 10, 1);
   await saveSettings({ ...settings(), maxConcurrent: v });
   $("tf-live").textContent = `Now downloading up to ${v} files at the same time`;
   tfMaxCustom(false);
@@ -2044,7 +2044,9 @@ function tfRenderRows() {
     const el = document.createElement("div");
     el.className = "tf-row";
     el.dataset.i = String(i);
-    el.draggable = !itemDone;
+    el.draggable = false; // the pointer drag owns reordering (below) — HTML5
+    // draggable on the row is what swallowed the dropdown clicks in the
+    // webview (a press on the .dd started a drag instead of a click).
     el.tabIndex = 0;
     const p = progress[i] ?? 0;
     const pctv = f.size ? Math.min(100, (p / f.size) * 100) : 0;
@@ -2058,7 +2060,6 @@ function tfRenderRows() {
       <span class="tf-name" title="${esc(f.path)}" data-size="${sizeTxt}">${esc(f.path)}</span>
       <span class="tf-size">${sizeTxt}</span>
       <span class="tf-bar${fileDone ? "" : sel.includes(i) ? " dl" : ""}" role="progressbar" aria-label="${esc(f.path)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(pctv)}"><i style="width:${pctv}%"></i></span>
-      <span class="tf-speed">—</span>
       <select class="tf-tier" aria-label="Bandwidth priority for ${esc(f.path)}" ${fileDone || itemDone ? "disabled" : ""} title="${tier === 1 ? "downloads first" : tier === 2 ? "waits until the rest finish" : "downloads after High files"}">
         <option value="0"${tier !== 1 && tier !== 2 ? " selected" : ""}>Medium</option>
         <option value="1"${tier === 1 ? " selected" : ""}>High</option>
@@ -2069,15 +2070,50 @@ function tfRenderRows() {
       tierSel.onchange = () => tfWrite();
       styledSelect(tierSel);
     }
-    el.addEventListener("dragstart", (e) => {
-      if (itemDone) return;
-      // The effect contract the working list drag sets (§5.1): without
-      // effectAllowed the webview can treat the drag as unplaceable and
-      // never deliver the drop.
-      (e as DragEvent).dataTransfer?.setData(DRAG_MIME, String(i));
-      if ((e as DragEvent).dataTransfer) (e as DragEvent).dataTransfer!.effectAllowed = "move";
-      tfDragIdx = i;
+    const grip = el.querySelector(".tf-grip") as HTMLButtonElement;
+    grip.addEventListener("pointerdown", (e) => {
+      if (itemDone || e.button !== 0) return;
+      // The pointer-based drag (the owner's 2026-12-26 report: the HTML5
+      // gesture never delivered a drop in the real webview — the
+      // pre-spec'd fallback from the Session C record). The press starts
+      // on the grip, the rows between light up as the pointer moves, and
+      // the release on a row performs the move the old drop did — the
+      // same single set_torrent_files write, the same live-region line.
+      e.preventDefault();
+      const list = $("tf-rows");
       tfDragging = true;
+      el.classList.add("dragging");
+      let over: HTMLElement | null = null;
+      const move = (ev: PointerEvent) => {
+        const t = document.elementFromPoint(ev.clientX, ev.clientY)?.closest<HTMLElement>(".tf-row") ?? null;
+        if (t === over) return;
+        over?.classList.remove("drop-above", "drop-below");
+        over = t && t !== el ? t : null;
+        if (over) {
+          const r = over.getBoundingClientRect();
+          over.classList.add(ev.clientY > r.top + r.height / 2 ? "drop-below" : "drop-above");
+        }
+      };
+      const finish = () => {
+        list.removeEventListener("pointermove", move);
+        document.removeEventListener("pointerup", finish);
+        el.classList.remove("dragging");
+        over?.classList.remove("drop-above", "drop-below");
+        const target = over;
+        tfSettle();
+        if (target) {
+          const order = tfRows.map((r) => Number(r.dataset.i));
+          const fromIdx = order.indexOf(i), to = order.indexOf(Number(target.dataset.i));
+          if (to >= 0 && fromIdx >= 0 && to !== fromIdx) {
+            order.splice(to, 0, order.splice(fromIdx, 1)[0]);
+            tfApply(order, readTiers(), capVal());
+            tfReorder(order);
+            $("tf-live").textContent = `Moved ${f.path} to position ${to + 1}`;
+          }
+        }
+      };
+      list.addEventListener("pointermove", move);
+      document.addEventListener("pointerup", finish, { once: true });
     });
     el.addEventListener("keydown", (e) => {
       if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
@@ -2089,28 +2125,6 @@ function tfRenderRows() {
   }
   $("tf-rows").replaceChildren(...nodes);
   tfRows = nodes;
-  tfSpeedTick();
-}
-
-// Per-file speed: a UI-measured delta of file progress between downloads
-// events, shown as an estimate (spec §10.3) — never an engine figure.
-function tfSpeedTick() {
-  const it = tfItem();
-  if (!it || !it.torrentFileInfo) return;
-  const progress = it.torrentFileProgress || [];
-  for (const k of Object.keys(tfPrev)) {
-    const i = Number(k);
-    const d = progress[i] ?? 0, prev = tfPrev[i] ?? d;
-    tfSpeeds[i] = d > prev ? (d - prev) / 0.5 : 0;
-  }
-  tfPrev = Object.fromEntries(progress.map((v, i) => [i, v]));
-  for (const el of tfRows) {
-    const i = Number(el.dataset.i);
-    const sp = tfSpeeds[i] || 0;
-    const cell = el.querySelector(".tf-speed") as HTMLElement;
-    cell.textContent = sp > 0 ? `${bytes(sp)}/s` : "—";
-    cell.title = "estimated from recent progress";
-  }
 }
 
 // One gesture = one authoritative write (spec §10.2's immediate apply).
@@ -2139,30 +2153,12 @@ function tfReorder(order: number[]) {
   $("tf-rows").append(...tfRows);
 }
 
-// HTML5 drag with the list's own effect contract (§5.1) — the
-// dragstart's setData + effectAllowed "move" pair with the dragover's
-// preventDefault + dropEffect "move", mirroring the working list drag
-// line-for-line; synthetic DragEvents drive the QA lane headless.
-$("tf-rows").addEventListener("dragover", (e) => {
-  if (tfDragIdx == null) return;
-  e.preventDefault();
-  if ((e as DragEvent).dataTransfer) (e as DragEvent).dataTransfer!.dropEffect = "move";
-});
-$("tf-rows").addEventListener("drop", (e) => {
-  if (tfDragIdx == null) return;
-  e.preventDefault();
-  const row = (e.target as HTMLElement).closest?.(".tf-row") as HTMLElement | null;
-  const over = row ? Number(row.dataset.i) : null;
-  const from = tfDragIdx;
-  tfSettle();
-  if (over == null || over === from) return;
-  const order = tfRows.map((el) => Number(el.dataset.i));
-  const fromIdx = order.indexOf(from), to = order.indexOf(over);
-  order.splice(to, 0, order.splice(fromIdx, 1)[0]);
-  tfApply(order, readTiers(), capVal());
-  tfReorder(order);
-});
-$("tf-rows").addEventListener("dragend", () => tfSettle());
+// The modal's HTML5 drag listeners are RETIRED with the native gesture
+// (the owner's 2026-12-26 verdict: no webview ever delivered a drop) —
+// the pointer drag on the grip owns reordering, and the QA lane drives
+// it headless with real PointerEvents, which the synthetic DragEvent
+// route never allowed (the drag store never opens outside a native
+// gesture). Alt+arrows keeps the keyboard path through tfMove.
 
 // Live row updates from the downloads event (spec §10.4): in-place
 // text and bars; an order change rebuilds — never mid-gesture (§5.1's
@@ -2205,7 +2201,6 @@ function tfUpdate() {
       st.innerHTML = fileDone ? icon("check") : sel.includes(i) ? icon("arrowDown") : icon("clock");
     }
   }
-  tfSpeedTick();
 }
 
 // §4.5: both close affordances — the × icon button (Esc stays native).
@@ -3619,7 +3614,7 @@ $("form-settings").addEventListener("submit", async (e) => {
     fileTypesRev: settings().fileTypesRev || 0,
     takeOverDownloads: $("set-takeover").checked,
     connections: clamp($("set-conns").value, 1, 32, 8),
-    maxConcurrent: clamp($("set-concurrent").value, 1, 10, 3),
+    maxConcurrent: clamp($("set-concurrent").value, 1, 10, 1),
     queues,
     speedLimitKib: setLimitKib,
     askBeforeDownload: $("set-ask").checked,

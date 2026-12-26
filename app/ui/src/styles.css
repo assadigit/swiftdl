@@ -270,7 +270,7 @@ kbd {
    row, and narrow windows ≤960px trade the labels for icon-only buttons
    that keep their tooltips and accessible names. The three queue
    commands are never hidden in an overflow menu. */
-.header { display: flex; flex-wrap: wrap; align-items: center; align-content: start; column-gap: 12px; row-gap: 0; height: auto; min-height: 48px; padding: 0 8px 0 18px; border-bottom: 1px solid var(--border); flex: none; }
+.header { display: flex; flex-wrap: wrap; align-items: center; align-content: start; column-gap: 12px; row-gap: 0; height: auto; min-height: 48px; padding: 0 14px 0 20px; border-bottom: 1px solid var(--border); flex: none; }
 .h-title { order: 1; flex: 1 1 auto; display: flex; align-items: center; gap: 9px; min-width: 0; height: 48px; font-weight: 600; font-size: 13.5px; white-space: nowrap; }
 .h-icon { display: grid; place-items: center; color: var(--muted); }
 .h-count { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -430,7 +430,7 @@ kbd {
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr) 160px 64px;
   align-items: center; column-gap: 12px; row-gap: 5px;
-  height: 46px; padding: 0 16px 0 18px;
+  height: 46px; padding: 0 20px 0 20px;
   border-bottom: 1px solid var(--border);
   transition: background .06s;
 }
@@ -443,7 +443,7 @@ kbd {
    the slot's before-gap reads 16px (12px column-gap + 4px margin on
    r-lines) and its after-gap 16px (12px column-gap + 4px margin on rpct),
    so the % column keeps its pinned 64px. */
-.row.with-bar { height: auto; min-height: 62px; padding: 6px 16px 7px 18px; }
+.row.with-bar { height: auto; min-height: 62px; padding: 6px 20px 7px 20px; }
 .row:hover { background: var(--hover); }
 /* Session 3 (queue-control pack, spec §4.3): the waiting rows' drag
    affordance. The grip sits in the row's left padding lane — absolutely
@@ -483,6 +483,16 @@ kbd {
   .r-handle { transition: none; }
 }
 .row.sel { background: var(--active); }
+/* The active-download highlight (the owner's 2026-12-26 report): the row
+   currently transferring reads at a glance — a calm accent-tinted ground
+   (the accent at 7% over the row surface, AA-safe under text) plus a 3px
+   accent edge on the row's left rim, the same edge language the drop
+   targets speak. The tint stacks on .sel's ground when a downloading row
+   is also the selected one, and the completed/paused/failed rows keep
+   their plain surfaces so "downloading" stays the ONLY tinted state. */
+.row.downloading { background: color-mix(in srgb, var(--accent) 7%, transparent); box-shadow: inset 3px 0 0 0 var(--accent); }
+.row.downloading.sel { background: color-mix(in srgb, var(--accent) 12%, var(--active)); }
+.row.downloading:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 /* The file-identity tile (spec §4.2): the existing category family on the
    app's tile idiom (as .ftile and the download window's .tile), sized for
    the row. The live status glyph sits on its corner on a small backdrop so
@@ -1513,7 +1523,7 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
    elsewhere rounds here), the tier column gains its visible "Bandwidth
    priority" header, and the per-file bar inherits the row bar's .rbar.dl
    language (8px, the 999px track, the striped crawl). */
-.modal.torrent { width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 48px); display: flex; flex-direction: column; padding: 16px; }
+.modal.torrent { width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 48px); display: flex; flex-direction: column; padding: 22px; }
 .tf-head { position: relative; padding-right: 28px; }
 .tf-head h3 { margin: 0 0 2px; }
 .tf-head .muted { margin: 0 0 8px; font-size: 12px; }
@@ -1553,22 +1563,30 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
    the header reads as the column's own label, never as free-floating
    text (the VLM round-2 find). The honesty sentence (SwiftDL can't
    split speed between files) rides the header's tooltip. */
-.tf-cols { display: grid; grid-template-columns: 20px 18px minmax(0, 1fr) minmax(150px, 176px) minmax(60px, 96px) 64px 108px; gap: 8px; padding: 0 6px; margin: 2px 0 6px; font-size: 11px; font-weight: 550; color: var(--muted); }
+.tf-cols { display: grid; grid-template-columns: 20px 18px minmax(0, 1fr) minmax(150px, 176px) minmax(60px, 96px) 108px; gap: 8px; padding: 0 6px; margin: 2px 0 6px; font-size: 11px; font-weight: 550; color: var(--muted); }
 .tf-cols-files { grid-column: 3; }
-.tf-cols-bandwidth { grid-column: 7; text-align: left; cursor: help; }
+.tf-cols-bandwidth { grid-column: 6; text-align: left; cursor: help; }
 .tf-list { overflow-y: auto; max-height: min(46vh, 380px); display: flex; flex-direction: column; gap: 6px; }
 .tf-row {
   display: grid; align-items: center; gap: 8px;
-  grid-template-columns: 20px 18px minmax(0, 1fr) minmax(150px, 176px) minmax(60px, 96px) 64px 108px;
+  grid-template-columns: 20px 18px minmax(0, 1fr) minmax(150px, 176px) minmax(60px, 96px) 108px;
   padding: 6px 6px; border-radius: 10px; font-size: 12px;
 }
 .tf-row:hover { background: rgba(128, 128, 128, 0.08); }
+/* The pointer drag's own states (the owner's 2026-12-26 report: the HTML5
+   gesture never landed in the webview): the pressed row dims, and the row
+   under the pointer carries the same quiet accent insertion edge the main
+   list's drop targets speak. */
+.tf-row.dragging { opacity: .45; }
+.tf-row.drop-above { box-shadow: inset 0 2px 0 0 var(--accent); }
+.tf-row.drop-below { box-shadow: inset 0 -2px 0 0 var(--accent); }
+.tf-row .tf-grip:active { cursor: grabbing; }
 .tf-grip { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); background: none; border: none; cursor: grab; }
 .tf-status { display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
 .tf-status.done { color: var(--green); }
 .tf-status.active { color: var(--accent); }
 .tf-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tf-size, .tf-speed { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.tf-size { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
 /* The per-file bar inherits the row bar's .rbar.dl language (spec §4.4):
    8px (from 4px), the 999px rounded track with the inset shadow, the
    two-shade striped crawl while the file downloads, the solid green
@@ -1603,7 +1621,7 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 .tf-foot { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
 @media (max-width: 520px) {
   .tf-row { grid-template-columns: 20px 18px minmax(0, 1fr) 108px; }
-  .tf-size, .tf-bar, .tf-speed { display: none; }
+  .tf-size, .tf-bar { display: none; }
   .tf-cols { display: none; }
   /* The progress label survives the collapse (§4.4) — the size text
      moves under the name, so "678 MB · 10% (67 MB)" still reads at 375px

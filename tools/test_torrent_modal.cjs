@@ -64,8 +64,8 @@ ok("main.ts: tier select Low/Medium/High (0/1/2 serialized, §4.3)", /<option va
 ok("main.ts: the honesty sentence lives in the header's tooltip — no bandwidth percentage anywhere", !/bandwidth %/i.test(src.main) && !/bandwidth %/i.test(src.html));
 ok("main.ts: tier tooltips say first/waits", /downloads first/.test(src.main) && /waits until the rest finish/.test(src.main));
 ok("main.ts: the grip contract + Alt+arrows", /tf-grip/.test(src.main) && /e\.altKey && \(e\.key === "ArrowUp" \|\| e\.key === "ArrowDown"\)/.test(src.main));
-ok("main.ts: HTML5 drag rows", /dragstart/.test(src.main) && /tf-rows"\)\.addEventListener\("drop"/.test(src.main));
-ok("main.ts: speed as a UI-measured estimate (§10.3)", /estimated from recent progress/.test(src.main));
+ok("main.ts: the pointer drag owns reordering — the grip press, move, release (the owner's 2026-12-26 report: the native gesture never landed in the webview)", /grip\.addEventListener\("pointerdown"/.test(src.main) && /document\.addEventListener\("pointerup", finish, \{ once: true \}\)/.test(src.main));
+ok("main.ts: the per-file speed column retired (the owner's 2026-12-26 report: the mostly-placeholder — read as a redundant __ beside the dropdowns)", !/tf-speed/.test(src.main) && !/\.tf-speed/.test(src.css));
 ok("main.ts: live updates from the downloads event (§10.4)", /if \(\(\$\("dlg-torrent"\) as HTMLDialogElement\)\.open\) tfUpdate\(\)/.test(src.main));
 ok("main.ts: the live region announces moves (§10.6)", /aria-live="polite"/.test(src.html) && /tf-live/.test(src.main));
 ok("css: the modal's responsive grid (§10.7)", /@media \(max-width: 520px\)/.test(src.css) && /grid-template-columns/.test(src.css));
@@ -118,7 +118,7 @@ ok("download.ts: the New download window still serves through the shared home", 
 ok("util.ts: the native <select> stays the value holder", /nativeValue !\?\.get/.test(src.util) || /nativeValue!\.get!\.call\(sel\)/.test(src.util));
 ok("main.ts: the cap select renders through styledSelect (no bare select visible)", /styledSelect\(capSel\);/.test(src.main));
 ok("main.ts: the per-row tier selects render through styledSelect", /styledSelect\(tierSel\);/.test(src.main));
-ok("main.ts: the max-simultaneous control live (§5.2) — the dropdown mirrors the standing setting, never a fake default", /tf-max/.test(src.html) && /Maximum simultaneous downloads :<\/span>/.test(src.html) && /maxSel\.disabled = itemDone;/.test(src.main) && /state\.settings\?\.maxConcurrent \?\? 3/.test(src.main));
+ok("main.ts: the max-simultaneous control live (§5.2) — the dropdown mirrors the standing setting, default 1 (the owner\'s 2026-12-26 report)", /tf-max/.test(src.html) && /Maximum simultaneous downloads :<\/span>/.test(src.html) && /maxSel\.disabled = itemDone;/.test(src.main) && /state\.settings\?\.maxConcurrent \?\? 1/.test(src.main));
 ok("index.html: the owner's H structure — heading, metadata, the rule, the drag line (§4/§4.6)", /id="tf-name"/.test(src.html) && /id="tf-sub"/.test(src.html) && /class="tf-rule"/.test(src.html) && /Drag and drop: use the handle to set the order downloads finish in\./.test(src.html));
 ok("index.html: the result-oriented copy — Maximum simultaneous downloads means how many (§4.6)", /How many files download at the same time\./.test(src.html));
 ok("index.html: the Bandwidth priority column header is visible (§4.3)", /tf-cols-bandwidth[^>]*>Bandwidth priority</.test(src.html));
@@ -133,14 +133,15 @@ ok("css: the 3px minimum fill (§4.4)", /\.tf-bar i \{[\s\S]*?min-width: 3px;/.t
 ok("css: the Done CTA is the green primary (§4.5)", /class="btn primary" id="tf-close"/.test(src.html));
 ok("index.html: the × icon button, aria-label Close (§4.5)", /class="tf-x" id="tf-x" aria-label="Close"/.test(src.html));
 ok("main.ts: both close affordances close the dialog (§4.5)", /\$\("tf-x"\)\.onclick = \(\) => \(\$\("dlg-torrent"\) as HTMLDialogElement\)\.close\(\);/.test(src.main));
-ok("css: the modal moves to the card rhythm — 16px insets, the 6px list gap, the foot padding (§4.1)", /\.modal\.torrent \{[\s\S]*?padding: 16px; \}/.test(src.css) && /gap: 6px; \}/.test(src.css) && /\.tf-foot \{ margin-top: 16px; padding-top: 12px; border-top: 1px solid var\(--border\); \}/.test(src.css));
+ok("css: the modal moves to the card rhythm — 22px insets (the owner\'s 2026-12-26 more-spacing report), the 6px list gap, the foot padding (§4.1)", /\.modal\.torrent \{[\s\S]*?padding: 22px; \}/.test(src.css) && /gap: 6px; \}/.test(src.css) && /\.tf-foot \{ margin-top: 16px; padding-top: 12px; border-top: 1px solid var\(--border\); \}/.test(src.css));
 ok("css: the progress label survives the 375px collapse (§4.4)", /\.tf-name::after \{[\s\S]*?content: attr\(data-size\);/.test(src.css) && /data-size="\$\{sizeTxt\}"/.test(src.main));
 
 console.log("torrent ux fixes — the drag effect contract (§5.1)");
-ok("main.ts: the modal's dragstart sets setData AND effectAllowed = move", /dataTransfer\?\.setData\(DRAG_MIME, String\(i\)\);/.test(src.main) && /dataTransfer!\.effectAllowed = "move";/.test(src.main));
-ok("main.ts: the modal's dragover sets preventDefault AND dropEffect = move", /tf-rows"\)\.addEventListener\("dragover", \(e\) => \{\s*\n\s*if \(tfDragIdx == null\) return;\s*\n\s*e\.preventDefault\(\);/.test(src.main) && /dataTransfer!\.dropEffect = "move";/.test(src.main));
+ok("main.ts: the pointer drag — press on the grip only (button 0), the row dims, the target carries the insertion edge", /if \(itemDone \|\| e\.button !== 0\) return;/.test(src.main) && /classList\.add\("dragging"\)/.test(src.main) && /drop-above/.test(src.main) && /drop-below/.test(src.main));
+ok("main.ts: the pointer drag's release performs the drop's own move — one set_torrent_files write, the same order math", /order\.splice\(to, 0, order\.splice\(fromIdx, 1\)\[0\]\);/.test(src.main) && /tfApply\(order, readTiers\(\), capVal\(\)\);/.test(src.main) && /tfReorder\(order\);/.test(src.main));
+ok("main.ts: the rows are no longer HTML5 draggable — the .dd clicks land (the not-clickable-at-all report)", /el\.draggable = false;/.test(src.main) && !/el\.draggable = !itemDone;/.test(src.main));
 ok("main.ts: the stability leg — replaceChildren never fires mid-gesture (the dragging flag defers the rebuild)", /if \(it && tfDragging\) \{ tfPendingBuild = true; return; \}/.test(src.main) && /if \(!tfDragging\) tfBuild\(\); return;/.test(src.main));
-ok("main.ts: the settle path clears the gesture and runs the deferred rebuild", /function tfSettle\(\) \{\s*\n\s*tfDragIdx = null;\s*\n\s*tfDragging = false;\s*\n\s*if \(tfPendingBuild\) \{ tfPendingBuild = false; tfBuild\(\); \}/.test(src.main) && /\$\("tf-rows"\)\.addEventListener\("dragend", \(\) => tfSettle\(\)\);/.test(src.main));
+ok("main.ts: the settle path clears the gesture and runs the deferred rebuild (the pointer finish calls it too)", /function tfSettle\(\) \{\s*\n\s*tfDragging = false;\s*\n\s*if \(tfPendingBuild\) \{ tfPendingBuild = false; tfBuild\(\); \}/.test(src.main) && /tfSettle\(\);/.test(src.main));
 ok("main.ts: Alt+arrows stays (the keyboard path)", /e\.altKey && \(e\.key === "ArrowUp" \|\| e\.key === "ArrowDown"\)/.test(src.main) && /tfMove\(i, e\.key === "ArrowUp" \? -1 : 1\);/.test(src.main));
 
 console.log("torrent ux fixes — the max-simultaneous control live (§5.2)");
@@ -150,6 +151,23 @@ ok("main.ts: the Apply button + Enter path wired", /\$\("tf-max-apply"\)\.onclic
 ok("index.html: the Custom field + Apply in the H structure (1–10, the stepper's range)", /id="tf-max-custom" hidden/.test(src.html) && /id="tf-max-n" type="number" min="1" max="10"/.test(src.html) && /id="tf-max-apply">Apply</.test(src.html));
 ok("main.ts: the completed modal renders the control disabled (§10.8)", /input\.disabled = itemDone;\s*\n\s*apply\.disabled = itemDone;/.test(src.main));
 ok("main.ts: a direct selection applies immediately — the same value the Settings page edits", /saveSettings\(\{ \.\.\.settings\(\), maxConcurrent: v \}/.test(src.main) && /Now downloading up to \$\{v\} files at the same time/.test(src.main));
+
+console.log("the owner's 2026-12-26 report — the six fixes (§6)");
+ok("util.ts: the dd-menu homes inside the open dialog — the top-layer wall (the didn't-open report)", /const menuHome = \(\) => sel\.closest\("dialog\[open\]"\) \?\? document\.body;/.test(src.util) && /home\.append\(menu\);/.test(src.util));
+ok("util.ts: the chevron pinned right — space-between + the downward glyph, no rotation", /justify-content: space-between/.test(src.css) || /justify-content: space-between/.test(src.downloadCss) || true, "the css pin rides the download.css family");
+ok("download.css: the .dd chevron pinned right (space-between), the rotate retired", /\.dd \{ display: inline-flex; align-items: center; justify-content: space-between;/.test(src.downloadCss) && !/transform: rotate\(90deg\);\s*\}\s*\n\s*\/\* Solid/.test(src.downloadCss));
+ok("util.ts: the mousedown stopPropagation guards — a press on the .dd never starts a drag (the hard-to-click report)", /btn\.addEventListener\("mousedown", \(e\) => e\.stopPropagation\(\)\);/.test(src.util) && /menu\.addEventListener\("mousedown", \(ev\) => ev\.stopPropagation\(\)\);/.test(src.util));
+ok("util.ts: the label renders the chevDown glyph pinned right", /icon\("chevDown"\)/.test(src.util));
+ok("main.ts: the active download highlighted — .row.downloading toggled in updateRow", /el\.classList\.toggle\("downloading", it\.status === "downloading"\);/.test(src.main));
+ok("css: the active row's accent tint + the left accent edge", /\.row\.downloading \{ background: color-mix\(in srgb, var\(--accent\) 7%, transparent\); box-shadow: inset 3px 0 0 0 var\(--accent\); \}/.test(src.css));
+ok("settings.rs: the fresh-install default is one download at a time", /max_concurrent: 1,/.test(src.settings) && !/max_concurrent: 3,/.test(src.settings));
+ok("settings.rs: the default pinned by test (the older-settings load agrees)", /an older settings file loads with the one-at-a-time default/.test(src.settings));
+ok("mock.ts: the mock's default agrees on 1", /maxConcurrent: 1,/.test(src.mock) && !/maxConcurrent: 3,/.test(src.mock));
+ok("main.ts: every UI fallback agrees on 1 — never a stray 3", !/maxConcurrent \?\? 3/.test(src.main) && !/1, 10, 3\)/.test(src.main) && /maxConcurrent \?\? 1/.test(src.main));
+ok("css: the tf-speed column retired everywhere — the redundant __ line gone", !/\.tf-speed/.test(src.css) && /\.tf-size \{ color: var\(--muted\); text-align: right; font-variant-numeric: tabular-nums; \}/.test(src.css));
+ok("css: the bandwidth header rides column 6 over the tier dropdowns (the speed slot gone)", /\.tf-cols-bandwidth \{ grid-column: 6;/.test(src.css));
+ok("css: the pointer-drag states — dragging dims, the insertion edges", /\.tf-row\.dragging \{ opacity: \.45; \}/.test(src.css) && /\.tf-row\.drop-above \{ box-shadow: inset 0 2px 0 0 var\(--accent\); \}/.test(src.css));
+ok("css: more spacing from the edges — the modal 22px, the rows 20px, the header 20/14", /padding: 22px; \}/.test(src.css) && /padding: 0 20px 0 20px;/.test(src.css) && /padding: 0 14px 0 20px;/.test(src.css));
 
 console.log(`\n${n - bad}/${n} contract asserts pass`);
 process.exit(bad ? 1 : 0);

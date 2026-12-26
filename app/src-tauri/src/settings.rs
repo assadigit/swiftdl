@@ -249,7 +249,7 @@ impl Default for Settings {
         Self {
             download_dir: PathBuf::new(),
             connections: 8,
-            max_concurrent: 3,
+            max_concurrent: 1,
             queues: std::collections::BTreeMap::new(),
             speed_limit_kib: 0,
             sort_into_categories: true,
@@ -440,6 +440,12 @@ mod tests {
     fn older_settings_get_the_default_categories() {
         let s: Settings = serde_json::from_str(r#"{"sortIntoCategories":true}"#).unwrap();
         assert_eq!(s.categories, default_categories());
+        // The fresh-install default is one download at a time (the owner's
+        // 2026-12-26 report); an older settings file without the field
+        // falls back to the same Default, so every untouched install
+        // agrees on 1 — never 3.
+        assert_eq!(s.max_concurrent, 1, "an older settings file loads with the one-at-a-time default");
+        assert_eq!(Settings::default().max_concurrent, 1, "the Default impl is one download at a time");
         assert!(s.queues.is_empty());
         assert_eq!(s.daily_start, "");
         assert_eq!(s.daily_end, "");
