@@ -5659,3 +5659,63 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     NEXT-SESSION rewritten with the lane fully closed (the fixture
     pre-sets v0.13.11, [Unreleased] empty, the next version position
     ready). Engine crate and every identifier untouched.
+
+105. **The owner's "release the latest version, make sure no spec is
+    remaining and everything is done committed pushed released"
+    directive — the completeness pass over the closed 0.13.10 lane
+    (2026-12-26, the tenth-recycle sandbox).** The directive is the
+    #100 idiom ("make sure everything is finished and committed and
+    pushed and released and nothing remain"): a completeness pass over
+    the LATEST version — v0.13.10, the live release — not a call to
+    cut an empty 0.13.11. **The audit first ("no spec is remaining"):
+    clean.** Every spec (TORRENT-GROUP-MANAGER, DOWNLOAD-LATER-BASKET,
+    UX-REFRESH-AND-UPSTREAM-MIRROR, ROW-CTA-GUIDE-POLISH, SESSION-25)
+    grepped for remains/pending/scope-exclusions — only historical
+    narrative and the wall's own pending-platforms notes; the 66 QA
+    lane READMEs all PASS (the torrent-group-1 hits are the round-2
+    capture-defect story, resolved with the captures retaken);
+    VLM-RESULTS ends "Verdict: SHIP — 0 open Critical/Major"; the
+    repo-root spec zip is the ancient owner upload (`22b4ca7`) whose
+    lane shipped long ago; the diff v0.13.10..main is docs-only (the
+    four records files, 338 insertions); CHANGELOG [Unreleased] empty.
+    **No 0.13.11 was cut:** with zero code changes since the tag, an
+    empty cut would force a padding changelog entry against the line's
+    own format (every release v0.9.9 through v0.13.10 carries real
+    user-facing content) and push a pointless update through the
+    updater; v0.13.11 stays the pre-set next position for the next
+    real feature lane. **(a) The wall re-tested fresh:**
+    release.yml workflow_dispatch (ref main, inputs.tag=v0.13.10) →
+    the same **422 "Actions has been disabled for this repository"** —
+    account-level, twenty tags (v0.9.9 through v0.13.10); the
+    macOS/Linux installers stay pending the standing position. **(b)
+    The one real thread found and closed:** the v0.13.10 release body
+    still described the Windows installer in the future tense ("is
+    being cross-built … and will attach here when it completes" — the
+    #103 publish-time wording, never refreshed after #104's
+    close-out landed the asset); patched through the release API with
+    a minimal one-sentence diff — now "was cross-built … verified at
+    the 90-row standard (zero FAIL) and attached above, with
+    SHA256SUMS.txt covering the zip, the xpi and the exe". Two small
+    operational finds on the way: the pending-platforms paragraph is a
+    blockquote (every continuation line carries "> " — a body patch
+    must match those or find nothing), and the anonymous
+    api.github.com rate limit (60/hr) dies mid-verification (the
+    unauthenticated `releases/latest` check rides the HTML redirect
+    instead, which names the tag without the API). **(c) The full
+    public re-verification, unauthenticated:** all four assets HTTP
+    200 at the exact sizes and sha256s (7,105,215 / 47,635 / 47,395 /
+    270 B; the three asset digests matching #103/#104 and the
+    GitHub-reported values); the public SHA256SUMS.txt `sha256sum -c`
+    OK against the public downloads; `releases/latest` → v0.13.10;
+    the `latest/download` asset URL live; the patched body live on the
+    public page (the stale future tense gone). **(d) The sync
+    verification:** local main = origin/main = `21efd9c`; the 52 local
+    tags identical to the remote's 52 — nothing unpushed, nothing
+    uncommitted. **(e) The session battery at the unchanged release
+    state:** npm check 51/51, test_extension exit 0, vite 636 ms with
+    the identical bundle `main-B0cR5TAw.js`, cargo 166/0/12 + 16/0/0
+    (the env rebuilt from zero: rustup 1.101.0, the 83-deb sysroot).
+    Records: TEST-RESULTS the completeness-pass table, PROGRESS the
+    session entry, NEXT-SESSION updated (the body fixed, the wall
+    re-test dated, the no-empty-cut rule spelled out for the next
+    release call). Engine crate and every identifier untouched.

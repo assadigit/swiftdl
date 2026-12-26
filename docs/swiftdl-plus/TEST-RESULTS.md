@@ -4524,3 +4524,21 @@ The v0.13.10 lane is **complete**: every platform asset the CI would
 ship that this account can produce is live. The macOS/Linux installers
 stay pending the twenty-tag wall (v0.9.9 through v0.13.10). DECISIONS
 #104 carries the full record.
+
+## The completeness pass over release 0.13.10 (2026-12-26, the owner's directive)
+
+| Check | Result |
+|---|---|
+| The spec audit ("no spec is remaining") | clean — every spec + the 66 QA lane READMEs + VLM-RESULTS (ends SHIP) + PROGRESS remains grepped; nothing open; the repo-root spec zip is the ancient owner upload; the diff v0.13.10..main docs-only; [Unreleased] empty |
+| The wall re-test | release.yml workflow_dispatch (ref main, inputs.tag=v0.13.10) → **422 "Actions has been disabled for this repository"** — account-level, twenty tags (v0.9.9–v0.13.10), the macOS/Linux installers stay pending the standing position |
+| The release body fix | the stale #103 future tense ("is being cross-built … will attach here when it completes") replaced with the #104 truth — built, verified at the 90-row standard (zero FAIL), attached, SHA256SUMS covering the zip/xpi/exe; verified live on the public page |
+| The public re-verification (unauthenticated) | all four assets HTTP 200 at the exact sizes/sha256s (7,105,215 / 47,635 / 47,395 / 270 B); public SHA256SUMS.txt `sha256sum -c` OK on the public downloads; `releases/latest` → v0.13.10 (the HTML redirect — the anonymous API quota 403s); `latest/download` live |
+| The sync verification | local main = origin/main = `21efd9c`; the 52 local tags identical to the remote's 52 — nothing unpushed, nothing uncommitted |
+| The battery at the unchanged release state | npm check 51/51 · test_extension exit 0 · vite 636 ms (the identical `main-B0cR5TAw.js`) · cargo **166/0/12 + 16/0/0** (the env rebuilt from zero: rustup 1.101.0, the 83-deb sysroot) |
+
+The latest release is verified complete end to end; the only
+outstanding platforms stay the wall-blocked macOS/Linux installers
+(impossible from this account, re-tested this session). DECISIONS #105
+carries the record, including why no empty 0.13.11 was cut (zero code
+changes since the tag; the pre-set position stays ready for the next
+real lane).
