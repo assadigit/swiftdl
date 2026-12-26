@@ -60,8 +60,8 @@ console.log("torrent group — the modal (§10)");
 ok("index.html: dlg-torrent native dialog", /<dialog id="dlg-torrent" class="modal torrent"/.test(src.html));
 ok("main.ts: showModal()", /\$\("dlg-torrent"\) as HTMLDialogElement\)\.showModal\(\)/.test(src.main));
 ok("main.ts: the cap select", /tf-cap/.test(src.main) && /Files at a time/.test(src.html));
-ok("main.ts: tier select Low/Normal/High", /<option value="0".*Normal<\/option>/.test(src.main) && /<option value="1".*High<\/option>/.test(src.main) && /<option value="2".*Low<\/option>/.test(src.main));
-ok("main.ts: the honest hint — no bandwidth percentage", /can't split speed between files/.test(src.main) && !/bandwidth %/.test(src.main));
+ok("main.ts: tier select Low/Medium/High (0/1/2 serialized, §4.3)", /<option value="0"\$\{tier !== 1 && tier !== 2 \? " selected" : ""\}>Medium<\/option>/.test(src.main) && /<option value="1"\$\{tier === 1 \? " selected" : ""\}>High<\/option>/.test(src.main) && /<option value="2"\$\{tier === 2 \? " selected" : ""\}>Low<\/option>/.test(src.main));
+ok("main.ts: the honesty sentence lives in the header's tooltip — no bandwidth percentage anywhere", !/bandwidth %/i.test(src.main) && !/bandwidth %/i.test(src.html));
 ok("main.ts: tier tooltips say first/waits", /downloads first/.test(src.main) && /waits until the rest finish/.test(src.main));
 ok("main.ts: the grip contract + Alt+arrows", /tf-grip/.test(src.main) && /e\.altKey && \(e\.key === "ArrowUp" \|\| e\.key === "ArrowDown"\)/.test(src.main));
 ok("main.ts: HTML5 drag rows", /dragstart/.test(src.main) && /tf-rows"\)\.addEventListener\("drop"/.test(src.main));
@@ -69,7 +69,7 @@ ok("main.ts: speed as a UI-measured estimate (§10.3)", /estimated from recent p
 ok("main.ts: live updates from the downloads event (§10.4)", /if \(\(\$\("dlg-torrent"\) as HTMLDialogElement\)\.open\) tfUpdate\(\)/.test(src.main));
 ok("main.ts: the live region announces moves (§10.6)", /aria-live="polite"/.test(src.html) && /tf-live/.test(src.main));
 ok("css: the modal's responsive grid (§10.7)", /@media \(max-width: 520px\)/.test(src.css) && /grid-template-columns/.test(src.css));
-ok("main.ts: completed torrents read-only (§10.8)", /Download complete\./.test(src.main) && /capSel\.disabled = it\.status === "completed"/.test(src.main));
+ok("main.ts: completed torrents read-only (§10.8)", /Download complete\./.test(src.main) && /capSel\.disabled = itemDone;/.test(src.main));
 
 console.log("torrent group — the fixture (§11)");
 ok("mock.ts: Terra Nova 10 files", /Terra\.Nova\.S01E\d\d\.1080p\.mkv/.test(src.mock) && /terrano|terraNova/.test(src.mock));
@@ -111,6 +111,30 @@ ok("styles.css: the downloading band keeps its 30% traveling form", /\.rbar\.dl\
 ok("styles.css: the guard parks the bands at their own width, never the full track", /\.rbar\.dl\.indet i, \.segbar\.indet i \{ animation: none; \}/.test(src.css) && !/width: 100% !important; opacity: \.35/.test(src.css));
 ok("main.ts: the inspector's width=\"\" reset retired (an unset block-level i fills the track)", !/style\.width = "";/.test(src.main));
 ok("download.ts: the segbar rebuilds on the indeterminate flip — no band→fill transition", /if \(\(bar\.dataset\.indet === "1"\) !== indet\) \{ bar\.dataset\.indet = indet \? "1" : ""; bar\.innerHTML = ""; \}/.test(src.download));
+
+console.log("torrent ux fixes — the files modal, the visual lane (§4)");
+ok("util.ts: styledSelect in its shared home (§4.2)", /export function styledSelect\(sel: HTMLSelectElement\) \{/.test(src.util) && !/function styledSelect/.test(src.download));
+ok("download.ts: the New download window still serves through the shared home", /styledSelect\(\$\("c-cat"\) as HTMLSelectElement\);/.test(src.download) && /styledSelect\(\$\("c-qs"\) as HTMLSelectElement\);/.test(src.download));
+ok("util.ts: the native <select> stays the value holder", /nativeValue !\?\.get/.test(src.util) || /nativeValue!\.get!\.call\(sel\)/.test(src.util));
+ok("main.ts: the cap select renders through styledSelect (no bare select visible)", /styledSelect\(capSel\);/.test(src.main));
+ok("main.ts: the per-row tier selects render through styledSelect", /styledSelect\(tierSel\);/.test(src.main));
+ok("main.ts: the max-simultaneous placeholder in the H structure (§4.2, wiring §5.2 is Session C)", /tf-max/.test(src.html) && /Maximum simultaneous downloads :<\/span>/.test(src.html) && /maxSel\.disabled = true;/.test(src.main));
+ok("index.html: the owner's H structure — heading, metadata, the rule, the drag line (§4/§4.6)", /id="tf-name"/.test(src.html) && /id="tf-sub"/.test(src.html) && /class="tf-rule"/.test(src.html) && /Drag and drop: use the handle to set the order downloads finish in\./.test(src.html));
+ok("index.html: the result-oriented copy — Maximum simultaneous downloads means how many (§4.6)", /How many files download at the same time\./.test(src.html));
+ok("index.html: the Bandwidth priority column header is visible (§4.3)", /tf-cols-bandwidth[^>]*>Bandwidth priority</.test(src.html));
+ok("index.html: the honesty sentence rides the header's tooltip (§4.3)", /tf-cols-bandwidth[^>]*title="[^"]*can't split speed between files[^"]*"/.test(src.html));
+ok("index.html: the Low/Medium/High value copy in the header tooltip (§4.3/§4.6)", /Pick High for files you want to download faster\./.test(src.html));
+ok("main.ts: the tier tooltips keep the behavior words", /downloads first/.test(src.main) && /waits until the rest finish/.test(src.main) && /downloads after High files/.test(src.main));
+ok("main.ts: the progress label in the owner's format — total · percent (downloaded) (§4.4)", /· \$\{pctTxt\}/.test(src.main) && / \(\$\{bytes\(p\)\}\)/.test(src.main));
+ok("main.ts: 0% shows the total alone; 100% reads 100%", /pctv < 0\.5 \? bytes\(f\.size\) : /.test(src.main) && /fileDone \? "100%" : /.test(src.main));
+ok("css: .tf-bar inherits the .rbar.dl language — 8px, the 999px track, the inset shadow (§4.4)", /\.tf-bar \{ height: 8px; border-radius: 999px; background: #D9D9D9;/.test(src.css) && /box-shadow: inset 0 1px 2px rgba\(0, 0, 0, \.07\)/.test(src.css));
+ok("css: the two-shade striped crawl while the file downloads + the solid green done state", /\.tf-bar\.dl i \{[\s\S]*?repeating-linear-gradient\(150deg, #177844 0 9px, #2DD77C 10px/.test(src.css) && /\.tf-bar\.dl i \{[\s\S]*?lpb-stripes/.test(src.css));
+ok("css: the 3px minimum fill (§4.4)", /\.tf-bar i \{[\s\S]*?min-width: 3px;/.test(src.css));
+ok("css: the Done CTA is the green primary (§4.5)", /class="btn primary" id="tf-close"/.test(src.html));
+ok("index.html: the × icon button, aria-label Close (§4.5)", /class="tf-x" id="tf-x" aria-label="Close"/.test(src.html));
+ok("main.ts: both close affordances close the dialog (§4.5)", /\$\("tf-x"\)\.onclick = \(\) => \(\$\("dlg-torrent"\) as HTMLDialogElement\)\.close\(\);/.test(src.main));
+ok("css: the modal moves to the card rhythm — 16px insets, the 6px list gap, the foot padding (§4.1)", /\.modal\.torrent \{[\s\S]*?padding: 16px; \}/.test(src.css) && /gap: 6px; \}/.test(src.css) && /\.tf-foot \{ margin-top: 16px; padding-top: 12px; border-top: 1px solid var\(--border\); \}/.test(src.css));
+ok("css: the progress label survives the 375px collapse (§4.4)", /\.tf-name::after \{[\s\S]*?content: attr\(data-size\);/.test(src.css) && /data-size="\$\{sizeTxt\}"/.test(src.main));
 
 console.log(`\n${n - bad}/${n} contract asserts pass`);
 process.exit(bad ? 1 : 0);

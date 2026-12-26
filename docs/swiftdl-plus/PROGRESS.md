@@ -6117,3 +6117,58 @@ Bandwidth priority header + the Low/Medium/High relabel, the striped
 close, the owner's copy) and Session C (§5, the functional lane — the
 drag's effect contract + the max-simultaneous control riding
 max_concurrent — then the v0.13.11 release per the #103/#104 recipe).
+
+## Session N+8 (2026-12-26, the second implementation session) — the Torrent UX Fixes Session B: the files modal's visual lane
+
+**Mission:** spec §4 — the owner's H structure rebuild of dlg-torrent,
+the shared styledSelect, the header + the relabel, the bar + the label,
+the CTA + the close, the copy, the QA lane's modal captures + VLM
+round 2, the records, commit + push.
+
+**Completed:** (1) the sandbox had recycled again — re-cloned at
+`e6dabbd` (the #107 commit), the push remote re-set with the owner's
+token (never committed), the BEFORE battery green at it (70/70, the
+extension exit 0, `main-B3XYBtZe.js`, cargo 166/0/12 + 16/0/0 after the
+full env rebuild from zero); (2) §4.2 — styledSelect moved verbatim
+from download.ts to util.ts (the shared home; a disabled select now
+renders a disabled button; the prototype descriptor resolved LAZILY
+after the Node-VM harness crash — the battery's own find), serving the
+New download window's two selects AND the modal's cap, max-simultaneous
+and 8 tier selects — no bare select visible, the native element the
+value holder everywhere; the max-simultaneous row renders DISABLED (the
+Apply wiring is Session C's §5.2); (3) §4.1 — the card rhythm: 16px
+insets (the modal had none), the 6px list gap, the 10px row radius, the
+rule, the foot with its own border; (4) §4.3 — the visible "Bandwidth
+priority" header (explicitly placed over the tier column after the VLM
+round-2 auto-placement find) + the Low/Medium/High relabel (labels only
+— the serialized 0/1/2 untouched, recorded in DECISIONS #108) + the
+honesty sentence in the header's tooltip; (5) §4.4 — the .rbar.dl
+recipe on .tf-bar (8px, the 999px track, the inset shadow, the striped
+crawl while downloading, the 3px min fill) + the owner's label format
+`350 MB · 26% (91.0 MB)` (0% the total alone, 100% bare — measured
+live) + the 375px survival via .tf-name::after attr(data-size); (6)
+§4.5 — Done the green primary, the × close (aria-label Close, the
+w-btn idiom), both close paths + Esc measured; (7) §4.6 — the owner's
+three result-oriented lines replacing the mechanism paragraph; (8) the
+QA lane: the ?torrent=seed knob (honest pre-advanced widths: 100% +
+mid-climb + 10% side by side), 4 captures PIL-verified, the in-page
+evidence JSON, VLM round 2 in THREE passes — the two real finds (the
+header auto-placement, the 128px label wrap — every mid-progress
+label wrapped to two lines, the size column now minmax(150px, 176px),
+re-measured one line) fixed honestly with the captures retaken, the dd
+controls moved to the .sq-btn.bordered recipe (--panel + --border-2)
+after the reads-as-text finding, the final round 6/6 both themes,
+narrow 5/5, dd-open 4/4; (9) the contract asserts 70 → 92 (22 new §4
+asserts, 3 stale pre-§4 pins updated in place); CHANGELOG [Unreleased]
+gained the modal's Changed line; (10) the AFTER battery green (92/92,
+extension exit 0, `main-BKlt5jwR.js`, cargo 166/0/12 + 16/0/0 —
+identical counts). Records: DECISIONS #108, TEST-RESULTS the Session B
+table, this entry, NEXT-SESSION rewritten for Session C.
+
+**Remains (the honest list):** Session C (§5, the functional lane —
+the drag's effectAllowed/dropEffect contract + the mid-gesture rebuild
+suppression + the owner's live verification, the max-simultaneous
+wiring riding max_concurrent through the settings save path with the
+1-5 + Custom + number-field + Apply shape) — then the v0.13.11 release
+per the #103/#104 recipe (the full 4-asset set, the publish, the
+three-way SHA256SUMS uploaded last).

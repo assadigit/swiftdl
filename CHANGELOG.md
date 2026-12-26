@@ -26,6 +26,21 @@ uses [Semantic Versioning](https://semver.org/).
   travels across the button until it resolves — never a fake percentage,
   because peer discovery has no knowable duration — then the button
   turns to the solid, clickable green and takes the focus.
+- **The torrent files modal gets the app's own design language
+  end to end.** Every dropdown is now SwiftDL+'s own styled control
+  (the priority column reads Low / Medium / High under a visible
+  "Bandwidth priority" header), every corner and inset follows the
+  same spacing rhythm as the rest of the app, the per-file bar is
+  the heavy striped progress bar (the downloading files crawl, the
+  finished one rests solid green), and each file's line reads
+  "350 MB · 10% (35.0 MB)" — the total, the percent and how much of
+  it is already on disk; a file that hasn't started shows just its
+  total. **Done** is now a proper green call to action and the box
+  gains a close button in its top-right corner (Esc keeps working).
+  The "how it works" paragraph gave way to three plain sentences —
+  what simultaneous downloads mean, what Bandwidth priority means,
+  and what the drag handle is for — so the dialog explains the
+  result, not the mechanism.
 
 ### Fixed
 - **A new download no longer flashes a 100% bar for a split second

@@ -4560,3 +4560,25 @@ real lane).
 Every number above is DOM-measured, not eyeballed; the full series lives
 in `qa/ux-fixes-1/` (evidence-json.txt, pil-results.json, the four
 spinner frames, the three captures). DECISIONS #107 carries the record.
+
+## Session B of the Torrent UX Fixes lane (2026-12-26, the files modal's visual lane)
+
+| Check | Result |
+|---|---|
+| Battery BEFORE any change | npm check 70/70 · test_extension exit 0 (repo root) · vite build `main-B3XYBtZe.js` · cargo **166/0/12 + 16/0/0** (env rebuilt from zero per SETUP-RUST-ENV.md: rustup 1.101.0, the sysroot, gtk/webkit/alsa pkg-config OK) |
+| Battery AFTER the lane | npm check **92/92** exit 0 (70 + the 22 new §4 asserts in tools/test_torrent_modal.cjs; the 3 stale pre-§4 pins updated in place) · test_extension exit 0 · vite 683 ms (`main-BKlt5jwR.js`) · cargo **166/0/12 + 16/0/0** — identical counts both sides |
+| §4.1 the card rhythm (measured in-page) | dialog `padding: 16px` (was none), radius 14px, list `gap: 6px` (was 2px), row radius 10px, the foot `padding-top: 12px` + border, the `tf-rule` between options and list — both themes |
+| §4.2 the shared dropdowns | tf-cap / tf-max / all 8 tier selects `hidden` (native value holders), `.dd` buttons rendered; the cap menu opens as `.dd-menu` (All/1/2/3/5/8, **3 on**, light + dark); a tier pick writes ("Order and priorities applied", the button label flips to High); the max-simultaneous row renders **disabled** (the Session C wiring — measured `disabled: true`); the harness find: the module-level prototype descriptor crashed the Node VM harness → resolved lazily, caught by the battery before any capture |
+| §4.3 the header + the labels | "Bandwidth priority" over the tier column (grid-column 7) + "Files" over the names, both themes; the honesty sentence in the header's tooltip (measured); the labels read **Medium/High/Low** (never "Normal"); serialization 0/1/2 untouched (readTiers→set_torrent_files unchanged, the Rust pin tests green in the identical 166) |
+| §4.4 the bar + the label | computed `height: 8px`, `border-radius: 999px`, the inset shadow, `min-width: 3px`, the downloading fill `repeating-linear-gradient(150deg, #177844…#2DD77C…)` + `animation: lpb-stripes` — the .rbar.dl recipe; labels measured `350 MB · 100%` / `350 MB · 26% (91.0 MB)` / `350 MB` (0% total alone), **one line every row** after the size column widened 128 → minmax(150px, 176px) (the round-2b wrap find, before/after measured); at 375px the label survives via `.tf-name::after { content: attr(data-size) }` |
+| §4.5 the CTA + the close | `#tf-close` is `btn primary` (the green gradient); `#tf-x` `aria-label "Close"`; **× closes** (measured), **Esc closes** (measured), the native path untouched |
+| §4.6 the copy | the owner's three lines in the H structure (the max-simultaneous tooltip, the header tooltip, the drag line — all text-asserted in the contract suite); the mechanism paragraph retired; the completed line "Download complete." in the live region |
+| The QA lane harness | 4 captures (light, dark, dd-open, narrow @2×) PIL-verified non-blank (0.10 / 0.9998 / 0.62 / 0.30 non-white) + the in-page evidence JSON (`evidence-session-b.json`) + the `?torrent=seed` knob |
+| VLM round 2 (three passes) | round 2: 7/8 light — the header auto-placement find + the dd-controls-read-as-text find + the need for a mid-progress capture; round 2b: the ring re-check + **the label-wrap find** (128px cell wrapped every mid-progress label — fixed, re-measured); round 2c final: **6/6 YES both themes** (ring visible, labels one line, nothing clipped), narrow **5/5**, dd-open **4/4**; the final light pass's one "NO (partial)" is the spec's own 0%-shows-the-total rule read correctly — recorded as the contract |
+| The finds of the run | (1) the Node-VM descriptor crash (the battery caught it — util.ts loads in the harness); (2) the header grid auto-placement (the VLM round-2 find — explicit grid-columns now); (3) the dd controls reading as bare text on the white ground (moved to the .sq-btn.bordered recipe: --panel + --border-2); (4) the label wrap at 128px (the round-2b measurement find — the size column widened, every label re-measured one line) |
+
+Every number above is DOM-measured or file-verified, not eyeballed;
+the full series lives in `qa/ux-fixes-1/` (evidence-session-b.json, the
+four new captures, the README's Session B section). DECISIONS #108
+carries the record; the drag contract and the max-simultaneous wiring
+ride Session C per the spec's session split.

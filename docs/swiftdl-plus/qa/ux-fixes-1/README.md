@@ -1,7 +1,8 @@
 # qa/ux-fixes-1 — the Torrent UX Fixes lane, Session A QA (the New download window + the flash fix)
 
-The lane's authority: `TORRENT-UX-FIXES-SPEC.md` §3 (Session A). This
-README opens the lane; Sessions B and C append their sections.
+The lane's authority: `TORRENT-UX-FIXES-SPEC.md` (§3 Session A, §4
+Session B below). This README opens the lane; Session C appends its
+section.
 
 ## Computed evidence
 
@@ -117,3 +118,99 @@ The tools/test_torrent_modal.cjs contract asserts grew 51 → 70 (19 new
 Session A asserts). The live-app leg (the real probe over real peers)
 rides the owner's next verification, as the lane's standing split
 allows.
+
+## Session B (2026-12-26) — the files modal's visual lane (spec §4)
+
+URL (vite dev, the mock): `/?torrent=seed` — the new QA knob: the
+Terra Nova fixture lands with the High file at 100%, the admitted
+window mid-climb and one file at 10%, so one capture shows the striped
+downloading fill, the solid green done fill and the standing fills
+side by side (the stepper's own per-file progress, only pre-advanced —
+honest widths, never faked). The modal opens by dispatching the real
+`mousedown` on the row (the recorded trap: the row handler listens on
+mousedown, a synthetic `.click()` never opens things).
+
+### Computed evidence (in-page, both themes)
+
+- **§4.1 the card rhythm:** dialog padding **16px** (was 0 — content
+  sat on the edge), border-radius 14px, the list gap **6px** (was 2px),
+  row radius 10px, the foot `padding-top 12px` with its own border —
+  the dlg-review/dlg-delete language.
+- **§4.2 no bare select:** `tf-cap`, `tf-max` and all 8 tier selects
+  `hidden` (the native elements stay the value holders), their `.dd`
+  buttons rendered in their place; the cap menu opens as the app's own
+  `.dd-menu` listing All/1/2/3/5/8 with **3 on** (measured, light +
+  dark); a tier pick through the menu writes — "Order and priorities
+  applied" in the live region, the row's button label flips to High.
+- **§4.3 the header + the labels:** "Bandwidth priority" over the tier
+  column (grid-column 7, measured both themes), its tooltip carrying
+  the honesty sentence; the value labels read **Medium / High / Low**
+  (never "Normal"), the serialized 0/1/2 untouched (the write path
+  readTiers→set_torrent_files unchanged).
+- **§4.4 the bar + the label:** computed 8px height, 999px radius, the
+  inset shadow (the .rbar.dl recipe verbatim), `min-width 3px` on the
+  fill, the downloading fill a `repeating-linear-gradient(150deg,
+  #177844…#2DD77C…)` with `animation: lpb-stripes` — the row bar's own
+  two-shade crawl. The labels measured live: `350 MB · 100%`,
+  `350 MB · 26% (91.0 MB)`, `350 MB` (0% shows the total alone — the
+  spec's exact rule), every label ONE line after the size column moved
+  to minmax(150px, 176px) (the wrap find below).
+- **§4.5 the CTA + the close:** `#tf-close` is `btn primary` (the
+  green gradient measured); `#tf-x` present, `aria-label "Close"`;
+  **both** close the dialog (measured), Esc still closes (measured).
+- **§4.6 the copy:** "Maximum simultaneous downloads :" +
+  "Files at a time :" rows, the drag line, all three owner's lines in
+  the H structure; the max-simultaneous placeholder renders DISABLED
+  (the Apply wiring is Session C §5.2 — never a control that lies).
+- **375px narrow:** the dialog fits (327px wide, `overflowX false`),
+  the bar/size columns hide, and the progress label **survives** via
+  the `.tf-name::after`/`data-size` line under the name (the pseudo
+  measured `content: attr(data-size)` rendering, VLM-confirmed "a
+  size/progress label beneath" each name).
+
+### Captures (PIL-verified non-blank, @2×)
+
+| File | Content |
+|---|---|
+| `modal-light.png` | The rebuilt modal, light: the H structure head to foot — name + metadata + chips, the two dropdown rows, the drag line, the rule, the "Files" / "Bandwidth priority" headers, 8 rows (striped crawling fills, a solid 100% fill, standing 0% rows), the green Done |
+| `modal-dark.png` | The same in dark |
+| `modal-dd-open.png` | The styled cap dropdown open below its control — the app's own menu, 3 highlighted |
+| `modal-narrow.png` | The modal at 375px — the collapse (bar/size hidden), the label under each name, the priority + CTA intact |
+
+### VLM round 2 (2026-12-26) — the §4.1/§10.6 contract
+
+Three passes over the captures (the protocol: every claim checked, real
+finds fixed honestly with the captures retaken):
+
+- **Round 2 (initial):** 7/8 on light — three real findings: the
+  "Bandwidth priority" header sat at the grid's auto-placed columns
+  1–2 (crammed against "Files") instead of over the tier column; the
+  dd buttons read as bare text on the modal's white ground (the 5.5%
+  wash); the striped fill needed a mid-progress capture to be visible
+  (the `?torrent=seed` knob answered that). All three fixed: the
+  header explicitly placed (`grid-column 3` / `grid-column 7`), the
+  `?seed` knob added, captures retaken.
+- **Round 2b:** the ring claim re-checked — the `--border-2` ring
+  measured present in both themes but still reading quiet; the real
+  find of the pass was the **label wrap**: every mid-progress label
+  ("350 MB · 25% (90.4 MB)") wrapped to two lines in the 128px cell.
+  Fixed in-system: the size column widened to `minmax(150px, 176px)`
+  (re-measured: every label one line), the dd controls moved to the
+  `.sq-btn.bordered` recipe (`--panel` ground + the `--border-2` ring).
+- **Round 2c (final):** **6/6 YES both themes** — the ring visible, the
+  labels one-line, nothing clipped/crammed. Narrow: **5/5 YES**. The
+  dd-open capture: **4/4 YES**. The final light pass 7/8 with the one
+  "NO (partial)" being the spec's own rule read correctly by the VLM
+  (0% rows show the total alone; the 100% row reads `350 MB · 100%`) —
+  recorded as the contract, not a defect. One timing note recorded
+  from round 2: a capture's percents read one stepper tick ahead of
+  the DOM measurement taken two seconds earlier (28% vs 27%) — the
+  label format is the claim, the live value keeps moving by design.
+
+**Session B verdict: PASS** — every §4 contract the mock can prove is
+proven by measurement (the geometry, the styling, the labels, the
+writes, the close paths), with the VLM rounds' two real finds (the
+header placement, the label wrap) fixed honestly and the captures
+retaken. The contract asserts grew 70 → 92 (22 new §4 asserts). The
+drag fix and the max-simultaneous Apply wiring ride Session C, per
+the spec's session split.

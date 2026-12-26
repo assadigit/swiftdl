@@ -154,8 +154,20 @@ declare global { interface Window { __video?: unknown } }
   }
   if (!VIDEO) {
     const t = new URLSearchParams(location.search).get("torrent");
-    if (t === "group" || t === "plain") {
+    if (t === "group" || t === "plain" || t === "seed") {
       const it = terraNova(t === "plain");
+      // ?torrent=seed (the Session B QA knob): the fixture lands with the
+      // High file at 100%, the admitted window mid-climb and one at 10% —
+      // so a capture shows the striped downloading fill, the solid green
+      // done fill and the 0% standing fills side by side, at honest widths
+      // (the stepper's own per-file progress, only pre-advanced).
+      if (t === "seed") {
+        const EPn = EP;
+        it.torrentFileProgress = [0.25 * EPn, 0, 1 * EPn, 0.55 * EPn, 0, 0, 0.10 * EPn, 0, 0, 0];
+        let got = 0;
+        for (let i = 0; i < it.torrentFileInfo!.length; i++) if (it.torrentFileInfo![i].wanted) got += it.torrentFileProgress[i];
+        it.downloaded = got;
+      }
       items.unshift(it);
     }
   }

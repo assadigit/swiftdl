@@ -4,7 +4,7 @@
 import "./styles.css";
 import { invoke, listen, currentWindow, $ } from "./api";
 import type { Item, Settings, IntegrationStatus, BrowserStatus, Incoming, ProbeInfo, Header, Status, Commands, UpdateInfo, PhoneLink } from "./api";
-import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, fmtNextStart, inProgressView, laterView, laterable, unifiedOrder, queuePositions, dropPosition, stepPosition, parkPosition, promotePosition, activeDropPosition, activeStepPosition, pastedLinks, classifyLink, localInputOf, parseLocalInput, shutdownProblem, shutdownHint, shutdownWarningText, countdownText, reviewLabels } from "./util";
+import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, styledSelect, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, fmtNextStart, inProgressView, laterView, laterable, unifiedOrder, queuePositions, dropPosition, stepPosition, parkPosition, promotePosition, activeDropPosition, activeStepPosition, pastedLinks, classifyLink, localInputOf, parseLocalInput, shutdownProblem, shutdownHint, shutdownWarningText, countdownText, reviewLabels } from "./util";
 import type { Category, FileTypeGroup, QueuePending } from "./util";
 import { pushSample, pruneSamples, windowSamples, windowPeak, WINDOW_MS } from "./history";
 import type { Sample } from "./history";
@@ -1941,15 +1941,22 @@ function tfBuild() {
   const high = tiers.filter((t) => t === 1).length, low = tiers.filter((t) => t === 2).length;
   $("tf-summary").innerHTML = `<span class="tf-chip">${wanted} of ${manifest.length} files download</span>` +
     (high ? `<span class="tf-chip">${high} High</span>` : "") + (low ? `<span class="tf-chip">${low} Low</span>` : "");
+  const itemDone = it.status === "completed";
+  // The max-simultaneous placeholder (the owner's H structure, spec §4.2):
+  // it mirrors the app-wide setting; the Apply wiring is Session C (§5.2),
+  // so it renders disabled until then — never a control that lies.
+  const maxSel = $("tf-max") as HTMLSelectElement;
+  maxSel.innerHTML = ["1", "2", "3", "4", "5"].map((o) => `<option value="${o}"${o === "3" ? " selected" : ""}>${o}</option>`).join("");
+  maxSel.disabled = true;
   const capSel = $("tf-cap") as HTMLSelectElement;
   const opts = ["All", "1", "2", "3", "5", "8"];
   capSel.innerHTML = opts.map((o) => `<option value="${o === "All" ? "" : o}">${o}</option>`).join("");
   capSel.value = it.torrentParallel == null ? "" : String(it.torrentParallel);
-  capSel.disabled = it.status === "completed";
+  capSel.disabled = itemDone;
+  styledSelect(maxSel);
+  styledSelect(capSel);
   capSel.onchange = () => tfWrite();
-  $("tf-hint").textContent = it.status === "completed"
-    ? "Download complete."
-    : "High files finish first, Low files wait — the cap sets how many files download at once. SwiftDL can't split speed between files; it downloads in the order you set.";
+  $("tf-live").textContent = itemDone ? "Download complete." : "";
   tfRenderRows();
 }
 
@@ -1974,19 +1981,25 @@ function tfRenderRows() {
     const pctv = f.size ? Math.min(100, (p / f.size) * 100) : 0;
     const fileDone = p >= f.size;
     const tier = tiers[i] ?? 0;
+    const pctTxt = fileDone ? "100%" : `${Math.floor(pctv)}%`;
+    const sizeTxt = pctv < 0.5 ? bytes(f.size) : `${bytes(f.size)} · ${pctTxt}${fileDone ? "" : ` (${bytes(p)})`}`;
     el.innerHTML = `
       <button type="button" class="tf-grip" title="Reorder ${esc(f.path)} — drag, or use the arrow keys" aria-label="Reorder ${esc(f.path)} — drag, or use the arrow keys">${icon("grip")}</button>
       <span class="tf-status ${fileDone ? "done" : sel.includes(i) ? "active" : "wait"}" title="${fileDone ? "Done" : sel.includes(i) ? "Downloading now" : "Waiting"}">${fileDone ? icon("check") : sel.includes(i) ? icon("arrowDown") : icon("clock")}</span>
-      <span class="tf-name" title="${esc(f.path)}">${esc(f.path)}</span>
-      <span class="tf-size">${bytes(f.size)}</span>
-      <span class="tf-bar" role="progressbar" aria-label="${esc(f.path)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(pctv)}"><i style="width:${pctv}%"></i></span>
+      <span class="tf-name" title="${esc(f.path)}" data-size="${sizeTxt}">${esc(f.path)}</span>
+      <span class="tf-size">${sizeTxt}</span>
+      <span class="tf-bar${fileDone ? "" : sel.includes(i) ? " dl" : ""}" role="progressbar" aria-label="${esc(f.path)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(pctv)}"><i style="width:${pctv}%"></i></span>
       <span class="tf-speed">—</span>
-      <select class="tf-tier" aria-label="Priority for ${esc(f.path)}" ${fileDone || itemDone ? "disabled" : ""} title="${tier === 1 ? "downloads first" : tier === 2 ? "waits until the rest finish" : "downloads after High files"}">
-        <option value="0"${tier !== 1 && tier !== 2 ? " selected" : ""}>Normal</option>
+      <select class="tf-tier" aria-label="Bandwidth priority for ${esc(f.path)}" ${fileDone || itemDone ? "disabled" : ""} title="${tier === 1 ? "downloads first" : tier === 2 ? "waits until the rest finish" : "downloads after High files"}">
+        <option value="0"${tier !== 1 && tier !== 2 ? " selected" : ""}>Medium</option>
         <option value="1"${tier === 1 ? " selected" : ""}>High</option>
         <option value="2"${tier === 2 ? " selected" : ""}>Low</option>
       </select>`;
-    if (!fileDone && !itemDone) (el.querySelector(".tf-tier") as HTMLSelectElement).onchange = () => tfWrite();
+    if (!fileDone && !itemDone) {
+      const tierSel = el.querySelector(".tf-tier") as HTMLSelectElement;
+      tierSel.onchange = () => tfWrite();
+      styledSelect(tierSel);
+    }
     el.addEventListener("dragstart", (e) => {
       if (itemDone) return;
       (e as DragEvent).dataTransfer?.setData(DRAG_MIME, String(i));
@@ -2086,20 +2099,35 @@ function tfUpdate() {
     const i = Number(el.dataset.i);
     const f = manifest[i];
     const p = progress[i] ?? 0;
-    const bar = el.querySelector(".tf-bar i") as HTMLElement | null;
-    if (bar && f.size) bar.style.width = `${Math.min(100, (p / f.size) * 100)}%`;
-    const st = el.querySelector(".tf-status") as HTMLElement | null;
+    const pctv = f.size ? Math.min(100, (p / f.size) * 100) : 0;
     const fileDone = p >= f.size;
+    // The owner's progress label (§4.4), kept live: total · percent
+    // (downloaded); 0% shows the total alone, 100% reads 100%.
+    const sizeTxt = fileDone ? `${bytes(f.size)} · 100%` : pctv < 0.5 ? bytes(f.size) : `${bytes(f.size)} · ${Math.floor(pctv)}% (${bytes(p)})`;
+    const bar = el.querySelector(".tf-bar i") as HTMLElement | null;
+    if (bar && f.size) bar.style.width = `${pctv}%`;
+    const barEl = el.querySelector(".tf-bar") as HTMLElement | null;
+    if (barEl) {
+      // The striped crawl only while the file downloads (§4.4); done is
+      // the solid green; a waiting file's fill stands still.
+      barEl.className = `tf-bar${fileDone ? "" : sel.includes(i) ? " dl" : ""}`;
+      if (f.size) barEl.setAttribute("aria-valuenow", String(Math.floor(pctv)));
+    }
+    const sizeEl = el.querySelector(".tf-size") as HTMLElement | null;
+    if (sizeEl && f.size) sizeEl.textContent = sizeTxt;
+    const nameEl = el.querySelector(".tf-name") as HTMLElement | null;
+    if (nameEl) nameEl.dataset.size = sizeTxt;
+    const st = el.querySelector(".tf-status") as HTMLElement | null;
     if (st) {
       st.className = `tf-status ${fileDone ? "done" : sel.includes(i) ? "active" : "wait"}`;
       st.innerHTML = fileDone ? icon("check") : sel.includes(i) ? icon("arrowDown") : icon("clock");
     }
-    const pb = el.querySelector(".tf-bar") as HTMLElement | null;
-    if (pb && f.size) pb.setAttribute("aria-valuenow", String(Math.floor(Math.min(100, (p / f.size) * 100))));
   }
   tfSpeedTick();
 }
 
+// §4.5: both close affordances — the × icon button (Esc stays native).
+$("tf-x").onclick = () => ($("dlg-torrent") as HTMLDialogElement).close();
 $("tf-close").onclick = () => ($("dlg-torrent") as HTMLDialogElement).close();
 
 // ---------- events ----------

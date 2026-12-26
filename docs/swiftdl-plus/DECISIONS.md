@@ -5854,3 +5854,98 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     [Unreleased] opened with the four user-facing lines (Added/Changed/
     Fixed). Records: TEST-RESULTS the Session A table, PROGRESS the
     session entry, NEXT-SESSION rewritten for Session B.
+
+108. **The Torrent UX Fixes Session B accepted — the files modal's
+    visual lane, the owner's H structure (2026-12-26, the
+    twelfth-recycle sandbox).** Spec §4, UI-layer only (index.html /
+    main.ts / util.ts / styles.css / the mock's QA knob); engine, RPC/
+    MCP, extension, identifiers untouched; the inert-until-used
+    invariant pinned (its two tests green in the unchanged 166+16).
+    **(a) §4.1 the card rhythm:** the modal moves to the dlg-review/
+    dlg-delete language — `padding: 16px` on the dialog (content sat on
+    the edge before: the modal had NO inner padding at all), the list
+    gap 2px → 6px, rows radius 8px → 10px, a `tf-rule` border after the
+    options block, and a real foot (`margin-top 16px, padding-top 12px`
+    + its own border); the dialog widens 680 → 720px so the widened
+    label column fits without cramping the name column. **(b) §4.2 the
+    shared styledSelect:** the component moves VERBATIM from
+    download.ts to util.ts (one addition: a disabled select renders a
+    disabled button — the completed-modal case), with its prototype
+    descriptor resolved LAZILY (util.ts loads in Node for the contract
+    harness, where HTMLSelectElement does not exist — the module-level
+    lookup crashed the harness; found by the battery, fixed before any
+    capture). It now serves both windows: the New download window's
+    category/quality selects (unchanged behavior, now imported from
+    util) and the modal's cap select, the new max-simultaneous select
+    and all 8 per-row tier selects — no bare `<select>` visible in the
+    modal, the native element the value holder everywhere (the write
+    path readTiers→set_torrent_files byte-identical). The
+    max-simultaneous control renders as the H structure's first row but
+    DISABLED — the Apply wiring is Session C (§5.2), and a control that
+    looks live but writes nothing would lie; options 1–5 only (the
+    Custom + number-field + Apply part rides the wiring). **(c) §4.3
+    the header + the relabel:** "Bandwidth priority" as a visible
+    column header, explicitly placed on the row grid (grid-column 7 —
+    auto-placement put it over the grip column, the VLM round-2 find);
+    "Files" over the names. The UI labels become Low / Medium / High
+    (today's middle read "Normal"; the owner's copy names the values) —
+    a LABEL CHANGE ONLY, recorded here per the spec: the serialized
+    tier numbers are untouched (0 = Medium, 1 = High, 2 = Low — the
+    byte order the Rust side's tier_rank pins). The per-select tooltips
+    keep the behavior words; the honesty sentence ("SwiftDL can't split
+    speed between files; this is the order they finish in") moves to
+    the header's tooltip — always true, no longer the visible
+    paragraph. **(d) §4.4 the bar + the label:** `.tf-bar` inherits the
+    `.rbar.dl` recipe verbatim — 8px (from 4px), the 999px track with
+    the inset shadow (both themes), `min-width: 3px` on the fill, the
+    two-shade striped crawl (`lpb-stripes`) while the file downloads,
+    the solid accent done state, the restrained gloss `::after`; the
+    `dl` class flips live with the selected window (tfUpdate), so a
+    waiting file's fill stands still. The size cell becomes the
+    progress label in the owner's format — `350 MB · 26% (91.0 MB)`:
+    total · percent (downloaded), 0% shows the total alone, 100% reads
+    `350 MB · 100%` (no downloaded paren), computed from the real
+    per-file progress. THE FIND OF THE SESSION (VLM round 2b, confirmed
+    by measurement): the label needs ~150px at 12px but the cell was
+    128px — every mid-progress label wrapped to two lines; the size
+    column widened to `minmax(150px, 176px)`, re-measured one line
+    every row. At 375px the bar column hides but the label SURVIVES: a
+    `data-size` attribute on the name renders under it via
+    `.tf-name::after { content: attr(data-size) }` (kept live by
+    tfUpdate) — the spec's "the label survives the collapse, the bar
+    may not". **(e) §4.5 the CTA + the close:** Done becomes `.btn
+    .primary` with the foot's spacing; an × icon button joins the
+    top-right (the window's `.w-btn` idiom at card scale,
+    `aria-label "Close"`, hydrated through the existing data-icon
+    path); both close the dialog; the native Esc path untouched
+    (measured live: × closes, Esc closes). **(f) §4.6 the copy:** the
+    mechanism paragraph ("High files finish first, Low files wait — …
+    can't split speed …") retires for the owner's three result-oriented
+    lines, house-polished with the owner's words kept: the
+    max-simultaneous row's tooltip ("How many files download at the
+    same time."), the header's tooltip ("Low, Medium or High. Pick High
+    for files you want to download faster.") and the drag line
+    ("Drag and drop: use the handle to set the order downloads finish
+    in."). The completed-modal line "Download complete." moves to the
+    live region (the hint element is gone with the paragraph).
+    **(g) The QA lane grows:** the `?torrent=seed` knob (the fixture
+    pre-advanced: 100% + mid-climb + 10% side by side, honest widths),
+    four captures (light, dark, dd-open, 375px) PIL-verified, the
+    in-page evidence (16px/6px/8px/999px/lpb-stripes/one-line labels/
+    both close paths/the 375px pseudo) in evidence-session-b.json, and
+    VLM round 2 in the house protocol — three passes, two real finds
+    (the header placement, the label wrap) fixed honestly with the
+    captures retaken; the ring quietness finding answered by moving the
+    dd controls to the `.sq-btn.bordered` recipe (--panel ground +
+    --border-2 ring, the app's own bordered-control idiom); the
+    round-2c final 6/6 both themes, narrow 5/5, dd-open 4/4; the one
+    recorded NO being the spec's own 0%-shows-the-total rule read
+    correctly. Contract asserts 70 → 92 (the three stale pre-§4 pins
+    updated in place: the Normal label, the visible hint sentence, the
+    completed-disable spelling). CHANGELOG [Unreleased] gains the
+    modal's Changed line. The battery green before AND after (70/70 →
+    92/92, extension exit 0 both sides, main-B3XYBtZe.js →
+    main-BKlt5jwR.js, cargo 166/0/12 + 16/0/0 identical). Records:
+    TEST-RESULTS the Session B table, PROGRESS the session entry,
+    NEXT-SESSION rewritten for Session C. The drag effect contract and
+    the max-simultaneous Apply wiring are Session C's, per the spec.

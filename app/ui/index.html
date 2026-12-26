@@ -455,17 +455,26 @@
   </dialog>
 
   <dialog id="dlg-torrent" class="modal torrent" aria-labelledby="tf-name">
+    <button type="button" class="tf-x" id="tf-x" aria-label="Close" title="Close"><i data-icon="x"></i></button>
     <div class="tf-head">
       <h3 id="tf-name">Torrent files</h3>
       <p class="muted" id="tf-sub"></p>
       <div class="tf-chips" id="tf-summary"></div>
-      <label class="tf-cap-row"><span>Files at a time</span><select id="tf-cap"></select></label>
     </div>
-    <p class="tf-hint" id="tf-hint"></p>
+    <div class="tf-opts">
+      <label class="tf-opt-row" title="How many files download at the same time."><span>Maximum simultaneous downloads :</span><select id="tf-max"></select></label>
+      <label class="tf-opt-row" title="How many files of this torrent download at once."><span>Files at a time :</span><select id="tf-cap"></select></label>
+      <p class="tf-drag-line">Drag and drop: use the handle to set the order downloads finish in.</p>
+    </div>
+    <hr class="tf-rule">
+    <div class="tf-cols">
+      <span class="tf-cols-files">Files</span>
+      <span class="tf-cols-bandwidth" title="Low, Medium or High. Pick High for files you want to download faster. SwiftDL can't split speed between files; this is the order they finish in.">Bandwidth priority</span>
+    </div>
     <div class="tf-list" id="tf-rows" role="list"></div>
     <p class="tf-live" id="tf-live" aria-live="polite"></p>
-    <div class="confirm-foot">
-      <button value="close" class="btn" id="tf-close">Done</button>
+    <div class="confirm-foot tf-foot">
+      <button value="close" class="btn primary" id="tf-close">Done</button>
     </div>
   </dialog>
 
