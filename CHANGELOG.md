@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.13.11] - 2026-12-26
+
 ### Added
 - **The New download window now tells you what a magnet link is before
   anyone shares it.** The moment the window opens, the link's own name
@@ -1494,7 +1496,8 @@ uses [Semantic Versioning](https://semver.org/).
 [0.11.0]: https://github.com/assadigit/swiftdl/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/assadigit/swiftdl/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/assadigit/swiftdl/compare/v0.9.13...v0.10.0
-[Unreleased]: https://github.com/assadigit/swiftdl/compare/v0.13.10...HEAD
+[Unreleased]: https://github.com/assadigit/swiftdl/compare/v0.13.11...HEAD
+[0.13.11]: https://github.com/assadigit/swiftdl/compare/v0.13.10...v0.13.11
 [0.13.10]: https://github.com/assadigit/swiftdl/compare/v0.13.9...v0.13.10
 [0.13.9]: https://github.com/assadigit/swiftdl/compare/v0.13.8...v0.13.9
 [0.13.8]: https://github.com/assadigit/swiftdl/compare/v0.13.7...v0.13.8
