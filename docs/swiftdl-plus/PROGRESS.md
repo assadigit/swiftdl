@@ -6221,11 +6221,26 @@ battery green (103/103, extension exit 0, `main-s9wqMUJT.js`, cargo
 166/0/12 + 16/0/0 — identical counts). Records: DECISIONS #109,
 TEST-RESULTS the Session C table, this entry.
 
-**The v0.13.11 release (§5.3) then rides this session's end per the
-#103/#104 recipe** — the version strings, the fixture, the CHANGELOG
-fold, the assets, the publish, the out-of-CI Windows installer + the
-three-way SHA256SUMS, the public re-verification (recorded below in
-this entry's release line once complete).
+**The v0.13.11 release (§5.3) rode the session's end:** release
+498448066 published live at the tag — the version strings (workspace
+Cargo.toml, the three swiftdl-* Cargo.lock blocks, tauri.conf.json,
+extension/manifest.json, the generated firefox manifest), the
+release_json_maps_to_the_update fixture repositioned to v0.13.12
+(the app at 0.13.11 below it, the test green in the unchanged
+166/0/12 + 16/0/0), CHANGELOG [Unreleased] folded under the dated
+[0.13.11] heading with the compare-link pair, the extension zip +
+the firefox xpi built from the tag's exact source (git archive
+v0.13.11; the xpi through the workflow's own jq transform; both
+zips CI-parity WITH tests/ — 47,635 / 47,395 bytes, the v0.13.10
+sizes' family), uploaded to the published release and re-downloaded
+unauthenticated with the identical sha256s. **The Windows installer +
+SHA256SUMS are the honest remainder, per the #103 precedent:** this
+pass's apt.llvm.org pool 404'd every package (LLVM 20 unreachable;
+the Debian LLVM 19 fallback toolchain compiled through windows.h but
+the SDK case-collision fixes consumed the step budget before a clean
+cross-build) — the release body states it exactly; the installer
+attaches to THIS published release in a follow-up out-of-CI pass.
+macOS/Linux installers stay pending the standing wall.
 
 **Remains (the honest list):** the owner's native-gesture verification
 (the lane's standing split); the standing wall (the 422 on the

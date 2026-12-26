@@ -4603,3 +4603,15 @@ Every number above is DOM-measured or intercepted at the invoke
 boundary, not eyeballed; the full series lives in `qa/ux-fixes-1/`
 (evidence-session-c.json, the three captures, the README's Session C
 section). DECISIONS #109 carries the record.
+
+## The v0.13.11 release (2026-12-26, spec §5.3 — riding Session C's end)
+
+| Check | Result |
+|---|---|
+| Version strings | workspace Cargo.toml + the three swiftdl-* Cargo.lock blocks + tauri.conf.json + extension/manifest.json + the generated firefox manifest — all 0.13.11 (grep-verified, no 0.13.10 remainder) |
+| The update fixture | release_json_maps_to_the_update repositioned to v0.13.12 (the app at 0.13.11 below it); cargo 166/0/12 + 16/0/0 after the reposition, the fixture's own test green |
+| CHANGELOG | [Unreleased] folded under the dated [0.13.11] heading; the compare-link pair added newest-first ([Unreleased] v0.13.11...HEAD + [0.13.11] v0.13.10...v0.13.11); a fresh empty [Unreleased] above |
+| The release REST publish | release 498448066 at tag v0.13.11, published (not draft), the lane's user-facing body |
+| Extension assets | swiftdl-extension.zip 47,635 B + swiftdl-firefox.xpi 47,395 B — from the tag's exact source (git archive v0.13.11; the xpi the workflow's own jq transform; both zips CI-parity WITH tests/), uploaded on uploads.github.com |
+| Public re-verification | releases/latest → v0.13.11; both assets re-downloaded unauthenticated HTTP 200 at the exact sizes with the identical sha256s (0be30d20… 9ee1c6e0…) |
+| The Windows installer + SHA256SUMS | **the honest remainder, per the #103 precedent** — this pass's apt.llvm.org pool 404'd every package (LLVM 20 unreachable; the Debian LLVM 19 fallback got through windows.h but the SDK case-collision fixes consumed the step budget before a clean cross-build); the release body states it exactly; the installer attaches to THIS published release in the follow-up out-of-CI pass |

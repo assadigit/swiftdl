@@ -6021,4 +6021,22 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     TEST-RESULTS the Session C table, PROGRESS the session entry,
     NEXT-SESSION rewritten for the post-lane state. The v0.13.11
     release (§5.3) rides this same session's end per the #103/#104
-    recipe, its verdict recorded in TEST-RESULTS and PROGRESS.
+    recipe,  its verdict recorded in TEST-RESULTS and PROGRESS. **The release's
+    own record:** release 498448066 published live at the tag — the
+    version strings, the fixture repositioned to v0.13.12, the
+    CHANGELOG fold with the compare-link pair, the extension zip +
+    firefox xpi from the tag's exact source (CI-parity, WITH tests/ —
+    47,635 / 47,395 B), uploaded and re-verified unauthenticated
+    (identical sha256s). **The Windows installer + SHA256SUMS are the
+    one honest remainder — the #103 precedent applied, not a
+    shortcut:** this pass's apt.llvm.org pool 404'd EVERY package
+    (LLVM 20 unreachable from the sandbox; the Debian LLVM 19
+    fallback's clang-cl compiled through windows.h after the
+    DriverSpecs/WinBase case fixes, but the SDK's remaining
+    case-collisions consumed the session's step budget before a clean
+    cross-build could finish). The release body states the pending
+    state exactly; the installer attaches to THIS published release
+    in a follow-up out-of-CI pass (the standing recipe: the pool
+    heals or the case-fix script is batched up front — both winbuild
+    traps already recorded). macOS/Linux installers stay pending the
+    standing wall.

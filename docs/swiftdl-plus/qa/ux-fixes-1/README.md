@@ -312,3 +312,20 @@ disable, the narrow fit). The owner's native-gesture verification
 rides the checkpoint as the lane's standing split allows. The contract
 asserts grew 92 → 103 (11 new §5 asserts, the one stale §4 placeholder
 pin updated in place).
+
+## The lane's verdict (Session C close, 2026-12-26)
+
+**The Torrent UX Fixes lane: PASS end to end** — Sessions A + B + C
+every contract proven (the motion, the button, the magnet details, the
+flash trace, the modal's visual contract, the drag's effect contract
++ synthetic drop + stability, the max-simultaneous round-trip), the
+contract asserts 51 → 103 across the lane, the battery green before
+and after every session (cargo 166/0/12 + 16/0/0 identical
+throughout). The v0.13.11 release rides the lane: release 498448066
+published live, the extension assets from the tag's exact source,
+re-verified unauthenticated. The Windows installer + SHA256SUMS are
+the lane's one honest remainder (the #103 precedent — this pass's
+apt.llvm.org pool down, every package 404; the release body states
+it exactly; a follow-up out-of-CI pass attaches them). The owner's
+native-gesture verification of the modal drag rides the checkpoint,
+the README note PENDING.
