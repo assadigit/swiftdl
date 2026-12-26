@@ -4498,8 +4498,29 @@ The live evidence lives in `qa/torrent-group-1/live/` (the live_torrent_group lo
 | The release REST publish | create-or-get discipline: GET by tag → 404, the draft list checked (only two ancient v0.9.x drafts, none for this tag) → POST draft (id 497881326) → the extension assets uploaded → publish → **live 2026-12-26T00:43:30Z UTC** |
 | The extension assets | staged from the tag source (`git archive` of v0.13.10): the zip = the tag's extension/ tree (47,635 B), the xpi = the firefox leg with the workflow's own jq transform (47,395 B); both manifests 0.13.10 |
 | The public re-verification | the unauthenticated re-download of both assets HTTP 200, sha256 local = re-download (91eb8cc3…/2b66c72c…), `releases/latest` → v0.13.10 |
-| The Windows installer | **pending out-of-CI** (the #96/#100 recipe: the LLVM/xwin/NSIS cross-build chain from this tag's exact source) — the next session's first leg; the release body's pending-platforms paragraph states it exactly, and it will attach to THIS published release when it completes |
-| SHA256SUMS.txt | will be assembled and attached WITH the installer (three-way verified), per the standing recipe — deferred with it, honestly |
+| The Windows installer | **CLOSED (2026-12-26, the follow-up session)** — cross-built out-of-CI per the #96/#100 recipe from the v0.13.10 tag source: **SwiftDL_0.13.10_x64-setup.exe, 7,105,215 B PE32 GUI NSIS, payload 24,984,064 B, sha256 446435c88f1aff17e7ce1038ba2de6f7258c6644542affd4169c408d580748cd**, unsigned like the CI; verified at the 0.13.4+ standard (`scripts/winbuild/07-verify.py`, **VERDICT PASS, 90 rows, zero FAIL**) and attached to the PUBLISHED release 497881326 (asset 943867397, GitHub digest = local sha) |
+| SHA256SUMS.txt | **CLOSED with it** — assembled exactly as the checksums job would from the API-re-downloaded assets (asset-ID endpoint, octet-stream Accept alone + -L), **three-way agreement on every asset** (local = re-download = GitHub-reported), uploaded LAST (asset 943868644, 270 B) |
+| The public re-verification (full) | all four assets unauthenticated HTTP 200 with the identical sha256s (7,105,215 / 47,635 / 47,395 / 270 B), the public SHA256SUMS.txt matching the public exe (`sha256sum -c` OK), `releases/latest` → v0.13.10 with the full 4-asset set |
 
-The Windows installer + SHA256SUMS stay the one honest remainder, carried
-into NEXT-SESSION with the tooling notes.
+The Windows installer + SHA256SUMS lane is **fully closed** — DECISIONS
+#104 carries the record (two new operational finds: the idempotent
+lld-link wrapper for rustc's own `-flavor link`; the explicit
+CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER; plus the tauri bundler
+needing makensis on PATH).
+
+## Release 0.13.10 Windows installer + SHA256SUMS (2026-12-26, the close-out session)
+
+| Check | Result |
+|---|---|
+| Battery at the release state (before anything) | npm check 51/51 · test_extension exit 0 · vite 646 ms (main-B0cR5TAw.js) · cargo 166/0/12 + 16/0/0 (the env rebuilt from zero: rustup 1.101.0, the 83-deb sysroot) |
+| The cross-build env (from zero, ninth recycle) | LLVM 20.1.8 (11 debs from the trixie pool, `curl -L --compressed`) · xwin 0.10.0 splat SDK 10.0.26100 / CRT 14.44.17.14 (windows.h symlink verified) · NSISDIR tree WITH Contrib/ (makensis 3.11-1) · 7z 25.01 real binary + 7z.so · pcstub ×4 · smoke test PASS (clang-cl + windows.h, lld-link PE32+ x64) |
+| The build | git archive v0.13.10 → frontend fresh in-chain (18-file dist, `diff -r` identical to the battery's, main-B0cR5TAw.js) → cargo release JOBS=1 → NSIS via npx @tauri-apps/cli@2 |
+| The installer | **SwiftDL_0.13.10_x64-setup.exe, 7,105,215 B PE32 GUI NSIS** (+28,778 vs 0.13.9), payload 24,984,064 B (+98,816), sha256 **446435c88f1aff17e7ce1038ba2de6f7258c6644542affd4169c408d580748cd**, unsigned |
+| The verify pass | `scripts/winbuild/07-verify.py` — **VERDICT PASS, 90 rows, zero FAIL** (the 84-row standard + per-file extension rows): 3-byte UNK→NSS at 20290977–79 exactly, 18/18 streams byte-present (19647247–20053839, 406,604 B), 16/16 hash-paired incl. main-B0cR5TAw.js, both HTMLs event-stream identical (42/1731 events), no script injected, chromium leg `diff -r` clean, firefox leg = the build.rs transform, both manifests 0.13.10, MIME_EXT + Torrents both legs, all literals present (0.13.10 ×4), harshsinghsv absent |
+| The upload | GET by tag → the PUBLISHED 497881326 (never a second draft) → installer on uploads.github.com (asset 943867397, digest = local) → SHA256SUMS.txt from API re-downloads, **three-way every asset**, uploaded LAST (asset 943868644, 270 B) |
+| The public re-verification | all four assets unauthenticated HTTP 200, identical sha256s (7,105,215 / 47,635 / 47,395 / 270 B), public SHA256SUMS matches the public exe, `releases/latest` → v0.13.10, full 4-asset set |
+
+The v0.13.10 lane is **complete**: every platform asset the CI would
+ship that this account can produce is live. The macOS/Linux installers
+stay pending the twenty-tag wall (v0.9.9 through v0.13.10). DECISIONS
+#104 carries the full record.

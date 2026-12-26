@@ -5552,3 +5552,110 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     exactly, and the installer attaches to THIS published release when
     it completes. The macOS/Linux installers stay pending the wall as
     before.
+
+104. **The v0.13.10 Windows installer + SHA256SUMS close-out — the one
+    honest remainder finished (2026-12-26, the out-of-CI cross-build
+    lane).** The finishing session's deferred leg, executed exactly as
+    the #96/#100 recipe spells it, in a ninth-recycle sandbox that took
+    everything (the repo re-cloned at `425c6ac`, the winbuild tooling
+    rebuilt from these records). **(a) The battery green at the release
+    state before anything was touched:** npm install + `npm run check`
+    51/51, `tools/test_extension.cjs` exit 0, vite build 646 ms with the
+    identical bundle `main-B0cR5TAw.js`; the Rust env rebuilt from zero
+    (rustup stable 1.101.0 — the same line as the cut, the 83-deb
+    /tmp sysroot, gtk/webkit/alsa OK, `libdbus-1.a` removed) and
+    `CARGO_PROFILE_DEV_DEBUG=0 cargo test --workspace` **166/0/12 +
+    16/0/0** — the standing baseline. **(b) The cross-build
+    environment rebuilt from zero** (`scripts/winbuild/01–07` under
+    /home/z/my-project/scripts/): rustup target x86_64-pc-windows-msvc;
+    LLVM 20.1.8 from the apt.llvm.org trixie pool walked by URL (the
+    pool listing arrives gzip — `curl -L --compressed`; 11 debs: clang-20,
+    clang-tools-20, lld-20, llvm-20, llvm-20-tools, libclang-cpp20,
+    libllvm20, libclang-common-20-dev, libclang1-20, llvm-20-linker-tools,
+    llvm-20-runtime); the exec wrappers at /tmp/wrappers (this recycle
+    `ln -s` works again, but the wrappers rode anyway — the proven
+    layer); xwin 0.10.0 via cargo install --locked, the splat pinned
+    **SDK 10.0.26100 / CRT 14.44.17.14** with the windows.h
+    case-collision symlink verified (`sdk/include/um/windows.h ->
+    Windows.h`); the NSISDIR tree at /tmp/nsiswin from the nsis +
+    nsis-common debs (makensis 3.11-1 at the root, `-VERSION` through
+    the tree, **Contrib/ included** — the #100 rule); 7zip 25.01 real
+    binary + 7z.so co-located at /tmp/7z; the pcstub under four
+    appindicator names; the toolchain smoke test PASS (clang-cl
+    compiled windows.h, lld-link linked a PE32+ x64 exe). **Two new
+    operational finds recorded:** **(1) rustc passes `-flavor link`
+    itself to any linker whose name contains "lld"** — so a wrapper
+    that prepends its own `-flavor link` gets the pair twice and dies
+    ("ignoring unknown argument '-flavor'", "could not open 'link'");
+    the lld-link wrapper is now idempotent (strips a leading `-flavor
+    link` before adding its own). **(2) the msvc target needs the
+    linker named explicitly** — `CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER`
+    pointing at the wrapper; the bare `LD_x86_64_pc_windows_msvc` var
+    does not reach cargo's linker lookup, and without it the build
+    dies "linker `link.exe` not found". A third find on the bundling
+    leg: **the tauri CLI's NSIS bundler needs makensis on PATH itself**
+    — NSISDIR/NSIS_PATH alone left the bundler at "cannot find binary
+    path"; /tmp/nsiswin joined PATH and the bundle completed. **(c)
+    The build from the tag's exact source:** `git archive v0.13.10`
+    (`142a76b`, both version places verified 0.13.10) → npm ci → the
+    frontend built fresh inside the same chain (vite 653 ms, the
+    18-file dist manifest `diff -r`-identical to the battery's, the
+    identical bundle `main-B0cR5TAw.js`) → cargo build --release at
+    CARGO_BUILD_JOBS=1 → the NSIS bundling through npx
+    @tauri-apps/cli@2 (`build` directly after the package spec,
+    `--bundles nsis --target x86_64-pc-windows-msvc`).
+    **SwiftDL_0.13.10_x64-setup.exe, 7,105,215 bytes PE32 GUI NSIS
+    (+28,778 vs 0.13.9 — the torrent group manager + Clear-list UI
+    riding), the payload binary 24,984,064 bytes (+98,816 vs 0.13.9),
+    sha256
+    446435c88f1aff17e7ce1038ba2de6f7258c6644542affd4169c408d580748cd**,
+    unsigned like the CI default. **(d) The verification at the
+    0.13.4+ standard** (`scripts/winbuild/07-verify.py`, VERDICT
+    PASS — **90 rows, zero FAIL**, the 84-row standard plus per-file
+    extension rows): the shipped payload binary the same size as the
+    built exe (24,984,064) and differing at exactly the 3 bytes
+    (20290977–79 1-based, **UNK→NSS** — the bundler's own
+    `__TAURI_BUNDLE_TYPE_VAR` patch), every stream clear of it;
+    **18/18 codegen OUT_DIR streams byte-present** (offsets
+    19647247–20053839, 406,604 bytes over the eighteen — the 0.13.10
+    dist), **16/16 non-HTML streams byte-exact paired by content
+    hash** against the dist files (incl. the battery's own
+    `main-B0cR5TAw.js`); the **2 HTML streams** decompressed and
+    verified **DOM-equivalent through the html-event-stream method**
+    (download.html 42 events, index.html 1731 events — doctype case,
+    whitespace collapse, bare-attr quoting, void-tag slash expansion
+    all normalized) — no script injected (the streams' script tags
+    equal the dist's own one-for-one; withGlobalTauri); the extension
+    legs verified inside the installer — the chromium leg
+    byte-identical to the tag source (`diff -r` clean, 13 files),
+    every firefox-leg source identical (manifest excepted, verified
+    as the build.rs transform: background scripts, no key,
+    webRequestBlocking, swiftdl@harshhh.me), both manifests 0.13.10,
+    MIME_EXT in popup.js + content.js and the Torrents group in
+    filetypes.js in both legs; the compiled literals all present
+    (0.13.10 ×4, com.swiftdl.app, both assadigit/swiftdl URL forms
+    ×3, releases/latest ×4, releases/download ×2, update-progress,
+    .part ×2, move_to_later, the shutdown warning) and
+    **harshsinghsv absent**. **(e) The upload onto the PUBLISHED
+    release 497881326** — the create-or-get discipline honored (GET by
+    tag → the published release with its two extension assets, digests
+    91eb8cc3…/2b66c72c… matching #103's record; never a second draft);
+    the installer uploaded on the uploads.github.com host (asset
+    943867397, GitHub-reported digest = the local sha256); then
+    **SHA256SUMS.txt assembled exactly as the checksums job would**
+    from the API-re-downloaded assets (asset-ID endpoint, octet-stream
+    Accept alone plus -L; the sums dir holding only the release
+    assets) with **local = re-download = GitHub-reported, three-way,
+    every asset**, and uploaded LAST (asset 943868644, 270 B). The
+    release now carries its full 4-asset set: the exe + the zip
+    (47,635 B) + the xpi (47,395 B) + SHA256SUMS.txt. **Public
+    re-verification: the unauthenticated download of all four assets
+    HTTP 200 with the identical sha256s (7,105,215 / 47,635 / 47,395 /
+    270 B), the public SHA256SUMS.txt matching the public exe
+    (`sha256sum -c` OK), and `releases/latest` → v0.13.10.** The
+    macOS/Linux installers stay honestly pending the twenty-tag wall
+    (the standing position unchanged). Records: TEST-RESULTS "Release
+    0.13.10 Windows installer", PROGRESS the session entry,
+    NEXT-SESSION rewritten with the lane fully closed (the fixture
+    pre-sets v0.13.11, [Unreleased] empty, the next version position
+    ready). Engine crate and every identifier untouched.

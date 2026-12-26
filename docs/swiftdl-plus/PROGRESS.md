@@ -5963,3 +5963,37 @@ out-of-CI** (the #96/#100 recipe, the next session's first leg — the
 cross-build chain exceeded this session's step budget; the release body
 states it). Records: DECISIONS #103, TEST-RESULTS "Release 0.13.10
 published", VLM-RESULTS the rounds, NEXT-SESSION rewritten.
+
+## Session N+4 (2026-12-26, the close-out) — the v0.13.10 Windows installer + SHA256SUMS, the one honest remainder finished
+
+**Mission:** the deferred leg of the 0.13.10 release, exactly as
+NEXT-SESSION spelled it.
+
+**Completed:** (1) the sandbox had recycled again — the repo re-cloned
+at `425c6ac`, the whole environment rebuilt from the records (the
+battery green first: check 51/51, extension exit 0, vite 646 ms with
+the identical `main-B0cR5TAw.js`, the 83-deb sysroot + cargo
+166/0/12 + 16/0/0); (2) the winbuild chain rebuilt from zero as
+`scripts/winbuild/01–07` (LLVM 20.1.8 walked from the trixie pool,
+xwin 0.10.0 at the standing pin, the NSISDIR tree with Contrib/, 7z +
+the pcstub, the smoke test PASS) with **three new operational finds**
+recorded in DECISIONS #104 (rustc's own `-flavor link` vs the wrapper
+— now idempotent; the explicit
+CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER; the tauri bundler needing
+makensis on PATH); (3) the build from the tag's exact source:
+**SwiftDL_0.13.10_x64-setup.exe, 7,105,215 B PE32 GUI NSIS, sha256
+446435c88f1aff17e7ce1038ba2de6f7258c6644542affd4169c408d580748cd**;
+(4) the verify pass at the 0.13.4+ standard — **VERDICT PASS, 90
+rows, zero FAIL** (the 3-byte UNK→NSS, 18/18 streams, the HTMLs
+DOM-equivalent through the event-stream method, the extension legs,
+the literals, harshsinghsv absent); (5) the upload onto the PUBLISHED
+release 497881326 (create-or-get; uploads.github.com; installer asset
+943867397), then **SHA256SUMS.txt assembled from the API re-downloads
+with three-way agreement on every asset and uploaded last** (asset
+943868644); (6) the public re-verification — all four assets
+unauthenticated HTTP 200 with the identical sha256s, the public sums
+matching the public exe, `releases/latest` → v0.13.10 with the full
+4-asset set. Records: DECISIONS #104, TEST-RESULTS the close-out
+entry, NEXT-SESSION rewritten with the lane fully closed. The
+macOS/Linux installers stay pending the twenty-tag wall — the
+standing position, unchanged.
