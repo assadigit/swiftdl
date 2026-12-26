@@ -6250,3 +6250,51 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     /tmp toolchain survived the recycle — LLVM 20.1.8, the xwin
     splat WITH the batched case fixes, NSIS 3.11, the wrappers, the
     pcstubs). Engine, RPC/MCP, extension, identifiers untouched.
+
+112. **The owner's second live report (2026-12-26) — planned and spec'd,
+    implementation deferred to the next session by the owner's explicit
+    instruction.** The owner ran the v0.13.12 build live and reported
+    ten items; the session's work is the SPEC
+    (TORRENT-MODAL-SORT-AND-POLISH-SPEC.md, the session's contract),
+    not code. **The verdicts that ARE design decisions:** (a) the
+    close-bug (both affordances dead, the wiring present at
+    main.ts:2207-8) is spec'd as a P0 diagnosis-first ladder — the
+    prime suspect is stacking (`.tf-x` the dialog's first child,
+    `top:0; right:0`, NO z-index, under the later-positioned
+    `position:relative .tf-head` whose full-width transparent box can
+    swallow the clicks; the `elementFromPoint` test at the ×'s center
+    decides; the webview-quirk branch (c) is the last resort with an
+    `open=false` fallback). (b) **Files at a time is RETIRED from the
+    modal** — the owner's redundancy verdict; the UI + its plumbing
+    go, the `set_torrent_files` wire KEEPS the cap parameter and the
+    modal passes the item's CURRENT cap through so a reorder never
+    silently resets it; the Rust side untouched. (c) **Custom reveals
+    INLINE on the max row** (the black-rectangle reading: same line,
+    right of the dropdown — the row becomes a div to dodge the
+    label-activation trap). (d) **The tier keywords become Normal /
+    High / Low — Medium becomes Normal — and the serialized bytes
+    0/1/2 FREEZE** (labels only; saved state, the engine wire, every
+    existing torrent untouched). (e) **The pastel tier tints**: High
+    a 10% red mix, Normal a 10% orange mix, Low stays grey — the
+    owner's calibration, PIL-measured both themes. (f) **The sorting
+    system's core design: THE SORT IS A VIEW, the engine order stays
+    THE authority** — the default view for an untouched torrent is the
+    natural filename order (the comparator: S01E01 season/episode
+    dominant, roman numerals, spelled Greek letters, numeric runs
+    "sensitive to numbers", localeCompare text — the owner's exact
+    examples are the QA table), per-column three-state handles (Files,
+    size; NOT the tier column), one sort at a time, a reset-to-default
+    button, the drag available while sorted writing the ENGINE order
+    it always wrote, `set_torrent_files` NEVER fired by a sort click.
+    (g) The downloading file's modal contrast strengthens (the same
+    inset-edge + wash idiom the main list gained). (h) The sidebar
+    shows the version in faded text. (i) The file list drops ~20%
+    height (`min(46vh,380px)` → `min(37vh,304px)`). **The two
+    interpretation flags, stated honestly (spec §0/§11):** the
+    screenshots (545f.png, hjhjhj.png) could NOT be rendered by the
+    model this session — the black rectangle is READ as the same-line
+    Custom anchor, the "container" as the modal's FILE LIST; both
+    readings are pinned in the spec for the owner to correct in one
+    line. The next session implements against the spec; the suite
+    lands ~119 → ~150; the v0.13.13 release question rides the
+    session's end.

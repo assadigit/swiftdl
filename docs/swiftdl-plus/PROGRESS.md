@@ -6367,3 +6367,39 @@ chain (the #110 /tmp toolchain survived the recycle).
 
 Records: DECISIONS #111, TEST-RESULTS the Session N+11 table, this
 entry, NEXT-SESSION rewritten.
+
+## Session N+12 (2026-12-26, planning) — the owner's second report spec'd
+
+The owner ran the v0.13.12 build live and reported ten items (545f.png
+the modal, hjhjhj.png the black rectangle), explicitly: "I don't want
+you to implement these in this session, instead plan and spec now,
+then give me prompt to implement them in the next session."
+
+The session's deliverable is
+**TORRENT-MODAL-SORT-AND-POLISH-SPEC.md** — all ten items, each with
+its diagnosis or design, the exact recipe, the QA that proves it, and
+the contract pins: the close-bug's P0 diagnosis ladder (stacking is
+the prime suspect — `.tf-x` has no z-index under the full-width
+`.tf-head` overlay); the × placement/size; the Files-at-a-time
+retirement (the wire keeps the cap parameter) + the inline Custom
+reveal; the chevron's OPTICAL centering (the symmetric viewBox, the
+glyph's 9.5/8.5 asymmetry measured); the pastel tier tints with the
+NORMAL rename (values frozen at 0/1/2); **the sorting system** — the
+comparator spec'd to the owner's exact examples (S01E01 episodic
+dominant, roman numerals File I < File IV < File V1, spelled Greek,
+numeric runs, localeCompare text), the per-column three-state handles,
+the reset button, and the core design: THE SORT IS A VIEW, the engine
+order the authority, a sort click never writes, the drag while sorted
+writes the engine order it always wrote; the downloading file's
+contrast; the sidebar version; the list height −20%.
+
+**The honest interpretation flags:** the two screenshots could not be
+rendered by the model this session — the black rectangle is read as
+the same-line Custom anchor and the "container" as the modal's file
+list; both readings are pinned in the spec (§0/§11) for the owner to
+correct in one line. DECISIONS #112 records the verdicts; the
+contract suite's stale-pin retirement list is spec §10 (~119 → ~150).
+
+No code changed this session — the owner's explicit instruction. The
+next session's kickoff prompt (with the token, never committed) is
+delivered in the reply and saved to download/.

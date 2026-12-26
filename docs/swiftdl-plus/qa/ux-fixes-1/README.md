@@ -392,3 +392,21 @@ apt.llvm.org pool down, every package 404; the release body states
 it exactly; a follow-up out-of-CI pass attaches them). The owner's
 native-gesture verification of the modal drag rides the checkpoint,
 the README note PENDING.
+
+
+## The second live checkpoint (2026-12-26, hours after v0.13.12)
+
+**The verdict, recorded either way:** the owner ran the v0.13.12 build
+live and reported ten new items (the details in
+TORRENT-MODAL-SORT-AND-POLISH-SPEC.md, DECISIONS #112). Of the six
+v0.13.12 fixes: **the handles/drag work** ("the handles work
+properly" — the pointer drag's live verification PASSED, the Session C
+fallback's own checkpoint closed), the mechanics of the dropdowns/
+default/spacing landed — and the close-bug (both affordances dead
+live while the wiring exists) is the one regression, spec'd §1 with
+its diagnosis ladder (the stacking suspect: `.tf-x` has no z-index
+under the full-width `.tf-head` box; the elementFromPoint test
+decides). The chevron's geometry fixed but its OPTICAL centering
+remains (§4 — the glyph's 9.5/8.5 asymmetry). The ten items are
+spec'd, not implemented, by the owner's explicit instruction; the
+next session implements against the spec.
