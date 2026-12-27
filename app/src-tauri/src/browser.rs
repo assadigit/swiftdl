@@ -581,6 +581,16 @@ pub fn bundled_extension_dir(app: &AppHandle) -> Option<PathBuf> {
 mod tests {
     use super::*;
 
+    // The two Linux-lane tests below mutate the HOME env var; cargo runs
+    // tests on parallel threads and Edition 2024 only made the mutation
+    // unsafe, not exclusive. Without a lock, one test's HOME lands inside
+    // the other's window and the write goes to (or the read comes from)
+    // the wrong scratch home — found live on CI run 52115039699, where
+    // linux_offer_writes_per_user_jsons_for_installed_browsers read back
+    // NotFound because the sibling test's remove_var("HOME") had already
+    // landed mid-offer. Both tests take this lock for their whole body.
+    static HOME_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
     #[test]
     fn finds_chromium_forks_by_shape() {
         let home = std::env::temp_dir().join(format!("swiftdl-forks-{}", std::process::id()));
@@ -657,6 +667,7 @@ mod tests {
     #[cfg(all(unix, not(target_os = "macos")))]
     #[test]
     fn linux_offer_writes_per_user_jsons_for_installed_browsers() {
+        let _home_guard = HOME_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         // Point $HOME at a scratch dir so the test writes nowhere real;
         // only "installed" browsers (their ~/.config dir exists) get one.
         let home = std::env::temp_dir().join(format!("swiftdl-linux-offer-{}", std::process::id()));
@@ -702,6 +713,7 @@ mod tests {
     #[cfg(all(unix, not(target_os = "macos")))]
     #[test]
     fn linux_offer_jsons_are_named_by_the_extension_id() {
+        let _home_guard = HOME_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         // The pref loaders take the ID from the filename; swiftdl.json
         // would silently never install (spec §3.3 audit correction).
         let id = extension_id("linux");
