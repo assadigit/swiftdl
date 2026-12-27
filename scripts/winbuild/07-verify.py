@@ -16,7 +16,7 @@ Rows:
   9-10  the extension legs inside the installer: the chromium leg
         diff -r clean against the source, the firefox leg the build.rs
         transform
-  11-12 both manifests 0.13.15; MIME_EXT + the Torrents group in both
+  11-12 both manifests 0.13.17; MIME_EXT + the Torrents group in both
         legs' filetypes.js
   13-14 the compiled literals present; harshsinghsv absent
   15-18 the sounds resources present by name; the NSIS plugin set; the
@@ -31,7 +31,7 @@ def ok(name, cond, detail=""):
     print(("ok  " if cond else "FAIL"), name, "—" + (" " + detail if detail else ""))
 
 SRC = "/tmp/wbsrc"
-INST = f"{SRC}/target/x86_64-pc-windows-msvc/release/bundle/nsis/SwiftDL_0.13.15_x64-setup.exe"
+INST = f"{SRC}/target/x86_64-pc-windows-msvc/release/bundle/nsis/SwiftDL_0.13.17_x64-setup.exe"
 BUILT = f"{SRC}/target/x86_64-pc-windows-msvc/release/swiftdl-app.exe"
 UNP = "/tmp/nsis-unpack"
 # the OUT_DIR hash is minted per build — glob it (two dirs may exist after
@@ -48,8 +48,11 @@ built = open(BUILT, "rb").read()
 shipped = open(f"{UNP}/swiftdl-app.exe", "rb").read()
 
 # rows 1-2: the installer's shape
-ok("the installer: SwiftDL_0.13.15_x64-setup.exe, PE32 GUI NSIS",
-   inst[:2] == b"MZ" and b"Nullsoft" not in inst[:2] and len(inst) == 7106199,
+# the exact-size pin is per-release (the 0.13.13-era 7,106,199 B was the
+# CI lineage's number; this build is the winbuild chain's own artifact):
+# 7,112,622 B at 0.13.17, the payload +1,536 B over 0.13.13
+ok("the installer: SwiftDL_0.13.17_x64-setup.exe, PE32 GUI NSIS",
+   inst[:2] == b"MZ" and b"Nullsoft" not in inst[:2] and len(inst) == 7112622,
    f"{len(inst)} B")
 hdr = subprocess.run(["file", INST], capture_output=True, text=True).stdout
 ok("file(1): PE32 executable (GUI), Nullsoft Installer self-extracting archive",
@@ -57,7 +60,7 @@ ok("file(1): PE32 executable (GUI), Nullsoft Installer self-extracting archive",
 
 # rows 3-4: the payload identity + the 3-byte window
 ok("the shipped payload == the built exe in size",
-   len(shipped) == len(built) == 24983552, f"{len(shipped)} vs {len(built)}")
+   len(shipped) == len(built) == 24985088, f"{len(shipped)} vs {len(built)}")
 diffs = [i for i in range(len(built)) if built[i] != shipped[i]]
 ok("the payload differs at exactly 3 bytes — the UNK->NSS window (the bundler's __TAURI_BUNDLE_TYPE_VAR patch)",
    len(diffs) == 3 and bytes(built[i] for i in diffs).startswith(b"U"),
@@ -134,7 +137,7 @@ ok("the firefox leg = the build.rs transform (source-identical)", r2.returncode 
 import json
 m1 = json.load(open(f"{UNP}/extension/manifest.json"))
 m2 = json.load(open(f"{UNP}/extension-firefox/manifest.json"))
-ok("both manifests 0.13.15", m1["version"] == m2["version"] == "0.13.15", f'{m1["version"]} / {m2["version"]}')
+ok("both manifests 0.13.17", m1["version"] == m2["version"] == "0.13.17", f'{m1["version"]} / {m2["version"]}')
 ok("the firefox manifest: background scripts, no key, webRequestBlocking, swiftdl@harshhh.me",
    m2["background"] == {"scripts": ["background.js"]} and "key" not in m2 and "webRequestBlocking" in m2["permissions"]
    and m2["browser_specific_settings"]["gecko"]["id"] == "swiftdl@harshhh.me", "")
@@ -159,7 +162,7 @@ ok("the NSIS plugin set rides (StartMenu, nsis_tauri_utils, nsDialogs, System)",
 ph = subprocess.run(["file", f"{UNP}/swiftdl-app.exe"], capture_output=True, text=True).stdout
 ok("the payload: PE32+ executable (console) x86-64", "PE32+" in ph and "x86-64" in ph, ph.strip()[:60])
 main_js = [f for f in os.listdir(f"{DIST}/assets") if f.startswith("main-") and f.endswith(".js")]
-ok("the dist's built main bundle is the battery's main-D5AOBJRc.js", main_js == ["main-D5AOBJRc.js"], str(main_js))
+ok("the dist's built main bundle is the battery's main-Df-I5upo.js", main_js == ["main-Df-I5upo.js"], str(main_js))
 
 print(f"\nVERDICT: {'PASS' if not FAIL else 'FAIL'} — {len(PASS)}/{len(PASS) + len(FAIL)} rows, {len(FAIL)} FAIL")
 for f in FAIL:

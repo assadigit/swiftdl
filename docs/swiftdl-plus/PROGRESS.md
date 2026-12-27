@@ -6509,3 +6509,31 @@ notes extracted empty — to be patched via the API), release.yml's
 create-draft step made create-or-get idempotent (a re-dispatch after
 the owner sets SWIFTDL_CRX_KEY_B64 reuses the draft), commit + tag
 v0.13.17 pushed.
+
+## Session N+16 (2026-12-27, release close-out) — v0.13.17 PUBLISHED live; the sandbox recycle ridden
+
+The sandbox recycled between sessions: the tree, the /tmp toolchain
+AND Rust itself were gone — the remote held everything that mattered
+(commit 2321f7c, tag v0.13.17, the draft with its five
+extension-family assets). The owner re-affirmed the token is
+full-access; the Release dispatch still 422s "Actions has been
+disabled" (the fork's UI-only gate — the API's enabled:true and the
+204 PUTs don't clear it; the owner's Settings→Actions flip remains
+the one manual step), so the release shipped the project's own #114
+way: the winbuild chain REBUILT FROM ZERO in-sandbox — 01 LLVM
+20.1.8 from the unstable suite, 02 the xwin CRT splat (128 .lib +
+1498 header case-copies), 03 the wrappers + NSIS 3.11 + 7-Zip 25.01
+with the SMOKE-PASS — then 06 the v0.13.17 cross-build (npm ci + vite
+main-Df-I5upo.js, tauri NSIS at CARGO_BUILD_JOBS=1) and 07-verify:
+**SwiftDL_0.13.17_x64-setup.exe 7,112,622 B, PE32 GUI NSIS; payload
+24,985,088 B (+1,536 over 0.13.13's lineage step); VERDICT PASS
+20/20** (the two 0.13.13-era hardcoded sizes in the verify rows lifted
+to this build's own — the exact-size row is per-release now, the
+payload row pinned 24,985,088). The draft finished — installer +
+SHA256SUMS.txt uploaded, **published live**:
+github.com/assadigit/swiftdl/releases/tag/v0.13.17, releases/latest →
+v0.13.17, seven assets, the unauthenticated download run and
+sha256sum -c 6/6 OK over the public bytes. The two owner reports are
+shipped: the fake-progress blink retired (unknown size paints nothing,
+a download begins at 0) and the completed bar keeps the muted stripes
+(#22774A/#32B371), never a solid fill.
