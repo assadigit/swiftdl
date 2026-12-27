@@ -503,30 +503,37 @@ declare global { interface Window { __video?: unknown } }
     open_file: () => {}, open_folder: () => {}, open_url: () => {}, open_extension_folder: () => {},
     extension_dir: () => "C:\\Users\\you\\AppData\\Local\\SwiftDL\\extension",
     default_dir: ({ filename }) => dirFor(catFor(filename)),
-    // ?noext previews the not-connected case.
-    integration_status: () => (location.search.includes("noext") ? {
-      browsers: [
-        { id: "chrome", name: "Chrome", installed: true, autoOffer: true },
-        { id: "edge", name: "Edge", installed: true, autoOffer: true },
-        { id: "brave", name: "Brave", installed: true, autoOffer: true },
-        { id: "vivaldi", name: "Vivaldi", installed: false, autoOffer: false },
-        { id: "chromium", name: "Chromium", installed: false, autoOffer: false },
-        { id: "firefox", name: "Firefox", installed: true, autoOffer: false },
-      ],
-      lastSeen: null, storeUrl: "", storeAvailable: false,
-    } : {
-      browsers: [
-        { id: "chrome", name: "Chrome", installed: true, autoOffer: true },
-        { id: "edge", name: "Edge", installed: true, autoOffer: true },
-        { id: "brave", name: "Brave", installed: true, autoOffer: true, lastSeen: Date.now() - 16 * 60000 },
-        { id: "vivaldi", name: "Vivaldi", installed: false, autoOffer: false },
-        { id: "chromium", name: "Chromium", installed: false, autoOffer: false },
-        { id: "firefox", name: "Firefox", installed: true, autoOffer: false },
-      ],
-      lastSeen: Date.now() - 16 * 60000,
-      storeUrl: "https://chromewebstore.google.com/detail/knmfjbmojepkdiflnckpfjimfmjfcbgh",
-      storeAvailable: false,
-    }),
+    // ?noext previews the not-connected case; ?store=edge fakes the Edge
+    // Add-ons listing being live so the connect dialog's Edge mode is
+    // testable headlessly (browser-connect spec §4 B3).
+    integration_status: () => {
+      const knob = new URLSearchParams(location.search).get("store");
+      const base = location.search.includes("noext") ? {
+        browsers: [
+          { id: "chrome", name: "Chrome", installed: true, autoOffer: true },
+          { id: "edge", name: "Edge", installed: true, autoOffer: true },
+          { id: "brave", name: "Brave", installed: true, autoOffer: true },
+          { id: "vivaldi", name: "Vivaldi", installed: false, autoOffer: false },
+          { id: "chromium", name: "Chromium", installed: false, autoOffer: false },
+          { id: "firefox", name: "Firefox", installed: true, autoOffer: false },
+        ],
+        lastSeen: null, storeUrl: "", storeAvailable: false,
+      } : {
+        browsers: [
+          { id: "chrome", name: "Chrome", installed: true, autoOffer: true },
+          { id: "edge", name: "Edge", installed: true, autoOffer: true },
+          { id: "brave", name: "Brave", installed: true, autoOffer: true, lastSeen: Date.now() - 16 * 60000 },
+          { id: "vivaldi", name: "Vivaldi", installed: false, autoOffer: false },
+          { id: "chromium", name: "Chromium", installed: false, autoOffer: false },
+          { id: "firefox", name: "Firefox", installed: true, autoOffer: false },
+        ],
+        lastSeen: Date.now() - 16 * 60000,
+        storeUrl: "https://chromewebstore.google.com/detail/knmfjbmojepkdiflnckpfjimfmjfcbgh",
+        storeAvailable: false,
+      };
+      const live = (id: string) => id === "firefox" || (knob === "edge" && id === "edge") || (knob === "all" && id !== "chromium");
+      return { ...base, stores: base.browsers.map((b) => [b.id, live(b.id)]) };
+    },
     open_store: () => {}, open_extensions_page: () => {}, open_log: () => {},
     get_item: ({ id }) => JSON.parse(JSON.stringify(items.find((i) => i.id === id) || null)),
     confirm_info: () => (location.search.includes("torrent") ? { url: "magnet:?xt=urn:btih:dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c&dn=Blender%20Open%20Movies%20Collection&tr=udp%3A%2F%2Ftracker.example.com%3A1337&tr=udp%3A%2F%2Ftracker2.example.org%3A80", filename: "" } : VIDEO && !location.search.includes("yt") ? { url: "https://releases.ubuntu.com/26.04.1/ubuntu-26.04.1-desktop-amd64.iso", filename: "", referrer: "https://ubuntu.com/download/desktop" } : location.search.includes("yt") ? { url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ", filename: "" } : { url: "https://cdn.example.net/releases/Obsidian-2.4.1-setup.exe", filename: "", referrer: "https://obsidian.example.net/download" }),

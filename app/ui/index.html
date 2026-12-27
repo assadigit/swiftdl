@@ -435,18 +435,24 @@
            is invisible; the X is the house idiom every composer dialog uses.
            Absolutely positioned, so it shifts nothing. -->
       <button type="button" class="sq-btn guide-x" id="ext-x" title="Close (Esc)" aria-label="Close the extension guide"><i data-icon="x"></i></button>
-      <h3>Add the browser extension</h3>
-      <p class="muted">The extension came with SwiftDL+. Add it in four steps; this window notices as soon as it connects.</p>
-      <ol class="guide-steps">
+      <h3 id="ext-title">Add the browser extension</h3>
+      <p class="muted" id="ext-sub">This window notices as soon as it connects.</p>
+      <!-- Browser-connect spec §3.4: the connect dialog leads with the
+           easiest browser the machine has. One-click rows first (Edge's
+           store, Firefox's AMO), then the guided install for the rest —
+           the rows a given machine can actually use, sorted by effort. -->
+      <div class="ext-rows" id="ext-rows"></div>
+      <ol class="guide-steps" id="ext-steps">
         <li><span class="step">1</span><div><b>Open the extensions page</b><span id="ext-step1">Type <code>chrome://extensions</code> in the address bar</span><span class="guide-browsers" id="ext-browsers"></span></div></li>
         <li><span class="step">2</span><div><b>Turn on Developer mode</b><span>The switch is in the top-right corner of that page</span></div></li>
         <li><span class="step">3</span><div><b>Click Load unpacked</b><span>A folder picker opens</span></div></li>
         <li><span class="step">4</span><div><b>Choose SwiftDL+'s extension folder</b><span>The path is already copied, so paste it into the picker</span><span class="guide-path"><code id="ext-path">…</code><button type="button" class="sq-btn" id="ext-copy" title="Copy path"></button></span></div></li>
       </ol>
       <p class="guide-wait" id="ext-wait">Waiting for the extension to connect…</p>
-      <p class="guide-note">Use this folder rather than a downloaded copy: it stays in place while SwiftDL+ is installed and is refreshed when SwiftDL+ updates.</p>
-      <p class="guide-note"><b>Seeing two download windows?</b> Turn off “Ask where to save each file before downloading” in your browser's download settings. The browser asks before SwiftDL+ can take over.</p>
-      <p class="guide-note"><b>Firefox:</b> get it from <a href="#" id="ext-ff-store">Firefox Add-ons</a> instead.</p>
+      <p class="guide-note" id="ext-chrome-note"><b>Why the steps?</b> Chrome only allows extensions from Google's own store; until SwiftDL+ is listed there, Chrome itself asks you to load it by hand. Every other browser above is one click.</p>
+      <p class="guide-note" id="ext-restart-note" hidden><b>Edge will ask you to enable SwiftDL+</b> the next time it starts — that's Edge's own confirmation, not something SwiftDL+ can skip. Click Enable there and this window notices at once.</p>
+      <p class="guide-note" id="ext-folder-note">Use this folder rather than a downloaded copy: it stays in place while SwiftDL+ is installed and is refreshed when SwiftDL+ updates.</p>
+      <p class="guide-note" id="ext-saveas-note"><b>Seeing two download windows?</b> Turn off “Ask where to save each file before downloading” in your browser's download settings. The browser asks before SwiftDL+ can take over.</p>
       <div class="confirm-foot">
         <button value="close" class="btn">Done</button>
         <button type="button" class="btn primary" id="ext-open">Open extension folder</button>

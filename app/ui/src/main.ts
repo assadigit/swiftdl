@@ -1350,17 +1350,25 @@ async function loadIntegration() {
   if ($("dlg-settings").open) renderBrowserPanel();
 }
 const installedBrowsers = (): BrowserStatus[] => (state.integration?.browsers || []).filter((b) => b.installed);
+// Browser-connect spec §4 B3: the ?store=edge knob fakes the Edge listing
+// being live so the new dialog modes are testable headlessly (no real Edge
+// here). Real runs read the backend's per-browser availability.
+const storeKnob = new URLSearchParams(location.search).get("store");
+function storeLive(b: BrowserStatus): boolean {
+  if (storeKnob === "edge") return b.id === "edge" || b.id === "firefox";
+  if (storeKnob === "all") return b.id !== "chromium";
+  return state.integration?.stores?.find(([id, live]) => id === b.id)?.[1] ?? false;
+}
 function renderOnboard() {
   const card = $("onboard");
   const i = state.integration;
   const show = !!i && !i.lastSeen && !state.settings?.onboardingDismissed && installedBrowsers().length > 0;
   card.hidden = !show;
   if (!show || !i) return;
-  // Until the extension is on the Chrome Web Store, store buttons would lead
-  // to a missing page, so offer the guided manual install instead.
-  const actions = i.storeAvailable
-    ? installedBrowsers().slice(0, 3).map((b) => `<button class="link-btn" data-store="${b.id}">Add to ${b.name}</button>`).join("")
-    : `<button class="link-btn" data-guide>Add the extension</button>`;
+  // Lead with the browsers that are one click (Edge's store, Firefox's AMO);
+  // the rest go through the guide inside the dialog.
+  const one = installedBrowsers().filter((b) => storeLive(b));
+  const actions = (one.length ? one : installedBrowsers().slice(0, 1)).slice(0, 3).map((b) => `<button class="link-btn" data-store="${b.id}">Add to ${b.name}</button>`).join("");
   const html = `<span class="ob-icon">${icon("globe")}</span>
     <span class="ob-text"><b>Connect your browser</b>Catch downloads automatically and get a download button on videos</span>
     <span class="ob-actions">${actions}<button class="sq-btn" data-dismiss title="Dismiss">${icon("x")}</button></span>`;
@@ -1372,24 +1380,52 @@ function renderOnboard() {
 // palette and each browser in Settings → Browser.
 const EXT_PAGE: Record<string, string> = { edge: "edge://extensions", brave: "brave://extensions", vivaldi: "vivaldi://extensions", firefox: "about:debugging" };
 let guidePoll = 0;
+// The dialog's mode is decided by what the machine has (spec §3.4): the
+// easiest browser first. storeLive rows are one-click; the guide serves
+// the rest. Firefox never shows the guide — AMO is live.
+function connectTargets(): { oneClick: BrowserStatus[]; guided: BrowserStatus[] } {
+  const rows = installedBrowsers();
+  const oneClick = rows.filter((b) => b.id === "firefox" || storeLive(b));
+  const guided = rows.filter((b) => b.id !== "firefox" && !storeLive(b));
+  return { oneClick, guided };
+}
 async function openExtensionGuide(browserId?: string) {
-  const i = state.integration;
-  // Firefox has its listing on Firefox Add-ons; Chromium browsers wait for the Chrome Web Store.
-  if (browserId === "firefox" || (i?.storeAvailable && browserId)) return openStore(browserId);
+  const { oneClick, guided } = connectTargets();
+  // A store-live browser goes straight to its store, never the guide;
+  // Firefox likewise (its AMO listing is live since 0.3.0).
+  const picked = installedBrowsers().find((x) => x.id === browserId);
+  if (picked && (storeLive(picked) || picked.id === "firefox")) return openStore(picked.id);
   const dir = await invoke("extension_dir").catch(() => null);
-  const ff = browserId === "firefox";
-  const path = (dir || "%LOCALAPPDATA%\\SwiftDL\\extension") + (ff ? "-firefox" : "");
+  const path = (dir || "%LOCALAPPDATA%\\SwiftDL\\extension");
   $("ext-path").textContent = path;
   $("ext-path").title = path;
-  const b = installedBrowsers().find((x) => x.id === browserId);
-  $("ext-step1").innerHTML = ff
-    ? "Firefox: open <code>about:debugging</code>, choose This Firefox, then Load Temporary Add-on and pick <code>manifest.json</code> in the folder below"
-    : `Type <code>${EXT_PAGE[browserId || ""] || "chrome://extensions"}</code> in the address bar${b ? `, or open it in ${b.name}:` : ""}`;
-  const choices = b ? [b] : installedBrowsers().filter((x) => x.id !== "firefox");
+  const focus = picked || guided[0];
+  const b = focus ? installedBrowsers().find((x) => x.id === focus.id) : undefined;
+  $("ext-step1").innerHTML = `Type <code>${EXT_PAGE[focus?.id || ""] || "chrome://extensions"}</code> in the address bar${b ? `, or open it in ${b.name}:` : ""}`;
+  const choices = b ? [b] : guided.filter((x) => x.id !== "firefox");
   $("ext-browsers").innerHTML = choices.map((x) => `<button type="button" class="btn sm" data-open-ext="${x.id}"><img class="blogo sm" src="browsers/${x.id}.svg" alt="">Open in ${x.name}</button>`).join("");
+  // The one-click rows above the guide, sorted by ease (Edge before Firefox
+  // — every Windows machine has it — then anything else store-live).
+  const rank = (x: BrowserStatus) => (x.id === "edge" ? 0 : 1);
+  $("ext-rows").innerHTML = oneClick.length
+    ? [...oneClick].sort((a, x) => rank(a) - rank(x)).map((x) => `<div class="ext-row">
+      <img class="blogo" src="browsers/${x.id}.svg" alt="" width="28" height="28">
+      <div class="sr-text"><b>${x.name}</b><span>${x.id === "edge" ? "One click — Edge installs SwiftDL+ from its own store and asks you to enable it on its next start" : "One click — opens your browser's extension page"}</span></div>
+      <button type="button" class="btn sm" data-row-store="${x.id}">Add to ${x.name}</button></div>`).join("")
+    : "";
+  // Mode copy: guide alone, or rows + guide; the Edge restart hint rides
+  // only when Edge is (or will be) offered.
+  $("ext-steps").hidden = oneClick.length > 0 && !browserId && guided.length === 0;
+  $("ext-title").textContent = oneClick.length ? "Connect your browser" : "Add the browser extension";
+  $("ext-sub").textContent = oneClick.length
+    ? "The easiest browsers first — Chrome's manual steps are below if you need them."
+    : "The extension came with SwiftDL+. Add it in four steps; this window notices as soon as it connects.";
+  $("ext-chrome-note").hidden = oneClick.length === 0;
+  $("ext-restart-note").hidden = !(oneClick.some((x) => x.id === "edge") || storeKnob === "edge");
+  $("ext-folder-note").hidden = $("ext-saveas-note").hidden = oneClick.length > 0 && guided.length === 0 && !browserId;
   $("ext-wait").textContent = "Waiting for the extension to connect…";
   if (!$("dlg-ext").open) $("dlg-ext").showModal();
-  if (b) openExtPage(b.id);
+  if (b && !oneClick.length) openExtPage(b.id);
   // Check often while the guide is open, so it notices the connection at once.
   clearInterval(guidePoll);
   guidePoll = window.setInterval(() => {
@@ -1403,6 +1439,7 @@ async function openExtPage(id: string) {
   catch (e) { toast(esc(String(e)), "err"); }
 }
 $("ext-browsers").addEventListener("click", (e) => { const b = target(e).closest<HTMLElement>("[data-open-ext]"); if (b) openExtPage(b.dataset.openExt!); });
+$("ext-rows").addEventListener("click", (e) => { const b = target(e).closest<HTMLElement>("[data-row-store]"); if (b) openStore(b.dataset.rowStore!); });
 // Session 10 (ROW-CTA-GUIDE-POLISH-SPEC §2): the guide's corner X — the
 // settings-close (v0.9.1) precedent, the same one-liner every composer X
 // uses. Esc keeps working natively (method="dialog"), the footer "Done"
@@ -1411,7 +1448,8 @@ $("ext-x").onclick = () => $("dlg-ext").close();
 $("ext-copy").innerHTML = icon("copy");
 $("ext-copy").onclick = () => copy($("ext-path").textContent || "", "Folder path copied");
 $("ext-open").onclick = () => call("open_extension_folder");
-$("ext-ff-store").onclick = (e) => { e.preventDefault(); openStore("firefox"); };
+// Firefox's row lives in ext-rows now (browser-connect spec §3.4); the old
+// note link is gone with the dialog rework.
 $("onboard").addEventListener("click", async (e) => {
   if (target(e).closest<HTMLElement>("[data-guide]")) return openExtensionGuide();
   const s = target(e).closest<HTMLElement>("[data-store]");
@@ -1423,12 +1461,13 @@ $("onboard").addEventListener("click", async (e) => {
 });
 async function openStore(browser: string) {
   await call("open_store", { browser });
-  toast(browser === "firefox" ? "Opened Firefox Add-ons. Click “Add to Firefox” there." : "Opened the extension page. Click “Add to browser” there.", "ok");
+  toast(browser === "firefox" ? "Opened Firefox Add-ons. Click “Add to Firefox” there."
+    : browser === "edge" ? "Opened the Edge Add-ons page. Click “Get” there; Edge asks you to enable SwiftDL+ on its next start."
+    : "Opened the extension page. Click “Add to browser” there.", "ok");
 }
 function renderBrowserPanel() {
   const i = state.integration;
   if (!i) return;
-  const store = i.storeAvailable;
   const hint = "Click Add next to a browser below";
   const connected = i.browsers.filter((b) => b.lastSeen).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
   const logo = (b: BrowserStatus, cls = "") => `<img class="blogo ${cls}" src="browsers/${b.id}.svg" alt="" width="28" height="28">`;
@@ -1439,15 +1478,18 @@ function renderBrowserPanel() {
   $("browser-list").innerHTML = [...i.browsers].sort((a, b) => rank(b) - rank(a)).map((b) => {
     const sub = b.lastSeen ? `Connected · last active ${when(b.lastSeen).toLowerCase()}`
       : !b.installed ? "Not installed"
-      : store && b.autoOffer ? "Installed · asks to enable the extension on next start" : "Installed";
+      : storeLive(b) ? (b.id === "edge" ? "Installed · asks to enable SwiftDL+ on next start" : "Installed · one click from its store")
+      : b.autoOffer ? "Installed · asks to enable once its store listing is live"
+      : "Installed · the guide below loads it by hand";
     return `<div class="set-row">
       ${logo(b, b.installed || b.lastSeen ? "" : "off")}
       <div class="sr-text"><b>${b.name}</b><span>${sub}</span></div>
       ${!b.lastSeen && b.installed ? `<button type="button" class="btn sm" data-add="${b.id}">Add to ${b.name}</button>` : ""}</div>`;
   }).join("");
   $("ext-saveas").hidden = !connected.length;
-  // The automatic offer only works once the extension is on the store.
-  ($("set-offer").closest(".set-group") as HTMLElement).hidden = !store;
+  // The automatic offer only serves browsers whose store can resolve it
+  // (Edge Add-ons now, Chrome/Brave once a listing ever exists).
+  ($("set-offer").closest(".set-group") as HTMLElement).hidden = !i.browsers.some((b) => b.autoOffer && storeLive(b));
 }
 $("set-log").onclick = () => call("open_log");
 // Session 25 §2: the About panel's fork button — one click opens this fork's
@@ -3513,7 +3555,7 @@ function showTab(tab: string) {
   $("set-nav").querySelectorAll<HTMLElement>("[data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
   document.querySelectorAll<HTMLElement>("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== tab));
   // Nothing to save on these tabs (Browser has a setting only once the store listing exists).
-  ($("dlg-settings").querySelector(".set-foot") as HTMLElement).hidden = tab === "about" || (tab === "browser" && !state.integration?.storeAvailable);
+  ($("dlg-settings").querySelector(".set-foot") as HTMLElement).hidden = tab === "about" || (tab === "browser" && !(state.integration?.browsers || []).some((b) => b.autoOffer && storeLive(b)));
 }
 $("set-nav").addEventListener("click", (e) => { const b = target(e).closest<HTMLElement>("[data-tab]"); if (b) showTab(b.dataset.tab!); });
 document.querySelectorAll<HTMLElement>(".stepper").forEach((st) => st.addEventListener("click", (e) => {

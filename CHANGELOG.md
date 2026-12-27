@@ -4,6 +4,37 @@ All notable changes to SwiftDL are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **The browser-connect sprint (BROWSER-CONNECT-SPEC §3): connecting a
+  browser stops being a power-user ritual.** The connect dialog leads
+  with the easiest browser the machine has — a one-click Edge row (its
+  own store, its own Enable prompt) and Firefox's AMO row first, with
+  Chrome's manual steps below and honest copy about why they exist.
+  Store availability is per browser (`stores` on the integration
+  status), replacing the single Chrome-Web-Store gate; `?store=edge`
+  fakes the Edge listing for headless QA. Contract pins:
+  `tools/test_browser_offer.cjs` in CI.
+- **The Edge lane (Windows):** the per-user offer now writes the Edge
+  key with the Edge Add-ons update URL
+  (`https://edge.microsoft.com/extensionwebstorebase/v1/crx`) and the
+  Edge listing's own ID — Edge resolves the extension from its store on
+  next start and shows its own Enable prompt. Ships against a mocked
+  Edge ID; the real ID from the live listing is a constants swap.
+- **The Linux lane:** the self-hosted external-extensions install the
+  Chromium family sanctions — the app writes per-user
+  `~/.config/<browser>/External Extensions/<id>.json` (the ID is the
+  filename; the pref loaders derive it from the name), the .deb ships
+  the system-wide `/usr/share/<browser>/extensions/<id>.json` payloads
+  (Tauri `deb.files`, written by `build.rs`), and the release chain
+  packs the CRX (`swiftdl.crx`) plus the gupdate manifest
+  (`swiftdl-updates.xml`) alongside the zip/xpi.
+- **Owner verification scripts:** `tools/verify-browser-connect.sh`
+  (Linux) and `tools/verify-browser-connect.ps1` (Windows) confirm every
+  write — registry keys, offer JSONs, the release's manifest/CRX, the
+  native host — with PASS/FAIL lines, no code reading.
+
 ## [0.13.15] - 2026-12-27
 
 ### Fixed

@@ -7,6 +7,14 @@ use std::fs;
 use std::path::Path;
 
 const FIREFOX_ID: &str = "swiftdl@harshhh.me"; // also in src/browser.rs
+// The Linux self-hosted lane's pins, also in src/browser.rs — duplicated
+// because build scripts don't see the crate's consts. The ID is the
+// manifest-key ID: the CRX the release chain packs with the owner's key
+// carries the same ID (spec §3.3 — a fresh key would change it, and the
+// swap is a constant edit in both files).
+const LINUX_ID: &str = "knmfjbmojepkdiflnckpfjimfmjfcbgh";
+const LINUX_UPDATE_MANIFEST_URL: &str =
+    "https://github.com/assadigit/swiftdl/releases/latest/download/swiftdl-updates.xml";
 
 fn main() {
     let src = Path::new("../../extension");
@@ -38,6 +46,26 @@ fn main() {
         } }),
     );
     fs::write(out.join("manifest.json"), serde_json::to_vec_pretty(&manifest).unwrap()).unwrap();
+
+    // The Linux system-wide external-extensions payload (browser-connect
+    // spec §3.3): one <id>.json per Chromium-family browser, each pointing
+    // at the self-hosted gupdate manifest on GitHub releases. tauri.conf.json
+    // maps these into the .deb at /usr/share/<browser>/extensions/. The
+    // filename IS the extension ID — Chromium's pref loaders read it from
+    // the name, not the contents.
+    let linux_dirs = [
+        "/usr/share/google-chrome/extensions",
+        "/usr/share/microsoft-edge/extensions",
+        "/usr/share/brave-browser/extensions",
+        "/usr/share/chromium/extensions",
+        "/opt/vivaldi/extensions",
+    ];
+    let body = format!("{{\"external_update_url\": \"{LINUX_UPDATE_MANIFEST_URL}\"}}\n");
+    for dir in linux_dirs {
+        let d = Path::new("gen/linux-extensions").join(dir.strip_prefix('/').unwrap());
+        fs::create_dir_all(&d).expect("couldn't create the linux-extensions payload dir");
+        fs::write(d.join(format!("{LINUX_ID}.json")), &body).expect("couldn't write the linux-extensions payload");
+    }
 
     tauri_build::build()
 }

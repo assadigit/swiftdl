@@ -8,3 +8,4 @@ dist/
 
 # Package-manager files made by packaging/make-manifests.py
 packaging/out/
+core

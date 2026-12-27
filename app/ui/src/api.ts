@@ -169,7 +169,10 @@ export interface PhoneLink { state: "ready" | "restart" | "offline" | "off"; url
 export interface AiSetup { state: "ready" | "restart" | "off"; exe: string }
 export interface ProbeInfo { filename: string; size: number | null; resumable: boolean; category: string; dir: string }
 export interface BrowserStatus { id: string; name: string; installed: boolean; autoOffer: boolean; lastSeen?: number | null }
-export interface IntegrationStatus { browsers: BrowserStatus[]; lastSeen: number | null; storeUrl: string; storeAvailable: boolean }
+/** Per-browser store availability (browser-connect spec §4 B1): the Edge
+ *  Add-ons listing has its own liveness, Firefox AMO is live, the Chrome
+ *  Web Store listing does not exist. */
+export interface IntegrationStatus { browsers: BrowserStatus[]; lastSeen: number | null; storeUrl: string; storeAvailable: boolean; stores: [string, boolean][] }
 export interface Quality { label: string; format: string; ext: string; size: number | null }
 export interface PlaylistInfo { title: string; entries: { url: string; title: string; duration: number | null }[] }
 export interface MediaInfo { title: string; site: string; duration: number | null; qualities: Quality[] }

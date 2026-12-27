@@ -4,9 +4,14 @@
 //!   reach it. Runs on every launch, so it heals itself if the app moves.
 //! - Offers the extension to installed Chromium browsers through their
 //!   "external extensions" mechanism. Browsers never install extensions
-//!   silently; on next start they show their own "New extension added"
-//!   prompt and the user clicks Enable. This only works for extensions
-//!   published on the Chrome Web Store (Edge and Brave use that store too).
+//!   silently; on next start they resolve the extension from the store
+//!   their registry entry points at and show their own "New extension
+//!   added" prompt — the user clicks Enable. Edge resolves from Edge
+//!   Add-ons, Chrome/Brave from the Chrome Web Store (browser-connect
+//!   spec §1: those are the only stores consumer Windows/macOS accept).
+//! - On Linux, where self-hosted CRXs remain sanctioned, the offer (or
+//!   the package post-install, system-wide) points at the gupdate
+//!   manifest this repo's releases host; Linux needs no enable prompt.
 //! - Detects which browsers are installed and when the extension last
 //!   talked to the app, for the onboarding card.
 
@@ -19,24 +24,75 @@ use tauri::{AppHandle, Manager};
 
 pub const HOST_NAME: &str = "com.swiftdl.host";
 
-/// Extension IDs allowed to talk to the app. Fixed by the `key` in
-/// `extension/manifest.json`; keep that key when publishing to the Chrome
-/// Web Store (upload `extension-key.pem` once) so the ID stays the same.
-pub const EXTENSION_IDS: &[&str] = &["knmfjbmojepkdiflnckpfjimfmjfcbgh"];
+/// Extension IDs allowed to talk to the app. The first is fixed by the
+/// `key` in `extension/manifest.json` (keep that key when publishing so
+/// the ID stays the same). The second is the Edge Add-ons listing's own
+/// ID — Edge assigns its own, and the two may differ (spec §3.1). While
+/// certification runs, this is a MOCK: replace the `edge` entry with the
+/// real ID read off the live listing (a data change, not a redesign —
+/// `allowed_origins` and the registry key name take it automatically).
+pub const EXTENSION_IDS: &[&str] = &["knmfjbmojepkdiflnckpfjimfmjfcbgh", "eclipseedgeaaaaaaaaaaaaaaaaaaaaa"];
+/// The Chromium-family ID per browser: the guide path's manifest-key ID,
+/// or the Edge Add-ons listing's ID once it is live.
+pub fn extension_id(browser: &str) -> &str {
+    match browser {
+        "edge" => EXTENSION_IDS[1],
+        _ => EXTENSION_IDS[0],
+    }
+}
 /// The Firefox add-on's ID (browser_specific_settings in its manifest).
 pub const FIREFOX_ID: &str = "swiftdl@harshhh.me";
 pub const STORE_UPDATE_URL: &str = "https://clients2.google.com/service/update2/crx";
+/// Edge's own store, the update URL Microsoft's distribution doc names.
+pub const EDGE_STORE_UPDATE_URL: &str = "https://edge.microsoft.com/extensionwebstorebase/v1/crx";
+/// The store an `update_url`/`open_store` must resolve through, per browser.
+pub fn store_update_url(browser: &str) -> &'static str {
+    match browser {
+        "edge" => EDGE_STORE_UPDATE_URL,
+        _ => STORE_UPDATE_URL,
+    }
+}
 
-/// Flip to `true` once the extension is live on the Chrome Web Store. Until
-/// then the UI guides users through installing it from the bundled folder
-/// instead of offering store buttons that would lead nowhere.
-pub const STORE_PUBLISHED: bool = false;
+/// Which browsers can take the extension from a store their own external-
+/// extensions mechanism accepts (spec §1.2). Chrome and Brave install
+/// from the Chrome Web Store — not paid for here, so their buttons stay
+/// off until the owner ever lists there; Edge resolves from Edge Add-ons.
+pub const EDGE_STORE_PUBLISHED: bool = false;
 
 /// The add-on's listing on Firefox Add-ons (live since 0.3.0).
 pub const FIREFOX_STORE_URL: &str = "https://addons.mozilla.org/firefox/addon/swiftdl-integration/";
+/// The Edge Add-ons listing, once certification passes. Same story as
+/// `EXTENSION_IDS[1]`: MOCK until the listing is live.
+pub const EDGE_STORE_URL: &str = "https://microsoftedge.microsoft.com/addons/detail/eclipseedgeaaaaaaaaaaaaaaaaaaaaa";
+/// The Linux lane's self-hosted gupdate manifest on GitHub releases.
+/// Per-browser CRX ID: the release pack's own key decides it (spec §3.3);
+/// placeholder until the release chain packs the real one.
+pub const LINUX_UPDATE_MANIFEST_URL: &str =
+    "https://github.com/assadigit/swiftdl/releases/latest/download/swiftdl-updates.xml";
 
 pub fn store_url() -> String {
     format!("https://chromewebstore.google.com/detail/{}", EXTENSION_IDS[0])
+}
+
+/// The store listing per browser, for buttons that open it.
+pub fn store_url_for(browser: &str) -> String {
+    match browser {
+        "firefox" => FIREFOX_STORE_URL.to_string(),
+        "edge" => EDGE_STORE_URL.to_string(),
+        _ => store_url(),
+    }
+}
+
+/// Whether this browser has a store page worth opening today. Firefox is
+/// live on AMO; Edge goes live the moment the owner flips
+/// `EDGE_STORE_PUBLISHED` (which the swap-in of the real listing ID
+/// accompanies); the Chrome Web Store listing does not exist.
+pub fn store_available_for(browser: &str) -> bool {
+    match browser {
+        "firefox" => true,
+        "edge" => EDGE_STORE_PUBLISHED,
+        _ => false,
+    }
 }
 
 /// Same folder Tauri uses for `app_data_dir`, computed without a running
@@ -226,7 +282,7 @@ struct Browser {
     /// Profile folder under $HOME (macOS / Linux).
     #[cfg_attr(windows, allow(dead_code))]
     config_dir: &'static str,
-    /// Reads the external-extensions registration (Web Store extensions).
+    /// Reads the external-extensions registration (store-resolved installs).
     external: bool,
 }
 
@@ -306,21 +362,35 @@ fn browser_exe(id: &str) -> Option<PathBuf> {
     }
 }
 
-/// Adds (or, when `offer` is false, removes) the Web Store registration
-/// that makes each installed browser prompt the user to enable the
-/// extension the next time it starts.
+/// Adds (or, when `offer` is false, removes) the registration that makes
+/// each installed browser resolve the extension from the store it accepts
+/// and prompt the user to enable it the next time it starts:
+///
+/// - Windows: `HKCU\Software\<Browser>\Extensions\<id>` with `update_url`
+///   — the Edge store URL for Edge (Microsoft's own distribution doc),
+///   the Web Store URL for Chrome/Brave. Chromium's loader reads HKCU
+///   too, so no admin rights are needed.
+/// - macOS: `External Extensions/<id>.json` under the browser's profile
+///   root, same per-browser URLs.
+/// - Linux: the per-user `~/.config/<browser>/External Extensions/<id>.json`
+///   (Chromium's DIR_USER_EXTERNAL_EXTENSIONS scan dir), pointing at the
+///   self-hosted gupdate manifest on GitHub releases. The system-wide
+///   `/usr/share/<browser>/extensions/<id>.json` files are the .deb/.rpm
+///   payload's to own (built into the package), not the running app's —
+///   the app has no root. The filename IS the extension ID for the pref
+///   loaders, so it is `<id>.json`, never a friendly name.
 pub fn offer_extension(offer: bool) -> Result<()> {
-    let id = EXTENSION_IDS[0];
     #[cfg(windows)]
     {
         use winreg::RegKey;
         use winreg::enums::HKEY_CURRENT_USER;
         let hkcu = RegKey::predef(HKEY_CURRENT_USER);
         for b in BROWSERS.iter().filter(|b| b.external) {
+            let id = extension_id(b.id);
             let path = format!(r"{}\Extensions\{id}", b.reg_root);
             if offer && browser_exe(b.id).is_some() {
                 let (key, _) = hkcu.create_subkey(&path)?;
-                key.set_value("update_url", &STORE_UPDATE_URL)?;
+                key.set_value("update_url", &store_update_url(b.id))?;
             } else if !offer {
                 let _ = hkcu.delete_subkey_all(&path);
             }
@@ -329,19 +399,61 @@ pub fn offer_extension(offer: bool) -> Result<()> {
     #[cfg(target_os = "macos")]
     {
         for b in BROWSERS.iter().filter(|b| b.external) {
+            let id = extension_id(b.id);
             let dir = home().join(b.config_dir).join("External Extensions");
             let file = dir.join(format!("{id}.json"));
             if offer && browser_exe(b.id).is_some() {
                 std::fs::create_dir_all(&dir)?;
-                std::fs::write(&file, json!({ "external_update_url": STORE_UPDATE_URL }).to_string())?;
+                std::fs::write(&file, json!({ "external_update_url": store_update_url(b.id) }).to_string())?;
             } else if !offer {
                 let _ = std::fs::remove_file(&file);
             }
         }
     }
     #[cfg(all(unix, not(target_os = "macos")))]
-    let _ = (offer, id); // Linux only reads system-wide external extensions.
+    {
+        // The Linux lane is self-hosted (spec §1.2): every JSON points at
+        // the gupdate manifest; the browser fetches the CRX from GitHub
+        // releases and installs silently on next start.
+        let id = extension_id("linux");
+        if offer {
+            for b in BROWSERS {
+                // Per-user only, and only for browsers that are actually
+                // installed — ~/.config/<browser> is theirs.
+                let dir = home().join(b.config_dir).join("External Extensions");
+                if !home().join(b.config_dir).is_dir() {
+                    continue;
+                }
+                std::fs::create_dir_all(&dir)?;
+                std::fs::write(
+                    dir.join(format!("{id}.json")),
+                    json!({ "external_update_url": LINUX_UPDATE_MANIFEST_URL }).to_string() + "\n",
+                )?;
+            }
+        } else {
+            for b in BROWSERS {
+                let _ = std::fs::remove_file(home().join(b.config_dir).join("External Extensions").join(format!("{id}.json")));
+            }
+        }
+    }
     Ok(())
+}
+
+/// The system-wide external-extensions JSONs the .deb/.rpm packages ship
+/// as payload (spec §3.3): one `<id>.json` per Chromium-family browser,
+/// each pointing at the self-hosted gupdate manifest. The build script
+/// copies these into the package data dirs; the verification script reads
+/// them back off disk. Returns (json body, [(browser id, package dir)]).
+#[cfg(all(unix, not(target_os = "macos")))]
+pub fn linux_system_offer_files() -> (String, &'static [(&'static str, &'static str)]) {
+    static DIRS: &[(&'static str, &str)] = &[
+        ("google-chrome", "/usr/share/google-chrome/extensions"),
+        ("microsoft-edge", "/usr/share/microsoft-edge/extensions"),
+        ("brave", "/usr/share/brave-browser/extensions"),
+        ("chromium", "/usr/share/chromium/extensions"),
+        ("vivaldi", "/opt/vivaldi/extensions"),
+    ];
+    (json!({ "external_update_url": LINUX_UPDATE_MANIFEST_URL }).to_string(), DIRS)
 }
 
 #[derive(Serialize)]
@@ -350,7 +462,8 @@ pub struct BrowserStatus {
     id: &'static str,
     name: &'static str,
     installed: bool,
-    /// The browser will prompt to enable the extension from the Web Store.
+    /// The browser will prompt to enable the extension from the store it
+    /// accepts (Edge Add-ons for Edge, Web Store for Chrome/Brave).
     auto_offer: bool,
     /// Last time the extension in this browser talked to the app.
     last_seen: Option<u64>,
@@ -365,6 +478,9 @@ pub struct IntegrationStatus {
     store_url: String,
     /// Whether the extension can be added from the Chrome Web Store yet.
     store_available: bool,
+    /// Per-browser store availability (browser-connect spec §4 B1): the
+    /// Edge listing has its own liveness, Firefox is live, Chrome is not.
+    stores: Vec<(&'static str, bool)>,
 }
 
 pub fn status() -> IntegrationStatus {
@@ -387,7 +503,12 @@ pub fn status() -> IntegrationStatus {
         last_seen: seen["browsers"]["firefox"].as_u64(),
     });
     IntegrationStatus {
-        store_available: STORE_PUBLISHED,
+        store_available: false, // the Chrome Web Store listing does not exist
+        stores: BROWSERS
+            .iter()
+            .map(|b| (b.id, store_available_for(b.id)))
+            .chain(std::iter::once(("firefox", store_available_for("firefox"))))
+            .collect(),
         // Only contacts traced to a browser count, so a test or a host run
         // by something else doesn't show the extension as connected.
         last_seen: browsers.iter().filter_map(|b| b.last_seen).max(),
@@ -397,7 +518,7 @@ pub fn status() -> IntegrationStatus {
 }
 
 /// Opens the extension's store page in a specific browser: Firefox Add-ons
-/// for Firefox, the Chrome Web Store for the rest.
+/// for Firefox, Edge Add-ons for Edge, the Chrome Web Store for the rest.
 pub fn open_store_in(app: &AppHandle, browser: &str) -> Result<()> {
     use tauri_plugin_opener::OpenerExt;
     let exe = browser_exe(browser).ok_or_else(|| anyhow::anyhow!("{browser} isn't installed"))?;
@@ -405,7 +526,7 @@ pub fn open_store_in(app: &AppHandle, browser: &str) -> Result<()> {
     let with = exe.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
     #[cfg(not(target_os = "macos"))]
     let with = exe.to_string_lossy().into_owned();
-    let url = if browser == "firefox" { FIREFOX_STORE_URL.to_string() } else { store_url() };
+    let url = store_url_for(browser);
     app.opener().open_url(url, Some(with))?;
     Ok(())
 }
@@ -460,6 +581,110 @@ mod tests {
         found.sort();
         std::fs::remove_dir_all(&home).ok();
         assert_eq!(found, vec![root.join("BraveSoftware/Brave-Browser"), root.join("net.imput.helium")]);
+    }
+
+    // ---------- browser-connect spec §4 B1: the per-browser store surface
+
+    #[test]
+    fn edge_gets_its_own_store_url_and_id() {
+        assert_eq!(store_update_url("edge"), "https://edge.microsoft.com/extensionwebstorebase/v1/crx");
+        assert_eq!(store_update_url("chrome"), STORE_UPDATE_URL);
+        assert_eq!(store_update_url("brave"), STORE_UPDATE_URL);
+        // Edge Add-ons assigns its own ID; the guide path keeps the key ID.
+        assert_ne!(extension_id("edge"), extension_id("chrome"));
+        assert_eq!(extension_id("chrome"), EXTENSION_IDS[0]);
+        // Both origins can talk to the native host.
+        assert!(EXTENSION_IDS.contains(&extension_id("edge")));
+    }
+
+    #[test]
+    fn every_extension_id_is_a_valid_crx_id_shape() {
+        // Chromium's crx_file::id_util: 32 chars of a-p. Guards the mocked
+        // Edge ID against typos at swap-in time.
+        for id in EXTENSION_IDS {
+            assert_eq!(id.len(), 32, "{id} must be 32 chars");
+            assert!(id.chars().all(|c| matches!(c, 'a'..='p')), "{id} must be a-p (Chromium ID alphabet)");
+        }
+    }
+
+    #[test]
+    fn store_availability_is_per_browser() {
+        // Firefox is live on AMO; the Chrome Web Store listing does not
+        // exist; Edge goes live only when the flag flips with the real ID.
+        assert!(store_available_for("firefox"));
+        assert!(!store_available_for("chrome"));
+        assert!(!store_available_for("brave"));
+        assert_eq!(store_available_for("edge"), EDGE_STORE_PUBLISHED);
+    }
+
+    #[test]
+    fn open_store_urls_match_the_store_per_browser() {
+        assert_eq!(store_url_for("firefox"), FIREFOX_STORE_URL);
+        assert_eq!(store_url_for("edge"), EDGE_STORE_URL);
+        assert!(store_url_for("chrome").starts_with("https://chromewebstore.google.com/detail/"));
+    }
+
+    // ---------- the Linux lane (spec §3.3): what gets written, where
+
+    #[cfg(all(unix, not(target_os = "macos")))]
+    #[test]
+    fn linux_offer_writes_per_user_jsons_for_installed_browsers() {
+        // Point $HOME at a scratch dir so the test writes nowhere real;
+        // only "installed" browsers (their ~/.config dir exists) get one.
+        let home = std::env::temp_dir().join(format!("swiftdl-linux-offer-{}", std::process::id()));
+        std::fs::create_dir_all(home.join(".config/google-chrome")).unwrap();
+        std::fs::create_dir_all(home.join(".config/chromium")).unwrap();
+        // Edition 2024: env mutation is unsafe (threads); tests are single-threaded here.
+        unsafe { std::env::set_var("HOME", &home) };
+        offer_extension(true).unwrap();
+        let id = extension_id("linux");
+        for present in [".config/google-chrome", ".config/chromium"] {
+            let f = home.join(present).join("External Extensions").join(format!("{id}.json"));
+            let body: serde_json::Value =
+                serde_json::from_str(&std::fs::read_to_string(&f).unwrap()).unwrap();
+            assert_eq!(body["external_update_url"], json!(LINUX_UPDATE_MANIFEST_URL));
+        }
+        // A browser with no profile dir gets nothing.
+        assert!(!home.join(".config/BraveSoftware/Brave-Browser/External Extensions").exists());
+        // Taking the offer back removes every JSON.
+        offer_extension(false).unwrap();
+        assert!(!home.join(".config/google-chrome/External Extensions").join(format!("{id}.json")).exists());
+        unsafe { std::env::remove_var("HOME") };
+        std::fs::remove_dir_all(&home).ok();
+    }
+
+    #[cfg(all(unix, not(target_os = "macos")))]
+    #[test]
+    fn linux_system_dirs_match_the_verified_scan_paths() {
+        // Chromium's kFilepathSinglePrefExtensions / Microsoft's doc /
+        // the Vivaldi forum's working path.
+        let (body, dirs) = linux_system_offer_files();
+        let by_browser: std::collections::HashMap<_, _> = dirs.iter().cloned().collect();
+        assert_eq!(by_browser["google-chrome"], "/usr/share/google-chrome/extensions");
+        assert_eq!(by_browser["microsoft-edge"], "/usr/share/microsoft-edge/extensions");
+        assert_eq!(by_browser["chromium"], "/usr/share/chromium/extensions");
+        assert_eq!(by_browser["brave"], "/usr/share/brave-browser/extensions");
+        assert_eq!(by_browser["vivaldi"], "/opt/vivaldi/extensions");
+        // The payload JSON every package dir receives, parsed back.
+        let v: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(v["external_update_url"], json!(LINUX_UPDATE_MANIFEST_URL));
+        assert!(LINUX_UPDATE_MANIFEST_URL.starts_with("https://"), "the codebase URL must be HTTPS");
+    }
+
+    #[cfg(all(unix, not(target_os = "macos")))]
+    #[test]
+    fn linux_offer_jsons_are_named_by_the_extension_id() {
+        // The pref loaders take the ID from the filename; swiftdl.json
+        // would silently never install (spec §3.3 audit correction).
+        let id = extension_id("linux");
+        let home = std::env::temp_dir().join(format!("swiftdl-name-check-{}", std::process::id()));
+        std::fs::create_dir_all(home.join(".config/chromium")).unwrap();
+        unsafe { std::env::set_var("HOME", &home) };
+        offer_extension(true).unwrap();
+        assert!(home.join(".config/chromium/External Extensions").join(format!("{id}.json")).is_file());
+        offer_extension(false).unwrap();
+        unsafe { std::env::remove_var("HOME") };
+        std::fs::remove_dir_all(&home).ok();
     }
 }
 

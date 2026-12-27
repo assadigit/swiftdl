@@ -47,6 +47,17 @@
       "../../extension/": "extension/",
       "gen/extension-firefox/": "extension-firefox/"
     },
+    "linux": {
+      "deb": {
+        "files": {
+          "gen/linux-extensions/usr/share/google-chrome/extensions/": "/usr/share/google-chrome/extensions/",
+          "gen/linux-extensions/usr/share/microsoft-edge/extensions/": "/usr/share/microsoft-edge/extensions/",
+          "gen/linux-extensions/usr/share/brave-browser/extensions/": "/usr/share/brave-browser/extensions/",
+          "gen/linux-extensions/usr/share/chromium/extensions/": "/usr/share/chromium/extensions/",
+          "gen/linux-extensions/opt/vivaldi/extensions/": "/opt/vivaldi/extensions/"
+        }
+      }
+    },
     "windows": {
       "nsis": {
         "installMode": "currentUser",
