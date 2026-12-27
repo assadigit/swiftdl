@@ -599,17 +599,34 @@ mod tests {
     #[test]
     fn release_json_maps_to_the_update() {
         // The pick is this platform's (in place on Windows only), but the
-        // version and page come through everywhere.
+        // version and page come through everywhere. The fixture's tag is
+        // minted one minor above the crate's own version — a hardcoded
+        // future tag went stale the moment the crate caught up (found
+        // live on CI run 52110197552: v0.13.14 stopped being "newer"
+        // than 0.13.17 and the expect panicked).
+        let (fixture_tag, fixture_ver) = {
+            let mut parts: Vec<u64> = env!("CARGO_PKG_VERSION")
+                .split('.')
+                .map(|p| p.parse().unwrap())
+                .collect();
+            parts[1] += 1; // the next minor: forever newer than this crate
+            let ver = parts
+                .iter()
+                .map(|p| p.to_string())
+                .collect::<Vec<_>>()
+                .join(".");
+            (format!("v{ver}"), ver)
+        };
         let rel = serde_json::json!({
-            "tag_name": "v0.13.14",
-            "html_url": "https://github.com/assadigit/swiftdl/releases/tag/v0.13.14",
-            "assets": [{ "name": "SwiftDL_0.13.14_x64-setup.exe", "browser_download_url": "https://github.com/assadigit/swiftdl/releases/download/v0.13.14/SwiftDL_0.13.14_x64-setup.exe", "digest": format!("sha256:{}", "ab".repeat(32)), "size": 31_000_000u64 }]
+            "tag_name": fixture_tag,
+            "html_url": format!("https://github.com/assadigit/swiftdl/releases/tag/{fixture_tag}"),
+            "assets": [{ "name": format!("SwiftDL_{fixture_ver}_x64-setup.exe"), "browser_download_url": format!("https://github.com/assadigit/swiftdl/releases/download/{fixture_tag}/SwiftDL_{fixture_ver}_x64-setup.exe"), "digest": format!("sha256:{}", "ab".repeat(32)), "size": 31_000_000u64 }]
         });
         let up = from_release(&rel).expect("a newer release maps to an update");
-        assert_eq!(up.version, "0.13.14");
+        assert_eq!(up.version, fixture_ver);
         assert_eq!(
             up.page,
-            "https://github.com/assadigit/swiftdl/releases/tag/v0.13.14"
+            format!("https://github.com/assadigit/swiftdl/releases/tag/{fixture_tag}")
         );
         assert_eq!(up.can_install, cfg!(windows));
         // An old version, a draft or a prerelease is not an update at all.
