@@ -6608,3 +6608,33 @@ cancel — the roman fix itself is fully verified by the test lane.
 Unchanged, still owner calls: the two v0.9.x drafts (485661951,
 484748934, both 12 assets) and the Edge store ID constants swap
 (EDGE_STORE_PUBLISHED) — both confirmed still in place this session.
+
+Session N+18 wrap-up sweep (the owner's "anything remaining?" pass):
+one final audit over everything but the dmg, and the answer is NO —
+with one honest gap found and fixed on the spot. Verified this
+sweep: the tag pointer (v0.13.17 → 8585f87 = the built sha; the
+tag delta is release.yml + update.rs test-proofing + tauri.conf
+version + docs + 07-verify rows — no app behavior); the roman fix
+8330038 on main (one file, 4+/1−) with CI's test job green on it;
+the HOME-race Mutex b73f714 in the post-tag lineage (both ride the
+next tag by design, the N+17 record's own statement); the update
+feed (swiftdl-updates.xml → 0.13.17, the crx URL correct, verified
+from the fresh N+18 download); the 12 spec docs zeroed (N+17 sweep,
+unchanged since); verify-no-flash.js PASS at HEAD (re-run this
+sweep: begins at 0, done keeps the muted #22774A/#32B371 stripes,
+static); the tracker clean (issue #1 closed, 0 open issues, 0 open
+PRs); the qa/ux-fixes-1 PENDING markers read as history — the
+owner's live checkpoint answered them, the pointer-drag fallback
+shipped the same day (N+11, DECISIONS #111), and "the pointer drag
+stays THE drag" heads the standing traps. Pages was never enabled —
+no deploy task ever existed. THE GAP: the release body's Install
+section promised a macOS dmg the release doesn't carry — patched
+per the project's honest-body precedent (the 0.13.10/0.13.11 way:
+the body states the pending truth): the macOS line now reads
+"pending — the universal .dmg build is queued (GitHub macOS runner
+capacity); it will be attached when a runner frees up." The queue
+now lives in docs/swiftdl-plus/BACKLOG.md (B1 the dmg retry recipe,
+B2/B3 the two owner calls, B4 the next-tag ride-alongs + optional
+branch hygiene) — NEXT-SESSION.md thinned to point at it. The
+dmg work item is CLOSED OUT as deferred; the session ends with
+v0.13.17 published, verified, and honestly described.
