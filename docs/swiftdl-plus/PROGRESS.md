@@ -6569,3 +6569,42 @@ fixed in 8330038. Specs are now zeroed out. Still pending: the macOS
 dmg (four capacity cancels at exactly 15:01 — account-level runner
 starvation; rerun attempt 2 fired at session end) and the checksums
 job that needs it for the final SHA256SUMS.
+
+## Session N+18 (2026-12-27, the dmg verdict) — capacity-blocked; the release verified complete without it
+
+The sandbox recycled again — the tree was re-cloned from the remote
+(the token still authenticates; the checkout at 750cb9b was intact).
+The verdict session: Release run 52114893876 attempt 2 watched live —
+all five other legs green, the macOS leg queued 13:57:14 and
+auto-cancelled 14:12:14. The signature DECODED: "15:01" is not a time
+of day, it's the QUEUE DURATION — GitHub abandons a queued macOS job
+after exactly 15:00–15:01 (attempt 1: 13:22:27→13:37:27, 15:00 flat;
+attempt 2: 13:57:14→14:12:14, 15:00 flat). CI's own macOS leg on
+8330038 (run 52118940296) cancelled the same way
+(13:56:27→14:11:27). Per the hand-off, failed jobs were re-run ONCE
+(attempt 3 / attempt 2, both fired 14:14:36–37): BOTH legs cancelled
+again to the second (14:14:36→14:29:37 and 14:14:37→14:29:37,
+15m00–01s each) — EIGHT consecutive capacity cancels across five
+runs, all in the 15:00-queued window, none ever provisioning a
+runner. Not code: the workflow has no timeout/concurrency rules, and
+the same account ran CI's macOS job green in 3m14s earlier (before
+the pool starved). The one-retry budget is spent; per the hand-off,
+NO further retries — the dmg is CAPACITY-BLOCKED, shippable only at
+a quiet hour (early UTC morning) or when GitHub's macOS runner queue
+clears.
+
+The release was verified complete without it: releases/latest →
+v0.13.17, 13 assets; the 12 public assets downloaded FRESH from the
+live release and sha256sum -c **12/12 OK** against the release's own
+SHA256SUMS.txt (the interim hand-uploaded one at 13:58:16 — correct
+over exactly those 12; the checksums job never got to run because
+its needs-chain ends at the cancelled macOS leg). The CI matrix's
+contribution all landed: deb/AppImage/rpm sizes match the run's
+ubuntu leg, both MSI legs and the ARM64 installer rename clean. CI on
+8330038: the test job is green (the HOME-race lock and the version-
+proofed update test both hold); its macOS leg is the same capacity
+cancel — the roman fix itself is fully verified by the test lane.
+
+Unchanged, still owner calls: the two v0.9.x drafts (485661951,
+484748934, both 12 assets) and the Edge store ID constants swap
+(EDGE_STORE_PUBLISHED) — both confirmed still in place this session.
