@@ -6525,3 +6525,44 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     create-draft step made idempotent (create-or-get by tag: a
     re-dispatch after the owner sets `SWIFTDL_CRX_KEY_B64` reuses the
     draft instead of dying on already_exists).
+
+### #116 — the Actions gate opened and five CI bugs fell out (2026-12-27, Session N+17)
+
+The owner flipped Settings → Actions and the dispatch went through
+(204 — the first ever). Five bugs surfaced, all in lanes that had
+never run green on CI (the fork's gate had kept every one of them
+latent):
+
+1. **crx3's bare filename** (8d2eb07): creator._write_crx runs
+   os.makedirs(os.path.dirname(output)) unguarded — 'swiftdl.crx'
+   made it makedirs(''). './swiftdl.crx' packs clean. Reproduced
+   locally before the fix.
+2. **The deb files map was reversed** (ff5ac31): tauri-bundler's
+   copy_custom_files reads (key = in-package path, value = on-disk
+   source) — our 0.13.16 config had it flipped, so the bundler went
+   looking for /usr/share/brave-browser/extensions/ on the runner.
+   Pinned against the bundler's own fs_utils.rs source.
+3. **crx3's load_private_key_from_pem takes PEM BYTES, not a path**
+   (78c5ba2): the second call in the same step — 'Cannot convert
+   <str> to a buffer' on the runner's Python 3.14.
+4. **The ARM64 rename was not re-run-idempotent** (78c5ba2): run 1's
+   renamed _installer.exe made run 2's PATCH 422 already_exists,
+   leaving BOTH files — the un-renamed _arm64-setup.exe being the
+   x64-PC trap the step exists to prevent. The step now deletes the
+   stale target first.
+5. **macos-14 fell out of GitHub's supported runner set** (2589a0d →
+   8585f87): the label no longer provisions and the job died
+   instantly-cancelled three runs straight — root-caused via the
+   runner-images table (only macOS 26 and 15 remain). macos-15 then
+   queued 15:01 twice and was auto-cancelled both times (capacity),
+   while CI's own macos-latest job provisioned in ~3 min — so the
+   Release leg moved to macos-latest.
+
+Plus one engine-side find: **update::tests::release_json_maps_to_the_update
+hardcoded v0.13.14 as "newer"** — true at the 0.9.x era, false the
+moment 0.13.17 shipped; from_release correctly filtered it and the
+expect panicked (CI run 52110197552). The fixture now mints the next
+minor above CARGO_PKG_VERSION at compile time — version-proof
+(8585f87). The macOS dmg and the checksums job's own final
+SHA256SUMS remain the run-5 tail; the sums I uploaded by hand mid-
+hunt are already over the current 12-asset set.
