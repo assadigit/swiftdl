@@ -224,6 +224,33 @@ declare global { interface Window { __video?: unknown } }
     setTimeout(() => { Object.assign(it, { downloaded: 26 * MB, remaining: [[26 * MB, 512 * MB]], segments: [[0, 26 * MB, 512 * MB]] }); step1(); }, 2300);
   }
 
+  // Toolbar-refinement Session 02: ?rows=filetypes swaps the list for the
+  // file-type artwork coverage fixture — one row per artwork key (the 12
+  // pack categories plus a no-extension name), spanning every row state, so
+  // QA captures and the VLM gate can compare the rendered tiles against the
+  // pack's file-type atlases. A ?queue=… knob given alongside still wins
+  // (its own preview semantics are untouched).
+  if (!VIDEO && new URLSearchParams(location.search).get("rows") === "filetypes") {
+    items.length = 0;
+    sims.clear();
+    const add = (f: string, size: number, status: Status, ago: number, extra: Partial<Item> & { frac?: number } = {}) => { items.push(item(f, size, status, ago, extra)); };
+    add("conference-keynote-2026.mp4", 1.9 * GB, "downloading", 3, { frac: 0.42 });
+    add("podcast-episode-212.mp3", 61 * MB, "downloading", 5, { frac: 0.18 });
+    add("brand-font-400.woff2", 4.2 * MB, "queued", 6);
+    add("library-backup.sqlite", 812 * MB, "error", 12, { frac: 0.07, error: "Server returned 403 Forbidden (link may have expired)" });
+    add("aurora-4k-photo.png", 18.4 * MB, "completed", 40);
+    add("VSCodeUserSetup-x64-1.108.exe", 98 * MB, "completed", 150);
+    add("wallpaper-pack-aurora.zip", 88 * MB, "completed", 1500);
+    add("Annual-Report-2026.pdf", 14.2 * MB, "paused", 75, { frac: 0.5 });
+    add("budget-2027.xlsx", 2.1 * MB, "completed", 2200);
+    add("quarterly-review.pptx", 41 * MB, "queued", 90);
+    add("release-notes.txt", 12 * 1024, "completed", 4000);
+    add("server-access.log", 4.8 * MB, "completed", 4200);
+    const dump = item("unnamed-dump", 500 * MB, "paused", 20, { frac: 0.2 });
+    dump.pauseOrigin = "later";
+    items.push(dump);
+  }
+
   // Session 2 (queue-control pack): ?queue=… previews the toolbar's states
   // for the QA captures, the way ?noext/?updateerr preview their cases —
   // paused (the manual hold on, its work settled), scheduled (a one-shot

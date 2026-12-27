@@ -502,10 +502,14 @@ kbd {
    the row. The live status glyph sits on its corner on a small backdrop so
    it stays legible over the family strokes. */
 .r-tile { position: relative; width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--group); box-shadow: inset 0 0 0 1px var(--border); grid-area: 1 / 1; }
-/* The family glyph renders in the neutral muted grey (DECISIONS.md #39);
-   the tile stays neutral. */
-.r-tile .r-type { color: var(--muted); }
-.r-tile .r-type svg.ic { width: 20px; height: 20px; }
+/* Toolbar-refinement Session 02: the row tile's artwork is the pack's
+   dimensional glossy folded-page PNG family (the separately tuned light/dark
+   transparent exports — DECISIONS.md #39's retired --c tint idiom stays
+   retired; the artwork is self-coloured). The 64 px render is shown at
+   28 CSS px (its paper face reads ~23 px against the old 20 px flat glyph)
+   inside the unchanged 34 px tile; the live status glyph keeps its corner.
+   The image is decorative — the tile carries the category title. */
+.r-tile .r-type img.r-art { display: block; width: 28px; height: 28px; -webkit-user-drag: none; user-select: none; pointer-events: none; }
 .r-status { position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); box-shadow: inset 0 0 0 1px var(--border); }
 .r-status .status { width: 13px; height: 13px; }
 /* Session 10 (§4): r-lines becomes a row flex — the text stack (.r-text,

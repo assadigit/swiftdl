@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**Pair-by-pair:**\n\n1. **conference-keynote-2026 → video** — Same artwork (blue film-strip + play glyph, folded corner, gradient match). Key correct (video for mp4). ✅\n2. **podcast-episode-212 → music** — Same artwork (purple, beamed note). Key correct (music). ✅\n3. **brand-font-400 → font** — Same artwork (indigo \"T\"). Key correct (font for woff2). ✅\n4. **quarterly-review → presentation** — Same artwork (orange, pie chart + lines). Key correct (presentation for pptx). ✅\n5. **unnamed-dump → other** — Same artwork (gray, ellipsis). Key correct (no-extension → other). ✅\n6. **Annual-Report-2026 → document** — Same artwork (blue, text lines). Key correct (document for pdf). ✅\n7. **library-backup → data** — Same artwork (slate, share/network node glyph). Key correct (data for sqlite). ✅\n8. **aurora-4k-photo → image** — Same artwork (green, mountain/photo glyph). Key correct (image for png). ✅\n9. **VSCodeUserSetup-x64-1.108 → program** — Key correct (program for exe), but the **artwork drifts**: the pack's teal tile shows `</>` **plus a gear in the lower-right**; the app's render shows only the `</>` brackets/slash — **the gear glyph is missing**. ❌\n10. **wallpaper-pack-aurora → archive** — Same artwork (orange zipper). Key correct (archive for zip). ✅\n11. **budget-2027 → spreadsheet** — Same artwork (green grid). Key correct (spreadsheet for xlsx). ✅\n12. **release-notes → text** — Same artwork (slate-blue text lines). Key correct (text for txt). ✅\n13. **server-access → text** — Same artwork (slate-blue text lines). Key correct (text for log). ✅\n\n**Verdict: DRIFTED** — pair 9 (**VSCodeUserSetup-x64-1.108 → program**): the app's render omits the gear glyph that appears in the pack's teal program artwork. All 13 key choices are correct.",
+        "reasoning_content": "Check each pair. Compare app render vs pack artwork.\n\n1. conference-keynote-2026 → video (mp4): blue film/play — matches. Key correct.\n2. podcast-episode-212 → music purple note — matches. Correct.\n3. brand-font-400 → font, blue/purple \"T\" — matches. Correct.\n4. quarterly-review → presentation orange pie chart — matches. Correct.\n5. unnamed-dump → other gray dots — matches. Correct.\n6. Annual-Report-2026 → document blue lines — matches. Correct.\n7. library-backup → data, slate share/network glyph — matches. Correct.\n8. aurora-4k-photo → image green — matches. Correct.\n9. VSCodeUserSetup → program teal — app render glyph looks different: pack shows </> with gear bottom-right; app shows </> plus something... app left seems just </> without gear? Looking at description: left has \"<\\?\" glyphs and possibly missing gear. Left render shows two brackets and slash, no gear visible. Hmm. The left appears to show \"</>\" but no gear. That could be drift. Also colors teal match. I'll flag program pair as artwork drift (missing gear).\n10. wallpaper-pack-aurora → archive orange zipper — matches. Correct.\n11. budget-2027 → spreadsheet green grid — matches. Correct.\n12. release-notes → text slate lines — matches. Correct.\n13. server-access → text — matches. Correct.\n\nAlso filenames without extension given as mp4 etc? The labels don't show extensions but rules apply. Key choices: quarterly-review → presentation (pptx ok), library-backup → data (sqlite ok), etc. All fine.\n\nVerdict: DRIFTED — pair 9 (VSCodeUserSetup) missing gear glyph.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798396889,
+  "id": "202612280241166e984281841a4666",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612280241166e984281841a4666",
+  "usage": {
+    "completion_tokens": 881,
+    "completion_tokens_details": {
+      "reasoning_tokens": 373
+    },
+    "prompt_tokens": 2060,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2941
+  }
+}

@@ -1,0 +1,100 @@
+{
+ "asset_resolution": {
+  "production": {
+   "url_base": "http://127.0.0.1:8941",
+   "paths_checked": 369,
+   "loaded_ok": 419,
+   "broken": [],
+   "wrong_size": []
+  },
+  "dev": {
+   "url_base": "http://127.0.0.1:8942",
+   "paths_checked": 369,
+   "loaded_ok": 419,
+   "broken": [],
+   "wrong_size": []
+  }
+ },
+ "captures": [
+  {
+   "name": "01-light-1600x1000-populated",
+   "viewport": "1600x1000",
+   "theme": "light",
+   "url": "http://127.0.0.1:8941/index.html?",
+   "mean_luma": 240.6,
+   "bytes": 139769
+  },
+  {
+   "name": "02-dark-1600x1000-populated",
+   "viewport": "1600x1000",
+   "theme": "dark",
+   "url": "http://127.0.0.1:8941/index.html?",
+   "mean_luma": 46.2,
+   "bytes": 126391
+  },
+  {
+   "name": "03-light-1600x1000-idle-empty",
+   "viewport": "1600x1000",
+   "theme": "light",
+   "url": "http://127.0.0.1:8941/index.html?queue=idle",
+   "mean_luma": 244.9,
+   "bytes": 76539
+  },
+  {
+   "name": "04-dark-1600x1000-idle-empty",
+   "viewport": "1600x1000",
+   "theme": "dark",
+   "url": "http://127.0.0.1:8941/index.html?queue=idle",
+   "mean_luma": 43.7,
+   "bytes": 68993
+  },
+  {
+   "name": "05-light-1100x850-populated",
+   "viewport": "1100x850",
+   "theme": "light",
+   "url": "http://127.0.0.1:8941/index.html?",
+   "mean_luma": 237.8,
+   "bytes": 129134
+  },
+  {
+   "name": "06-dark-1100x850-populated",
+   "viewport": "1100x850",
+   "theme": "dark",
+   "url": "http://127.0.0.1:8941/index.html?",
+   "mean_luma": 47.4,
+   "bytes": 114757
+  },
+  {
+   "name": "07-light-1100x850-idle-empty",
+   "viewport": "1100x850",
+   "theme": "light",
+   "url": "http://127.0.0.1:8941/index.html?queue=idle",
+   "mean_luma": 242.6,
+   "bytes": 71943
+  },
+  {
+   "name": "08-dark-1100x850-idle-empty",
+   "viewport": "1100x850",
+   "theme": "dark",
+   "url": "http://127.0.0.1:8941/index.html?queue=idle",
+   "mean_luma": 44.4,
+   "bytes": 63756
+  },
+  {
+   "name": "09-light-1600x1000-filetypes",
+   "viewport": "1600x1000",
+   "theme": "light",
+   "url": "http://127.0.0.1:8941/index.html?rows=filetypes",
+   "mean_luma": 239.3,
+   "bytes": 160877
+  },
+  {
+   "name": "10-dark-1600x1000-filetypes",
+   "viewport": "1600x1000",
+   "theme": "dark",
+   "url": "http://127.0.0.1:8941/index.html?rows=filetypes",
+   "mean_luma": 47.0,
+   "bytes": 145906
+  }
+ ]
+}

@@ -1,4 +1,59 @@
-# Toolbar Refinement — Test Evidence (Session 01 baseline)
+# Toolbar Refinement — Test Evidence
+
+## Session 02 (icon integration)
+
+Environment: sandbox Linux, Node v24.23.0 / npm 11.21.3, Python Playwright
++ Chromium (captures), `z-ai vision` CLI (GLM vision). HEAD at run time:
+Session 02 working tree on top of `46d3dad` (main).
+
+```
+cd app && npm run check        # = tsc --noEmit + 5 contract suites
+```
+
+- exit 0; type-check clean
+- the four pre-existing suites: **170/170 contract asserts pass** +
+  browser-offer contract holds
+- `tools/test_toolbar_icons.cjs` (new, part of `check`): **icon family
+  contract holds — 184 assets verified (byte-identical to the pack source,
+  RGBA, sized) + mapping + renderer + geometry**, and with a built dist:
+  **production bundle carries all 186 icon files, byte-identical**
+
+```
+cd app && npm run build        # tsc --noEmit && vite build -> app/dist
+```
+
+- exit 0; PASS — 701–737 ms across the session's runs; `app/dist/icons/`
+  verified (96 + 66 PNGs RGBA at declared sizes, byte-identical; 22 SVGs;
+  manifest + provenance README).
+
+### Asset resolution (dev AND production)
+
+Playwright over both a `vite dev` server and the served production build:
+**all 185 referenced paths resolve (HTTP 200) with natural size 64×64; the
+file-type PNGs render at 24/28/32/34 px with zero broken images** — results
+recorded in `qa/session-02/capture-log.json`.
+
+### Row artwork pixel proof
+
+Every rendered row tile, both fixtures (default populated list incl. `.iso`,
+`.tar.gz`, `.flac`; `?rows=filetypes` coverage fixture) × both themes —
+**44/44 tiles match the expected pack artwork** (badge-free window RMS
+9–22 vs 53–199 against the closest wrong category; `img.r-art` src asserted
+to serve the resolved theme's set): `qa/session-02/pixel-proof.txt`.
+
+### Rust
+
+`cargo test --workspace` not re-run — no Rust changed this session
+(baseline on record: 190 passed / 0 failed / 12 ignored, exit 0).
+
+### VLM (real model, `z-ai vision` — GLM vision)
+
+7 runs, raw JSON in `qa/vlm/vlm-s02-*.json`; findings, resolutions and the
+overall PASS verdict in `VLM-REVIEW-SESSION-02.md`.
+
+---
+
+## Session 01 baseline
 
 Environment: sandbox Linux, Node v24.23.0 / npm 11.21.3, Rust stable via
 rustup, GTK/WebKit sysroot per `docs/swiftdl-plus/SETUP-RUST-ENV.md`

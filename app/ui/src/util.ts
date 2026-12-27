@@ -220,6 +220,49 @@ export function catOf(name: string | null | undefined, cats: Category[] = DEFAUL
   return (e && cats.find((c) => c.extensions.includes(e))?.name) || "Other";
 }
 
+// Toolbar-refinement Session 02 — the pack's dimensional file-type artwork
+// family, mapped onto the EXISTING classifier (never a parallel one). The
+// pack ships 12 artwork keys: five row categories map one-to-one
+// (video/music/program/archive/image), and the sub-artwork keys refine
+// Documents/Other/custom rows BY EXTENSION ONLY where the classifier's own
+// extension lists already draw that line — anything uncertain falls back
+// to the category icon, never a guess (pack
+// 03-Specification/FILE-TYPE-ICON-MAPPING.md).
+// The lists follow that spec sheet exactly: csv rides spreadsheet (its
+// text-row clause only applies "when not classified as spreadsheet", which
+// it always is), and rtf stays on the document artwork (the mapping sheet's
+// text row does not list it).
+export type FtArt = "video" | "music" | "program" | "archive" | "image" | "document" | "spreadsheet" | "presentation" | "text" | "data" | "font" | "other";
+const FT_BY_CATEGORY: Record<string, FtArt> = { Video: "video", Music: "music", Programs: "program", Compressed: "archive", Images: "image" };
+const FT_SPREADSHEET = "xls xlsx xlsm ods csv tsv".split(" ");
+const FT_PRESENTATION = "ppt pptx pptm odp key".split(" ");
+const FT_TEXT = "txt md log json xml yaml yml ini toml".split(" ");
+const FT_DATA = "db sqlite sqlite3 sql parquet avro orc".split(" ");
+const FT_FONT = "ttf otf woff woff2 eot".split(" ");
+const FT_SUB: [string[], FtArt][] = [[FT_SPREADSHEET, "spreadsheet"], [FT_PRESENTATION, "presentation"], [FT_TEXT, "text"], [FT_DATA, "data"], [FT_FONT, "font"]];
+
+/** The artwork key a download row shows. The five categories the pack maps
+ *  one-to-one keep their artwork whatever the extension — the classifier is
+ *  authoritative. Documents, Other and custom user categories refine by
+ *  extension where the mapping sheet draws a reliable line, then fall back
+ *  to the category's own artwork (document / the neutral other) — never a
+ *  guess, never a parallel classifier. */
+export function ftArtOf(category: string, filename: string | null | undefined): FtArt {
+  const direct = FT_BY_CATEGORY[category];
+  if (direct) return direct;
+  const e = (/\.([a-z0-9]{1,10})$/i.exec(filename || "") || [])[1]?.toLowerCase() || "";
+  for (const [list, art] of FT_SUB) if (e && list.includes(e)) return art;
+  return category === "Documents" ? "document" : "other";
+}
+
+/** The bundled artwork path for a key and theme (light/dark are separately
+ *  tuned exports — never an inversion). The 256 px render is the base
+ *  filename (`music.png`); rows use the 64 px export per the pack README
+ *  ("64 px for compact list rows"). Paths are app-rooted (public/). */
+export function ftArtPath(art: FtArt, theme: "light" | "dark", size: 512 | 256 | 128 | 64 = 64): string {
+  return `icons/file-types/${theme}/${size === 256 ? art : `${art}-${size}`}.png`;
+}
+
 /** `dir` plus a subfolder, with the separator the folder already uses. A
  *  backslash on Linux made a folder literally named "Downloads\Video" (#26). */
 export const inFolder = (dir: string, sub: string) => `${dir}${dir.includes("\\") && !dir.includes("/") ? "\\" : "/"}${sub}`;

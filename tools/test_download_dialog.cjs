@@ -88,9 +88,15 @@ for (const [cat, ic] of [["Video", "catVideo"], ["Music", "catMusic"], ["Program
 }
 assert.ok(!/color|"family"/.test(util.slice(util.indexOf("export interface Cat"), util.indexOf("export const catInfo"))), "the Cat model must not carry category colours or the retired family tone");
 const mainSrc = fs.readFileSync(path.join(root, "app", "ui", "src", "main.ts"), "utf8");
-for (const [site, rule] of [["ni-type", ".ni-type { display: grid; place-items: center; color: var(--muted); }"], ["row tile", ".r-tile .r-type { color: var(--muted); }"], ["file tile", "color: var(--muted); background: var(--group);"], ["types row", "color: var(--muted); }"], ["categories row", ".cat-name svg.ic { width: 15px; height: 15px; color: var(--muted); flex: none; }"]]) {
+// Toolbar-refinement Session 02: the row tile is dropped from this list —
+// its glyph is superseded by the pack's dimensional file-type artwork
+// (self-coloured PNG, DECISIONS #39's retired tint idiom stays retired);
+// the torrent badge inside .r-type still reads the muted token below, and
+// every other glyph site keeps its neutral muted rule.
+for (const [site, rule] of [["ni-type", ".ni-type { display: grid; place-items: center; color: var(--muted); }"], ["file tile", "color: var(--muted); background: var(--group);"], ["types row", "color: var(--muted); }"], ["categories row", ".cat-name svg.ic { width: 15px; height: 15px; color: var(--muted); flex: none; }"]]) {
   assert.ok(css.includes(rule), `the ${site} glyph must read the neutral muted token (DECISIONS.md #39)`);
 }
+assert.ok(css.includes(".r-badge .ic, .r-badge svg { width: 11px; height: 11px; color: var(--muted); }"), "the row tile's torrent badge keeps the neutral muted token (DECISIONS.md #39)");
 assert.ok(css.includes(".nav-item.on .ni-type { color: var(--text); }"), "an active category nav item must step its glyph up to the text ramp, like .ni-icon");
 assert.ok(!css.includes("var(--c)") && !/\.fam\b/.test(css), "no icon site may still read the retired --c tint or the .fam hook");
 assert.ok(!/--c:/.test(mainSrc) && !/--c:/.test(src), "no --c inline tint may remain in main.ts or download.ts");

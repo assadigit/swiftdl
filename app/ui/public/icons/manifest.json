@@ -1,0 +1,493 @@
+{
+  "version": "2.1.0",
+  "project": "swiftdl-toolbar-refinement",
+  "session_installed": "02",
+  "source": "docs/specs/SWIFTDL-TOOLBAR-REFINEMENT-PACK/02-Custom-Icons/ (from SWIFTDL-TOOLBAR-REFINEMENT-IMPLEMENTATION-PACK-v2.1.zip, preserved at the repository root)",
+  "license": "Original artwork supplied by the project owner in the toolbar-refinement pack v2.1.0 for use in SwiftDL. Bundled byte-for-byte, unmodified (no re-encode, no crop, no tint, no flatten): the RGBA alpha channel, folded-corner silhouette, gloss and per-theme soft shadows are exactly as authored.",
+  "verification": "tools/test_toolbar_icons.cjs re-checks on every npm run check: all 184 files present, byte-identical to the pack source, PNGs RGBA at declared sizes.",
+  "file_types": {
+    "video": {
+      "color": "#0878E8",
+      "sizes": {
+        "512": {
+          "light": "file-types/light/video-512.png",
+          "dark": "file-types/dark/video-512.png"
+        },
+        "256": {
+          "light": "file-types/light/video.png",
+          "dark": "file-types/dark/video.png"
+        },
+        "128": {
+          "light": "file-types/light/video-128.png",
+          "dark": "file-types/dark/video-128.png"
+        },
+        "64": {
+          "light": "file-types/light/video-64.png",
+          "dark": "file-types/dark/video-64.png"
+        }
+      }
+    },
+    "music": {
+      "color": "#7139D6",
+      "sizes": {
+        "512": {
+          "light": "file-types/light/music-512.png",
+          "dark": "file-types/dark/music-512.png"
+        },
+        "256": {
+          "light": "file-types/light/music.png",
+          "dark": "file-types/dark/music.png"
+        },
+        "128": {
+          "light": "file-types/light/music-128.png",
+          "dark": "file-types/dark/music-128.png"
+        },
+        "64": {
+          "light": "file-types/light/music-64.png",
+          "dark": "file-types/dark/music-64.png"
+        }
+      }
+    },
+    "document": {
+      "color": "#1269DB",
+      "sizes": {
+        "512": {
+          "light": "file-types/light/document-512.png",
+          "dark": "file-types/dark/document-512.png"
+        },
+        "256": {
+          "light": "file-types/light/document.png",
+          "dark": "file-types/dark/document.png"
+        },
+        "128": {
+          "light": "file-types/light/document-128.png",
+          "dark": "file-types/dark/document-128.png"
+        },
+        "64": {
+          "light": "file-types/light/document-64.png",
+          "dark": "file-types/dark/document-64.png"
+        }
+      }
+    },
+    "image": {
+      "color": "#0EAA62",
+      "sizes": {
+        "512": {
+          "light": "file-types/light/image-512.png",
+          "dark": "file-types/dark/image-512.png"
+        },
+        "256": {
+          "light": "file-types/light/image.png",
+          "dark": "file-types/dark/image.png"
+        },
+        "128": {
+          "light": "file-types/light/image-128.png",
+          "dark": "file-types/dark/image-128.png"
+        },
+        "64": {
+          "light": "file-types/light/image-64.png",
+          "dark": "file-types/dark/image-64.png"
+        }
+      }
+    },
+    "archive": {
+      "color": "#F5A400",
+      "sizes": {
+        "512": {
+          "light": "file-types/light/archive-512.png",
+          "dark": "file-types/dark/archive-512.png"
+        },
+        "256": {
+          "light": "file-types/light/archive.png",
+          "dark": "file-types/dark/archive.png"
+        },
+        "128": {
+          "light": "file-types/light/archive-128.png",
+          "dark": "file-types/dark/archive-128.png"
+        },
+        "64": {
+          "light": "file-types/light/archive-64.png",
+          "dark": "file-types/dark/archive-64.png"
+        }
+      }
+    },
+    "program": {
+      "color": "#009C9C",
+      "sizes": {
+        "512": {
+          "light": "file-types/light/program-512.png",
+          "dark": "file-types/dark/program-512.png"
+        },
+        "256": {
+          "light": "file-types/light/program.png",
+          "dark": "file-types/dark/program.png"
+        },
+        "128": {
+          "light": "file-types/light/program-128.png",
+          "dark": "file-types/dark/program-128.png"
+        },
+        "64": {
+          "light": "file-types/light/program-64.png",
+          "dark": "file-types/dark/program-64.png"
+        }
+      }
+    },
+    "spreadsheet": {
+      "color": "#40B82A",
+      "sizes": {
+        "512": {
+          "light": "file-types/light/spreadsheet-512.png",
+          "dark": "file-types/dark/spreadsheet-512.png"
+        },
+        "256": {
+          "light": "file-types/light/spreadsheet.png",
+          "dark": "file-types/dark/spreadsheet.png"
+        },
+        "128": {
+          "light": "file-types/light/spreadsheet-128.png",
+          "dark": "file-types/dark/spreadsheet-128.png"
+        },
+        "64": {
+          "light": "file-types/light/spreadsheet-64.png",
+          "dark": "file-types/dark/spreadsheet-64.png"
+        }
+      }
+    },
+    "presentation": {
+      "color": "#F05A16",
+      "sizes": {
+        "512": {
+          "light": "file-types/light/presentation-512.png",
+          "dark": "file-types/dark/presentation-512.png"
+        },
+        "256": {
+          "light": "file-types/light/presentation.png",
+          "dark": "file-types/dark/presentation.png"
+        },
+        "128": {
+          "light": "file-types/light/presentation-128.png",
+          "dark": "file-types/dark/presentation-128.png"
+        },
+        "64": {
+          "light": "file-types/light/presentation-64.png",
+          "dark": "file-types/dark/presentation-64.png"
+        }
+      }
+    },
+    "text": {
+      "color": "#526F91",
+      "sizes": {
+        "512": {
+          "light": "file-types/light/text-512.png",
+          "dark": "file-types/dark/text-512.png"
+        },
+        "256": {
+          "light": "file-types/light/text.png",
+          "dark": "file-types/dark/text.png"
+        },
+        "128": {
+          "light": "file-types/light/text-128.png",
+          "dark": "file-types/dark/text-128.png"
+        },
+        "64": {
+          "light": "file-types/light/text-64.png",
+          "dark": "file-types/dark/text-64.png"
+        }
+      }
+    },
+    "data": {
+      "color": "#71849C",
+      "sizes": {
+        "512": {
+          "light": "file-types/light/data-512.png",
+          "dark": "file-types/dark/data-512.png"
+        },
+        "256": {
+          "light": "file-types/light/data.png",
+          "dark": "file-types/dark/data.png"
+        },
+        "128": {
+          "light": "file-types/light/data-128.png",
+          "dark": "file-types/dark/data-128.png"
+        },
+        "64": {
+          "light": "file-types/light/data-64.png",
+          "dark": "file-types/dark/data-64.png"
+        }
+      }
+    },
+    "font": {
+      "color": "#4936DB",
+      "sizes": {
+        "512": {
+          "light": "file-types/light/font-512.png",
+          "dark": "file-types/dark/font-512.png"
+        },
+        "256": {
+          "light": "file-types/light/font.png",
+          "dark": "file-types/dark/font.png"
+        },
+        "128": {
+          "light": "file-types/light/font-128.png",
+          "dark": "file-types/dark/font-128.png"
+        },
+        "64": {
+          "light": "file-types/light/font-64.png",
+          "dark": "file-types/dark/font-64.png"
+        }
+      }
+    },
+    "other": {
+      "color": "#87909B",
+      "sizes": {
+        "512": {
+          "light": "file-types/light/other-512.png",
+          "dark": "file-types/dark/other-512.png"
+        },
+        "256": {
+          "light": "file-types/light/other.png",
+          "dark": "file-types/dark/other.png"
+        },
+        "128": {
+          "light": "file-types/light/other-128.png",
+          "dark": "file-types/dark/other-128.png"
+        },
+        "64": {
+          "light": "file-types/light/other-64.png",
+          "dark": "file-types/dark/other-64.png"
+        }
+      }
+    }
+  },
+  "file_type_usage": {
+    "row_artwork": {
+      "size": 64,
+      "display_px": 28,
+      "selector_note": "Download rows render the 64 px PNG (pack README rule 4: compact list rows) at 28 CSS px inside the unchanged 34 px .r-tile; key = ftArtOf(category, filename) in app/ui/src/util.ts, path = ftArtPath(art, theme). Theme flips are observed on data-theme."
+    },
+    "theme_note": "light/ and dark/ are separately tuned exports (same colored face, different shadow treatment) \u2014 never an inversion."
+  },
+  "toolbar": {
+    "new-download": {
+      "png": {
+        "256": {
+          "light": "toolbar/light/new-download.png",
+          "dark": "toolbar/dark/new-download.png"
+        },
+        "128": {
+          "light": "toolbar/light/new-download-128.png",
+          "dark": "toolbar/dark/new-download-128.png"
+        },
+        "64": {
+          "light": "toolbar/light/new-download-64.png",
+          "dark": "toolbar/dark/new-download-64.png"
+        }
+      },
+      "svg": {
+        "light": "toolbar/svg/light-new-download.svg",
+        "dark": "toolbar/svg/dark-new-download.svg"
+      }
+    },
+    "start-queue": {
+      "png": {
+        "256": {
+          "light": "toolbar/light/start-queue.png",
+          "dark": "toolbar/dark/start-queue.png"
+        },
+        "128": {
+          "light": "toolbar/light/start-queue-128.png",
+          "dark": "toolbar/dark/start-queue-128.png"
+        },
+        "64": {
+          "light": "toolbar/light/start-queue-64.png",
+          "dark": "toolbar/dark/start-queue-64.png"
+        }
+      },
+      "svg": {
+        "light": "toolbar/svg/light-start-queue.svg",
+        "dark": "toolbar/svg/dark-start-queue.svg"
+      }
+    },
+    "pause-queue": {
+      "png": {
+        "256": {
+          "light": "toolbar/light/pause-queue.png",
+          "dark": "toolbar/dark/pause-queue.png"
+        },
+        "128": {
+          "light": "toolbar/light/pause-queue-128.png",
+          "dark": "toolbar/dark/pause-queue-128.png"
+        },
+        "64": {
+          "light": "toolbar/light/pause-queue-64.png",
+          "dark": "toolbar/dark/pause-queue-64.png"
+        }
+      },
+      "svg": {
+        "light": "toolbar/svg/light-pause-queue.svg",
+        "dark": "toolbar/svg/dark-pause-queue.svg"
+      }
+    },
+    "resume-queue": {
+      "png": {
+        "256": {
+          "light": "toolbar/light/resume-queue.png",
+          "dark": "toolbar/dark/resume-queue.png"
+        },
+        "128": {
+          "light": "toolbar/light/resume-queue-128.png",
+          "dark": "toolbar/dark/resume-queue-128.png"
+        },
+        "64": {
+          "light": "toolbar/light/resume-queue-64.png",
+          "dark": "toolbar/dark/resume-queue-64.png"
+        }
+      },
+      "svg": {
+        "light": "toolbar/svg/light-resume-queue.svg",
+        "dark": "toolbar/svg/dark-resume-queue.svg"
+      }
+    },
+    "scheduler": {
+      "png": {
+        "256": {
+          "light": "toolbar/light/scheduler.png",
+          "dark": "toolbar/dark/scheduler.png"
+        },
+        "128": {
+          "light": "toolbar/light/scheduler-128.png",
+          "dark": "toolbar/dark/scheduler-128.png"
+        },
+        "64": {
+          "light": "toolbar/light/scheduler-64.png",
+          "dark": "toolbar/dark/scheduler-64.png"
+        }
+      },
+      "svg": {
+        "light": "toolbar/svg/light-scheduler.svg",
+        "dark": "toolbar/svg/dark-scheduler.svg"
+      }
+    },
+    "speed-limiter": {
+      "png": {
+        "256": {
+          "light": "toolbar/light/speed-limiter.png",
+          "dark": "toolbar/dark/speed-limiter.png"
+        },
+        "128": {
+          "light": "toolbar/light/speed-limiter-128.png",
+          "dark": "toolbar/dark/speed-limiter-128.png"
+        },
+        "64": {
+          "light": "toolbar/light/speed-limiter-64.png",
+          "dark": "toolbar/dark/speed-limiter-64.png"
+        }
+      },
+      "svg": {
+        "light": "toolbar/svg/light-speed-limiter.svg",
+        "dark": "toolbar/svg/dark-speed-limiter.svg"
+      }
+    },
+    "after-downloads-off": {
+      "png": {
+        "256": {
+          "light": "toolbar/light/after-downloads-off.png",
+          "dark": "toolbar/dark/after-downloads-off.png"
+        },
+        "128": {
+          "light": "toolbar/light/after-downloads-off-128.png",
+          "dark": "toolbar/dark/after-downloads-off-128.png"
+        },
+        "64": {
+          "light": "toolbar/light/after-downloads-off-64.png",
+          "dark": "toolbar/dark/after-downloads-off-64.png"
+        }
+      },
+      "svg": {
+        "light": "toolbar/svg/light-after-downloads-off.svg",
+        "dark": "toolbar/svg/dark-after-downloads-off.svg"
+      }
+    },
+    "after-downloads-shutdown": {
+      "png": {
+        "256": {
+          "light": "toolbar/light/after-downloads-shutdown.png",
+          "dark": "toolbar/dark/after-downloads-shutdown.png"
+        },
+        "128": {
+          "light": "toolbar/light/after-downloads-shutdown-128.png",
+          "dark": "toolbar/dark/after-downloads-shutdown-128.png"
+        },
+        "64": {
+          "light": "toolbar/light/after-downloads-shutdown-64.png",
+          "dark": "toolbar/dark/after-downloads-shutdown-64.png"
+        }
+      },
+      "svg": {
+        "light": "toolbar/svg/light-after-downloads-shutdown.svg",
+        "dark": "toolbar/svg/dark-after-downloads-shutdown.svg"
+      }
+    },
+    "after-downloads-standby": {
+      "png": {
+        "256": {
+          "light": "toolbar/light/after-downloads-standby.png",
+          "dark": "toolbar/dark/after-downloads-standby.png"
+        },
+        "128": {
+          "light": "toolbar/light/after-downloads-standby-128.png",
+          "dark": "toolbar/dark/after-downloads-standby-128.png"
+        },
+        "64": {
+          "light": "toolbar/light/after-downloads-standby-64.png",
+          "dark": "toolbar/dark/after-downloads-standby-64.png"
+        }
+      },
+      "svg": {
+        "light": "toolbar/svg/light-after-downloads-standby.svg",
+        "dark": "toolbar/svg/dark-after-downloads-standby.svg"
+      }
+    },
+    "open-folder": {
+      "png": {
+        "256": {
+          "light": "toolbar/light/open-folder.png",
+          "dark": "toolbar/dark/open-folder.png"
+        },
+        "128": {
+          "light": "toolbar/light/open-folder-128.png",
+          "dark": "toolbar/dark/open-folder-128.png"
+        },
+        "64": {
+          "light": "toolbar/light/open-folder-64.png",
+          "dark": "toolbar/dark/open-folder-64.png"
+        }
+      },
+      "svg": {
+        "light": "toolbar/svg/light-open-folder.svg",
+        "dark": "toolbar/svg/dark-open-folder.svg"
+      }
+    },
+    "clear-list": {
+      "png": {
+        "256": {
+          "light": "toolbar/light/clear-list.png",
+          "dark": "toolbar/dark/clear-list.png"
+        },
+        "128": {
+          "light": "toolbar/light/clear-list-128.png",
+          "dark": "toolbar/dark/clear-list-128.png"
+        },
+        "64": {
+          "light": "toolbar/light/clear-list-64.png",
+          "dark": "toolbar/dark/clear-list-64.png"
+        }
+      },
+      "svg": {
+        "light": "toolbar/svg/light-clear-list.svg",
+        "dark": "toolbar/svg/dark-clear-list.svg"
+      }
+    }
+  },
+  "toolbar_usage": "Bundled for Sessions 03+ (toolbar geometry lands in Session 03). The SVG variants are the scalable source for the eight actions + After-Downloads state variants + Clear List; the PNGs are the matching raster exports at 256/128/64."
+}

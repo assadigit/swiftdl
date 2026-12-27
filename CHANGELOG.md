@@ -6,6 +6,19 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Download rows get the dimensional file-type icon family.** The row tile
+  now renders the custom glossy folded-page artwork (transparent PNGs,
+  separately tuned Light/Dark sets shown per the live theme): video, music
+  (`.mp3` included — the purple tile), programs, compressed, images and
+  documents map straight from the existing download categories, and
+  spreadsheet / presentation / text / data / font get their own artwork
+  where the classifier's extension lists already distinguish them;
+  everything else keeps the neutral tile. Row geometry, typography and
+  metadata layout are unchanged, and the icon set is bundled unmodified from
+  the approved artwork pack (toolbar-refinement Session 02; the toolbar
+  itself follows in the next sessions).
+
 ## [0.13.17] - 2026-12-27
 
 ### Fixed

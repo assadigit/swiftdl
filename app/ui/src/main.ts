@@ -4,7 +4,7 @@
 import "./styles.css";
 import { invoke, listen, currentWindow, $ } from "./api";
 import type { Item, Settings, IntegrationStatus, BrowserStatus, Incoming, ProbeInfo, Header, Status, Commands, UpdateInfo, PhoneLink } from "./api";
-import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, styledSelect, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, fmtNextStart, inProgressView, laterView, laterable, unifiedOrder, queuePositions, dropPosition, stepPosition, parkPosition, promotePosition, activeDropPosition, activeStepPosition, pastedLinks, classifyLink, localInputOf, parseLocalInput, shutdownProblem, shutdownHint, shutdownWarningText, countdownText, reviewLabels, compareFiles } from "./util";
+import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, styledSelect, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, fmtNextStart, inProgressView, laterView, laterable, unifiedOrder, queuePositions, dropPosition, stepPosition, parkPosition, promotePosition, activeDropPosition, activeStepPosition, pastedLinks, classifyLink, localInputOf, parseLocalInput, shutdownProblem, shutdownHint, shutdownWarningText, countdownText, reviewLabels, compareFiles, ftArtOf, ftArtPath } from "./util";
 import type { Category, FileTypeGroup, QueuePending } from "./util";
 import { pushSample, pruneSamples, windowSamples, windowPeak, WINDOW_MS } from "./history";
 import type { Sample } from "./history";
@@ -1004,6 +1004,24 @@ function actions(it: Item) {
   if (o === "shutdown") return b("resume", `Resume ${fn}`, "play") + cancel + more;
   return b("resume", `Resume ${fn}`, "play") + later + cancel + more;
 }
+// Toolbar-refinement Session 02 — the row artwork's theme set. The app
+// resolves the theme onto <html data-theme> (theme.ts: "system" follows
+// the OS, an explicit choice overrides it), and the light/dark PNG
+// exports are separately tuned, so a flip must re-point every rendered
+// row without waiting for the next download tick.
+const rowTheme = (): "light" | "dark" => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+let tileTheme = rowTheme();
+new MutationObserver(() => {
+  const next = rowTheme();
+  if (next === tileTheme) return;
+  tileTheme = next;
+  rowEls.forEach((el, id) => {
+    const it = byId(id);
+    if (!it) return;
+    const img = el._c[0].querySelector<HTMLImageElement>("img.r-art");
+    if (img) img.src = ftArtPath(ftArtOf(it.category, it.filename), tileTheme);
+  });
+}).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 function updateRow(el: RowEl, it: Item) {
   el.classList.toggle("sel", state.selected === it.id || state.picked.has(it.id));
   // Completed rows read quieter than active ones (spec §4.1): the filename
@@ -1030,14 +1048,18 @@ function updateRow(el: RowEl, it: Item) {
   handle.title = `Reorder ${it.filename} — drag, or use the arrow keys`;
   el.draggable = reorderable;
   (el.children[1] as HTMLElement).title = it.category;
-  // The family glyph renders in the row tile's neutral muted grey
-  // (owner decision, DECISIONS.md #39 — per-category colour tints were
-  // retired), so the list reads as one surface.
-  const c = cat(it);
-  // The torrent group manager (spec §9): the stack badge marks a
-  // multi-file torrent — a group of downloads riding one row.
+  // Toolbar-refinement Session 02 — the row tile's artwork is now the pack's
+  // dimensional glossy PNG family (the supplied Light/Dark transparent
+  // exports, 64 px render, never a flat substitute), keyed onto the
+  // EXISTING classifier via ftArtOf: the 7 row categories map to their pack
+  // counterparts, Documents/Other refine by extension where reliable, and
+  // the neutral Other artwork answers everything else. The tile's geometry
+  // (34 px box, corner status badge) is untouched — artwork only.
+  const art = ftArtOf(it.category, it.filename);
+  // The torrent group manager (spec §9): the stack badge marks a multi-file
+  // torrent — a group of downloads riding one row.
   const files = it.torrentFileInfo?.filter((f) => f.wanted).length ?? 0;
-  set(el, 0, icon(c.icon) + (isGroup(it) ? `<span class="r-badge" title="${files} files — a torrent group">${icon("stack")}</span>` : ""));
+  set(el, 0, `<img class="r-art" src="${ftArtPath(art, rowTheme())}" alt="" width="28" height="28" draggable="false" decoding="async">` + (isGroup(it) ? `<span class="r-badge" title="${files} files — a torrent group">${icon("stack")}</span>` : ""));
   set(el, 1, statusIcon(it));
   set(el, 2, nameLine(it));
   set(el, 3, meta(it));
