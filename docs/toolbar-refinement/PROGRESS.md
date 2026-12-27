@@ -11,7 +11,7 @@ pack `03-Specification/`.
 
 - **Current session:** 02 complete (icon family + row artwork), 03 next (toolbar geometry — milestone tag `toolbar-refinement-s03` due after it)
 - **Current branch:** `main`
-- **Last commit SHA:** see the session log row below (Session 02 checkpoint, pushed)
+- **Last commit SHA:** `d51dbee` (Session 02 checkpoint) + the PROGRESS record commit on top
 - **Last pushed commit SHA:** same commit, pushed to `origin/main` (push status verified; see session log)
 - **App version verified from source:** **0.13.17** — agreement across `Cargo.toml` (workspace), `app/src-tauri/Cargo.toml` (workspace), `app/src-tauri/tauri.conf.json`, `extension/manifest.json`, git tags (`v0.13.17`), CHANGELOG top section. README feature bullets lag (narrate up to v0.13.2) — documentation lag only, no version drift; no bump performed or assumed.
 - **Baseline build/test status:** UI `npm run check` PASS (170/170 original contract asserts + the new icon-family contract: 184 assets byte-identical/RGBA/sized + mapping + renderer + geometry + dist); UI `npm run build` PASS (701–737 ms); Rust `cargo test --workspace` unchanged from baseline 190/0/12 (no Rust touched in Session 02).
@@ -27,7 +27,7 @@ pack `03-Specification/`.
 | Session | Status | Commit | Pushed | Tests | VLM | Notes |
 |---|---|---|---|---|---|---|
 | 01 — audit & baseline | complete | `518f974` + record commit | yes (origin/main) | UI check 170/170 PASS; UI build 769 ms PASS; cargo test 190/0/12 PASS (exit 0) | available; baseline review saved (NEEDS-REVISION expected) | Audit: `SESSION-01-AUDIT.md`; 8 baseline captures in `qa/baseline/`; pack 234 files extracted & verified; only planned backend addition for whole project: `open_default_folder` command (Session 07) |
-| 02 — icon integration | complete | Session 02 checkpoint (SHA in the commit log) | yes (origin/main) | UI check PASS (170/170 + icon-family contract); UI build 701–737 ms PASS; cargo not re-run (no Rust change) | executed — 7 runs; overall PASS with documented residuals | 184 assets bundled byte-identical + manifest/provenance; rows render the dimensional artwork (theme-aware, existing classifier, geometry locked); `VLM-REVIEW-SESSION-02.md` + `qa/session-02/` evidence |
+| 02 — icon integration | complete | `d51dbee` + record commit | yes (origin/main) | UI check PASS (170/170 + icon-family contract); UI build 701–737 ms PASS; cargo not re-run (no Rust change) | executed — 7 runs; overall PASS with documented residuals | 184 assets bundled byte-identical + manifest/provenance; rows render the dimensional artwork (theme-aware, existing classifier, geometry locked); `VLM-REVIEW-SESSION-02.md` + `qa/session-02/` evidence |
 
 ## Session 01 log (detail)
 
