@@ -6,6 +6,42 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.13.17] - 2026-12-27
+
+### Fixed
+- **A download always begins at 0 — the fake-progress blink is gone.**
+  For the first moments of a download (the HTTP response or the
+  magnet's metadata still on the way, the size unknown) the bars
+  painted a 30%-wide band traveling the track: mid-loop it sat at
+  half the track, so the first blink read as 50-60% progress, then
+  the size landed and the bar dropped to its real ~0%. The traveling
+  band is retired on every surface (the main-window rows, the
+  per-download window, the inspector, the torrent-modal file bars):
+  an unknown size paints no fill at all — the status text
+  ("Connecting…", "Starting…") carries the state — and the first
+  known-size paint reads the real percent from 0. The inspector's
+  travelling sheen and soft glow are scoped off the shape as well,
+  so nothing lights an empty track. Verified by
+  `tools/verify-no-flash.js` against the `?flash=trace` timeline.
+- **The completed bar keeps the stripes — muted, never solid.** On
+  completion the per-download window's bar and the torrent-modal file
+  bars flipped to a flat solid green, dropping the striped language
+  mid-story. Done now draws the same 150° two-shade striped pattern
+  in a muted pair — deep `#22774A` with `#32B371` (hue-locked at the
+  run pair's emerald, one step calmer: 2.06:1 stripe contrast against
+  the run pair's 2.92:1) — static, never animated, and the restrained
+  sheen rides it like every striped state. `tools/verify-no-flash.js`
+  pins both behaviors.
+
+### Changed
+- **The release workflow's draft step is idempotent:** a re-dispatch
+  with the same tag (e.g. after setting the `SWIFTDL_CRX_KEY_B64`
+  secret) now finds and reuses the existing draft — the assets
+  re-upload with `--clobber` into the same release — instead of
+  failing on `already_exists`.
+
+## [0.13.16] - 2026-12-27
+
 ### Added
 - **The browser-connect sprint (BROWSER-CONNECT-SPEC §3): connecting a
   browser stops being a power-user ritual.** The connect dialog leads

@@ -677,21 +677,16 @@ kbd {
     linear-gradient(0deg, rgba(235, 235, 231, .18), rgba(235, 235, 231, 0) 2.5px),
     linear-gradient(180deg, #7D827B, #696E67 40%, #585C56);
 }
-/* indeterminate: a band travels the track (clipped by the bar); no fill
-   percentage exists anywhere on the row for this state; the clean-band
-   idiom — flat var(--accent), never striped, never the gloss (the
-   window's 11.3 decision), the band's own travel unchanged.
-   The Torrent UX Fixes lane (spec §3.4): the not-yet-downloading
-   unknown-size band is RETIRED — it painted width: 100% at .35 opacity,
-   a full-track fill that read as 100% until the size landed and the bar
-   dropped to its real value (the owner's flash). An unknown size now
-   paints NO fill at all — the row's status text ("Connecting…",
-   "Starting…") carries the state; min-width: 0 overrides the .rbar i
-   3px sliver so nothing shows. The downloading band keeps its 30%
-   traveling form: it reads as activity, not progress. */
-.rbar.indet { overflow: hidden; }
-.rbar.dl.indet i { width: 30%; animation: indet-travel 1.3s ease-in-out infinite; box-shadow: none; }
-.rbar.indet:not(.dl) i { width: 0; min-width: 0; }
+/* indeterminate (the owner's 2026-12-27 "fake progress" report): the
+   30% traveling band is RETIRED — mid-loop it sat at half the track,
+   so the first blink read as 50-60% progress, then the size landed and
+   the bar dropped to its real ~0%. The §3.4 lane had already retired
+   the waiting band the same way; this finishes it for downloading:
+   an unknown size paints NO fill in ANY state — the row's status text
+   ("Connecting…", "Starting…") carries the state, min-width: 0 keeps
+   the .rbar i 3px sliver out of the empty track, and the first
+   known-size paint reads the real percent from 0. */
+.rbar.indet i { width: 0; min-width: 0; }
 @keyframes indet-travel { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
 
 /* The inline action slot (the owner's spec, superseding the old §4.4
@@ -866,13 +861,16 @@ button.chip:hover { background: var(--hover); color: var(--text); }
    inspector keeps the per-connection map (segBar parts + hairlines ride
    the same track). */
 .ins-bar i { display: block; height: 100%; border-radius: 2px; background: var(--accent); transition: width .45s linear; }
-.ins-bar.dl i::after {
+.ins-bar.dl:not(.indet) i::after {
   content: ""; position: absolute; top: 0; bottom: 0; left: -45%; width: 45%;
   background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .5) 50%, transparent);
   animation: sheen 2.4s linear infinite;
 }
 @keyframes sheen { from { transform: translateX(0); } to { transform: translateX(344%); } }
-.ins-bar.dl i { box-shadow: 0 0 6px 0 color-mix(in srgb, var(--accent-2) 45%, transparent); }
+/* the sheen and the glow are scoped off the indeterminate shape: the
+   unknown-size band is retired (the owner's 2026-12-27 report), and a
+   0-width fill would leave them sweeping an empty track. */
+.ins-bar.dl:not(.indet) i { box-shadow: 0 0 6px 0 color-mix(in srgb, var(--accent-2) 45%, transparent); }
 .ins-bar.failed i { background: var(--red); opacity: .75; }
 .ins-bar.paused i, .ins-bar.queued i { background: var(--amber); }
 .ins-bar.completed i, .ins-bar.done i { background: var(--green); }
@@ -1348,8 +1346,13 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 .segbar.paused i, .segbar.queued i { background: var(--amber); }
 .segbar.completed i, .segbar.done i { background: var(--green); }
 .segbar.error i { background: var(--red); }
-.segbar.indet i { width: 30% !important; left: 0 !important; animation: indet 1.3s ease-in-out infinite; }
-@keyframes indet { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+/* the owner's 2026-12-27 "fake progress" report finishes the §3.4
+   retirement here too: the window's unknown-size traveling band is
+   RETIRED — mid-loop it read as half-done progress in the first blink,
+   then fell to the real ~0% when the size landed. Unknown size paints
+   nothing at all; the card's status line carries the state, and the
+   first known-size paint reads the real percent from 0. */
+.segbar.indet i { width: 0 !important; left: 0 !important; }
 
 .set-row input.txt { width: 190px; height: 28px; padding: 0 9px; border: 0; border-radius: 7px; background: var(--btn-bg); color: var(--text); font: inherit; user-select: text; }
 .set-row input.txt:focus { outline: none; box-shadow: inset 0 0 0 1px var(--accent-text); }
@@ -1495,16 +1498,12 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
    sheet so its same-specificity overrides (media queries add none) beat
    the base rules above regardless of where each was declared. */
 @media (prefers-reduced-motion: reduce) {
-  .ins-bar.dl i::after { content: none; animation: none; }
-  .ins-bar.dl i { box-shadow: none; }
+  .ins-bar.dl:not(.indet) i::after { content: none; animation: none; }
+  .ins-bar.dl:not(.indet) i { box-shadow: none; }
   .row .rbar.dl:not(.indet) i { animation: none; }
-  /* The indeterminate bands park at their OWN width (30%), never the
-     full track (spec §3.4): a full-width park under this guard was a
-     second flash — the traveling band froze as a 100% fill the moment
-     a machine reported reduced motion. The not-downloading band needs
-     no line here: the base rule above already paints it nothing, and
-     at higher specificity than this block's old full-width line. */
-  .rbar.dl.indet i, .segbar.indet i { animation: none; }
+  /* The indeterminate bands are retired entirely (the owner's
+     2026-12-27 report) — nothing travels, so nothing needs parking
+     here; the base rules above paint unknown-size fills nothing. */
   .rbar i { transition: none; }
   .modal[open] { animation: none; }
   .menu { animation: none; }
@@ -1685,7 +1684,16 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
   background-image: repeating-linear-gradient(150deg, #177844 0 9px, #2DD77C 10px, #2DD77C 19px, #177844 20px);
   animation: lpb-stripes 1s linear infinite;
 }
-.tf-bar.dl i::after {
+/* done keeps the striped language in the muted pair (the owner's
+   2026-12-27 report: "we can muted our striped bar (with green) to
+   show it's done, but show stripes, not solid colors") — static, the
+   same 150deg 20px hairline-edge geometry, never a solid fill */
+.tf-bar.done i {
+  background-color: #22774A;
+  background-image: repeating-linear-gradient(150deg, #22774A 0 9px, #32B371 10px, #32B371 19px, #22774A 20px);
+}
+.tf-bar.dl i::after,
+.tf-bar.done i::after {
   content: ""; position: absolute; inset: 0; width: auto;
   background: linear-gradient(180deg, rgba(236, 255, 246, .13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72%, rgba(0, 0, 0, .12));
 }

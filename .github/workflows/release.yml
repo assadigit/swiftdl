@@ -51,9 +51,18 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Take the id from the create response; listing releases right
-          # after creating one can miss the new draft.
-          id=$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases"             -f tag_name="$TAG" -f name="SwiftDL $TAG" -F draft=true -F body=@notes.md --jq .id)
+          # Idempotent: a re-dispatch (e.g. after the owner sets the
+          # SWIFTDL_CRX_KEY_B64 secret) finds the draft this tag already
+          # has and reuses it — the assets re-upload with --clobber into
+          # the same release instead of the POST failing on
+          # already_exists. Take the id from the create response;
+          # listing releases right after creating one can miss the draft.
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq .id 2>/dev/null || true)
+          if [ -z "$id" ]; then
+            id=$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases"             -f tag_name="$TAG" -f name="SwiftDL $TAG" -F draft=true -F body=@notes.md --jq .id)
+          else
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F body=@notes.md
+          fi
           test -n "$id"
           echo "id=$id" >> "$GITHUB_OUTPUT"
 

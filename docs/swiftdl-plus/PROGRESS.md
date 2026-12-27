@@ -6486,3 +6486,26 @@ installer + the three-way SHA256SUMS uploaded (the sums LAST), the
 release body's completion truth patched; the public re-verification
 all-200 unauthenticated with sha256sum -c OK ×3 and releases/latest →
 v0.13.13. macOS/Linux installers stay pending the tag wall.
+
+## Session N+15 (2026-12-27, implementation) — the owner's progress-bar report fixed, the v0.13.17 release
+
+The owner's two reports, both real, both root-caused to the CSS layer
+(the model was already honest — `?flash=trace` proved the fills painted
+only real percents): (1) the first blink of a download read 50-60% then
+fell to 0 — the 30% indeterminate traveling band painted half-track
+"progress" for the whole unknown-size window; retired on every surface
+(row, window, inspector, torrent modal), the inspector's sheen/glow
+re-scoped :not(.indet), the RM guard's band-parking lines retired with
+the bands, the flat band emerald gone. (2) the completed bar reverted
+to solid green — done keeps the striped language now, in the measured
+muted pair #22774A/#32B371 (2.06:1 vs the run pair's 2.92:1, hue-locked
+emerald), static, sheen riding it, both themes, the tf-bar done class
+on both the template and live paths. tools/verify-no-flash.js walks
+the ?flash=trace timeline against the real sheets — VERDICT PASS, kept
+as a standing QA script. The node battery: 15 suites 100%, torrent-modal
+170/170; tsc clean; vite green. Release lane: version 0.13.17
+everywhere, the missed [0.13.16] CHANGELOG fold restored (its draft's
+notes extracted empty — to be patched via the API), release.yml's
+create-draft step made create-or-get idempotent (a re-dispatch after
+the owner sets SWIFTDL_CRX_KEY_B64 reuses the draft), commit + tag
+v0.13.17 pushed.

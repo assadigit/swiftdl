@@ -6486,3 +6486,42 @@ app build.rs with ID `swiftdl@harshhh.me`); native messaging host in
     extension, identifiers untouched. The honest pending: macOS/Linux
     installers stay pending the tag wall (release.yml's create-or-get
     fix = the capacity-gated first-mover).
+115. **The owner's 2026-12-27 progress-bar report — the fake-progress
+    blink and the solid-green completion, fixed and released as
+    v0.13.17 the same session.** The blink's root cause was NOT the
+    model: `?flash=trace` proved the fills already painted only real
+    percents — the culprit was the 30% indeterminate traveling band
+    (`.rbar.dl.indet`, `.segbar.indet`, the window's
+    `.dlw .segbar.run.indet`), which painted half-track progress for
+    the whole unknown-size window (the first blink) and then fell to
+    the real ~0% when the size landed. RETIRED on every surface:
+    unknown size paints NO fill in ANY state (the status text carries
+    the state), `width: 0 !important` for the segbar (the 6px skin),
+    plain 0 + `min-width: 0` for the row, the inspector's travelling
+    sheen and soft glow re-scoped `:not(.indet)` so nothing lights an
+    empty track, the RM guard's band-parking lines retired with the
+    bands, and the retired flat band emerald (#168C50) gone from the
+    sheet. The completion flip: done was flat `var(--green)` on the
+    window and the torrent-modal file bars dropped the `dl` class
+    entirely (falling to flat accent). Done now keeps the striped
+    language — the same 150° 20px hairline-edge geometry, hue-locked
+    at the run pair's emerald, one step calmer: the muted pair
+    `#22774A`/`#32B371` (saturation 68→56%, lightness 28/51→30/45,
+    stripe contrast 2.92:1 → 2.06:1, measured), static, never
+    animated, the sheen riding it like every striped state, both
+    themes (dark `#21784A`/`#2FAC6C`); `tf-bar${fileDone ? " done" : …}`
+    on both the template and live paths. Verified with
+    `tools/verify-no-flash.js` (kept as a standing QA script: it walks
+    the `?flash=trace` timeline against the real sheets and pins the
+    muted done rule). Contract pins updated in
+    `tools/test_download_dialog.cjs` (§17 block: the band-retirement
+    trio, the done trio) and `tools/test_torrent_modal.cjs` (the
+    flash-fix block re-pinned at five asserts, the done pin split).
+    The 15-suite node battery 100% (170/170 torrent-modal), tsc clean,
+    vite green. Also this release: the missed `[0.13.16]` CHANGELOG
+    fold restored (the 0.13.16 draft's notes extracted empty because
+    the header stayed `[Unreleased]` — the draft will be patched via
+    the API and its workflow re-dispatched), release.yml's
+    create-draft step made idempotent (create-or-get by tag: a
+    re-dispatch after the owner sets `SWIFTDL_CRX_KEY_B64` reuses the
+    draft instead of dying on already_exists).

@@ -110,12 +110,12 @@ ok("download.ts: 'Untitled magnet' when the link names nothing", /placeholder="\
 ok("download.ts: the sub-line — the esc'd short hash and the tracker count", /· \$\{esc\(magnetFacts!\.hash\)\}/.test(src.download) && /tracker\$\{magnetFacts!\.trackers === 1 \? "" : "s"\}/.test(src.download));
 ok("download.ts: 'Selected' reads Resolving… until the metadata lands", /id="t-sel"><span class="muted">Resolving…<\/span>/.test(src.download));
 
-console.log("torrent ux fixes — the flash fix (§3.4)");
-ok("styles.css: the full-width unknown-size band retired — no fill at all", /\.rbar\.indet:not\(\.dl\) i \{ width: 0; min-width: 0; \}/.test(src.css) && !/\.rbar\.indet:not\(\.dl\) i \{ width: 100%/.test(src.css));
-ok("styles.css: the downloading band keeps its 30% traveling form", /\.rbar\.dl\.indet i \{ width: 30%; animation: indet-travel 1\.3s ease-in-out infinite;/.test(src.css));
-ok("styles.css: the guard parks the bands at their own width, never the full track", /\.rbar\.dl\.indet i, \.segbar\.indet i \{ animation: none; \}/.test(src.css) && !/width: 100% !important; opacity: \.35/.test(src.css));
+console.log("torrent ux fixes — the flash fix (§3.4) + the owner's 2026-12-27 fake-progress report");
+ok("styles.css: the unknown-size band RETIRED for every state — a download always begins from 0, no fake mid-track flash", /\.rbar\.indet i \{ width: 0; min-width: 0; \}/.test(src.css) && !/\.rbar\.dl\.indet i \{ width: 30%/.test(src.css) && !/width: 100% !important; opacity: \.35/.test(src.css));
+ok("styles.css: the window's segbar band retired too — unknown size paints nothing (the guard keeps the clip)", /\.segbar\.indet i \{ width: 0 !important; left: 0 !important; \}/.test(src.css) && !/@keyframes indet \{/.test(src.css));
 ok("main.ts: the inspector's width=\"\" reset retired (an unset block-level i fills the track)", !/style\.width = "";/.test(src.main));
-ok("download.ts: the segbar rebuilds on the indeterminate flip — no band→fill transition", /if \(\(bar\.dataset\.indet === "1"\) !== indet\) \{ bar\.dataset\.indet = indet \? "1" : ""; bar\.innerHTML = ""; \}/.test(src.download));
+ok("download.ts: the segbar rebuilds on the indeterminate flip — the first known-size paint reads the real percent", /if \(\(bar\.dataset\.indet === "1"\) !== indet\) \{ bar\.dataset\.indet = indet \? "1" : ""; bar\.innerHTML = ""; \}/.test(src.download));
+ok("styles.css: the inspector's sheen and glow are scoped off the retired indeterminate shape", /\.ins-bar\.dl:not\(\.indet\) i::after \{/.test(src.css) && /\.ins-bar\.dl:not\(\.indet\) i \{ box-shadow:/.test(src.css));
 
 console.log("torrent ux fixes — the files modal, the visual lane (§4)");
 ok("util.ts: styledSelect in its shared home (§4.2)", /export function styledSelect\(sel: HTMLSelectElement\) \{/.test(src.util) && !/function styledSelect/.test(src.download));
@@ -132,7 +132,8 @@ ok("main.ts: the tier tooltips keep the behavior words", /downloads first/.test(
 ok("main.ts: the progress label in the owner's format — total · percent (downloaded) (§4.4)", /· \$\{pctTxt\}/.test(src.main) && / \(\$\{bytes\(p\)\}\)/.test(src.main));
 ok("main.ts: 0% shows the total alone; 100% reads 100%", /pctv < 0\.5 \? bytes\(f\.size\) : /.test(src.main) && /fileDone \? "100%" : /.test(src.main));
 ok("css: .tf-bar inherits the .rbar.dl language — 8px, the 999px track, the inset shadow (§4.4)", /\.tf-bar \{ height: 8px; border-radius: 999px; background: #D9D9D9;/.test(src.css) && /box-shadow: inset 0 1px 2px rgba\(0, 0, 0, \.07\)/.test(src.css));
-ok("css: the two-shade striped crawl while the file downloads + the solid green done state", /\.tf-bar\.dl i \{[\s\S]*?repeating-linear-gradient\(150deg, #177844 0 9px, #2DD77C 10px/.test(src.css) && /\.tf-bar\.dl i \{[\s\S]*?lpb-stripes/.test(src.css));
+ok("css: the two-shade striped crawl while the file downloads", /\.tf-bar\.dl i \{[\s\S]*?repeating-linear-gradient\(150deg, #177844 0 9px, #2DD77C 10px/.test(src.css) && /\.tf-bar\.dl i \{[\s\S]*?lpb-stripes/.test(src.css));
+ok("css + main.ts: done keeps the stripes in the muted green pair — never a solid fill (the owner's 2026-12-27 report)", /\.tf-bar\.done i \{[\s\S]*?repeating-linear-gradient\(150deg, #22774A 0 9px, #32B371 10px, #32B371 19px, #22774A 20px\)/.test(src.css) && !/animation/.test((src.css.match(/\.tf-bar\.done i \{[^}]*\}/) || [""])[0]) && /tf-bar\$\{fileDone \? " done" : moving \? " dl" : ""\}/.test(src.main) && /barEl\.className = `tf-bar\$\{fileDone \? " done" : moving \? " dl" : ""\}`;/.test(src.main));
 ok("css: the 3px minimum fill (§4.4)", /\.tf-bar i \{[\s\S]*?min-width: 3px;/.test(src.css));
 ok("css: the Done CTA is the green primary (§4.5)", /class="btn primary" id="tf-close"/.test(src.html));
 ok("index.html: the × icon button, aria-label Close (§4.5)", /class="tf-x" id="tf-x" aria-label="Close"/.test(src.html));
@@ -234,7 +235,7 @@ ok("main.ts: the .dl class computed from the MOTION rule — tfMovingRow on both
 
 console.log("the owner's second report — the sidebar version + the list height (§8/§9)");
 ok("index.html: #brand-ver beside SwiftDL+, inside the drag-region brand div (§8)", /<span>SwiftDL\+<\/span><span class="brand-ver" id="brand-ver"><\/span><\/div>/.test(src.html) && /class="brand" data-tauri-drag-region/.test(src.html));
-ok("main.ts + css + mock: the span filled from state.version, faded --faint 11px; the mock carries the real version string (§8)", /\$\("brand-ver"\)\.textContent = s\.version;/.test(src.main) && /\.brand-ver \{ color: var\(--faint\); font-size: 11px; font-weight: 500; margin-left: 2px; \}/.test(src.css) && /version: "0\.13\.16 \(preview\)"/.test(src.mock));
+ok("main.ts + css + mock: the span filled from state.version, faded --faint 11px; the mock carries the real version string (§8)", /\$\("brand-ver"\)\.textContent = s\.version;/.test(src.main) && /\.brand-ver \{ color: var\(--faint\); font-size: 11px; font-weight: 500; margin-left: 2px; \}/.test(src.css) && /version: "0\.13\.17 \(preview\)"/.test(src.mock));
 ok("css: the list height −20% — min(37vh, 304px), the overflow takes the rows (§9/§0.2)", /\.tf-list \{ overflow-y: auto; max-height: min\(37vh, 304px\);/.test(src.css));
 
 console.log("the owner's third report — the honest window (§1), the close proof (§2), the reset chip's home (§3), the bigger Done (§5)");

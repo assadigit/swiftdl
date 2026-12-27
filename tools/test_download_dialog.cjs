@@ -476,8 +476,8 @@ console.log("Sound playback contract holds (spec §5/§6: five-asset mapping, no
   // deep emerald + the closer bright mint, the flat
   // indeterminate emerald, and the 14.1 neutral track tokens (light
   // #D9D9D9, dark #505050)
-  for (const tok of ["#177844", "#2DD77C", "#168C50", "#D9D9D9", "#505050"]) {
-    assert.ok(dcss17.includes(tok), `the striped bar must carry its palette token ${tok} (spec §4.2 as revised, DECISIONS #46/#47/#48/#49/#51/#53)`);
+  for (const tok of ["#177844", "#2DD77C", "#22774A", "#32B371", "#D9D9D9", "#505050"]) {
+    assert.ok(dcss17.includes(tok), `the striped bar must carry its palette token ${tok} (spec §4.2 as revised, DECISIONS #46/#47/#48/#49/#51/#53, the muted done pair per the owner's 2026-12-27 report)`);
   }
   // the superseded v2 layers are gone: no wave tile, no reflection sweep,
   // no v2 emerald ramp — the retired 16.1 pushed-apart pair is gone
@@ -531,11 +531,26 @@ console.log("Sound playback contract holds (spec §5/§6: five-asset mapping, no
   // motion within the spec's tuning range (0.8-1.2s), linear
   const dur = parseFloat((dcss17.match(/lpb-stripes ([\d.]+)s linear infinite/) || [])[1]);
   assert.ok(dur >= 0.8 && dur <= 1.2, `the stripe cycle must sit in the spec's 0.8-1.2s range (found ${dur}s)`);
-  // the crawl is scoped to the downloading state and never rides the
-  // indeterminate band (the travelling band IS the signal — flat emerald)
+  // the crawl is scoped to the downloading state; the indeterminate
+  // band is RETIRED (the owner's 2026-12-27 "fake progress" report):
+  // its 30% traveler painted half-track progress in the first blink,
+  // then fell to the real ~0% when the size landed. Unknown size
+  // paints NO fill at all — the status line carries the state — and
+  // the retired flat #168C50 band token is gone with it.
   assert.ok(/\.dlw \.segbar\.run:not\(\.indet\) i \{/.test(dcss17), "the crawl and stripes must be scoped to the determinate run state alone");
-  assert.ok(/\.dlw \.segbar\.run\.indet i \{ background: #168C50; \}/.test(dcss17), "the indeterminate band must stay the flat clean-band idiom (11.3 decision), never striped");
-  assert.ok(/\.dlw \.segbar\.run\.indet i::after \{ content: none; \}/.test(dcss17), "the sheen must not ride the indeterminate band either");
+  assert.ok(/\.dlw \.segbar\.run\.indet i \{ background: none; \}/.test(dcss17), "the retired traveling band must paint nothing — an unknown size never reads as progress (the owner's 2026-12-27 report)");
+  assert.ok(!dcss17.includes("#168C50"), "the retired flat indeterminate emerald #168C50 must be gone");
+  assert.ok(/\.dlw \.segbar\.run\.indet i::after \{ content: none; \}/.test(dcss17), "the sheen must not ride the indeterminate shape either");
+  // done: the muted striped pair (the owner's 2026-12-27 report: "we
+  // can muted our stripped bar (with green) to show it's done, but
+  // show stripes, not solid colors") — the same 150deg 20px
+  // hairline-edge geometry, hue-locked at the run pair's emerald, one
+  // step calmer (2.06:1 vs the run pair's 2.92:1), static, never
+  // animated, never a solid fill
+  const doneRule = (dcss17.match(/\.dlw \.segbar\.done i \{[^}]*\}/) || [""])[0];
+  assert.ok(/#22774A/.test(doneRule) && /#32B371/.test(doneRule) && /150deg/.test(doneRule), "done must carry the muted two-shade striped pair in the 15.1 geometry — never a solid fill");
+  assert.ok(!/animation/.test(doneRule), "done must be static — the crawl never rides the completed fill");
+  assert.ok(/\.dlw \.segbar\.done i::after,/.test(dcss17), "the restrained sheen rides the done stripes like every striped state");
   // no glow anywhere on the fill (spec §4.4: the stripes are the energy):
   // the run fill rule must carry no box-shadow, and the sheet's bar rules
   // must carry no outer glow radii
@@ -568,7 +583,7 @@ console.log("Sound playback contract holds (spec §5/§6: five-asset mapping, no
   assert.ok(/\.dlw \.segbar\.run:not\(\.indet\) i \{ animation: none; \}/.test(rm17), "reduced motion must park the stripe crawl");
   assert.ok(!/background/.test(rm17) && !/content/.test(rm17), "reduced motion must keep the static striped fill and the sheen — static lighting, not motion");
 }
-console.log("Classic striped progress bar contract holds (spec §4-5 with the 18.1 crisp-line calibration: the one-step-closer emerald pair #177844/#2DD77C (2.92:1 — slightly less contrast, per the owner's blur.png review) in the 15.1 150deg stripes at 30deg from horizontal, 20px bands crossed by sub-pixel perpendicular hairline ramps so the lines render sharp — never blurred, never jagged hard stops — one exact 40px horizontal period per 0.8-1.2s linear loop, no glow, model-owned width, the neutral light/dark grey track, indeterminate clean band, amber/red static two-shade families, queued neutral, reduced motion parks the crawl and keeps the pattern — DECISIONS #44/#46/#47/#48/#49/#51/#53)");
+console.log("Classic striped progress bar contract holds (spec §4-5 with the 18.1 crisp-line calibration and the owner's 2026-12-27 report: the run pair #177844/#2DD77C (2.92:1) in the 15.1 150deg stripes at 30deg from horizontal, 20px bands crossed by sub-pixel perpendicular hairline ramps — one exact 40px horizontal period per 0.8-1.2s linear loop, no glow, model-owned width, the neutral light/dark grey track; the unknown-size traveling band RETIRED so a download always begins from 0; done keeps the stripes in the muted pair #22774A/#32B371 (2.06:1), static, never solid; amber/red static two-shade families, queued neutral, reduced motion parks the crawl and keeps the pattern — DECISIONS #44/#46/#47/#48/#49/#51/#53)");
 
 console.log("New download dialog visibility contract holds (spec §3/§4; composer parity per §6)");
 
@@ -947,7 +962,7 @@ console.log("Upstream mirror pack A holds (Session 21 §22: context-menu and \"a
   // mock UI shows the banner. The owner's second report §8: the mock's app
   // version became the REAL one (tauri.conf.json's, preview marker kept) —
   // the pin retired to the new truth, the update fixture re-based above it.
-  assert.ok(mock23.includes('version: "0.13.16 (preview)"'), "the mock's app version must read the real tauri.conf.json version with the preview marker (§8)");
+  assert.ok(mock23.includes('version: "0.13.17 (preview)"'), "the mock's app version must read the real tauri.conf.json version with the preview marker (§8)");
   assert.ok(mock23.includes('version: "0.14.0"'), "the mock's update version must read 0.14.0 — above the app version (Session 23's intent)");
   assert.ok(mock23.includes('"uptodate"') && mock23.includes('"updateerr"'), "the mock must drive the manual check's up-to-date and error outcomes (Session 23)");
   assert.ok(!mock23.includes("harshsinghsv"), "the mock must never point at the original repo (Session 23)");
@@ -1844,12 +1859,12 @@ console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Res
   assert.ok(!/\.rbar\.paused i \{ background: var\(--amber\); \}/.test(css23) && !/\.rbar\.failed i \{ background: var\(--red\); opacity: \.75; \}/.test(css23), "no shared flat state rule may remain (the row forked to stripes)");
   assert.ok(/^\s*\.ins-bar \{ height: 4px; border-radius: 2px; background: var\(--track\);/m.test(css23), "the inspector's .ins-bar keeps its frozen 3.1 geometry (4px, --track)");
   assert.ok(/^\s*\.ins-bar\.failed i \{ background: var\(--red\); opacity: \.75; \}$/m.test(css23), "the inspector's failed state is stated explicitly (it rode the retired shared rule before the fork)");
-  assert.ok(css23.includes(".ins-bar.dl i { box-shadow: 0 0 6px 0 color-mix(in srgb, var(--accent-2) 45%, transparent); }"), "the inspector keeps the soft downloading glow");
+  assert.ok(css23.includes(".ins-bar.dl:not(.indet) i { box-shadow: 0 0 6px 0 color-mix(in srgb, var(--accent-2) 45%, transparent); }"), "the inspector keeps the soft downloading glow, scoped off the retired indeterminate shape");
   // The end-of-sheet guard is the LAST prefers-reduced-motion block in the
   // sheet (earlier single-purpose guards sit inline near their rules).
   const rm23 = css23.slice(css23.lastIndexOf("@media (prefers-reduced-motion: reduce)"));
   assert.ok(/\.row \.rbar\.dl:not\(\.indet\) i \{ animation: none; \}/.test(rm23), "reduced-motion parks the row's striped crawl (the end-of-sheet guard)");
-  assert.ok(/\.ins-bar\.dl i::after \{ content: none; animation: none; \}/.test(rm23), "the guard's sheen/glow rules follow the inspector to its new scope");
+  assert.ok(/\.ins-bar\.dl:not\(\.indet\) i::after \{ content: none; animation: none; \}/.test(rm23), "the guard's sheen/glow rules follow the inspector to its new scope");
   assert.ok(/^\s*\.row \{[^}]*grid-template-columns: 34px minmax\(0, 1fr\) 160px 64px;[^}]*padding: 0 20px 0 20px;/m.test(css23), "the one row geometry: tile / name / the 160px action slot / the 64px % column, the 20px edge padding (the owner's 2026-12-26 more-spacing report supersedes the 16/18px inline-buttons pins)");
   assert.ok(!/^\s*\.row\.with-bar \{ grid-template-columns: /m.test(css23), "the with-bar rows share the base four-column geometry — the pill-gutter column split and its ≤920px starvation override are retired with the pill");
   assert.ok(/^\s*\.row\.with-bar \{ height: auto; min-height: 62px; padding: 6px 20px 7px 20px; \}$/m.test(css23), "the with-bar rows keep the 62px min-height and step to the 20px edge padding");

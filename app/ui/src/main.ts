@@ -2249,7 +2249,7 @@ function tfRenderRows() {
       <span class="tf-status ${fileDone ? "done" : moving ? "active" : "wait"}" title="${fileDone ? "Done" : moving ? "Downloading now" : "Waiting"}">${fileDone ? icon("check") : moving ? icon("arrowDown") : icon("clock")}</span>
       <span class="tf-name" title="${esc(f.path)}" data-size="${sizeTxt}">${esc(f.path)}</span>
       <span class="tf-size">${sizeTxt}</span>
-      <span class="tf-bar${fileDone ? "" : moving ? " dl" : ""}" role="progressbar" aria-label="${esc(f.path)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(pctv)}"><i style="width:${pctv}%"></i></span>
+      <span class="tf-bar${fileDone ? " done" : moving ? " dl" : ""}" role="progressbar" aria-label="${esc(f.path)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(pctv)}"><i style="width:${pctv}%"></i></span>
       <select class="tf-tier" aria-label="Bandwidth priority for ${esc(f.path)}" ${fileDone || itemDone ? "disabled" : ""} title="${tier === 1 ? "downloads first" : tier === 2 ? "waits until the rest finish" : "downloads after High files"}">
         <option value="1"${tier === 1 ? " selected" : ""}>High</option>
         <option value="0"${tier !== 1 && tier !== 2 ? " selected" : ""}>Normal</option>
@@ -2406,9 +2406,10 @@ function tfUpdate() {
     if (bar && f.size) bar.style.width = `${pctv}%`;
     const barEl = el.querySelector(".tf-bar") as HTMLElement | null;
     if (barEl) {
-      // The striped crawl only while the file moves (§4.4); done is
-      // the solid green; a waiting file's fill stands still.
-      barEl.className = `tf-bar${fileDone ? "" : moving ? " dl" : ""}`;
+      // The striped crawl only while the file moves (§4.4); done is the
+      // muted striped pair (the owner's 2026-12-27 report — stripes in a
+      // calmer green, never a solid fill); a waiting file stands still.
+      barEl.className = `tf-bar${fileDone ? " done" : moving ? " dl" : ""}`;
       if (f.size) barEl.setAttribute("aria-valuenow", String(Math.floor(pctv)));
     }
     const sizeEl = el.querySelector(".tf-size") as HTMLElement | null;

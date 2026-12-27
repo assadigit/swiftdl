@@ -138,7 +138,11 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
     inset 0 0 0 1px rgba(0, 0, 0, .18),
     0 0 0 1px rgba(0, 0, 0, .45);
 }
-/* the travelling indeterminate band must stay clipped to the track */
+/* the indeterminate shape is retired with the band (the owner's
+   2026-12-27 "fake progress" report): the 30% traveler painted
+   half-track progress in the first blink, then fell to the real ~0%
+   when the size landed. The clip guard stays — the fill keeps its
+   overflow rule below. */
 .dlw .segbar.indet { overflow: hidden; }
 /* the fill: a pill too, clipping its decorative layers to the real
    filled region; the width keeps coming from the model (styles.css) */
@@ -191,6 +195,7 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
    clipped inside the fill by the pill's own overflow. */
 .dlw .segbar.run:not(.indet) i::after,
 .dlw .segbar.paused i::after,
+.dlw .segbar.done i::after,
 .dlw .segbar.error i::after {
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(180deg, rgba(236, 255, 246, .13), rgba(236, 255, 246, 0) 42%, rgba(0, 0, 0, 0) 72%, rgba(0, 0, 0, .12));
@@ -201,7 +206,14 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
    base emerald, styles.css's indet travel (the :not(.indet) scopes
    above keep the crawl off it), never a glow */
 .dlw .segbar.indet i { box-shadow: none; }
-.dlw .segbar.run.indet i { background: #168C50; }
+/* the indeterminate band is RETIRED (the owner's 2026-12-27 "fake
+   progress" report): its 30% traveler painted half-track progress in
+   the first blink, then the size landed and the fill dropped to the
+   real ~0%. An unknown size paints NO fill at all now — the card's
+   status line ("Connecting…", "Starting…") carries the state, and the
+   first known-size paint reads the real percent from 0. The retired
+   flat clean-band emerald and its ::after guard go with it. */
+.dlw .segbar.run.indet i { background: none; }
 .dlw .segbar.run.indet i::after { content: none; }
 
 /* paused: amber, static (spec §5.4: the stripes may stay as a static
@@ -243,7 +255,21 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
   background-color: #B23F3A;
   background-image: repeating-linear-gradient(150deg, #B23F3A 0 9px, #D75A55 10px, #D75A55 19px, #B23F3A 20px);
 }
-/* done keeps the existing completed treatment (flat --green, styles.css) */
+/* done: the muted striped pair (the owner's 2026-12-27 report: "we can
+   muted our stripped bar (with green) to show it's done, but show
+   stripes, not solid colors") — the same 150deg 20px hairline-edge
+   geometry as the run fill, one step calmer: hue-locked at the same
+   148-149 emerald, saturation 68→56%, lightness 28/51→30/45, stripe
+   contrast 2.92:1 → 2.06:1; static, never animated, never a solid
+   fill. */
+.dlw .segbar.done i {
+  background-color: #22774A;
+  background-image: repeating-linear-gradient(150deg, #22774A 0 9px, #32B371 10px, #32B371 19px, #22774A 20px);
+}
+:root[data-theme="dark"] .dlw .segbar.done i {
+  background-color: #21784A;
+  background-image: repeating-linear-gradient(150deg, #21784A 0 9px, #2FAC6C 10px, #2FAC6C 19px, #21784A 20px);
+}
 
 /* read-only label/value rows (the progress and complete views) */
 .kv { display: grid; grid-template-columns: 92px minmax(0, 1fr); row-gap: 2px; margin-top: 16px; font-size: 12.5px; }
