@@ -4,8 +4,8 @@
 import "./styles.css";
 import { invoke, listen, currentWindow, $ } from "./api";
 import type { Item, Settings, IntegrationStatus, BrowserStatus, Incoming, ProbeInfo, Header, Status, Commands, UpdateInfo, PhoneLink } from "./api";
-import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, styledSelect, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, fmtNextStart, inProgressView, laterView, laterable, unifiedOrder, queuePositions, dropPosition, stepPosition, parkPosition, promotePosition, activeDropPosition, activeStepPosition, pastedLinks, classifyLink, localInputOf, parseLocalInput, shutdownProblem, shutdownHint, shutdownWarningText, countdownText, reviewLabels, compareFiles, ftArtOf, ftArtPath } from "./util";
-import type { Category, FileTypeGroup, QueuePending } from "./util";
+import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, styledSelect, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, fmtNextStart, inProgressView, laterView, laterable, unifiedOrder, queuePositions, dropPosition, stepPosition, parkPosition, promotePosition, activeDropPosition, activeStepPosition, pastedLinks, classifyLink, localInputOf, parseLocalInput, shutdownProblem, shutdownHint, shutdownWarningText, countdownText, reviewLabels, compareFiles, ftArtOf, ftArtPath, toolbarArtPath } from "./util";
+import type { Category, FileTypeGroup, QueuePending, TbArt } from "./util";
 import { pushSample, pruneSamples, windowSamples, windowPeak, WINDOW_MS } from "./history";
 import type { Sample } from "./history";
 import { niceTop, yTicks, X_TICKS_MS, nearestSample, stepSample, tooltipX, tooltipY } from "./chart";
@@ -1011,10 +1011,24 @@ function actions(it: Item) {
 // row without waiting for the next download tick.
 const rowTheme = (): "light" | "dark" => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 let tileTheme = rowTheme();
+// Toolbar-refinement Session 03: the eight squares' artwork re-points on
+// the same flip — one refresh walks every data-art image (the strip's
+// eight squares and Clear List's quiet chip), the same never-invert rule
+// the rows follow (the pack ships separately-tuned light/dark exports;
+// neither is a recolor of the other). Boot calls it once as well:
+// theme.ts lands data-theme before this module runs, so a dark cold start
+// must correct the static light-* srcs immediately.
+function refreshToolbarArt() {
+  document.querySelectorAll<HTMLImageElement>(".t-art, .t-clear-art").forEach((img) => {
+    const art = img.dataset.art as TbArt | undefined;
+    if (art) img.src = toolbarArtPath(art, rowTheme());
+  });
+}
 new MutationObserver(() => {
   const next = rowTheme();
   if (next === tileTheme) return;
   tileTheme = next;
+  refreshToolbarArt();
   rowEls.forEach((el, id) => {
     const it = byId(id);
     if (!it) return;
@@ -2637,6 +2651,58 @@ qClear.onclick = () => askClearCompleted(state.items.filter((i) => i.status === 
 qBtn.start.onclick = () => runQueue("start");
 qBtn.pause.onclick = () => runQueue("pause");
 qBtn.resume.onclick = () => runQueue("resume");
+// Toolbar-refinement Session 03 — the four new squares. Each is an entry
+// point to an EXISTING surface (the exit gate's "wired to existing actions
+// where available"): Scheduler opens the Settings→Queue schedule controls
+// (start-at + daily window — the audit's Session 05 map names this exact
+// destination); Speed Limiter opens the same limitEntries menu the Network
+// card's chip opens (one settings store, one source of truth); After
+// Downloads opens the existing "When all downloads finish" control in the
+// same tab until its popover arrives in Session 06. Open Folder gets no
+// wiring this session: the per-item open_folder command is NOT the intended
+// semantics (the pack pins the default download directory), and its own
+// safe open_default_folder command is Session 07's single backend addition —
+// so the button ships present-but-disabled with a truthful tooltip rather
+// than faking the wrong behavior.
+$("btn-q-sched").onclick = () => openSettings("queue");
+$("btn-q-after").onclick = () => openSettings("queue");
+$("btn-q-limit").onclick = (e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); showMenu(r.left, r.bottom + 6, limitEntries(), false, e.currentTarget as HTMLElement); };
+// The strip's keyboard contract (TECHNICAL-BEHAVIOR "Responsive
+// scrolling"): Tab order stays natural (the buttons are real buttons),
+// arrow keys walk the row the ARIA toolbar pattern asks for, and focus
+// centers the button inside the strip — so a keyboard user reaches the
+// off-screen squares. The walk skips disabled squares (they cannot take
+// focus) but never removes them from the order.
+const stripBtns = () => [...document.querySelectorAll<HTMLButtonElement>(".t-strip .t-btn")];
+$("t-strip").addEventListener("keydown", (e) => {
+  const k = e.key;
+  if (k !== "ArrowRight" && k !== "ArrowLeft" && k !== "Home" && k !== "End") return;
+  const btns = stripBtns().filter((b) => !b.disabled);
+  if (!btns.length) return;
+  e.preventDefault();
+  const focused = btns.indexOf(document.activeElement as HTMLButtonElement);
+  const next = k === "Home" ? btns[0]
+    : k === "End" ? btns[btns.length - 1]
+    : k === "ArrowRight" ? btns[Math.min(btns.length - 1, focused + 1)]
+    : btns[Math.max(0, focused - 1)];
+  next?.focus();
+});
+$("t-strip").addEventListener("focusin", (e) => {
+  const b = target(e).closest<HTMLElement>(".t-btn");
+  if (b) b.scrollIntoView({ block: "nearest", inline: "center" });
+});
+// The strip's scroll affordance: can-l/can-r fade whichever edge still has
+// content beyond it (styles.css), updated on every scroll, on resize and
+// once at boot — so a constrained window shows it scrolls, and the fade
+// clears as the strip reaches either end.
+const updateStripFade = () => {
+  const s = $("t-strip");
+  const max = s.scrollWidth - s.clientWidth - 1;
+  s.classList.toggle("can-l", s.scrollLeft > 1);
+  s.classList.toggle("can-r", s.scrollLeft < max);
+};
+$("t-strip").addEventListener("scroll", updateStripFade, { passive: true });
+addEventListener("resize", updateStripFade);
 $("btn-add").onclick = $("empty-add").onclick = () => openComposer();
 $("btn-palette").onclick = () => openPalette();
 $("btn-settings").onclick = () => openSettings();
@@ -4309,6 +4375,11 @@ async function boot() {
   const s = await invoke("get_state");
   state.settings = s.settings;
   window.setTheme(s.settings.theme);
+  // Toolbar-refinement Session 03: correct the toolbar squares' artwork to
+  // the resolved theme on cold start (see refreshToolbarArt above), and
+  // set the strip's scroll affordance for the opening width.
+  refreshToolbarArt();
+  updateStripFade();
   applyScale(s.settings.uiScale);
   state.pending = s.pending;
   state.version = s.version;

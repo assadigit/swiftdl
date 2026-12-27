@@ -1,0 +1,130 @@
+{
+ "btns": [
+  {
+   "id": "btn-q-add",
+   "x": 256,
+   "right": 346,
+   "w": 90,
+   "h": 90
+  },
+  {
+   "id": "btn-q-start",
+   "x": 386,
+   "right": 476,
+   "w": 90,
+   "h": 90
+  },
+  {
+   "id": "btn-q-pause",
+   "x": 486,
+   "right": 576,
+   "w": 90,
+   "h": 90
+  },
+  {
+   "id": "btn-q-resume",
+   "x": 586,
+   "right": 676,
+   "w": 90,
+   "h": 90
+  },
+  {
+   "id": "btn-q-sched",
+   "x": 716,
+   "right": 806,
+   "w": 90,
+   "h": 90
+  },
+  {
+   "id": "btn-q-limit",
+   "x": 816,
+   "right": 906,
+   "w": 90,
+   "h": 90
+  },
+  {
+   "id": "btn-q-after",
+   "x": 916,
+   "right": 1006,
+   "w": 90,
+   "h": 90
+  },
+  {
+   "id": "btn-q-folder",
+   "x": 1016,
+   "right": 1106,
+   "w": 90,
+   "h": 90
+  }
+ ],
+ "gaps": {
+  "btn-q-add → btn-q-start": 40,
+  "btn-q-start → btn-q-pause": 10,
+  "btn-q-pause → btn-q-resume": 10,
+  "btn-q-resume → btn-q-sched": 40,
+  "btn-q-sched → btn-q-limit": 10,
+  "btn-q-limit → btn-q-after": 10,
+  "btn-q-after → btn-q-folder": 10
+ },
+ "strip": {
+  "x": 256,
+  "right": 954.2,
+  "w": 698.2,
+  "h": 95,
+  "client": 698,
+  "scroll": 850,
+  "left": 0,
+  "classes": "t-strip can-r"
+ },
+ "mask": "linear-gradient(90deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) calc(100% - 28px), rgba(0, 0, 0, 0))",
+ "clear": {
+  "x": 977.2,
+  "right": 1078,
+  "w": 100.8,
+  "h": 30
+ },
+ "end": {
+  "x": 966.2,
+  "right": 1078,
+  "w": 111.8,
+  "h": 56
+ },
+ "overlap": [
+  {
+   "id": "btn-q-add",
+   "clearOverlapX": false
+  },
+  {
+   "id": "btn-q-start",
+   "clearOverlapX": false
+  },
+  {
+   "id": "btn-q-pause",
+   "clearOverlapX": false
+  },
+  {
+   "id": "btn-q-resume",
+   "clearOverlapX": false
+  },
+  {
+   "id": "btn-q-sched",
+   "clearOverlapX": false
+  },
+  {
+   "id": "btn-q-limit",
+   "clearOverlapX": false
+  },
+  {
+   "id": "btn-q-after",
+   "clearOverlapX": true
+  },
+  {
+   "id": "btn-q-folder",
+   "clearOverlapX": true
+  }
+ ],
+ "scrolledToEnd": {
+  "left": 152,
+  "classes": "t-strip can-l"
+ }
+}

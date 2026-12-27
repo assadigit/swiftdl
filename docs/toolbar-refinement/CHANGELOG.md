@@ -8,6 +8,35 @@ Changelog.
 
 ## [Unreleased] — Toolbar refinement
 
+### Session 03 — Eight-button toolbar foundation (2026-12-28)
+
+#### Added
+- **The eight square actions** (`app/ui/index.html` + `styles.css`): New Download, Start Queue, Pause Queue, Resume Queue, Scheduler, Speed Limiter, After Downloads, Open Folder — in the locked order, one 90×90 px geometry (`--t-size`/`--t-radius`, radius 10) shared by all eight, the pack's theme-aware SVG artwork (30 px icon box) above a 12 px two-line label band, grouped by spacing alone (10 px intra-gap, 40 px group boundaries via `.t-gap` spacers), New Download the only filled emerald (the app's own CTA gradient family), the other seven on subtle neutral surfaces (hairline ring + 1 px lift, per-theme `--t-lift`) with the hover/pressed/disabled/focus ladder.
+- **Clear List separate and quieter**: a small quiet chip (30 px, muted, thin ring, the pack's clear-list artwork) after a 1 px divider, pinned outside the strip so it stays visible at every width — never a ninth square; Session 14's confirm semantics unchanged.
+- **The two-row header**: `.h-top` carries the title, the compact aggregate activity chip beside it (the four-state selector's slot — its pure Idle/Downloading/Paused/Waiting logic lands in Session 04), Search and the native window controls; the eight-action strip scrolls horizontally beneath it (`overflow-x: auto`, edge fades via `can-l`/`can-r` mask classes updated on scroll/resize/boot). The superseded ≥1650px one-row and ≤960px icon-only media queries are retired (MASTER-SPEC responsive rules supersede them).
+- **Keyboard + tooltip contract**: the strip carries `role="toolbar"` with arrow/Home/End walking the enabled squares (disabled squares skipped, never removed), focus recenters the square inside the strip (`scrollIntoView`), tooltips on every action, accessible names on all controls, `aria-keyshortcuts` on New Download.
+- **Toolbar artwork plumbing**: `toolbarArtPath(art, theme)` in `util.ts` (the `ftArtPath` sibling — theme-paired SVG paths, never an inversion) + `refreshToolbarArt()` at boot and on every `data-theme` flip (the Session 02 row-artwork pattern extended).
+- **Wiring, existing actions only**: Scheduler and After Downloads open Settings→Queue (the existing schedule controls / "When all downloads finish" seg); Speed Limiter opens the same `limitEntries()` menu the Network card chip opens (one settings store); Open Folder ships present-but-disabled until Session 07's `open_default_folder` command — never a per-file open the pack rejects. Start/Pause/Resume keep the exact `runQueue()` command paths; Clear List keeps `askClearCompleted`.
+- `tools/test_toolbar.cjs` — the toolbar contract (part of `npm run check`): DOM order/labels/aria/artwork keys, geometry tokens (88–92/radius 9–11), size parity by construction, state ladder, scroll + fade, wiring, forbidden-action list, the `?winctrls` knob.
+- `?winctrls=1` mock knob — the QA capture path paints the native window controls into browser captures (the real shell always shows them; this sandbox cannot run the Tauri shell; the `?rows=filetypes` precedent).
+- QA tooling: `scripts/qa-session-03.mjs` (156 runtime checks across 1600/1366/1100 × light/dark + the 11-capture set), `scripts/s03-pixel-proof.mjs` (objective pixel disproof pack), `scripts/s03-narrow-proof.mjs` (narrow geometry + the scrolled-to-end capture), `scripts/vlm-session-03.mjs` (the gate runner). Evidence: `qa/session-03/` (13 captures + geometry JSONs + `pixel-proof.txt` + `test-results.json`) and `qa/vlm/vlm-s03-*` (20 raw model runs across 3 rounds + the zoom disproof).
+
+#### Changed
+- `tools/test_download_dialog.cjs` §18: the block's still-valid behavioral asserts are kept verbatim (order, no-Stop-queue, tooltips, aria names, palette sync, authority-derived enablement, status colors, live region); the superseded geometry asserts (two-level wrap, 1650px single row, ≤960px icon-only, `.h-qsep`, `.q-btn` scale/color rules) are replaced with the Session 03 strip equivalents, each with a documented note — the Session 02 single-superseded-assert precedent, extended to the block the pack itself supersedes.
+- The aggregate status chip moved from the toolbar row to the header title row (`.h-top`); its markup, states, live region and `renderQueue()` logic are unchanged — Session 04 replaces its internals with the four-state selector in this slot.
+
+#### Fixed
+- None beyond the above (no bug fixes).
+
+#### Tests
+- `npm run check` (app): **PASS** — 170/170 pre-existing contract asserts + browser-offer + icon-family + the new toolbar contract (order, geometry, parity, states, wiring, no forbidden actions).
+- `npm run build` (app): **PASS** — 664–785 ms across the session's runs.
+- `node scripts/qa-session-03.mjs`: **PASS** — 156/156 runtime checks: DOM order at every width/theme, all eight exactly 90.0×90.0 (parity by measurement), radius 10, New Download the sole gradient fill, artwork loads + serves the resolved theme, labels intact (≤2 lines, no spill), wide widths hold the row without scrolling (1600/1366), 1100 scrolls (and only then), zero page overflow, the last square scrolls fully into view with no clipped label, Clear List visible and outside the strip at every width, the chip on the title row before Search, tab order walks the enabled squares in DOM order, Enter activates (composer opens), ArrowRight/End walk + land correctly, focus recenters into the strip.
+- `cargo test --workspace`: not run — zero Rust files changed this session (UI/tests/docs only) and cargo is not installed in this sandbox; the recorded Session 01 baseline (190/0/12, exit 0) remains the authoritative reference.
+
+#### Visual QA
+- The VLM gate executed with the real `z-ai vision` (GLM vision) model — 20 runs across three rounds plus the counted zoom-pair disproof; raw JSON in `qa/vlm/`. The gate drove four real fixes (grouping widened to the concept's 40 px rhythm; the scroll-edge fade affordance; Clear List's elev surface; the `?winctrls` capture knob), after which the crop-dark comparison returned **PASS 9.3/10 "No Critical or Major deviations"** and dark-full **PASS 8.7**. The remaining flagged claims are each recorded with objective disproofs (DOM 90.0×90.0 exact at three widths × two themes; the model's own 3× zoom count ~91×90 within band; the Off artwork's cool (138,151,165) strokes vs the "amber" claim; the impossible-popover region in a 162 px crop; the 23 px panel gap where "occlusion" was claimed) or with locked-decision citations (Resume Queue's state-driven disable; scroll-at-1100; Clear List pinned). Full report: `VLM-REVIEW-SESSION-03.md`.
+
 ### Session 02 — Custom icon integration and token mapping (2026-12-28)
 
 #### Added

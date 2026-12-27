@@ -1,0 +1,797 @@
+{
+  "runtime": [
+    {
+      "ok": true,
+      "label": "light @1600: DOM order is the locked eight",
+      "extra": "btn-q-add,btn-q-start,btn-q-pause,btn-q-resume,btn-q-sched,btn-q-limit,btn-q-after,btn-q-folder"
+    },
+    {
+      "ok": true,
+      "label": "light @1600: all eight squares share one size",
+      "extra": "90.0 × 90.0"
+    },
+    {
+      "ok": true,
+      "label": "light @1600: the square is 88–92 px",
+      "extra": "90.0×90.0"
+    },
+    {
+      "ok": true,
+      "label": "light @1600: one radius for all eight",
+      "extra": "10"
+    },
+    {
+      "ok": true,
+      "label": "light @1600: radius 9–11 px",
+      "extra": "10"
+    },
+    {
+      "ok": true,
+      "label": "light @1600: one baseline row (equal y)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1600: New Download fills emerald (gradient)",
+      "extra": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "ok": true,
+      "label": "light @1600: the other seven keep neutral surfaces",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1600: all eight artwork images load",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1600: artwork serves the resolved theme",
+      "extra": "icons/toolbar/svg/light-new-download.svg"
+    },
+    {
+      "ok": true,
+      "label": "light @1600: labels render inside the square (≤2 lines, no width spill)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1600: every square keeps its label",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1600: wide width holds all eight without scrolling",
+      "extra": "scroll 1198 vs client 1198"
+    },
+    {
+      "ok": true,
+      "label": "light @1600: no page-level horizontal overflow",
+      "extra": "doc 1600 vs win 1600"
+    },
+    {
+      "ok": true,
+      "label": "light @1600: the last square scrolls fully into view",
+      "extra": "{\"stripR\":{\"right\":1454.203125,\"left\":256},\"folder\":{\"right\":1106,\"left\":1016},\"label\":{\"right\":1100,\"left\":1022}}"
+    },
+    {
+      "ok": true,
+      "label": "light @1600: no label clipped at the strip edge",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1600: Clear List stays the quiet chip (short vs square), visible",
+      "extra": "101x30px"
+    },
+    {
+      "ok": true,
+      "label": "light @1600: Clear List sits outside the strip",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1600: Clear List never clips the viewport",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1600: the activity chip rides the title row",
+      "extra": "{\"cb\":40.6875,\"st\":64}"
+    },
+    {
+      "ok": true,
+      "label": "light @1600: chip before Search",
+      "extra": "{\"cr\":610.234375,\"sl\":1251}"
+    },
+    {
+      "ok": true,
+      "label": "light @1600: tab order walks the enabled squares in DOM order",
+      "extra": "btn-palette → btn-add → nav-item on → nav-item  → nav-item  → nav-item  → nav-item  → nav-sec  → nav-item  → nav-item  → nav-item  → nav-item  → nav-item  → nav-item  → nav-item  → limit-btn → btn-settings → h-search-input → w-min → w-max → w-close → btn-q-add → btn-q-start → btn-q-pause → btn-q-sched → btn-q-limit → btn-q-after"
+    },
+    {
+      "ok": true,
+      "label": "light @1600: Enter on New Download opens the composer",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1600: ArrowRight walks to the next enabled square",
+      "extra": "btn-q-start"
+    },
+    {
+      "ok": true,
+      "label": "light @1600: End lands on the strip's last enabled square",
+      "extra": "btn-q-after"
+    },
+    {
+      "ok": true,
+      "label": "light @1600: focus recenters the square inside the strip",
+      "extra": "{\"left\":660,\"client\":1198,\"w\":90}"
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: DOM order is the locked eight",
+      "extra": "btn-q-add,btn-q-start,btn-q-pause,btn-q-resume,btn-q-sched,btn-q-limit,btn-q-after,btn-q-folder"
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: all eight squares share one size",
+      "extra": "90.0 × 90.0"
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: the square is 88–92 px",
+      "extra": "90.0×90.0"
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: one radius for all eight",
+      "extra": "10"
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: radius 9–11 px",
+      "extra": "10"
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: one baseline row (equal y)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: New Download fills emerald (gradient)",
+      "extra": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: the other seven keep neutral surfaces",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: all eight artwork images load",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: artwork serves the resolved theme",
+      "extra": "icons/toolbar/svg/dark-new-download.svg"
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: labels render inside the square (≤2 lines, no width spill)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: every square keeps its label",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: wide width holds all eight without scrolling",
+      "extra": "scroll 1198 vs client 1198"
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: no page-level horizontal overflow",
+      "extra": "doc 1600 vs win 1600"
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: the last square scrolls fully into view",
+      "extra": "{\"stripR\":{\"right\":1454.203125,\"left\":256},\"folder\":{\"right\":1106,\"left\":1016},\"label\":{\"right\":1100,\"left\":1022}}"
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: no label clipped at the strip edge",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: Clear List stays the quiet chip (short vs square), visible",
+      "extra": "101x30px"
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: Clear List sits outside the strip",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: Clear List never clips the viewport",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: the activity chip rides the title row",
+      "extra": "{\"cb\":40.6875,\"st\":64}"
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: chip before Search",
+      "extra": "{\"cr\":610.234375,\"sl\":1251}"
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: tab order walks the enabled squares in DOM order",
+      "extra": "btn-palette → btn-add → nav-item on → nav-item  → nav-item  → nav-item  → nav-item  → nav-sec  → nav-item  → nav-item  → nav-item  → nav-item  → nav-item  → nav-item  → nav-item  → limit-btn → btn-settings → h-search-input → w-min → w-max → w-close → btn-q-add → btn-q-start → btn-q-pause → btn-q-sched → btn-q-limit → btn-q-after"
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: Enter on New Download opens the composer",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: ArrowRight walks to the next enabled square",
+      "extra": "btn-q-start"
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: End lands on the strip's last enabled square",
+      "extra": "btn-q-after"
+    },
+    {
+      "ok": true,
+      "label": "dark @1600: focus recenters the square inside the strip",
+      "extra": "{\"left\":660,\"client\":1198,\"w\":90}"
+    },
+    {
+      "ok": true,
+      "label": "light @1366: DOM order is the locked eight",
+      "extra": "btn-q-add,btn-q-start,btn-q-pause,btn-q-resume,btn-q-sched,btn-q-limit,btn-q-after,btn-q-folder"
+    },
+    {
+      "ok": true,
+      "label": "light @1366: all eight squares share one size",
+      "extra": "90.0 × 90.0"
+    },
+    {
+      "ok": true,
+      "label": "light @1366: the square is 88–92 px",
+      "extra": "90.0×90.0"
+    },
+    {
+      "ok": true,
+      "label": "light @1366: one radius for all eight",
+      "extra": "10"
+    },
+    {
+      "ok": true,
+      "label": "light @1366: radius 9–11 px",
+      "extra": "10"
+    },
+    {
+      "ok": true,
+      "label": "light @1366: one baseline row (equal y)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1366: New Download fills emerald (gradient)",
+      "extra": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "ok": true,
+      "label": "light @1366: the other seven keep neutral surfaces",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1366: all eight artwork images load",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1366: artwork serves the resolved theme",
+      "extra": "icons/toolbar/svg/light-new-download.svg"
+    },
+    {
+      "ok": true,
+      "label": "light @1366: labels render inside the square (≤2 lines, no width spill)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1366: every square keeps its label",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1366: wide width holds all eight without scrolling",
+      "extra": "scroll 964 vs client 964"
+    },
+    {
+      "ok": true,
+      "label": "light @1366: no page-level horizontal overflow",
+      "extra": "doc 1366 vs win 1366"
+    },
+    {
+      "ok": true,
+      "label": "light @1366: the last square scrolls fully into view",
+      "extra": "{\"stripR\":{\"right\":1220.203125,\"left\":256},\"folder\":{\"right\":1106,\"left\":1016},\"label\":{\"right\":1100,\"left\":1022}}"
+    },
+    {
+      "ok": true,
+      "label": "light @1366: no label clipped at the strip edge",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1366: Clear List stays the quiet chip (short vs square), visible",
+      "extra": "101x30px"
+    },
+    {
+      "ok": true,
+      "label": "light @1366: Clear List sits outside the strip",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1366: Clear List never clips the viewport",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1366: the activity chip rides the title row",
+      "extra": "{\"cb\":40.6875,\"st\":64}"
+    },
+    {
+      "ok": true,
+      "label": "light @1366: chip before Search",
+      "extra": "{\"cr\":610.234375,\"sl\":1017}"
+    },
+    {
+      "ok": true,
+      "label": "light @1366: tab order walks the enabled squares in DOM order",
+      "extra": "btn-palette → btn-add → nav-item on → nav-item  → nav-item  → nav-item  → nav-item  → nav-sec  → nav-item  → nav-item  → nav-item  → nav-item  → nav-item  → nav-item  → nav-item  → limit-btn → btn-settings → h-search-input → w-min → w-max → w-close → btn-q-add → btn-q-start → btn-q-pause → btn-q-sched → btn-q-limit → btn-q-after"
+    },
+    {
+      "ok": true,
+      "label": "light @1366: Enter on New Download opens the composer",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1366: ArrowRight walks to the next enabled square",
+      "extra": "btn-q-start"
+    },
+    {
+      "ok": true,
+      "label": "light @1366: End lands on the strip's last enabled square",
+      "extra": "btn-q-after"
+    },
+    {
+      "ok": true,
+      "label": "light @1366: focus recenters the square inside the strip",
+      "extra": "{\"left\":660,\"client\":964,\"w\":90}"
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: DOM order is the locked eight",
+      "extra": "btn-q-add,btn-q-start,btn-q-pause,btn-q-resume,btn-q-sched,btn-q-limit,btn-q-after,btn-q-folder"
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: all eight squares share one size",
+      "extra": "90.0 × 90.0"
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: the square is 88–92 px",
+      "extra": "90.0×90.0"
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: one radius for all eight",
+      "extra": "10"
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: radius 9–11 px",
+      "extra": "10"
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: one baseline row (equal y)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: New Download fills emerald (gradient)",
+      "extra": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: the other seven keep neutral surfaces",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: all eight artwork images load",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: artwork serves the resolved theme",
+      "extra": "icons/toolbar/svg/dark-new-download.svg"
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: labels render inside the square (≤2 lines, no width spill)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: every square keeps its label",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: wide width holds all eight without scrolling",
+      "extra": "scroll 964 vs client 964"
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: no page-level horizontal overflow",
+      "extra": "doc 1366 vs win 1366"
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: the last square scrolls fully into view",
+      "extra": "{\"stripR\":{\"right\":1220.203125,\"left\":256},\"folder\":{\"right\":1106,\"left\":1016},\"label\":{\"right\":1100,\"left\":1022}}"
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: no label clipped at the strip edge",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: Clear List stays the quiet chip (short vs square), visible",
+      "extra": "101x30px"
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: Clear List sits outside the strip",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: Clear List never clips the viewport",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: the activity chip rides the title row",
+      "extra": "{\"cb\":40.6875,\"st\":64}"
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: chip before Search",
+      "extra": "{\"cr\":610.234375,\"sl\":1017}"
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: tab order walks the enabled squares in DOM order",
+      "extra": "btn-palette → btn-add → nav-item on → nav-item  → nav-item  → nav-item  → nav-item  → nav-sec  → nav-item  → nav-item  → nav-item  → nav-item  → nav-item  → nav-item  → nav-item  → limit-btn → btn-settings → h-search-input → w-min → w-max → w-close → btn-q-add → btn-q-start → btn-q-pause → btn-q-sched → btn-q-limit → btn-q-after"
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: Enter on New Download opens the composer",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: ArrowRight walks to the next enabled square",
+      "extra": "btn-q-start"
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: End lands on the strip's last enabled square",
+      "extra": "btn-q-after"
+    },
+    {
+      "ok": true,
+      "label": "dark @1366: focus recenters the square inside the strip",
+      "extra": "{\"left\":660,\"client\":964,\"w\":90}"
+    },
+    {
+      "ok": true,
+      "label": "light @1100: DOM order is the locked eight",
+      "extra": "btn-q-add,btn-q-start,btn-q-pause,btn-q-resume,btn-q-sched,btn-q-limit,btn-q-after,btn-q-folder"
+    },
+    {
+      "ok": true,
+      "label": "light @1100: all eight squares share one size",
+      "extra": "90.0 × 90.0"
+    },
+    {
+      "ok": true,
+      "label": "light @1100: the square is 88–92 px",
+      "extra": "90.0×90.0"
+    },
+    {
+      "ok": true,
+      "label": "light @1100: one radius for all eight",
+      "extra": "10"
+    },
+    {
+      "ok": true,
+      "label": "light @1100: radius 9–11 px",
+      "extra": "10"
+    },
+    {
+      "ok": true,
+      "label": "light @1100: one baseline row (equal y)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1100: New Download fills emerald (gradient)",
+      "extra": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "ok": true,
+      "label": "light @1100: the other seven keep neutral surfaces",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1100: all eight artwork images load",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1100: artwork serves the resolved theme",
+      "extra": "icons/toolbar/svg/light-new-download.svg"
+    },
+    {
+      "ok": true,
+      "label": "light @1100: labels render inside the square (≤2 lines, no width spill)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1100: every square keeps its label",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1100: constrained width scrolls the strip",
+      "extra": "scroll 850 vs client 698"
+    },
+    {
+      "ok": true,
+      "label": "light @1100: no page-level horizontal overflow",
+      "extra": "doc 1100 vs win 1100"
+    },
+    {
+      "ok": true,
+      "label": "light @1100: the last square scrolls fully into view",
+      "extra": "{\"stripR\":{\"right\":954.203125,\"left\":256},\"folder\":{\"right\":954,\"left\":864},\"label\":{\"right\":948,\"left\":870}}"
+    },
+    {
+      "ok": true,
+      "label": "light @1100: no label clipped at the strip edge",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1100: Clear List stays the quiet chip (short vs square), visible",
+      "extra": "101x30px"
+    },
+    {
+      "ok": true,
+      "label": "light @1100: Clear List sits outside the strip",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1100: Clear List never clips the viewport",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1100: the activity chip rides the title row",
+      "extra": "{\"cb\":40.6875,\"st\":64}"
+    },
+    {
+      "ok": true,
+      "label": "light @1100: chip before Search",
+      "extra": "{\"cr\":610.234375,\"sl\":751}"
+    },
+    {
+      "ok": true,
+      "label": "light @1100: tab order walks the enabled squares in DOM order",
+      "extra": "btn-palette → btn-add → nav-item on → nav-item  → nav-item  → nav-item  → nav-item  → nav-sec  → nav-item  → nav-item  → nav-item  → nav-item  → nav-item  → nav-item  → nav-item  → limit-btn → btn-settings → h-search-input → w-min → w-max → w-close → btn-q-add → btn-q-start → btn-q-pause → btn-q-sched → btn-q-limit → btn-q-after"
+    },
+    {
+      "ok": true,
+      "label": "light @1100: Enter on New Download opens the composer",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light @1100: ArrowRight walks to the next enabled square",
+      "extra": "btn-q-start"
+    },
+    {
+      "ok": true,
+      "label": "light @1100: End lands on the strip's last enabled square",
+      "extra": "btn-q-after"
+    },
+    {
+      "ok": true,
+      "label": "light @1100: focus recenters the square inside the strip",
+      "extra": "{\"left\":508,\"client\":698,\"w\":90}"
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: DOM order is the locked eight",
+      "extra": "btn-q-add,btn-q-start,btn-q-pause,btn-q-resume,btn-q-sched,btn-q-limit,btn-q-after,btn-q-folder"
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: all eight squares share one size",
+      "extra": "90.0 × 90.0"
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: the square is 88–92 px",
+      "extra": "90.0×90.0"
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: one radius for all eight",
+      "extra": "10"
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: radius 9–11 px",
+      "extra": "10"
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: one baseline row (equal y)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: New Download fills emerald (gradient)",
+      "extra": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: the other seven keep neutral surfaces",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: all eight artwork images load",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: artwork serves the resolved theme",
+      "extra": "icons/toolbar/svg/dark-new-download.svg"
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: labels render inside the square (≤2 lines, no width spill)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: every square keeps its label",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: constrained width scrolls the strip",
+      "extra": "scroll 850 vs client 698"
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: no page-level horizontal overflow",
+      "extra": "doc 1100 vs win 1100"
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: the last square scrolls fully into view",
+      "extra": "{\"stripR\":{\"right\":954.203125,\"left\":256},\"folder\":{\"right\":954,\"left\":864},\"label\":{\"right\":948,\"left\":870}}"
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: no label clipped at the strip edge",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: Clear List stays the quiet chip (short vs square), visible",
+      "extra": "101x30px"
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: Clear List sits outside the strip",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: Clear List never clips the viewport",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: the activity chip rides the title row",
+      "extra": "{\"cb\":40.6875,\"st\":64}"
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: chip before Search",
+      "extra": "{\"cr\":610.234375,\"sl\":751}"
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: tab order walks the enabled squares in DOM order",
+      "extra": "btn-palette → btn-add → nav-item on → nav-item  → nav-item  → nav-item  → nav-item  → nav-sec  → nav-item  → nav-item  → nav-item  → nav-item  → nav-item  → nav-item  → nav-item  → limit-btn → btn-settings → h-search-input → w-min → w-max → w-close → btn-q-add → btn-q-start → btn-q-pause → btn-q-sched → btn-q-limit → btn-q-after"
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: Enter on New Download opens the composer",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: ArrowRight walks to the next enabled square",
+      "extra": "btn-q-start"
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: End lands on the strip's last enabled square",
+      "extra": "btn-q-after"
+    },
+    {
+      "ok": true,
+      "label": "dark @1100: focus recenters the square inside the strip",
+      "extra": "{\"left\":508,\"client\":698,\"w\":90}"
+    }
+  ],
+  "captures": [
+    "01-light-1600x1000-populated.png",
+    "02-dark-1600x1000-populated.png",
+    "03-light-1600x1000-idle-empty.png",
+    "04-dark-1600x1000-idle-empty.png",
+    "05-light-1100x850-populated.png",
+    "06-dark-1100x850-populated.png",
+    "07-light-1100x850-idle-empty.png",
+    "08-dark-1100x850-idle-empty.png",
+    "09-toolbar-crop-light-1600.png",
+    "10-toolbar-crop-dark-1600.png",
+    "11-focus-ring-light-1600.png"
+  ]
+}

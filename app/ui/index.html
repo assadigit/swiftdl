@@ -51,24 +51,17 @@
     <!-- Main card -->
     <main class="main">
       <header class="header" data-tauri-drag-region>
-        <div class="h-title" data-tauri-drag-region><span class="h-icon" id="h-icon"></span><span id="h-name">All downloads</span><span class="h-count" id="h-count"></span></div>
-        <!-- Session 2 (queue-control pack, spec §3.1): the four-command
-             toolbar — New download plus the three always-visible queue
-             commands and the aggregate status. One row with the title and
-             Search on wide windows; wraps to a second level when the window
-             is narrower (Search stays on the title row); icon-only with
-             tooltips and accessible names at the narrowest widths. Never an
-             overflow menu, never a Stop queue command. The view-scoped
-             Pause all / Resume all bulk buttons that lived here are retired
-             (docs/swiftdl-plus/DECISIONS.md #67): the queue commands own
-             the header, and per-item bulk pause/resume stays available in
-             the command palette, the selection menu and the row actions. -->
-        <div class="h-queue" id="h-queue" data-tauri-drag-region>
-          <button class="btn primary sm q-btn" id="btn-q-add" title="New download (Ctrl N)" aria-label="New download"><i data-icon="compose"></i><span class="q-label">New download</span></button>
-          <button class="ghost-btn q-btn" id="btn-q-start" disabled title="Start the queue — waiting and Download later downloads" aria-label="Start queue"><i data-icon="play"></i><span class="q-label">Start queue</span></button>
-          <button class="ghost-btn q-btn" id="btn-q-pause" disabled title="Pause all active downloads and hold the queue" aria-label="Pause queue"><i data-icon="pause"></i><span class="q-label">Pause queue</span></button>
-          <button class="ghost-btn q-btn" id="btn-q-resume" disabled title="Release the manual queue hold; schedule still applies" aria-label="Resume queue"><i data-icon="play"></i><span class="q-label">Resume queue</span></button>
-          <span class="h-qsep" aria-hidden="true"></span>
+        <!-- Toolbar-refinement Session 03 (MASTER-SPEC "Required final
+             surface"): the header is one title row — page title, the
+             compact aggregate activity status (the Session 2/14 chip,
+             moved beside the title; the four-state selector the pack
+             locks arrives in Session 04 inside this same slot), Search
+             and the native window controls. The eight square actions
+             then live on their own toolbar row beneath it, so the title
+             row never wraps and the toolbar never trades labels for
+             icon-only pills: it scrolls (the strip below). -->
+        <div class="h-top" data-tauri-drag-region>
+          <div class="h-title" data-tauri-drag-region><span class="h-icon" id="h-icon"></span><span id="h-name">All downloads</span><span class="h-count" id="h-count"></span></div>
           <span class="q-status idle" id="q-status">
             <span class="q-dot" id="q-dot" aria-hidden="true"></span>
             <!-- Session 14 (the owner's ask): the idle chip sleeps — a grey
@@ -80,14 +73,96 @@
             <span class="q-clock" id="q-clock" aria-hidden="true" hidden></span>
             <span id="q-text">Idle</span>
           </span>
-          <!-- Session 14 (the owner's ask, the c.png rectangle at the far
-               right of the queue row): Clear list — one command that
-               removes every completed download from the list in a single
-               confirm. The downloaded files stay on disk unless "Also
-               delete the file from disk" is ticked in the dialog; the
-               button disables while nothing is completed (the same
-               can-it-act rule the three queue commands follow). -->
-          <button class="ghost-btn q-btn q-clear" id="btn-q-clear" disabled title="Clear completed downloads from the list — the files stay on disk" aria-label="Clear list"><i data-icon="trash"></i><span class="q-label">Clear list</span></button>
+          <div class="h-actions">
+            <div class="h-search" id="h-search">
+              <i data-icon="search"></i>
+              <input id="h-search-input" type="search" placeholder="Search downloads" aria-label="Search downloads by name, extension or category" autocomplete="off" spellcheck="false">
+              <button class="sq-btn" id="h-search-clear" title="Clear search" aria-label="Clear search" hidden><i data-icon="x"></i></button>
+            </div>
+            <span class="win-ctrls" id="win-ctrls">
+              <button id="w-min" title="Minimize"><svg viewBox="0 0 10 10"><path d="M1 5h8" /></svg></button>
+              <button id="w-max" title="Maximize"><svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" rx="1.2" /></svg></button>
+              <button id="w-close" class="close" title="Close"><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2 2 8" /></svg></button>
+            </span>
+          </div>
+        </div>
+        <!-- Toolbar-refinement Session 03 (DECISIONS "Toolbar composition"
+             + MASTER-SPEC geometry clauses): the eight square
+             icon-above-label actions in the locked order — New Download;
+             Start / Pause / Resume queue; then the utilities: Scheduler,
+             Speed Limiter, After Downloads, Open Folder. Grouped by spacing
+             alone (.t-gap spacers), never heavy boxes. One horizontal
+             scrolling strip so a constrained window scrolls instead of
+             hiding labels or reordering: buttons keep labels, dimensions
+             and accessible names at every width (MASTER-SPEC responsive
+             rules supersede the old two-level wrap and the <=960px
+             icon-only trade). Never an overflow menu, never a Stop queue
+             command. Icons are the bundled pack artwork, theme-aware via
+             data-art + toolbarArtPath (the Session 02 row pattern). New
+             Download is the single emerald primary; the other seven keep
+             neutral surfaces. Start / Pause / Resume ride the existing
+             runQueue() command set unchanged (the queue controller stays
+             the one authority). Scheduler opens the existing Settings ->
+             Queue schedule controls; Speed Limiter opens the existing limit
+             menu (one source of truth, no parallel state). After Downloads
+             shows its neutral Off artwork (the popover + shutdown/standby
+             variants are Session 06) and opens the existing "When all
+             downloads finish" control meanwhile. Open Folder arrives with
+             its own safe command in Session 07 — present and honest-disabled
+             now rather than faking the per-file open the pack rejects. -->
+        <div class="h-queue" id="h-queue" data-tauri-drag-region>
+          <div class="t-strip" id="t-strip" role="toolbar" aria-label="Download actions" aria-orientation="horizontal">
+            <button class="t-btn t-add" id="btn-q-add" title="New download (Ctrl N)" aria-label="New download" aria-keyshortcuts="Control+N">
+              <img class="t-art" data-art="new-download" src="icons/toolbar/svg/light-new-download.svg" alt="" width="30" height="30" draggable="false" decoding="async">
+              <span class="t-label">New Download</span>
+            </button>
+            <span class="t-gap" aria-hidden="true"></span>
+            <button class="t-btn" id="btn-q-start" disabled title="Start the queue — waiting and Download later downloads" aria-label="Start queue">
+              <img class="t-art" data-art="start-queue" src="icons/toolbar/svg/light-start-queue.svg" alt="" width="30" height="30" draggable="false" decoding="async">
+              <span class="t-label">Start Queue</span>
+            </button>
+            <button class="t-btn" id="btn-q-pause" disabled title="Pause all active downloads and hold the queue" aria-label="Pause queue">
+              <img class="t-art" data-art="pause-queue" src="icons/toolbar/svg/light-pause-queue.svg" alt="" width="30" height="30" draggable="false" decoding="async">
+              <span class="t-label">Pause Queue</span>
+            </button>
+            <button class="t-btn" id="btn-q-resume" disabled title="Release the manual queue hold; schedule still applies" aria-label="Resume queue">
+              <img class="t-art" data-art="resume-queue" src="icons/toolbar/svg/light-resume-queue.svg" alt="" width="30" height="30" draggable="false" decoding="async">
+              <span class="t-label">Resume Queue</span>
+            </button>
+            <span class="t-gap" aria-hidden="true"></span>
+            <button class="t-btn" id="btn-q-sched" title="Open the queue scheduler — start-at time and the daily window" aria-label="Scheduler">
+              <img class="t-art" data-art="scheduler" src="icons/toolbar/svg/light-scheduler.svg" alt="" width="30" height="30" draggable="false" decoding="async">
+              <span class="t-label">Scheduler</span>
+            </button>
+            <button class="t-btn" id="btn-q-limit" title="Speed limiter — set or clear the download speed limit" aria-label="Speed limiter">
+              <img class="t-art" data-art="speed-limiter" src="icons/toolbar/svg/light-speed-limiter.svg" alt="" width="30" height="30" draggable="false" decoding="async">
+              <span class="t-label">Speed Limiter</span>
+            </button>
+            <button class="t-btn" id="btn-q-after" title="After downloads — choose what happens when all downloads finish" aria-label="After downloads">
+              <img class="t-art" data-art="after-downloads-off" src="icons/toolbar/svg/light-after-downloads-off.svg" alt="" width="30" height="30" draggable="false" decoding="async">
+              <span class="t-label">After Downloads</span>
+            </button>
+            <button class="t-btn" id="btn-q-folder" disabled title="Open the default download folder" aria-label="Open folder">
+              <img class="t-art" data-art="open-folder" src="icons/toolbar/svg/light-open-folder.svg" alt="" width="30" height="30" draggable="false" decoding="async">
+              <span class="t-label">Open Folder</span>
+            </button>
+          </div>
+          <!-- Session 14 keeps its semantics (the c.png ask): Clear list
+               removes every completed download in one confirm; files stay
+               on disk unless the dialog's delete box is ticked; disabled
+               while nothing is completed (the queue commands' can-it-act
+               rule). Toolbar-refinement Session 03 keeps it OUT of the
+               square set (DECISIONS: separate and quieter, never a ninth
+               square): a small quiet chip after a thin divider, outside
+               the scrolling strip so it stays visible at every width,
+               after Open Folder in DOM and focus order. -->
+          <div class="t-end">
+            <span class="t-sep" aria-hidden="true"></span>
+            <button class="t-clear" id="btn-q-clear" disabled title="Clear completed downloads from the list — the files stay on disk" aria-label="Clear list">
+              <img class="t-clear-art" data-art="clear-list" src="icons/toolbar/svg/light-clear-list.svg" alt="" width="16" height="16" draggable="false" decoding="async">
+              <span>Clear List</span>
+            </button>
+          </div>
         </div>
         <!-- The state word alone rides a polite live region; the visible
              counts update freely without narrating every tick. -->
@@ -96,18 +171,6 @@
              region: the drag, Alt+arrows, the grip's arrows and the menu's
              Move up / Move down announce the landed position here. -->
         <span class="sr-only" id="row-live" role="status" aria-live="polite"></span>
-        <div class="h-actions">
-          <div class="h-search" id="h-search">
-            <i data-icon="search"></i>
-            <input id="h-search-input" type="search" placeholder="Search downloads" aria-label="Search downloads by name, extension or category" autocomplete="off" spellcheck="false">
-            <button class="sq-btn" id="h-search-clear" title="Clear search" aria-label="Clear search" hidden><i data-icon="x"></i></button>
-          </div>
-          <span class="win-ctrls" id="win-ctrls">
-            <button id="w-min" title="Minimize"><svg viewBox="0 0 10 10"><path d="M1 5h8" /></svg></button>
-            <button id="w-max" title="Maximize"><svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" rx="1.2" /></svg></button>
-            <button id="w-close" class="close" title="Close"><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2 2 8" /></svg></button>
-          </span>
-        </div>
       </header>
       <div class="body">
         <div class="list" id="list">

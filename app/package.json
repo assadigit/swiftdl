@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "check": "tsc --noEmit && node ../tools/test_filetypes.cjs && node ../tools/test_download_dialog.cjs && node ../tools/test_torrent_modal.cjs && node ../tools/test_browser_offer.cjs && node ../tools/test_toolbar_icons.cjs",
+    "check": "tsc --noEmit && node ../tools/test_filetypes.cjs && node ../tools/test_download_dialog.cjs && node ../tools/test_torrent_modal.cjs && node ../tools/test_browser_offer.cjs && node ../tools/test_toolbar_icons.cjs && node ../tools/test_toolbar.cjs",
     "preview": "vite preview"
   },
   "devDependencies": {

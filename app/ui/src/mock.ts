@@ -251,6 +251,17 @@ declare global { interface Window { __video?: unknown } }
     items.push(dump);
   }
 
+  // Toolbar-refinement Session 03: ?winctrls=1 — the QA capture knob that
+  // paints the native window controls into browser captures. In the real
+  // app the shell always shows them (main.ts hides them only in a plain
+  // browser, where no window can be minimized); this sandbox cannot run
+  // the Tauri shell (PROGRESS: the built-UI capture path), so the gate's
+  // captures carry the controls by un-hiding them after main.ts's browser
+  // check settles. Visual only: the buttons stay no-ops without appWindow.
+  if (new URLSearchParams(location.search).get("winctrls") === "1") {
+    setTimeout(() => { const el = document.getElementById("win-ctrls"); if (el) el.hidden = false; }, 0);
+  }
+
   // Session 2 (queue-control pack): ?queue=… previews the toolbar's states
   // for the QA captures, the way ?noext/?updateerr preview their cases —
   // paused (the manual hold on, its work settled), scheduled (a one-shot

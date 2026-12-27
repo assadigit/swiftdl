@@ -7,6 +7,25 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **The toolbar is the eight square actions.** The main window's toolbar is
+  rebuilt as the approved eight equal square buttons in the locked order —
+  New Download, Start Queue, Pause Queue, Resume Queue, Scheduler, Speed
+  Limiter, After Downloads, Open Folder — each 90×90 px with the pack's
+  custom icon artwork above its two-line label, grouped by spacing (New
+  Download | queue controls | utilities), New Download the only filled
+  emerald. Clear List stays separate and quieter at the far end. The header
+  is now two rows: the title with the compact activity chip beside it and
+  Search and the window controls at the right, then the action strip —
+  which scrolls horizontally at narrow widths with every label and action
+  kept, instead of collapsing to icon-only pills. Tooltips, keyboard focus
+  (arrow keys walk the strip; focus recenters into view) and clear
+  disabled states throughout. Scheduler opens the existing queue schedule
+  settings, Speed Limiter opens the same limit menu as the Network card,
+  and After Downloads opens the existing "When all downloads finish"
+  control; Open Folder appears disabled until its safe open-folder command
+  arrives with this refinement's later sessions. Queue semantics are
+  untouched — Start/Pause/Resume ride the same commands as before
+  (toolbar-refinement Session 03).
 - **Download rows get the dimensional file-type icon family.** The row tile
   now renders the custom glossy folded-page artwork (transparent PNGs,
   separately tuned Light/Dark sets shown per the live theme): video, music

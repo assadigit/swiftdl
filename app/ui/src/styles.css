@@ -56,6 +56,7 @@
   --blue: #3b82f6;
   --track: rgba(46, 52, 47, .08);
   --shadow-card: 0 0 0 1px var(--border), 0 1px 2px rgba(46, 52, 47, .05);
+  --t-lift: rgba(46, 52, 47, .07);   /* toolbar squares' 1px rest lift (Session 03) */
   --shadow-pop: 0 0 0 1px rgba(46, 52, 47, .08), 0 4px 10px rgba(46, 52, 47, .06), 0 18px 48px -8px rgba(46, 52, 47, .22);
   --kbd-bg: rgba(46, 52, 47, .05);
   --icon-acc: #789a7c;
@@ -104,6 +105,7 @@
   --blue: #5aa2fb;
   --track: rgba(236, 236, 236, .1);
   --shadow-card: 0 0 0 1px var(--border), 0 1px 2px rgba(0, 0, 0, .18);
+  --t-lift: rgba(0, 0, 0, .32);   /* toolbar squares' 1px rest lift (Session 03) */
   --shadow-pop: 0 0 0 1px rgba(236, 236, 236, .09), 0 8px 24px rgba(0, 0, 0, .45), 0 24px 64px -12px rgba(0, 0, 0, .6);
   --kbd-bg: rgba(236, 236, 236, .07);
   --icon-acc: #8fb99a;
@@ -265,46 +267,95 @@ kbd {
   margin: 8px 8px 8px 0; border-radius: 12px; overflow: hidden;
   background: var(--panel); box-shadow: var(--shadow-card);
 }
-/* Session 2 (queue-control pack, spec §3.1): the header is two levels by
-   default — the title row (title, Search, window controls) and the queue
-   toolbar row beneath it. The default 1120×700 window cannot hold title +
-   four commands + status + Search on one line, so the command group wraps
-   (wrap, never clip); wide windows ≥1650px (measured with the real app's
-   window controls and the longest status line) collapse back to the single
-   row, and narrow windows ≤960px trade the labels for icon-only buttons
-   that keep their tooltips and accessible names. The three queue
-   commands are never hidden in an overflow menu. */
-.header { display: flex; flex-wrap: wrap; align-items: center; align-content: start; column-gap: 12px; row-gap: 0; height: auto; min-height: 48px; padding: 0 14px 0 20px; border-bottom: 1px solid var(--border); flex: none; }
-.h-title { order: 1; flex: 1 1 auto; display: flex; align-items: center; gap: 9px; min-width: 0; height: 48px; font-weight: 600; font-size: 13.5px; white-space: nowrap; }
+/* Toolbar-refinement Session 03 (MASTER-SPEC "Required final surface"):
+   the header is two fixed rows — the title row (page title, the compact
+   aggregate activity chip beside it, Search, the native window controls)
+   and the toolbar row beneath it (the eight square actions in one
+   horizontally scrolling strip, Clear List separate and quieter at the
+   end). The old one-row-at-1650px and icon-only-at-960px trades are
+   retired: the strip scrolls horizontally with labels intact (the pack's
+   responsive rules supersede both), so the title row never wraps and
+   every action keeps its label, geometry and accessible name at every
+   width — the 820px window minimum included. */
+.header { display: flex; flex-direction: column; min-height: 0; padding: 0 14px 0 20px; border-bottom: 1px solid var(--border); flex: none; }
+.h-top { display: flex; align-items: center; gap: 10px; min-width: 0; height: 48px; }
+.h-title { flex: 0 1 auto; display: flex; align-items: center; gap: 9px; min-width: 0; font-weight: 600; font-size: 13.5px; white-space: nowrap; }
 .h-icon { display: grid; place-items: center; color: var(--muted); }
 .h-count { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
-.h-actions { order: 2; margin-left: auto; display: flex; align-items: center; gap: 4px; height: 48px; }
-/* The queue command group: New download (the primary green) + Start /
-   Pause / Resume + the aggregate status, on the wrapped second level. */
-.h-queue { order: 3; flex: 1 1 100%; display: flex; align-items: center; gap: 4px; height: 42px; }
-.h-qsep { width: 1px; height: 16px; margin: 0 4px 0 6px; background: var(--border-2); flex: none; }
-.q-btn svg.ic { width: 14px; height: 14px; }
-/* Session 14 (the owner's ask, the c.png red outline): the three queue
-   commands — and the Clear list command beside them — read as buttons:
-   the app's own low-weight ring (the .sq-btn.bordered idiom, inset 1px
-   in --border-2) over the panel surface, so the group reads as a row of
-   outlined commands beside the filled New download, never as bare ghost
-   text. The hover steps the ring to --faint, the bordered pair's own
-   hover step. */
-.ghost-btn.q-btn { box-shadow: inset 0 0 0 1px var(--border-2); background: var(--panel); }
-.ghost-btn.q-btn:not(:disabled):hover { background: var(--hover); box-shadow: inset 0 0 0 1px var(--faint); }
-/* Session 14: Clear list owns the far right of the queue row (the c.png
-   rectangle) — the row is the flex 1 1 100% second level, so the margin
-   parks the command at the right edge under the window controls. */
-.q-clear { margin-left: auto; }
-/* Disabled stays discoverable (spec §3.1): clearly not actionable, but
-   legible enough to read the command — and the hover treatment rests. */
-.ghost-btn.q-btn:disabled { opacity: .55; }
-.ghost-btn.q-btn:disabled:hover { background: var(--panel); color: var(--muted); }
-/* Enabled queue commands read one step stronger than the resting ghost
-   (the sq-btn.bordered pair's own token step) so an enabled command is
-   told apart from the disabled ones at a glance — the VLM round's find. */
-.ghost-btn.q-btn:not(:disabled) { color: var(--text-2); }
+.h-actions { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+/* The toolbar row: the strip owns the constrained-width story — it
+   scrolls, never wraps, never trades labels. Clear List lives outside it
+   so the quiet secondary stays visible at every width, after Open Folder
+   in DOM and focus order (TECHNICAL-BEHAVIOR "Responsive scrolling").
+   --t-size/--t-radius are the single geometry source for all eight
+   squares (DECISIONS: 88–92 CSS px square, radius 9–11; the label band
+   and icon box sit inside, MASTER-SPEC's 28–34 and 12–13 ranges). */
+.h-queue { --t-size: 90px; --t-radius: 10px; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 8px 0 10px; }
+.t-strip { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; padding: 0 0 5px; overscroll-behavior-x: contain; }
+/* The scroll affordance (TECHNICAL-BEHAVIOR "use a sensible scroll
+   affordance when needed"; the VLM narrow run confirmed it is): the strip
+   fades into whichever edge still has content beyond it, so a constrained
+   window shows it scrolls. Mask, not overlay — content stays clickable,
+   the fade updates with scroll position via the can-l/can-r classes. */
+.t-strip.can-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 100%); mask-image: linear-gradient(90deg, transparent, #000 28px, #000 100%); }
+.t-strip.can-r { -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent); }
+.t-strip.can-l.can-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+.t-strip::-webkit-scrollbar { height: 6px; }
+.t-strip::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 10px; }
+.t-strip::-webkit-scrollbar-thumb:hover { background-color: var(--faint); }
+.t-strip::-webkit-scrollbar-track { background: transparent; }
+/* Grouping by spacing alone (DECISIONS): the two spacers widen the
+   New-Download and the queue-group boundaries — a 10px gap plus a 20px
+   spacer plus a 10px gap = the concept's ~40px group break, against the
+   10px intra-group rhythm (the Session 03 VLM round's find: the first
+   pass read as one undifferentiated row); no boxes, no dividers between
+   the eight. */
+.t-gap { width: 20px; flex: none; }
+/* The eight square actions: icon above label, one geometry for all, subtle
+   persistent surfaces — a hairline ring and a 1px lift at rest, one step
+   brighter on hover, a step lower/darker pressed, muted-but-legible
+   disabled (MASTER-SPEC state ladder). The icons are the bundled pack
+   artwork as theme-aware <img>, re-pointed on theme flips like the rows'
+   file-type art. */
+.t-btn {
+  flex: none; width: var(--t-size); height: var(--t-size); border-radius: var(--t-radius);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0 6px;
+  background: var(--elev); color: var(--text-2);
+  box-shadow: 0 0 0 1px var(--border-2), 0 1px 2px var(--t-lift);
+  transition: background .08s, box-shadow .08s, transform .05s;
+}
+.t-art { width: 30px; height: 30px; flex: none; }
+/* Labels ride a fixed two-line band so one-line and two-line names share
+   the same baseline center (MASTER-SPEC: consistent line-height and
+   baseline; long labels wrap to two lines, no width expansion). */
+.t-label { max-width: 100%; min-height: 29px; display: grid; place-items: center; text-align: center; font-size: 12px; font-weight: 600; line-height: 1.2; }
+.t-btn:not(:disabled):hover { background: var(--hover); box-shadow: 0 0 0 1px var(--faint), 0 1px 2px var(--t-lift); }
+.t-btn:not(:disabled):active { background: var(--active); transform: translateY(1px); box-shadow: 0 0 0 1px var(--border-2), inset 0 1px 2px var(--t-lift); }
+.t-btn:disabled { opacity: .55; }
+.t-btn:disabled:hover { background: var(--elev); }
+.t-btn:focus-visible { outline-offset: 2px; }
+/* New Download — the one filled emerald primary (DECISIONS): the app's
+   own CTA gradient family (.btn.primary's resting and hover pairs,
+   DECISIONS #77) with the pack's white-on-emerald artwork. */
+.t-btn.t-add { background: linear-gradient(180deg, #46825F, #3A7152); color: var(--primary-text); box-shadow: 0 0 0 1px rgba(28, 56, 40, .28), 0 1px 3px var(--t-lift); }
+.t-btn.t-add:hover { background: linear-gradient(180deg, #427A59, #33684D); }
+.t-btn.t-add:active { background: linear-gradient(180deg, #33684D, #2C5A43); transform: translateY(1px); box-shadow: 0 0 0 1px rgba(28, 56, 40, .32), inset 0 1px 3px rgba(0, 0, 0, .18); }
+/* Clear List — separate and quieter (DECISIONS): a small quiet chip after
+   a thin divider, outside the square set. The chip rides the same elev
+   surface as the squares (the dark-theme VLM round's find: on the flat
+   panel it vanished at a glance — quiet must stay discoverable); its
+   quietness comes from size, the muted ramp and the thin ring. Session
+   14's semantics ride it unchanged: disabled while nothing is completed,
+   the confirm dialog owns the destructive ask. */
+.t-end { display: flex; align-items: center; gap: 10px; flex: none; }
+.t-sep { width: 1px; height: 56px; background: var(--border-2); flex: none; }
+.t-clear { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px; border-radius: 9px; background: var(--elev); color: var(--muted); box-shadow: inset 0 0 0 1px var(--border-2); font-size: 12px; font-weight: 500; white-space: nowrap; transition: background .08s, color .08s; }
+.t-clear-art { width: 16px; height: 16px; flex: none; }
+.t-clear:not(:disabled):hover { background: var(--hover); color: var(--text-2); box-shadow: inset 0 0 0 1px var(--faint); }
+.t-clear:not(:disabled):active { background: var(--active); color: var(--text-2); }
+.t-clear:disabled { opacity: .55; }
+.t-clear:disabled:hover { background: var(--elev); color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .t-btn, .t-clear { transition: none; } .t-btn:not(:disabled):active { transform: none; } }
 /* The aggregate status (spec §3.2): one quiet line — a state mark and the
    word, then the counts. Running is green, Paused amber, Scheduled and
    Idle neutral (the clock glyph is Scheduled's mark); the transition
@@ -341,27 +392,6 @@ kbd {
 /* The state word's polite live region (spec §9: announce changes without
    narrating every count tick). */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-/* Wide windows: one row — title, the command group and the status inline,
-   Search and the window controls pushed to the right edge (spec §3.1).
-   The title never shrinks here; the status line is the group's own
-   flexible piece and ellipsizes if a longer line still overflows. */
-@media (min-width: 1650px) {
-  .header { flex-wrap: nowrap; height: 48px; }
-  .h-title { order: 0; flex: 0 0 auto; height: auto; }
-  .h-queue { order: 0; flex: 0 1 auto; height: auto; }
-  .h-actions { order: 0; height: auto; }
-}
-/* Narrow windows: icon-only commands, labels carried by the tooltips and
-   the accessible names (spec §2 decision 6 — never an overflow menu). The
-   queue group compacts first, at 960px — it is the densest element and the
-   status line needs the room — while the app's own pre-existing narrow
-   mode below (≤920px: the 200px sidebar, the 70px search input, every
-   other ghost label off) takes over from there; the two rules layer. */
-@media (max-width: 960px) {
-  .h-queue .q-label { display: none; }
-  .h-queue .ghost-btn.q-btn { padding: 0 9px; }
-  .h-queue .btn.q-btn { padding: 0 10px; }
-}
 .ghost-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 9px; color: var(--muted); font-weight: 500; white-space: nowrap; transition: background .08s, color .08s; }
 .ghost-btn:hover { background: var(--hover); color: var(--text); }
 .ghost-btn svg.ic { width: 14px; height: 14px; }

@@ -263,6 +263,22 @@ export function ftArtPath(art: FtArt, theme: "light" | "dark", size: 512 | 256 |
   return `icons/file-types/${theme}/${size === 256 ? art : `${art}-${size}`}.png`;
 }
 
+// Toolbar-refinement Session 03 — the eight toolbar actions' artwork keys
+// (the pack's toolbar manifest: the After-Downloads button carries its
+// three state variants; Session 03 shows the neutral Off artwork, Session
+// 06 swaps in the shutdown/standby variants as the when-done state
+// changes). Clear List rides the same family as the quiet secondary.
+export type TbArt = "new-download" | "start-queue" | "pause-queue" | "resume-queue" | "scheduler" | "speed-limiter" | "after-downloads-off" | "after-downloads-shutdown" | "after-downloads-standby" | "open-folder" | "clear-list";
+
+/** The bundled toolbar artwork path for a key and theme. The SVGs are the
+ *  pack's separately-tuned theme variants (fixed-color artwork, so the
+ *  resolved theme's file is served — the same never-invert rule the
+ *  file-type PNGs follow); the matching PNG exports stay bundled for
+ *  callers that want rasters. Paths are app-rooted (public/). */
+export function toolbarArtPath(art: TbArt, theme: "light" | "dark"): string {
+  return `icons/toolbar/svg/${theme}-${art}.svg`;
+}
+
 /** `dir` plus a subfolder, with the separator the folder already uses. A
  *  backslash on Linux made a folder literally named "Downloads\Video" (#26). */
 export const inFolder = (dir: string, sub: string) => `${dir}${dir.includes("\\") && !dir.includes("/") ? "\\" : "/"}${sub}`;

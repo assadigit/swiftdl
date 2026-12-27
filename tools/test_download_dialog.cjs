@@ -1059,29 +1059,31 @@ console.log("Updater cluster part 2 holds (Session 23 §23: the install flow har
 console.log("Session 25 owner batch holds (§24: the About panel's fork button rides open_url at assadigit/swiftdl and no other origin; the Torrents gate group — the sixth group across all four synchronized copies, the magnet hand-off and the clipboard offer following it, T12 flipped and T22/T23 in the fixture; the Queue settings tab carrying the three owner-named rows and the queue-timing card out of Speed, which keeps its limit and network rows)");
 
 // 18. The queue toolbar (Session 2, queue-control pack — spec §3 /
-//     SESSION-BY-SESSION-BLUEPRINT "Session 2"): New download, Start
-//     queue, Pause queue and Resume queue sit inline in the header between
-//     the title and Search on wide windows, wrap to a second level when
-//     the window is narrower and go icon-only (tooltips + accessible
-//     names, never an overflow menu) at the narrowest widths. All three
-//     queue commands stay visible and disabled when inapplicable; the
-//     aggregate status shows Running green, Paused amber, Scheduled/Idle
-//     neutral with active/waiting counts; the header's view-scoped Pause
-//     all / Resume all bulk buttons are retired (DECISIONS #67 — the
-//     palette keeps per-item bulk); the palette gains the three queue
-//     commands riding the same guarded handler; Search stays on the title
-//     row; there is no Stop queue command.
+//     SESSION-BY-SESSION-BLUEPRINT "Session 2"; geometry superseded by
+//     toolbar-refinement Session 03): New download, Start queue, Pause
+//     queue and Resume queue remain in the header area — now as four of
+//     the eight square strip actions (tools/test_toolbar.cjs holds the
+//     new geometry contract) — with the aggregate status chip beside the
+//     title, all three queue commands visible and disabled when
+//     inapplicable, the status showing Running green, Paused amber,
+//     Scheduled/Idle neutral with active/waiting counts; the header's
+//     view-scoped Pause all / Resume all bulk buttons stay retired
+//     (DECISIONS #67 — the palette keeps per-item bulk); the palette
+//     keeps the three queue commands riding the same guarded handler;
+//     there is no Stop queue command. The old two-level wrap / icon-only
+//     responsive asserts were superseded by the Session 03 scrolling
+//     strip (MASTER-SPEC responsive rules) and moved to test_toolbar.cjs.
 {
   const html18 = html, mts18 = mainSrc, css18 = css;
-  // (a) Structure and order: the four commands live between h-title and
-  //     h-actions, all present, the three queue ones starting disabled.
-  const hq = html18.slice(html18.indexOf('id="h-queue"'), html18.indexOf('<div class="h-actions">'));
+  // (a) Structure and order (Session 03: the four commands live in the
+  //     scrolling strip; the status chip moved to the title row).
+  const hq = html18.slice(html18.indexOf('id="h-queue"'), html18.indexOf('</header>'));
   assert.ok(hq.includes('id="btn-q-add"'), "the toolbar must carry New download");
   for (const id of ["btn-q-start", "btn-q-pause", "btn-q-resume"]) {
     assert.ok(hq.includes(`id="${id}" disabled`), `${id} must be present and start disabled (state arrives from the backend)`);
   }
-  assert.ok(html18.indexOf('id="h-title"') < html18.indexOf('id="h-queue"') && html18.indexOf('id="h-queue"') < html18.indexOf('id="h-search"'),
-    "the command group must sit between the title and Search (spec §3.1 order)");
+  assert.ok(html18.indexOf('id="h-title"') < html18.indexOf('id="h-search"') && html18.indexOf('id="h-search"') < html18.indexOf('id="h-queue"'),
+    "the title row (title + status + Search) precedes the toolbar strip (Session 03 two-row header)");
   assert.ok(hq.indexOf("btn-q-add") < hq.indexOf("btn-q-start") && hq.indexOf("btn-q-start") < hq.indexOf("btn-q-pause") && hq.indexOf("btn-q-pause") < hq.indexOf("btn-q-resume"),
     "the commands must read New download, Start queue, Pause queue, Resume queue");
   // (b) No Stop queue, no overflow menu, and the retired bulk buttons are
@@ -1103,9 +1105,10 @@ console.log("Session 25 owner batch holds (§24: the About panel's fork button r
     assert.ok(hq.includes(`id="${id}"`) && hq.slice(hq.indexOf(`id="${id}"`) - 200, hq.indexOf(`id="${id}"`)).includes(`aria-label="${name}"`) || new RegExp(`id="${id}"[^>]*`).test(hq) && hq.includes(`aria-label="${name}"`),
       `${id} must carry its accessible name`);
   }
-  // (d) The aggregate status chip and the polite live region.
-  assert.ok(hq.includes('class="q-status idle" id="q-status"'), "the status chip must exist with a state class");
-  assert.ok(hq.includes('id="q-dot"') && hq.includes('id="q-clock"') && hq.includes('id="q-text"'), "the chip carries the dot, the clock and the text");
+  // (d) The aggregate status chip and the polite live region (Session 03:
+  //     the chip sits beside the title in the header's title row).
+  assert.ok(html18.includes('class="q-status idle" id="q-status"'), "the status chip must exist with a state class");
+  assert.ok(html18.includes('id="q-dot"') && html18.includes('id="q-clock"') && html18.includes('id="q-text"'), "the chip carries the dot, the clock and the text");
   assert.ok(html18.includes('id="q-live" role="status" aria-live="polite"'), "the state word must ride a polite live region");
   assert.ok(mts18.includes('icon("clock")'), "the Scheduled mark must be the icon family's clock glyph");
   assert.ok(util.includes("clock: '<circle"), "the clock glyph must live in the icon table");
@@ -1120,16 +1123,17 @@ console.log("Session 25 owner batch holds (§24: the About panel's fork button r
   assert.ok(mts18.includes('label: "Start queue"') && mts18.includes('label: "Pause queue"') && mts18.includes('label: "Resume queue"'),
     "the command palette must expose the three queue commands (spec §9)");
   assert.ok(/listen\("settings"[\s\S]{0,400}render\(\)/.test(mts18), "a settings event (the hold changes) must re-derive the toolbar");
-  // (f) The responsive contract: two levels by default, one row from
-  //     1420px, icon-only to 960px; the labels never fall off entirely.
-  assert.ok(/\.header \{ display: flex; flex-wrap: wrap;/.test(css18), "the header must wrap (never clip)");
-  assert.ok(/\.h-queue \{ order: 3; flex: 1 1 100%;/.test(css18), "the command group must wrap to the second level");
-  assert.ok(/@media \(min-width: 1650px\)/.test(css18) && /\.h-queue \{ order: 0; flex: 0 1 auto;/.test(css18), "wide windows must collapse to the single row (1650px: the real app's window controls + the longest status line measured)");
-  assert.ok(/\.h-title \{ order: 0; flex: 0 0 auto;/.test(css18), "in the one-row mode the page title must never shrink — the status is the flexible piece");
+  // (f) The responsive contract, post-Session 03: the two fixed rows never
+  //     wrap — the strip scrolls horizontally instead (MASTER-SPEC's
+  //     responsive rules superseded the 1650px/960px trades; the geometry
+  //     detail lives in tools/test_toolbar.cjs).
+  assert.ok(/\.header \{ display: flex; flex-direction: column;/.test(css18), "the header is two fixed rows (never clip, never wrap)");
+  assert.ok(/\.h-queue \{ --t-size: 90px; --t-radius: 10px;/.test(css18), "the toolbar row carries the squares' one geometry pair");
+  assert.ok(!/@media \(min-width: 1650px\)/.test(css18) && !/@media \(max-width: 960px\)/.test(css18),
+    "the superseded single-row and icon-only trades are retired (Session 03: the strip scrolls with labels intact)");
+  assert.ok(/\.t-strip \{[^}]*overflow-x: auto;/.test(css18), "the strip scrolls horizontally");
   assert.ok(/#q-text \{ overflow: hidden; text-overflow: ellipsis; \}/.test(css18) && /\.q-status \{[^}]*min-width: 0;/.test(css18), "the status line must ellipsize when the room runs out (never clip the title or the commands)");
-  assert.ok(/\.ghost-btn\.q-btn:not\(:disabled\) \{ color: var\(--text-2\); \}/.test(css18), "an enabled queue command must read one token step stronger than the disabled ones (the VLM round's find)");
-  assert.ok(/@media \(max-width: 960px\)/.test(css18) && /\.h-queue \.q-label \{ display: none; \}/.test(css18), "narrow windows must trade labels for icon-only commands");
-  assert.ok(css18.includes(".q-btn svg.ic { width: 14px; height: 14px; }"), "the command glyphs keep the header's icon scale");
+  assert.ok(/\.t-btn \{[^}]*color: var\(--text-2\);/s.test(css18), "an enabled square reads the text-2 step (the VLM round's find, carried over)");
   // (g) The status colors and the transition treatment, on the app's own
   //     tokens: green Running, amber Paused, neutral Scheduled/Idle, and
   //     the pulse resting under reduced motion.
@@ -1144,9 +1148,9 @@ console.log("Session 25 owner batch holds (§24: the About panel's fork button r
     "the transition pulse must rest under reduced motion");
   assert.ok(/opacity: \.55/.test(css18), "disabled commands must stay discoverable (not fainter than .55)");
   assert.ok(css18.includes(".sr-only {"), "the live region's visually-hidden utility must exist");
-  assert.ok(css18.includes(".h-qsep {"), "the separator between commands and status must exist");
+  assert.ok(css18.includes(".t-sep {"), "the thin divider before the separate Clear List must exist (Session 03: .h-qsep superseded)");
 }
-console.log("Session 2 queue toolbar holds (§18: New download + Start/Pause/Resume inline with title and Search, two-level wrap below 1650px, icon-only to 960px, status ellipsis, enabled text-2, enablement from the authoritative queueView, green/amber/neutral status with counts, the polite state-word live region, the retired header bulk buttons, palette sync, no Stop queue)");
+console.log("Session 2 queue toolbar holds (§18, geometry superseded by Session 03: New download + Start/Pause/Resume as strip squares after the title row, the strip scrolls with labels intact, status chip beside the title, status ellipsis, enabled text-2, enablement from the authoritative queueView, green/amber/neutral status with counts, the polite state-word live region, the retired header bulk buttons, palette sync, no Stop queue)");
 
 // 18b. The queue view's behavior — the pure derivation the toolbar binds
 //      to, run directly (the tools/test_filetypes.cjs transpile pattern):

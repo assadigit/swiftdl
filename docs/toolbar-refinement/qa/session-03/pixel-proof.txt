@@ -1,0 +1,24 @@
+=== light (header 1356x162) ===
+btn-q-add: 90.0x90.0px at (20,56) mean=[77, 132, 101] dark10=99 satpx=1507 satmean=[69, 126, 94]
+btn-q-start: 90.0x90.0px at (150,56) mean=[243, 244, 244] dark10=155 satpx=22 satmean=[83, 100, 120]
+btn-q-pause: 90.0x90.0px at (250,56) mean=[240, 241, 242] dark10=134 satpx=41 satmean=[54, 71, 91]
+btn-q-resume: 90.0x90.0px at (350,56) mean=[245, 245, 243] dark10=193 satpx=0 satmean=None
+btn-q-sched: 90.0x90.0px at (480,56) mean=[243, 244, 244] dark10=154 satpx=34 satmean=[109, 123, 141]
+btn-q-limit: 90.0x90.0px at (580,56) mean=[243, 244, 244] dark10=156 satpx=17 satmean=[87, 120, 124]
+btn-q-after: 90.0x90.0px at (680,56) mean=[242, 243, 242] dark10=154 satpx=13 satmean=[147, 159, 174]
+btn-q-folder: 90.0x90.0px at (780,56) mean=[245, 246, 244] dark10=198 satpx=6 satmean=[170, 218, 195]
+square parity: widths=[90] heights=[90]
+btn-q-clear: 100.8x30.0px mean=[243, 243, 242] dark10=183 (present: True)
+
+=== dark (header 1356x162) ===
+btn-q-add: 90.0x90.0px at (20,56) mean=[75, 130, 99] dark10=93 satpx=1507 satmean=[69, 126, 93]
+btn-q-start: 90.0x90.0px at (150,56) mean=[56, 56, 57] dark10=46 satpx=9 satmean=[171, 185, 201]
+btn-q-pause: 90.0x90.0px at (250,56) mean=[58, 59, 59] dark10=46 satpx=0 satmean=None
+btn-q-resume: 90.0x90.0px at (350,56) mean=[50, 50, 50] dark10=43 satpx=0 satmean=None
+btn-q-sched: 90.0x90.0px at (480,56) mean=[57, 57, 57] dark10=46 satpx=17 satmean=[157, 172, 188]
+btn-q-limit: 90.0x90.0px at (580,56) mean=[56, 56, 56] dark10=46 satpx=5 satmean=[66, 137, 108]
+btn-q-after: 90.0x90.0px at (680,56) mean=[57, 57, 57] dark10=46 satpx=0 satmean=None
+btn-q-folder: 90.0x90.0px at (780,56) mean=[49, 50, 50] dark10=43 satpx=6 satmean=[42, 89, 68]
+square parity: widths=[90] heights=[90]
+btn-q-clear: 100.8x30.0px mean=[55, 56, 56] dark10=44 (present: True)
+
