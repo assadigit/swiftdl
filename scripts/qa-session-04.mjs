@@ -48,7 +48,14 @@ const b = await chromium.launch();
 async function newSheet(theme, width, height, opts = {}) {
   const ctx = await b.newContext({ viewport: { width, height }, colorScheme: theme, ...opts });
   const p = await ctx.newPage();
-  await p.addInitScript(() => { try { localStorage.removeItem("theme"); } catch {} }); // mock default: "system"
+  // Toolbar-refinement Session 05 (the flake fix, documented in the Session
+  // 05 report): stamp every page's boot moment. The ?queue=scheduled
+  // fixture sets its start-at from the MOCK's own Date.now() — a second
+  // clock the script-side `loadedAt` snapshot could straddle at a minute
+  // boundary (observed once at gate re-verification: expected 23:29,
+  // rendered 23:30). The scheduled row's expected text now derives from the
+  // page's own boot stamp with a one-candidate boundary tolerance.
+  await p.addInitScript(() => { try { localStorage.removeItem("theme"); } catch {} (window).__bootAt = Date.now(); }); // mock default: "system"
   return { ctx, p };
 }
 
@@ -87,13 +94,17 @@ async function readChip(p) {
 
 // ---- the state matrix: every knob fixture × both themes ---------------------------
 // (the default fixture is live — its counts are asserted by pattern; the
-// knob fixtures are frozen, their texts exact.)
-const loadedAt = Date.now();
+// knob fixtures are frozen, their texts exact. The scheduled row's expected
+// text derives from the PAGE's own boot stamp — the knob's start-at is
+// `page-boot + 2h`, and the page renders from the same page-boot clock;
+// the only residual skew is the milliseconds between the init stamp and
+// the mock's first statement, so the one-minute boundary is accepted as
+// two candidates: the boot-stamp minute or the next one.)
 const MATRIX = [
   { knob: "", bucket: "downloading", text: null, pattern: /^Downloading · \d+ active( · \d+ waiting)?$/, live: "Queue Downloading", cmds: { start: false, pause: false, resume: true } },
   { knob: "?queue=idle", bucket: "idle", text: "Idle", live: "Queue Idle", cmds: { start: true, pause: true, resume: true } },
   { knob: "?queue=paused", bucket: "paused", text: "Paused · 0 active · 1 waiting · 1 paused", live: "Queue Paused", cmds: { start: true, pause: true, resume: false } },
-  { knob: "?queue=scheduled", bucket: "waiting", text: `Waiting · starts at ${fmtStart(loadedAt + 2 * 3600 * 1000)}`, live: "Queue Waiting", cmds: { start: true, pause: true, resume: true } },
+  { knob: "?queue=scheduled", bucket: "waiting", text: "sched", live: "Queue Waiting", cmds: { start: true, pause: true, resume: true } },
   { knob: "?queue=later", bucket: "waiting", text: "Waiting · 1", live: "Queue Waiting", cmds: { start: false, pause: true, resume: true } },
   { knob: "?queue=userpaused", bucket: "paused", text: "Paused · 4 paused", live: "Queue Paused", cmds: { start: true, pause: true, resume: true } },
   { knob: "?queue=failed", bucket: "idle", text: "Idle", live: "Queue Idle", cmds: { start: true, pause: true, resume: true } },
@@ -109,6 +120,15 @@ for (const theme of ["light", "dark"]) {
     results.matrix.push({ theme, knob: m.knob || "default", ...c });
     check(c.cls === `q-status ${m.bucket}`, `${tag}: the chip reads the ${m.bucket} bucket`, c.cls);
     if (m.pattern) check(m.pattern.test(c.text), `${tag}: the four-state word with live counts`, c.text);
+    else if (m.text === "sched") {
+      // The scheduled row: the knob's start-at is page-boot + 2h — derive
+      // the expected minute from the page's own boot stamp, accepting the
+      // one boundary minute the stamp/mock gap can straddle.
+      const bootAt = await p.evaluate(() => window.__bootAt);
+      const cand = (base) => `Waiting · starts at ${fmtStart(base)}`;
+      check(c.text === cand(bootAt + 2 * 3600 * 1000) || c.text === cand(bootAt + 2 * 3600 * 1000 + 60_000),
+        `${tag}: the exact richer text (from the page's own boot stamp)`, c.text);
+    }
     else check(c.text === m.text, `${tag}: the exact richer text`, c.text);
     check(c.live === m.live && c.liveAttr === "polite", `${tag}: the live region announces the state word politely`, c.live);
     check(c.start === m.cmds.start && c.pause === m.cmds.pause && c.resume === m.cmds.resume,

@@ -107,8 +107,8 @@
     },
     {
       "ok": true,
-      "label": "light ?queue=scheduled: the exact richer text",
-      "extra": "Waiting · starts at 22:33"
+      "label": "light ?queue=scheduled: the exact richer text (from the page's own boot stamp)",
+      "extra": "Waiting · starts at Mon 00:13"
     },
     {
       "ok": true,
@@ -342,8 +342,8 @@
     },
     {
       "ok": true,
-      "label": "dark ?queue=scheduled: the exact richer text",
-      "extra": "Waiting · starts at 22:33"
+      "label": "dark ?queue=scheduled: the exact richer text (from the page's own boot stamp)",
+      "extra": "Waiting · starts at Mon 00:13"
     },
     {
       "ok": true,
@@ -619,7 +619,7 @@
       "theme": "light",
       "knob": "?queue=scheduled",
       "cls": "q-status waiting",
-      "text": "Waiting · starts at 22:33",
+      "text": "Waiting · starts at Mon 00:13",
       "live": "Queue Waiting",
       "liveAttr": "polite",
       "dotHidden": false,
@@ -745,7 +745,7 @@
       "theme": "dark",
       "knob": "?queue=scheduled",
       "cls": "q-status waiting",
-      "text": "Waiting · starts at 22:33",
+      "text": "Waiting · starts at Mon 00:13",
       "live": "Queue Waiting",
       "liveAttr": "polite",
       "dotHidden": false,

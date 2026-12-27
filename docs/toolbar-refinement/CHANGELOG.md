@@ -8,6 +8,35 @@ Changelog.
 
 ## [Unreleased] — Toolbar refinement
 
+### Session 05 — Speed Limiter and Scheduler entry points (2026-12-28)
+
+#### Added
+- **The two pure entry-state selectors** (`app/ui/src/util.ts`): `limitChip(kib)` — the active/unlimited truth plus the one label form both surfaces paint ("No limit" / "≤ 5.00 MB/s", the app's own `bytes()` formatting) — and `scheduleChip(startAt, dailyStart, dailyEnd, now)` — armed while a schedule is actually configured (a still-pending start-at, the same `startAt > now` gate `queueView` holds, or a daily window with both times, the only shape the Settings save gate accepts), with the compact detail ("starts at 22:00", "daily window 22:00–06:00", or both joined). The Network card chip, the toolbar squares and the QA all read these — never a second derivation site (DECISIONS "Speed Limiter": sidebar and toolbar are two views of one source of truth).
+- **The toolbar squares' compact selected-state** (`app/ui/src/styles.css` + `renderQueue`): when a limit is active the Speed Limiter square swaps its hairline ring's tint to the app's active-constraint amber (the same family `.limit.on` wears) and its label follows; when a schedule is armed the Scheduler square takes the waiting slate (`--q-waiting`, the family a closed schedule paints the queue's Waiting state) at a 60% mix. Same ring geometry, same surface, same artwork, same 90×90 box — never wider, never a fill; the resting (unlimited/unscheduled) state stays exactly the approved concept's plain neutral square.
+- **State-carrying tooltips and accessible names** on both squares: "Speed limiter — ≤ 5.00 MB/s" / "Speed limiter — no limit"; "Scheduler — starts at 22:00" / "Scheduler — daily window 22:00–06:00" / "Scheduler — no schedule set". Unlimited is explicit — never a stale previous cap. The static markup carries the neutral forms until the first settings payload lands.
+- **New QA knobs**: `?limit=<kib>` and `?sched=daily|startat|both` seed the boot settings payload the way a real restart restores the persisted Rust store (the UI half of the persistence proof; the knobs touch settings only, the established `?queue=` pattern).
+- `tools/test_limiter_scheduler.cjs` — the Session 05 contract (part of `npm run check`): the limit matrix with the exact `bytes()` strings, the schedule matrix (incl. past start-at, one-sided windows, both together, the always-open degenerate), the gating-agreement pins with `queueView`, the wiring (both surfaces from the shared selectors, no second formatting site, no new command/timer/storage, the Session 03 entry surfaces unchanged), the no-parallel-state pins (existing Settings fields only, the one-sided save gate's exact error, the existing Custom surface), the stylesheet contract (tint + label only, no dimension/fill; neutral resting markup), the knobs.
+- QA tooling: `scripts/qa-session-05.mjs` (51 runtime checks: the preset/custom/unlimited flows through real clicks on both surfaces, both-direction sync, the seeded-payload boot + no-local-mirror reload, the armed matrix, the schedule UI flows incl. the one-sided error, the keyboard path, the capped aggregate), `scripts/s05-onstate-proof.mjs` (the objective 90×90/ring/label proof). Evidence: `qa/session-05/` (16 captures incl. the shared popover open and both settings dialog alignments) and `qa/vlm/vlm-s05-*` (13 raw model runs across 4 rounds).
+
+#### Changed
+- `renderNav()` derives the Network card chip from the shared `limitChip` selector — the output is byte-identical to before ("≤ X/s" / "No limit", the `.on` amber tint), now provably the same string the toolbar paints; the old inline formatting site is retired.
+- The preview mock's speed model (`app/ui/src/mock.ts`, preview-backend tooling only) now caps the aggregate honestly: the per-connection allowance fits the item's fair share of the cap across the tick's live segments, mirroring the Rust engine's authoritative cap. The VLM gate's round 1 found the preview reading 5.03–5.26 MB/s against the card's own "≤ 5.00 MB/s" chip; it now reads at or under the cap.
+- `scripts/qa-session-04.mjs` — the scheduled-fixture exact-text assert is now deterministic: the expected "starts at" minute derives from the page's own boot stamp (with the one-boundary-minute tolerance) instead of a pre-run clock snapshot that could straddle a minute boundary (observed once at Session 04 gate re-verification; 108/108 since).
+
+#### Fixed
+- **The armed Scheduler ring was invisible next to the neutral ring** — the VLM gate's round 1 found the 45% slate mix indistinguishable from the neutral border tone (only the label carried the state) at wide and narrow widths; the ring now runs at a 60% mix (hover 70%), the same perceptual weight as the amber pair. Rounds 2–4 confirmed: "no width change, no background fill… round 1's indistinguishability is resolved."
+
+#### Tests
+- `npm run check` (app): **PASS** — 170/170 pre-existing contract asserts + browser-offer + icon-family + toolbar + queue-activity + the new limiter/scheduler contract.
+- `npm run build` (app): **PASS** — 694–753 ms across the session's runs.
+- `node scripts/qa-session-04.mjs`: **PASS** — 108/108 (deterministic after the flake fix).
+- `node scripts/qa-session-05.mjs`: **PASS** — 51/51 runtime checks.
+- `node scripts/s05-onstate-proof.mjs`: **PASS** — geometry locked 90×90 in both states and themes, ring tint + label color only.
+- `cargo test --workspace`: not run — zero Rust files changed this session and cargo is not installed in this sandbox; the recorded Session 01 baseline (190/0/12, exit 0) remains the authoritative reference.
+
+#### Visual QA
+- The VLM gate executed with the real `z-ai vision` (GLM vision) model — 13 runs across 4 rounds plus 5 zoom-disproof studies; raw JSON in `qa/vlm/`. The gate drove the two real fixes above, after which the final rounds returned light-armed **PASS 9.3**, narrow **PASS 9.6**, Network card **PASS 9.8 "No Critical or Major deviations"** (the visible number pinned exactly at the cap), dark-armed **PASS 9.4 "No Critical or Major deviations"**, dialogs **PASS** (the app's own panels reused) and neutral-resting **PASS** (the concept's plain neutral squares preserved). The remaining flagged claims are each recorded with objective disproofs (the zoom-verified no-fill reading; the DOM-measured flush popover anchor; the concept's own popover artwork misattributed to the implementation; the locked `--q-waiting` token citation; the out-of-scope unchanged card with the pre-project baseline citation) or carried as documented residuals (the dark ring-contrast margin → Session 08). Full report: `VLM-REVIEW-SESSION-05.md`.
+
 ### Session 04 — Queue controls and the four-state activity indicator (2026-12-28)
 
 #### Added

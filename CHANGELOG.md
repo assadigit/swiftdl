@@ -7,6 +7,24 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **The Speed Limiter and Scheduler toolbar buttons now carry their live
+  state.** The two squares are still shortcuts to the same controls as
+  always — the Speed Limiter opens the same limit menu the Network card
+  chip opens, and the Scheduler opens the same queue scheduling settings
+  (start-at time and the daily window, unchanged) — but each square now
+  shows when it is active: a subtly tinted hairline ring (amber for the
+  speed limit, matching the Network card's own "≤ …/s" chip; the waiting
+  slate for a configured schedule) with the label following, and the
+  tooltip/accessible name states the current setting ("Speed limiter —
+  ≤ 5.00 MB/s" or "no limit"; "Scheduler — daily window 22:00–06:00",
+  "starts at 22:00" or "no schedule set"). The buttons stay the same size,
+  the icons and neutral surfaces are untouched, and with nothing active the
+  squares look exactly as before. Changing the limit from the toolbar, the
+  Network card, the command palette or the settings dialog updates every
+  view at once — one setting, one reading everywhere, saved like before
+  (toolbar-refinement Session 05).
+
+### Added (Session 04)
 - **The activity indicator beside the title is the four-state light.** The
   compact status chip in the header now shows exactly four aggregate states —
   Downloading (an emerald dot with a gentle expanding ring on a calm ~2-second
