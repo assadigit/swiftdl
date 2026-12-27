@@ -7,6 +7,24 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **The After Downloads toolbar button is now the stateful power control.** Clicking
+  it opens a compact popover with the three choices — Do nothing, Shut down computer,
+  Standby — each shown with its own icon and a checkmark on the current selection, and
+  picking one applies immediately (the same setting the "When all downloads finish"
+  options in Settings → Queue have always owned — one setting, two places to change
+  it, always in step). The button itself now shows the state: with nothing armed it
+  stays the plain neutral square exactly as before (no dot, no badge); with Shut down
+  chosen its power icon turns red and the button's thin ring and label take the app's
+  red; with Standby the icon turns to the orange standby crescent with the amber ring
+  — the button surface itself stays neutral in every state, never a colored fill, and
+  the tooltip and screen-reader name always say what is selected. The safety course is
+  exactly the one the app already had: nothing ever fires on a single download's
+  completion — only when a batch genuinely finishes (a paused download keeps waiting),
+  failures go through the same review gate first, and once the chosen action actually
+  runs the selection resets itself to Do nothing so a later, unrelated batch can never
+  repeat it. Note for this build: in the desktop app the failure-review dialog's
+  buttons currently need a backend fix to take effect (a flagged defect, not part of
+  this toolbar work) (toolbar-refinement Session 06).
 - **The Speed Limiter and Scheduler toolbar buttons now carry their live
   state.** The two squares are still shortcuts to the same controls as
   always — the Speed Limiter opens the same limit menu the Network card
