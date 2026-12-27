@@ -4,7 +4,7 @@
 import "./styles.css";
 import { invoke, listen, currentWindow, $ } from "./api";
 import type { Item, Settings, IntegrationStatus, BrowserStatus, Incoming, ProbeInfo, Header, Status, Commands, UpdateInfo, PhoneLink } from "./api";
-import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, styledSelect, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, activityChip, fmtNextStart, inProgressView, laterView, laterable, unifiedOrder, queuePositions, dropPosition, stepPosition, parkPosition, promotePosition, activeDropPosition, activeStepPosition, pastedLinks, classifyLink, localInputOf, parseLocalInput, shutdownProblem, shutdownHint, shutdownWarningText, countdownText, reviewLabels, compareFiles, ftArtOf, ftArtPath, toolbarArtPath } from "./util";
+import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, styledSelect, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, activityChip, fmtNextStart, inProgressView, laterView, laterable, unifiedOrder, queuePositions, dropPosition, stepPosition, parkPosition, promotePosition, activeDropPosition, activeStepPosition, pastedLinks, classifyLink, localInputOf, parseLocalInput, shutdownProblem, shutdownHint, shutdownWarningText, countdownText, reviewLabels, compareFiles, ftArtOf, ftArtPath, toolbarArtPath, limitChip, scheduleChip } from "./util";
 import type { Category, FileTypeGroup, QueuePending, TbArt } from "./util";
 import { pushSample, pruneSamples, windowSamples, windowPeak, WINDOW_MS } from "./history";
 import type { Sample } from "./history";
@@ -645,9 +645,14 @@ function renderNav() {
   $("net-foot").textContent = active.length ? `${active.length} active${queued ? `, ${queued} queued` : ""} · ${bytes(left)} left` : queued ? `${queued} queued` : "Idle";
   // A configured limit shows quietly (spec §9): the chip states the cap; the
   // amber tint marks it as an active constraint, not a status.
-  const lim = state.settings?.speedLimitKib || 0;
-  $("limit-btn").textContent = lim ? `≤ ${bytes(lim * 1024)}/s` : "No limit";
-  $("limit-btn").classList.toggle("on", !!lim);
+  // Toolbar-refinement Session 05: the reading itself moved into the pure
+  // limitChip selector (util.ts) — the SAME derivation the toolbar square's
+  // tooltip and compact on-state read, so both surfaces are one source of
+  // truth by construction (DECISIONS "Speed Limiter": sidebar and toolbar
+  // are two views of one store). Output unchanged: "≤ X/s" / "No limit".
+  const lim = limitChip(state.settings?.speedLimitKib || 0);
+  $("limit-btn").textContent = lim.label;
+  $("limit-btn").classList.toggle("on", lim.active);
   // Network graph Session 1 (DECISIONS #84, the scope locked): the card
   // charts the AGGREGATE's visible 60 s window — the real sum of the
   // downloading items' speeds, aged on read so the window advances even
@@ -749,6 +754,28 @@ function renderQueue() {
   qBtn.start.title = view.nextStart !== null && !view.canStart
     ? `Start the queue — waiting for the schedule (starts at ${fmtNextStart(view.nextStart, Date.now())})`
     : "Start the queue — waiting and Download later downloads";
+  // Toolbar-refinement Session 05 — the two entry-point squares reflect the
+  // authoritative settings (DECISIONS "Speed Limiter": sidebar and toolbar
+  // are two views of ONE source of truth; TECHNICAL-BEHAVIOR: the toolbar
+  // button is only a shortcut/entry point, the existing controls stay
+  // authoritative). The compact on-state ring + the value-carrying tooltip
+  // ride the same pure selectors the Network card chip reads (limitChip /
+  // scheduleChip in util.ts) — no second derivation site, no width change,
+  // and the square keeps opening the same existing surfaces (the
+  // limitEntries menu / Settings→Queue) wired in Session 03. Unlimited is
+  // explicit ("no limit"), never a stale previous cap.
+  const limChip = limitChip(settings().speedLimitKib);
+  const limitTitle = limChip.active ? `Speed limiter — ${limChip.label}` : "Speed limiter — no limit";
+  const limitBtn = $("btn-q-limit");
+  limitBtn.classList.toggle("t-on", limChip.active);
+  limitBtn.title = limitTitle;
+  limitBtn.setAttribute("aria-label", limitTitle);
+  const schChip = scheduleChip(settings().startAt, settings().dailyStart, settings().dailyEnd, Date.now());
+  const schedTitle = schChip.armed ? `Scheduler — ${schChip.detail}` : "Scheduler — no schedule set";
+  const schedBtn = $("btn-q-sched");
+  schedBtn.classList.toggle("t-sched", schChip.armed);
+  schedBtn.title = schedTitle;
+  schedBtn.setAttribute("aria-label", schedTitle);
   // Toolbar-refinement Session 04 (DECISIONS "Activity indicator"): the
   // chip becomes the four-state indicator — the dot style and the state
   // class come from activityChip's pure bucket (Downloading / Paused /

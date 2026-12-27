@@ -361,6 +361,30 @@ kbd {
 .t-btn.t-add { background: linear-gradient(180deg, #46825F, #3A7152); color: var(--primary-text); box-shadow: 0 0 0 1px rgba(28, 56, 40, .28), 0 1px 3px var(--t-lift); }
 .t-btn.t-add:hover { background: linear-gradient(180deg, #427A59, #33684D); }
 .t-btn.t-add:active { background: linear-gradient(180deg, #33684D, #2C5A43); transform: translateY(1px); box-shadow: 0 0 0 1px rgba(28, 56, 40, .32), inset 0 1px 3px rgba(0, 0, 0, .18); }
+/* Toolbar-refinement Session 05 — the entry-point squares' compact
+   selected-state (DECISIONS "Speed Limiter": "Display the active limit in
+   tooltip or compact selected-state treatment without making the square
+   button wider"). The resting state stays exactly the approved neutral
+   square; the on-state only swaps the hairline ring's tint and the label's
+   color — same ring geometry, same surface, same artwork, same 90×90 box,
+   so the button never widens and the pack artwork stays canonical. The
+   Speed Limiter reads the app's own active-constraint amber (the same
+   .limit.on tint the Network card chip wears — one language for "speed
+   capped" across both views of the one settings store); the Scheduler
+   reads the waiting slate (--q-waiting), the family its closed window
+   already paints the queue's Waiting bucket. renderQueue toggles the
+   classes from the pure limitChip/scheduleChip selectors (util.ts). */
+.t-btn.t-on { color: var(--amber); box-shadow: 0 0 0 1px color-mix(in srgb, var(--amber) 45%, transparent), 0 1px 2px var(--t-lift); }
+.t-btn.t-on:not(:disabled):hover { background: var(--hover); box-shadow: 0 0 0 1px color-mix(in srgb, var(--amber) 60%, transparent), 0 1px 2px var(--t-lift); }
+.t-btn.t-on:not(:disabled):active { background: var(--active); }
+/* The slate runs at a stronger mix than the amber: slate-on-neutral is a
+   subtler hue step than amber-on-neutral, and the Session 05 VLM round 1
+   found the 45% slate ring indistinguishable from the neutral ring (only
+   the label read). 60% carries the same perceptual weight as the amber
+   45% — the armed cue stays a hairline ring, never a fill. */
+.t-btn.t-sched { color: var(--q-waiting); box-shadow: 0 0 0 1px color-mix(in srgb, var(--q-waiting) 60%, transparent), 0 1px 2px var(--t-lift); }
+.t-btn.t-sched:not(:disabled):hover { background: var(--hover); box-shadow: 0 0 0 1px color-mix(in srgb, var(--q-waiting) 70%, transparent), 0 1px 2px var(--t-lift); }
+.t-btn.t-sched:not(:disabled):active { background: var(--active); }
 /* Clear List — separate and quieter (DECISIONS): a small quiet chip after
    a thin divider, outside the square set. The chip rides the same elev
    surface as the squares (the dark-theme VLM round's find: on the flat

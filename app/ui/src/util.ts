@@ -796,6 +796,46 @@ export function activityChip(items: QueueItemLike[], s: QueueSettingsLike, now: 
   return { state, word: ACT_WORD[state], counts };
 }
 
+// ---------- Toolbar-refinement Session 05: the limiter/scheduler entry states ----------
+// DECISIONS.md "Speed Limiter": "Sidebar and toolbar are two views of one
+// source of truth; no duplicated settings. Display the active limit in
+// tooltip or compact selected-state treatment without making the square
+// button wider." The two pure derivations below ARE that one source: the
+// Network card chip, the toolbar square's tooltip/accessible name, its
+// compact on-state and the QA all read them — never a second formatting
+// or derivation site in the renderer. They stay standalone like the
+// Session 04 selectors so the contract test runs them directly.
+
+/** The speed-limit reading both surfaces paint: `active` is the
+ *  active/unlimited truth (0 = unlimited, always explicit — never a
+ *  stale previous limit masquerading as "off"), `label` the value in
+ *  the exact form the app's established surfaces use ("No limit" /
+ *  "≤ 5.00 MB/s" — the same bytes() formatting the limit menu and the
+ *  Network chip have always used). */
+export interface LimitChip { active: boolean; label: string }
+
+export function limitChip(kib: number): LimitChip {
+  return { active: kib > 0, label: kib > 0 ? `≤ ${bytes(kib * 1024)}/s` : "No limit" };
+}
+
+/** The scheduler's entry-state reading: `armed` while a schedule is
+ *  actually configured (a still-pending start-at — the same
+ *  `startAt > now` gate queueView holds — or a daily window with both
+ *  times set, the only shape the Settings save gate accepts), `detail`
+ *  the compact schedule specifics ("starts at 22:00", "daily window
+ *  22:00–06:00", or both joined). No parallel scheduler: these derive
+ *  from the same authoritative settings fields the queue's gating
+ *  reads; a past start-at or a one-sided window is unrestricted, the
+ *  same reading dailyWindowOpen gives the queue itself. */
+export interface ScheduleChip { armed: boolean; detail: string }
+
+export function scheduleChip(startAt: number, dailyStart: string, dailyEnd: string, now: number): ScheduleChip {
+  const parts: string[] = [];
+  if (startAt > now) parts.push(`starts at ${fmtNextStart(startAt, now)}`);
+  if (dailyStart && dailyEnd) parts.push(`daily window ${dailyStart}–${dailyEnd}`);
+  return { armed: parts.length > 0, detail: parts.join(" · ") };
+}
+
 // ---------- Session 8 (DOWNLOAD-LATER-BASKET-SPEC §4): the sidebar's buckets ----------
 // Pure derivations of the two redefined views, so the contract test runs
 // them directly (the §18b pattern) and main.ts only binds DOM to them.

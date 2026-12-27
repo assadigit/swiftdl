@@ -138,11 +138,18 @@
               <span class="t-label">Resume Queue</span>
             </button>
             <span class="t-gap" aria-hidden="true"></span>
-            <button class="t-btn" id="btn-q-sched" title="Open the queue scheduler — start-at time and the daily window" aria-label="Scheduler">
+            <!-- Toolbar-refinement Session 05: the two entry-point squares'
+                 tooltips/aria-labels now carry the live state from the pure
+                 limitChip/scheduleChip selectors (renderQueue): "Speed
+                 limiter — no limit" / "≤ 5.00 MB/s", "Scheduler — no
+                 schedule set" / "starts at …", "daily window …". The static
+                 markup below carries the neutral forms the first settings
+                 payload confirms or replaces. -->
+            <button class="t-btn" id="btn-q-sched" title="Scheduler — no schedule set" aria-label="Scheduler — no schedule set">
               <img class="t-art" data-art="scheduler" src="icons/toolbar/svg/light-scheduler.svg" alt="" width="30" height="30" draggable="false" decoding="async">
               <span class="t-label">Scheduler</span>
             </button>
-            <button class="t-btn" id="btn-q-limit" title="Speed limiter — set or clear the download speed limit" aria-label="Speed limiter">
+            <button class="t-btn" id="btn-q-limit" title="Speed limiter — no limit" aria-label="Speed limiter — no limit">
               <img class="t-art" data-art="speed-limiter" src="icons/toolbar/svg/light-speed-limiter.svg" alt="" width="30" height="30" draggable="false" decoding="async">
               <span class="t-label">Speed Limiter</span>
             </button>

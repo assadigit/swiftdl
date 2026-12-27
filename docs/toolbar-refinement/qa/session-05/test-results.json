@@ -1,0 +1,303 @@
+{
+  "runtime": [
+    {
+      "ok": true,
+      "label": "A1 neutral boot: the Network chip reads No limit, not on",
+      "extra": "No limit"
+    },
+    {
+      "ok": true,
+      "label": "A2 neutral boot: the square carries no on-state, the neutral tooltip = aria",
+      "extra": "Speed limiter — no limit"
+    },
+    {
+      "ok": true,
+      "label": "A3 neutral boot: the Scheduler square is neutral",
+      "extra": "Scheduler — no schedule set"
+    },
+    {
+      "ok": true,
+      "label": "A4 the entry points never disable",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A5 the square opens the shared limit menu",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A6 the menu carries its established title",
+      "extra": "Speed limit"
+    },
+    {
+      "ok": true,
+      "label": "A7 the menu rides the existing LIMITS presets + Custom… (one settings store)",
+      "extra": "[\"No limit\",\"256 KB/s\",\"1.00 MB/s\",\"5.00 MB/s\",\"10.0 MB/s\",\"Custom…\"]"
+    },
+    {
+      "ok": true,
+      "label": "A8 the checked entry reflects the current unlimited state",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A9 popover alignment: the menu anchors to the square's left edge, just below it",
+      "extra": "menu 816,160 vs btn 816,154"
+    },
+    {
+      "ok": true,
+      "label": "A10 the preset applies with the established toast",
+      "extra": "Speed limited to 5.00 MB/s"
+    },
+    {
+      "ok": true,
+      "label": "A11 the Network chip reads the cap with its on tint",
+      "extra": "≤ 5.00 MB/s"
+    },
+    {
+      "ok": true,
+      "label": "A12 the square's compact on-state + value-carrying tooltip/aria",
+      "extra": "Speed limiter — ≤ 5.00 MB/s"
+    },
+    {
+      "ok": true,
+      "label": "A13 synchronization: the tooltip carries the chip's exact reading",
+      "extra": "Speed limiter — ≤ 5.00 MB/s vs ≤ 5.00 MB/s"
+    },
+    {
+      "ok": true,
+      "label": "A14 the re-opened menu checks the active preset (both views, one store)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A15 Esc closes the menu",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A16 Esc returns focus to the square that opened it",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "B1 Custom… opens the existing Settings→Speed tab (no second settings view)",
+      "extra": "{\"open\":true,\"speed\":true,\"navOn\":true}"
+    },
+    {
+      "ok": true,
+      "label": "B2 Save closes the dialog",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "B3 the custom cap reaches the Network chip",
+      "extra": "≤ 320 KB/s"
+    },
+    {
+      "ok": true,
+      "label": "B4 the custom cap reaches the toolbar square (synchronized)",
+      "extra": "Speed limiter — ≤ 320 KB/s"
+    },
+    {
+      "ok": true,
+      "label": "C1 the seeded 300 KB/s cap shows on both surfaces at boot",
+      "extra": "≤ 300 KB/s"
+    },
+    {
+      "ok": true,
+      "label": "C2 the Network chip opens the same menu at its own edge",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C3 the chip's menu opens upward (its established anchor)",
+      "extra": "menu bottom 821.484375 vs chip top 822.9375"
+    },
+    {
+      "ok": true,
+      "label": "C4 a custom (non-preset) cap checks no entry — the menu checks presets only, the custom value lives in the field (the established behavior)",
+      "extra": "[false,false,false,false,false,false]"
+    },
+    {
+      "ok": true,
+      "label": "C5 unlimited is explicit on the chip (never a stale cap)",
+      "extra": "No limit"
+    },
+    {
+      "ok": true,
+      "label": "C6 the toolbar square follows — the reverse-direction sync",
+      "extra": "Speed limiter — no limit"
+    },
+    {
+      "ok": true,
+      "label": "D1 restart payload: the restored limit reaches chip + square identically",
+      "extra": "≤ 5.00 MB/s / Speed limiter — ≤ 5.00 MB/s"
+    },
+    {
+      "ok": true,
+      "label": "D2 restart payload: the restored daily window arms the Scheduler square",
+      "extra": "Scheduler — daily window 22:00–06:00"
+    },
+    {
+      "ok": true,
+      "label": "D3 no local mirror: an unseeded boot renders neutral",
+      "extra": "No limit on=false/false"
+    },
+    {
+      "ok": true,
+      "label": "E1 none: the neutral Scheduler square",
+      "extra": "Scheduler — no schedule set"
+    },
+    {
+      "ok": true,
+      "label": "E1 ?sched=startat: the square is armed",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "E3 start-at: the pending moment rides the tooltip (from the page's own boot stamp)",
+      "extra": "Scheduler — starts at Mon 00:20"
+    },
+    {
+      "ok": true,
+      "label": "E4 ?sched=startat: the schedule still gates Start (scheduling behavior unchanged)",
+      "extra": "Start the queue — waiting for the schedule (starts at Mon 00:20)"
+    },
+    {
+      "ok": true,
+      "label": "E5 ?sched=startat: the Scheduler square and the gated Start button speak the same moment (one source of truth)",
+      "extra": "Mon 00:20 vs Mon 00:20"
+    },
+    {
+      "ok": true,
+      "label": "E1 ?sched=daily: the square is armed",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "E2 daily: the window rides the tooltip",
+      "extra": "Scheduler — daily window 22:00–06:00"
+    },
+    {
+      "ok": true,
+      "label": "E4 ?sched=daily: inside the daily window, the schedule never gates Start",
+      "extra": "Start the queue — waiting and Download later downloads"
+    },
+    {
+      "ok": true,
+      "label": "E1 ?sched=both: the square is armed",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "E3 start-at: the pending moment rides the tooltip (from the page's own boot stamp)",
+      "extra": "Scheduler — starts at Mon 00:20 · daily window 22:00–06:00"
+    },
+    {
+      "ok": true,
+      "label": "E4 ?sched=both: the schedule still gates Start (scheduling behavior unchanged)",
+      "extra": "Start the queue — waiting for the schedule (starts at Mon 00:20)"
+    },
+    {
+      "ok": true,
+      "label": "E5 ?sched=both: the Scheduler square and the gated Start button speak the same moment (one source of truth)",
+      "extra": "Mon 00:20 vs Mon 00:20"
+    },
+    {
+      "ok": true,
+      "label": "F1 the Scheduler square opens the existing Settings→Queue schedule controls",
+      "extra": "{\"open\":true,\"queue\":true,\"navOn\":true,\"ds\":\"22:00\",\"de\":\"06:00\"}"
+    },
+    {
+      "ok": true,
+      "label": "F2 the existing controls open with the live values (reused, not duplicated)",
+      "extra": "22:00–06:00"
+    },
+    {
+      "ok": true,
+      "label": "F3 a saved window change reaches the square's tooltip",
+      "extra": "Scheduler — daily window 08:00–12:00"
+    },
+    {
+      "ok": true,
+      "label": "F4 the one-sided daily window still fails with the exact established error, focus on the empty field (no changed scheduling behavior)",
+      "extra": "{\"open\":true,\"err\":\"Set both daily window times, or clear both.\",\"focus\":\"set-daily-end\"}"
+    },
+    {
+      "ok": true,
+      "label": "F5 clearing the schedule disarms the square",
+      "extra": "Scheduler — no schedule set"
+    },
+    {
+      "ok": true,
+      "label": "F6 a start-at set through the existing control arms the square",
+      "extra": "Scheduler — starts at Mon 00:20"
+    },
+    {
+      "ok": true,
+      "label": "G1 Enter opens the shared menu with the first entry focused",
+      "extra": "No limit"
+    },
+    {
+      "ok": true,
+      "label": "G2 the arrow keys walk the menu (the §11 keyboard contract)",
+      "extra": "256 KB/s"
+    },
+    {
+      "ok": true,
+      "label": "G3 the keyboard-selected preset applies to both surfaces",
+      "extra": "≤ 256 KB/s / Speed limiter — ≤ 256 KB/s"
+    },
+    {
+      "ok": true,
+      "label": "H1 the shared setting drives the engine too: the aggregate stays under the cap (and is actually constrained)",
+      "extra": "5.00 MB/s vs cap 5.00 MB/s"
+    }
+  ],
+  "captures": [
+    "01-light-1600x1000-limit-on-sched-armed.png",
+    "02-dark-1600x1000-limit-on-sched-armed.png",
+    "03-light-1600x1000-neutral.png",
+    "04-dark-1600x1000-neutral.png",
+    "05-light-1100x850-limit-on-sched-armed.png",
+    "06-dark-1100x850-limit-on-sched-armed.png",
+    "07-light-1600x1000-startat-armed.png",
+    "08-dark-1600x1000-startat-armed.png",
+    "09-limiter-menu-light-1600.png",
+    "10-limiter-menu-dark-1600.png",
+    "11-settings-queue-via-scheduler-light-1600.png",
+    "12-settings-speed-via-custom-light-1600.png",
+    "13-header-crop-light-armed.png",
+    "14-header-crop-dark-armed.png",
+    "15-net-card-light.png",
+    "16-net-card-dark.png"
+  ],
+  "fixtures": [
+    {
+      "knob": "",
+      "schedOn": false,
+      "schedTitle": "Scheduler — no schedule set",
+      "startTitle": "Start the queue — waiting and Download later downloads"
+    },
+    {
+      "knob": "?sched=startat",
+      "schedOn": true,
+      "schedTitle": "Scheduler — starts at Mon 00:20",
+      "startTitle": "Start the queue — waiting for the schedule (starts at Mon 00:20)"
+    },
+    {
+      "knob": "?sched=daily",
+      "schedOn": true,
+      "schedTitle": "Scheduler — daily window 22:00–06:00",
+      "startTitle": "Start the queue — waiting and Download later downloads"
+    },
+    {
+      "knob": "?sched=both",
+      "schedOn": true,
+      "schedTitle": "Scheduler — starts at Mon 00:20 · daily window 22:00–06:00",
+      "startTitle": "Start the queue — waiting for the schedule (starts at Mon 00:20)"
+    }
+  ]
+}

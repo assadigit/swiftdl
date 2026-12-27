@@ -370,6 +370,25 @@ declare global { interface Window { __video?: unknown } }
     }
   }
 
+  // Toolbar-refinement Session 05: ?limit=<kib> and ?sched=<kind> seed the
+  // BOOT settings payload the way a real restart restores the persisted
+  // store — the UI's restart half of the persistence proof (the Rust
+  // store's own half is the backend's existing, tested behavior). The
+  // settings ride the exact payload shapes the backend pushes, so both
+  // surfaces (the Network card chip and the toolbar squares) must render
+  // from them at first paint with no click path involved. ?limit=5120 →
+  // 5.00 MB/s; ?sched=daily → a 22:00–06:00 nightly window (byte-stable
+  // for captures); ?sched=startat → a start-at two hours out (the
+  // ?queue=scheduled shape, settings only); ?sched=both → both together.
+  if (!VIDEO) {
+    const lim = new URLSearchParams(location.search).get("limit");
+    if (lim && Number(lim) > 0) settings.speedLimitKib = Number(lim);
+    const sched = new URLSearchParams(location.search).get("sched");
+    if (sched === "daily") { settings.dailyStart = "22:00"; settings.dailyEnd = "06:00"; }
+    else if (sched === "startat") settings.startAt = Date.now() + 2 * 3600 * 1000;
+    else if (sched === "both") { settings.startAt = Date.now() + 2 * 3600 * 1000; settings.dailyStart = "22:00"; settings.dailyEnd = "06:00"; }
+  }
+
   type Listener = (e: { payload: unknown }) => void;
   const listeners: Record<string, Listener[]> = {};
   const emit = (ev: string, payload: unknown) => (listeners[ev] || []).forEach((cb) => cb({ payload }));
@@ -405,7 +424,19 @@ declare global { interface Window { __video?: unknown } }
       if (it.torrentFileInfo) { stepTorrent(it); continue; }
       const segs = sims.get(it.id) || (sims.set(it.id, makeSegs(it.size || 0, settings.connections)), sims.get(it.id)!);
       let perConn = (1.1 + Math.random() * 0.6) * MB; // like a server capping each connection
-      if (limit) perConn = Math.min(perConn, limit / active.length / Math.max(1, segs.length));
+      // Toolbar-refinement Session 05 (the VLM round-1 find): the per-
+      // connection model could overshoot the shared cap a few percent (the
+      // rate multipliers 0.6–1.4 average above 1.0), so the Network card's
+      // number read 5.03–5.26 MB/s against its own "≤ 5.00 MB/s" chip. The
+      // Rust engine caps the aggregate authoritatively; the preview now
+      // mirrors that honestly — the per-connection allowance also fits the
+      // item's fair share of the cap across the tick's live segments, so
+      // bytes, positions and the displayed speed can never contradict the
+      // chip the way the real engine never would.
+      if (limit) {
+        const rateSum = segs.reduce((a, s) => a + (s.pos < s.end ? s.rate : 0), 0);
+        perConn = Math.min(perConn, limit / Math.max(1, active.length) / Math.max(0.001, rateSum));
+      }
       let got = 0;
       for (const s of segs) {
         if (s.pos >= s.end) continue;

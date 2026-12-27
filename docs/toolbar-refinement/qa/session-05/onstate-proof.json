@@ -1,0 +1,94 @@
+{
+  "light": {
+    "rest": {
+      "lim": {
+        "x": 816,
+        "y": 64,
+        "w": 90,
+        "h": 90,
+        "on": false,
+        "shadow": "rgb(203, 202, 192) 0px 0px 0px 1px, rgba(46, 52, 47, 0.07) 0px 1px 2px 0px",
+        "color": "rgb(78, 86, 79)",
+        "label": "Speed Limiter"
+      },
+      "sch": {
+        "x": 716,
+        "y": 64,
+        "w": 90,
+        "h": 90,
+        "on": false,
+        "shadow": "rgb(203, 202, 192) 0px 0px 0px 1px, rgba(46, 52, 47, 0.07) 0px 1px 2px 0px",
+        "color": "rgb(78, 86, 79)",
+        "label": "Scheduler"
+      }
+    },
+    "armed": {
+      "lim": {
+        "x": 816,
+        "y": 64,
+        "w": 90,
+        "h": 90,
+        "on": true,
+        "shadow": "color(srgb 0.560784 0.384314 0.0352941 / 0.45) 0px 0px 0px 1px, rgba(46, 52, 47, 0.07) 0px 1px 2px 0px",
+        "color": "rgb(143, 98, 9)",
+        "label": "Speed Limiter"
+      },
+      "sch": {
+        "x": 716,
+        "y": 64,
+        "w": 90,
+        "h": 90,
+        "on": true,
+        "shadow": "color(srgb 0.392157 0.454902 0.545098 / 0.6) 0px 0px 0px 1px, rgba(46, 52, 47, 0.07) 0px 1px 2px 0px",
+        "color": "rgb(100, 116, 139)",
+        "label": "Scheduler"
+      }
+    }
+  },
+  "dark": {
+    "rest": {
+      "lim": {
+        "x": 816,
+        "y": 64,
+        "w": 90,
+        "h": 90,
+        "on": false,
+        "shadow": "rgb(76, 76, 76) 0px 0px 0px 1px, rgba(0, 0, 0, 0.32) 0px 1px 2px 0px",
+        "color": "rgb(165, 165, 165)",
+        "label": "Speed Limiter"
+      },
+      "sch": {
+        "x": 716,
+        "y": 64,
+        "w": 90,
+        "h": 90,
+        "on": false,
+        "shadow": "rgb(76, 76, 76) 0px 0px 0px 1px, rgba(0, 0, 0, 0.32) 0px 1px 2px 0px",
+        "color": "rgb(165, 165, 165)",
+        "label": "Scheduler"
+      }
+    },
+    "armed": {
+      "lim": {
+        "x": 816,
+        "y": 64,
+        "w": 90,
+        "h": 90,
+        "on": true,
+        "shadow": "color(srgb 0.913725 0.631373 0.227451 / 0.45) 0px 0px 0px 1px, rgba(0, 0, 0, 0.32) 0px 1px 2px 0px",
+        "color": "rgb(233, 161, 58)",
+        "label": "Speed Limiter"
+      },
+      "sch": {
+        "x": 716,
+        "y": 64,
+        "w": 90,
+        "h": 90,
+        "on": true,
+        "shadow": "color(srgb 0.580392 0.639216 0.721569 / 0.6) 0px 0px 0px 1px, rgba(0, 0, 0, 0.32) 0px 1px 2px 0px",
+        "color": "rgb(148, 163, 184)",
+        "label": "Scheduler"
+      }
+    }
+  }
+}
