@@ -11,8 +11,8 @@ pack `03-Specification/`.
 
 - **Current session:** 01 complete (audit + baseline), 02 next
 - **Current branch:** `main`
-- **Last commit SHA:** (see Session 01 log entry below — checkpoint commit)
-- **Last pushed commit SHA:** same as above (push status recorded in the session log)
+- **Last commit SHA:** `518f974` (Session 01 checkpoint) + the PROGRESS record commit on top
+- **Last pushed commit SHA:** same commits, pushed to `origin/main` (push status verified; see session log)
 - **App version verified from source:** **0.13.17** — agreement across `Cargo.toml` (workspace), `app/src-tauri/Cargo.toml` (workspace), `app/src-tauri/tauri.conf.json`, `extension/manifest.json`, git tags (`v0.13.17`), CHANGELOG top section. README feature bullets lag (narrate up to v0.13.2) — documentation lag only, no version drift; no bump performed or assumed.
 - **Baseline build/test status:** UI `npm run check` PASS (170/170 contract asserts); UI `npm run build` PASS (769 ms); Rust `cargo test --workspace` PASS — exit 0, **190 passed / 0 failed / 12 ignored** (app 174+12 ignored, engine 16).
 - **VLM capability available:** **Yes** (`z-ai vision` CLI, GLM vision) — gate not blocked.
@@ -26,7 +26,7 @@ pack `03-Specification/`.
 
 | Session | Status | Commit | Pushed | Tests | VLM | Notes |
 |---|---|---|---|---|---|---|
-| 01 — audit & baseline | complete | Session 01 checkpoint (docs-only + pack extraction) | yes (origin/main) | UI check 170/170 PASS; UI build 769 ms PASS; cargo test — see audit §6 | available; baseline review saved (NEEDS-REVISION expected) | Audit: `SESSION-01-AUDIT.md`; 8 baseline captures in `qa/baseline/`; pack 234 files extracted & verified; only planned backend addition for whole project: `open_default_folder` command (Session 07) |
+| 01 — audit & baseline | complete | `518f974` + record commit | yes (origin/main) | UI check 170/170 PASS; UI build 769 ms PASS; cargo test 190/0/12 PASS (exit 0) | available; baseline review saved (NEEDS-REVISION expected) | Audit: `SESSION-01-AUDIT.md`; 8 baseline captures in `qa/baseline/`; pack 234 files extracted & verified; only planned backend addition for whole project: `open_default_folder` command (Session 07) |
 
 ## Session 01 log (detail)
 
