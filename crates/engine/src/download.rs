@@ -250,9 +250,40 @@ fn make_sparse(_file: &File) -> std::io::Result<()> {
     Ok(())
 }
 
+/// Gives an empty file its full length, failing if the disk has no room for it.
+fn preallocate(file: &File, size: u64) -> std::io::Result<()> {
+    if cfg!(windows) {
+        // A sparse file takes no space until it is written, so it would fit on
+        // a full disk. Reserve the space for a moment first to find out.
+        file.set_len(size)?;
+        file.set_len(0)?;
+        // Best-effort: an unsupported filesystem keeps the old behaviour.
+        let _ = make_sparse(file);
+    }
+    file.set_len(size)
+}
+
 #[cfg(test)]
 mod make_sparse_tests {
     use super::*;
+
+    #[cfg(windows)]
+    #[test]
+    fn preallocate_is_sparse_but_still_checks_the_disk() {
+        use std::os::windows::fs::MetadataExt;
+        const FILE_ATTRIBUTE_SPARSE_FILE: u32 = 0x200;
+        let path = std::env::temp_dir().join(format!("swiftdl-prealloc-test-{}.part", std::process::id()));
+        let file = File::create(&path).unwrap();
+        let too_big = preallocate(&file, 8 << 40);
+        let fits = preallocate(&file, 1 << 20);
+        let meta = file.metadata().unwrap();
+        drop(file);
+        let _ = std::fs::remove_file(&path);
+        assert!(too_big.is_err(), "8 TiB should not fit");
+        fits.unwrap();
+        assert_eq!(meta.len(), 1 << 20);
+        assert_ne!(meta.file_attributes() & FILE_ATTRIBUTE_SPARSE_FILE, 0);
+    }
 
     #[test]
     fn make_sparse_is_a_noop_off_windows() {
@@ -295,11 +326,9 @@ async fn download_segmented(
         Some(s) => (OpenOptions::new().write(true).open(part)?, s.segments),
         None => {
             let file = OpenOptions::new().create(true).write(true).truncate(true).open(part)?;
-            // Best-effort: unsupported filesystem falls back to the old behaviour.
-            let _ = make_sparse(&file);
-            // Reserve the full size up front so segments can write anywhere
-            // and there is no join step at the end.
-            file.set_len(size).context("not enough disk space?")?;
+            // Full size up front, so segments can write anywhere and there is
+            // no join step at the end.
+            preallocate(&file, size).context("not enough disk space?")?;
             (file, initial_segments(size, req.connections))
         }
     };
