@@ -129,7 +129,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh api "repos/$GITHUB_REPOSITORY/releases/${{ needs.create-release.outputs.id }}/assets" --paginate \
+          # Idempotent across re-runs: a previous run may have left a
+          # *_arm64_installer.exe behind — PATCHing the fresh upload to
+          # that name 422s already_exists (run 52107607466). Delete the
+          # stale target first, then rename.
+          RELID=${{ needs.create-release.outputs.id }}
+          gh api "repos/$GITHUB_REPOSITORY/releases/$RELID/assets" --paginate \
+            --jq '.[] | select(.name | endswith("_arm64_installer.exe")) | .id' | while read -r id; do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$id"
+          done
+          gh api "repos/$GITHUB_REPOSITORY/releases/$RELID/assets" --paginate \
             --jq '.[] | select(.name | endswith("_arm64-setup.exe")) | "\(.id) \(.name)"' | while read -r id name; do
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/assets/$id" -f name="${name%-setup.exe}_installer.exe"
           done
@@ -190,7 +199,10 @@ jobs:
           # run 52104311050; the 0.13.16 sprint shipped this step green
           # only via the in-sandbox pack, CI never ran it).
           creator.create_crx_file("extension", "swiftdl-crx-key.pem", "./swiftdl.crx")
-          key = key_util.load_private_key_from_pem("swiftdl-crx-key.pem")
+          # load_private_key_from_pem takes the PEM BYTES, not a path —
+          # a path string dies 'Cannot convert <str> to a buffer' on the
+          # runner's Python 3.14 (run 52107607466, extension job).
+          key = key_util.load_private_key_from_pem(open("swiftdl-crx-key.pem", "rb").read())
           pub = key_util.get_public_key_data(key_util.extract_public_key_from_private_key(key))
           # Chromium's id_util.GenerateId: SHA256 of the DER pubkey, first 16
           # bytes, each byte as high-then-low nibble mapped onto a-p.
