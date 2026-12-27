@@ -16,7 +16,11 @@ ok()   { PASS=$((PASS+1)); echo "PASS  $1"; }
 bad()  { FAIL=$((FAIL+1)); echo "FAIL  $1"; }
 check(){ if [ "$1" = "0" ]; then ok "$2"; else bad "$3"; fi; }
 
-ID="knmfjbmojepkdiflnckpfjimfmjfcbgh"
+# The guide-path ID (pinned by the extension's manifest key) and the Linux
+# CRX lane's signing-key ID (spec §3.3) — the offer JSONs are named with the
+# latter because Chromium derives a CRX install's ID from the signing key.
+MANIFEST_KEY_ID="knmfjbmojepkdiflnckpfjimfmjfcbgh"
+ID="chjgchbphmpalalhfffkbinfdmcaigpp"
 MANIFEST_URL="https://github.com/assadigit/swiftdl/releases/latest/download/swiftdl-updates.xml"
 CRX_URL="https://github.com/assadigit/swiftdl/releases/latest/download/swiftdl.crx"
 
@@ -75,7 +79,7 @@ done
 for d in "$HOME/.config/google-chrome" "$HOME/.config/chromium" "$HOME/.config/microsoft-edge"; do
   f="$d/NativeMessagingHosts/com.swiftdl.host.json"
   if [ -f "$f" ]; then
-    grep -q "knmfjbmojepkdiflnckpfjimfmjfcbgh" "$f" && ok "$f allows the extension origin" || bad "$f does not allow the extension origin"
+    grep -q "$MANIFEST_KEY_ID\|$ID" "$f" && ok "$f allows the extension origin" || bad "$f allows neither extension origin"
   fi
 done
 

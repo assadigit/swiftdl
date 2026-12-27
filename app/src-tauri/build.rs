@@ -7,12 +7,14 @@ use std::fs;
 use std::path::Path;
 
 const FIREFOX_ID: &str = "swiftdl@harshhh.me"; // also in src/browser.rs
-// The Linux self-hosted lane's pins, also in src/browser.rs — duplicated
-// because build scripts don't see the crate's consts. The ID is the
-// manifest-key ID: the CRX the release chain packs with the owner's key
-// carries the same ID (spec §3.3 — a fresh key would change it, and the
-// swap is a constant edit in both files).
-const LINUX_ID: &str = "knmfjbmojepkdiflnckpfjimfmjfcbgh";
+// The Linux self-hosted lane's ID, also LINUX_CRX_ID in src/browser.rs —
+// duplicated because build scripts don't see the crate's consts.
+// Chromium derives a CRX install's ID from the SIGNING key, not the
+// manifest key, so this is the dedicated signing key's ID (the original
+// manifest private key is not in this fork). Its private half lives in
+// the SWIFTDL_CRX_KEY_B64 repo secret; release.yml asserts every packed
+// CRX derives exactly this ID. Also mirrored in release.yml (LINUX_CRX_ID).
+const LINUX_ID: &str = "chjgchbphmpalalhfffkbinfdmcaigpp";
 const LINUX_UPDATE_MANIFEST_URL: &str =
     "https://github.com/assadigit/swiftdl/releases/latest/download/swiftdl-updates.xml";
 

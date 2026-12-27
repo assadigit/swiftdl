@@ -29,11 +29,19 @@ uses [Semantic Versioning](https://semver.org/).
   the system-wide `/usr/share/<browser>/extensions/<id>.json` payloads
   (Tauri `deb.files`, written by `build.rs`), and the release chain
   packs the CRX (`swiftdl.crx`) plus the gupdate manifest
-  (`swiftdl-updates.xml`) alongside the zip/xpi.
+  (`swiftdl-updates.xml`) alongside the zip/xpi. The CRX is signed with
+  a dedicated key (ID `chjgchbphmpalalhfffkbinfdmcaigpp`, private half
+  in the `SWIFTDL_CRX_KEY_B64` repo secret) — Chromium derives a CRX
+  install's ID from the signing key, and the release asserts every pack
+  matches the pin before it ships.
 - **Owner verification scripts:** `tools/verify-browser-connect.sh`
   (Linux) and `tools/verify-browser-connect.ps1` (Windows) confirm every
   write — registry keys, offer JSONs, the release's manifest/CRX, the
   native host — with PASS/FAIL lines, no code reading.
+- **An in-sandbox e2e** (`scripts/e2e-linux-external-install.sh`): packs
+  the real extension as a CRX3 and proves Chromium's silent external
+  install end to end — the ID-derivation check reproduces the pinned
+  manifest-key ID exactly.
 
 ## [0.13.15] - 2026-12-27
 

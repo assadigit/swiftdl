@@ -31,12 +31,21 @@ pub const HOST_NAME: &str = "com.swiftdl.host";
 /// certification runs, this is a MOCK: replace the `edge` entry with the
 /// real ID read off the live listing (a data change, not a redesign —
 /// `allowed_origins` and the registry key name take it automatically).
-pub const EXTENSION_IDS: &[&str] = &["knmfjbmojepkdiflnckpfjimfmjfcbgh", "edgeedgeedgeedgeedgeedgeedgeedge"];
+/// The third is the Linux CRX lane's signing key (see `LINUX_CRX_ID`).
+pub const EXTENSION_IDS: &[&str] = &[
+    "knmfjbmojepkdiflnckpfjimfmjfcbgh",
+    "edgeedgeedgeedgeedgeedgeedgeedge",
+    LINUX_CRX_ID,
+];
 /// The Chromium-family ID per browser: the guide path's manifest-key ID,
-/// or the Edge Add-ons listing's ID once it is live.
+/// the Edge listing's ID for Edge, the Linux signing key's ID for the CRX.
 pub fn extension_id(browser: &str) -> &str {
     match browser {
         "edge" => EXTENSION_IDS[1],
+        // Chromium derives a CRX install's ID from the signing key, not
+        // the manifest key (proven in the sandbox e2e) — so the Linux
+        // lane names files and origins with the dedicated key's ID.
+        "linux" => LINUX_CRX_ID,
         _ => EXTENSION_IDS[0],
     }
 }
@@ -64,9 +73,16 @@ pub const FIREFOX_STORE_URL: &str = "https://addons.mozilla.org/firefox/addon/sw
 /// The Edge Add-ons listing, once certification passes. Same story as
 /// `EXTENSION_IDS[1]`: MOCK until the listing is live.
 pub const EDGE_STORE_URL: &str = "https://microsoftedge.microsoft.com/addons/detail/edgeedgeedgeedgeedgeedgeedgeedge";
-/// The Linux lane's self-hosted gupdate manifest on GitHub releases.
-/// Per-browser CRX ID: the release pack's own key decides it (spec §3.3);
-/// placeholder until the release chain packs the real one.
+/// The Linux self-hosted CRX lane's signing key ID. The original
+/// manifest private key is not in this fork, so per spec §3.3 the lane
+/// gets a dedicated key — its private half is the `SWIFTDL_CRX_KEY_B64`
+/// repo secret (delivered to the owner as `swiftdl-crx-key.b64`), and the
+/// release workflow asserts every packed CRX derives exactly this ID.
+/// Pinned alongside in `app/src-tauri/build.rs` (`LINUX_ID`) and
+/// `release.yml` (`LINUX_CRX_ID`): the ID is data, all three move together.
+pub const LINUX_CRX_ID: &str = "chjgchbphmpalalhfffkbinfdmcaigpp";
+/// The Linux lane's self-hosted gupdate manifest on GitHub releases. Live
+/// with the first release that ships `swiftdl-updates.xml`.
 pub const LINUX_UPDATE_MANIFEST_URL: &str =
     "https://github.com/assadigit/swiftdl/releases/latest/download/swiftdl-updates.xml";
 
@@ -605,6 +621,18 @@ mod tests {
             assert_eq!(id.len(), 32, "{id} must be 32 chars");
             assert!(id.chars().all(|c| matches!(c, 'a'..='p')), "{id} must be a-p (Chromium ID alphabet)");
         }
+    }
+
+    #[test]
+    fn linux_crx_id_is_pinned_and_talks_to_the_host() {
+        // The dedicated Linux signing key's ID (spec §3.3): the release
+        // chain's CRX carries it, so the payload JSON names (build.rs,
+        // release.yml) and allowed_origins must agree on exactly this ID.
+        assert_eq!(LINUX_CRX_ID, "chjgchbphmpalalhfffkbinfdmcaigpp");
+        assert!(EXTENSION_IDS.contains(&LINUX_CRX_ID), "the Linux CRX install must reach the native host");
+        assert_eq!(extension_id("linux"), LINUX_CRX_ID);
+        // The lane's manifest URL rides the published release.
+        assert!(LINUX_UPDATE_MANIFEST_URL.ends_with("/swiftdl-updates.xml"));
     }
 
     #[test]

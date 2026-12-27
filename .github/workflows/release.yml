@@ -44,6 +44,7 @@ jobs:
           - **macOS:** `SwiftDL_*_universal.dmg`
           - **Linux:** `.AppImage`, `.deb` or `.rpm`
           - **Browser extension:** included with the app. Open SwiftDL and click *Add the extension* for a short guide (Chrome, Edge, Brave, Vivaldi and Firefox). `swiftdl-extension.zip` (Chromium browsers) and `swiftdl-firefox.xpi` (Firefox) have the same files.
+          - **Linux, silent:** the `.deb`/`.rpm` carry the external-extensions payload, so Chrome, Chromium, Edge, Brave and Vivaldi pick the extension up on next start with no prompt. `swiftdl.crx` and `swiftdl-updates.xml` are the self-hosted update lane those payloads point at.
           EOF
       - name: Create draft release
         id: release
@@ -131,15 +132,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.tag || github.ref }}
-      - name: Zip, pack and attach the extension
+      - name: Zip and attach the extension
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # The private key for the Linux self-hosted CRX (spec §3.3). Same
-          # key across releases or the ID changes. Base64 in the secret
-          # SWIFTDL_CRX_KEY_B64; if unset (owner's key lost), a fresh key is
-          # generated for this release and printed nowhere — its ID must then
-          # join allowed_origins in browser.rs before shipping.
-          SWIFTDL_CRX_KEY_B64: ${{ secrets.SWIFTDL_CRX_KEY_B64 }}
         run: |
           set -e
           (cd extension && zip -r ../swiftdl-extension.zip .)
@@ -151,28 +146,47 @@ jobs:
                   data_collection_permissions: {required: ["none"]}}}' \
             extension/manifest.json > firefox/manifest.json
           (cd firefox && zip -r ../swiftdl-firefox.xpi .)
-          # The Linux lane: pack the CRX and write the gupdate manifest
-          # (Chromium's developer-hosting format — appid = the ID derived
-          # from the key, codebase = the CRX, version = the manifest's).
-          pip install --quiet crx3
-          if [ -n "$SWIFTDL_CRX_KEY_B64" ]; then
-            printf '%s' "$SWIFTDL_CRX_KEY_B64" | base64 -d > swiftdl-crx-key.pem
-          else
-            python3 -c "from crx3 import key_util; open('swiftdl-crx-key.pem','wb').write(key_util.get_private_key_data(key_util.create_private_key()))"
+          gh release upload "$TAG" swiftdl-extension.zip swiftdl-firefox.xpi --clobber
+
+      # The Linux self-hosted lane (browser-connect spec §3.3): pack the
+      # CRX with the dedicated signing key, write the gupdate manifest
+      # Chromium's update check reads, and zip the system-wide payload
+      # JSONs. Chromium derives a CRX install's ID from the SIGNING key,
+      # not the manifest key — so the key's ID is pinned in
+      # app/src-tauri/src/browser.rs (LINUX_CRX_ID), app/src-tauri/build.rs
+      # (LINUX_ID) and below: the ID is data, and all three move together.
+      - name: Pack the Linux lane (CRX + gupdate manifest + payload zip)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # The signing key's private half, base64. Delivered to the owner
+          # as swiftdl-crx-key.b64 — set it once in Settings → Secrets and
+          # variables → Actions. Same key every release or the ID changes.
+          SWIFTDL_CRX_KEY_B64: ${{ secrets.SWIFTDL_CRX_KEY_B64 }}
+          LINUX_CRX_ID: chjgchbphmpalalhfffkbinfdmcaigpp
+        run: |
+          set -e
+          if [ -z "$SWIFTDL_CRX_KEY_B64" ]; then
+            echo "::error::The SWIFTDL_CRX_KEY_B64 secret is not set, so the Linux CRX cannot be signed. Copy the delivered swiftdl-crx-key.b64 into a repo secret of that name (Settings → Secrets and variables → Actions), then re-run this workflow with the tag — everything else on the draft is already in place."
+            exit 1
           fi
+          printf '%s' "$SWIFTDL_CRX_KEY_B64" | base64 -d > swiftdl-crx-key.pem
+          python3 -m pip install --quiet --break-system-packages crx3
           python3 - <<'EOF'
           import json, os
           from crx3 import creator, key_util, id_util
-          repo, tag = os.environ["GITHUB_REPOSITORY"], os.environ["TAG"]
+          repo, tag, pinned = os.environ["GITHUB_REPOSITORY"], os.environ["TAG"], os.environ["LINUX_CRX_ID"]
           creator.create_crx_file("extension", "swiftdl-crx-key.pem", "swiftdl.crx")
           key = key_util.load_private_key_from_pem("swiftdl-crx-key.pem")
           pub = key_util.get_public_key_data(key_util.extract_public_key_from_private_key(key))
           # Chromium's id_util.GenerateId: SHA256 of the DER pubkey, first 16
-          # bytes, each byte as low-then-high nibble mapped onto a-p.
+          # bytes, each byte as high-then-low nibble mapped onto a-p.
           raw = id_util.calc_crx_id_by_public_key(pub)
           letters = "abcdefghijklmnop"
           crx_id = "".join(letters[(b >> 4) & 0x0F] + letters[b & 0x0F] for b in raw)
-          assert len(crx_id) == 32 and all('a' <= c <= 'p' for c in crx_id), crx_id
+          # The secret must hold exactly the pinned key — a different key
+          # would give the CRX a different ID than the payload JSONs name,
+          # and the silent installs would never resolve.
+          assert crx_id == pinned, f"the SWIFTDL_CRX_KEY_B64 key derives {crx_id}, but the pins say {pinned}"
           open("crx-id.txt", "w").write(crx_id)
           version = json.load(open("extension/manifest.json"))["version"]
           base = f"https://github.com/{repo}/releases/download/{tag}"
@@ -192,12 +206,12 @@ jobs:
           CRX_ID=$(cat crx-id.txt)
           mkdir -p linux-extensions
           for browser in google-chrome microsoft-edge brave-browser chromium vivaldi; do
+            mkdir -p "linux-extensions/$browser"
             printf '{"external_update_url": "https://github.com/%s/releases/latest/download/swiftdl-updates.xml"}\n' \
               "$GITHUB_REPOSITORY" > "linux-extensions/$browser/$CRX_ID.json"
           done
           (cd linux-extensions && zip -r ../swiftdl-linux-extensions.zip .)
-          gh release upload "$TAG" swiftdl-extension.zip swiftdl-firefox.xpi \
-            swiftdl.crx swiftdl-updates.xml swiftdl-linux-extensions.zip --clobber
+          gh release upload "$TAG" swiftdl.crx swiftdl-updates.xml swiftdl-linux-extensions.zip --clobber
 
   checksums:
     needs: [create-release, app, extension]
