@@ -202,6 +202,71 @@ pub async fn run(
     Ok(outcome)
 }
 
+/// Marks a freshly created `.part` file sparse on Windows before it is
+/// extended to its full length. Without this, NTFS keeps Valid Data Length
+/// at 0 and the first write at a far offset synchronously zero-fills the
+/// whole gap (tens of GB for large files). Best-effort: filesystems without
+/// sparse support keep the old behaviour. No-op on other platforms.
+#[cfg(windows)]
+fn make_sparse(file: &File) -> std::io::Result<()> {
+    use std::ffi::c_void;
+    use std::os::windows::io::AsRawHandle;
+    unsafe extern "system" {
+        fn DeviceIoControl(
+            handle: *mut c_void,
+            code: u32,
+            in_buf: *const c_void,
+            in_size: u32,
+            out_buf: *mut c_void,
+            out_size: u32,
+            returned: *mut u32,
+            overlapped: *mut c_void,
+        ) -> i32;
+    }
+    const FSCTL_SET_SPARSE: u32 = 0x0009_00C4;
+    let mut returned: u32 = 0;
+    // NULL input buffer acts like FILE_SET_SPARSE_BUFFER { SetSparse: true }.
+    let ok = unsafe {
+        DeviceIoControl(
+            file.as_raw_handle(),
+            FSCTL_SET_SPARSE,
+            std::ptr::null(),
+            0,
+            std::ptr::null_mut(),
+            0,
+            &mut returned,
+            std::ptr::null_mut(),
+        )
+    };
+    if ok == 0 {
+        Err(std::io::Error::last_os_error())
+    } else {
+        Ok(())
+    }
+}
+
+#[cfg(not(windows))]
+fn make_sparse(_file: &File) -> std::io::Result<()> {
+    Ok(())
+}
+
+#[cfg(test)]
+mod make_sparse_tests {
+    use super::*;
+
+    #[test]
+    fn make_sparse_is_a_noop_off_windows() {
+        #[cfg(not(windows))]
+        {
+            let path = std::env::temp_dir()
+                .join(format!("swiftdl-sparse-test-{}.part", std::process::id()));
+            let file = File::create(&path).unwrap();
+            assert!(make_sparse(&file).is_ok());
+            let _ = std::fs::remove_file(path);
+        }
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 async fn download_segmented(
     client: Client,
@@ -230,6 +295,8 @@ async fn download_segmented(
         Some(s) => (OpenOptions::new().write(true).open(part)?, s.segments),
         None => {
             let file = OpenOptions::new().create(true).write(true).truncate(true).open(part)?;
+            // Best-effort: unsupported filesystem falls back to the old behaviour.
+            let _ = make_sparse(&file);
             // Reserve the full size up front so segments can write anywhere
             // and there is no join step at the end.
             file.set_len(size).context("not enough disk space?")?;
@@ -305,18 +372,18 @@ async fn download_segmented(
     match result {
         Ok(true) if shared.remaining_bytes() == 0 => {
             shared.file.sync_all()?;
-            save()?;
+            let _ = save(); // state is deleted on completion anyway
             Ok(Outcome::Completed)
         }
         Ok(true) => bail!("workers finished but data is missing (this is a bug)"),
         Ok(false) => {
-            save()?;
+            let _ = save(); // pause stays a pause; stale state only re-fetches bytes
             Ok(Outcome::Paused)
         }
-        Err(e) => {
-            save()?;
-            Err(e)
-        }
+        Err(e) => match save() {
+            Ok(()) => Err(e),
+            Err(se) => Err(e.context(format!("could not save progress either: {se:#}"))),
+        },
     }
 }
 
