@@ -534,10 +534,13 @@ const EPI = /s(\d{1,4})e(\d{1,4})(?:e(\d{1,4}))?/i;
 // Roman numerals as STANDALONE tokens, the practical range 1–39,
 // case-insensitive — built from the tens and units so no entry is a
 // typo. A letters run is one token, so "Vive"/"mix" never match.
+// u runs from 0 so the pure tens land too (x/xx/xxx = 10/20/30) —
+// starting at 1 skipped them and "File X" sorted as text (spec §6.2's
+// 1–39 range, found in the Session N+17 spec sweep).
 const ROMAN: Record<string, number> = {};
 {
   const U = ["", "i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix"];
-  for (let t = 0; t <= 3; t++) for (let u = 1; u <= 9; u++) {
+  for (let t = 0; t <= 3; t++) for (let u = 0; u <= 9; u++) {
     const s = "x".repeat(t) + U[u];
     if (s) ROMAN[s] = t * 10 + u;
   }
