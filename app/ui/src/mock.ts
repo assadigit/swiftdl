@@ -22,6 +22,16 @@ declare global { interface Window { __video?: unknown } }
     offerExtension: true, onboardingDismissed: false, showProgressWindow: true, closeToTray: true, theme: "system", seedUntil: "stop", whenDone: "nothing", startAt: 0, dailyStart: "", dailyEnd: "", manualHold: false, shutdownEnabled: false, shutdownAt: 0, proxy: "", bindAddress: "", watchClipboard: false, runAtStartup: true, extractArchives: false, debridProvider: "realdebrid", debridToken: "", uiScale: 100, videoDefault: "ask", videoSubtitles: "", videoSponsorblock: "off", videoEmbedInfo: true, apiEnabled: false, apiPort: 6800, apiSecret: "", apiLan: false, autoCheckUpdates: true, updateIntervalHours: 12, skippedUpdateVersion: "",
   };
   if (VIDEO) Object.assign(settings, { downloadDir: "C:\\Users\\Harsh\\Downloads", onboardingDismissed: true });
+  // Toolbar-refinement Session 06: the when-done mirror's gate + QA
+  // instrumentation. reviewOpen mirrors the designed g.when_done_review
+  // (one gate at a time; every resolution closes it); window.__afterFires
+  // records each fired kind so the runtime QA can assert a fire happened
+  // — and, in the no-repeat case, that one did NOT. Preview tooling only:
+  // the array and the reset it witnesses mirror the Rust manager's
+  // designed one-shot course (mem::replace(when_done, "nothing")), never
+  // anything the product itself runs.
+  let reviewOpen = false;
+  (window as unknown as { __afterFires: string[] }).__afterFires = [];
   // A stand-in QR code: a grid with a few dark squares.
   const phoneReady = () => ({ state: "ready" as const, url: `http://192.168.1.20:${settings.apiPort}/#s=${settings.apiSecret}`,
     qr: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21"><rect width="21" height="21" fill="#fff"/><path fill="#000" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0zM9 9h3v3H9zM15 15h2v2h-2z"/></svg>` });
@@ -367,6 +377,43 @@ declare global { interface Window { __video?: unknown } }
       items.filter((i) => i.status === "downloading").forEach((i) => { i.status = "completed"; i.downloaded = i.size || 0; i.completedAt = Date.now(); sims.delete(i.id); });
       items.filter((i) => i.status === "queued").forEach((i) => { i.status = "completed"; i.downloaded = i.size || 0; i.completedAt = Date.now(); });
       settings.whenDone = "shutdown";
+      reviewOpen = true; // the gate is open from boot in this fixture
+    }
+  }
+
+  // Toolbar-refinement Session 06: ?after=off|shutdown|standby|close seeds
+  // the BOOT settings payload (the restart-restored-value path, the ?limit/
+  // ?sched pattern) so the square's three states and the honest close
+  // reading render at first paint with no click path involved.
+  // ?afterfire=clean|blocked|review|standby|close drives the when-done
+  // course fixtures for the runtime QA: a tiny fast batch (~2-4 MB, done in
+  // a few ticks) plus the armed selection, with the blocked/review kinds
+  // adding the exact blockers the backend's when_done_state names.
+  if (!VIDEO) {
+    const aftKnob = new URLSearchParams(location.search).get("after");
+    if (aftKnob === "shutdown" || aftKnob === "standby" || aftKnob === "close") settings.whenDone = aftKnob === "standby" ? "sleep" : aftKnob;
+    const fire = new URLSearchParams(location.search).get("afterfire");
+    if (fire) {
+      items.length = 0;
+      sims.clear();
+      settings.whenDone = fire === "standby" ? "sleep" : fire === "close" ? "close" : "shutdown";
+      items.push(item("tiny-drivers-pack.zip", 3 * MB, "downloading", 0));
+      if (fire === "blocked") {
+        // The paused/user blocker: when_done_state is NotComplete — the
+        // action stays armed, nothing fires while it waits.
+        const p = item("held-back-install.iso", 900 * MB, "paused", 5);
+        p.pauseOrigin = "user";
+        items.push(p);
+      } else if (fire === "review") {
+        // The failure: a terminal batch with an error parks the action at
+        // the review gate (when_done stays armed while it is open).
+        items.push(item("corrupted-archive.part1.rar", 700 * MB, "error", 5, { error: "Connection reset while transferring" }));
+      } else if (fire === "clean" || fire === "shutdown") {
+        // The no-repeat fixture: a SECOND tiny download sits queued behind
+        // the first (maxConcurrent 1 keeps them sequential) — it completes
+        // after the one-shot reset, and nothing may fire again.
+        items.push(item("tiny-firmware-update.zip", 2 * MB, "queued", 0));
+      }
     }
   }
 
@@ -415,10 +462,42 @@ declare global { interface Window { __video?: unknown } }
     }
   }
 
+  // Toolbar-refinement Session 06: the when-done course's preview mirror
+  // of the Rust manager's finish() block — run ONLY when a download
+  // actually completed this tick ("a completion just happened" is the
+  // backend's own call-site precondition; an empty startup never fires).
+  // The pure states mirror manager.rs when_done_state() exactly:
+  // NotComplete (anything queued/paused/downloading — a paused download
+  // blocks the action outright) leaves the selection armed and does
+  // nothing; Review (a terminal batch with failures) opens the failure
+  // review gate once, the selection staying armed while it is open;
+  // Fire consumes the ONE-SHOT selection back to "nothing" exactly like
+  // the backend's std::mem::replace and pushes the settings payload the
+  // square re-renders from. NOTHING here powers off or quits anything:
+  // the OS call (power.rs) and the app exit are the backend's half, they
+  // cannot exist inside a browser preview and are never faked — the
+  // preview records the fired kind for the QA (window.__afterFires) and
+  // the honest reset the UI must show.
+  function whenDoneStep(completedNow: boolean) {
+    if (!completedNow || reviewOpen || settings.whenDone === "nothing") return;
+    const blocked = items.some((i) => ["queued", "paused", "downloading"].includes(i.status));
+    if (blocked) return; // NotComplete — the action stays armed, nothing fires
+    if (items.some((i) => i.status === "error")) {
+      reviewOpen = true;
+      emit("when-done-review", { kind: settings.whenDone });
+      return;
+    }
+    const fired = settings.whenDone; // Fire — the one-shot reset
+    settings.whenDone = "nothing";
+    (window as unknown as { __afterFires: string[] }).__afterFires.push(fired);
+    emit("settings", { ...settings });
+  }
+
   function step() {
     if (flashTrace) return; // the scripted creation sequence owns the page
     const limit = settings.speedLimitKib * 1024;
     const active = items.filter((i) => i.status === "downloading");
+    let completedNow = false;
     for (const it of items) {
       if (it.status !== "downloading") { it.speed = 0; it.connections = 0; continue; }
       if (it.torrentFileInfo) { stepTorrent(it); continue; }
@@ -459,10 +538,12 @@ declare global { interface Window { __video?: unknown } }
       if (!it.remaining.length) {
         Object.assign(it, { status: "completed", completedAt: Date.now(), speed: 0, connections: 0, downloaded: it.size || 0 });
         sims.delete(it.id);
+        completedNow = true;
       }
     }
     schedule();
     emit("downloads", clone());
+    whenDoneStep(completedNow);
   }
   if (VIDEO) {
     window.__video = {
@@ -563,12 +644,43 @@ declare global { interface Window { __video?: unknown } }
       schedule();
       emit("downloads", clone());
     },
+    // Session 5 (queue-control pack) + Toolbar-refinement Session 06: the
+    // review gate's resolutions, mirroring the DESIGNED Rust course
+    // (manager.rs resolve_review, pinned by its unit tests) — every
+    // resolution re-derives the batch under it and closes the gate: Retry
+    // re-queues the failures and the action stays armed for the re-run
+    // batch's next completion; Remove clears them and fires at once when
+    // the rest is complete; Proceed (the acknowledge) fires only on a
+    // fully terminal batch (failures allowed), nothing happening on one
+    // that stopped being terminal; Cancel consumes the action. The same
+    // caveat as the whole preview mirror: this models the designed
+    // course, and the runtime QA drives it; the real backend's
+    // resolve_when_done currently early-returns behind its never-armed
+    // when_done_review flag (a pre-existing upstream defect documented in
+    // the Session 06 report — out of the UI project's scope to fix).
     resolve_when_done: ({ action }) => {
+      reviewOpen = false; // every resolution closes the gate
       if (action === "retry") {
         items.filter((i) => i.status === "error").forEach((i) => { i.status = "queued"; i.error = null; });
         schedule();
       } else if (action === "remove") {
         for (let k = items.length - 1; k >= 0; k--) if (items[k].status === "error") { sims.delete(items[k].id); items.splice(k, 1); }
+        // Resolution::Fire when the batch under it is otherwise complete.
+        if (settings.whenDone !== "nothing" && !items.some((i) => ["queued", "paused", "downloading"].includes(i.status))) {
+          const fired = settings.whenDone;
+          settings.whenDone = "nothing";
+          (window as unknown as { __afterFires: string[] }).__afterFires.push(fired);
+          emit("settings", { ...settings });
+        }
+      } else if (action === "proceed") {
+        // The acknowledge: fires only on the fully terminal batch — a
+        // queued/paused/running item leaves the action armed (Dropped).
+        if (!items.some((i) => ["queued", "paused", "downloading"].includes(i.status))) {
+          const fired = settings.whenDone;
+          settings.whenDone = "nothing";
+          (window as unknown as { __afterFires: string[] }).__afterFires.push(fired);
+          emit("settings", { ...settings });
+        }
       } else if (action === "cancel") {
         settings.whenDone = "nothing";
         emit("settings", { ...settings });

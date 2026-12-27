@@ -1,0 +1,519 @@
+{
+  "runtime": [
+    {
+      "ok": true,
+      "label": "A1 neutral boot: the plain neutral square, the Off artwork, no ring",
+      "extra": "after-downloads-off icons/toolbar/svg/light-after-downloads-off.svg"
+    },
+    {
+      "ok": true,
+      "label": "A2 neutral boot: the Off tooltip = accessible name",
+      "extra": "After downloads — do nothing"
+    },
+    {
+      "ok": true,
+      "label": "A3 the square keeps its 90×90 geometry",
+      "extra": "90px×90px"
+    },
+    {
+      "ok": true,
+      "label": "A4 the square opens the popover (the shared menu)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A5 the popover carries its title",
+      "extra": "After downloads"
+    },
+    {
+      "ok": true,
+      "label": "A6 exactly the three locked options, in the locked order",
+      "extra": "[\"Do nothing\",\"Shut down computer\",\"Standby\"]"
+    },
+    {
+      "ok": true,
+      "label": "A7 no option disabled — power.rs carries real per-OS calls on every desktop target",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A8 the checkmark sits on Do nothing (the current selection)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A9 the popover rows carry the pack's own artwork variants (theme-aware)",
+      "extra": "[\"icons/toolbar/svg/light-after-downloads-off.svg\",\"icons/toolbar/svg/light-after-downloads-shutdown.svg\",\"icons/toolbar/svg/light-after-downloads-standby.svg\"]"
+    },
+    {
+      "ok": true,
+      "label": "A10 popover alignment: anchored to the square's left edge, just below it",
+      "extra": "menu 916,160 vs btn 916,154"
+    },
+    {
+      "ok": true,
+      "label": "A11 the selection applies with its toast",
+      "extra": "After downloads — Shut down computer"
+    },
+    {
+      "ok": true,
+      "label": "A12 the square takes the shutdown state: red ring class + the pack's red artwork",
+      "extra": "after-downloads-shutdown"
+    },
+    {
+      "ok": true,
+      "label": "A13 the tooltip/accessible name carry the selection",
+      "extra": "After downloads — shut down computer"
+    },
+    {
+      "ok": true,
+      "label": "A14 the one store reads the stored value",
+      "extra": "shutdown"
+    },
+    {
+      "ok": true,
+      "label": "A15 the surface never fills (the same background as Off)",
+      "extra": "rgb(255, 255, 255) vs rgb(255, 255, 255)"
+    },
+    {
+      "ok": true,
+      "label": "A16 the re-opened popover checks Shut down computer (one store, two views)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A17 Esc closes the popover",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A18 Esc returns focus to the square that opened it",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "B1 Enter opens the popover with the first option focused",
+      "extra": "Do nothing"
+    },
+    {
+      "ok": true,
+      "label": "B2 ArrowDown walks the rows",
+      "extra": "Standby"
+    },
+    {
+      "ok": true,
+      "label": "B3 ArrowUp walks back",
+      "extra": "Shut down computer"
+    },
+    {
+      "ok": true,
+      "label": "B4 Home lands on the first row",
+      "extra": "Do nothing"
+    },
+    {
+      "ok": true,
+      "label": "B5 End lands on the last row",
+      "extra": "Standby"
+    },
+    {
+      "ok": true,
+      "label": "B6 Enter applies the focused row (Standby selected)",
+      "extra": "After downloads — standby"
+    },
+    {
+      "ok": true,
+      "label": "B7 the keyboard path writes the same store value",
+      "extra": "sleep"
+    },
+    {
+      "ok": true,
+      "label": "C1 light: Off is the plain neutral square (no ring class, no dot)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C2 light: shutdown ring rides the app token (the raw pack reference #DC4949 never paints the square)",
+      "extra": "color(srgb 0.760784 0.231373 0.211765 / 0.45) 0px 0px 0px 1px, rgba(46, 52, 47, 0.07) 0px 1px 2px 0px"
+    },
+    {
+      "ok": true,
+      "label": "C2b light: the shutdown ring is a NEW color vs the neutral ring",
+      "extra": "rgba(46, 52, 47"
+    },
+    {
+      "ok": true,
+      "label": "C3 light: shutdown keeps the same surface (never a colored background fill)",
+      "extra": "rgb(255, 255, 255) vs rgb(255, 255, 255)"
+    },
+    {
+      "ok": true,
+      "label": "C4 light: the label color follows the state",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C5 light: standby takes the amber ring + the pack's orange artwork",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C6 light: standby keeps the neutral surface too",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C7 light: returning to Off restores the exact neutral square (ring + surface)",
+      "extra": ""
+    },
+    {
+      "ok": "light tokens: red #c23b36 amber #8f6209",
+      "label": true,
+      "extra": "#c23b36 / #8f6209"
+    },
+    {
+      "ok": true,
+      "label": "C1 dark: Off is the plain neutral square (no ring class, no dot)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C2 dark: shutdown ring rides the app token (the raw pack reference #DC4949 never paints the square)",
+      "extra": "color(srgb 0.941177 0.45098 0.431373 / 0.45) 0px 0px 0px 1px, rgba(0, 0, 0, 0.32) 0px 1px 2px 0px"
+    },
+    {
+      "ok": true,
+      "label": "C2b dark: the shutdown ring is a NEW color vs the neutral ring",
+      "extra": "rgba(0, 0, 0"
+    },
+    {
+      "ok": true,
+      "label": "C3 dark: shutdown keeps the same surface (never a colored background fill)",
+      "extra": "rgb(48, 48, 48) vs rgb(48, 48, 48)"
+    },
+    {
+      "ok": true,
+      "label": "C4 dark: the label color follows the state",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C5 dark: standby takes the amber ring + the pack's orange artwork",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C6 dark: standby keeps the neutral surface too",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C7 dark: returning to Off restores the exact neutral square (ring + surface)",
+      "extra": ""
+    },
+    {
+      "ok": "dark tokens: red #f0736e amber #E9A13A",
+      "label": true,
+      "extra": "#f0736e / #E9A13A"
+    },
+    {
+      "ok": true,
+      "label": "D1 ?after=shutdown renders at first paint (the restart-restored value path)",
+      "extra": "After downloads — shut down computer"
+    },
+    {
+      "ok": true,
+      "label": "D2 the unseeded reload returns to neutral (no local mirror)",
+      "extra": "After downloads — do nothing"
+    },
+    {
+      "ok": true,
+      "label": "D3 ?after=standby renders at first paint",
+      "extra": "After downloads — standby"
+    },
+    {
+      "ok": true,
+      "label": "D4 ?after=close: the honest neutral artwork (close is neither power option)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "D5 the close tooltip carries the truth",
+      "extra": "After downloads — quit SwiftDL+ (chosen in Settings)"
+    },
+    {
+      "ok": true,
+      "label": "D6 the popover checks no row while the Settings-only 'close' is active (none of the three is selected)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "D7 an explicit popover selection replaces the close value (the user's new choice wins)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "E1 the Settings segment (4 values incl. Quit SwiftDL+) checks Shut down — one store, two views",
+      "extra": "[{\"v\":\"nothing\",\"on\":false},{\"v\":\"close\",\"on\":false},{\"v\":\"sleep\",\"on\":false},{\"v\":\"shutdown\",\"on\":true}]"
+    },
+    {
+      "ok": true,
+      "label": "E2 a Settings save reaches the square (both-direction sync through the one store)",
+      "extra": "After downloads — standby"
+    },
+    {
+      "ok": true,
+      "label": "E3 the store carries the saved value",
+      "extra": "sleep"
+    },
+    {
+      "ok": true,
+      "label": "F1 the tiny download completes under the blocker",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "F2 the paused download blocks the fire — the selection stays armed",
+      "extra": "shutdown"
+    },
+    {
+      "ok": true,
+      "label": "F3 nothing fired while blocked",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "F4 the square keeps its armed state while the batch is blocked",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "F5 a downloading item blocks the fire too (NotComplete on the same states)",
+      "extra": "completed,downloading"
+    },
+    {
+      "ok": true,
+      "label": "F6 a terminal batch without a fresh completion does not fire (the call-site precondition)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "G1 the clean terminal batch fires the selection exactly once",
+      "extra": "[\"shutdown\"]"
+    },
+    {
+      "ok": true,
+      "label": "G2 the ONE-SHOT selection is consumed back to nothing (the mem::replace mirror)",
+      "extra": "nothing"
+    },
+    {
+      "ok": true,
+      "label": "G3 the square returns to the neutral Off on its own (the reset rides the settings payload)",
+      "extra": "After downloads — do nothing"
+    },
+    {
+      "ok": true,
+      "label": "G4 the later batch completes too",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "G5 NO repeat firing after the later batch (the stale action cannot repeat)",
+      "extra": "[\"shutdown\"]"
+    },
+    {
+      "ok": true,
+      "label": "G6 the store stays at nothing after the later batch",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "G7 the square stays neutral after the later batch",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "G8 the standby selection fires the same one-shot course",
+      "extra": "[\"sleep\"]"
+    },
+    {
+      "ok": true,
+      "label": "G9 the standby selection resets the same way",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "H1 the terminal batch with a failure parks at the review gate (not a fire)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "H2 the gate lists the failure honestly",
+      "extra": "1 download failed. Retry it, remove it from the list, or acknowledge it and run the action anyway."
+    },
+    {
+      "ok": true,
+      "label": "H3 the failed download is named in the gate",
+      "extra": "[\"corrupted-archive.part1.rar\"]"
+    },
+    {
+      "ok": true,
+      "label": "H4 the parked action stays armed while the gate is open",
+      "extra": "shutdown"
+    },
+    {
+      "ok": true,
+      "label": "H5 the square keeps its armed state during the gate",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "H6 Retry re-queues the failure for the re-run batch (the scheduler may already run it)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "H7 Retry keeps the action armed — the re-run batch's completion re-evaluates it",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "H8 the proceed fixture opens the gate",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "H9 Proceed acknowledges the failures and fires",
+      "extra": "[\"shutdown\"]"
+    },
+    {
+      "ok": true,
+      "label": "H10 the acknowledge consumes the one-shot selection",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "H11 the cancel fixture opens the gate",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "H12 Cancel drops the action — nothing fires because a dialog closed",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "H13 Cancel consumes the selection",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "H14 the square returns to neutral after the cancel",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "I1 the countdown warning opens with its title",
+      "extra": "Turning off this computer"
+    },
+    {
+      "ok": true,
+      "label": "I2 the seconds counter ticks in the live region",
+      "extra": "in 60 seconds → in 59 seconds"
+    },
+    {
+      "ok": true,
+      "label": "I3 the operation paused the transfer with its own origin (progress saved, not lost)",
+      "extra": "{\"s\":\"paused\",\"o\":\"shutdown\",\"d\":2190288416}"
+    },
+    {
+      "ok": true,
+      "label": "I4 the user's own pause was not touched by the operation",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "I5 Cancel restores only the operation's pauses — the saved progress intact, never restarted",
+      "extra": "downloading 2190288416 → 2201400130.5087757"
+    },
+    {
+      "ok": true,
+      "label": "I6 the user-paused download stays paused after the cancel (pause-ownership immunity)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "I7 the passed schedule is disarmed by the cancel",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "I8 the restored transfer resumes FROM the saved progress (bytes continue, not restart)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "I9 Postpone closes the warning",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "I10 the shutdown moment moves ten minutes out",
+      "extra": "10 min"
+    },
+    {
+      "ok": true,
+      "label": "I11 the operation's pauses are released (downloads resume)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "I12 the postpone toast states the countdown is off",
+      "extra": "Shutdown postponed — the countdown is off"
+    },
+    {
+      "ok": true,
+      "label": "I13 the held fault reports the truth — nothing turns off",
+      "extra": "Shutdown stopped: A download could not be paused safely, so the computer will not turn off. Downloads stay paused. Nothing will turn off."
+    },
+    {
+      "ok": true,
+      "label": "I14 the held surface's way out is cancel",
+      "extra": "Keep downloads paused"
+    },
+    {
+      "ok": true,
+      "label": "I15 the held fault closes through its cancel",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "I16 the held fault's pauses release on the way out",
+      "extra": ""
+    }
+  ],
+  "captures": [
+    "01-light-1600x1000-off.png",
+    "02-dark-1600x1000-off.png",
+    "03-light-1600x1000-shutdown.png",
+    "04-dark-1600x1000-shutdown.png",
+    "05-light-1600x1000-standby.png",
+    "06-dark-1600x1000-standby.png",
+    "07-light-1100x850-shutdown.png",
+    "08-dark-1100x850-standby.png",
+    "09-popover-light-off-checked.png",
+    "10-popover-light-shutdown-checked.png",
+    "13-popover-light-standby-checked.png",
+    "11-popover-dark-shutdown-checked.png",
+    "12-popover-dark-standby-checked.png",
+    "14-header-crop-light-shutdown.png",
+    "15-header-crop-dark-shutdown.png",
+    "16-header-crop-light-standby.png",
+    "17-header-crop-dark-standby.png",
+    "18-countdown-light-1600.png",
+    "19-review-gate-light-1600.png",
+    "20-held-light-1600.png",
+    "21-settings-queue-whendone-light-1600.png",
+    "22-close-state-light-1600.png"
+  ],
+  "fixtures": []
+}

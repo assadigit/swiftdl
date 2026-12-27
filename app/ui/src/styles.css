@@ -385,6 +385,26 @@ kbd {
 .t-btn.t-sched { color: var(--q-waiting); box-shadow: 0 0 0 1px color-mix(in srgb, var(--q-waiting) 60%, transparent), 0 1px 2px var(--t-lift); }
 .t-btn.t-sched:not(:disabled):hover { background: var(--hover); box-shadow: 0 0 0 1px color-mix(in srgb, var(--q-waiting) 70%, transparent), 0 1px 2px var(--t-lift); }
 .t-btn.t-sched:not(:disabled):active { background: var(--active); }
+/* Toolbar-refinement Session 06 (DECISIONS "After Downloads"): the two
+   armed power states — the same compact selected-state treatment the
+   Session 05 squares established, on the tokens the locked decisions
+   name: Shutdown the app's destructive red token ("use the current
+   destructive-action token"; the pack's own shutdown artwork carries the
+   reference #DC4949 strokes inside the square), Standby the app's
+   orange/amber family (the reference #D99032 is the icon artwork's own
+   color; the token layer adapts it to the contrast-cleared amber pair the
+   .limit.on family wears). Ring tint + label color ONLY — same ring
+   geometry, same neutral surface, same 90×90 box; the icon's own artwork
+   swap (after-downloads-shutdown / -standby) is the primary state cue,
+   and Off/Do nothing keeps the plain neutral square with no dot, badge
+   or accent (DECISIONS: "icon remains neutral/monochrome"). Never a
+   fill: the armed cue may not tint the entire button background. */
+.t-btn.t-after-shutdown { color: var(--red); box-shadow: 0 0 0 1px color-mix(in srgb, var(--red) 45%, transparent), 0 1px 2px var(--t-lift); }
+.t-btn.t-after-shutdown:not(:disabled):hover { background: var(--hover); box-shadow: 0 0 0 1px color-mix(in srgb, var(--red) 60%, transparent), 0 1px 2px var(--t-lift); }
+.t-btn.t-after-shutdown:not(:disabled):active { background: var(--active); }
+.t-btn.t-after-standby { color: var(--amber); box-shadow: 0 0 0 1px color-mix(in srgb, var(--amber) 45%, transparent), 0 1px 2px var(--t-lift); }
+.t-btn.t-after-standby:not(:disabled):hover { background: var(--hover); box-shadow: 0 0 0 1px color-mix(in srgb, var(--amber) 60%, transparent), 0 1px 2px var(--t-lift); }
+.t-btn.t-after-standby:not(:disabled):active { background: var(--active); }
 /* Clear List — separate and quieter (DECISIONS): a small quiet chip after
    a thin divider, outside the square set. The chip rides the same elev
    surface as the squares (the dark-theme VLM round's find: on the flat
@@ -1364,6 +1384,7 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 .menu button:hover:not(:disabled) { background: var(--active); color: var(--text); }
 .menu button:disabled { opacity: .4; }
 .menu button svg.ic { width: 15px; height: 15px; color: var(--muted); }
+.menu button img.m-art { width: 15px; height: 15px; flex: none; }
 .menu button .mh { margin-left: auto; display: flex; gap: 3px; }
 .menu button .mh kbd { height: 17px; font-size: 10.5px; }
 .menu button .mcheck { margin-left: auto; color: var(--accent-text); }

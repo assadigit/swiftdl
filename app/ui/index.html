@@ -113,9 +113,17 @@
              the one authority). Scheduler opens the existing Settings ->
              Queue schedule controls; Speed Limiter opens the existing limit
              menu (one source of truth, no parallel state). After Downloads
-             shows its neutral Off artwork (the popover + shutdown/standby
-             variants are Session 06) and opens the existing "When all
-             downloads finish" control meanwhile. Open Folder arrives with
+             (Session 06) opens the locked three-option popover — Do
+             nothing / Shut down computer / Standby — a pure view over the
+             one settings.whenDone value the existing "When all downloads
+             finish" segment and the backend's one-shot safety course
+             already own: Off stays the neutral square (no dot, no accent),
+             Shutdown paints the pack's red artwork + the destructive-red
+             ring tint, Standby the pack's orange artwork + the amber ring —
+             surface neutral in all three states, checkmark + tooltip +
+             accessible name reflecting the selection, and execution stays
+             the backend's completion-of-batch course (never a UI-side
+             shortcut). Open Folder arrives with
              its own safe command in Session 07 — present and honest-disabled
              now rather than faking the per-file open the pack rejects. -->
         <div class="h-queue" id="h-queue" data-tauri-drag-region>
@@ -153,7 +161,16 @@
               <img class="t-art" data-art="speed-limiter" src="icons/toolbar/svg/light-speed-limiter.svg" alt="" width="30" height="30" draggable="false" decoding="async">
               <span class="t-label">Speed Limiter</span>
             </button>
-            <button class="t-btn" id="btn-q-after" title="After downloads — choose what happens when all downloads finish" aria-label="After downloads">
+            <!-- Toolbar-refinement Session 06 (DECISIONS "After
+                 Downloads"): the square is a pure view over the existing
+                 settings.whenDone value — the artwork variant, the hairline
+                 ring tint, the label color and the tooltip/accessible name
+                 all derive from afterChip() in renderQueue (the Session 05
+                 entry-state pattern). The static markup carries the
+                 neutral Off forms the first settings payload confirms or
+                 replaces; the popover (three options + checkmark) opens
+                 from main.ts via the shared menu. -->
+            <button class="t-btn" id="btn-q-after" title="After downloads — do nothing" aria-label="After downloads — do nothing">
               <img class="t-art" data-art="after-downloads-off" src="icons/toolbar/svg/light-after-downloads-off.svg" alt="" width="30" height="30" draggable="false" decoding="async">
               <span class="t-label">After Downloads</span>
             </button>

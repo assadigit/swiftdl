@@ -142,7 +142,12 @@ n(/function refreshToolbarArt\(\)[^{]*\{\s*document\.querySelectorAll[^)]*\.t-ar
 n(/new MutationObserver\(\(\) => \{[\s\S]{0,400}refreshToolbarArt\(\);/.test(mainSrc) && /async function boot\(\) \{[\s\S]{0,400}refreshToolbarArt\(\);/.test(mainSrc),
   "the refresh rides the data-theme flip AND boot (dark cold start corrected)");
 n(mainSrc.includes('$("btn-q-sched").onclick = () => openSettings("queue");'), "Scheduler opens the existing Settings→Queue schedule controls");
-n(mainSrc.includes('$("btn-q-after").onclick = () => openSettings("queue");'), "After Downloads opens the existing when-finish control meanwhile");
+// Session 06 supersession note: this assert pinned the Session 03 interim
+// wiring (After Downloads -> Settings→Queue until its popover arrived); the
+// popover is Session 06's scope, so the pin now asserts that popover
+// (the shared showMenu + the locked AFTER_OPTIONS, detailed in
+// tools/test_after_downloads.cjs §2).
+n(/btn-q-after"\)\.onclick[\s\S]{0,200}afterEntries\(\), false/.test(mainSrc), "After Downloads opens its three-option popover through the shared menu (Session 06)");
 n(/btn-q-limit"\)\.onclick[\s\S]{0,200}limitEntries\(\), false/.test(mainSrc), "Speed Limiter opens the same limitEntries menu (one source of truth)");
 n(!/btn-q-folder"\)\.onclick/.test(mainSrc), "Open Folder gets no wiring before its Session 07 command");
 n(mainSrc.includes('qBtn.start.onclick = () => runQueue("start")'), "Start Queue keeps the authoritative runQueue path");

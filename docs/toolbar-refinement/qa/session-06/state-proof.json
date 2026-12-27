@@ -1,0 +1,120 @@
+{
+  "light": {
+    "off": {
+      "x": 916,
+      "y": 64,
+      "w": 90,
+      "h": 90,
+      "ringShutdown": false,
+      "ringStandby": false,
+      "shadow": "rgb(203, 202, 192) 0px 0px 0px 1px, rgba(46, 52, 47, 0.07) 0px 1px 2px 0px",
+      "color": "rgb(78, 86, 79)",
+      "bg": "rgb(255, 255, 255)",
+      "label": "After Downloads",
+      "labelColor": "rgb(78, 86, 79)",
+      "art": "after-downloads-off",
+      "dotCount": 0,
+      "childNodes": [
+        "t-art",
+        "t-label"
+      ]
+    },
+    "shutdown": {
+      "x": 916,
+      "y": 64,
+      "w": 90,
+      "h": 90,
+      "ringShutdown": true,
+      "ringStandby": false,
+      "shadow": "color(srgb 0.760784 0.231373 0.211765 / 0.45) 0px 0px 0px 1px, rgba(46, 52, 47, 0.07) 0px 1px 2px 0px",
+      "color": "rgb(194, 59, 54)",
+      "bg": "rgb(255, 255, 255)",
+      "label": "After Downloads",
+      "labelColor": "rgb(194, 59, 54)",
+      "art": "after-downloads-shutdown",
+      "dotCount": 0,
+      "childNodes": [
+        "t-art",
+        "t-label"
+      ]
+    },
+    "standby": {
+      "x": 916,
+      "y": 64,
+      "w": 90,
+      "h": 90,
+      "ringShutdown": false,
+      "ringStandby": true,
+      "shadow": "color(srgb 0.560784 0.384314 0.0352941 / 0.45) 0px 0px 0px 1px, rgba(46, 52, 47, 0.07) 0px 1px 2px 0px",
+      "color": "rgb(143, 98, 9)",
+      "bg": "rgb(255, 255, 255)",
+      "label": "After Downloads",
+      "labelColor": "rgb(143, 98, 9)",
+      "art": "after-downloads-standby",
+      "dotCount": 0,
+      "childNodes": [
+        "t-art",
+        "t-label"
+      ]
+    }
+  },
+  "dark": {
+    "off": {
+      "x": 916,
+      "y": 64,
+      "w": 90,
+      "h": 90,
+      "ringShutdown": false,
+      "ringStandby": false,
+      "shadow": "rgb(76, 76, 76) 0px 0px 0px 1px, rgba(0, 0, 0, 0.32) 0px 1px 2px 0px",
+      "color": "rgb(165, 165, 165)",
+      "bg": "rgb(48, 48, 48)",
+      "label": "After Downloads",
+      "labelColor": "rgb(165, 165, 165)",
+      "art": "after-downloads-off",
+      "dotCount": 0,
+      "childNodes": [
+        "t-art",
+        "t-label"
+      ]
+    },
+    "shutdown": {
+      "x": 916,
+      "y": 64,
+      "w": 90,
+      "h": 90,
+      "ringShutdown": true,
+      "ringStandby": false,
+      "shadow": "color(srgb 0.941177 0.45098 0.431373 / 0.45) 0px 0px 0px 1px, rgba(0, 0, 0, 0.32) 0px 1px 2px 0px",
+      "color": "rgb(240, 115, 110)",
+      "bg": "rgb(48, 48, 48)",
+      "label": "After Downloads",
+      "labelColor": "rgb(240, 115, 110)",
+      "art": "after-downloads-shutdown",
+      "dotCount": 0,
+      "childNodes": [
+        "t-art",
+        "t-label"
+      ]
+    },
+    "standby": {
+      "x": 916,
+      "y": 64,
+      "w": 90,
+      "h": 90,
+      "ringShutdown": false,
+      "ringStandby": true,
+      "shadow": "color(srgb 0.913725 0.631373 0.227451 / 0.45) 0px 0px 0px 1px, rgba(0, 0, 0, 0.32) 0px 1px 2px 0px",
+      "color": "rgb(233, 161, 58)",
+      "bg": "rgb(48, 48, 48)",
+      "label": "After Downloads",
+      "labelColor": "rgb(233, 161, 58)",
+      "art": "after-downloads-standby",
+      "dotCount": 0,
+      "childNodes": [
+        "t-art",
+        "t-label"
+      ]
+    }
+  }
+}

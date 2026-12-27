@@ -4,7 +4,7 @@
 import "./styles.css";
 import { invoke, listen, currentWindow, $ } from "./api";
 import type { Item, Settings, IntegrationStatus, BrowserStatus, Incoming, ProbeInfo, Header, Status, Commands, UpdateInfo, PhoneLink } from "./api";
-import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, styledSelect, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, activityChip, fmtNextStart, inProgressView, laterView, laterable, unifiedOrder, queuePositions, dropPosition, stepPosition, parkPosition, promotePosition, activeDropPosition, activeStepPosition, pastedLinks, classifyLink, localInputOf, parseLocalInput, shutdownProblem, shutdownHint, shutdownWarningText, countdownText, reviewLabels, compareFiles, ftArtOf, ftArtPath, toolbarArtPath, limitChip, scheduleChip } from "./util";
+import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, styledSelect, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, activityChip, fmtNextStart, inProgressView, laterView, laterable, unifiedOrder, queuePositions, dropPosition, stepPosition, parkPosition, promotePosition, activeDropPosition, activeStepPosition, pastedLinks, classifyLink, localInputOf, parseLocalInput, shutdownProblem, shutdownHint, shutdownWarningText, countdownText, reviewLabels, compareFiles, ftArtOf, ftArtPath, toolbarArtPath, limitChip, scheduleChip, afterChip, AFTER_OPTIONS } from "./util";
 import type { Category, FileTypeGroup, QueuePending, TbArt } from "./util";
 import { pushSample, pruneSamples, windowSamples, windowPeak, WINDOW_MS } from "./history";
 import type { Sample } from "./history";
@@ -776,6 +776,35 @@ function renderQueue() {
   schedBtn.classList.toggle("t-sched", schChip.armed);
   schedBtn.title = schedTitle;
   schedBtn.setAttribute("aria-label", schedTitle);
+  // Toolbar-refinement Session 06 (DECISIONS "After Downloads"): the
+  // power square is a pure view over the same settings.whenDone value the
+  // Settings segment and the backend's one-shot safety course own. The
+  // artwork swaps to the pack's own state variant (off neutral / shutdown
+  // red / standby orange — never a second colored marker elsewhere), the
+  // hairline ring tints red/amber with the label following (the Session 05
+  // compact selected-state treatment; the surface stays neutral, Off keeps
+  // no dot and no accent), and the tooltip/accessible name carry the
+  // selection. The one-shot reset rides the settings payload itself: the
+  // backend resets whenDone to "nothing" when it fires, the settings event
+  // re-renders, and the square returns to the neutral Off on its own.
+  const aft = afterChip(settings().whenDone);
+  const afterBtn = $("btn-q-after");
+  const afterArt = afterBtn.querySelector<HTMLImageElement>(".t-art");
+  if (afterArt) {
+    if (afterArt.dataset.art !== aft.art) {
+      afterArt.dataset.art = aft.art;
+      afterArt.src = toolbarArtPath(aft.art, rowTheme());
+    } else if (!afterArt.src.includes(`/${rowTheme()}-${aft.art}.svg`)) {
+      // Theme flipped since the last paint (the MutationObserver path
+      // re-points every .t-art; this render keeps the pair honest even if
+      // it runs first).
+      afterArt.src = toolbarArtPath(aft.art, rowTheme());
+    }
+  }
+  afterBtn.classList.toggle("t-after-shutdown", aft.ring === "t-after-shutdown");
+  afterBtn.classList.toggle("t-after-standby", aft.ring === "t-after-standby");
+  afterBtn.title = aft.title;
+  afterBtn.setAttribute("aria-label", aft.title);
   // Toolbar-refinement Session 04 (DECISIONS "Activity indicator"): the
   // chip becomes the four-state indicator — the dot style and the state
   // class come from activityChip's pure bucket (Downloading / Paused /
@@ -1757,7 +1786,7 @@ function move(d: number) {
 }
 
 // ---------- menus ----------
-interface MenuEntry { label: string; icon?: string; keys?: string[]; enabled?: boolean; danger?: boolean; checked?: boolean; dot?: string; run: () => void }
+interface MenuEntry { label: string; icon?: string; art?: TbArt; keys?: string[]; enabled?: boolean; danger?: boolean; checked?: boolean; dot?: string; run: () => void }
 type MenuLine = MenuEntry | "-" | { title: string };
 // The open menu owns the keyboard (spec §11: menus must work for mouse,
 // keyboard and touch): it takes focus on open, Esc closes it and hands focus
@@ -1788,7 +1817,7 @@ function menuKey(k: string) {
 function showMenu(x: number, y: number, entries: MenuLine[], above = false, invoker?: HTMLElement) {
   const menu = $("menu");
   menu.innerHTML = entries.map((e, i) => e === "-" ? `<div class="msep"></div>` : "title" in e ? `<div class="mtitle">${e.title}</div>` :
-    `<button data-i="${i}" class="${e.danger ? "danger" : ""}" ${e.enabled === false ? "disabled" : ""}>${e.icon ? icon(e.icon) : e.dot ? `<span class="ni-dot" style="background:${e.dot};margin:0 3px"></span>` : ""}<span>${e.label}</span>${e.checked ? `<span class="mcheck">${icon("check")}</span>` : e.keys ? `<span class="mh">${e.keys.map((k) => `<kbd>${k}</kbd>`).join("")}</span>` : ""}</button>`).join("");
+    `<button data-i="${i}" class="${e.danger ? "danger" : ""}" ${e.enabled === false ? "disabled" : ""}>${e.art ? `<img class="m-art" src="${toolbarArtPath(e.art, rowTheme())}" alt="" width="15" height="15" draggable="false" decoding="async">` : e.icon ? icon(e.icon) : e.dot ? `<span class="ni-dot" style="background:${e.dot};margin:0 3px"></span>` : ""}<span>${e.label}</span>${e.checked ? `<span class="mcheck">${icon("check")}</span>` : e.keys ? `<span class="mh">${e.keys.map((k) => `<kbd>${k}</kbd>`).join("")}</span>` : ""}</button>`).join("");
   menu.onclick = (ev) => { const b = target(ev).closest<HTMLElement>("button[data-i]"); if (b) { closeMenu(); (entries[Number(b.dataset.i)] as MenuEntry).run(); } };
   menu.hidden = false;
   const r = menu.getBoundingClientRect();
@@ -2691,16 +2720,20 @@ qBtn.resume.onclick = () => runQueue("resume");
 // where available"): Scheduler opens the Settings→Queue schedule controls
 // (start-at + daily window — the audit's Session 05 map names this exact
 // destination); Speed Limiter opens the same limitEntries menu the Network
-// card's chip opens (one settings store, one source of truth); After
-// Downloads opens the existing "When all downloads finish" control in the
-// same tab until its popover arrives in Session 06. Open Folder gets no
-// wiring this session: the per-item open_folder command is NOT the intended
-// semantics (the pack pins the default download directory), and its own
-// safe open_default_folder command is Session 07's single backend addition —
-// so the button ships present-but-disabled with a truthful tooltip rather
-// than faking the wrong behavior.
+// card's chip opens (one settings store, one source of truth). Session 06
+// gives After Downloads its own locked three-option popover — the same
+// showMenu machinery (Esc/arrows/Enter + focus return) over the one
+// settings.whenDone value the backend's one-shot safety course owns;
+// selecting is an immediate set_settings (the setLimit pattern), execution
+// stays the backend's completion-of-batch course, never a UI-side power
+// call. Open Folder gets no wiring this session: the per-item open_folder
+// command is NOT the intended semantics (the pack pins the default
+// download directory), and its own safe open_default_folder command is
+// Session 07's single backend addition — so the button ships
+// present-but-disabled with a truthful tooltip rather than faking the
+// wrong behavior.
 $("btn-q-sched").onclick = () => openSettings("queue");
-$("btn-q-after").onclick = () => openSettings("queue");
+$("btn-q-after").onclick = (e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); showMenu(r.left, r.bottom + 6, afterEntries(), false, e.currentTarget as HTMLElement); };
 $("btn-q-limit").onclick = (e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); showMenu(r.left, r.bottom + 6, limitEntries(), false, e.currentTarget as HTMLElement); };
 // The strip's keyboard contract (TECHNICAL-BEHAVIOR "Responsive
 // scrolling"): Tab order stays natural (the buttons are real buttons),
@@ -2786,6 +2819,36 @@ const limitEntries = (): MenuLine[] => [
   { icon: "sliders", label: "Custom…", run: () => openSettings("speed") },
 ];
 $("limit-btn").onclick = (e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); showMenu(r.left, r.top - 6, limitEntries(), true, e.currentTarget as HTMLElement); };
+
+// Toolbar-refinement Session 06 (DECISIONS "After Downloads" +
+// TECHNICAL-BEHAVIOR "After Downloads state machine"): the locked
+// three-option popover — Do nothing / Shut down computer / Standby — a
+// pure view over the one settings.whenDone value. The rows carry the
+// pack's own theme-aware artwork (the neutral off, the red shutdown, the
+// orange standby variants bundled in Session 02), the checkmark sits on
+// the selected row (the concept's popover shape), and the list itself is
+// AFTER_OPTIONS — the same one derivation the QA and the contract read.
+// Selecting is an immediate setting change through the one saveSettings
+// path (the setLimit precedent — the Settings segment stays the second
+// view of the same store, both directions synchronized by the settings
+// payload). The popover never executes anything: firing is the backend's
+// completion-of-batch course alone (paused/queued/downloading block,
+// failures park at the review gate, the one-shot reset) — no UI-side
+// power call, no shortcut, nothing unsafe. Platform note: power.rs
+// carries real per-OS calls for Windows/macOS/Linux, so no option is
+// disabled on supported desktop targets and nothing fakes support.
+async function setAfter(v: string) {
+  await saveSettings({ ...settings(), whenDone: v });
+  const c = afterChip(v);
+  toast(`After downloads — ${c.label}`, "ok");
+}
+const afterEntries = (): MenuLine[] => {
+  const cur = afterChip(settings().whenDone).option;
+  return [
+    { title: "After downloads" },
+    ...AFTER_OPTIONS.map((o): MenuEntry => ({ label: o.label, art: o.art, checked: cur === o.option, run: () => setAfter(o.value) })),
+  ];
+};
 
 document.addEventListener("keydown", (e) => {
   const mod = e.ctrlKey || e.metaKey, k = e.key;

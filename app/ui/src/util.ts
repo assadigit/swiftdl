@@ -836,6 +836,70 @@ export function scheduleChip(startAt: number, dailyStart: string, dailyEnd: stri
   return { armed: parts.length > 0, detail: parts.join(" · ") };
 }
 
+// ---------- Toolbar-refinement Session 06: the After Downloads power state ----------
+// DECISIONS.md "After Downloads": "A single stateful square icon button…
+// Click opens a compact three-option popover: Do nothing, Shut down
+// computer, Standby… Off/Do nothing: icon remains neutral/monochrome; no
+// colored dot, badge or accent… Do not tint the entire button
+// background." TECHNICAL-BEHAVIOR.md "After Downloads state machine":
+// "Selecting a state is an immediate setting change… Tooltips, accessible
+// name and menu checkmark describe the current state." The pure
+// derivations below ARE that one state: the toolbar square's artwork,
+// ring, label and tooltip/accessible name, the popover's checkmark, the
+// Settings→Queue segment and the QA all read them — never a second
+// derivation site. The stored value is the backend's own
+// `settings.whenDone` (api.ts), the same field the Rust manager's
+// one-shot post-download course consumes; nothing here fires, pauses or
+// powers anything — execution stays the backend's completion-of-batch
+// course (manager.rs `when_done_state`: paused/queued/downloading block,
+// failures park at the review gate, `mem::replace(..., "nothing")` on
+// fire — the never-an-unsafe-shortcut rule).
+
+/** The three locked popover options. The Settings segment's fourth value
+ *  "close" (Quit SwiftDL+) is deliberately NOT one of them — the popover
+ *  stays three-option per the locked DECISIONS, and the selector reads it
+ *  honestly below. */
+export type AfterOption = "off" | "shutdown" | "standby";
+
+/** The pack artwork key per option — the supplied theme-aware variants
+ *  (after-downloads-{off,shutdown,standby}) are the icon-color authority:
+ *  Off neutral/monochrome, Shutdown the pack's red strokes, Standby the
+ *  pack's orange crescent. */
+export type AfterArt = "after-downloads-off" | "after-downloads-shutdown" | "after-downloads-standby";
+
+/** The After Downloads reading every surface paints: `option` is the
+ *  popover's checkmark target (the three locked options; `null` is the
+ *  honest "none of the three is selected" — the stored value is the
+ *  Settings-only "close"), `art` the pack artwork key, `label` the
+ *  popover/seg word, `title` the tooltip and accessible-name form, and
+ *  `ring` the compact selected-state class the square takes. */
+export interface AfterChip { option: AfterOption | null; art: AfterArt; label: string; title: string; ring: "t-after-shutdown" | "t-after-standby" | null }
+
+/** The three locked popover options in their locked order, with the
+ *  artwork and the stored value each selects. The popover, the QA and
+ *  the contract all read this one list. */
+export const AFTER_OPTIONS: { option: AfterOption; label: string; art: AfterArt; value: string }[] = [
+  { option: "off", label: "Do nothing", art: "after-downloads-off", value: "nothing" },
+  { option: "shutdown", label: "Shut down computer", art: "after-downloads-shutdown", value: "shutdown" },
+  { option: "standby", label: "Standby", art: "after-downloads-standby", value: "sleep" },
+];
+
+export function afterChip(whenDone: string | null | undefined): AfterChip {
+  const v = whenDone || "nothing";
+  if (v === "shutdown") return { option: "shutdown", art: "after-downloads-shutdown", label: "Shut down computer", title: "After downloads — shut down computer", ring: "t-after-shutdown" };
+  if (v === "sleep") return { option: "standby", art: "after-downloads-standby", label: "Standby", title: "After downloads — standby", ring: "t-after-standby" };
+  if (v === "close") {
+    // "close" (Quit SwiftDL+) is a real armed action, but it is neither of
+    // the popover's two power options — painting it red or orange would
+    // misreport it, so the square keeps the neutral artwork, the popover
+    // shows no checkmark (none of the three is selected), and the tooltip
+    // carries the truth. The smallest honest reconciliation of the
+    // Settings-only fourth value (Session 01 audit, reconciliation note 3).
+    return { option: null, art: "after-downloads-off", label: "Quit SwiftDL+", title: "After downloads — quit SwiftDL+ (chosen in Settings)", ring: null };
+  }
+  return { option: "off", art: "after-downloads-off", label: "Do nothing", title: "After downloads — do nothing", ring: null };
+}
+
 // ---------- Session 8 (DOWNLOAD-LATER-BASKET-SPEC §4): the sidebar's buckets ----------
 // Pure derivations of the two redefined views, so the contract test runs
 // them directly (the §18b pattern) and main.ts only binds DOM to them.
