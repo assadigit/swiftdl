@@ -41,6 +41,25 @@ by design).
    job (it clobbers my hand-uploaded interim sums — by design), and
    `sha256sum -c` over a fresh public download of every asset.
 
+## First five minutes (Session N+18)
+
+1. Check run **52114893876** attempt 2 (the macOS rerun fired at the
+   end of Session N+17). Every other leg is green. If macOS went
+   green, the checksums job ran and wrote the final SHA256SUMS itself;
+   verify releases/latest → v0.13.17 with 14 assets and sha256sum -c
+   over fresh public downloads. If macOS was cancelled again (the
+   pattern: queued/runs exactly 15:01 then auto-cancelled, four times
+   across runs — account-level macOS runner starvation, NOT code;
+   macos-latest is the right label, CI's own macOS leg went green in
+   3m14s on the same account), re-run failed jobs ONCE more at a
+   different hour; if it cancels again, close the dmg as
+   not-shippable-this-week and re-dispatch release.yml WITHOUT the
+   macOS matrix leg some quiet morning.
+
+2. CI on 8330038 (the roman fix) should be green: the test job went
+   green on b73f714 (the HOME race lock), CI's only red was its own
+   cancelled macOS leg.
+
 ## The gate-open tail (Session N+17's leftovers)
 
 The owner's Settings → Actions flip WORKED — dispatches go through.

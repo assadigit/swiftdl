@@ -6556,3 +6556,16 @@ sums). The one stale-side find: update::tests hardcoded v0.13.14 as
 "newer" — version-proofed at 8585f87. Run 5 (52114893876) carries
 every fix; its checksums job will write the final SHA256SUMS itself
 (clobbering my hand-uploaded one — by design).
+
+Session N+17 addendum (the wrap-up sweep): the CI test job caught a
+SIXTH latent bug — browser.rs's two Linux-lane tests mutated HOME on
+parallel cargo threads; run 52115039699 caught the race live and
+b73f714 added the shared static Mutex (CI test green on it). The
+Session N+17 spec-compliance sweep (two read-only audits over all 12
+spec docs) verified everything implemented or owner-superseded
+recorded in DECISIONS — exactly ONE real code gap: the roman numeral
+map skipped its pure tens (x/xx/xxx), so "File X" sorted as text;
+fixed in 8330038. Specs are now zeroed out. Still pending: the macOS
+dmg (four capacity cancels at exactly 15:01 — account-level runner
+starvation; rerun attempt 2 fired at session end) and the checksums
+job that needs it for the final SHA256SUMS.
