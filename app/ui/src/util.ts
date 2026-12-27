@@ -721,6 +721,81 @@ export function queueView(items: QueueItemLike[], s: QueueSettingsLike, now: num
   return { state, word, counts, active, waiting, userPaused, nextStart, canStart, canPause, canResume };
 }
 
+// ---------- Toolbar-refinement Session 04: the four-state activity indicator ----------
+// DECISIONS.md "Activity indicator" + MASTER-SPEC "Status indicator" +
+// TECHNICAL-BEHAVIOR.md "Activity indicator precedence": exactly four
+// aggregate display states — Idle / Downloading / Paused / Waiting —
+// derived from the same authoritative inputs as queueView, never from
+// the queue's Running alone. A queue can sit unheld with nothing
+// transferring (schedule closed, between scheduler ticks, only the
+// Download-later basket): that reads Waiting, never a false
+// Downloading. Scheduled work never paints green — its "starts at …"
+// detail rides the summary text beside the Waiting dot.
+
+/** The four approved aggregate display states (the visual buckets). */
+export type ActivityState = "idle" | "downloading" | "paused" | "waiting";
+
+/** The pack precedence, pure over the authoritative items and settings:
+ *  1. Downloading — at least one transfer is actually transferring
+ *     bytes (status "downloading" is the backend's authoritative
+ *     active-transfer truth, api.ts's Item.status).
+ *  2. Paused — the manual global hold is active with nothing
+ *     transferring, or (no hold) every remaining download is an
+ *     individual user pause: all eligible work intentionally parked.
+ *  3. Waiting — eligible queued work (the waiting set plus the
+ *     Download-later basket, the Session 8 inclusion) with nothing
+ *     transferring and no hold.
+ *  4. Idle — nothing active and nothing eligible waiting (completed
+ *     and failed items are terminal, not waiting work). */
+export function activityOf(items: QueueItemLike[], s: QueueSettingsLike): ActivityState {
+  if (items.some((i) => i.status === "downloading")) return "downloading";
+  if (s.manualHold) return "paused";
+  if (items.some((i) => i.status === "queued" || (i.status === "paused" && i.pauseOrigin === "later"))) return "waiting";
+  if (items.some((i) => i.status === "paused" && (i.pauseOrigin ?? "user") === "user")) return "paused";
+  return "idle";
+}
+
+/** The chip's whole reading in one pure derivation: the four-state
+ *  bucket (the dot style and the chip's state class) plus the richer
+ *  summary text — TECHNICAL-BEHAVIOR.md: "the four approved visual
+ *  categories are only visual buckets; exact accessible status text
+ *  may retain richer detail". The counts keep the queue-control spec's
+ *  pinned shapes (active/waiting/paused counts, the later basket
+ *  inside waiting, "0 active" lead under the hold, the schedule's
+ *  next start when it gates). The command transitions keep their
+ *  honest words (Pausing… / Resuming…) with the DOT following the
+ *  pure bucket: bytes still acknowledging their stop are still moving,
+ *  so the green holds until the last acknowledgement lands — the
+ *  indicator never announces a pause that has not happened yet. */
+export interface ActivityChip {
+  /** The visual bucket (the dot style + the chip's state class). */
+  state: ActivityState;
+  /** The displayed word: the bucket's own word, or the honest
+   *  transition word while a queue command is in flight. */
+  word: string;
+  /** The richer counts after the word ("" when there is nothing
+   *  to add — Idle, the transition words). */
+  counts: string;
+}
+
+const ACT_WORD: Record<ActivityState, string> = { downloading: "Downloading", paused: "Paused", waiting: "Waiting", idle: "Idle" };
+
+export function activityChip(items: QueueItemLike[], s: QueueSettingsLike, now: number, pending: QueuePending | null = null): ActivityChip {
+  const v = queueView(items, s, now, pending);
+  const state = activityOf(items, s);
+  if (v.state === "pausing" || v.state === "resuming") return { state, word: v.word, counts: "" };
+  let counts = "";
+  if (state === "downloading") counts = `${v.active} active${v.waiting ? ` · ${v.waiting} waiting` : ""}`;
+  else if (state === "paused") {
+    counts = s.manualHold
+      ? `0 active${v.waiting ? ` · ${v.waiting} waiting` : ""}${v.userPaused ? ` · ${v.userPaused} paused` : ""}`
+      : `${v.userPaused} paused`;
+  } else if (state === "waiting") {
+    counts = v.nextStart !== null ? `starts at ${fmtNextStart(v.nextStart, now)}` : String(v.waiting);
+  }
+  return { state, word: ACT_WORD[state], counts };
+}
+
 // ---------- Session 8 (DOWNLOAD-LATER-BASKET-SPEC §4): the sidebar's buckets ----------
 // Pure derivations of the two redefined views, so the contract test runs
 // them directly (the §18b pattern) and main.ts only binds DOM to them.

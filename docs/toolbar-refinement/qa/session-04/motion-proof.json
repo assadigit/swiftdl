@@ -1,0 +1,19 @@
+{
+  "cycle": "2s ease-in-out infinite (computed-style proof in test-results.json)",
+  "frames": 4,
+  "spacingMs": 600,
+  "pairwiseRms": [
+    "f0-f1: 5.6",
+    "f0-f2: 4.4",
+    "f0-f3: 2.3",
+    "f1-f2: 2.7",
+    "f1-f3: 6.3",
+    "f2-f3: 5.2"
+  ],
+  "chosenPair": [
+    "frame 1",
+    "frame 3"
+  ],
+  "rms": 6.3,
+  "verdict": "the ring visibly breathes between phases (RMS > 3)"
+}

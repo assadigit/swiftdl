@@ -272,6 +272,24 @@ declare global { interface Window { __video?: unknown } }
     if (q === "paused") {
       settings.manualHold = true;
       items.filter((i) => i.status === "downloading").forEach((i) => { i.status = "paused"; i.pauseOrigin = "globalhold"; i.speed = 0; i.connections = 0; });
+    } else if (q === "userpaused") {
+      // Toolbar-refinement Session 04: the individually-paused preview —
+      // every download the user parked themselves, NO global hold (the
+      // manual-pause-immunity scenario's resting state: Resume queue has
+      // nothing to release, Start queue has no waiting work). The
+      // four-state indicator reads Paused — all eligible work is
+      // intentionally paused — where the legacy aggregate word said Idle.
+      items.filter((i) => ["downloading", "queued"].includes(i.status)).forEach((i) => { i.status = "paused"; i.pauseOrigin = "user"; i.speed = 0; i.connections = 0; });
+    } else if (q === "failed") {
+      // Toolbar-refinement Session 04: the failed-only preview — terminal
+      // errors awaiting their review, nothing active, nothing eligible
+      // waiting: the four-state indicator reads Idle (failed work is
+      // terminal, not waiting; the rows and the review flow carry the
+      // failures — the indicator never claims a transfer).
+      items.length = 0;
+      sims.clear();
+      items.push(item("dataset-images-2026.tar.gz", 3.4 * GB, "error", 180, { frac: 0.31, error: "Server returned 403 Forbidden (link may have expired)" }));
+      items.push(item("archive-org-scan-2026.zip", 1.1 * GB, "error", 65, { error: "Connection reset by peer after 3 retries" }));
     } else if (q === "scheduled") {
       settings.startAt = Date.now() + 2 * 3600 * 1000;
       items.filter((i) => i.status === "downloading").forEach((i) => { i.status = "queued"; i.speed = 0; i.connections = 0; });

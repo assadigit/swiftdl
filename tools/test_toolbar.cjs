@@ -163,8 +163,8 @@ n(/stripBtns = \(\) => \[\.\.\.document\.querySelectorAll[\s\S]{0,400}\.filter\(
 const mockSrc = fs.readFileSync(path.join(root, "app", "ui", "src", "mock.ts"), "utf8");
 n(/get\("winctrls"\) === "1"[\s\S]{0,220}win-ctrls/.test(mockSrc), "the ?winctrls capture knob paints the window controls for browser captures (the shell always shows them; the sandbox cannot run it)");
 
-// ---- 5: the four-state slot is present, its selector is Session 04 ----------------
+// ---- 5: the four-state slot is present, its selector landed (Session 04) ---------
 n(html.includes('class="q-status idle" id="q-status"'), "the compact activity chip exists with a state class");
-n(mainSrc.includes("queueView(state.items, settings(), Date.now(), qPending)"), "the chip keeps deriving from the authoritative model (Session 04 swaps in the four-state selector)");
+n(mainSrc.includes("queueView(state.items, settings(), Date.now(), qPending)"), "the commands keep deriving from the authoritative model (queueView owns enablement; Session 04's four-state chip contract lives in test_queue_activity.cjs)");
 
 console.log("Toolbar contract holds: eight equal squares in the locked order, one geometry pair (90×90 r10), pack artwork theme-aware, Clear List separate and quieter, header title+status+search+controls, strip scrolls with keyboard reach, queue commands unchanged, existing actions wired, Open Folder honestly disabled");

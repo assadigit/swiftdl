@@ -53,24 +53,32 @@
       <header class="header" data-tauri-drag-region>
         <!-- Toolbar-refinement Session 03 (MASTER-SPEC "Required final
              surface"): the header is one title row — page title, the
-             compact aggregate activity status (the Session 2/14 chip,
-             moved beside the title; the four-state selector the pack
-             locks arrives in Session 04 inside this same slot), Search
-             and the native window controls. The eight square actions
-             then live on their own toolbar row beneath it, so the title
-             row never wraps and the toolbar never trades labels for
-             icon-only pills: it scrolls (the strip below). -->
+             compact aggregate activity status beside it (Session 04
+             makes this the pack's four-state indicator: Idle /
+             Downloading / Paused / Waiting, the dot style and the state
+             class driven by the pure activityChip selector, richer
+             counts kept in the text), Search and the native window
+             controls. The eight square actions then live on their own
+             toolbar row beneath it, so the title row never wraps and the
+             toolbar never trades labels for icon-only pills: it scrolls
+             (the strip below). -->
         <div class="h-top" data-tauri-drag-region>
           <div class="h-title" data-tauri-drag-region><span class="h-icon" id="h-icon"></span><span id="h-name">All downloads</span><span class="h-count" id="h-count"></span></div>
           <span class="q-status idle" id="q-status">
             <span class="q-dot" id="q-dot" aria-hidden="true"></span>
             <!-- Session 14 (the owner's ask): the idle chip sleeps — a grey
                  "Z zz" glyph replaces the resting dot, so an idle queue
-                 reads as asleep at a glance instead of a lit circle. The
-                 dot itself stays for every other state (running, paused,
-                 the transitions); renderQueue swaps the two. -->
+                 reads as asleep at a glance instead of a lit circle.
+                 Toolbar-refinement Session 04 keeps it as the four-state
+                 Idle mark (DECISIONS "Idle: muted grey, static" — the
+                 owner's own glyph is exactly that); the dot carries the
+                 other three states: emerald pulse (Downloading), amber
+                 (Paused), muted blue-grey (Waiting). The Session 14
+                 clock glyph is retired with the four-state lock — a
+                 closed schedule paints Waiting and its "starts at …"
+                 detail rides the text (TECHNICAL-BEHAVIOR: no fifth dot
+                 style, never a false Downloading). -->
             <span class="q-zzz" id="q-zzz" aria-hidden="true" hidden><b>Z</b></span>
-            <span class="q-clock" id="q-clock" aria-hidden="true" hidden></span>
             <span id="q-text">Idle</span>
           </span>
           <div class="h-actions">

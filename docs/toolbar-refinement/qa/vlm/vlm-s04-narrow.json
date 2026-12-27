@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "# Session 04 Review — Populated Light, Narrow (1100×850), Downloading State\n\n## Fidelity Scores\n\n| # | Category | Score | Notes |\n|---|----------|-------|-------|\n| 1 | Four-state indicator beside title: vocabulary, dot marks/colors | 9/10 | Emerald dot + \"Downloading\" word present at header (~x=424). Only four-state vocabulary; no fifth mark, no clock glyph. Pulse animation cannot be verified in a still — flagged, not penalized. Waiting/Idle/Paused marks not visible in this run (aggregate shows one state); amber Paused state observed in list rows instead. |\n| 2 | Indicator never claims Downloading without transfers | 10/10 | Two rows actively transferring (32% @ 11.6 MB/s, 18% @ 9.70 MB/s); \"2 active · 1 waiting\" matches row evidence exactly. |\n| 3 | Status text: state word + richer counts, readable | 10/10 | \"Downloading · 2 active · 1 waiting\" fully rendered, not clipped, correct hierarchy (state word emphasized). Sanctioned per pack technical spec. |\n| 4 | Eight squares, correct order, icon-above-label | 9/10 | New Download → Start → Pause → Resume → Scheduler → Speed Limiter → After Downloads → Open Folder. Order correct; icon-above-label hierarchy correct; Open Folder partially offscreen but reachable via the horizontal scroll strip (scrollbar visible ~y=137). Resume Queue rendered in a disabled treatment (dial + text greyed) — logical while a queue is active, but functional wiring can't be confirmed from appearance. |\n| 5 | New Download sole filled emerald | 10/10 | Only filled emerald square; all others neutral surfaces. |\n| 6 | Subtle neutral surfaces, consistent dimensions | 10/10 | Uniform square geometry, consistent radius, consistent icon/label sizing across visible squares. |\n| 7 | Clear List separate and quieter | 10/10 | Sits past the eighth square (~x=1040), smaller pill-style neutral button, visually quieter. |\n| 8 | Both themes independently tuned | N/A | Dark not present in this run. |\n| 9 | Horizontal scroll at narrow width, labels intact | 10/10 | At 1100px the toolbar scrolls; no label truncation or clipping on any visible square; Clear List reachable. |\n| 10 | No regressions (sidebar, Network card, list, state text) | 10/10 | Sidebar counts (9/3/1/4/1) consistent with list; Network card \"21.3 MB/s · 2 active, 1 queued\" coherent with header; row states (paused amber bar, failed red bar with error text, queued \"Queued · #1\") all intact. |\n\n**Overall: 9.5/10**\n\n## Deviations\n\n| Severity | Item | Region | Correction |\n|----------|------|--------|------------|\n| Minor | Pulse ring animation unverifiable in static capture | Header indicator (~420, 30) | Capture a short screen recording to confirm the ~2s expanding emerald ring; still image shows dot only. |\n| Minor | Resume Queue disabled treatment not specified in pack | Toolbar (~590–680, 62–148) | Confirm the disabled surface styling matches the neutral-subtle token family (it currently reads correctly muted, but should be a documented state, not ad-hoc greying). |\n| Minor | Waiting aggregate dot not exercised in this run | — | Add a QA run where queue is scheduled but nothing transfers, to verify the muted-slate Waiting dot and \"starts at …\" text carry in the status line. |\n\n## Already Correct\n- Indicator position, vocabulary, and count text beside the title — exactly per locked model.\n- Toolbar order, geometry, icon-above-label, single filled emerald.\n- Clear List placement and relative quietness.\n- Horizontal scroll behavior with intact labels at 1100px.\n- No regressions anywhere in the list, sidebar, or Network card; warm-mineral selection tokens applied (per locked decision f).\n\n## Confidence\nHigh (~90%) for everything visible; animation behavior and Start/Pause/Resume wiring are not confirmable from stills.\n\n## Verdict: **PASS**\n\nProceed to the next session scope; carry forward the three minor items as verification actions (recorded animation capture, documented disabled styling, Waiting-state QA run).",
+        "reasoning_content": "Review the screenshot. Indicator: emerald dot + \"Downloading · 2 active · 1 waiting\" beside title — matches. Toolbar: New Download filled emerald; Start, Pause neutral; Resume appears greyed/disabled (fair, since queue is active? Actually Resume disabled while downloading is logical). Scheduler, Speed Limiter, After Downloads visible, Open Folder partially cut but reachable via horizontal scroll — there's a horizontal scrollbar visible under toolbar (the strip at ~y=135). Clear List visible. Labels intact. Resume Queue is disabled-looking — acceptable since not running? It's a neutral grey surface; Session 04 wiring is Start/Pause/Resume. Can't verify functionality.\n\nNote: indicator dot appears static in a screenshot — can't verify pulse animation; screenshot can't show ring expansion. Note that.\n\nScores high. Minor: Resume disabled state greyed out — is that per spec? Buttons are \"neutral subtle surfaces\"; disabled rendering fine. Waiting dot not visible in screenshot (only aggregate state). Fine.\n\nGive ~9 overall, PASS.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798403366,
+  "id": "202612280429068622a969da8a44ad",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612280429068622a969da8a44ad",
+  "usage": {
+    "completion_tokens": 1156,
+    "completion_tokens_details": {
+      "reasoning_tokens": 214
+    },
+    "prompt_tokens": 2177,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 3333
+  }
+}

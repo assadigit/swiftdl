@@ -54,6 +54,21 @@
   --amber: #8f6209;
   --red: #c23b36;
   --blue: #3b82f6;
+  /* Toolbar-refinement Session 04 (DECISIONS "Activity indicator" + the
+     pack's own design-tokens.json status pair): the four-state indicator's
+     dot palette — semantic status colors, deliberately NOT the app's deep
+     --green/--amber action/text families. The VLM gate measured the
+     approved concept's Downloading dot at rgb(2,192,93) and the
+     design-system board's status emerald at rgb(0,172,54): the vivid
+     emerald family the pack's tokens name (success #168C50). Paused reads
+     the pack's warning amber — DECISIONS' own #D99032 reference. Waiting
+     is the muted blue-grey (the pack token #8797A4 / the board swatch
+     #516579 family) — quiet enough for the warm-mineral palette, cool
+     enough to never read as Idle's grey. Each theme tunes its own set
+     (never an inversion). */
+  --q-downloading: #168C50;
+  --q-paused: #D99032;
+  --q-waiting: #64748B;
   --track: rgba(46, 52, 47, .08);
   --shadow-card: 0 0 0 1px var(--border), 0 1px 2px rgba(46, 52, 47, .05);
   --t-lift: rgba(46, 52, 47, .07);   /* toolbar squares' 1px rest lift (Session 03) */
@@ -95,6 +110,12 @@
   --btn-hover: #333333;
   --green: #36A765;
   --amber: #E9A13A;
+  /* The light theme's comment tells the story; the dark set is the
+     pack's own dark status pair, lifted to read on graphite without
+     turning neon (never a simple inversion of the light values). */
+  --q-downloading: #39B978;
+  --q-paused: #E0A14B;
+  --q-waiting: #94A3B8;
   /* Session 10.2 a11y pass: the error red is lightened one step so the
      small status text that reads it (.r-err, .rpct.error, #ins-pct.error,
      .set-err, menu danger labels) clears 4.5:1 on #2B2B2B and #303030 —
@@ -357,38 +378,48 @@ kbd {
 .t-clear:disabled:hover { background: var(--elev); color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .t-btn, .t-clear { transition: none; } .t-btn:not(:disabled):active { transform: none; } }
 /* The aggregate status (spec §3.2): one quiet line — a state mark and the
-   word, then the counts. Running is green, Paused amber, Scheduled and
-   Idle neutral (the clock glyph is Scheduled's mark); the transition
-   words pulse softly until the engine acknowledges. The line is the
-   flexible piece of the group: if the window runs out of room the counts
-   ellipsize — never the title, never the commands. */
+   word, then the counts. The line is the flexible piece of the group:
+   if the window runs out of room the counts ellipsize — never the
+   title, never the commands. */
+/* Toolbar-refinement Session 04 (DECISIONS "Activity indicator" +
+   MASTER-SPEC "Status indicator"): the chip is the four-state
+   indicator — exactly four aggregate display states, never a fifth
+   mark. The state class and the dot style come from the pure
+   activityChip selector (util.ts), never from the queue's Running
+   alone. Downloading is the emerald dot with a gentle expanding
+   outer ring on a ~2 s cycle — CSS transform/box-shadow only, never
+   a JS timer — low amplitude, no flashing (Session 14's owner-asked
+   breathing dot, re-tuned to the pack's calm ~2 s ring). Paused is
+   the amber static dot; Waiting is the muted blue-grey static dot
+   (a closed schedule included — its "starts at …" detail rides the
+   text, never a clock glyph); Idle keeps the owner's sleeping
+   "Z zz" (muted grey, static). The command transitions
+   (Pausing…/Resuming…) ride the TEXT alone: the dot keeps the pure
+   state truth — bytes still acknowledging their stop are still
+   moving, so the green holds until the last acknowledgement lands. */
 .q-status { display: inline-flex; align-items: center; gap: 7px; padding-left: 8px; min-width: 0; flex: 0 1 auto; overflow: hidden; font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
 #q-text { overflow: hidden; text-overflow: ellipsis; }
 .q-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex: none; }
-/* Session 14 (the owner's ask): Running breathes — the dot pulses with a
-   soft radiating ring while transfers actually move, so "something is
-   being downloaded" reads from across the room, not only from the word.
-   The ring rides the green token through color-mix so both themes keep
-   their own green; the 1.6s ease-in-out beat is a calm breath, never a
-   blink (the transitions' q-pulse stays the faster attention word). */
-.q-status.running .q-dot { background: var(--green); animation: q-breathe 1.6s ease-in-out infinite; }
+.q-status.downloading .q-dot { background: var(--q-downloading); animation: q-breathe 2s ease-in-out infinite; }
+/* The calm ring: one soft emerald halo swells to ~6 px while it
+   fades, the dot itself scaling only to 1.16 — a breath, never a
+   blink (opacity never moves); the cycle rests before repeating. */
 @keyframes q-breathe {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 45%, transparent); transform: scale(1); opacity: 1; }
-  50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 0%, transparent); transform: scale(1.3); opacity: .85; }
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--q-downloading) 40%, transparent); transform: scale(1); }
+  60% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--q-downloading) 0%, transparent); transform: scale(1.16); }
+  100% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--q-downloading) 0%, transparent); transform: scale(1); }
 }
-.q-status.paused .q-dot { background: var(--amber); }
-.q-status.pausing .q-dot, .q-status.resuming .q-dot { background: var(--muted); animation: q-pulse 1s ease-in-out infinite; }
-@keyframes q-pulse { 50% { opacity: .3; } }
+.q-status.paused .q-dot { background: var(--q-paused); }
+.q-status.waiting .q-dot { background: var(--q-waiting); }
 /* Session 14 (the owner's ask): the idle chip sleeps — the resting dot's
    place is taken by a grey "Z zz" glyph (the owner's drawing: a big Z
    with two small z's), the sleeping mark of an idle download manager.
-   renderQueue hides the dot and shows this; every other state keeps its
-   own mark. */
+   Toolbar-refinement Session 04 keeps it as the four-state Idle mark
+   (muted grey, static — the pack's own Idle reading); renderQueue hides
+   the dot and shows this in the idle bucket alone. */
 .q-zzz { display: inline-flex; align-items: baseline; gap: 1px; flex: none; color: var(--muted); line-height: 1; letter-spacing: .02em; transform: translateY(-.5px); }
 .q-zzz b { font: 700 13px/1 var(--font-display); }
 .q-zzz::after { content: "zz"; font: 650 9.5px/1 var(--font-display); }
-.q-clock { display: inline-flex; color: var(--muted); }
-.q-clock svg.ic { width: 13px; height: 13px; }
 /* The state word's polite live region (spec §9: announce changes without
    narrating every count tick). */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -793,8 +824,10 @@ kbd {
 }
 @media (prefers-reduced-motion: reduce) { .up-progress { transition: none; } }
 /* Session 2: the status mark's transition pulse rests with the rest of the
-   motion surface (the 10.2 guard's family). */
-@media (prefers-reduced-motion: reduce) { .q-status.pausing .q-dot, .q-status.resuming .q-dot, .q-status.running .q-dot { animation: none; } }
+   motion surface (the 10.2 guard's family). Toolbar-refinement Session
+   04: reduced motion parks the Downloading ring at a static green dot —
+   the state color is retained (MASTER-SPEC), only the motion goes. */
+@media (prefers-reduced-motion: reduce) { .q-status.downloading .q-dot { animation: none; } }
 
 /* browser list */
 /* Browsers: their real logos, greyed when not installed. Status is text. */

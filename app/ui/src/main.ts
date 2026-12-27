@@ -4,7 +4,7 @@
 import "./styles.css";
 import { invoke, listen, currentWindow, $ } from "./api";
 import type { Item, Settings, IntegrationStatus, BrowserStatus, Incoming, ProbeInfo, Header, Status, Commands, UpdateInfo, PhoneLink } from "./api";
-import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, styledSelect, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, fmtNextStart, inProgressView, laterView, laterable, unifiedOrder, queuePositions, dropPosition, stepPosition, parkPosition, promotePosition, activeDropPosition, activeStepPosition, pastedLinks, classifyLink, localInputOf, parseLocalInput, shutdownProblem, shutdownHint, shutdownWarningText, countdownText, reviewLabels, compareFiles, ftArtOf, ftArtPath, toolbarArtPath } from "./util";
+import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, styledSelect, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, activityChip, fmtNextStart, inProgressView, laterView, laterable, unifiedOrder, queuePositions, dropPosition, stepPosition, parkPosition, promotePosition, activeDropPosition, activeStepPosition, pastedLinks, classifyLink, localInputOf, parseLocalInput, shutdownProblem, shutdownHint, shutdownWarningText, countdownText, reviewLabels, compareFiles, ftArtOf, ftArtPath, toolbarArtPath } from "./util";
 import type { Category, FileTypeGroup, QueuePending, TbArt } from "./util";
 import { pushSample, pruneSamples, windowSamples, windowPeak, WINDOW_MS } from "./history";
 import type { Sample } from "./history";
@@ -733,7 +733,6 @@ const qBtn = { start: $("btn-q-start"), pause: $("btn-q-pause"), resume: $("btn-
 // same can-it-act rule as the three queue commands (disabled while
 // nothing is completed).
 const qClear = $("btn-q-clear");
-$("q-clock").innerHTML = icon("clock");
 
 function renderQueue() {
   if (!state.settings) return;
@@ -750,22 +749,31 @@ function renderQueue() {
   qBtn.start.title = view.nextStart !== null && !view.canStart
     ? `Start the queue — waiting for the schedule (starts at ${fmtNextStart(view.nextStart, Date.now())})`
     : "Start the queue — waiting and Download later downloads";
+  // Toolbar-refinement Session 04 (DECISIONS "Activity indicator"): the
+  // chip becomes the four-state indicator — the dot style and the state
+  // class come from activityChip's pure bucket (Downloading / Paused /
+  // Waiting / Idle), never from the queue's Running alone, while the
+  // richer counts and the honest transition words stay in the text
+  // (queueView keeps owning the three commands' enablement above).
+  const chip = activityChip(state.items, settings(), Date.now(), qPending);
   const st = $("q-status");
-  st.className = `q-status ${view.state}`;
-  // Session 14 (the owner's ask): idle sleeps — the grey "Z zz" glyph
-  // takes the dot's place while the queue is idle; every other state
-  // keeps its own mark (running the breathing dot, paused the amber dot,
-  // scheduled the clock, the transitions the fast pulse).
-  $("q-dot").hidden = view.state === "scheduled" || view.state === "idle";
-  $("q-zzz").hidden = view.state !== "idle";
-  $("q-clock").hidden = view.state !== "scheduled";
-  $("q-text").textContent = view.counts ? `${view.word} · ${view.counts}` : view.word;
+  st.className = `q-status ${chip.state}`;
+  // Session 14's sleeping "Z zz" stays the Idle mark (muted grey,
+  // static — the pack's own Idle reading); every other bucket keeps
+  // the dot: emerald pulse (Downloading), amber (Paused), muted
+  // blue-grey (Waiting — the closed schedule included, its "starts
+  // at …" detail in the text; the Session 14 clock glyph retired).
+  $("q-dot").hidden = chip.state === "idle";
+  $("q-zzz").hidden = chip.state !== "idle";
+  $("q-text").textContent = chip.counts ? `${chip.word} · ${chip.counts}` : chip.word;
   // The live region carries the state word alone, and only when it actually
   // changed — the counts may tick freely without narrating every step
-  // (spec §9: no excessive live-region chatter).
-  if (view.word !== qLastWord) {
-    qLastWord = view.word;
-    $("q-live").textContent = `Queue ${view.word}`;
+  // (spec §9: no excessive live-region chatter). Session 04: the announced
+  // word is the four-state word (the transition words ride it while a
+  // command is in flight — an honest announcement, never a fifth dot).
+  if (chip.word !== qLastWord) {
+    qLastWord = chip.word;
+    $("q-live").textContent = `Queue ${chip.word}`;
   }
   // The pause watch settles when the hold is set and every transfer has
   // acknowledged its stop: report the partial truth only when a download

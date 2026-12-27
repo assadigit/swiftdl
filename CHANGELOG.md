@@ -7,6 +7,21 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **The activity indicator beside the title is the four-state light.** The
+  compact status chip in the header now shows exactly four aggregate states —
+  Downloading (an emerald dot with a gentle expanding ring on a calm ~2-second
+  cycle), Paused (an amber static dot), Waiting (a muted blue-grey static dot)
+  and Idle (the sleeping grey "Z zz") — driven by the queue's authoritative
+  state, never by an unpaused queue alone: a running queue with nothing
+  transferring reads Waiting, scheduled work never paints green (its
+  "starts at …" detail rides the text), and downloads paused individually by
+  the user read Paused rather than Idle. The richer counts stay beside the
+  state word ("Downloading · 2 active · 1 waiting"), the state word is
+  announced politely to screen readers when it changes, reduced motion rests
+  the ring at a static dot that keeps its color, and the state-change
+  words during a pause or resume stay honest while transfers finish
+  acknowledging. Start/Pause/Resume keep riding the same queue commands as
+  always (toolbar-refinement Session 04).
 - **The toolbar is the eight square actions.** The main window's toolbar is
   rebuilt as the approved eight equal square buttons in the locked order —
   New Download, Start Queue, Pause Queue, Resume Queue, Scheduler, Speed

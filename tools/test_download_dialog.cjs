@@ -1060,19 +1060,26 @@ console.log("Session 25 owner batch holds (§24: the About panel's fork button r
 
 // 18. The queue toolbar (Session 2, queue-control pack — spec §3 /
 //     SESSION-BY-SESSION-BLUEPRINT "Session 2"; geometry superseded by
-//     toolbar-refinement Session 03): New download, Start queue, Pause
-//     queue and Resume queue remain in the header area — now as four of
-//     the eight square strip actions (tools/test_toolbar.cjs holds the
-//     new geometry contract) — with the aggregate status chip beside the
-//     title, all three queue commands visible and disabled when
-//     inapplicable, the status showing Running green, Paused amber,
-//     Scheduled/Idle neutral with active/waiting counts; the header's
-//     view-scoped Pause all / Resume all bulk buttons stay retired
-//     (DECISIONS #67 — the palette keeps per-item bulk); the palette
-//     keeps the three queue commands riding the same guarded handler;
-//     there is no Stop queue command. The old two-level wrap / icon-only
-//     responsive asserts were superseded by the Session 03 scrolling
-//     strip (MASTER-SPEC responsive rules) and moved to test_toolbar.cjs.
+//     toolbar-refinement Session 03; the status chip's internals
+//     superseded by Session 04's four-state indicator): New download,
+//     Start queue, Pause queue and Resume queue remain in the header
+//     area — now as four of the eight square strip actions
+//     (tools/test_toolbar.cjs holds the new geometry contract) — with
+//     the four-state activity chip beside the title, all three queue
+//     commands visible and disabled when inapplicable, the status
+//     showing the pack's four aggregate states (Downloading green
+//     pulse, Paused amber, Waiting slate, Idle the owner's grey Z zz)
+//     with the richer counts kept in the text
+//     (tools/test_queue_activity.cjs holds the four-state contract);
+//     the header's view-scoped Pause all / Resume all bulk buttons stay
+//     retired (DECISIONS #67 — the palette keeps per-item bulk); the
+//     palette keeps the three queue commands riding the same guarded
+//     handler; there is no Stop queue command. The old two-level wrap /
+//     icon-only responsive asserts were superseded by the Session 03
+//     scrolling strip (MASTER-SPEC responsive rules) and moved to
+//     test_toolbar.cjs; the old six-state chip marks (the clock glyph,
+//     the transition dot pulse, the .running class) were superseded by
+//     Session 04's four-state lock and moved to test_queue_activity.cjs.
 {
   const html18 = html, mts18 = mainSrc, css18 = css;
   // (a) Structure and order (Session 03: the four commands live in the
@@ -1106,12 +1113,16 @@ console.log("Session 25 owner batch holds (§24: the About panel's fork button r
       `${id} must carry its accessible name`);
   }
   // (d) The aggregate status chip and the polite live region (Session 03:
-  //     the chip sits beside the title in the header's title row).
+  //     the chip sits beside the title in the header's title row; Session
+  //     04 makes it the four-state indicator — the clock mark is retired
+  //     with the four-state lock, the schedule's "starts at …" detail
+  //     rides the text; superseded assert noted, the four-state contract
+  //     lives in tools/test_queue_activity.cjs).
   assert.ok(html18.includes('class="q-status idle" id="q-status"'), "the status chip must exist with a state class");
-  assert.ok(html18.includes('id="q-dot"') && html18.includes('id="q-clock"') && html18.includes('id="q-text"'), "the chip carries the dot, the clock and the text");
+  assert.ok(html18.includes('id="q-dot"') && html18.includes('id="q-zzz"') && html18.includes('id="q-text"'), "the chip carries the dot, the sleeping mark and the text (Session 04: the clock mark retired with the four-state lock — was: 'the chip carries the dot, the clock and the text')");
   assert.ok(html18.includes('id="q-live" role="status" aria-live="polite"'), "the state word must ride a polite live region");
-  assert.ok(mts18.includes('icon("clock")'), "the Scheduled mark must be the icon family's clock glyph");
-  assert.ok(util.includes("clock: '<circle"), "the clock glyph must live in the icon table");
+  assert.ok(!mts18.includes('$("q-clock")'), "the chip must not hydrate the retired clock mark (Session 04: the Waiting bucket + 'starts at …' text supersede it — was: 'the Scheduled mark must be the icon family's clock glyph')");
+  assert.ok(util.includes("clock: '<circle"), "the clock glyph must live in the icon table (the sidebar's Download-later view and the row menus still use it)");
   // (e) main.ts binds enablement to the authority and never fakes success.
   assert.ok(mts18.includes("queueView(state.items, settings(), Date.now(), qPending)"), "renderQueue must derive from the authoritative model");
   assert.ok(mts18.includes("if (qPending) return;"), "a transition in flight must guard duplicate invocation");
@@ -1119,7 +1130,7 @@ console.log("Session 25 owner batch holds (§24: the About panel's fork button r
   assert.ok(!/invoke\("pause", \{\s*ids: state\.items/.test(mts18), "the queue commands must not fall back to per-item bulk pause");
   assert.ok(mts18.includes("qPauseWatch"), "Pause queue must snapshot the actives for the partial-failure truth");
   assert.ok(/if \(failed\) toast\(`Queue paused — \$\{paused\} of \$\{paused \+ failed\} transfers paused/.test(mts18), "a partial pause failure must be reported as N of M");
-  assert.ok(/view\.word !== qLastWord/.test(mts18), "the live region must speak only when the state word changes (no count chatter)");
+  assert.ok(/chip\.word !== qLastWord/.test(mts18), "the live region must speak only when the state word changes (no count chatter; Session 04: the word is the four-state chip's own — was: view.word)");
   assert.ok(mts18.includes('label: "Start queue"') && mts18.includes('label: "Pause queue"') && mts18.includes('label: "Resume queue"'),
     "the command palette must expose the three queue commands (spec §9)");
   assert.ok(/listen\("settings"[\s\S]{0,400}render\(\)/.test(mts18), "a settings event (the hold changes) must re-derive the toolbar");
@@ -1134,23 +1145,27 @@ console.log("Session 25 owner batch holds (§24: the About panel's fork button r
   assert.ok(/\.t-strip \{[^}]*overflow-x: auto;/.test(css18), "the strip scrolls horizontally");
   assert.ok(/#q-text \{ overflow: hidden; text-overflow: ellipsis; \}/.test(css18) && /\.q-status \{[^}]*min-width: 0;/.test(css18), "the status line must ellipsize when the room runs out (never clip the title or the commands)");
   assert.ok(/\.t-btn \{[^}]*color: var\(--text-2\);/s.test(css18), "an enabled square reads the text-2 step (the VLM round's find, carried over)");
-  // (g) The status colors and the transition treatment, on the app's own
-  //     tokens: green Running, amber Paused, neutral Scheduled/Idle, and
-  //     the pulse resting under reduced motion.
-  // Session 14: the owner asked for a pulsing, breathing Running mark —
-  // the green token stays, the q-breathe ring joins it (and rests under
-  // reduced motion with the transition pulse, the guard above).
-  assert.ok(/\.q-status\.running \.q-dot \{ background: var\(--green\); animation: q-breathe 1\.6s ease-in-out infinite; \}/.test(css18), "Running must read the green token, breathing (Session 14: the owner's pulsing circle while transfers move)");
-  assert.ok(/@keyframes q-breathe/.test(css18), "the breath needs its keyframes (the soft radiating ring)");
-  assert.ok(/\.q-status\.paused \.q-dot \{ background: var\(--amber\); \}/.test(css18), "Paused must read the amber token");
+  // (g) The status colors, post-Session 04: the four-state dot styles on
+  //     the app's own tokens — Downloading green on the ~2 s calm ring,
+  //     Paused amber, Waiting the muted slate, Idle the owner's grey
+  //     Z zz — and the ring resting under reduced motion. (Superseded
+  //     Session 14 asserts noted inline; the full four-state contract
+  //     lives in tools/test_queue_activity.cjs.)
+  // Session 14 → Session 04: the owner's breathing dot stays, re-tuned to
+  // the pack's ~2 s gentle expanding ring under the .downloading class.
+  assert.ok(/\.q-status\.downloading \.q-dot \{ background: var\(--q-downloading\); animation: q-breathe 2s ease-in-out infinite; \}/.test(css18), "Downloading must read its own vivid status emerald token, breathing on the pack's ~2 s cycle (Session 04 supersedes the Session 14 1.6 s .running rule — was: 'Running must read the green token, breathing')");
+  assert.ok(/@keyframes q-breathe/.test(css18), "the breath needs its keyframes (the soft expanding ring)");
+  assert.ok(/\.q-status\.paused \.q-dot \{ background: var\(--q-paused\); \}/.test(css18), "Paused must read the pack's warning-amber status token");
+  assert.ok(/\.q-status\.waiting \.q-dot \{ background: var\(--q-waiting\); \}/.test(css18), "Waiting must read the muted blue-grey slate token (Session 04's fourth state)");
   assert.ok(/\.q-dot \{[^}]*background: var\(--faint\);/.test(css18), "Idle's resting dot must be the neutral faint token");
-  assert.ok(/q-pulse/.test(css18) && /prefers-reduced-motion: reduce\)[^@]*\.q-status\.pausing \.dot|prefers-reduced-motion: reduce\) \{ \.q-status\.pausing \.q-dot/.test(css18 + " prefers-reduced-motion: reduce) { .q-status.pausing .q-dot"),
-    "the transition pulse must rest under reduced motion");
+  assert.ok(/prefers-reduced-motion: reduce\) \{ \.q-status\.downloading \.q-dot \{ animation: none; \} \}/.test(css18),
+    "the Downloading ring must rest under reduced motion, the static dot keeping its color (Session 04 supersedes the transition-pulse assert — was: 'the transition pulse must rest under reduced motion')");
+  assert.ok(!css18.includes("q-pulse"), "the transition dot pulse is retired (Session 04: the dot follows the pure four-state bucket; the honest transition words ride the text alone)");
   assert.ok(/opacity: \.55/.test(css18), "disabled commands must stay discoverable (not fainter than .55)");
   assert.ok(css18.includes(".sr-only {"), "the live region's visually-hidden utility must exist");
   assert.ok(css18.includes(".t-sep {"), "the thin divider before the separate Clear List must exist (Session 03: .h-qsep superseded)");
 }
-console.log("Session 2 queue toolbar holds (§18, geometry superseded by Session 03: New download + Start/Pause/Resume as strip squares after the title row, the strip scrolls with labels intact, status chip beside the title, status ellipsis, enabled text-2, enablement from the authoritative queueView, green/amber/neutral status with counts, the polite state-word live region, the retired header bulk buttons, palette sync, no Stop queue)");
+console.log("Session 2+8 queue toolbar holds (§18, geometry superseded by Session 03, chip internals superseded by Session 04: New download + Start/Pause/Resume as strip squares after the title row, the strip scrolls with labels intact, the four-state status chip beside the title, status ellipsis, enabled text-2, enablement from the authoritative queueView, emerald/amber/slate/Zzz four-state marks with counts, the polite state-word live region, the retired header bulk buttons, palette sync, no Stop queue)");
 
 // 18b. The queue view's behavior — the pure derivation the toolbar binds
 //      to, run directly (the tools/test_filetypes.cjs transpile pattern):

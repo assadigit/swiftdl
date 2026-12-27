@@ -1,0 +1,817 @@
+{
+  "runtime": [
+    {
+      "ok": true,
+      "label": "light (default): the chip reads the downloading bucket",
+      "extra": "q-status downloading"
+    },
+    {
+      "ok": true,
+      "label": "light (default): the four-state word with live counts",
+      "extra": "Downloading · 2 active · 1 waiting"
+    },
+    {
+      "ok": true,
+      "label": "light (default): the live region announces the state word politely",
+      "extra": "Queue Downloading"
+    },
+    {
+      "ok": true,
+      "label": "light (default): the queue-command enablement ladder (queueView unchanged)",
+      "extra": "start=false pause=false resume=true"
+    },
+    {
+      "ok": true,
+      "label": "light (default): the dot carries the bucket",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light (default): the downloading dot reads its theme token",
+      "extra": "rgb(22, 140, 80)"
+    },
+    {
+      "ok": true,
+      "label": "light (default): the emerald ring breathes on the CSS ~2 s cycle (no JS timer)",
+      "extra": "q-breathe/2s/infinite"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=idle: the chip reads the idle bucket",
+      "extra": "q-status idle"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=idle: the exact richer text",
+      "extra": "Idle"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=idle: the live region announces the state word politely",
+      "extra": "Queue Idle"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=idle: the queue-command enablement ladder (queueView unchanged)",
+      "extra": "start=true pause=true resume=true"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=idle: idle sleeps — the Z zz mark, no dot",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=idle: the idle dot is static (no fifth mark, no pulse)",
+      "extra": "none"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=paused: the chip reads the paused bucket",
+      "extra": "q-status paused"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=paused: the exact richer text",
+      "extra": "Paused · 0 active · 1 waiting · 1 paused"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=paused: the live region announces the state word politely",
+      "extra": "Queue Paused"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=paused: the queue-command enablement ladder (queueView unchanged)",
+      "extra": "start=true pause=true resume=false"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=paused: the dot carries the bucket",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=paused: the paused dot reads its theme token",
+      "extra": "rgb(217, 144, 50)"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=paused: the paused dot is static (no fifth mark, no pulse)",
+      "extra": "none"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=scheduled: the chip reads the waiting bucket",
+      "extra": "q-status waiting"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=scheduled: the exact richer text",
+      "extra": "Waiting · starts at 22:33"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=scheduled: the live region announces the state word politely",
+      "extra": "Queue Waiting"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=scheduled: the queue-command enablement ladder (queueView unchanged)",
+      "extra": "start=true pause=true resume=true"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=scheduled: the dot carries the bucket",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=scheduled: the waiting dot reads its theme token",
+      "extra": "rgb(100, 116, 139)"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=scheduled: the waiting dot is static (no fifth mark, no pulse)",
+      "extra": "none"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=later: the chip reads the waiting bucket",
+      "extra": "q-status waiting"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=later: the exact richer text",
+      "extra": "Waiting · 1"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=later: the live region announces the state word politely",
+      "extra": "Queue Waiting"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=later: the queue-command enablement ladder (queueView unchanged)",
+      "extra": "start=false pause=true resume=true"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=later: the dot carries the bucket",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=later: the waiting dot reads its theme token",
+      "extra": "rgb(100, 116, 139)"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=later: the waiting dot is static (no fifth mark, no pulse)",
+      "extra": "none"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=userpaused: the chip reads the paused bucket",
+      "extra": "q-status paused"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=userpaused: the exact richer text",
+      "extra": "Paused · 4 paused"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=userpaused: the live region announces the state word politely",
+      "extra": "Queue Paused"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=userpaused: the queue-command enablement ladder (queueView unchanged)",
+      "extra": "start=true pause=true resume=true"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=userpaused: the dot carries the bucket",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=userpaused: the paused dot reads its theme token",
+      "extra": "rgb(217, 144, 50)"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=userpaused: the paused dot is static (no fifth mark, no pulse)",
+      "extra": "none"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=failed: the chip reads the idle bucket",
+      "extra": "q-status idle"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=failed: the exact richer text",
+      "extra": "Idle"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=failed: the live region announces the state word politely",
+      "extra": "Queue Idle"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=failed: the queue-command enablement ladder (queueView unchanged)",
+      "extra": "start=true pause=true resume=true"
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=failed: idle sleeps — the Z zz mark, no dot",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "light ?queue=failed: the idle dot is static (no fifth mark, no pulse)",
+      "extra": "none"
+    },
+    {
+      "ok": true,
+      "label": "dark (default): the chip reads the downloading bucket",
+      "extra": "q-status downloading"
+    },
+    {
+      "ok": true,
+      "label": "dark (default): the four-state word with live counts",
+      "extra": "Downloading · 2 active · 1 waiting"
+    },
+    {
+      "ok": true,
+      "label": "dark (default): the live region announces the state word politely",
+      "extra": "Queue Downloading"
+    },
+    {
+      "ok": true,
+      "label": "dark (default): the queue-command enablement ladder (queueView unchanged)",
+      "extra": "start=false pause=false resume=true"
+    },
+    {
+      "ok": true,
+      "label": "dark (default): the dot carries the bucket",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark (default): the downloading dot reads its theme token",
+      "extra": "rgb(57, 185, 120)"
+    },
+    {
+      "ok": true,
+      "label": "dark (default): the emerald ring breathes on the CSS ~2 s cycle (no JS timer)",
+      "extra": "q-breathe/2s/infinite"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=idle: the chip reads the idle bucket",
+      "extra": "q-status idle"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=idle: the exact richer text",
+      "extra": "Idle"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=idle: the live region announces the state word politely",
+      "extra": "Queue Idle"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=idle: the queue-command enablement ladder (queueView unchanged)",
+      "extra": "start=true pause=true resume=true"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=idle: idle sleeps — the Z zz mark, no dot",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=idle: the idle dot is static (no fifth mark, no pulse)",
+      "extra": "none"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=paused: the chip reads the paused bucket",
+      "extra": "q-status paused"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=paused: the exact richer text",
+      "extra": "Paused · 0 active · 1 waiting · 1 paused"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=paused: the live region announces the state word politely",
+      "extra": "Queue Paused"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=paused: the queue-command enablement ladder (queueView unchanged)",
+      "extra": "start=true pause=true resume=false"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=paused: the dot carries the bucket",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=paused: the paused dot reads its theme token",
+      "extra": "rgb(224, 161, 75)"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=paused: the paused dot is static (no fifth mark, no pulse)",
+      "extra": "none"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=scheduled: the chip reads the waiting bucket",
+      "extra": "q-status waiting"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=scheduled: the exact richer text",
+      "extra": "Waiting · starts at 22:33"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=scheduled: the live region announces the state word politely",
+      "extra": "Queue Waiting"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=scheduled: the queue-command enablement ladder (queueView unchanged)",
+      "extra": "start=true pause=true resume=true"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=scheduled: the dot carries the bucket",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=scheduled: the waiting dot reads its theme token",
+      "extra": "rgb(148, 163, 184)"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=scheduled: the waiting dot is static (no fifth mark, no pulse)",
+      "extra": "none"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=later: the chip reads the waiting bucket",
+      "extra": "q-status waiting"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=later: the exact richer text",
+      "extra": "Waiting · 1"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=later: the live region announces the state word politely",
+      "extra": "Queue Waiting"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=later: the queue-command enablement ladder (queueView unchanged)",
+      "extra": "start=false pause=true resume=true"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=later: the dot carries the bucket",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=later: the waiting dot reads its theme token",
+      "extra": "rgb(148, 163, 184)"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=later: the waiting dot is static (no fifth mark, no pulse)",
+      "extra": "none"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=userpaused: the chip reads the paused bucket",
+      "extra": "q-status paused"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=userpaused: the exact richer text",
+      "extra": "Paused · 4 paused"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=userpaused: the live region announces the state word politely",
+      "extra": "Queue Paused"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=userpaused: the queue-command enablement ladder (queueView unchanged)",
+      "extra": "start=true pause=true resume=true"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=userpaused: the dot carries the bucket",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=userpaused: the paused dot reads its theme token",
+      "extra": "rgb(224, 161, 75)"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=userpaused: the paused dot is static (no fifth mark, no pulse)",
+      "extra": "none"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=failed: the chip reads the idle bucket",
+      "extra": "q-status idle"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=failed: the exact richer text",
+      "extra": "Idle"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=failed: the live region announces the state word politely",
+      "extra": "Queue Idle"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=failed: the queue-command enablement ladder (queueView unchanged)",
+      "extra": "start=true pause=true resume=true"
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=failed: idle sleeps — the Z zz mark, no dot",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "dark ?queue=failed: the idle dot is static (no fifth mark, no pulse)",
+      "extra": "none"
+    },
+    {
+      "ok": true,
+      "label": "light reduced motion: the ring rests",
+      "extra": "q-status downloading none"
+    },
+    {
+      "ok": true,
+      "label": "light reduced motion: the static dot keeps the green state color",
+      "extra": "rgb(22, 140, 80)"
+    },
+    {
+      "ok": true,
+      "label": "dark reduced motion: the ring rests",
+      "extra": "q-status downloading none"
+    },
+    {
+      "ok": true,
+      "label": "dark reduced motion: the static dot keeps the green state color",
+      "extra": "rgb(57, 185, 120)"
+    },
+    {
+      "ok": true,
+      "label": "Pause queue click: the hold lands with the separated counts",
+      "extra": "Paused · 0 active · 1 waiting · 1 paused"
+    },
+    {
+      "ok": true,
+      "label": "Pause queue click: the settled word announced",
+      "extra": "Queue Paused"
+    },
+    {
+      "ok": true,
+      "label": "Pause queue click: Resume alone enabled under the hold",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "Pause queue leaves the user's own pause untouched (manual-pause immunity)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "Resume queue click: only the hold's work restarts (the ceiling admits one)",
+      "extra": "Downloading · 1 active · 2 waiting"
+    },
+    {
+      "ok": true,
+      "label": "Resume queue click: the transfer word announced",
+      "extra": "Queue Downloading"
+    },
+    {
+      "ok": true,
+      "label": "the user-paused download never resumed (invariant 5)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "the later basket reads Waiting with Start lit (Download Later inclusion)",
+      "extra": "Waiting · 1"
+    },
+    {
+      "ok": true,
+      "label": "Start queue click: the later basket released, the transfer starts",
+      "extra": "Downloading · 1 active"
+    },
+    {
+      "ok": true,
+      "label": "Start queue click: announced",
+      "extra": "Queue Downloading"
+    }
+  ],
+  "captures": [
+    "01-light-1600x1000-downloading.png",
+    "02-dark-1600x1000-downloading.png",
+    "03-light-1600x1000-paused.png",
+    "04-dark-1600x1000-paused.png",
+    "05-light-1600x1000-waiting-scheduled.png",
+    "06-dark-1600x1000-waiting-scheduled.png",
+    "07-light-1600x1000-idle-empty.png",
+    "08-dark-1600x1000-idle-empty.png",
+    "09-light-1100x850-downloading.png",
+    "10-dark-1100x850-downloading.png",
+    "11-light-1100x850-idle-empty.png",
+    "12-dark-1100x850-idle-empty.png",
+    "13-light-1600x1000-waiting-later.png",
+    "14-light-1600x1000-userpaused.png",
+    "15-light-1600x1000-failed-only.png",
+    "16-header-crop-light-downloading.png",
+    "17-header-crop-dark-downloading.png"
+  ],
+  "matrix": [
+    {
+      "theme": "light",
+      "knob": "default",
+      "cls": "q-status downloading",
+      "text": "Downloading · 2 active · 1 waiting",
+      "live": "Queue Downloading",
+      "liveAttr": "polite",
+      "dotHidden": false,
+      "zzzHidden": true,
+      "dotBg": "rgb(22, 140, 80)",
+      "animName": "q-breathe",
+      "animDur": "2s",
+      "animIter": "infinite",
+      "start": false,
+      "pause": false,
+      "resume": true,
+      "rows": 9
+    },
+    {
+      "theme": "light",
+      "knob": "?queue=idle",
+      "cls": "q-status idle",
+      "text": "Idle",
+      "live": "Queue Idle",
+      "liveAttr": "polite",
+      "dotHidden": true,
+      "zzzHidden": false,
+      "dotBg": "rgb(116, 122, 114)",
+      "animName": "none",
+      "animDur": "0s",
+      "animIter": "1",
+      "start": true,
+      "pause": true,
+      "resume": true,
+      "rows": 0
+    },
+    {
+      "theme": "light",
+      "knob": "?queue=paused",
+      "cls": "q-status paused",
+      "text": "Paused · 0 active · 1 waiting · 1 paused",
+      "live": "Queue Paused",
+      "liveAttr": "polite",
+      "dotHidden": false,
+      "zzzHidden": true,
+      "dotBg": "rgb(217, 144, 50)",
+      "animName": "none",
+      "animDur": "0s",
+      "animIter": "1",
+      "start": true,
+      "pause": true,
+      "resume": false,
+      "rows": 9
+    },
+    {
+      "theme": "light",
+      "knob": "?queue=scheduled",
+      "cls": "q-status waiting",
+      "text": "Waiting · starts at 22:33",
+      "live": "Queue Waiting",
+      "liveAttr": "polite",
+      "dotHidden": false,
+      "zzzHidden": true,
+      "dotBg": "rgb(100, 116, 139)",
+      "animName": "none",
+      "animDur": "0s",
+      "animIter": "1",
+      "start": true,
+      "pause": true,
+      "resume": true,
+      "rows": 9
+    },
+    {
+      "theme": "light",
+      "knob": "?queue=later",
+      "cls": "q-status waiting",
+      "text": "Waiting · 1",
+      "live": "Queue Waiting",
+      "liveAttr": "polite",
+      "dotHidden": false,
+      "zzzHidden": true,
+      "dotBg": "rgb(100, 116, 139)",
+      "animName": "none",
+      "animDur": "0s",
+      "animIter": "1",
+      "start": false,
+      "pause": true,
+      "resume": true,
+      "rows": 1
+    },
+    {
+      "theme": "light",
+      "knob": "?queue=userpaused",
+      "cls": "q-status paused",
+      "text": "Paused · 4 paused",
+      "live": "Queue Paused",
+      "liveAttr": "polite",
+      "dotHidden": false,
+      "zzzHidden": true,
+      "dotBg": "rgb(217, 144, 50)",
+      "animName": "none",
+      "animDur": "0s",
+      "animIter": "1",
+      "start": true,
+      "pause": true,
+      "resume": true,
+      "rows": 9
+    },
+    {
+      "theme": "light",
+      "knob": "?queue=failed",
+      "cls": "q-status idle",
+      "text": "Idle",
+      "live": "Queue Idle",
+      "liveAttr": "polite",
+      "dotHidden": true,
+      "zzzHidden": false,
+      "dotBg": "rgb(116, 122, 114)",
+      "animName": "none",
+      "animDur": "0s",
+      "animIter": "1",
+      "start": true,
+      "pause": true,
+      "resume": true,
+      "rows": 2
+    },
+    {
+      "theme": "dark",
+      "knob": "default",
+      "cls": "q-status downloading",
+      "text": "Downloading · 2 active · 1 waiting",
+      "live": "Queue Downloading",
+      "liveAttr": "polite",
+      "dotHidden": false,
+      "zzzHidden": true,
+      "dotBg": "rgb(57, 185, 120)",
+      "animName": "q-breathe",
+      "animDur": "2s",
+      "animIter": "infinite",
+      "start": false,
+      "pause": false,
+      "resume": true,
+      "rows": 9
+    },
+    {
+      "theme": "dark",
+      "knob": "?queue=idle",
+      "cls": "q-status idle",
+      "text": "Idle",
+      "live": "Queue Idle",
+      "liveAttr": "polite",
+      "dotHidden": true,
+      "zzzHidden": false,
+      "dotBg": "rgb(119, 119, 119)",
+      "animName": "none",
+      "animDur": "0s",
+      "animIter": "1",
+      "start": true,
+      "pause": true,
+      "resume": true,
+      "rows": 0
+    },
+    {
+      "theme": "dark",
+      "knob": "?queue=paused",
+      "cls": "q-status paused",
+      "text": "Paused · 0 active · 1 waiting · 1 paused",
+      "live": "Queue Paused",
+      "liveAttr": "polite",
+      "dotHidden": false,
+      "zzzHidden": true,
+      "dotBg": "rgb(224, 161, 75)",
+      "animName": "none",
+      "animDur": "0s",
+      "animIter": "1",
+      "start": true,
+      "pause": true,
+      "resume": false,
+      "rows": 9
+    },
+    {
+      "theme": "dark",
+      "knob": "?queue=scheduled",
+      "cls": "q-status waiting",
+      "text": "Waiting · starts at 22:33",
+      "live": "Queue Waiting",
+      "liveAttr": "polite",
+      "dotHidden": false,
+      "zzzHidden": true,
+      "dotBg": "rgb(148, 163, 184)",
+      "animName": "none",
+      "animDur": "0s",
+      "animIter": "1",
+      "start": true,
+      "pause": true,
+      "resume": true,
+      "rows": 9
+    },
+    {
+      "theme": "dark",
+      "knob": "?queue=later",
+      "cls": "q-status waiting",
+      "text": "Waiting · 1",
+      "live": "Queue Waiting",
+      "liveAttr": "polite",
+      "dotHidden": false,
+      "zzzHidden": true,
+      "dotBg": "rgb(148, 163, 184)",
+      "animName": "none",
+      "animDur": "0s",
+      "animIter": "1",
+      "start": false,
+      "pause": true,
+      "resume": true,
+      "rows": 1
+    },
+    {
+      "theme": "dark",
+      "knob": "?queue=userpaused",
+      "cls": "q-status paused",
+      "text": "Paused · 4 paused",
+      "live": "Queue Paused",
+      "liveAttr": "polite",
+      "dotHidden": false,
+      "zzzHidden": true,
+      "dotBg": "rgb(224, 161, 75)",
+      "animName": "none",
+      "animDur": "0s",
+      "animIter": "1",
+      "start": true,
+      "pause": true,
+      "resume": true,
+      "rows": 9
+    },
+    {
+      "theme": "dark",
+      "knob": "?queue=failed",
+      "cls": "q-status idle",
+      "text": "Idle",
+      "live": "Queue Idle",
+      "liveAttr": "polite",
+      "dotHidden": true,
+      "zzzHidden": false,
+      "dotBg": "rgb(119, 119, 119)",
+      "animName": "none",
+      "animDur": "0s",
+      "animIter": "1",
+      "start": true,
+      "pause": true,
+      "resume": true,
+      "rows": 2
+    }
+  ]
+}
