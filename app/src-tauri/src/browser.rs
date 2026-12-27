@@ -31,7 +31,7 @@ pub const HOST_NAME: &str = "com.swiftdl.host";
 /// certification runs, this is a MOCK: replace the `edge` entry with the
 /// real ID read off the live listing (a data change, not a redesign —
 /// `allowed_origins` and the registry key name take it automatically).
-pub const EXTENSION_IDS: &[&str] = &["knmfjbmojepkdiflnckpfjimfmjfcbgh", "eclipseedgeaaaaaaaaaaaaaaaaaaaaa"];
+pub const EXTENSION_IDS: &[&str] = &["knmfjbmojepkdiflnckpfjimfmjfcbgh", "edgeedgeedgeedgeedgeedgeedgeedge"];
 /// The Chromium-family ID per browser: the guide path's manifest-key ID,
 /// or the Edge Add-ons listing's ID once it is live.
 pub fn extension_id(browser: &str) -> &str {
@@ -63,7 +63,7 @@ pub const EDGE_STORE_PUBLISHED: bool = false;
 pub const FIREFOX_STORE_URL: &str = "https://addons.mozilla.org/firefox/addon/swiftdl-integration/";
 /// The Edge Add-ons listing, once certification passes. Same story as
 /// `EXTENSION_IDS[1]`: MOCK until the listing is live.
-pub const EDGE_STORE_URL: &str = "https://microsoftedge.microsoft.com/addons/detail/eclipseedgeaaaaaaaaaaaaaaaaaaaaa";
+pub const EDGE_STORE_URL: &str = "https://microsoftedge.microsoft.com/addons/detail/edgeedgeedgeedgeedgeedgeedgeedge";
 /// The Linux lane's self-hosted gupdate manifest on GitHub releases.
 /// Per-browser CRX ID: the release pack's own key decides it (spec §3.3);
 /// placeholder until the release chain packs the real one.

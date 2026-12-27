@@ -18,7 +18,7 @@ function Bad($msg)  { $script:Fail++; Write-Host "FAIL  $msg" }
 
 # The Edge Add-ons listing's own ID. MOCKED until the listing is live: when
 # the owner reads the real ID off the listing, this one line changes.
-$EdgeId = "eclipseedgeaaaaaaaaaaaaaaaaaaaaa"
+$EdgeId = "edgeedgeedgeedgeedgeedgeedgeedge"
 $KeyedId = "knmfjbmojepkdiflnckpfjimfmjfcbgh"   # pinned by the extension's manifest key
 $EdgeUpdateUrl = "https://edge.microsoft.com/extensionwebstorebase/v1/crx"
 $WebstoreUrl = "https://clients2.google.com/service/update2/crx"

@@ -1,7 +1,7 @@
 # BROWSER-CONNECT-SPEC v2 — the extension installs itself, without a paid store
 
 > **Implementation status (Session B, 2026-12-27):** §3a–c are **Built**
-> against the mocked Edge ID (`eclipseedgeaaaaaaaaaaaaaaaaaaaaa` — a
+> against the mocked Edge ID (`edgeedgeedgeedgeedgeedgeedgeedge` — a
 > stand-in shaped like a real CRX ID; swap instructions in §3.1). Firefox
 > stays **Live** on AMO. The Linux lane is Built end to end and verified
 > in-sandbox against real Chromium (the e2e script,
@@ -139,7 +139,7 @@ can install" reads as *power users* — the manual flow is the filter.
   own extension ID (distinct from the manifest-key ID). Read it off the
   live listing; `EXTENSION_IDS` / `allowed_origins` take a list; the
   registry key name is the Edge ID. **Built against the mocked ID**
-  `eclipseedgeaaaaaaaaaaaaaaaaaaaaa` while certification runs; the swap
+  `edgeedgeedgeedgeedgeedgeedgeedge` while certification runs; the swap
   is three constants (`EXTENSION_IDS[1]`, `EDGE_STORE_URL`, and the
   PowerShell verify script's `$EdgeId`) plus flipping
   `EDGE_STORE_PUBLISHED` to `true` — one commit, no logic changes.
