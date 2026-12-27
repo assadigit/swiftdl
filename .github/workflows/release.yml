@@ -184,7 +184,12 @@ jobs:
           import json, os
           from crx3 import creator, key_util, id_util
           repo, tag, pinned = os.environ["GITHUB_REPOSITORY"], os.environ["TAG"], os.environ["LINUX_CRX_ID"]
-          creator.create_crx_file("extension", "swiftdl-crx-key.pem", "swiftdl.crx")
+          # The output must carry a dirname: crx3's _write_crx runs
+          # os.makedirs(os.path.dirname(output)) and a bare filename
+          # makes it makedirs('') — FileNotFoundError (found live in
+          # run 52104311050; the 0.13.16 sprint shipped this step green
+          # only via the in-sandbox pack, CI never ran it).
+          creator.create_crx_file("extension", "swiftdl-crx-key.pem", "./swiftdl.crx")
           key = key_util.load_private_key_from_pem("swiftdl-crx-key.pem")
           pub = key_util.get_public_key_data(key_util.extract_public_key_from_private_key(key))
           # Chromium's id_util.GenerateId: SHA256 of the DER pubkey, first 16
