@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "# Dark Theme File-Type Icon Atlas — 12 Icons (Grid Order)\n\n## Row 1\n1. **Video** — MP4 · MOV · MKV — **Blue** gradient (#2E7FE8→#1E5FD6) — white play triangle flanked by two vertical film-strip columns with sprocket-hole dots.\n2. **Music** — MP3 · WAV · FLAC — **Purple** gradient (#9B4DE8→#7B2FD0) — white beamed eighth-note pair with two note heads.\n3. **Document** — PDF · DOCX — **Blue** gradient (slightly lighter/deeper than Video) — white text lines (top line shorter, 3-line stacked layout).\n4. **Image** — PNG · JPG · WEBP — **Green** gradient (#2FB86B→#1E9350) — white mountain-and-sun glyph (circle + two peaks).\n\n## Row 2\n5. **Archive** — ZIP · RAR · 7Z — **Orange/amber** gradient (#F7A81B→#E88410) — vertical zipper pull with segmented teeth.\n6. **Program** — EXE · APP · BIN — **Teal** gradient (#17B5A8→#0F8A85) — white code brackets `</>` with gear cog at lower right.\n7. **Spreadsheet** — XLSX · CSV — **Green** gradient (brighter/yellow-green than Image, #46C03A→#2E9E28) — white 3×4 grid table.\n8. **Presentation** — PPTX · KEY — **Orange** gradient (redder than Archive, #F97316→#E05A00) — white pie chart with detached slice + legend lines.\n\n## Row 3\n9. **Text** — TXT · MD · LOG — **Slate blue-gray** gradient (#5A6B8C→#43527000 mix) — white document text lines (same glyph family as Document).\n10. **Data** — JSON · XML · DB — **Gray-blue** gradient (#7C8AA0→#5F6E85) — white share/network node graph (3 circles connected by lines).\n11. **Font** — TTF · OTF · WOFF — **Indigo/violet-blue** gradient (#6B4DE0→#5330C8) — white serif capital \"T\".\n12. **Other** — Unclassified files — **Neutral gray** gradient (#9AA1AC→#7A8090) — white ellipsis (three dots).\n\n## Style Confirmation — ✔ Yes\n- **Glossy dimensional folded-page:** All tiles are rounded squares with a subtle vertical sheen (lighter top → saturated bottom), a **folded corner** at the top-right with a lighter-toned flap, and **tuned soft drop shadows** that read well against the near-black background (#15171E-ish). Shadows are deeper and slightly more diffuse than a light-theme equivalent so tiles don't blend into the dark canvas.\n- **Category colors match the light atlas:** ✔ Video blue, Music purple, Document blue (distinct from Video), Image green, Archive orange, Program teal, Spreadsheet green (distinct from Image), Presentation orange (distinct from Archive), Text slate, Data gray-blue, Font indigo, Other neutral gray — all consistent with the light-theme palette; hues are unchanged, only brightness/contrast adapted.\n\n## Differences from Light-Theme Treatment\n- **Bolder, wider shadows:** drop shadows are more pronounced so tiles separate from the dark background instead of casting subtle light-theme ambient shading.\n- **Slightly brighter/more saturated gradients:** top-of-tile highlights are boosted to keep the glossy sheen visible on dark.\n- **Labels inverted:** category names are **white/bold**, extension lists are **muted gray** — reversed from the dark-text-on-white hierarchy of the light atlas.\n- **Folded-corner flap tint:** flaps use lighter tints scaled for dark viewing (e.g., light blue on Video, pale gray on Other) with a soft inner shadow along the fold line.\n- No other glyph or layout differences — icon geometry, glyph set, and grid arrangement are identical to the light version.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798394917,
+  "id": "202612280208222e642f2c5a894823",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612280208222e642f2c5a894823",
+  "usage": {
+    "completion_tokens": 900,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 1668,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2568
+  }
+}

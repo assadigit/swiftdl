@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "# Audit: SwiftDL+ Download Manager (1586×992 px)\n\n## 1. Toolbar\nEight square action buttons in one row (y ≈ 84–220, height ≈ 136 px each, width ≈ 100–115 px, corner radius ≈ 10–12 px). All square and roughly equal size, gaps ≈ 12 px within groups.\n\nLeft-to-right:\n1. **New Download** — emerald green gradient fill (≈ #16a34a → #22c55e), white download-into-tray icon, white two-line label. Only filled button.\n2. **Start Queue** — neutral light-gray card, striped/stacked-lines icon (dark).\n3. **Pause Queue** — neutral, two vertical pause bars icon.\n4. **Resume Queue** — neutral, circled play triangle.\n5. **Scheduler** — neutral, calendar-with-clock icon.\n6. **Speed Limiter** — neutral, speedometer/gauge icon.\n7. **After Downloads** — neutral but highlighted (light gray fill, slightly stronger border), red power icon; popover anchor (small orange caret at ~x1167, y220).\n8. **Open Folder** — neutral, open-folder icon.\n\nGrouping: buttons 1–8 are evenly spaced (~12 px gaps); the group ends after Open Folder, with a **larger gap (~40 px) and a thin vertical divider line (~x1445)** separating the utility **Clear List** trash button on the far right.\n\nButton surface: white/very-light gray background, 1 px light gray border, subtle drop shadow, rounded corners. Icons ~34–40 px; two-line labels ~15 px dark gray text.\n\n## 2. Secondary/quiet action\n**Clear List** — trash-can icon with label beneath, right of the vertical divider at far right of toolbar (x ≈ 1480–1550). Same square format but separated as a destructive/utility zone.\n\n## 3. Header\n- Left: folder icon + **\"All downloads\"** (bold, ~18 px) at ~x340–510, y≈45.\n- Activity indicator: **green filled dot (~14 px, ~x542)** immediately followed by green text \"Downloading\" (~x570).\n- Right: **search field** (~x1020–1360, height ≈ 36 px, rounded ~8 px, light gray fill, magnifier icon, placeholder \"Search downloads\").\n- Far right, after a divider: window controls **minimize — maximize — close** (x ≈ 1410–1560, standard thin-line glyphs).\n\n## 4. Download list\n- Column headers row (~y295): Name, Size, Progress, Status (Status partially covered by popover).\n- Row height ≈ 100 px. Two rows.\n- **Row 1 (~y330–405):** icon tile ≈ 60×60 px, rounded, **photo thumbnail** (green landscape with snow peaks) for **Nature Wonders 4K.mp4**; metadata \"Videos • 3840×2160\"; Size 1.2 GB; progress bar: green filled to 62%, pill-shaped (~110×14 px, light gray track, striped green fill) with \"62%\" text; status \"● Downloading\" (green dot + green text).\n- **Row 2 (~y425–495):** icon tile is a **dimensional folded-page document icon** (blue, with folded corner and zipper graphic) for **Project Sources.zip**; metadata \"Compressed • 45.7 MB\"; Size 45.7 MB; progress bar empty/0% (gray pill); status \"🕐 Waiting in queue\" (gray clock icon + text).\n\n## 5. Network card (sidebar bottom, ~x20–295, y690–870)\nWhite card, radius ~12 px, border. Title **\"Network\"** bold with **\"No limit\"** pill badge (light gray) top-right. Gauge icon + **\"1.2 MB/s\"** reading. Below: a green **area/line sparkline graph** (~90 px tall, filled gradient green). Footer text \"Downloading…\".\n\n## 6. Sidebar\n- Top: dark app logo tile (download glyph) + **\"SwiftDL+\"**, search and edit icons to the right.\n- Main nav (light blue selected pill on \"All downloads\"): All downloads, In progress (↓), Download later (clock), Completed (check circle).\n- **Types** section (collapsible chevron): Video, Music, Programs, Compressed, Documents, Images, Other — each with gray line icon. No numeric badges visible.\n- Bottom: **Settings** (gear icon), separated by divider.\n\n## 7. Popover\n**\"After downloads\" popover** — anchored below the After Downloads button (x ≈ 1100–1410, y ≈ 232–460), white card, radius ~14 px, drop shadow, small orange caret at top. Contents:\n- Bold title \"After downloads\"\n- 🚫 **Do nothing**\n- 🔴 **Shut down computer** — **selected**: light blue highlight row, red power icon, blue checkmark ✓ at right\n- 🌙 **Standby** (yellow moon icon)\n\nIt overlaps the Status column of row 1.\n\n## 8. Palette (light theme)\n- App/window background: light gray ≈ #eceef1; main content panel: white/near-white.\n- Sidebar: very light gray #f1f3f5; selected nav pill: pale blue ≈ #dbeafe.\n- Toolbar buttons: white→light-gray, 1 px #e2e5e9 borders, soft shadows.\n- Accent/emerald: #16a34a–#22c55e (New Download button, activity dot, progress fill, graph).\n- Status/info blue: #3b82f6 (selected popover row, checkmark, zip tile #2563eb).\n- Warning/red: #dc2626 (power icon); orange caret #f59e0b.\n- Text: dark slate ≈ #1f2937 primary, #6b7280 secondary.\n- Footer bar (~y895–970): \"1 active • 1 waiting\" left; right: bar-chart icon \"1.2 MB/s\", divider, clock \"ETA: 4 min\".",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798394872,
+  "id": "202612280207319096f6f2d3b94711",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612280207319096f6f2d3b94711",
+  "usage": {
+    "completion_tokens": 1355,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 2382,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 3737
+  }
+}

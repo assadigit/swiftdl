@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "# Toolbar Icon Atlas Inventory (946×428, light theme)\n\n**Overall style:** Yes — these are hybrid geometric silhouettes with internal line/duotone detail, mostly monochrome neutral (dark slate-blue strokes ~#2E3A4E on white cards over light blue-gray background). One active tile uses a solid green fill with white icon (selected/CTA state). Some icons add a second accent color (green) or a muted gray secondary.\n\n## Row 1\n\n1. **New Download** (active/selected tile)\n   - Tile: solid green rounded square (#27AE60-ish)\n   - Icon: white downward arrow into a tray (download-into-tray silhouette, solid white fill, no stroke)\n   - Label: white text \"New Download\"\n\n2. **Start Queue**\n   - Shape: play triangle with horizontal speed lines to the left\n   - Stroke: dark slate; fill: slate/gray-blue triangle; speed lines: alternating dark dashes (medium gray)\n   - State: neutral (no green accent)\n\n3. **Pause Queue**\n   - Shape: two solid vertical bars (pause bars) with small horizontal ticks on either side\n   - Stroke/fill: dark slate solid fill; ticks: dark slate + gray mix\n   - State: neutral\n\n4. **Resume Queue**\n   - Shape: circular arrow (rotate/replay, thick dark arc with arrowhead top-left) with solid dark play triangle in center; a lighter gray arc segment below\n   - Stroke: dark slate + muted gray-blue secondary arc; fill: dark triangle\n   - State: neutral\n\n5. **Scheduler**\n   - Shape: calendar (rounded rect, two top binder posts, header line) with overlapping circular clock badge at bottom-right\n   - Stroke: dark slate calendar outline; clock: solid gray-blue circle with white hands (fill, no stroke)\n   - State: neutral\n\n## Row 2\n\n6. **Speed Limiter**\n   - Shape: speedometer/gauge — thick dark arc, dark center hub dot, green needle pointing upper-right, small tick marks/ends at arc tips\n   - Stroke: dark slate arc; fill: dark hub; accent: green needle\n   - State: neutral/active needle\n\n7. **After Downloads Off**\n   - Shape: power symbol — broken circle with vertical line through top gap\n   - Stroke: muted gray-blue (lighter/desaturated vs. other dark icons), thick round caps\n   - State variant: grayed-out = OFF/inactive state (matches \"Off\" label). Note: no red/orange shutdown variant present in this atlas — only the neutral gray \"off\" state is shown.\n\n8. **Open Folder**\n   - Shape: folder silhouette (dark slate fill, white interior) with a green arrow pointing right inside\n   - Stroke/fill: dark slate folder body; accent: green arrow (stroke-style arrow with white cutout)\n   - State: neutral with green accent\n\n9. **Clear List**\n   - Shape: trash can — lid bar, tapered can body with two vertical inner lines, small legs at bottom\n   - Stroke: dark slate outline style, no fill (transparent interior)\n   - State: neutral\n\n## Summary of state variants\n- **Active/selected:** New Download (green tile, white glyph)\n- **Off/inactive:** After Downloads Off (desaturated gray-blue power icon)\n- **No red/orange shutdown or standby variants appear** in this atlas; the only color accents are green (New Download tile, Speed Limiter needle, Open Folder arrow) and the muted gray secondary arcs/fills (Resume Queue, Scheduler clock, Start Queue lines).",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798394930,
+  "id": "202612280208377648b73efae24a7f",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612280208377648b73efae24a7f",
+  "usage": {
+    "completion_tokens": 764,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 640,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 1404
+  }
+}

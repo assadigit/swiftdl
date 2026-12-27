@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "# File-Type Icon Atlas: Full Identification\n\nAll 12 icons share a **glossy dimensional folded-page style**: rounded-square page tiles with a subtle vertical gradient, soft drop shadows, and a darker folded corner flap peeling back at the top-right, with slight inner highlight giving a 3D glossy finish (not flat).\n\n## Grid order (rows left→right):\n\n1. **Video** (MP4 · MOV · MKV) — Blue page; white **film-strip frames flanking a play triangle**.\n2. **Music** (MP3 · WAV · FLAC) — **Yes, purple** (violet gradient); white **beamed double eighth-note** glyph.\n3. **Document** (PDF · DOCX) — Bright blue; three white **horizontal text lines** (doc lines).\n4. **Image** (PNG · JPG · WEBP) — Green; white **mountain with sun/circle** (photo glyph).\n5. **Archive** (ZIP · RAR · 7Z) — Orange; white **vertical zipper pull with interlocked teeth**.\n6. **Program** (EXE · APP · BIN) — Teal; white **code brackets </> with a gear** (cog) at lower right.\n7. **Spreadsheet** (XLSX · CSV) — Green; white **3×3 grid table** with thick strokes.\n8. **Presentation** (PPTX · KEY) — Orange; white **pie chart with one exploded slice + list lines**.\n9. **Text** (TXT · MD · LOG) — Slate blue-gray; white **three left-aligned text lines**.\n10. **Data** (JSON · XML · DB) — Gray-blue; white **share/network node graph** (three dots connected).\n11. **Font** (TTF · OTF · WOFF) — Indigo/purple-blue; white serif **letter \"T\"**.\n12. **Other** (Unclassified files) — Neutral gray; white **ellipsis (three dots)**.\n\n## Folded-corner & gloss treatment\nEach tile is a rounded rectangle suggesting a page; the **top-right corner is folded down**, rendered as a slightly darker, gradient-shaded triangular flap overlapping the tile. Body gradients run light-to-dark vertically, with soft ambient drop shadows beneath and a gentle sheen—consistent glossy dimensional look across all tiles.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798394896,
+  "id": "202612280208072a311cf22ab14a52",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612280208072a311cf22ab14a52",
+  "usage": {
+    "completion_tokens": 494,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 1649,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2143
+  }
+}

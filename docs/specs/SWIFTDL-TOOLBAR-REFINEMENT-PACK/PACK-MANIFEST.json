@@ -1,0 +1,15 @@
+{
+  "pack": "SwiftDL+ Toolbar Refinement Implementation Pack",
+  "version": "2.1.0",
+  "root_folder": "SWIFTDL-TOOLBAR-REFINEMENT-PACK",
+  "file_count_including_manifest": 234,
+  "primary_visual_reference": "01-Visual-Concepts/Reference/APPROVED-POPULATED-LIGHT.png",
+  "file_type_categories": 12,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "toolbar_actions": 8,
+  "implementation_sessions": 9,
+  "mandatory_vlm": "Every UI/asset session; blocked if unavailable, never fabricated"
+}

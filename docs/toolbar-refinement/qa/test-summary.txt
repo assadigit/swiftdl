@@ -1,0 +1,10 @@
+running 186 tests
+test result: ok. 174 passed; 0 failed; 12 ignored; 0 measured; 0 filtered out; finished in 0.39s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 16 tests
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+   Doc-tests swiftdl_engine
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== cargo test exit code: 0 ===

@@ -1,0 +1,74 @@
+[
+ {
+  "name": "01-light-1600x1000-populated",
+  "path": "/home/z/my-project/swiftdl/docs/toolbar-refinement/qa/baseline/01-light-1600x1000-populated.png",
+  "bytes": 131548,
+  "viewport": "1600x1000",
+  "theme": "light",
+  "url": "http://127.0.0.1:8933/index.html",
+  "nonbg_ratio": 0.513
+ },
+ {
+  "name": "02-dark-1600x1000-populated",
+  "path": "/home/z/my-project/swiftdl/docs/toolbar-refinement/qa/baseline/02-dark-1600x1000-populated.png",
+  "bytes": 119096,
+  "viewport": "1600x1000",
+  "theme": "dark",
+  "url": "http://127.0.0.1:8933/index.html",
+  "nonbg_ratio": 0.487
+ },
+ {
+  "name": "03-light-1600x1000-idle-empty",
+  "path": "/home/z/my-project/swiftdl/docs/toolbar-refinement/qa/baseline/03-light-1600x1000-idle-empty.png",
+  "bytes": 76533,
+  "viewport": "1600x1000",
+  "theme": "light",
+  "url": "http://127.0.0.1:8933/index.html?queue=idle",
+  "nonbg_ratio": 0.254
+ },
+ {
+  "name": "04-dark-1600x1000-idle-empty",
+  "path": "/home/z/my-project/swiftdl/docs/toolbar-refinement/qa/baseline/04-dark-1600x1000-idle-empty.png",
+  "bytes": 68994,
+  "viewport": "1600x1000",
+  "theme": "dark",
+  "url": "http://127.0.0.1:8933/index.html?queue=idle",
+  "nonbg_ratio": 0.239
+ },
+ {
+  "name": "05-light-1100x850-populated",
+  "path": "/home/z/my-project/swiftdl/docs/toolbar-refinement/qa/baseline/05-light-1100x850-populated.png",
+  "bytes": 121983,
+  "viewport": "1100x850",
+  "theme": "light",
+  "url": "http://127.0.0.1:8933/index.html",
+  "nonbg_ratio": 0.637
+ },
+ {
+  "name": "06-dark-1100x850-populated",
+  "path": "/home/z/my-project/swiftdl/docs/toolbar-refinement/qa/baseline/06-dark-1100x850-populated.png",
+  "bytes": 107211,
+  "viewport": "1100x850",
+  "theme": "dark",
+  "url": "http://127.0.0.1:8933/index.html",
+  "nonbg_ratio": 0.594
+ },
+ {
+  "name": "07-light-1100x850-idle-empty",
+  "path": "/home/z/my-project/swiftdl/docs/toolbar-refinement/qa/baseline/07-light-1100x850-idle-empty.png",
+  "bytes": 71945,
+  "viewport": "1100x850",
+  "theme": "light",
+  "url": "http://127.0.0.1:8933/index.html?queue=idle",
+  "nonbg_ratio": 0.35
+ },
+ {
+  "name": "08-dark-1100x850-idle-empty",
+  "path": "/home/z/my-project/swiftdl/docs/toolbar-refinement/qa/baseline/08-dark-1100x850-idle-empty.png",
+  "bytes": 63756,
+  "viewport": "1100x850",
+  "theme": "dark",
+  "url": "http://127.0.0.1:8933/index.html?queue=idle",
+  "nonbg_ratio": 0.331
+ }
+]

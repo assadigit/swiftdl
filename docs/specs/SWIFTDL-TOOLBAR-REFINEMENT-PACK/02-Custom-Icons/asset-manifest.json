@@ -1,0 +1,332 @@
+{
+  "version": "2.1.0",
+  "description": "SwiftDL+ toolbar artwork plus a corrected, premium dimensional 3D file-type icon family. File-type icons are delivered as transparent theme-specific PNG assets at 512/256/128/64 px. The PNG artwork is canonical; no flat SVG substitutes are supplied for file types.",
+  "file_types": {
+    "video": {
+      "color": "#0878E8",
+      "light": "file-types/light/video.png",
+      "dark": "file-types/dark/video.png",
+      "sizes": [
+        512,
+        256,
+        128,
+        64
+      ],
+      "extensions": [
+        ".mp4",
+        ".m4v",
+        ".mov",
+        ".mkv",
+        ".avi",
+        ".webm"
+      ],
+      "style": "dimensional glossy file tile with folded corner and category glyph"
+    },
+    "music": {
+      "color": "#7139D6",
+      "light": "file-types/light/music.png",
+      "dark": "file-types/dark/music.png",
+      "sizes": [
+        512,
+        256,
+        128,
+        64
+      ],
+      "extensions": [
+        ".mp3",
+        ".wav",
+        ".flac",
+        ".aac",
+        ".m4a",
+        ".ogg"
+      ],
+      "style": "dimensional glossy file tile with folded corner and category glyph"
+    },
+    "document": {
+      "color": "#1269DB",
+      "light": "file-types/light/document.png",
+      "dark": "file-types/dark/document.png",
+      "sizes": [
+        512,
+        256,
+        128,
+        64
+      ],
+      "extensions": [
+        ".pdf",
+        ".doc",
+        ".docx",
+        ".odt"
+      ],
+      "style": "dimensional glossy file tile with folded corner and category glyph"
+    },
+    "image": {
+      "color": "#0EAA62",
+      "light": "file-types/light/image.png",
+      "dark": "file-types/dark/image.png",
+      "sizes": [
+        512,
+        256,
+        128,
+        64
+      ],
+      "extensions": [
+        ".jpg",
+        ".jpeg",
+        ".png",
+        ".gif",
+        ".webp",
+        ".bmp",
+        ".tif",
+        ".tiff"
+      ],
+      "style": "dimensional glossy file tile with folded corner and category glyph"
+    },
+    "archive": {
+      "color": "#F5A400",
+      "light": "file-types/light/archive.png",
+      "dark": "file-types/dark/archive.png",
+      "sizes": [
+        512,
+        256,
+        128,
+        64
+      ],
+      "extensions": [
+        ".zip",
+        ".rar",
+        ".7z",
+        ".tar",
+        ".gz",
+        ".bz2"
+      ],
+      "style": "dimensional glossy file tile with folded corner and category glyph"
+    },
+    "program": {
+      "color": "#009C9C",
+      "light": "file-types/light/program.png",
+      "dark": "file-types/dark/program.png",
+      "sizes": [
+        512,
+        256,
+        128,
+        64
+      ],
+      "extensions": [
+        ".exe",
+        ".msi",
+        ".app",
+        ".dmg",
+        ".deb",
+        ".rpm",
+        ".bin"
+      ],
+      "style": "dimensional glossy file tile with folded corner and category glyph"
+    },
+    "spreadsheet": {
+      "color": "#40B82A",
+      "light": "file-types/light/spreadsheet.png",
+      "dark": "file-types/dark/spreadsheet.png",
+      "sizes": [
+        512,
+        256,
+        128,
+        64
+      ],
+      "extensions": [
+        ".xls",
+        ".xlsx",
+        ".csv",
+        ".ods"
+      ],
+      "style": "dimensional glossy file tile with folded corner and category glyph"
+    },
+    "presentation": {
+      "color": "#F05A16",
+      "light": "file-types/light/presentation.png",
+      "dark": "file-types/dark/presentation.png",
+      "sizes": [
+        512,
+        256,
+        128,
+        64
+      ],
+      "extensions": [
+        ".ppt",
+        ".pptx",
+        ".key",
+        ".odp"
+      ],
+      "style": "dimensional glossy file tile with folded corner and category glyph"
+    },
+    "text": {
+      "color": "#526F91",
+      "light": "file-types/light/text.png",
+      "dark": "file-types/dark/text.png",
+      "sizes": [
+        512,
+        256,
+        128,
+        64
+      ],
+      "extensions": [
+        ".txt",
+        ".md",
+        ".log",
+        ".rtf"
+      ],
+      "style": "dimensional glossy file tile with folded corner and category glyph"
+    },
+    "data": {
+      "color": "#71849C",
+      "light": "file-types/light/data.png",
+      "dark": "file-types/dark/data.png",
+      "sizes": [
+        512,
+        256,
+        128,
+        64
+      ],
+      "extensions": [
+        ".json",
+        ".xml",
+        ".yaml",
+        ".yml",
+        ".db",
+        ".sqlite"
+      ],
+      "style": "dimensional glossy file tile with folded corner and category glyph"
+    },
+    "font": {
+      "color": "#4936DB",
+      "light": "file-types/light/font.png",
+      "dark": "file-types/dark/font.png",
+      "sizes": [
+        512,
+        256,
+        128,
+        64
+      ],
+      "extensions": [
+        ".ttf",
+        ".otf",
+        ".woff",
+        ".woff2"
+      ],
+      "style": "dimensional glossy file tile with folded corner and category glyph"
+    },
+    "other": {
+      "color": "#87909B",
+      "light": "file-types/light/other.png",
+      "dark": "file-types/dark/other.png",
+      "sizes": [
+        512,
+        256,
+        128,
+        64
+      ],
+      "extensions": [],
+      "style": "dimensional glossy file tile with folded corner and category glyph"
+    }
+  },
+  "toolbar": {
+    "new-download": {
+      "light": "toolbar/light/new-download.png",
+      "dark": "toolbar/dark/new-download.png",
+      "svg": {
+        "light": "toolbar/svg/light-new-download.svg",
+        "dark": "toolbar/svg/dark-new-download.svg"
+      }
+    },
+    "start-queue": {
+      "light": "toolbar/light/start-queue.png",
+      "dark": "toolbar/dark/start-queue.png",
+      "svg": {
+        "light": "toolbar/svg/light-start-queue.svg",
+        "dark": "toolbar/svg/dark-start-queue.svg"
+      }
+    },
+    "pause-queue": {
+      "light": "toolbar/light/pause-queue.png",
+      "dark": "toolbar/dark/pause-queue.png",
+      "svg": {
+        "light": "toolbar/svg/light-pause-queue.svg",
+        "dark": "toolbar/svg/dark-pause-queue.svg"
+      }
+    },
+    "resume-queue": {
+      "light": "toolbar/light/resume-queue.png",
+      "dark": "toolbar/dark/resume-queue.png",
+      "svg": {
+        "light": "toolbar/svg/light-resume-queue.svg",
+        "dark": "toolbar/svg/dark-resume-queue.svg"
+      }
+    },
+    "scheduler": {
+      "light": "toolbar/light/scheduler.png",
+      "dark": "toolbar/dark/scheduler.png",
+      "svg": {
+        "light": "toolbar/svg/light-scheduler.svg",
+        "dark": "toolbar/svg/dark-scheduler.svg"
+      }
+    },
+    "speed-limiter": {
+      "light": "toolbar/light/speed-limiter.png",
+      "dark": "toolbar/dark/speed-limiter.png",
+      "svg": {
+        "light": "toolbar/svg/light-speed-limiter.svg",
+        "dark": "toolbar/svg/dark-speed-limiter.svg"
+      }
+    },
+    "after-downloads-off": {
+      "light": "toolbar/light/after-downloads-off.png",
+      "dark": "toolbar/dark/after-downloads-off.png",
+      "svg": {
+        "light": "toolbar/svg/light-after-downloads-off.svg",
+        "dark": "toolbar/svg/dark-after-downloads-off.svg"
+      }
+    },
+    "after-downloads-shutdown": {
+      "light": "toolbar/light/after-downloads-shutdown.png",
+      "dark": "toolbar/dark/after-downloads-shutdown.png",
+      "svg": {
+        "light": "toolbar/svg/light-after-downloads-shutdown.svg",
+        "dark": "toolbar/svg/dark-after-downloads-shutdown.svg"
+      }
+    },
+    "after-downloads-standby": {
+      "light": "toolbar/light/after-downloads-standby.png",
+      "dark": "toolbar/dark/after-downloads-standby.png",
+      "svg": {
+        "light": "toolbar/svg/light-after-downloads-standby.svg",
+        "dark": "toolbar/svg/dark-after-downloads-standby.svg"
+      }
+    },
+    "open-folder": {
+      "light": "toolbar/light/open-folder.png",
+      "dark": "toolbar/dark/open-folder.png",
+      "svg": {
+        "light": "toolbar/svg/light-open-folder.svg",
+        "dark": "toolbar/svg/dark-open-folder.svg"
+      }
+    },
+    "clear-list": {
+      "light": "toolbar/light/clear-list.png",
+      "dark": "toolbar/dark/clear-list.png",
+      "svg": {
+        "light": "toolbar/svg/light-clear-list.svg",
+        "dark": "toolbar/svg/dark-clear-list.svg"
+      }
+    }
+  },
+  "preview_atlases": {
+    "file_types_light": "previews/file-types/file-type-atlas-light.png",
+    "file_types_dark": "previews/file-types/file-type-atlas-dark.png",
+    "toolbar_light": "previews/toolbar-atlas-light.png",
+    "toolbar_dark": "previews/toolbar-atlas-dark.png"
+  },
+  "file_type_source_artwork": [
+    "file-types/source-artwork/file-type-icon-master-sheet.png",
+    "file-types/source-artwork/USER-PROVIDED-STYLE-REFERENCE.webp"
+  ]
+}
