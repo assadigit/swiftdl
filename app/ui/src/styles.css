@@ -72,6 +72,16 @@
   --track: rgba(46, 52, 47, .08);
   --shadow-card: 0 0 0 1px var(--border), 0 1px 2px rgba(46, 52, 47, .05);
   --t-lift: rgba(46, 52, 47, .07);   /* toolbar squares' 1px rest lift (Session 03) */
+  /* Toolbar-refinement Session 07: the Clear List divider's ink, one notch
+     stronger than the old --border-2 rest so the 1px rule READS as a
+     divider on the panel backdrop (measured ≈2.0:1 vs the old ≈1.35:1 —
+     the VLM gate's round-1 finding, both themes). Quiet stays quiet: a
+     hairline at 2:1, never a bar. */
+  --t-sep-ink: rgba(116, 122, 114, .55);
+  /* The strip's scroll-edge shade (Session 07, continuing Session 03's
+     affordance): the mask alone is invisible when only background sits at
+     the edge — a soft inset shade guarantees the edge reads regardless. */
+  --t-edge: rgba(46, 52, 47, .16);
   --shadow-pop: 0 0 0 1px rgba(46, 52, 47, .08), 0 4px 10px rgba(46, 52, 47, .06), 0 18px 48px -8px rgba(46, 52, 47, .22);
   --kbd-bg: rgba(46, 52, 47, .05);
   --icon-acc: #789a7c;
@@ -127,6 +137,11 @@
   --track: rgba(236, 236, 236, .1);
   --shadow-card: 0 0 0 1px var(--border), 0 1px 2px rgba(0, 0, 0, .18);
   --t-lift: rgba(0, 0, 0, .32);   /* toolbar squares' 1px rest lift (Session 03) */
+  /* Session 07: the divider ink + the strip's scroll-edge shade, tuned
+     independently for dark (the same ≈2:1 divider reading on #2B2B2B, a
+     deeper edge shade for the darker backdrop). */
+  --t-sep-ink: rgba(255, 255, 255, .22);
+  --t-edge: rgba(0, 0, 0, .5);
   --shadow-pop: 0 0 0 1px rgba(236, 236, 236, .09), 0 8px 24px rgba(0, 0, 0, .45), 0 24px 64px -12px rgba(0, 0, 0, .6);
   --kbd-bg: rgba(236, 236, 236, .07);
   --icon-acc: #8fb99a;
@@ -311,16 +326,32 @@ kbd {
    --t-size/--t-radius are the single geometry source for all eight
    squares (DECISIONS: 88–92 CSS px square, radius 9–11; the label band
    and icon box sit inside, MASTER-SPEC's 28–34 and 12–13 ranges). */
-.h-queue { --t-size: 90px; --t-radius: 10px; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 8px 0 10px; }
+.h-queue { --t-size: 90px; --t-radius: 10px; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 8px 0 10px; position: relative; }
 .t-strip { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; padding: 0 0 5px; overscroll-behavior-x: contain; }
 /* The scroll affordance (TECHNICAL-BEHAVIOR "use a sensible scroll
-   affordance when needed"; the VLM narrow run confirmed it is): the strip
-   fades into whichever edge still has content beyond it, so a constrained
-   window shows it scrolls. Mask, not overlay — content stays clickable,
-   the fade updates with scroll position via the can-l/can-r classes. */
-.t-strip.can-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 100%); mask-image: linear-gradient(90deg, transparent, #000 28px, #000 100%); }
-.t-strip.can-r { -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent); }
-.t-strip.can-l.can-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+   affordance when needed"): whichever edge still has content beyond it
+   carries a soft shade, so a constrained window shows it scrolls.
+   Session 07 (the gate's round-1 finding, measured twice): Session 03's
+   mask-image dissolve fails the initial narrow state because it dissolves
+   the clipped square's near-white surface into the near-white backdrop
+   (a measured delta of ~5/255 — invisible), and an inset box-shadow
+   paints BENEATH the scrolled content (measured: pure white to the last
+   pixel). The affordance is now an overlay shade pinned at the strip's
+   edge — painted OVER whatever sits there, background or clipped square,
+   driven by the same can-l/can-r classes through :has().
+   pointer-events: none keeps every pixel clickable: content stays
+   reachable under the shade, the honest mechanism Session 03's "mask,
+   not overlay" note was protecting. */
+.h-queue:has(.t-strip.can-l)::before {
+  content: ""; position: absolute; left: 0; top: 8px; width: 28px; height: var(--t-size);
+  pointer-events: none; background: linear-gradient(90deg, var(--t-edge), transparent);
+}
+.t-sep { position: relative; }
+.h-queue:has(.t-strip.can-r) .t-sep::before {
+  content: ""; position: absolute; right: calc(100% + 12px); top: calc(50% - var(--t-size) / 2);
+  width: 28px; height: var(--t-size); pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--t-edge));
+}
 .t-strip::-webkit-scrollbar { height: 6px; }
 .t-strip::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 10px; }
 .t-strip::-webkit-scrollbar-thumb:hover { background-color: var(--faint); }
@@ -412,8 +443,13 @@ kbd {
    quietness comes from size, the muted ramp and the thin ring. Session
    14's semantics ride it unchanged: disabled while nothing is completed,
    the confirm dialog owns the destructive ask. */
-.t-end { display: flex; align-items: center; gap: 10px; flex: none; }
-.t-sep { width: 1px; height: 56px; background: var(--border-2); flex: none; }
+/* Session 07 (the VLM gate's measured finding): the strip carries a 5px
+   bottom gutter for its thin scrollbar, so the squares' optical center
+   sits 2.5px above the row's flex center — the end block rides the same
+   gutter so the divider and the chip share the SQUARES' center (measured
+   2.5px low before, dead-on after). */
+.t-end { display: flex; align-items: center; gap: 10px; flex: none; padding-bottom: 5px; }
+.t-sep { width: 1px; height: 56px; background: var(--t-sep-ink); flex: none; }
 .t-clear { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px; border-radius: 9px; background: var(--elev); color: var(--muted); box-shadow: inset 0 0 0 1px var(--border-2); font-size: 12px; font-weight: 500; white-space: nowrap; transition: background .08s, color .08s; }
 .t-clear-art { width: 16px; height: 16px; flex: none; }
 .t-clear:not(:disabled):hover { background: var(--hover); color: var(--text-2); box-shadow: inset 0 0 0 1px var(--faint); }

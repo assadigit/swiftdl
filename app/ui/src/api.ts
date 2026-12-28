@@ -263,6 +263,11 @@ export interface Commands {
   remove: [Ids & { deleteFiles: boolean }, void];
   open_file: [{ id: number }, void];
   open_folder: [{ id: number }, void];
+  // Toolbar-refinement Session 07 — the eighth square's command (the
+  // project's single backend addition): open the CONFIGURED default
+  // download directory (settings.downloadDir), never a UI-supplied path —
+  // the command takes no argument, so there is nothing to inject.
+  open_default_folder: [void, void];
   set_settings: [{ settings: Settings }, void];
   set_zoom: [{ percent: number }, void];
   phone_link: [void, PhoneLink];

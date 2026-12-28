@@ -227,6 +227,9 @@ fn main() {
             commands::remove,
             commands::open_file,
             commands::open_folder,
+            // Toolbar-refinement Session 07: the eighth square's own command
+            // (the project's single planned backend addition).
+            commands::open_default_folder,
             commands::set_settings,
             commands::set_skipped_update_version,
             commands::open_url,

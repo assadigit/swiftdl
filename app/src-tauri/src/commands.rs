@@ -124,6 +124,43 @@ mod tests {
         assert!(check_add(&req("file:///etc/passwd", false)).is_err());
         assert!(check_add(&req("C:/not/there.torrent", true)).is_err());
     }
+
+    // Toolbar-refinement Session 07 — the eighth square's command, pinned
+    // at its pure edges (the opener call itself needs the app handle; its
+    // safety property is that it only ever receives this resolved,
+    // validated path).
+    #[test]
+    fn default_folder_target_is_the_configured_download_dir() {
+        let mut s = Settings::default();
+        s.download_dir = PathBuf::from("C:/Users/you/Downloads");
+        assert_eq!(default_folder_target(&s).unwrap(), PathBuf::from("C:/Users/you/Downloads"));
+    }
+
+    #[test]
+    fn default_folder_target_refuses_an_unset_dir() {
+        let s = Settings::default(); // download_dir starts empty
+        assert_eq!(default_folder_target(&s).unwrap_err(), "no download folder is set — pick one in Settings → General");
+    }
+
+    #[test]
+    fn ensure_download_dir_creates_a_missing_folder_lazily() {
+        let base = std::env::temp_dir().join("swiftdl-open-default-folder-test");
+        let _ = std::fs::remove_dir_all(&base);
+        let dir = base.join("nested/downloads");
+        ensure_download_dir(&dir).unwrap();
+        assert!(dir.is_dir(), "the lazy create made the whole chain");
+        ensure_download_dir(&dir).unwrap(); // an existing folder is a no-op
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn ensure_download_dir_names_the_folder_in_an_honest_error() {
+        let file = std::env::temp_dir().join("swiftdl-not-a-folder.txt");
+        std::fs::write(&file, b"x").unwrap();
+        let err = ensure_download_dir(&file.join("sub")).unwrap_err();
+        assert!(err.starts_with(&format!("could not create the download folder {}", file.join("sub").display())), "{err}");
+        let _ = std::fs::remove_file(file);
+    }
 }
 
 #[tauri::command]
@@ -189,6 +226,53 @@ pub fn open_folder(m: Mgr, id: u64) -> Result<(), String> {
         let dir = item.path.parent().map(PathBuf::from).unwrap_or_default();
         m.app_handle().opener().open_path(dir.to_string_lossy(), None::<&str>).map_err(|e| e.to_string())
     }
+}
+
+// Toolbar-refinement Session 07 — the eighth square's own command, and the
+// whole project's single planned backend addition (the Session 01 audit's
+// promise). It opens the CONFIGURED default download directory —
+// settings.download_dir — never a selected item's parent (that is the
+// item-scoped open_folder above) and never a category subfolder. The path
+// rides the same validated opener-plugin API every open_* command uses
+// (open_path on a typed PathBuf): no shell runs, no command string is
+// built, and the UI passes no argument at all, so there is nothing to
+// inject. A download folder that does not exist yet is a normal state —
+// the engine creates the target folder lazily when a download starts
+// (download.rs create_dir_all) — so this command follows the same product
+// convention: create it, then open it. Every failure is an honest error
+// string the UI toasts (the audit's "guarded and error-verbose" rule).
+#[tauri::command]
+pub fn open_default_folder(m: Mgr) -> Result<(), String> {
+    let dir = default_folder_target(&m.settings())?;
+    ensure_download_dir(&dir)?;
+    m.app_handle().opener().open_path(dir.to_string_lossy(), None::<&str>).map_err(|e| e.to_string())
+}
+
+/// The default-folder target: the configured download dir, guarded against
+/// the unset case. `DownloadManager::new` fills an empty download_dir with
+/// the system default at startup, so this guard only ever fires on a
+/// hand-edited settings.json or a future change to that startup rule — and
+/// then it refuses honestly instead of handing the opener an empty path.
+pub(crate) fn default_folder_target(settings: &Settings) -> Result<PathBuf, String> {
+    if settings.download_dir.as_os_str().is_empty() {
+        Err("no download folder is set — pick one in Settings → General".into())
+    } else {
+        Ok(settings.download_dir.clone())
+    }
+}
+
+/// The missing-directory behavior (TECHNICAL-BEHAVIOR "Open Folder"): the
+/// product convention is the engine's own lazy create — download.rs runs
+/// create_dir_all on the target folder when a download starts — so Open
+/// Folder creates the configured folder the same way rather than erroring
+/// on one that simply has not received its first download yet. An
+/// uncreatable path (a removed drive, a read-only parent) is an honest
+/// error naming the folder.
+pub(crate) fn ensure_download_dir(dir: &std::path::Path) -> Result<(), String> {
+    if dir.is_dir() {
+        return Ok(());
+    }
+    std::fs::create_dir_all(dir).map_err(|e| format!("could not create the download folder {}: {e}", dir.display()))
 }
 
 #[tauri::command]

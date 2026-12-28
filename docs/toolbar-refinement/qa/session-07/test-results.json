@@ -1,0 +1,367 @@
+{
+  "runtime": [
+    {
+      "ok": true,
+      "label": "A1 the eighth square ships enabled (Session 03's honest-disabled interim superseded)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A2 the tooltip = accessible name carries the CONFIGURED target",
+      "extra": "Open the default download folder \u2014 C:\\Users\\you\\Downloads"
+    },
+    {
+      "ok": true,
+      "label": "A3 the square keeps its 90\u00d790 geometry",
+      "extra": "90px\u00d790px"
+    },
+    {
+      "ok": true,
+      "label": "A4 the pack's open-folder artwork rides unchanged",
+      "extra": "open-folder icons/toolbar/svg/light-open-folder.svg"
+    },
+    {
+      "ok": true,
+      "label": "A5 the REAL click opened the configured default download directory",
+      "extra": "[\"C:\\\\Users\\\\you\\\\Downloads\"]"
+    },
+    {
+      "ok": true,
+      "label": "A6 the target is the settings payload's dir \u2014 the configured root, never a selected item's parent (open_folder's semantics)",
+      "extra": "C:\\Users\\you\\Downloads"
+    },
+    {
+      "ok": true,
+      "label": "A7 the invoke carries NO argument (no UI-supplied path exists to inject)",
+      "extra": "[null]"
+    },
+    {
+      "ok": true,
+      "label": "A8 no error toast on the good path",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A9 a repeat click re-opens the same configured target (idempotent open)",
+      "extra": "[\"C:\\\\Users\\\\you\\\\Downloads\",\"C:\\\\Users\\\\you\\\\Downloads\"]"
+    },
+    {
+      "ok": true,
+      "label": "B1 the strip's arrow walk lands on Open Folder (End \u2192 the last enabled square)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "B2 ArrowLeft walks back to After Downloads",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "B3 ArrowRight returns to Open Folder",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "B4 Enter on the focused square runs the command (the keyboard path opens the same target)",
+      "extra": "[\"C:\\\\Users\\\\you\\\\Downloads\"]"
+    },
+    {
+      "ok": true,
+      "label": "B5 natural Tab order places Clear List right AFTER Open Folder (the locked focus order)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "B6 the accessible name equals the tooltip (one string, both surfaces)",
+      "extra": "Open the default download folder \u2014 C:\\Users\\you\\Downloads"
+    },
+    {
+      "ok": true,
+      "label": "C1 the uncreatable path surfaces the backend's own honest error as the standard toast",
+      "extra": "Error: could not create the download folder C:\\Users\\you\\Downloads: The system cannot find the path specified. (os error 3)"
+    },
+    {
+      "ok": true,
+      "label": "C2 nothing recorded as opened on the failure",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C3 the error names the folder it could not open",
+      "extra": "Error: could not create the download folder C:\\Users\\you\\Downloads: The system cannot find the path specified. (os error 3)"
+    },
+    {
+      "ok": true,
+      "label": "C4 ?folder=unset seeds the guarded empty-dir state honestly",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C5 the unset state keeps the honest NEUTRAL tooltip (no empty path painted)",
+      "extra": "Open the default download folder"
+    },
+    {
+      "ok": true,
+      "label": "C6 the square stays enabled \u2014 the command's guard answers, not a fake disabled state",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C7 the guard's honest error answers the click",
+      "extra": "Error: no download folder is set \u2014 pick one in Settings \u2192 General"
+    },
+    {
+      "ok": true,
+      "label": "C8 nothing recorded as opened on the guarded path",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "D1 populated list: Clear List can act (completed work present)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "D2 Clear List separate: outside the strip, pinned visible, behind the thin divider",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "D3 Clear List quieter: the low chip, never a ninth square",
+      "extra": "30px vs 90px"
+    },
+    {
+      "ok": true,
+      "label": "D4 the fixture carries a completed set to clear",
+      "extra": "4"
+    },
+    {
+      "ok": true,
+      "label": "D5 the default clear removes with deleteFiles FALSE \u2014 the files stay on disk",
+      "extra": "[false]"
+    },
+    {
+      "ok": true,
+      "label": "D6 exactly the completed set went \u2014 nothing else",
+      "extra": "4/4"
+    },
+    {
+      "ok": true,
+      "label": "D7 no completed download remains after the clear",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "D8 the non-completed rows all stay",
+      "extra": "5/9"
+    },
+    {
+      "ok": true,
+      "label": "D9 the completion toast keeps its exact form",
+      "extra": "Cleared 4 completed downloads"
+    },
+    {
+      "ok": true,
+      "label": "D10 the chip rests disabled again once nothing is completed (the can-it-act rule)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "D11 the Settings toggle saved through the real form (confirmClearCompleted on)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "D12 the confirm dialog opens before anything is removed",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "D13 the dialog's title keeps its exact form",
+      "extra": "Clear 4 completed downloads?"
+    },
+    {
+      "ok": true,
+      "label": "D14 the dialog keeps its files-stay-on-disk copy",
+      "extra": "4 completed downloads will be removed from the list. The files stay on disk."
+    },
+    {
+      "ok": true,
+      "label": "D15 the delete-files choice is present in the confirm path",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "D16 cancel keeps every row (nothing removed)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "D17 no remove call left the page on cancel",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "D18 confirming removes exactly the completed set",
+      "extra": "5/9-4"
+    },
+    {
+      "ok": true,
+      "label": "D19 the empty list rests the chip disabled while it stays visible (discoverable, never hidden)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "D20 a disabled chip issues no command",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "E1 light/wide: the eighth square keeps 90\u00d790",
+      "extra": "90px\u00d790px"
+    },
+    {
+      "ok": true,
+      "label": "E2 light/wide: the artwork is the theme-paired variant",
+      "extra": "icons/toolbar/svg/light-open-folder.svg"
+    },
+    {
+      "ok": true,
+      "label": "E3 light/wide: 1600 holds the whole row (no scroll needed)",
+      "extra": "1198/1198"
+    },
+    {
+      "ok": true,
+      "label": "E4 light/wide: Open Folder fully visible without scrolling",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "E5 light/wide: Clear List pinned at the toolbar's right edge (no dead space after it)",
+      "extra": "1578/1578"
+    },
+    {
+      "ok": true,
+      "label": "E6 light/wide: the divider separates Clear List from the square set",
+      "extra": "1466.203125 > 1106"
+    },
+    {
+      "ok": true,
+      "label": "E1 dark/wide: the eighth square keeps 90\u00d790",
+      "extra": "90px\u00d790px"
+    },
+    {
+      "ok": true,
+      "label": "E2 dark/wide: the artwork is the theme-paired variant",
+      "extra": "icons/toolbar/svg/dark-open-folder.svg"
+    },
+    {
+      "ok": true,
+      "label": "E3 dark/wide: 1600 holds the whole row (no scroll needed)",
+      "extra": "1198/1198"
+    },
+    {
+      "ok": true,
+      "label": "E4 dark/wide: Open Folder fully visible without scrolling",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "E5 dark/wide: Clear List pinned at the toolbar's right edge (no dead space after it)",
+      "extra": "1578/1578"
+    },
+    {
+      "ok": true,
+      "label": "E6 dark/wide: the divider separates Clear List from the square set",
+      "extra": "1466.203125 > 1106"
+    },
+    {
+      "ok": true,
+      "label": "E1 light/narrow: the eighth square keeps 90\u00d790",
+      "extra": "90px\u00d790px"
+    },
+    {
+      "ok": true,
+      "label": "E2 light/narrow: the artwork is the theme-paired variant",
+      "extra": "icons/toolbar/svg/light-open-folder.svg"
+    },
+    {
+      "ok": true,
+      "label": "E3 light/narrow: 1100 scrolls the strip (labels intact, nothing removed)",
+      "extra": "850/698"
+    },
+    {
+      "ok": true,
+      "label": "E4 light/narrow: Clear List stays fully visible outside the scrolling strip",
+      "extra": "977.203125+100.796875"
+    },
+    {
+      "ok": true,
+      "label": "E5 light/narrow: Open Folder scrolls fully into view",
+      "extra": "{\"x\":864,\"right\":954}"
+    },
+    {
+      "ok": true,
+      "label": "E6 light/narrow: its label is not clipped at the strip edge",
+      "extra": "{\"right\":948}"
+    },
+    {
+      "ok": true,
+      "label": "E7 light/narrow: keyboard focus recenters Open Folder fully inside the strip",
+      "extra": "{\"active\":\"btn-q-folder\",\"x\":864,\"right\":954,\"left\":256,\"rightEdge\":954.203125}"
+    },
+    {
+      "ok": true,
+      "label": "E1 dark/narrow: the eighth square keeps 90\u00d790",
+      "extra": "90px\u00d790px"
+    },
+    {
+      "ok": true,
+      "label": "E2 dark/narrow: the artwork is the theme-paired variant",
+      "extra": "icons/toolbar/svg/dark-open-folder.svg"
+    },
+    {
+      "ok": true,
+      "label": "E3 dark/narrow: 1100 scrolls the strip (labels intact, nothing removed)",
+      "extra": "850/698"
+    },
+    {
+      "ok": true,
+      "label": "E4 dark/narrow: Clear List stays fully visible outside the scrolling strip",
+      "extra": "977.203125+100.796875"
+    },
+    {
+      "ok": true,
+      "label": "E5 dark/narrow: Open Folder scrolls fully into view",
+      "extra": "{\"x\":864,\"right\":954}"
+    },
+    {
+      "ok": true,
+      "label": "E6 dark/narrow: its label is not clipped at the strip edge",
+      "extra": "{\"right\":948}"
+    },
+    {
+      "ok": true,
+      "label": "E7 dark/narrow: keyboard focus recenters Open Folder fully inside the strip",
+      "extra": "{\"active\":\"btn-q-folder\",\"x\":864,\"right\":954,\"left\":256,\"rightEdge\":954.203125}"
+    }
+  ],
+  "captures": [
+    "01-light-1600x1000-populated.png",
+    "02-dark-1600x1000-populated.png",
+    "03-light-1100x850-populated.png",
+    "04-dark-1100x850-populated.png",
+    "05-toolbar-end-crop-light-1600.png",
+    "06-toolbar-end-crop-dark-1600.png",
+    "07-toolbar-end-crop-light-1100-scrolled.png",
+    "12-narrow-initial-edge-shade-light-1100.png",
+    "13-narrow-midscroll-edge-shade-light-1100.png",
+    "08-focus-ring-open-folder-light-1600.png",
+    "09-error-toast-gone-light-1600.png",
+    "10-unset-neutral-light-1600.png",
+    "11-clear-confirm-dialog-light-1600.png",
+    "14-divider-zoom-light-2x.png",
+    "14-divider-zoom-dark-2x.png"
+  ],
+  "fixtures": []
+}

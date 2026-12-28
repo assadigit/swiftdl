@@ -805,6 +805,21 @@ function renderQueue() {
   afterBtn.classList.toggle("t-after-standby", aft.ring === "t-after-standby");
   afterBtn.title = aft.title;
   afterBtn.setAttribute("aria-label", aft.title);
+  // Toolbar-refinement Session 07 (DECISIONS "Open Folder"): the eighth
+  // square's tooltip/accessible name carry the CONFIGURED target — the
+  // same state-carrying-tooltip pattern the limiter/scheduler squares
+  // ride — so the user can see which folder the command opens before
+  // clicking. The neutral form (a backend that has not answered yet, or
+  // the guarded unset case) stays honest; the square itself is never
+  // disabled: the command either opens the folder or surfaces the
+  // backend's honest error toast (the guarded, error-verbose rule), so
+  // there is no enablement state to derive.
+  const folderBtn = $("btn-q-folder");
+  const folderTitle = settings().downloadDir
+    ? `Open the default download folder — ${settings().downloadDir}`
+    : "Open the default download folder";
+  folderBtn.title = folderTitle;
+  folderBtn.setAttribute("aria-label", folderTitle);
   // Toolbar-refinement Session 04 (DECISIONS "Activity indicator"): the
   // chip becomes the four-state indicator — the dot style and the state
   // class come from activityChip's pure bucket (Downloading / Paused /
@@ -2726,15 +2741,16 @@ qBtn.resume.onclick = () => runQueue("resume");
 // settings.whenDone value the backend's one-shot safety course owns;
 // selecting is an immediate set_settings (the setLimit pattern), execution
 // stays the backend's completion-of-batch course, never a UI-side power
-// call. Open Folder gets no wiring this session: the per-item open_folder
-// command is NOT the intended semantics (the pack pins the default
-// download directory), and its own safe open_default_folder command is
-// Session 07's single backend addition — so the button ships
-// present-but-disabled with a truthful tooltip rather than faking the
-// wrong behavior.
+// call. Session 07 wires Open Folder to its own open_default_folder
+// command — the project's single backend addition — which opens the
+// CONFIGURED default download directory through the same validated
+// opener-plugin path every open_* command rides (no shell, no
+// UI-supplied path, nothing to inject; the per-item open_folder stays
+// the rows' own reveal action, a different semantics).
 $("btn-q-sched").onclick = () => openSettings("queue");
 $("btn-q-after").onclick = (e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); showMenu(r.left, r.bottom + 6, afterEntries(), false, e.currentTarget as HTMLElement); };
 $("btn-q-limit").onclick = (e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); showMenu(r.left, r.bottom + 6, limitEntries(), false, e.currentTarget as HTMLElement); };
+$("btn-q-folder").onclick = () => { void call("open_default_folder"); };
 // The strip's keyboard contract (TECHNICAL-BEHAVIOR "Responsive
 // scrolling"): Tab order stays natural (the buttons are real buttons),
 // arrow keys walk the row the ARIA toolbar pattern asks for, and focus

@@ -14,8 +14,9 @@
 //    file that exists on disk (the Session 02 manifest family).
 // 4. main.ts wires the strip: the existing queue command set rides
 //    Start/Pause/Resume unchanged; Scheduler/After Downloads/Speed
-//    Limiter open existing surfaces; Open Folder ships present but
-//    honestly disabled (Session 07 wires it); focus recenters inside the
+//    Limiter open existing surfaces; Open Folder rides its own
+//    open_default_folder command (Session 07, detailed in
+//    tools/test_open_folder.cjs); focus recenters inside the
 //    strip; arrow keys walk the row; the artwork re-points on theme flips
 //    (refreshToolbarArt at boot + in the data-theme observer).
 // 5. No ninth square, no Stop queue, no Delete Completed / Stop All /
@@ -75,8 +76,12 @@ n(strip.includes('title="Start the queue — waiting and Download later download
 n(strip.includes('title="Pause all active downloads and hold the queue"'), "Pause Queue keeps the pack tooltip");
 n(strip.includes('title="Release the manual queue hold; schedule still applies"'), "Resume Queue keeps the pack tooltip");
 n(strip.includes('aria-keyshortcuts="Control+N"'), "New Download announces its shortcut");
-// Open Folder honest-disabled; Start/Pause/Resume start disabled (state from the backend)
-n(strip.includes('id="btn-q-folder" disabled'), "Open Folder ships present-but-disabled until Session 07's command");
+// Open Folder wired and enabled since Session 07 (its open_default_folder
+// command landed); Start/Pause/Resume start disabled (state from the backend).
+// Session 03–06 supersession note: this assert pinned the honest-disabled
+// interim; Session 07's contract (tools/test_open_folder.cjs) owns the full
+// wiring pins now.
+n(!strip.includes('id="btn-q-folder" disabled'), "Open Folder ships enabled with its Session 07 command");
 n(strip.includes('id="btn-q-start" disabled') && strip.includes('id="btn-q-pause" disabled') && strip.includes('id="btn-q-resume" disabled'),
   "the three queue commands start disabled (enablement derives from the authoritative model)");
 // Forbidden extras
@@ -149,7 +154,11 @@ n(mainSrc.includes('$("btn-q-sched").onclick = () => openSettings("queue");'), "
 // tools/test_after_downloads.cjs §2).
 n(/btn-q-after"\)\.onclick[\s\S]{0,200}afterEntries\(\), false/.test(mainSrc), "After Downloads opens its three-option popover through the shared menu (Session 06)");
 n(/btn-q-limit"\)\.onclick[\s\S]{0,200}limitEntries\(\), false/.test(mainSrc), "Speed Limiter opens the same limitEntries menu (one source of truth)");
-n(!/btn-q-folder"\)\.onclick/.test(mainSrc), "Open Folder gets no wiring before its Session 07 command");
+// Session 03–06 supersession note: this assert pinned the no-wiring
+// interim; the Session 07 contract (tools/test_open_folder.cjs) owns the
+// full wiring pins, this one keeps the shape honest.
+n(/btn-q-folder"\)\.onclick = \(\) => \{ void call\("open_default_folder"\); \};/.test(mainSrc),
+  "Open Folder opens the configured default download folder through its own command (Session 07)");
 n(mainSrc.includes('qBtn.start.onclick = () => runQueue("start")'), "Start Queue keeps the authoritative runQueue path");
 n(mainSrc.includes('qBtn.pause.onclick = () => runQueue("pause")'), "Pause Queue keeps the authoritative runQueue path");
 n(mainSrc.includes('qBtn.resume.onclick = () => runQueue("resume")'), "Resume Queue keeps the authoritative runQueue path");
@@ -157,8 +166,17 @@ n(mainSrc.includes("qClear.onclick = () => askClearCompleted"), "Clear List keep
 n(/t-strip"\)\.addEventListener\("keydown"[\s\S]{0,500}ArrowRight/.test(mainSrc), "arrow keys walk the strip (the ARIA toolbar pattern)");
 n(/t-strip"\)\.addEventListener\("focusin"[\s\S]{0,300}scrollIntoView\(\{ block: "nearest", inline: "center" \}\)/.test(mainSrc),
   "focus recenters the square inside the strip (off-screen squares reachable)");
-n(/\.t-strip\.can-r \{[^}]*mask-image: linear-gradient/.test(css), "the strip fades its scrollable edge (the scroll affordance)");
-n(/\.t-strip\.can-l\.can-r \{/.test(css), "both edges fade while both hold content");
+// Session 07 supersession note: Session 03 pinned the mask-image fade; the
+// Session 07 VLM gate measured it invisible at the initial narrow state (the
+// clipped square's near-white surface dissolves into the near-white backdrop,
+// delta ~5/255) and measured an inset box-shadow painting beneath the scrolled
+// content — the affordance became the overlay edge shade (styles.css), pinned
+// at the strip's edge through the same can-l/can-r classes via :has().
+n(/\.h-queue:has\(\.t-strip\.can-l\)::before \{[^}]*pointer-events: none;[^}]*var\(--t-edge\), transparent\);/s.test(css)
+  && /\.h-queue:has\(\.t-strip\.can-r\) \.t-sep::before \{[^}]*pointer-events: none;/s.test(css),
+  "the strip shades its scrollable edge over content (the overlay affordance, Session 07's mechanism — clickable through)");
+n(css.includes("--t-edge: rgba(46, 52, 47, .16);") && css.includes("--t-edge: rgba(0, 0, 0, .5);"), "the edge shade is tuned per theme");
+n(/\.t-strip\.can-l\.can-r|:has\(\.t-strip\.can-r\)/.test(css), "both edges shade while both hold content");
 n(mainSrc.includes('$("t-strip").addEventListener("scroll", updateStripFade') && mainSrc.includes('addEventListener("resize", updateStripFade)') && /async function boot\(\) \{[\s\S]{0,900}updateStripFade\(\);/.test(mainSrc),
   "the fade updates on scroll, on resize and once at boot");
 n(/stripBtns = \(\) => \[\.\.\.document\.querySelectorAll[\s\S]{0,400}\.filter\(\(b\) => !b\.disabled\)/.test(mainSrc),
@@ -172,4 +190,4 @@ n(/get\("winctrls"\) === "1"[\s\S]{0,220}win-ctrls/.test(mockSrc), "the ?winctrl
 n(html.includes('class="q-status idle" id="q-status"'), "the compact activity chip exists with a state class");
 n(mainSrc.includes("queueView(state.items, settings(), Date.now(), qPending)"), "the commands keep deriving from the authoritative model (queueView owns enablement; Session 04's four-state chip contract lives in test_queue_activity.cjs)");
 
-console.log("Toolbar contract holds: eight equal squares in the locked order, one geometry pair (90×90 r10), pack artwork theme-aware, Clear List separate and quieter, header title+status+search+controls, strip scrolls with keyboard reach, queue commands unchanged, existing actions wired, Open Folder honestly disabled");
+console.log("Toolbar contract holds: eight equal squares in the locked order, one geometry pair (90×90 r10), pack artwork theme-aware, Clear List separate and quieter, header title+status+search+controls, strip scrolls with keyboard reach, queue commands unchanged, existing actions wired, Open Folder wired to its Session 07 command");

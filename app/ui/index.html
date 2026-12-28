@@ -174,7 +174,16 @@
               <img class="t-art" data-art="after-downloads-off" src="icons/toolbar/svg/light-after-downloads-off.svg" alt="" width="30" height="30" draggable="false" decoding="async">
               <span class="t-label">After Downloads</span>
             </button>
-            <button class="t-btn" id="btn-q-folder" disabled title="Open the default download folder" aria-label="Open folder">
+            <!-- Toolbar-refinement Session 07 (DECISIONS "Open Folder"):
+                 the eighth square opens the CONFIGURED default download
+                 directory through its own open_default_folder command —
+                 the project's single backend addition — riding the same
+                 validated opener-plugin path every open_* command uses
+                 (no shell, no UI-supplied path). The static tooltip below
+                 is the neutral form; renderQueue replaces it with the
+                 path-carrying form once the first settings payload
+                 arrives (the limiter/scheduler state-tooltip pattern). -->
+            <button class="t-btn" id="btn-q-folder" title="Open the default download folder" aria-label="Open the default download folder">
               <img class="t-art" data-art="open-folder" src="icons/toolbar/svg/light-open-folder.svg" alt="" width="30" height="30" draggable="false" decoding="async">
               <span class="t-label">Open Folder</span>
             </button>

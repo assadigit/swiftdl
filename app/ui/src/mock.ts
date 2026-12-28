@@ -32,6 +32,14 @@ declare global { interface Window { __video?: unknown } }
   // anything the product itself runs.
   let reviewOpen = false;
   (window as unknown as { __afterFires: string[] }).__afterFires = [];
+  // Toolbar-refinement Session 07: the open-folder mirror's QA
+  // instrumentation. window.__folderOpens records each command's resolved
+  // target so the runtime QA can assert the CONFIGURED default download
+  // directory opened (never an item's parent). Preview tooling only: the
+  // real backend's open_default_folder hands the resolved path to the
+  // opener plugin; a browser preview has no file manager, so nothing
+  // fakes one.
+  (window as unknown as { __folderOpens: string[] }).__folderOpens = [];
   // A stand-in QR code: a grid with a few dark squares.
   const phoneReady = () => ({ state: "ready" as const, url: `http://192.168.1.20:${settings.apiPort}/#s=${settings.apiSecret}`,
     qr: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21"><rect width="21" height="21" fill="#fff"/><path fill="#000" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0zM9 9h3v3H9zM15 15h2v2h-2z"/></svg>` });
@@ -434,6 +442,13 @@ declare global { interface Window { __video?: unknown } }
     if (sched === "daily") { settings.dailyStart = "22:00"; settings.dailyEnd = "06:00"; }
     else if (sched === "startat") settings.startAt = Date.now() + 2 * 3600 * 1000;
     else if (sched === "both") { settings.startAt = Date.now() + 2 * 3600 * 1000; settings.dailyStart = "22:00"; settings.dailyEnd = "06:00"; }
+    // Toolbar-refinement Session 07: ?folder=unset seeds the guarded
+    // empty-dir state — the honest rendering of a hand-edited
+    // settings.json whose download folder was never filled (the backend's
+    // startup fill normally guarantees a value). Settings-only, the
+    // ?limit=/?sched= pattern: the surfaces render it, the command's own
+    // guard answers a click with the honest error.
+    if (new URLSearchParams(location.search).get("folder") === "unset") settings.downloadDir = "";
   }
 
   type Listener = (e: { payload: unknown }) => void;
@@ -700,6 +715,22 @@ declare global { interface Window { __video?: unknown } }
     },
     pick_folder: () => "C:\\Users\\you\\Desktop",
     open_file: () => {}, open_folder: () => {}, open_url: () => {}, open_extension_folder: () => {},
+    // Toolbar-refinement Session 07: the eighth square's command, mirrored.
+    // The real backend resolves settings.download_dir, creates it if
+    // missing (the engine's lazy-create convention), then hands the typed
+    // path to the opener plugin. The preview records the resolved target
+    // on window.__folderOpens for the runtime QA; the ?folder= knobs drive
+    // the fallback paths: unset = the guarded empty-dir case (a
+    // hand-edited settings.json; the boot payload renders it honestly,
+    // including the neutral tooltip), gone = an uncreatable path (a drive
+    // that is not there) surfacing the backend's own honest error. No
+    // argument exists to inject; nothing fakes an OS open.
+    open_default_folder: () => {
+      const knob = new URLSearchParams(location.search).get("folder");
+      if (!settings.downloadDir) throw new Error("no download folder is set — pick one in Settings → General");
+      if (knob === "gone") throw new Error(`could not create the download folder ${settings.downloadDir}: The system cannot find the path specified. (os error 3)`);
+      (window as unknown as { __folderOpens: string[] }).__folderOpens.push(settings.downloadDir);
+    },
     extension_dir: () => "C:\\Users\\you\\AppData\\Local\\SwiftDL\\extension",
     default_dir: ({ filename }) => dirFor(catFor(filename)),
     // ?noext previews the not-connected case; ?store=edge fakes the Edge
