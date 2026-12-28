@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.13.18] - 2026-12-28
+
 ### Added
 - **Disabled toolbar buttons are now easier to recognize at a glance.** A button you
   can't use right now — Start Queue with nothing waiting, Clear List with nothing
@@ -21,70 +23,6 @@ uses [Semantic Versioning](https://semver.org/).
   begin with. The toast icon now keeps its own small slot and the text gets the rest,
   wrapping onto as many lines as the message needs: you read the whole error, not
   "could not create t…" (toolbar-refinement Session 08).
-
-### Changed
-- **Toolbar icons render a little larger** — the icon artwork in each button grew from
-  30 to 32 pixels (inside the approved design's size band), so the fine line detail in
-  the custom icons reads more clearly next to their labels.
-- **In the dark theme, the colored rings on armed buttons read a little better.** When
-  Speed Limiter, Scheduler or After Downloads carries a state, the thin colored ring
-  around the button was easy to miss on the dark background; it now takes one measured
-  step stronger — still a thin hairline accent, never a colored fill. The light theme
-  is unchanged.
-- **The Open Folder toolbar button now works.** The eighth square opens the folder
-  SwiftDL+ downloads into — the default download folder configured in Settings, shown
-  right in the button's tooltip so you always know where a click lands. If that folder
-  doesn't exist yet (nothing has been downloaded to it), it's created on the spot, the
-  same way a new download creates it; if it can't be opened (a removed drive, for
-  example), you get an honest error naming the folder instead of a silent failure. The
-  open goes through the system's own folder-opening API — no shell commands, and the
-  button sends no path of its own anywhere (toolbar-refinement Session 07).
-- **The After Downloads toolbar button is now the stateful power control.** Clicking
-  it opens a compact popover with the three choices — Do nothing, Shut down computer,
-  Standby — each shown with its own icon and a checkmark on the current selection, and
-  picking one applies immediately (the same setting the "When all downloads finish"
-  options in Settings → Queue have always owned — one setting, two places to change
-  it, always in step). The button itself now shows the state: with nothing armed it
-  stays the plain neutral square exactly as before (no dot, no badge); with Shut down
-  chosen its power icon turns red and the button's thin ring and label take the app's
-  red; with Standby the icon turns to the orange standby crescent with the amber ring
-  — the button surface itself stays neutral in every state, never a colored fill, and
-  the tooltip and screen-reader name always say what is selected. The safety course is
-  exactly the one the app already had: nothing ever fires on a single download's
-  completion — only when a batch genuinely finishes (a paused download keeps waiting),
-  failures go through the same review gate first, and once the chosen action actually
-  runs the selection resets itself to Do nothing so a later, unrelated batch can never
-  repeat it. Note for this build: in the desktop app the failure-review dialog's
-  buttons currently need a backend fix to take effect (a flagged defect, not part of
-  this toolbar work) (toolbar-refinement Session 06).
-- **The Speed Limiter and Scheduler toolbar buttons now carry their live
-  state.** The two squares are still shortcuts to the same controls as
-  always — the Speed Limiter opens the same limit menu the Network card
-  chip opens, and the Scheduler opens the same queue scheduling settings
-  (start-at time and the daily window, unchanged) — but each square now
-  shows when it is active: a subtly tinted hairline ring (amber for the
-  speed limit, matching the Network card's own "≤ …/s" chip; the waiting
-  slate for a configured schedule) with the label following, and the
-  tooltip/accessible name states the current setting ("Speed limiter —
-  ≤ 5.00 MB/s" or "no limit"; "Scheduler — daily window 22:00–06:00",
-  "starts at 22:00" or "no schedule set"). The buttons stay the same size,
-  the icons and neutral surfaces are untouched, and with nothing active the
-  squares look exactly as before. Changing the limit from the toolbar, the
-  Network card, the command palette or the settings dialog updates every
-  view at once — one setting, one reading everywhere, saved like before
-  (toolbar-refinement Session 05).
-
-### Changed (toolbar-refinement Session 07)
-- **The toolbar's end is easier to read.** The thin divider between the eight action
-  squares and the quiet Clear List chip is now visible in both light and dark themes
-  (it was so faint it read as empty space), the divider and the Clear List chip now
-  sit exactly level with the squares' center, and when the toolbar scrolls at narrow
-  window widths its cut edge now carries a soft shade showing there is more to either
-  side — visible whether the edge shows a button or plain background, in both themes.
-  Clear List itself is unchanged: the same placement, the same quiet look, the same
-  behavior (completed downloads only, files stay on disk, the optional confirm).
-
-### Added (Session 04)
 - **The activity indicator beside the title is the four-state light.** The
   compact status chip in the header now shows exactly four aggregate states —
   Downloading (an emerald dot with a gentle expanding ring on a calm ~2-second
@@ -130,6 +68,66 @@ uses [Semantic Versioning](https://semver.org/).
   metadata layout are unchanged, and the icon set is bundled unmodified from
   the approved artwork pack (toolbar-refinement Session 02; the toolbar
   itself follows in the next sessions).
+
+### Changed
+- **Toolbar icons render a little larger** — the icon artwork in each button grew from
+  30 to 32 pixels (inside the approved design's size band), so the fine line detail in
+  the custom icons reads more clearly next to their labels.
+- **In the dark theme, the colored rings on armed buttons read a little better.** When
+  Speed Limiter, Scheduler or After Downloads carries a state, the thin colored ring
+  around the button was easy to miss on the dark background; it now takes one measured
+  step stronger — still a thin hairline accent, never a colored fill. The light theme
+  is unchanged.
+- **The Open Folder toolbar button now works.** The eighth square opens the folder
+  SwiftDL+ downloads into — the default download folder configured in Settings, shown
+  right in the button's tooltip so you always know where a click lands. If that folder
+  doesn't exist yet (nothing has been downloaded to it), it's created on the spot, the
+  same way a new download creates it; if it can't be opened (a removed drive, for
+  example), you get an honest error naming the folder instead of a silent failure. The
+  open goes through the system's own folder-opening API — no shell commands, and the
+  button sends no path of its own anywhere (toolbar-refinement Session 07).
+- **The toolbar's end is easier to read.** The thin divider between the eight action
+  squares and the quiet Clear List chip is now visible in both light and dark themes
+  (it was so faint it read as empty space), the divider and the Clear List chip now
+  sit exactly level with the squares' center, and when the toolbar scrolls at narrow
+  window widths its cut edge now carries a soft shade showing there is more to either
+  side — visible whether the edge shows a button or plain background, in both themes.
+  Clear List itself is unchanged: the same placement, the same quiet look, the same
+  behavior (completed downloads only, files stay on disk, the optional confirm).
+- **The After Downloads toolbar button is now the stateful power control.** Clicking
+  it opens a compact popover with the three choices — Do nothing, Shut down computer,
+  Standby — each shown with its own icon and a checkmark on the current selection, and
+  picking one applies immediately (the same setting the "When all downloads finish"
+  options in Settings → Queue have always owned — one setting, two places to change
+  it, always in step). The button itself now shows the state: with nothing armed it
+  stays the plain neutral square exactly as before (no dot, no badge); with Shut down
+  chosen its power icon turns red and the button's thin ring and label take the app's
+  red; with Standby the icon turns to the orange standby crescent with the amber ring
+  — the button surface itself stays neutral in every state, never a colored fill, and
+  the tooltip and screen-reader name always say what is selected. The safety course is
+  exactly the one the app already had: nothing ever fires on a single download's
+  completion — only when a batch genuinely finishes (a paused download keeps waiting),
+  failures go through the same review gate first, and once the chosen action actually
+  runs the selection resets itself to Do nothing so a later, unrelated batch can never
+  repeat it. Note for this build: in the desktop app the failure-review dialog's
+  buttons currently need a backend fix to take effect (a flagged defect, not part of
+  this toolbar work) (toolbar-refinement Session 06).
+- **The Speed Limiter and Scheduler toolbar buttons now carry their live
+  state.** The two squares are still shortcuts to the same controls as
+  always — the Speed Limiter opens the same limit menu the Network card
+  chip opens, and the Scheduler opens the same queue scheduling settings
+  (start-at time and the daily window, unchanged) — but each square now
+  shows when it is active: a subtly tinted hairline ring (amber for the
+  speed limit, matching the Network card's own "≤ …/s" chip; the waiting
+  slate for a configured schedule) with the label following, and the
+  tooltip/accessible name states the current setting ("Speed limiter —
+  ≤ 5.00 MB/s" or "no limit"; "Scheduler — daily window 22:00–06:00",
+  "starts at 22:00" or "no schedule set"). The buttons stay the same size,
+  the icons and neutral surfaces are untouched, and with nothing active the
+  squares look exactly as before. Changing the limit from the toolbar, the
+  Network card, the command palette or the settings dialog updates every
+  view at once — one setting, one reading everywhere, saved like before
+  (toolbar-refinement Session 05).
 
 ## [0.13.17] - 2026-12-27
 
