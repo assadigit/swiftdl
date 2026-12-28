@@ -128,17 +128,19 @@ committed Session 07 baseline captures).
 - **Checkpoint commits:** the Session 08 pair on `main` — the feature checkpoint
   (`feat(ui): Session 08 — …`) plus the PROGRESS record commit on top (repo convention,
   matching Sessions 01–07).
-- **Push: BLOCKED by expired credentials — NOT pushed; never claimed as pushed.** The
-  owner-provided fine-grained token authenticated this session's clone at kickoff, then
-  stopped working mid-session: the exact command
-  `git push https://x-access-token:<token>@github.com/assadigit/swiftdl.git main` fails
-  with `remote: Invalid username or token. Password authentication is not supported
+- **Push: COMPLETE at wrap-up — after a retry with a fresh token.** The original fine-grained
+  token expired mid-session (`401 Bad credentials`), so the checkpoint pair could not be pushed
+  during the working session; that failure was recorded truthfully at the time and the pair was
+  never claimed as pushed. At the owner's wrap-up request, a retry with a fresh owner-provided
+  token pushed the pair cleanly: `8bef4ad..444592b  main -> main` (fast-forward, exit 0, no
+  force-push); `origin/main` now sits at the PROGRESS record commit with local `main` in sync on
+  a clean tree. The historical mid-session failure, for the record: the exact command
+  `git push https://x-access-token:<token>@github.com/assadigit/swiftdl.git main` failed with
+  `remote: Invalid username or token. Password authentication is not supported
   for Git operations. / fatal: Authentication failed for
-  'https://github.com/assadigit/swiftdl.git/'`, and the API confirms `401 Bad
-  credentials` (verified twice with a retry). The two checkpoint commits sit on local
-  `main`, ahead of `origin/main` by exactly these commits with a clean tree. The owner
-  can push them directly (`git push origin main`) or supply a fresh token for the agent
-  to push; the rule kept: never force-push, never claim an unpushed checkpoint.
+  'https://github.com/assadigit/swiftdl.git/'`, and the API confirmed `401 Bad credentials`
+  (verified twice with a retry). The rule kept throughout: never force-push, never claim an
+  unpushed checkpoint.
 - **Milestone tag:** none this session — the checkpoint policy schedules tags after
   03/06/09 (`-s03` and `-s06` exist; the next due is `toolbar-refinement-s09` after
   Session 09, collision-check first).
