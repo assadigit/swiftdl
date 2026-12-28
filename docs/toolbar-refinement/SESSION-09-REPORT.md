@@ -134,9 +134,22 @@ or `tools/*` this session.
    notes: the Scheduler artwork's calendar-day accent, the fold detail at the ~28–32 px row
    scale, Data-vs-Other neutral similarity — pack-artwork notes for a future revision, not
    code changes.
-4. **CI's macOS compile job** cannot run in this Linux sandbox — the push triggers GitHub's
-   own CI (ubuntu + macos); the run's outcome is recorded in `FINAL-ACCEPTANCE.md` §
-   Commit/push/tag.
+4. **CI's macOS compile job cannot complete — a pre-existing account/runner condition, not a
+   code failure:** every CI run on this repo (including the pre-project baseline `855d11a`)
+   shows the same split — the ubuntu `test` job (the full authoritative suite: UI build, the
+   four node contracts, `cargo test --workspace`, `cargo build -p swiftdl-app`) **passes**,
+   while the `macos` compile-check job is **cancelled by GitHub at exactly 15:00** (the
+   workflow sets no `timeout-minutes`; the account-level macOS-runner allocation cancels
+   it), which marks the run's overall badge "failure". Verified at job level on the baseline
+   run (52148462173) and the project's runs (52151224793, 52207422265, 52207654761). The
+   Session 09 push's run (52215824107): **the `test` job completed SUCCESS — every step
+   green on GitHub's runner for the final commit** (the UI build, all four node contracts,
+   `cargo test --workspace`, `cargo build -p swiftdl-app`); the macos job queued/cancelled
+   per the standing condition. Full record in `FINAL-ACCEPTANCE.md` §7. The macOS compile
+   check therefore remains unverified through CI — mitigated by
+   the project's Rust changes compiling and testing green on Linux, touching no
+   macOS-specific paths (the opener plugin is cross-platform); re-running the macos job when
+   the runner allocation allows is the owner's step.
 5. **No scope expansion**: no product code changed this session; the approved visual
    reference and the locked decisions are binding to the end.
 

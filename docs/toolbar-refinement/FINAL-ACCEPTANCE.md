@@ -158,9 +158,23 @@ against `APPROVED-POPULATED-LIGHT.png` + the power/file-type/design-system/dark 
   https://github.com/assadigit/swiftdl/releases/tag/toolbar-refinement-s09 — pushed after
   the collision check; the final of the three milestone tags.
 - **Release:** none created (by policy — §6). The tag is the release candidate.
-- **CI:** the push triggers https://github.com/assadigit/swiftdl/actions — the ubuntu job
-  runs the same suites as §2 (all green locally); the macOS compile check is CI-only (not
-  runnable in this Linux sandbox — a documented limitation, not a failure).
+- **CI:** the Session 09 push's run: https://github.com/assadigit/swiftdl/actions/runs/52215824107 —
+  the ubuntu-22.04 `test` job (the full authoritative suite: the UI build, the four node
+  contract tests, `cargo test --workspace`, `cargo build -p swiftdl-app`) **COMPLETED with
+  SUCCESS — every step green on GitHub's runner** for the final commit `bbebd16`. The same
+  `test` job passed on every checked earlier push, including the pre-project baseline
+  (`855d11a`: run 52148462173) and the project's commits (`71c64db`, `444592b`, `9246c25`).
+  The **`macos` compile-check job is cancelled by GitHub at exactly 15:00 on every run —
+  including the pre-project baseline** (the workflow sets no `timeout-minutes`; the
+  account-level macOS-runner condition cancels the job), so each run's overall badge reads
+  "failure" although the authoritative suite passes. This is a pre-existing infrastructure
+  condition, explicitly reported here — outside this project's scope (the workflow and the
+  account's runner allocation are the owner's). The macOS-specific compile check therefore
+  remains unverified through CI; the mitigations: the project's Rust changes (the single
+  `open_default_folder` command) compile and test green on Linux (§2) and on GitHub's CI,
+  touch no macOS-specific code paths (the opener plugin API is cross-platform), and the
+  owner can re-run the macos job when the runner allocation allows (the workflow needs no
+  change).
 
 ## 8. Residual risks and remaining manual steps
 
