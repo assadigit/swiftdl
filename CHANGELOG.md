@@ -7,6 +7,14 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **The Open Folder toolbar button now works.** The eighth square opens the folder
+  SwiftDL+ downloads into — the default download folder configured in Settings, shown
+  right in the button's tooltip so you always know where a click lands. If that folder
+  doesn't exist yet (nothing has been downloaded to it), it's created on the spot, the
+  same way a new download creates it; if it can't be opened (a removed drive, for
+  example), you get an honest error naming the folder instead of a silent failure. The
+  open goes through the system's own folder-opening API — no shell commands, and the
+  button sends no path of its own anywhere (toolbar-refinement Session 07).
 - **The After Downloads toolbar button is now the stateful power control.** Clicking
   it opens a compact popover with the three choices — Do nothing, Shut down computer,
   Standby — each shown with its own icon and a checkmark on the current selection, and
@@ -41,6 +49,16 @@ uses [Semantic Versioning](https://semver.org/).
   Network card, the command palette or the settings dialog updates every
   view at once — one setting, one reading everywhere, saved like before
   (toolbar-refinement Session 05).
+
+### Changed (toolbar-refinement Session 07)
+- **The toolbar's end is easier to read.** The thin divider between the eight action
+  squares and the quiet Clear List chip is now visible in both light and dark themes
+  (it was so faint it read as empty space), the divider and the Clear List chip now
+  sit exactly level with the squares' center, and when the toolbar scrolls at narrow
+  window widths its cut edge now carries a soft shade showing there is more to either
+  side — visible whether the edge shows a button or plain background, in both themes.
+  Clear List itself is unchanged: the same placement, the same quiet look, the same
+  behavior (completed downloads only, files stay on disk, the optional confirm).
 
 ### Added (Session 04)
 - **The activity indicator beside the title is the four-state light.** The

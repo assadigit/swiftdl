@@ -8,6 +8,29 @@ Changelog.
 
 ## [Unreleased] — Toolbar refinement
 
+### Session 07 — Open Folder and Clear List placement (2026-12-28)
+
+#### Added
+- **The eighth square's own backend command** (`app/src-tauri/src/commands.rs` + `main.rs` registration) — `open_default_folder`, the project's single planned backend addition (the Session 01 audit's promise): resolves the CONFIGURED default download directory (`settings.download_dir` — never a selected item's parent, never a category subfolder), applies the engine's own lazy-create convention for a missing folder (`ensure_download_dir` — the same `create_dir_all` a download's start performs; an uncreatable path is an honest error naming the folder), then hands the typed path to the same validated opener-plugin API every `open_*` command rides. No shell runs, no command string is built, and the UI passes no argument at all — there is nothing to inject. Four unit tests pin the pure edges (the configured-dir resolution, the unset guard, the lazy create, the honest-error form); `cargo test --workspace` re-established in this sandbox and run for the change: **194/0/12** (the Session 01 baseline 190 + the four new tests).
+- **The wired, enabled eighth square** (`app/ui/index.html` + `main.ts` + `api.ts`): `#btn-q-folder` ships enabled (Session 03's present-but-honestly-disabled interim superseded); the click rides `call("open_default_folder")` so the backend's honest error strings surface as the standard error toast; `renderQueue` derives the state-carrying tooltip/accessible name from the settings payload (`Open the default download folder — C:\Users\you\Downloads`, the limiter/scheduler pattern) with the honest neutral fallback for the guarded unset case; no enablement state is derived — the command answers honestly itself.
+- **The preview mirror + QA knobs** (`app/ui/src/mock.ts`, preview tooling only): `open_default_folder` records its resolved target on `window.__folderOpens` (the runtime QA asserts the CONFIGURED dir, never an item parent, and that the invoke carries no argument); `?folder=unset` seeds the guarded empty-dir state (the neutral tooltip + the guard's honest error on click); `?folder=gone` surfaces the uncreatable-path error. Nothing fakes an OS file-manager open.
+- `tools/test_open_folder.cjs` — the Session 07 contract (part of `npm run check`): the command's shape and safety pins, the four unit tests, the bridge type, the enabled square, the wiring (never the per-item `open_folder`, no local mirror), the mirror + knobs, and the **Clear List regression matrix** (placement, quiet chip, resting disabled, the exact tooltip/aria, the click-time completed snapshot, the no-dialog default with `deleteFiles: false`, the Settings confirm toggle owning the delete-files box, the quiet CSS pair).
+- QA tooling: `scripts/qa-session-07.mjs` (69 runtime checks: the real-click open + the no-argument invoke spy, keyboard/Tab order with Clear List right after Open Folder, both fallback knobs, the 20-check Clear List regression matrix incl. the real Settings-form confirm path, geometry both themes × wide/narrow), `scripts/s07-end-proof.mjs` (the objective divider/centering/geometry/breathing-room probe), `scripts/s07-divider-zoom.mjs` (the 2× divider evidence + the clean dialog re-capture), `scripts/vlm-session-07.mjs` + `-r2` + `-r2b`. Evidence: `qa/session-07/` (15 captures) and `qa/vlm/vlm-s07-*` (9 gate runs).
+
+#### Changed
+- **The Clear List divider's ink** (`styles.css`): a dedicated `--t-sep-ink` token per theme — the VLM gate's round-1 Major measured the old `--border-2` rule at ≈1.35:1 light / ≈1.65:1 dark on its backdrop (reading as whitespace); now **≈2.0:1 in both themes** (pixel-verified at native and 2×). Still a 1px hairline, never a bar.
+- **The end block's alignment** (`styles.css`): `.t-end` rides the strip's 5px scrollbar gutter — the divider and the Clear List chip now share the squares' optical center (measured 2.5px low before, 0.0px after).
+- **The strip's scroll affordance** (`styles.css`): Session 03's mask-image fade is retired for an overlay edge shade pinned at the strip's edge through the same `can-l`/`can-r` classes via `:has()`, `pointer-events: none`. The gate's finding, measured twice: the mask dissolved the clipped square's near-white surface into the near-white backdrop (~5/255 — invisible at the initial narrow state), and a tested inset-shadow alternative painted beneath the scrolled content. The shade reads over background AND clipped squares, in both themes and both scroll states.
+- `tools/test_toolbar.cjs` — the two Session 03 interim pins (the honest-disabled square, the no-wiring note) and the mask pin superseded with documented notes; `app/package.json` wires the new contract into `npm run check`.
+
+#### Tests
+- `npm run check` (app): **PASS** — all prior contracts + the new open-folder/clear-list contract.
+- `npm run build` (app): **PASS** — 703–759 ms.
+- `node scripts/qa-session-07.mjs`: **PASS** — 69/69 runtime checks.
+- `node scripts/qa-session-03.mjs` / `-04.mjs` / `-05.mjs` / `-06.mjs` (regression): **PASS** — 156/156, 108/108, 51/51, 98/98 on the fixed build.
+- `cargo test --workspace` (SETUP-RUST-ENV.md recipe): **PASS — 194/0/12, exit 0** (the single Rust change verified; the first full run since Session 01's baseline).
+- VLM gate: **overall PASS** — 9 real runs across 2 rounds + the closing study; round 1's two NEEDS-REVISION runs drove three measured fixes (the divider ink, the end alignment, the affordance), round 2 + the closing study returned PASS on all re-judged categories; `VLM-REVIEW-SESSION-07.md`.
+
 ### Session 06 — After Downloads power-action popover and safety (2026-12-28)
 
 #### Added
