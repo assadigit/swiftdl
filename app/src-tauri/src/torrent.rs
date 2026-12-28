@@ -10,12 +10,14 @@ use anyhow::{Context, Result, anyhow, bail};
 use librqbit::{AddTorrent, AddTorrentOptions, AddTorrentResponse, Session, SessionOptions};
 use serde::Serialize;
 use std::collections::HashSet;
+use crate::webseed::{Layout, WebSeeds};
+use std::num::NonZeroU32;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 use swiftdl_engine::header::HeaderMap;
-use swiftdl_engine::{CancellationToken, Client, Outcome, Progress};
+use swiftdl_engine::{CancellationToken, Client, Outcome, Progress, SpeedLimiter};
 use tokio::sync::{OnceCell, mpsc};
 
 /// A magnet link, or the address or path of a .torrent file.
@@ -24,6 +26,9 @@ pub fn is_torrent(url: &str, filename: Option<&str>) -> bool {
     let path = url.split(['?', '#']).next().unwrap_or(url).to_ascii_lowercase();
     url.starts_with("magnet:") || path.ends_with(".torrent") || filename.is_some_and(|f| f.to_ascii_lowercase().ends_with(".torrent"))
 }
+
+/// The size torrent data is requested in.
+const BLOCK: u64 = 16 * 1024;
 
 /// One BitTorrent session for the whole app, started on first use.
 static SESSION: OnceCell<Arc<Session>> = OnceCell::const_new();
@@ -512,8 +517,8 @@ pub enum TorrentControl {
 /// whenever it changes. An untouched layout (all Normal, cap All)
 /// produces the all-wanted window once at add time and never swaps it:
 /// the v0.13.9 behavior, bit-for-bit.
-pub async fn run(client: &Client, job: Job, progress: Arc<Progress>, note: crate::media::Note, cancel: CancellationToken) -> Result<Outcome> {
-    run_with_control(client, job, progress, note, cancel, None, None).await
+pub async fn run(client: &Client, job: Job, progress: Arc<Progress>, note: crate::media::Note, cancel: CancellationToken, limiter: Arc<SpeedLimiter>) -> Result<Outcome> {
+    run_with_control(client, job, progress, note, cancel, None, None, limiter).await
 }
 
 /// The same run, with a control channel the manager holds (spec §7.3):
@@ -527,12 +532,22 @@ pub async fn run_with_control(
     cancel: CancellationToken,
     mut control: Option<mpsc::UnboundedReceiver<TorrentControl>>,
     live_out: Option<Arc<std::sync::Mutex<TorrentLive>>>,
+    limiter: Arc<SpeedLimiter>,
 ) -> Result<Outcome> {
     let set_note = |t: Option<String>| *note.lock().unwrap() = t;
     set_note(Some(if job.url.starts_with("magnet:") { "Finding peers".into() } else { "Starting".into() }));
     let session = session().await?;
     std::fs::create_dir_all(&job.dir)?;
     let add = source(client, &job.url, &job.headers).await?;
+    // Web servers the torrent lists join in as extra peers.
+    let servers = match &add {
+        AddTorrent::TorrentFileBytes(b) => crate::webseed::servers(b),
+        _ => vec![],
+    };
+    let web = match servers.is_empty() {
+        true => None,
+        false => WebSeeds::open(client, servers).await.ok(),
+    };
     // The initial wanted set (spec §7): the chosen files, narrowed to the
     // layout's window when one exists. An untouched layout's window is
     // every wanted file — the same set `job.files` already names, so the
@@ -545,6 +560,7 @@ pub async fn run_with_control(
     let opts = AddTorrentOptions {
         output_folder: Some(job.dir.to_string_lossy().into_owned()),
         only_files: (!initial.is_empty()).then(|| initial.iter().copied().collect::<Vec<usize>>()),
+        initial_peers: web.as_ref().map(|w| w.peers.clone()),
         overwrite: true, // lets a paused torrent pick up the pieces already on disk
         ..Default::default()
     };
@@ -552,6 +568,10 @@ pub async fn run_with_control(
         r = session.add_torrent(add, Some(opts)) => r?.into_handle().ok_or_else(|| anyhow!("the torrent wasn't started"))?,
         _ = cancel.cancelled() => { set_note(None); return Ok(Outcome::Paused); }
     };
+
+    if let Some(web) = &web {
+        web.ready(Layout::of(&handle)?);
+    }
 
     // The live state out (spec §6): file progress + the window, shared
     // with the manager so the downloads event carries them. The manager
@@ -568,6 +588,12 @@ pub async fn run_with_control(
     let mut valve_extra = 0usize;
 
     let outcome = loop {
+        // The setting can change while it runs. Data comes in blocks of 16 KB,
+        // so a limit below one block could never let anything through.
+        let limit = (limiter.is_limited()).then(|| NonZeroU32::new(limiter.rate().clamp(BLOCK, u32::MAX as u64) as u32)).flatten();
+        if session.ratelimits.get_download_bps() != limit {
+            session.ratelimits.set_download_bps(limit);
+        }
         let stats = handle.stats();
         if let Some(e) = &stats.error {
             break Err(anyhow!("{e}"));
@@ -691,6 +717,7 @@ pub async fn run_with_control(
             }
         }
     };
+    drop(web);
     progress.connections.store(0, Ordering::Relaxed);
     set_note(None);
     match (&outcome, job.seed) {
@@ -888,7 +915,8 @@ mod live {
     fn live_torrent() {
         tauri::async_runtime::block_on(async {
             let client = swiftdl_engine::build_client().unwrap();
-            let url = "https://releases.ubuntu.com/26.04.1/ubuntu-26.04.1-desktop-amd64.iso.torrent";
+            let url = std::env::var("SWIFTDL_TORRENT").unwrap_or("https://releases.ubuntu.com/26.04.1/ubuntu-26.04.1-desktop-amd64.iso.torrent".into());
+            let url = url.as_str();
             let info = probe(&client, url, &HeaderMap::new()).await.unwrap();
             println!("{} · {} file(s) · {} bytes", info.name, info.files.len(), info.size);
             let progress = Arc::new(Progress::default());
@@ -907,7 +935,7 @@ mod live {
                 }
                 c.cancel();
             });
-            let outcome = run(&client, job, progress.clone(), note, cancel).await.unwrap();
+            let outcome = run(&client, job, progress.clone(), note, cancel, Arc::new(SpeedLimiter::new(0))).await.unwrap();
             watch.await.unwrap();
             println!("outcome: {:?}, kept {} MB", matches!(outcome, Outcome::Paused), progress.downloaded.load(Ordering::Relaxed) / 1_000_000);
             assert!(progress.downloaded.load(Ordering::Relaxed) > 0, "nothing downloaded");
@@ -1044,7 +1072,7 @@ mod live {
                 (wanted_sum_seen, swap_seen)
             });
             // The first run: cancelled by the watcher's phase 3 (the pause).
-            let out1 = run_with_control(&client, job, progress.clone(), note.clone(), cancel.clone(), Some(rx), Some(live_state.clone())).await.unwrap();
+            let out1 = run_with_control(&client, job, progress.clone(), note.clone(), cancel.clone(), Some(rx), Some(live_state.clone()), Arc::new(SpeedLimiter::new(0))).await.unwrap();
             assert!(matches!(out1, Outcome::Paused), "the pause lands (Outcome::Paused), got {out1:?}");
             let (wanted_sum_seen, swap_seen) = watch.await.unwrap();
             // The pause/resume survival proof: in the real app the manager
@@ -1087,7 +1115,7 @@ mod live {
                 tokio::time::sleep(Duration::from_secs(60)).await;
                 c2.cancel();
             });
-            let out2 = run_with_control(&client, job2, progress2, note, cancel2, Some(rx2), Some(live2)).await.unwrap();
+            let out2 = run_with_control(&client, job2, progress2, note, cancel2, Some(rx2), Some(live2), Arc::new(SpeedLimiter::new(0))).await.unwrap();
             let resume_window = resume_watch.await.unwrap();
             stop_watch.await.unwrap();
             let done2 = p2.downloaded.load(Ordering::Relaxed);

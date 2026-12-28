@@ -23,8 +23,13 @@ impl SpeedLimiter {
         self.rate.store(bytes_per_sec, Ordering::Relaxed);
     }
 
+    /// Bytes per second; 0 means unlimited.
+    pub fn rate(&self) -> u64 {
+        self.rate.load(Ordering::Relaxed)
+    }
+
     pub fn is_limited(&self) -> bool {
-        self.rate.load(Ordering::Relaxed) != 0
+        self.rate() != 0
     }
 
     pub async fn take(&self, bytes: usize) {

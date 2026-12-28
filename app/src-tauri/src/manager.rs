@@ -1441,6 +1441,7 @@ impl DownloadManager {
                         fired.push((id, item.filename.clone(), ev));
                     }
                     let req = Request {
+                        max_request: None,
                         url: item.url.clone(),
                         dest: item.path.clone(),
                         connections,
@@ -1530,14 +1531,14 @@ impl DownloadManager {
                             other => other,
                         };
                         let job = crate::stream::Job { video: video.unwrap_or_else(|| req.url.clone()), audio, dest: req.dest.clone(), headers: req.headers.clone() };
-                        crate::stream::run(&this.client, job, progress, note, cancel).await
+                        crate::stream::run(&this.client, job, progress, note, cancel, this.limiter.clone()).await
                     }
                     Kind::Media(format) => {
                         let headers = req.headers.iter()
                             .filter_map(|(k, v)| Some((k.as_str().to_string(), v.to_str().ok()?.to_string())))
                             .collect();
                         let job = crate::media::Job { url: req.url.clone(), format, dest: req.dest.clone(), headers, extras: this.settings().video_extras() };
-                        crate::media::run(&this.client, job, progress, note, cancel).await
+                        crate::media::run(&this.client, job, progress, note, cancel, this.limiter.clone()).await
                     }
                     Kind::Torrent(files) => {
                         // A torrent saves into a folder; `dest` is its name inside it.
@@ -1550,7 +1551,7 @@ impl DownloadManager {
                         // transfer runs, and the live state reports
                         // per-file progress + the window back out.
                         let job = crate::torrent::Job { url: req.url.clone(), headers: req.headers.clone(), dir, files, seed, layout };
-                        crate::torrent::run_with_control(&this.client, job, progress, note, cancel, control.map(|(_, rx)| rx), live_state).await
+                        crate::torrent::run_with_control(&this.client, job, progress, note, cancel, control.map(|(_, rx)| rx), live_state, this.limiter.clone()).await
                     }
                     Kind::Ftp => crate::ftp::run(req.url.clone(), req.dest.clone(), progress, cancel).await,
                     Kind::File => {

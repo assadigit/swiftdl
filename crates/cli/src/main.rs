@@ -112,6 +112,7 @@ async fn run(args: Args) -> Result<Option<PathBuf>> {
         mirrors: args.mirrors,
         url: args.url,
         dest: dest.clone(),
+        max_request: None,
         connections: args.connections as usize,
         headers,
         restart: args.restart,

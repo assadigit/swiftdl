@@ -45,6 +45,9 @@ pub struct Request {
     /// Final file path. `<dest>.part` and `<dest>.swiftdl` live beside it
     /// until the download completes.
     pub dest: PathBuf,
+    /// The most bytes to ask for in one request. Some servers (YouTube) send
+    /// the start of every answer fast and the rest slowly.
+    pub max_request: Option<u64>,
     pub connections: usize,
     pub headers: header::HeaderMap,
     /// Ignore any saved progress and start over.
@@ -100,6 +103,7 @@ struct Shared {
     complete: CancellationToken,
     progress: Arc<Progress>,
     limiter: Arc<SpeedLimiter>,
+    max_request: u64,
 }
 
 struct Table {
@@ -402,6 +406,7 @@ async fn download_segmented(
         complete: CancellationToken::new(),
         progress: progress.clone(),
         limiter,
+        max_request: req.max_request.unwrap_or(u64::MAX).max(1),
     });
     shared.publish(size);
 
@@ -637,55 +642,66 @@ impl Drop for LiveConnection<'_> {
     }
 }
 
-/// Downloads `conn`'s segment from where it stands now.
+/// Downloads `conn`'s segment from where it stands now, in one request or
+/// (with `max_request`) several, one after the other on the same connection.
 async fn fetch_range(shared: &Shared, url: &str, conn: &Conn) -> Result<End> {
-    let seg = &conn.segment;
-    let (pos, end) = seg.range();
-    if pos >= end {
-        return Ok(End::Finished);
-    }
     let transfer = async {
-        let resp = shared
-            .client
-            .get(url)
-            .headers(shared.headers_for(url))
-            .header(header::RANGE, format!("bytes={}-{}", pos, end - 1))
-            .send()
-            .await?;
-        if resp.status() != StatusCode::PARTIAL_CONTENT {
-            let retry_after = resp.headers().get(header::RETRY_AFTER).and_then(|v| v.to_str().ok()?.trim().parse().ok()).map(Duration::from_secs);
-            return Err(Refused { status: resp.status(), retry_after }.into());
-        }
-        let content_range = resp.headers().get(header::CONTENT_RANGE).and_then(|h| h.to_str().ok()).unwrap_or("");
-        if !valid_content_range(content_range, pos, end, shared.progress.total.load(Ordering::Relaxed)) {
-            bail!("The server returned an unexpected byte range. The partial file has been kept; retry or download in your browser.");
-        }
-        // Counted only while data is really flowing: a worker waiting to retry
-        // after a refusal is not a connection (it used to be, so the app could say
-        // "8 connections" while the server let just one through).
-        let _live = LiveConnection::open(&shared.progress);
-        let mut body = resp.bytes_stream();
-        let mut at = pos;
-        while let Some(chunk) = body.next().await {
-            let chunk = chunk?;
-            shared.limiter.take(chunk.len()).await;
-            let more = seg.write_at(&shared.file, at, &chunk)?;
-            // Only after the write: on a full disk nothing is getting anywhere.
-            conn.add(chunk.len());
-            *shared.last_data.lock().unwrap() = Instant::now();
-            at += chunk.len() as u64;
-            if !more {
-                return Ok(if at >= end { End::Finished } else { End::HungUp });
+        loop {
+            let (pos, end) = conn.segment.range();
+            if pos >= end {
+                return Ok(End::Finished);
+            }
+            let stop = end.min(pos.saturating_add(shared.max_request));
+            match fetch_part(shared, url, conn, pos, stop).await? {
+                End::Finished => {}
+                other => return Ok(other),
             }
         }
-        Ok(End::ClosedEarly)
     };
     tokio::select! {
         biased;
         r = transfer => r,
-        _ = seg.finished() => Ok(End::HungUp),
+        _ = conn.segment.finished() => Ok(End::HungUp),
         _ = conn.replaced() => Ok(End::Replaced),
     }
+}
+
+/// One request, for `pos..end` of `conn`'s segment.
+async fn fetch_part(shared: &Shared, url: &str, conn: &Conn, pos: u64, end: u64) -> Result<End> {
+    let resp = shared
+        .client
+        .get(url)
+        .headers(shared.headers.clone())
+        .header(header::RANGE, format!("bytes={}-{}", pos, end - 1))
+        .send()
+        .await?;
+    if resp.status() != StatusCode::PARTIAL_CONTENT {
+        let retry_after = resp.headers().get(header::RETRY_AFTER).and_then(|v| v.to_str().ok()?.trim().parse().ok()).map(Duration::from_secs);
+        return Err(Refused { status: resp.status(), retry_after }.into());
+    }
+    let content_range = resp.headers().get(header::CONTENT_RANGE).and_then(|h| h.to_str().ok()).unwrap_or("");
+    if !valid_content_range(content_range, pos, end, shared.progress.total.load(Ordering::Relaxed)) {
+        bail!("The server returned an unexpected byte range. The partial file has been kept; retry or download in your browser.");
+    }
+    // Counted only while data is really flowing: a worker waiting to retry
+    // after a refusal is not a connection (it used to be, so the app could say
+    // "8 connections" while the server let just one through).
+    let _live = LiveConnection::open(&shared.progress);
+    let mut body = resp.bytes_stream();
+    let mut at = pos;
+    while let Some(chunk) = body.next().await {
+        let chunk = chunk?;
+        shared.limiter.take(chunk.len()).await;
+        let more = conn.segment.write_at(&shared.file, at, &chunk)?;
+        // Only after the write: on a full disk nothing is getting anywhere.
+        conn.add(chunk.len());
+        *shared.last_data.lock().unwrap() = Instant::now();
+        at += chunk.len() as u64;
+        if !more {
+            return Ok(if at >= end { End::Finished } else { End::HungUp });
+        }
+    }
+    Ok(if at >= end { End::Finished } else { End::ClosedEarly })
 }
 
 fn valid_content_range(value: &str, start: u64, end: u64, total: u64) -> bool {
@@ -921,7 +937,7 @@ mod mirror_tests {
     async fn download(urls: Vec<String>, name: &str) -> Vec<u8> {
         let dest = std::env::temp_dir().join(format!("swiftdl-mirror-{name}-{}.bin", std::process::id()));
         let _ = std::fs::remove_file(&dest);
-        let req = Request { url: urls[0].clone(), dest: dest.clone(), connections: 8, headers: Default::default(), restart: true, mirrors: urls[1..].to_vec() };
+        let req = Request { url: urls[0].clone(), dest: dest.clone(), max_request: None, connections: 4, headers: Default::default(), restart: true, mirrors: urls[1..].to_vec() };
         let client = build_client().unwrap();
         let out = run(&client, &req, Arc::new(Progress::default()), CancellationToken::new(), Arc::new(SpeedLimiter::new(0))).await.unwrap();
         assert_eq!(out, Outcome::Completed);
@@ -947,6 +963,20 @@ mod mirror_tests {
         assert_eq!(hc.load(Ordering::Relaxed), 1, "a mirror with the wrong size is only asked once, for the check");
     }
     #[tokio::test]
+    async fn never_asks_for_more_than_allowed_at_once() {
+        let data: Arc<Vec<u8>> = Arc::new((0..5_000_000u32).map(|i| (i % 251) as u8).collect());
+        let hits = Arc::new(AtomicUsize::new(0));
+        let url = serve(data.clone(), data.len(), false, hits.clone());
+        let dest = std::env::temp_dir().join(format!("swiftdl-parts-{}.bin", std::process::id()));
+        let req = Request { url, dest: dest.clone(), max_request: Some(500_000), connections: 2, headers: Default::default(), restart: true, mirrors: vec![] };
+        let out = run(&build_client().unwrap(), &req, Arc::new(Progress::default()), CancellationToken::new(), Arc::new(SpeedLimiter::new(0))).await.unwrap();
+        assert_eq!(out, Outcome::Completed);
+        assert!(std::fs::read(&dest).unwrap() == *data);
+        assert!(hits.load(Ordering::Relaxed) >= 11, "5 MB in parts of 0.5 MB, and the check");
+        let _ = std::fs::remove_file(dest);
+    }
+
+    #[tokio::test]
     async fn completion_does_not_overwrite_an_existing_file() {
         let data: Arc<Vec<u8>> = Arc::new(vec![42; 10000]);
         let hits = Arc::new(AtomicUsize::new(0));
@@ -955,7 +985,7 @@ mod mirror_tests {
         let part = part_path(&dest);
         let state_path = append_ext(&dest, "swiftdl");
         std::fs::write(&dest, b"existing").unwrap();
-        let req = Request { url, dest: dest.clone(), connections: 2, headers: Default::default(), restart: true, mirrors: vec![] };
+        let req = Request { url, dest: dest.clone(), max_request: None, connections: 2, headers: Default::default(), restart: true, mirrors: vec![] };
         let client = build_client().unwrap();
         let result = run(&client, &req, Arc::new(Progress::default()), CancellationToken::new(), Arc::new(SpeedLimiter::new(0))).await;
         assert!(result.is_err());
@@ -986,7 +1016,7 @@ mod mirror_tests {
         partial[..4000].copy_from_slice(&data[..4000]);
         std::fs::write(&part, &partial).unwrap();
         SavedState { url: url.clone(), size: data.len() as u64, etag: None, last_modified: None, segments: vec![(4000, data.len() as u64)] }.save(&state_path).unwrap();
-        let req = Request { url: url.clone(), dest: dest.clone(), connections: 2, headers: Default::default(), restart: false, mirrors: vec![] };
+        let req = Request { url: url.clone(), dest: dest.clone(), max_request: None, connections: 2, headers: Default::default(), restart: false, mirrors: vec![] };
         let client = build_client().unwrap();
         let outcome = run(&client, &req, Arc::new(Progress::default()), CancellationToken::new(), Arc::new(SpeedLimiter::new(0))).await.unwrap();
         assert_eq!(outcome, Outcome::Completed);
@@ -1173,7 +1203,7 @@ mod uneven_server_tests {
         let dir = std::env::temp_dir().join(format!("swiftdl-uneven-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let req = Request { url: url.into(), dest: dir.join("f.bin"), connections, headers: header::HeaderMap::new(), restart: true, mirrors };
+        let req = Request { url: url.into(), dest: dir.join("f.bin"), max_request: None, connections, headers: header::HeaderMap::new(), restart: true, mirrors };
         let started = Instant::now();
         let outcome = run(&build_client().unwrap(), &req, Arc::new(Progress::default()), CancellationToken::new(), Arc::new(SpeedLimiter::new(0))).await;
         let took = started.elapsed();
