@@ -6,6 +6,7 @@
 
 mod download;
 mod limiter;
+mod pace;
 pub mod probe;
 mod segment;
 mod state;

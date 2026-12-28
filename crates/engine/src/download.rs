@@ -3,17 +3,19 @@
 //! very end by splitting the largest unfinished segment whenever one frees up.
 
 use crate::limiter::SpeedLimiter;
+use crate::pace::{Conn, Pace};
 use crate::probe::{RemoteFile, probe};
 use crate::segment::{Segment, initial_segments};
 use crate::state::SavedState;
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result, anyhow, bail};
 use futures_util::StreamExt;
 use reqwest::{Client, StatusCode, header};
+use std::collections::VecDeque;
 use std::fs::{File, OpenOptions};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tokio::task::JoinSet;
 use tokio_util::sync::CancellationToken;
 
@@ -21,6 +23,17 @@ use tokio_util::sync::CancellationToken;
 /// handshake costs more than it saves below ~512 KiB.
 const MIN_SPLIT_HALF: u64 = 512 * 1024;
 const MAX_RETRIES: u32 = 8;
+/// The longest a refused connection waits before it asks again, when the
+/// server doesn't say.
+const MAX_BACKOFF: Duration = Duration::from_secs(60);
+/// A server asking for a longer pause than this, with nothing else coming in,
+/// ends the download with that message instead of appearing to hang.
+const LONGEST_PAUSE: Duration = Duration::from_secs(120);
+/// On a server that limits connections, the pause between hanging up and
+/// connecting again, so the old connection no longer counts.
+const SLOT_PAUSE: Duration = Duration::from_secs(1);
+/// How long the start waits for mirrors to answer. Later ones still join in.
+const MIRROR_WAIT: Duration = Duration::from_millis(1500);
 const SAVE_EVERY: Duration = Duration::from_secs(1);
 
 pub struct Request {
@@ -66,37 +79,67 @@ pub enum Outcome {
 struct Shared {
     client: Client,
     /// The file's address, then any mirrors that passed the check.
-    urls: Vec<String>,
+    urls: Mutex<Vec<String>>,
     headers: header::HeaderMap,
     file: File,
     table: Mutex<Table>,
+    pace: Pace,
+    /// When any connection last got data onto the disk.
+    last_data: Mutex<Instant>,
+    /// The server has refused a connection while others were working: it only
+    /// allows so many.
+    capped: AtomicBool,
+    /// Fires when every byte is on disk; wakes connections that are waiting.
+    complete: CancellationToken,
     progress: Arc<Progress>,
     limiter: Arc<SpeedLimiter>,
 }
 
 struct Table {
     segments: Vec<Arc<Segment>>,
-    /// Segments before this index have been handed to a worker.
-    next: usize,
+    /// Segments no connection is working on: not started yet, or handed back
+    /// by one that was refused.
+    free: VecDeque<Arc<Segment>>,
 }
 
 impl Shared {
-    /// Hands a worker its next job: an unclaimed segment if any are left,
-    /// otherwise the back half of whichever segment has the most left.
+    /// Hands a worker its next job: a free segment if there is one, otherwise
+    /// the back half of whichever segment has the most left. When nothing is
+    /// worth splitting, a segment that is crawling to its end: whichever
+    /// connection gets there first finishes it.
     fn claim(&self) -> Option<Arc<Segment>> {
         let mut t = self.table.lock().unwrap();
-        while t.next < t.segments.len() {
-            let seg = t.segments[t.next].clone();
-            t.next += 1;
+        while let Some(seg) = t.free.pop_front() {
             if seg.remaining() > 0 {
                 return Some(seg);
             }
         }
         let victim = t.segments.iter().max_by_key(|s| s.remaining())?.clone();
-        let stolen = Arc::new(victim.split(MIN_SPLIT_HALF)?);
-        t.segments.push(stolen.clone());
-        t.next = t.segments.len();
-        Some(stolen)
+        if let Some(stolen) = victim.split(MIN_SPLIT_HALF) {
+            let stolen = Arc::new(stolen);
+            t.segments.push(stolen.clone());
+            return Some(stolen);
+        }
+        if self.limiter.is_limited() {
+            return None; // slow on purpose
+        }
+        t.segments.iter().filter(|s| s.remaining() > 0 && self.pace.needs_help(s)).max_by_key(|s| s.remaining()).cloned()
+    }
+
+    /// Waits before connecting again after hanging up mid-stream, on a server
+    /// that would count both connections.
+    async fn free_slot(&self) {
+        if self.capped.load(Ordering::Relaxed) {
+            tokio::select! {
+                _ = self.complete.cancelled() => {}
+                _ = tokio::time::sleep(SLOT_PAUSE) => {}
+            }
+        }
+    }
+
+    /// Gives a segment back for any connection to pick up.
+    fn release(&self, seg: Arc<Segment>) {
+        self.table.lock().unwrap().free.push_back(seg);
     }
 
     fn remaining_ranges(&self) -> Vec<(u64, u64)> {
@@ -329,21 +372,21 @@ async fn download_segmented(
             // Full size up front, so segments can write anywhere and there is
             // no join step at the end.
             preallocate(&file, size).context("not enough disk space?")?;
-            (file, initial_segments(size, req.connections))
+            (file, initial_segments(size, req.connections, MIN_SPLIT_HALF))
         }
     };
 
-    let mut urls = vec![remote.url.clone()];
-    urls.extend(usable_mirrors(&client, req, size).await);
+    let segments: Vec<_> = ranges.into_iter().map(|(p, e)| Arc::new(Segment::new(p, e))).collect();
     let shared = Arc::new(Shared {
         client,
-        urls,
+        urls: Mutex::new(vec![remote.url.clone()]),
         headers: req.headers.clone(),
         file,
-        table: Mutex::new(Table {
-            segments: ranges.into_iter().map(|(p, e)| Arc::new(Segment::new(p, e))).collect(),
-            next: 0,
-        }),
+        table: Mutex::new(Table { free: segments.iter().cloned().collect(), segments }),
+        pace: Pace::default(),
+        last_data: Mutex::new(Instant::now()),
+        capped: AtomicBool::new(false),
+        complete: CancellationToken::new(),
         progress: progress.clone(),
         limiter,
     });
@@ -370,12 +413,17 @@ async fn download_segmented(
             for n in 0u64.. {
                 tick.tick().await;
                 shared.publish(size);
+                // Under a speed limit every connection is slow on purpose.
+                shared.pace.tick(!shared.limiter.is_limited());
                 if n % (SAVE_EVERY.as_millis() as u64 / 250) == 0 {
                     let _ = save();
                 }
             }
         })
     };
+
+    let mut mirrors = check_mirrors(&shared, req, size);
+    let _ = tokio::time::timeout(MIRROR_WAIT, async { while mirrors.join_next().await.is_some() {} }).await;
 
     let mut workers = JoinSet::new();
     for id in 0..req.connections.max(1) {
@@ -416,61 +464,131 @@ async fn download_segmented(
     }
 }
 
-/// The mirrors that really hold this file: they answer, allow byte ranges and
-/// report the same size.
-async fn usable_mirrors(client: &Client, req: &Request, size: u64) -> Vec<String> {
-    let checks = req.mirrors.iter().map(|m| async move {
-        let r = tokio::time::timeout(Duration::from_secs(10), probe(client, m, &req.headers)).await.ok()?.ok()?;
-        (r.resumable && r.size == Some(size)).then_some(r.url)
-    });
-    futures_util::future::join_all(checks).await.into_iter().flatten().collect()
-}
-
-/// One connection's life: take a segment, download it, take another (or
-/// steal half of someone else's), until there is nothing worth taking.
-async fn worker(shared: Arc<Shared>, id: usize) -> Result<()> {
-    while let Some(seg) = shared.claim() {
-        download_segment(&shared, &seg, id).await?;
+/// Checks the mirrors side by side and adds the ones that really hold this
+/// file: they answer, allow byte ranges and report the same size.
+fn check_mirrors(shared: &Arc<Shared>, req: &Request, size: u64) -> JoinSet<()> {
+    let mut checks = JoinSet::new();
+    for mirror in req.mirrors.clone() {
+        let shared = shared.clone();
+        checks.spawn(async move {
+            let answer = tokio::time::timeout(Duration::from_secs(10), probe(&shared.client, &mirror, &shared.headers)).await;
+            if let Ok(Ok(r)) = answer
+                && r.resumable
+                && r.size == Some(size)
+            {
+                shared.urls.lock().unwrap().push(r.url);
+            }
+        });
     }
-    Ok(())
+    checks
 }
 
-/// Downloads one segment, reconnecting from where it left off on errors.
-/// The retry counter resets whenever an attempt makes progress, so only a
-/// connection that is truly stuck gives up.
-async fn download_segment(shared: &Shared, seg: &Segment, id: usize) -> Result<()> {
+/// One connection's life: take a segment, download it, take another (or steal
+/// half of someone else's), until the file is complete.
+///
+/// A connection that fails gives its segment back and waits, longer each time.
+/// That only ends the download when no other connection is getting anywhere:
+/// a server that allows four at once refuses the other four, and the file
+/// still arrives over the four it allows.
+async fn worker(shared: Arc<Shared>, id: usize) -> Result<()> {
     let mut failures = 0u32;
+    let mut failing_since = Instant::now();
+    // Each connection has its own server; after a failure, the next one.
+    let mut server = id;
     loop {
-        let (pos, end) = seg.range();
-        if pos >= end {
-            return Ok(());
-        }
-        // Each connection has its own server; after a failure, the next one.
-        let url = &shared.urls[(id + failures as usize) % shared.urls.len()];
-        let result = fetch_range(shared, url, seg, pos, end).await;
-        let progressed = seg.range().0 > pos;
-        if progressed {
+        let Some(seg) = shared.claim() else {
+            if shared.remaining_bytes() == 0 {
+                shared.complete.cancel();
+                return Ok(());
+            }
+            // The rest is too small to share and arriving well. Stay around in
+            // case a connection breaks or slows down.
+            tokio::select! {
+                _ = shared.complete.cancelled() => return Ok(()),
+                _ = tokio::time::sleep(Duration::from_millis(100)) => continue,
+            }
+        };
+        let url = {
+            let urls = shared.urls.lock().unwrap();
+            urls[server % urls.len()].clone()
+        };
+        let conn = shared.pace.open(id, seg.clone());
+        let result = fetch_range(&shared, &url, &conn).await;
+        shared.pace.close(&conn);
+        if conn.received() > 0 {
             failures = 0;
         }
-        match result {
-            Ok(()) if progressed => continue,
-            // Server closed the stream early without sending anything.
-            Ok(()) => {
-                failures += 1;
-                if failures > MAX_RETRIES {
-                    bail!("server keeps closing the connection at byte {pos}");
-                }
-            }
-            Err(e) => {
-                failures += 1;
-                if failures > MAX_RETRIES {
-                    return Err(e);
-                }
-            }
+        if seg.remaining() > 0 {
+            shared.release(seg);
         }
-        let backoff = Duration::from_millis(250 * 2u64.pow(failures.min(5)));
-        tokio::time::sleep(backoff).await;
+        let error = match result {
+            Ok(End::Finished) => continue,
+            Ok(End::HungUp) => {
+                shared.free_slot().await;
+                continue;
+            }
+            // Too slow next to the others: connect again, right away.
+            Ok(End::Replaced) => {
+                server += 1;
+                shared.free_slot().await;
+                continue;
+            }
+            Ok(End::ClosedEarly) if conn.received() > 0 => continue,
+            Ok(End::ClosedEarly) => anyhow!("The server keeps closing the connection."),
+            Err(e) => e,
+        };
+        if failures == 0 {
+            failing_since = Instant::now();
+        }
+        failures += 1;
+        server += 1;
+        let asked = error.downcast_ref::<Refused>().and_then(|r| r.retry_after);
+        let others_work = *shared.last_data.lock().unwrap() > failing_since;
+        if !others_work && (failures > MAX_RETRIES || asked.is_some_and(|a| a > LONGEST_PAUSE)) {
+            return Err(error);
+        }
+        if others_work && error.is::<Refused>() {
+            shared.capped.store(true, Ordering::Relaxed);
+        }
+        let mut wait = Duration::from_millis(250 * 2u64.pow(failures.min(8))).min(MAX_BACKOFF);
+        if !others_work {
+            wait = wait.min(Duration::from_secs(8));
+        }
+        tokio::select! {
+            _ = shared.complete.cancelled() => return Ok(()),
+            _ = tokio::time::sleep(wait.max(asked.unwrap_or_default())) => {}
+        }
     }
+}
+
+/// The server answered a range request with something else than the range.
+#[derive(Debug)]
+struct Refused {
+    status: StatusCode,
+    /// How long the server asked us to stay away (`Retry-After`, in seconds).
+    retry_after: Option<Duration>,
+}
+
+impl std::fmt::Display for Refused {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "expected 206 for a range request, got {}", self.status)
+    }
+}
+
+impl std::error::Error for Refused {}
+
+/// How a connection ended, when it wasn't an error.
+enum End {
+    /// Its segment is complete, and so was the server's answer: the
+    /// connection can carry the next request.
+    Finished,
+    /// Its segment is complete, but the server had more to send (its tail was
+    /// stolen, or another connection got there first).
+    HungUp,
+    /// The server hung up before the end.
+    ClosedEarly,
+    /// It crawled, so it was dropped for a new one.
+    Replaced,
 }
 
 struct LiveConnection<'a>(&'a Progress);
@@ -488,34 +606,55 @@ impl Drop for LiveConnection<'_> {
     }
 }
 
-async fn fetch_range(shared: &Shared, url: &str, seg: &Segment, pos: u64, end: u64) -> Result<()> {
-    let resp = shared
-        .client
-        .get(url)
-        .headers(shared.headers.clone())
-        .header(header::RANGE, format!("bytes={}-{}", pos, end - 1))
-        .send()
-        .await?;
-    if resp.status() != StatusCode::PARTIAL_CONTENT {
-        bail!("expected 206 for a range request, got {}", resp.status());
+/// Downloads `conn`'s segment from where it stands now.
+async fn fetch_range(shared: &Shared, url: &str, conn: &Conn) -> Result<End> {
+    let seg = &conn.segment;
+    let (pos, end) = seg.range();
+    if pos >= end {
+        return Ok(End::Finished);
     }
-    let content_range = resp.headers().get(header::CONTENT_RANGE).and_then(|h| h.to_str().ok()).unwrap_or("");
-    if !valid_content_range(content_range, pos, end, shared.progress.total.load(Ordering::Relaxed)) {
-        bail!("The server returned an unexpected byte range. The partial file has been kept; retry or download in your browser.");
-    }
-    // Counted only while data is really flowing: a worker waiting to retry
-    // after a refusal is not a connection (it used to be, so the app could say
-    // "8 connections" while the server let just one through).
-    let _live = LiveConnection::open(&shared.progress);
-    let mut body = resp.bytes_stream();
-    while let Some(chunk) = body.next().await {
-        let chunk = chunk?;
-        shared.limiter.take(chunk.len()).await;
-        if !seg.write(&shared.file, &chunk)? {
-            break; // segment complete (or its tail was stolen): hang up
+    let transfer = async {
+        let resp = shared
+            .client
+            .get(url)
+            .headers(shared.headers.clone())
+            .header(header::RANGE, format!("bytes={}-{}", pos, end - 1))
+            .send()
+            .await?;
+        if resp.status() != StatusCode::PARTIAL_CONTENT {
+            let retry_after = resp.headers().get(header::RETRY_AFTER).and_then(|v| v.to_str().ok()?.trim().parse().ok()).map(Duration::from_secs);
+            return Err(Refused { status: resp.status(), retry_after }.into());
         }
+        let content_range = resp.headers().get(header::CONTENT_RANGE).and_then(|h| h.to_str().ok()).unwrap_or("");
+        if !valid_content_range(content_range, pos, end, shared.progress.total.load(Ordering::Relaxed)) {
+            bail!("The server returned an unexpected byte range. The partial file has been kept; retry or download in your browser.");
+        }
+        // Counted only while data is really flowing: a worker waiting to retry
+        // after a refusal is not a connection (it used to be, so the app could say
+        // "8 connections" while the server let just one through).
+        let _live = LiveConnection::open(&shared.progress);
+        let mut body = resp.bytes_stream();
+        let mut at = pos;
+        while let Some(chunk) = body.next().await {
+            let chunk = chunk?;
+            shared.limiter.take(chunk.len()).await;
+            let more = seg.write_at(&shared.file, at, &chunk)?;
+            // Only after the write: on a full disk nothing is getting anywhere.
+            conn.add(chunk.len());
+            *shared.last_data.lock().unwrap() = Instant::now();
+            at += chunk.len() as u64;
+            if !more {
+                return Ok(if at >= end { End::Finished } else { End::HungUp });
+            }
+        }
+        Ok(End::ClosedEarly)
+    };
+    tokio::select! {
+        biased;
+        r = transfer => r,
+        _ = seg.finished() => Ok(End::HungUp),
+        _ = conn.replaced() => Ok(End::Replaced),
     }
-    Ok(())
 }
 
 fn valid_content_range(value: &str, start: u64, end: u64, total: u64) -> bool {
@@ -911,5 +1050,185 @@ mod socks_tests {
         let body = client.get(format!("http://localhost:{target}/")).send().await.unwrap().text().await.unwrap();
         assert_eq!(body, "hi");
         assert!(hits.load(Ordering::Relaxed) >= 1, "the request went through the proxy");
+    }
+}
+
+#[cfg(test)]
+mod uneven_server_tests {
+    use super::*;
+    use std::io::{Read, Write};
+
+    /// What the server does with one request: `(tcp connection number,
+    /// request number, downloads running)`.
+    type Rule = fn(usize, usize, usize) -> Reply;
+
+    enum Reply {
+        /// Send the range at this many bytes per second.
+        Send(u64),
+        Refuse(&'static str),
+    }
+
+    struct Server {
+        url: String,
+        tcp: Arc<AtomicUsize>,
+    }
+
+    fn serve(data: Arc<Vec<u8>>, rule: Rule) -> Server {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://127.0.0.1:{}/f.bin", listener.local_addr().unwrap().port());
+        let tcp = Arc::new(AtomicUsize::new(0));
+        let (count, requests, active) = (tcp.clone(), Arc::new(AtomicUsize::new(0)), Arc::new(AtomicUsize::new(0)));
+        std::thread::spawn(move || {
+            for mut s in listener.incoming().flatten() {
+                let nth = count.fetch_add(1, Ordering::SeqCst);
+                let (data, requests, active) = (data.clone(), requests.clone(), active.clone());
+                std::thread::spawn(move || {
+                    let mut buf = [0u8; 4096];
+                    while let Ok(n) = s.read(&mut buf)
+                        && n > 0
+                    {
+                        let req = String::from_utf8_lossy(&buf[..n]).to_ascii_lowercase();
+                        let range = req.split("range: bytes=").nth(1).unwrap().split("\r\n").next().unwrap();
+                        let (a, b) = range.split_once('-').unwrap();
+                        let (a, b): (usize, usize) = (a.parse().unwrap(), b.parse().unwrap());
+                        let probe = b == 0;
+                        let reply = if probe {
+                            Reply::Send(u64::MAX)
+                        } else {
+                            rule(nth, requests.fetch_add(1, Ordering::SeqCst), active.load(Ordering::SeqCst))
+                        };
+                        let rate = match reply {
+                            Reply::Send(rate) => rate,
+                            Reply::Refuse(head) => {
+                                if s.write_all(format!("HTTP/1.1 {head}\r\nContent-Length: 0\r\n\r\n").as_bytes()).is_err() {
+                                    return;
+                                }
+                                continue;
+                            }
+                        };
+                        active.fetch_add(1, Ordering::SeqCst);
+                        let head = format!(
+                            "HTTP/1.1 206 Partial Content\r\nContent-Range: bytes {a}-{b}/{}\r\nContent-Length: {}\r\n\r\n",
+                            data.len(),
+                            b - a + 1
+                        );
+                        let mut ok = s.write_all(head.as_bytes()).is_ok();
+                        let step = (rate / 20).clamp(1, 64 * 1024) as usize;
+                        for part in data[a..=b].chunks(step) {
+                            ok = ok && s.write_all(part).is_ok();
+                            if !ok {
+                                break;
+                            }
+                            if rate != u64::MAX {
+                                std::thread::sleep(Duration::from_secs_f64(part.len() as f64 / rate as f64));
+                            }
+                        }
+                        active.fetch_sub(1, Ordering::SeqCst);
+                        if !ok {
+                            return;
+                        }
+                    }
+                });
+            }
+        });
+        Server { url, tcp }
+    }
+
+    fn pattern(size: usize) -> Arc<Vec<u8>> {
+        Arc::new((0..size).map(|i| (i * 31 % 251) as u8).collect())
+    }
+
+    async fn get(url: &str, name: &str, connections: usize, mirrors: Vec<String>) -> (Result<Outcome>, Vec<u8>, Duration) {
+        let dir = std::env::temp_dir().join(format!("swiftdl-uneven-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let req = Request { url: url.into(), dest: dir.join("f.bin"), connections, headers: header::HeaderMap::new(), restart: true, mirrors };
+        let started = Instant::now();
+        let outcome = run(&build_client().unwrap(), &req, Arc::new(Progress::default()), CancellationToken::new(), Arc::new(SpeedLimiter::new(0))).await;
+        let took = started.elapsed();
+        let got = std::fs::read(&req.dest).unwrap_or_default();
+        let _ = std::fs::remove_dir_all(&dir);
+        (outcome, got, took)
+    }
+
+    #[tokio::test]
+    async fn refused_connections_do_not_fail_the_download() {
+        static REFUSED: AtomicUsize = AtomicUsize::new(0);
+        // Two at a time, and the rest are told to come back in 30 seconds.
+        fn rule(_: usize, _: usize, active: usize) -> Reply {
+            if active < 2 {
+                return Reply::Send(4 << 20);
+            }
+            REFUSED.fetch_add(1, Ordering::SeqCst);
+            Reply::Refuse("503 Service Unavailable\r\nRetry-After: 30")
+        }
+        let data = pattern(16 << 20);
+        let server = serve(data.clone(), rule);
+        let (outcome, got, took) = get(&server.url, "cap", 8, vec![]).await;
+        assert_eq!(outcome.unwrap(), Outcome::Completed);
+        assert!(got == *data, "file is wrong");
+        assert!(took < Duration::from_secs(20), "waited for the refused connections: {took:?}");
+        let refused = REFUSED.load(Ordering::SeqCst);
+        assert!((1..=8).contains(&refused), "Retry-After was ignored: {refused} refusals");
+    }
+
+    #[tokio::test]
+    async fn a_server_that_refuses_everything_for_long_says_so() {
+        fn rule(_: usize, _: usize, _: usize) -> Reply {
+            Reply::Refuse("429 Too Many Requests\r\nRetry-After: 3600")
+        }
+        let server = serve(pattern(4 << 20), rule);
+        let (outcome, _, took) = get(&server.url, "busy", 4, vec![]).await;
+        assert!(format!("{:#}", outcome.unwrap_err()).contains("429"));
+        assert!(took < Duration::from_secs(10));
+    }
+
+    #[tokio::test]
+    async fn a_crawling_connection_does_not_hold_up_the_end() {
+        static CRAWLED: AtomicBool = AtomicBool::new(false);
+        // The first range request gets 2 KB/s: its 1 MB would take 8 minutes.
+        fn rule(_: usize, request: usize, _: usize) -> Reply {
+            if request == 0 {
+                CRAWLED.store(true, Ordering::SeqCst);
+                return Reply::Send(2 << 10);
+            }
+            Reply::Send(8 << 20)
+        }
+        let data = pattern(4 << 20);
+        let server = serve(data.clone(), rule);
+        let (outcome, got, took) = get(&server.url, "crawl", 4, vec![]).await;
+        assert_eq!(outcome.unwrap(), Outcome::Completed);
+        assert!(CRAWLED.load(Ordering::SeqCst));
+        assert!(got == *data, "file is wrong");
+        assert!(took < Duration::from_secs(15), "{took:?}");
+    }
+
+    #[tokio::test]
+    async fn the_probe_s_connection_is_used_again() {
+        fn rule(_: usize, _: usize, _: usize) -> Reply {
+            Reply::Send(u64::MAX)
+        }
+        let data = pattern(100_000);
+        let server = serve(data.clone(), rule);
+        let (outcome, got, _) = get(&server.url, "reuse", 8, vec![]).await;
+        assert_eq!(outcome.unwrap(), Outcome::Completed);
+        assert!(got == *data);
+        assert_eq!(server.tcp.load(Ordering::SeqCst), 1, "a small file needs one connection in all");
+    }
+
+    #[tokio::test]
+    async fn a_dead_mirror_does_not_delay_the_start() {
+        fn rule(_: usize, _: usize, _: usize) -> Reply {
+            Reply::Send(u64::MAX)
+        }
+        // Accepts connections (the system does) but never answers.
+        let dead = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let mirror = format!("http://{}/f.bin", dead.local_addr().unwrap());
+        let data = pattern(1 << 20);
+        let server = serve(data.clone(), rule);
+        let (outcome, got, took) = get(&server.url, "dead-mirror", 2, vec![mirror]).await;
+        assert_eq!(outcome.unwrap(), Outcome::Completed);
+        assert!(got == *data);
+        assert!(took < Duration::from_secs(5), "{took:?}");
     }
 }

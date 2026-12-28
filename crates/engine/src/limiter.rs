@@ -23,6 +23,10 @@ impl SpeedLimiter {
         self.rate.store(bytes_per_sec, Ordering::Relaxed);
     }
 
+    pub fn is_limited(&self) -> bool {
+        self.rate.load(Ordering::Relaxed) != 0
+    }
+
     pub async fn take(&self, bytes: usize) {
         let rate = self.rate.load(Ordering::Relaxed);
         if rate == 0 {

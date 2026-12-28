@@ -233,7 +233,7 @@ SwiftDL checks the file before downloading: its real name, size, type and whethe
 1. **Check.** SwiftDL asks the server for the first byte. The answer reveals the file's size and whether it can be downloaded in parts.
 2. **Reserve.** The full-size file is created on disk, so every connection can write to its own place.
 3. **Split.** The file is divided into parts, one per connection, each fetched with an HTTP range request.
-4. **Rebalance.** When a connection finishes early, it takes over half of the largest remaining part.
+4. **Rebalance.** When a connection finishes early, it takes over half of the largest remaining part. One that crawls next to the others is replaced, and if the server refuses some connections, SwiftDL goes on with the ones it allows.
 5. **Save progress.** The list of missing ranges is saved every second, which is what makes resume work after a crash.
 
 ### Benchmark
@@ -273,7 +273,7 @@ Once the extension is on the Chrome Web Store, SwiftDL will offer it automatical
 <details>
 <summary><b>Is it really faster?</b></summary>
 
-When the server limits each connection, which many do, yes, by roughly the number of connections (see the [benchmark](#benchmark)). When a single connection already fills your internet line, more connections can't add speed you don't have, but resume and the queue still help.
+When the server limits each connection, which many do, yes, by roughly the number of connections (see the [benchmark](#benchmark)). It also helps on long or unreliable routes, where a single connection can get stuck at a crawl: SwiftDL replaces the slow ones. When a single connection already fills your internet line, more connections can't add speed you don't have, but resume and the queue still help.
 </details>
 
 <details>
