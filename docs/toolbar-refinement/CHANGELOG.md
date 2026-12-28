@@ -8,6 +8,37 @@ Changelog.
 
 ## [Unreleased] — Toolbar refinement
 
+### Session 09 — Regression, release readiness and handoff (2026-12-28)
+
+The final acceptance pass. **No product code changed this session** — the implementation is
+exactly Session 08's accepted state (proven: the final capture set's four idle frames measure
+pixel-identical, mean delta 0.0, against the committed Session 08 gate captures). This
+session ran the full regression matrix, the focused state and power-action safety tests, the
+final screenshot set and VLM gate, the scope/secrets/generated-files/unused-assets/dead-code
+sweep, and produced the handoff (`FINAL-ACCEPTANCE.md`, `SESSION-09-REPORT.md`,
+`VLM-REVIEW-SESSION-09.md`, the `toolbar-refinement-s09` milestone tag).
+
+#### Added
+- QA tooling: `scripts/qa-session-09.mjs` (**45 final-acceptance runtime checks**: geometry + order at 1600/1100 × both themes, the re-cut disabled ladder, the indicator words across the idle/active/user-paused fixtures, the Tab order, Open Folder's no-argument invoke, the limiter's both-surfaces-one-payload boot, and the power-action safety course through the mocked native action only — blocked stays armed and never fires; the clean batch fires exactly once, one-shot resets to Off, the later batch cannot repeat), `scripts/s09-pil-verify.py` (the PIL sweep: 34 captures verified non-blank with correct theme polarity + the idle frames' pixel-identity vs the Session 08 gate), `scripts/s09-narrow-proof.mjs` (the scroll-edge disproof), `scripts/s09-ring-proof.mjs` (the armed-ring geometry proof), `scripts/vlm-session-09.mjs` + `scripts/vlm-session-09-r2.mjs` (the final gate runners). Evidence: `qa/session-09/` (34 captures + the pil/narrow/ring proofs + `test-results.json`) and `qa/vlm/vlm-s09-*` (17 gate runs).
+- `docs/toolbar-refinement/FINAL-ACCEPTANCE.md` — the acceptance report: every command and outcome, the screenshot and VLM record, the residual risks, the release/deployment status.
+- `docs/toolbar-refinement/SESSION-09-REPORT.md` — the session handoff report.
+
+#### Tests (the full matrix, exact commands and outcomes in the session report)
+- `npm run check` (app): **PASS** — tsc + all prior contracts (the Sessions 02–08 set, incl. the 26/26 visual-a11y contract).
+- `npm run build` (app): **PASS** — 712 ms.
+- `node tools/test_extension.cjs` (the CI parity test outside `check`): **PASS**.
+- `node scripts/qa-session-03.mjs` … `-08.mjs` (the six prior runtime suites, regression): **PASS — 156/156, 108/108, 51/51, 98/98, 69/69, 137/137**.
+- `node scripts/qa-session-09.mjs`: **PASS — 45/45** final-acceptance checks; `python3 scripts/s09-pil-verify.py`: **PASS** (34/34 + pixel-identity).
+- `cargo test --workspace` (the SETUP-RUST-ENV.md recipe, rebuilt in this sandbox): **PASS — 194/0/12, exit 0** (178 app + 16 engine) — the Session 07 baseline reproduced exactly.
+- Focused power-action safety: `cargo test --bin swiftdl-app shutdown` **17/17**, `… pause` **8/8**, `… review` **2/2**, `… lifecycle` **1/1** — the full course (lifecycle pause→countdown→power-off-once, countdown arming, OS-refusal parking, cancel releasing only op-owned work, the review gates, persistence round-trips).
+- `cargo build -p swiftdl-app`: **PASS**, exit 0.
+- `scripts/e2e-linux-external-install.sh` (the repo's Linux e2e, against the Playwright Chromium): **PASS** — the CRX packs, the ID derivation reproduces the pinned manifest key, the silent install lands in the profile.
+- VLM final gate: **overall PASS — 17 real runs, zero Critical**: the mandatory full pass 9.3/9.4/9.4/9.6/8.7/9.3/9.5/9.0-reconciled plus power 9.6/10/9.3, family 9.7, states 9.7/9.4/9.6, hdpi 9.2; the two flagged Majors objectively reconciled with fresh measurement evidence (the narrow-proof and the ring-proof); `VLM-REVIEW-SESSION-09.md`.
+
+#### Not done (explicitly reported, per the exit gate)
+- **The manual Windows smoke pass** — this sandbox is a Linux headless environment; the Tauri shell cannot run here (the standing limitation since Session 03). The closest equivalents all ran: the built-UI capture path (34 screenshots), the cargo safety course incl. 17 focused shutdown tests (mocked OS outcome), and the Linux e2e. The real-shell smoke pass (click Open Folder once against a configured temp directory; expect the carried backend review-gate defect) remains the owner's step on a Windows machine.
+- **No version bump, no public release** — the pack rule and the repo's release policy hold: app version stays **0.13.17**, changes ride `[Unreleased]`; the milestone tag `toolbar-refinement-s09` is the release-candidate checkpoint (a public release needs the owner's version-policy review).
+
 ### Session 08 — Full visual refinement, themes and accessibility (2026-12-28)
 
 #### Added

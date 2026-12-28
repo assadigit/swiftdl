@@ -1,0 +1,405 @@
+{
+  "captures": [
+    {
+      "file": "active-dark-1100x850.png",
+      "size": [
+        1100,
+        850
+      ],
+      "mean_luminance": 48.2,
+      "dominant_share": 0.5504,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "active-dark-1366x850.png",
+      "size": [
+        1366,
+        850
+      ],
+      "mean_luminance": 47.9,
+      "dominant_share": 0.5818,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "active-dark-1600x1000.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "mean_luminance": 46.8,
+      "dominant_share": 0.6462,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "active-dark-820x600.png",
+      "size": [
+        820,
+        600
+      ],
+      "mean_luminance": 50.8,
+      "dominant_share": 0.4517,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "active-light-1100x850.png",
+      "size": [
+        1100,
+        850
+      ],
+      "mean_luminance": 237.0,
+      "dominant_share": 0.5515,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "active-light-1366x850.png",
+      "size": [
+        1366,
+        850
+      ],
+      "mean_luminance": 238.2,
+      "dominant_share": 0.5828,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "active-light-1600x1000.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "mean_luminance": 240.1,
+      "dominant_share": 0.647,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "active-light-820x600.png",
+      "size": [
+        820,
+        600
+      ],
+      "mean_luminance": 232.5,
+      "dominant_share": 0.4522,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "after-shutdown-dark-1600.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "mean_luminance": 46.8,
+      "dominant_share": 0.646,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "after-shutdown-light-1600.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "mean_luminance": 240.1,
+      "dominant_share": 0.6468,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "after-standby-dark-1600.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "mean_luminance": 46.8,
+      "dominant_share": 0.646,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "after-standby-light-1600.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "mean_luminance": 240.2,
+      "dominant_share": 0.6468,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "armed-rings-dark-1600.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "mean_luminance": 46.8,
+      "dominant_share": 0.6459,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "armed-rings-light-1600.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "mean_luminance": 240.2,
+      "dominant_share": 0.6467,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "blocked-armed-light-1600.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "mean_luminance": 244.8,
+      "dominant_share": 0.7923,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "countdown-light-1600.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "mean_luminance": 173.3,
+      "dominant_share": 0.6604,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "filetypes-dark-1600.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "mean_luminance": 47.6,
+      "dominant_share": 0.6208,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "filetypes-light-1600.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "mean_luminance": 239.0,
+      "dominant_share": 0.6215,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "focus-ring-light-820.png",
+      "size": [
+        820,
+        600
+      ],
+      "mean_luminance": 232.5,
+      "dominant_share": 0.4517,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "hdpi-2x-dark-1600.png",
+      "size": [
+        3200,
+        2000
+      ],
+      "mean_luminance": 46.8,
+      "dominant_share": 0.6479,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "hdpi-2x-light-1600.png",
+      "size": [
+        3200,
+        2000
+      ],
+      "mean_luminance": 240.2,
+      "dominant_share": 0.6488,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "idle-dark-1100x850.png",
+      "size": [
+        1100,
+        850
+      ],
+      "mean_luminance": 45.2,
+      "dominant_share": 0.7128,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "idle-dark-1600x1000.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "mean_luminance": 44.3,
+      "dominant_share": 0.7954,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "idle-light-1100x850.png",
+      "size": [
+        1100,
+        850
+      ],
+      "mean_luminance": 241.9,
+      "dominant_share": 0.7129,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "idle-light-1600x1000.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "mean_luminance": 244.4,
+      "dominant_share": 0.7957,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "popover-shutdown-dark-1600.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "mean_luminance": 46.7,
+      "dominant_share": 0.631,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "popover-shutdown-light-1600.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "mean_luminance": 240.1,
+      "dominant_share": 0.6378,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "reduced-motion-dark-1600.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "mean_luminance": 46.8,
+      "dominant_share": 0.6462,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "reduced-motion-light-1600.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "mean_luminance": 240.2,
+      "dominant_share": 0.6471,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "review-gate-light-1600.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "mean_luminance": 177.3,
+      "dominant_share": 0.6608,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "state-ladder-dark-1600.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "mean_luminance": 44.3,
+      "dominant_share": 0.7954,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "state-ladder-light-1600.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "mean_luminance": 244.3,
+      "dominant_share": 0.7957,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "toast-wrap-dark-1600.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "mean_luminance": 47.0,
+      "dominant_share": 0.6107,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    },
+    {
+      "file": "toast-wrap-light-1600.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "mean_luminance": 239.9,
+      "dominant_share": 0.6183,
+      "polarity_ok": true,
+      "nonblank_ok": true
+    }
+  ],
+  "s08_compare": [
+    {
+      "file": "idle-light-1600x1000.png",
+      "mean_delta": 0.0,
+      "changed_pct": 0.0,
+      "ok": true
+    },
+    {
+      "file": "idle-light-1100x850.png",
+      "mean_delta": 0.0,
+      "changed_pct": 0.0,
+      "ok": true
+    },
+    {
+      "file": "idle-dark-1600x1000.png",
+      "mean_delta": 0.0,
+      "changed_pct": 0.0,
+      "ok": true
+    },
+    {
+      "file": "idle-dark-1100x850.png",
+      "mean_delta": 0.0,
+      "changed_pct": 0.0,
+      "ok": true
+    }
+  ],
+  "fail": []
+}

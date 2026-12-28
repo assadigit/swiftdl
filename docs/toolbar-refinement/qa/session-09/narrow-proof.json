@@ -1,0 +1,101 @@
+{
+  "runs": [
+    {
+      "theme": "light",
+      "w": 1100,
+      "rest": {
+        "squaresAll90": true,
+        "labelFontSize": "12px",
+        "labelLineHeight": "14.4px",
+        "lastRight": 1106,
+        "stripRight": 954.2,
+        "cutByContainer": true,
+        "scrollMax": 152
+      },
+      "end": {
+        "focus": "btn-q-folder",
+        "lastFullyInside": true,
+        "labelWidth": 78,
+        "labelRightInside": true,
+        "labelIntactText": "Open Folder",
+        "scrollLeft": 152,
+        "scrollMax": 152,
+        "clearVisible": true
+      },
+      "capture": "narrow-scrolled-end-light-1100.png"
+    },
+    {
+      "theme": "light",
+      "w": 820,
+      "rest": {
+        "squaresAll90": true,
+        "labelFontSize": "12px",
+        "labelLineHeight": "14.4px",
+        "lastRight": 1070,
+        "stripRight": 674.2,
+        "cutByContainer": true,
+        "scrollMax": 396
+      },
+      "end": {
+        "focus": "btn-q-folder",
+        "lastFullyInside": true,
+        "labelWidth": 78,
+        "labelRightInside": true,
+        "labelIntactText": "Open Folder",
+        "scrollLeft": 396,
+        "scrollMax": 396,
+        "clearVisible": true
+      },
+      "capture": "narrow-scrolled-end-light-820.png"
+    },
+    {
+      "theme": "dark",
+      "w": 1100,
+      "rest": {
+        "squaresAll90": true,
+        "labelFontSize": "12px",
+        "labelLineHeight": "14.4px",
+        "lastRight": 1106,
+        "stripRight": 954.2,
+        "cutByContainer": true,
+        "scrollMax": 152
+      },
+      "end": {
+        "focus": "btn-q-folder",
+        "lastFullyInside": true,
+        "labelWidth": 78,
+        "labelRightInside": true,
+        "labelIntactText": "Open Folder",
+        "scrollLeft": 152,
+        "scrollMax": 152,
+        "clearVisible": true
+      },
+      "capture": "narrow-scrolled-end-dark-1100.png"
+    },
+    {
+      "theme": "dark",
+      "w": 820,
+      "rest": {
+        "squaresAll90": true,
+        "labelFontSize": "12px",
+        "labelLineHeight": "14.4px",
+        "lastRight": 1070,
+        "stripRight": 674.2,
+        "cutByContainer": true,
+        "scrollMax": 396
+      },
+      "end": {
+        "focus": "btn-q-folder",
+        "lastFullyInside": true,
+        "labelWidth": 78,
+        "labelRightInside": true,
+        "labelIntactText": "Open Folder",
+        "scrollLeft": 396,
+        "scrollMax": 396,
+        "clearVisible": true
+      },
+      "capture": "narrow-scrolled-end-dark-820.png"
+    }
+  ],
+  "fail": []
+}

@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "# Session 09 — Final Acceptance Review: `active-light-1100x850.png`\n\n## Fidelity Scores\n\n| # | Category | Score | Notes |\n|---|----------|-------|-------|\n| 1 | Eight square actions, locked order, icon-above-label | 10 | New Download → Start Queue → Pause Queue → Resume Queue → Scheduler → Speed Limiter → After Downloads (scrolled) — order correct; labels intact |\n| 2 | New Download sole filled emerald | 10 | Only filled button; emerald tile with white icon/label; others neutral |\n| 3 | Neutral surfaces, borders/shadows, dimensions | 9 | Consistent 90-px squares, radius, subtle borders; Resume Queue's icon tint is the state styling, acceptable |\n| 4 | Clear List separate + quieter | 10 | Small quiet chip on elevated surface, thin divider before it, never a ninth square |\n| 5 | Title + four-state indicator (Downloading) | 10 | Emerald dot + \"Downloading · 2 active · 1 waiting\"; search and window controls present |\n| 6 | Theme independence | n/a (light run) | Judged in dark captures |\n| 7 | Horizontal scroll at 1100, labels intact, Clear List visible | 9 | After Downloads is intentionally clipped under the soft edge shade (accepted affordance, item e); scroll cue clear; Clear List pinned and fully visible |\n| 8 | Disabled squares' greyed reading | n/a | Queue squares correctly ENABLED in this active capture; no disabled states visible |\n| 9 | No regressions elsewhere | 10 | Sidebar, rows, icon family (ISO/MP4/MSI/FLAC/GZ/PDF/ZIP/EXE/MP3 artwork), Network card, watermark all unchanged |\n| 10 | No overflow/misalignment | 9 | Frame clean; strip scroll is by design; nothing spills the viewport |\n\n**Overall: 9.5 / 10**\n\n## Deviations\n\n**Critical:** none.\n**Major:** none.\n**Minor:**\n1. **~(905–940, 62–155)** — After Downloads square clipped mid-label (\"A… / Down…\") under the faded edge. This is the accepted scroll affordance at constrained width and the scroll cue is unmistakable; no correction required. Flagged only to confirm it's the affordance, not a clipping bug — the glyph and partial label confirm the button exists, and a one-tick scroll reveals it fully.\n2. **~(618–676)** — Resume Queue's teal-tinted glyph is slightly more chromatic than the other neutral squares. Within the accepted state styling; cosmetic only.\n\n## Corrections\nNone required. If the team wants polish beyond the spec: ensure the horizontal scroll snaps so a partial After Downloads is never the resting position (optional, not mandated by any locked decision).\n\n## What is correct\n- Locked eight-action composition and order; 90-px squares, radius, icon-over-label.\n- New Download as the only filled emerald action.\n- Thin divider + quiet Clear List chip, pinned at every width.\n- Emerald Downloading indicator with active/waiting counts.\n- Queue squares enabled, active rows with striped emerald progress bars, paused amber, failed red — power-state color families untouched.\n- File-type icon family, Network card, watermark, sidebar — no regressions.\n\n## Confidence\nHigh (~95%). Only visible surfaces compared; no functional inference.\n\n## Verdict: **PASS**\n\nThe assembled whole faithfully follows the approved concept at the constrained width; nothing regressed and no drift into generic interpretation.",
+        "reasoning_content": "Narrow width 1100: the After Downloads square is clipped mid-way — the horizontal scroll affordance with soft edge shade. Clear List visible pinned at right. But wait — \"Clear List visible at every width\" — yes it's visible. But \"no overflow\" — the scroll affordance is expected (e). The strip shows After Downloads partially clipped behind Clear List, with the faded edge — that's the scroll affordance. Also Open Folder? The locked order ends Open Folder after After Downloads — but at 1100px the strip scrolled; After Downloads is clipped showing \"A... Down...\" partially. Concern: Clear List sits at far end behind thin divider — in capture there's a divider line and Clear List chip. Actually the After Downloads square is clipped — but Clear List is pinned beyond it, visible. Is the divider visible? There's a vertical line before Clear List region at ~x915. Looks OK.\n\nCheck the order visible: New Download, Start, Pause, Resume, Scheduler, Speed Limiter, After Downloads (clipped). Good.\n\nIndicator: \"Downloading · 2 active · 1 waiting\" with emerald dot. Good.\n\nQueue squares enabled. Minor: Active states color, error row red etc fine.\n\nPotential issues: the clipped After Downloads square partially overlaps/nearly touches Clear List chip — the chip sits on elevated surface at x~940-1077, and the clipped square's edge shade at x~910-940. The faded edge over After Downloads square makes the \"A / Down\" label barely readable — that's the scroll affordance, acceptable. Minor.\n\nScore high: PASS.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798426824,
+  "id": "20261228105959bc1ca83e0e064684",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261228105959bc1ca83e0e064684",
+  "usage": {
+    "completion_tokens": 1094,
+    "completion_tokens_details": {
+      "reasoning_tokens": 336
+    },
+    "prompt_tokens": 2502,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 3596
+  }
+}

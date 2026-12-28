@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "# Session 09 — Final Acceptance: Active Dark @ 1100px (active-dark-1100x850.png)\n\n## Scores\n\n| # | Category | Score |\n|---|----------|-------|\n| 1 | Eight square actions, locked order, icon-above-label, readable labels | 8/10 |\n| 2 | New Download sole filled emerald | 10/10 |\n| 3 | Neutral subtle surfaces, consistent dimensions/spacing | 9/10 |\n| 4 | Clear List separate + quieter, divider, never a ninth square | 9/10 |\n| 5 | Title + four-state indicator (Downloading: emerald dot) | 10/10 |\n| 6 | Dark independently tuned (not an inversion) | 9/10 |\n| 7 | Horizontal scrolling at narrow width, labels intact, Clear List visible | 8/10 |\n| 8 | Disabled squares' greyed-out reading | 10/10 |\n| 9 | No regressions to sidebar/list/Network card/empty state | 10/10 |\n| 10 | No overflow or misalignment | 9/10 |\n| — | **Overall** | **9.0/10** |\n\n## Deviations\n\n| Severity | Region / coordinates | Finding |\n|----------|---------------------|---------|\n| **Major** | Toolbar far right, ~x 917–955, y 62–155 | The eighth square (After Downloads) is clipped mid-scroll at the scroll boundary — its label reads \"A / Dow\" cut by the container edge. Per the locked rule, **labels must remain intact during horizontal scroll**. The strip's soft edge shade is the established affordance (noted, expected), but here the clipping occurs *before* any user scroll, at rest, with Open Folder not yet revealed. The faded label is partially readable but not \"intact.\" |\n| **Minor** | ~x 880–955, y 62–155 | Speed Limiter / After Downloads squares sit slightly tighter to the scroll edge than the uniform gap rhythm elsewhere (gap between Scheduler→Speed Limiter→After Downloads reads marginally narrower than Start→Pause→Resume). Not measurable as broken, but a rhythm inconsistency at narrow width. |\n| **Minor** | ~x 500–520, y 438 | The 403 error message truncates with \"(link ma…)\" — acceptable ellipsis behavior, but confirm truncation is intentional and accessible (title/tooltip) rather than a clipping bug. |\n\nNote: Resume Queue correctly shows enabled+greyed reading? No — in this active capture the queue squares read enabled (correct per (d)); the Pause Queue surface is appropriately the active control. Start Queue shows a greyed tone while 2 downloads are active — per (d) the squares should read *enabled* in active captures; Start Queue's dimmed glyph/label (~x 420–465) reads slightly inert relative to Pause. If Start is genuinely disabled (nothing paused to start), the accepted \"present card, dimmed content\" treatment applies — this is consistent with established behavior, so not flagged as a deviation, but verify the disabled-set logic is state-correct rather than static.\n\n## Concrete corrections\n\n1. **Fix the resting clip of After Downloads**: reserve enough initial scroll offset (or reduce inter-square gap by 2–4 px at constrained widths) so the eighth square's label is fully rendered before scrolling, or ensure the scroll container's initial position hides whole tiles rather than slicing one. Alternative: allow the edge shade to cover a *complete* hidden tile instead of a half-exposed one.\n2. Even out the trailing gap rhythm at narrow width.\n3. Add tooltip/title to the truncated error string if not already present.\n\n## What is already correct\n\n- New Download is the sole filled emerald square, correct radius, 32 px glyph over two-line label — textbook.\n- Indicator: \"Downloading · 2 active · 1 waiting\" with emerald dot, correct compact reading next to title.\n- Clear List is the quiet elevated chip behind the divider — never a ninth square.\n- Dark theme reads on its own terms: warm dark row surfaces, emerald/amber/red state colors correct (Paused amber, error red #DC4949 family, percent greens).\n- Row icon family renders as the glossy dimensional artwork (ISO, MP4, MSI, FLAC, GZ, PDF, ZIP, EXE, MP3) with correct per-type glyphs.\n- Progress bars, sidebar counts, Network card (25.8 MB/s, No limit) all intact; watermark present.\n- Queue squares appropriately enabled at active state; Scrollbar/misalignment: none.\n\n## Confidence\nHigh (~92%) — single capture; clipping judgment is visual only, no DOM inspection.\n\n## Verdict: **NEEDS-REVISION** (single Major)\n\nThe Major is narrow and localized: the After Downloads label must not be sliced at rest at 1100 px. Everything else — composition, power-state colors, two-theme tuning, disabled treatment, Clear List placement, indicator semantics — matches the locked spec. Fix the resting clip and re-capture; no regression risk expected elsewhere.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798426848,
+  "id": "2026122811002430d7281b78114184",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026122811002430d7281b78114184",
+  "usage": {
+    "completion_tokens": 1083,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 2492,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 3575
+  }
+}

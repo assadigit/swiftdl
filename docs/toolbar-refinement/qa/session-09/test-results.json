@@ -1,0 +1,367 @@
+{
+  "runtime": [
+    {
+      "ok": true,
+      "label": "A light@1600: eight equal 90x90 squares in place",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1600: the 32 px icon box",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1600: the strip scrolls exactly at the narrow width (scrolls=false)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1600: Clear List pinned visible, outside the strip",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1600: no body-level overflow",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1600: the locked label order intact",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1100: eight equal 90x90 squares in place",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1100: the 32 px icon box",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1100: the strip scrolls exactly at the narrow width (scrolls=true)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1100: Clear List pinned visible, outside the strip",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1100: no body-level overflow",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1100: the locked label order intact",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1600: eight equal 90x90 squares in place",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1600: the 32 px icon box",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1600: the strip scrolls exactly at the narrow width (scrolls=false)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1600: Clear List pinned visible, outside the strip",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1600: no body-level overflow",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1600: the locked label order intact",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1100: eight equal 90x90 squares in place",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1100: the 32 px icon box",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1100: the strip scrolls exactly at the narrow width (scrolls=true)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1100: Clear List pinned visible, outside the strip",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1100: no body-level overflow",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1100: the locked label order intact",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light: the disabled card stays present (no ghost opacity)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light: the disabled content dims (art .5)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light: the idle fixture reads Idle (Z\n            Idle)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light: the active fixture reads Downloading (Z\n            Downloading)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light: the user-paused fixture reads Paused (Z\n            Paused)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark: the disabled card stays present (no ghost opacity)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark: the disabled content dims (art .5)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark: the idle fixture reads Idle (Z\n            Idle)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark: the active fixture reads Downloading (Z\n            Downloading)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark: the user-paused fixture reads Paused (Z\n            Paused)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A Tab order: Clear List right after Open Folder",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A Open Folder invokes open_default_folder with no argument (nothing to inject)",
+      "extra": "[{\"c\":\"open_default_folder\"}]"
+    },
+    {
+      "ok": true,
+      "label": "A Open Folder resolves the configured directory (the guarded command answers itself)",
+      "extra": "\"C:\\\\Users\\\\you\\\\Downloads\""
+    },
+    {
+      "ok": true,
+      "label": "A the seeded boot payload restores the limit (the one source of truth)",
+      "extra": "speedLimitKib=5120"
+    },
+    {
+      "ok": true,
+      "label": "A the toolbar square carries the active limit in its tooltip",
+      "extra": "Speed limiter — ≤ 5.00 MB/s"
+    },
+    {
+      "ok": true,
+      "label": "B blocked: the tiny download completes under the blocker",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "B blocked: the paused download blocks the fire — armed, nothing fired",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "B clean: the terminal batch fires exactly once (the mocked native action)",
+      "extra": "[\"shutdown\"]"
+    },
+    {
+      "ok": true,
+      "label": "B clean: the ONE-SHOT selection resets to Off (nothing)",
+      "extra": "nothing"
+    },
+    {
+      "ok": true,
+      "label": "B clean: the later batch completes after the reset",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "B clean: NO repeat firing after the later batch",
+      "extra": "[\"shutdown\"]"
+    }
+  ],
+  "captures": [
+    "idle-light-1600x1000.png",
+    "active-light-1600x1000.png",
+    "idle-light-1100x850.png",
+    "active-light-1100x850.png",
+    "idle-dark-1600x1000.png",
+    "active-dark-1600x1000.png",
+    "idle-dark-1100x850.png",
+    "active-dark-1100x850.png",
+    "active-light-1366x850.png",
+    "active-light-820x600.png",
+    "active-dark-1366x850.png",
+    "active-dark-820x600.png",
+    "hdpi-2x-light-1600.png",
+    "hdpi-2x-dark-1600.png",
+    "after-shutdown-light-1600.png",
+    "after-standby-light-1600.png",
+    "popover-shutdown-light-1600.png",
+    "after-shutdown-dark-1600.png",
+    "after-standby-dark-1600.png",
+    "popover-shutdown-dark-1600.png",
+    "countdown-light-1600.png",
+    "review-gate-light-1600.png",
+    "blocked-armed-light-1600.png",
+    "armed-rings-light-1600.png",
+    "armed-rings-dark-1600.png",
+    "state-ladder-light-1600.png",
+    "state-ladder-dark-1600.png",
+    "toast-wrap-light-1600.png",
+    "toast-wrap-dark-1600.png",
+    "focus-ring-light-820.png",
+    "filetypes-light-1600.png",
+    "filetypes-dark-1600.png",
+    "reduced-motion-light-1600.png",
+    "reduced-motion-dark-1600.png"
+  ],
+  "geometry": [
+    {
+      "theme": "light",
+      "w": 1600,
+      "n": 8,
+      "squaresOK": true,
+      "art": 32,
+      "scrolls": false,
+      "clearVisible": true,
+      "clearOutside": true,
+      "bodyOverflowX": false,
+      "labels": [
+        "New Download",
+        "Start Queue",
+        "Pause Queue",
+        "Resume Queue",
+        "Scheduler",
+        "Speed Limiter",
+        "After Downloads",
+        "Open Folder"
+      ]
+    },
+    {
+      "theme": "light",
+      "w": 1100,
+      "n": 8,
+      "squaresOK": true,
+      "art": 32,
+      "scrolls": true,
+      "clearVisible": true,
+      "clearOutside": true,
+      "bodyOverflowX": false,
+      "labels": [
+        "New Download",
+        "Start Queue",
+        "Pause Queue",
+        "Resume Queue",
+        "Scheduler",
+        "Speed Limiter",
+        "After Downloads",
+        "Open Folder"
+      ]
+    },
+    {
+      "theme": "dark",
+      "w": 1600,
+      "n": 8,
+      "squaresOK": true,
+      "art": 32,
+      "scrolls": false,
+      "clearVisible": true,
+      "clearOutside": true,
+      "bodyOverflowX": false,
+      "labels": [
+        "New Download",
+        "Start Queue",
+        "Pause Queue",
+        "Resume Queue",
+        "Scheduler",
+        "Speed Limiter",
+        "After Downloads",
+        "Open Folder"
+      ]
+    },
+    {
+      "theme": "dark",
+      "w": 1100,
+      "n": 8,
+      "squaresOK": true,
+      "art": 32,
+      "scrolls": true,
+      "clearVisible": true,
+      "clearOutside": true,
+      "bodyOverflowX": false,
+      "labels": [
+        "New Download",
+        "Start Queue",
+        "Pause Queue",
+        "Resume Queue",
+        "Scheduler",
+        "Speed Limiter",
+        "After Downloads",
+        "Open Folder"
+      ]
+    }
+  ],
+  "course": {},
+  "power": {
+    "blocked": {
+      "whenDone": "shutdown",
+      "fires": 0
+    },
+    "clean": {
+      "fires": [
+        "shutdown"
+      ],
+      "whenDoneAfter": "nothing"
+    }
+  },
+  "notes": [
+    "Power actions verified through the preview's mirrored when-done course ONLY (window.__afterFires). No OS sleep/shutdown was executed on any machine in this session — the native half is power.rs's own tested behavior (cargo: 17 focused shutdown-course tests green this session)."
+  ]
+}
