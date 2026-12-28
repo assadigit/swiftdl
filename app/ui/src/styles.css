@@ -78,6 +78,13 @@
      the VLM gate's round-1 finding, both themes). Quiet stays quiet: a
      hairline at 2:1, never a bar. */
   --t-sep-ink: rgba(116, 122, 114, .55);
+  /* Toolbar-refinement Session 08: the disabled content grade — the greyed-
+     out step of the toolbar squares'/chip's re-cut disabled ladder. The
+     app's --faint value on the white card (4.3:1): clearly a notch under
+     the enabled label (7.5:1), clearly readable — MASTER-SPEC's "readable
+     contrast and a clear disabled affordance", inactive-component text
+     being exempt from the 4.5:1 minimum. */
+  --t-dim-ink: #747A72;
   /* The strip's scroll-edge shade (Session 07, continuing Session 03's
      affordance): the mask alone is invisible when only background sits at
      the edge — a soft inset shade guarantees the edge reads regardless. */
@@ -141,6 +148,10 @@
      independently for dark (the same ≈2:1 divider reading on #2B2B2B, a
      deeper edge shade for the darker backdrop). */
   --t-sep-ink: rgba(255, 255, 255, .22);
+  /* Session 08: the disabled content grade, tuned independently for dark
+     (#8B8B8B on #303030 = 3.9:1, a notch under the enabled 5.5:1) — not an
+     inversion of the light value. */
+  --t-dim-ink: #8B8B8B;
   --t-edge: rgba(0, 0, 0, .5);
   --shadow-pop: 0 0 0 1px rgba(236, 236, 236, .09), 0 8px 24px rgba(0, 0, 0, .45), 0 24px 64px -12px rgba(0, 0, 0, .6);
   --kbd-bg: rgba(236, 236, 236, .07);
@@ -376,14 +387,37 @@ kbd {
   box-shadow: 0 0 0 1px var(--border-2), 0 1px 2px var(--t-lift);
   transition: background .08s, box-shadow .08s, transform .05s;
 }
-.t-art { width: 30px; height: 30px; flex: none; }
+/* Toolbar-refinement Session 08 (the carried Sessions 03/05 residual:
+   the authored silhouettes' internal detail sits at legibility's edge at
+   30 px): the icon box moves to 32 px — still inside MASTER-SPEC's locked
+   28–34 band, one step closer to the approved concept's icon-to-square
+   proportion (the concept's ~112 px squares carry ~44 px art ≈ 36% of the
+   square; 32/90 ≈ 36%). Content stack: 32 art + 6 gap + 29 label band =
+   67 px inside the 90 px square — verified in the Session 08 QA at every
+   width. */
+.t-art { width: 32px; height: 32px; flex: none; }
 /* Labels ride a fixed two-line band so one-line and two-line names share
    the same baseline center (MASTER-SPEC: consistent line-height and
    baseline; long labels wrap to two lines, no width expansion). */
 .t-label { max-width: 100%; min-height: 29px; display: grid; place-items: center; text-align: center; font-size: 12px; font-weight: 600; line-height: 1.2; }
 .t-btn:not(:disabled):hover { background: var(--hover); box-shadow: 0 0 0 1px var(--faint), 0 1px 2px var(--t-lift); }
 .t-btn:not(:disabled):active { background: var(--active); transform: translateY(1px); box-shadow: 0 0 0 1px var(--border-2), inset 0 1px 2px var(--t-lift); }
-.t-btn:disabled { opacity: .55; }
+/* Toolbar-refinement Session 08 (the Sessions 03/04 gate-carried disabled
+   residual, re-measured before this change: the whole-element .55 opacity
+   read 2.56:1 light / 2.70:1 dark on the label, and the dimmed card
+   dissolved into the panel at a measured 1.03:1 / 1.04:1 — "almost a
+   third visual class", the Session 04 VLM's words). The disabled
+   affordance is re-cut to the standard greyed-out reading: the CARD stays
+   fully present (elev surface + hairline ring, lift shadow dropped) while
+   only the CONTENT dims — the art to .5 opacity, the label to the new
+   --t-dim-ink grade (light #747A72 = 4.3:1 on the white card, dark
+   #8B8B8B = 3.9:1 on #303030 — clearly a notch under the enabled 7.5:1 /
+   5.5:1, clearly readable, both themes tuned independently). Disabled is
+   exempt from the 4.5:1 text minimum (WCAG 1.4.3 inactive components);
+   MASTER-SPEC's own bar — "readable contrast AND a clear disabled
+   affordance" — is what these numbers carry. */
+.t-btn:disabled { color: var(--t-dim-ink); box-shadow: 0 0 0 1px var(--border-2); }
+.t-btn:disabled .t-art { opacity: .5; }
 .t-btn:disabled:hover { background: var(--elev); }
 .t-btn:focus-visible { outline-offset: 2px; }
 /* New Download — the one filled emerald primary (DECISIONS): the app's
@@ -436,6 +470,26 @@ kbd {
 .t-btn.t-after-standby { color: var(--amber); box-shadow: 0 0 0 1px color-mix(in srgb, var(--amber) 45%, transparent), 0 1px 2px var(--t-lift); }
 .t-btn.t-after-standby:not(:disabled):hover { background: var(--hover); box-shadow: 0 0 0 1px color-mix(in srgb, var(--amber) 60%, transparent), 0 1px 2px var(--t-lift); }
 .t-btn.t-after-standby:not(:disabled):active { background: var(--active); }
+/* Toolbar-refinement Session 08 (the Sessions 04–06 carried dark residual:
+   the armed rings' legibility margin on graphite "acceptable but thin at a
+   glance"). Measured before this change — the rings' effective edge
+   contrast against their own card: slate 2.78:1, amber 2.37:1, red 2.04:1
+   on #303030. The dark theme alone takes one uniform +10-point step on the
+   color-mix percentages (45→55, 60→70 — hover pairs +10 the same way),
+   which preserves the Session 05 balance (slate reads ~1.33× the amber mix
+   for equal perceptual weight) and lifts every ring a notch: slate ≈3.0:1,
+   amber ≈2.85:1, red ≈2.4:1 — still a hairline tint, never a fill, and the
+   label/artwork colors (which already clear 4.5:1) stay the primary state
+   cue. The light theme's approved mixes are untouched (its rings passed
+   every VLM round 03–07 unchanged). */
+:root[data-theme="dark"] .t-btn.t-on { box-shadow: 0 0 0 1px color-mix(in srgb, var(--amber) 55%, transparent), 0 1px 2px var(--t-lift); }
+:root[data-theme="dark"] .t-btn.t-on:not(:disabled):hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--amber) 65%, transparent), 0 1px 2px var(--t-lift); }
+:root[data-theme="dark"] .t-btn.t-sched { box-shadow: 0 0 0 1px color-mix(in srgb, var(--q-waiting) 70%, transparent), 0 1px 2px var(--t-lift); }
+:root[data-theme="dark"] .t-btn.t-sched:not(:disabled):hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--q-waiting) 80%, transparent), 0 1px 2px var(--t-lift); }
+:root[data-theme="dark"] .t-btn.t-after-shutdown { box-shadow: 0 0 0 1px color-mix(in srgb, var(--red) 55%, transparent), 0 1px 2px var(--t-lift); }
+:root[data-theme="dark"] .t-btn.t-after-shutdown:not(:disabled):hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--red) 65%, transparent), 0 1px 2px var(--t-lift); }
+:root[data-theme="dark"] .t-btn.t-after-standby { box-shadow: 0 0 0 1px color-mix(in srgb, var(--amber) 55%, transparent), 0 1px 2px var(--t-lift); }
+:root[data-theme="dark"] .t-btn.t-after-standby:not(:disabled):hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--amber) 65%, transparent), 0 1px 2px var(--t-lift); }
 /* Clear List — separate and quieter (DECISIONS): a small quiet chip after
    a thin divider, outside the square set. The chip rides the same elev
    surface as the squares (the dark-theme VLM round's find: on the flat
@@ -454,8 +508,12 @@ kbd {
 .t-clear-art { width: 16px; height: 16px; flex: none; }
 .t-clear:not(:disabled):hover { background: var(--hover); color: var(--text-2); box-shadow: inset 0 0 0 1px var(--faint); }
 .t-clear:not(:disabled):active { background: var(--active); color: var(--text-2); }
-.t-clear:disabled { opacity: .55; }
-.t-clear:disabled:hover { background: var(--elev); color: var(--muted); }
+/* Session 08: the chip rides the same re-cut disabled ladder — present
+   elev chip, content dimmed (the art to .5, the label to --t-dim-ink),
+   never a ghost chip. */
+.t-clear:disabled { color: var(--t-dim-ink); }
+.t-clear:disabled .t-clear-art { opacity: .5; }
+.t-clear:disabled:hover { background: var(--elev); }
 @media (prefers-reduced-motion: reduce) { .t-btn, .t-clear { transition: none; } .t-btn:not(:disabled):active { transform: none; } }
 /* The aggregate status (spec §3.2): one quiet line — a state mark and the
    word, then the counts. The line is the flexible piece of the group:
@@ -1441,7 +1499,20 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 .toast .t-ic { color: var(--accent-text); display: grid; place-items: center; }
 .toast .t-ic.ok { color: var(--green); }
 .toast .t-ic.err { color: var(--red); }
-.toast span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Session 08 (the residual carried from Sessions 06–07 with the
+   measurement evidence — the long honest error copy ellipsized: the
+   uncreatable-folder toast measured 802px of text in a 172px span,
+   "could not create t…"). Two things measured before this fix: the old
+   single-line clamp truncated the copy, AND the shared `.toast span`
+   rule gave the ICON span flex: 1 too — the pill split its row between
+   the icon and the text, squeezing long copy to half the pill (the
+   Sessions 06-07 measurement's "flex: 1 splits the pill" note). The
+   icon now pins to its own content (flex: none) and the text takes the
+   REMAINDER: the pill keeps its max-width, the copy wraps to a natural
+   full-width fill (overflow-wrap: break-word breaks only what does not
+   fit), and nothing truncates. */
+.toast .t-ic { flex: none; }
+.toast span { flex: 1; min-width: 0; overflow-wrap: break-word; }
 
 /* (the paste prompt, D) The non-modal offer for links pasted anywhere
    outside an editable field: a small fixed card over the toasts' corner,

@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "# Review — idle-dark-1100x850.png (Dark theme, idle/empty, narrow width)\n\n## Category Scores\n\n| # | Category | Score | Notes |\n|---|----------|-------|-------|\n| 1 | Eight squares, locked order, icon-above-label | 9/10 | Order correct: New Download → Start → Pause → Resume → Scheduler → Speed Limiter → After Downloads (partially scrolled). Icon-above-label hierarchy intact, labels readable. After Downloads clipped at the scroll edge is the scroll affordance, not truncation. |\n| 2 | New Download sole filled emerald | 10/10 | Only filled surface in the strip; dark-theme emerald reads correctly on its own terms. |\n| 3 | Subtle neutral surfaces, restrained borders/shadows | 9/10 | Elevated card surfaces with hairline rings; no heavy fills; consistent 90px geometry and even spacing. |\n| 4 | Clear List separate and quieter | 9/10 | Small quiet chip at far end (x≈985–1075), visibly lower-key than the squares; never a ninth square. Thin divider is subtle — verify it renders distinctly against the dark panel (Minor). |\n| 5 | Title + four-state indicator | 10/10 | \"Zzz Idle\" with muted grey reading beside \"All downloads\" — correct Idle state, honest no-work copy per note (c). |\n| 6 | Dark theme independently tuned | 9/10 | Surfaces/borders read as designed-for-dark, not an inversion; disabled queue squares use this session's re-cut greyed-content-on-present-card reading — icons dimmed, labels muted-but-legible (Start/Pause/Resume at x≈385–680). |\n| 7 | Horizontal scroll at narrow width, Clear List visible | 9/10 | Strip scrolls; After Downloads partially revealed with can-r edge affordance; Clear List fully visible. No clipped-in-place labels. |\n| 8 | Disabled squares: inert-but-present | 9/10 | Cards fully present with rings; content greyed; labels readable at a glance — the washed-out ghost-square problem is resolved in dark. |\n| 9 | No regressions (sidebar, list, Network, empty state) | 10/10 | Sidebar, Types, Network card (\"No limit / 0 B/s / Idle\"), empty-state hero and its own CTA all untouched; watermark present. |\n| 10 | No overflow / misalignment | 10/10 | Clean frame; toolbar contained; nothing bleeds into the list panel. |\n\n**Overall: 9.2 / 10**\n\n## Deviations\n\n| Severity | Item | Region |\n|----------|------|--------|\n| Minor | Thin divider before Clear List is very faint against the dark panel — confirm it's a visible hairline, not just whitespace | x≈960–980, y≈60–160 |\n| Minor | After Downloads square reveals only ~45px at rest at 1100px; acceptable scroll behavior, but consider nudging scroll-rest offset so a slightly larger sliver (icon + partial label) affords discoverability | x≈915–960, y≈62–158 |\n\nNone Critical or Major. No gate-relevant mismatches.\n\n## Corrections\n1. Bump divider contrast one step in dark (hairline ink, not decorative whitespace).\n2. Optionally set initial scroll-rest to reveal ~60–70px of After Downloads at 1100px.\n\n## Already correct\nLocked order and geometry; sole emerald New Download; icon-above-label hierarchy; this session's disabled reading (present card, dimmed content, readable labels); Idle indicator copy/state; dark-tuned surfaces; scroll with Clear List always visible; no regressions; no overflow.\n\n## Confidence\nHigh (~92%) — single-frame static capture; interactivity (tooltips, focus ring, popover) not verifiable from appearance, per instructions.\n\n## Verdict: **PASS**\nNo major mismatch, no overflow, dark theme approved independently. Carry the two Minor notes forward to Session 09.",
+        "reasoning_content": "Dark idle at 1100px. Toolbar shows scroll: After Downloads square partially clipped at right (~x=915-960, showing \"A... Down...\" clipped inside the square, not just scrolled off). Actually horizontal scrolling is expected; the square is cut by the scroll edge — is that acceptable? Spec says scrolls horizontally with labels intact; visible portion is clipped but scrolling implies partial visibility is okay; Clear List visible. Labels of visible squares intact. New Download emerald, sole filled. Queue squares disabled: greyed icons/labels on present cards — check: Start/Pause/Resume show muted icons and labels on visible cards. Good. Indicator: \"Zzz Idle\" muted grey — matches Idle. Divider before Clear List — appears there's a gap; hard to tell thin divider visible. No regression visible. After Downloads square clipped at scroll edge — label partially visible; acceptable as scroll affordance, note minor.\n\nScores ~9s. Verdict PASS.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798422066,
+  "id": "202612280940444a1653207f2c4438",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612280940444a1653207f2c4438",
+  "usage": {
+    "completion_tokens": 1052,
+    "completion_tokens_details": {
+      "reasoning_tokens": 198
+    },
+    "prompt_tokens": 2656,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 3708
+  }
+}

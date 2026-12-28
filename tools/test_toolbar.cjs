@@ -103,7 +103,10 @@ n(size && +size[1] >= 88 && +size[1] <= 92, `the square size is 88–92 px (foun
 n(radius && +radius[1] >= 9 && +radius[1] <= 11, `the radius is 9–11 px (found ${radius && radius[1]})`);
 n(/\.t-btn \{[^}]*width: var\(--t-size\); height: var\(--t-size\);[^}]*border-radius: var\(--t-radius\);/s.test(css),
   "all eight squares share the one --t-size/--t-radius geometry (parity by construction)");
-n(/\.t-art \{ width: 30px; height: 30px;/.test(css), "the icon box sits in the 28–34 px band (30 px)");
+// Session 08 (visual refinement): the icon box moves to the 32 px step of the
+// locked 28–34 band — toward the concept's icon-to-square proportion (the
+// Sessions 03/05 carried micro-detail residual). Supersedes the 30 px pin.
+n(/\.t-art \{ width: 32px; height: 32px;/.test(css), "the icon box sits in the 28–34 px band (32 px — Session 08, within the band)");
 n(/\.t-label \{[^}]*font-size: 12px;[^}]*line-height: 1\.2;/s.test(css) || /\.t-label \{[^}]*min-height: 29px;/s.test(css),
   "labels are 12 px on a fixed two-line band (12–13 px band, consistent baseline)");
 n(/\.t-label \{[^}]*min-height: 29px;[^}]*display: grid; place-items: center;/s.test(css) || /\.t-label \{[^}]*display: grid; place-items: center;[^}]*min-height: 29px;/s.test(css),
@@ -113,7 +116,16 @@ n(/\.t-strip \{[^}]*overflow-x: auto;[^}]*flex: 1 1 auto;/s.test(css) || /\.t-st
 n(!/\.t-strip \{[^}]*flex-wrap/s.test(css), "the strip never wraps");
 n(css.includes(".t-gap { width: 20px; flex: none; }"), "grouping rides 20px spacers (10+20+10 = the concept's ~40px group break)");
 n(/\.t-strip \{[^}]*gap: 10px;/.test(css), "the intra-group rhythm is 10px (the 8–12 band)");
-n(/\.t-btn:disabled \{ opacity: \.55; \}/.test(css), "disabled squares stay discoverable (the established .55 floor)");
+// Session 08 supersedes the whole-element `.55` opacity (the Sessions 03/04
+// gate-carried residual, re-measured at 2.56:1/2.70:1 label contrast with the
+// dimmed card dissolving into the panel at 1.03:1/1.04:1): the disabled
+// affordance is the standard greyed-out reading — the CARD stays present
+// (elev surface + hairline ring, lift dropped), only the CONTENT dims.
+n(/\.t-btn:disabled \{ color: var\(--t-dim-ink\); box-shadow: 0 0 0 1px var\(--border-2\); \}/.test(css),
+  "disabled squares keep the present card (Session 08's re-cut: ring, no lift — never a ghost square)");
+n(/\.t-btn:disabled \.t-art \{ opacity: \.5; \}/.test(css), "disabled squares dim their content (art .5)");
+n(css.includes("--t-dim-ink: #747A72;") && css.includes("--t-dim-ink: #8B8B8B;"),
+  "the disabled content grade is tuned per theme (light 4.3:1 / dark 3.9:1 on their cards)");
 n(/\.t-btn:not\(:disabled\):hover \{ background: var\(--hover\);/.test(css), "hover is one small surface step");
 n(/\.t-btn:not\(:disabled\):active \{ background: var\(--active\); transform: translateY\(1px\);/.test(css), "pressed reads a step lower/darker");
 n(/\.t-btn:focus-visible \{ outline-offset: 2px; \}/.test(css), "keyboard focus gets a high-contrast ring outside the square");

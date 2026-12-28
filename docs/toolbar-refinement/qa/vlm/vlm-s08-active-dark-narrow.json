@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "# Session 08 Review — active-dark-1100x850.png (Dark theme, narrow width, Downloading state)\n\n## Category Scores\n\n| # | Category | Score | Notes |\n|---|----------|-------|-------|\n| 1 | Eight squares, locked order, icon-above-label, readable labels | 9 | Visible squares (New Download → Speed Limiter, plus After Downloads peeking) in correct order; icon-above-label hierarchy consistent; labels 12–13 px readable. After Downloads is mid-clip at the scroll edge (see note). |\n| 2 | New Download sole filled emerald | 10 | Only emerald-filled square in the strip (~x255–345); matches approved concept proportion. |\n| 3 | Subtle neutral surfaces, restrained borders/shadows, consistency | 9 | Dark squares read as elevated neutral cards with hairline rings; equal dimensions and spacing; no heavy shadows. |\n| 4 | Clear List separate and quieter, divider, never a ninth square | 9 | Quiet chip at far right (~x985–1065) on elevated surface, visually quieter and clearly separated from the squares; consistent with the reconciled reading. |\n| 5 | Title + four-state indicator | 10 | \"Downloading\" with emerald dot and count copy beside \"All downloads\" title — correct active reading. |\n| 6 | Dark theme independently tuned; armed rings as hairline tints | 8 | Surfaces read on their own terms (not an inversion). Armed rings on Scheduler/Speed Limiter appear as subtle hairline tints at this scale; the tint step is hard to fully assess at 1100 px but nothing reads as a fill or fill-like wash. |\n| 7 | Horizontal scrolling at narrow width, labels intact, Clear List visible | 8 | Strip scrolls; the right edge shade (can-r) is present as the scroll affordance and Clear List remains fully visible. After Downloads is clipped mid-square — as a scroll cue this is acceptable, but its label (\"A Down…\") is partially clipped rather than fully hidden with a clean edge; Minor. |\n| 8 | Disabled squares greyed-content-on-present-card | n/a | Active state — queue squares correctly enabled; no disabled squares to judge in this capture (covered by idle captures). |\n| 9 | No regressions (sidebar, list, rows, Network card) | 10 | Sidebar, all nine rows, badges, progress bars, Network card, Settings footer all intact and correctly rendered. |\n| 10 | No layout overflow or misalignment | 10 | Frame is clean; window controls, search, header aligned; no overflow outside the intended scroll region. |\n\n## Deviations\n\n| Severity | Region | Description |\n|----------|--------|-------------|\n| Minor | ~x915–960, toolbar | After Downloads square clipped mid-icon at the scroll edge; the clipped sliver shows a fragment of artwork/label. Prefer clipping at a cleaner boundary or ensuring the partial square reads as an intentional affordance (fragmented icon is slightly noisy). |\n| Minor | ~x715–795 / ~x815–895 | Armed hairline rings (Scheduler, Speed Limiter) are extremely subtle at this zoom; confirm the 60→70% mix step reads as a visible-but-hairline tint in dark, per the session tuning intent. |\n\n## Corrections\n1. Ensure the scroll container clips at square boundaries or shows enough of the next square (e.g., ~24–32 px) that the scroll cue is legible without slicing the icon glyph mid-stroke.\n2. (Verify, no change evident) spot-check the armed ring tint ratio at 2× zoom against the dark component board.\n\n## Already correct\n- Emerald-only New Download; equal square geometry; icon-above-label hierarchy; Clear List quiet chip separated from the strip; emerald Downloading indicator; dark surfaces independently tuned with hairline rings; right-edge scroll shade; zero regressions to sidebar/list/Network card.\n\n## Confidence\nHigh (~92%) — dark active state at narrow width matches the locked spec; armed-ring fine tuning is the only area needing closer inspection.\n\n## Verdict: **PASS**\nOverall: **9.1 / 10**. No major mismatch, no layout overflow, dark theme approved. Carry the two Minor polish notes forward to Session 09.",
+        "reasoning_content": "Judge the dark active capture at 1100px. Toolbar shows New Download, Start, Pause, Resume, Scheduler, Speed Limiter, then a partially clipped square (After Downloads — cut off by scroll edge shade at ~x=920-955), Clear List visible. Horizontal scrolling expected; After Downloads partially clipped mid-scroll is acceptable scroll affordance? The can-r shade visible; Open Folder not visible but scrollable — labels intact, Clear List visible. Queue squares enabled (active state), Scheduler/Speed Limiter armed rings — hard to see at this size; Scheduler appears with a badge dot, Speed Limiter similar. No disabled squares here (active). Indicator: emerald dot + \"Downloading · 2 active · 1 waiting\". Sidebar, rows, Network card fine. No overflow issues.\n\nMinor: After Downloads clipped — that's inherent to horizontal scroll at narrow width; the scroll affordance shows partial square as cue, acceptable. Verify label readable on visible part — \"A...\" partially visible; acceptable as scroll cue but worth Minor note.\n\nScores ~9s. PASS.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798422222,
+  "id": "202612280943185acb649c249946de",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612280943185acb649c249946de",
+  "usage": {
+    "completion_tokens": 1132,
+    "completion_tokens_details": {
+      "reasoning_tokens": 222
+    },
+    "prompt_tokens": 2656,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 3788
+  }
+}

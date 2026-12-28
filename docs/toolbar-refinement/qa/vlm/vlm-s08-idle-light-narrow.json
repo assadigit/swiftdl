@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "## Session 08 — Light Theme, Idle/Empty, 1100 px (idle-light-1100x850.png)\n\n### Category Scores\n\n| # | Category | Score | Notes |\n|---|----------|-------|-------|\n| 1 | Eight squares, locked order, icon-above-label | 9 | New Download → Start → Pause → Resume → Scheduler → Speed Limiter → After Downloads (partially scrolled) all present in order; 32 px icons over 12–13 px two-line labels read cleanly. Open Folder and full After Downloads are off-viewport at 1100 px — correct scroll behavior, but only 6.5 squares verifiable in-frame. |\n| 2 | New Download sole filled emerald | 10 | Emerald filled card at ~(256–347, 64–153), white icon/label, sole filled surface. |\n| 3 | Neutral surfaces, restrained borders/shadows | 10 | Elevated white cards, hairline rings, no heavy shadows; consistent sizing/spacing. |\n| 4 | Clear List separate + quieter | 9 | Quiet bordered chip at ~(977–1076, 92–126), clearly not a ninth square, pinned visible. Divider not directly visible in-frame because Open Folder is scrolled out; the separation reads via gap/quietness — acceptable, verify divider in a wider capture. |\n| 5 | Title + four-state indicator (Idle) | 10 | \"Zzz Idle\" at ~(410–462, 30) reads muted grey — correct idle reading. |\n| 6 | Theme tuning (light only here) | 10 | Light surfaces neutral; disabled greyed content coherent. |\n| 7 | Horizontal scroll at narrow width, labels intact, Clear List visible | 9 | Strip scrolls; After Downloads clipped mid-card with edge shade at ~(950–960, 64–153) — the established affordance; Clear List fully visible. No clipped-label artifacts. |\n| 8 | Disabled reading (greyed content on present card) | 10 | Start/Pause/Resume squares: cards fully present with rings, artwork dimmed (~half opacity), labels muted grey but legible (\"Start Queue\", \"Pause Queue\", \"Resume Queue\" all readable). No ghost-square wash. |\n| 9 | No regressions (sidebar, list, Network card, empty state) | 10 | Sidebar sections, Types list, Network card \"No limit / 0 B/s / Idle\", empty-state hero + pre-existing CTA all intact; watermark present bottom-right. |\n| 10 | No overflow/misalignment | 10 | Header, toolbar, content column aligned; no layout overflow. |\n\n**Overall: 9.5 / 10**\n\n### Deviations\n\n| Severity | Item | Region |\n|----------|------|--------|\n| Minor | Open Folder square and the Clear List divider are not verifiable in this capture (scrolled out of frame) — confirm in the active/wider captures this session | right edge of strip, x≈915–1100 |\n| Minor | Scheduler/Speed Limiter read enabled (colored icons, full ink) while queue squares are disabled — consistent with the established limiter/scheduler entry states from earlier sessions, but confirm tooltips match the honest no-work copy | (716–917, 64–153) |\n\nNo Critical or Major deviations.\n\n### Corrections\nNone required this capture. Carry forward: confirm the thin divider renders between Open Folder and Clear List at a width where Open Folder is in-frame.\n\n### Already correct\nSole emerald New Download; the re-cut disabled reading (present card, dimmed content, readable labels); scroll affordance with edge shade; pinned Clear List chip; muted Idle indicator; untouched sidebar/list/Network/empty state; no overflow.\n\n### Confidence\nHigh (~90%) — everything visible matches the locked spec; only off-frame items (divider, Open Folder) need confirmation from sibling captures.\n\n### Verdict: **PASS**",
+        "reasoning_content": "Review the light idle 1100px capture. Toolbar shows squares: New Download (emerald), Start Queue, Pause Queue, Resume Queue — wait, are those enabled-looking? They show greyed content — disabled reading. Scheduler, Speed Limiter appear... Scheduler and Speed Limiter have full-color icons (blue calendar, dark gauge) — they appear enabled? In idle, limiter/scheduler entry states passed earlier sessions. After Downloads partially scrolled/clipped at right edge (shows partial \"Af... Down...\" icon clipped behind edge shade) — horizontal scroll affordance. Clear List visible as quiet chip. Indicator \"Zzz Idle\" — muted. Sidebar fine, empty state fine, Network card fine.\n\nIssue: the After Downloads square is clipped mid-square — that's the scroll affordance, acceptable, labels intact (scrolls). Does it read as scrollable? Edge shade mentioned; can-r shade visible at ~955. Clear List visible — yes.\n\nDisabled reading: Start/Pause/Resume squares show present cards with greyed icons/labels — matches new reading. Scheduler and Speed Limiter look enabled (colored icons, dark labels) — is that per locked behavior? Limiter/scheduler entry states passed Sessions earlier; idle capture — plausibly enabled entries. Fine.\n\nScores: mostly 9-10. Minor: clipping of After Downloads label is expected scroll behavior; maybe check divider — divider between Open Folder and Clear List not clearly visible since Open Folder scrolled off; the chip floats separate. Fine.\n\nOverall PASS, ~9.3.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798422040,
+  "id": "202612280940163b7b59d59fbb4167",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612280940163b7b59d59fbb4167",
+  "usage": {
+    "completion_tokens": 1148,
+    "completion_tokens_details": {
+      "reasoning_tokens": 316
+    },
+    "prompt_tokens": 2689,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 3837
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Reading the right portion of the toolbar band left to right:\n\n**1. Partial square icon button (cut off at left edge)**\n- Only its right ~15–20 px is visible before the crop.\n- Surface: near-white (white/off-white card) with a light grey border, matching the other cards.\n- Contains a dark navy partial glyph and partial stacked label text (\"d\" / \"er\" visible — likely \"Speed\" / \"…er\" style two-line label).\n- Type: square icon button with text beneath, partially clipped.\n\n**2. \"After Downloads\" square button**\n- Width: ~110 px, height ~125 px (rounded rectangle, radius ~10 px).\n- Surface: near-white card (white with a faint grey border/shadow), standing out slightly from the band.\n- Icon: a red/orange power symbol (circle with vertical bar), ~34 px, centered.\n- Label: \"After Downloads\" in dark navy, two lines, centered beneath the icon.\n- A tiny orange/red sliver of a tooltip or indicator pokes out from the bottom edge (~10 px wide).\n- Type: square icon button with label.\n\n**3. \"Open Folder\" square button**\n- Width: ~100–110 px, similar height.\n- Surface: near-white card, same style as above.\n- Icon: dark navy folder glyph with a small curved arrow (~30 px).\n- Label: \"Open Folder\", two lines, dark navy.\n- Type: square icon button with label.\n\n**4. Vertical divider**\n- A thin (~2 px) light grey vertical rule, height ~80 px, at roughly x ≈ 395.\n- Type: divider.\n\n**5. \"Clear List\" chip**\n- Width: ~105 px.\n- Surface: no card/chip background — it sits directly on the band's very light greyish-blue/off-white toolbar surface (slightly cooler grey than the white buttons). No border.\n- Content: a dark navy trash-can icon (~22 px) plus the text \"Clear List\" in dark navy, arranged horizontally (icon left, label right).\n- Type: chip (icon + text label, ghost/borderless style).\n\n**Answers to your specific questions:**\n- Square buttons visible: **3** (one clipped at the left edge, then \"After Downloads\", then \"Open Folder\").\n- Order: clipped button → After Downloads → Open Folder.\n- Gap between last square (\"Open Folder\") and divider: **~40 px**.\n- Gap between divider and \"Clear List\" chip: **~55–60 px** (divider is left-of-center of the chip area).\n- Clear List chip: **yes, it has both an icon (trash can) and the text label \"Clear List\"**.\n- Surface colors: the two full square buttons (and the clipped one) are **near-white** cards; the surrounding band and the Clear List chip area are a **very light greyish-blue** (the divider is a slightly darker grey line on that greyish-blue surface).",
+        "reasoning_content": "Describe: partial button at left edge, \"After Downloads\" square card, \"Open Folder\" square card, thin vertical divider, \"Clear List\" chip (icon+label). Colors: near-white cards with subtle border on very light grey band.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798419719,
+  "id": "20261228090146c5233f145cd7402e",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261228090146c5233f145cd7402e",
+  "usage": {
+    "completion_tokens": 678,
+    "completion_tokens_details": {
+      "reasoning_tokens": 51
+    },
+    "prompt_tokens": 318,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 996
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "# Session 08 Review — active-light-1100x850.png (Light theme, Downloading, 1100 px)\n\n## Category Scores\n\n| # | Category | Score | Notes |\n|---|----------|-------|-------|\n| 1 | Eight squares, locked order, icon-above-label | 9/10 | Order correct: New Download → Start → Pause → Resume → Scheduler → Speed Limiter → After Downloads (partially scrolled into edge — expected at 1100 px with scroll affordance). Icon-above-label hierarchy consistent, labels readable at 12–13 px. Open Folder is off-screen to the right by design; it must be verified in the scrolled capture to score fully here. |\n| 2 | New Download sole filled emerald | 10/10 | Filled emerald card with white icon/label; every other square neutral. No leakage. |\n| 3 | Subtle neutral surfaces, restrained borders/shadows | 9/10 | Elevated white cards, hairline rings, soft edge shade at right edge (can-r) present as the scroll affordance. Spacing/dimensions consistent; 32 px icons read in correct proportion to the 90 px squares. |\n| 4 | Clear List separate, quieter, divider | 9/10 | Quiet chip pinned top-right, visibly lower-key than the eight squares, not a ninth square. Thin divider between strip and chip is faint at this width — verify it's rendered (appears as separation via the chip's quieter surface; acceptable). |\n| 5 | Title + four-state indicator | 10/10 | \"Downloading · 2 active · 1 waiting\" with emerald dot and gentle ring beside \"All downloads\" — correct active reading. |\n| 6 | Light-theme independent tuning / armed rings | 9/10 | Speed Limiter and Scheduler squares show subtle neutral surfaces; no over-tinted fills. Armed rings (Scheduler slate, Speed Limiter amber) read as hairline tints on neutral surfaces — correct, light theme not affected by dark-only mix step. |\n| 7 | Horizontal scroll at narrow width, labels intact, Clear List visible | 10/10 | Strip scrolls; visible labels intact; Clear List pinned and visible regardless of scroll position. Soft edge shade marks the affordance. |\n| 8 | Disabled squares reading | N/A in this capture | Queue squares are correctly ENABLED (active state); no disabled squares visible here — judged in the idle captures per run plan. |\n| 9 | No regressions elsewhere | 10/10 | Sidebar, download list, rows, badges, progress bars, Network card, and watermark all present and unchanged; failed-row copy truncates in-row (existing app behavior, not toolbar scope). |\n| 10 | No overflow / misalignment | 9/10 | No frame overflow; toolbar clip is the intended scroll boundary. Nothing misaligned. |\n\n**Overall: 9.3 / 10**\n\n## Deviations\n\n| Severity | Item | Region |\n|---|---|---|\n| Minor | \"After Downloads\" square is clipped mid-label at rest scroll position (~x≈920–955, y≈70–155). Correct scroll behavior, but if this is the default scroll offset, consider resting the strip at scroll-left 0 so New Download and the first clipped square's label affordance is clearer — or leave as-is if user-controlled scroll. | Toolbar right edge |\n| Minor | Thin divider before Clear List is hard to distinguish at this width (~x≈960, y≈65–155). Confirm it renders as a distinct hairline, not just whitespace. | Between strip and Clear List chip |\n| Minor (carry-forward) | Open Folder square not verifiable in this capture — confirm in a scrolled capture; noted for Session 09, not a defect. | — |\n\nNo Critical or Major deviations.\n\n## Concrete corrections\n1. Ensure the pre-divider hairline uses the established border token so it reads at 1100 px.\n2. Capture/verify the fully-scrolled state showing After Downloads and Open Folder with labels intact before the exit gate.\n3. Carry the divider note into Session 09 polish.\n\n## Already correct\nEmerald exclusivity; scroll affordance + pinned Clear List; indicator reading; surface/border restraint; icon-to-square proportion (32 px step); row/sidebar/Network integrity; no overflow.\n\n## Confidence\nHigh (0.90) — all toolbar-visible criteria pass; only un-scrolled regions and disabled-state reading (N/A here, judged in idle captures) remain.\n\n## Verdict: **PASS** (this run)\nBoth-theme exit gate contingent on the dark active capture and the disabled-state idle captures passing equally; no major mismatch or overflow found here.",
+        "reasoning_content": "Score the light active 1100px capture. Toolbar scrolled: New Download emerald, Start/Pause/Resume visible, Scheduler, Speed Limiter visible, After Downloads partially clipped — horizontal scrolling working. Clear List chip visible pinned right. Focus ring? Not shown. Labels intact. All good.\n\nMinor: After Downloads clipped mid-word (\"Af.../Down...\") — expected since scroll affordance; label intact once scrolled — but capture shows partial label; that's the scroll affordance, acceptable per locked behavior (strip scrolls with labels intact). Scores high.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798422198,
+  "id": "202612280942547f69807721ef473c",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612280942547f69807721ef473c",
+  "usage": {
+    "completion_tokens": 1099,
+    "completion_tokens_details": {
+      "reasoning_tokens": 114
+    },
+    "prompt_tokens": 2666,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 3765
+  }
+}

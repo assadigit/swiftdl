@@ -1,0 +1,1465 @@
+{
+  "runtime": [
+    {
+      "ok": true,
+      "label": "A light@1600: eight equal 90x90 squares",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1600: the icon box is 32",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1600: strip scrolls exactly where it must (scrolls=false)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1600: Clear List visible, outside the strip",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1600: no body-level overflow",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1600: end block shares the squares' optical center",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1600: divider-to-chip 10px (measured tighter than the concept's 31px art gap)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1600: Clear List keeps its label (discoverable)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1600: the eight labels intact in the locked order",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1366: eight equal 90x90 squares",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1366: the icon box is 32",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1366: strip scrolls exactly where it must (scrolls=false)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1366: Clear List visible, outside the strip",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1366: no body-level overflow",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1366: end block shares the squares' optical center",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1366: divider-to-chip 10px (measured tighter than the concept's 31px art gap)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1366: Clear List keeps its label (discoverable)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1366: the eight labels intact in the locked order",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1100: eight equal 90x90 squares",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1100: the icon box is 32",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1100: strip scrolls exactly where it must (scrolls=true)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1100: Clear List visible, outside the strip",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1100: no body-level overflow",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1100: end block shares the squares' optical center",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1100: divider-to-chip 10px (measured tighter than the concept's 31px art gap)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1100: Clear List keeps its label (discoverable)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@1100: the eight labels intact in the locked order",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@820: eight equal 90x90 squares",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@820: the icon box is 32",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@820: strip scrolls exactly where it must (scrolls=true)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@820: Clear List visible, outside the strip",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@820: no body-level overflow",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@820: end block shares the squares' optical center",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@820: divider-to-chip 10px (measured tighter than the concept's 31px art gap)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@820: Clear List keeps its label (discoverable)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A light@820: the eight labels intact in the locked order",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1600: eight equal 90x90 squares",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1600: the icon box is 32",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1600: strip scrolls exactly where it must (scrolls=false)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1600: Clear List visible, outside the strip",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1600: no body-level overflow",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1600: end block shares the squares' optical center",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1600: divider-to-chip 10px (measured tighter than the concept's 31px art gap)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1600: Clear List keeps its label (discoverable)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1600: the eight labels intact in the locked order",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1366: eight equal 90x90 squares",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1366: the icon box is 32",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1366: strip scrolls exactly where it must (scrolls=false)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1366: Clear List visible, outside the strip",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1366: no body-level overflow",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1366: end block shares the squares' optical center",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1366: divider-to-chip 10px (measured tighter than the concept's 31px art gap)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1366: Clear List keeps its label (discoverable)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1366: the eight labels intact in the locked order",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1100: eight equal 90x90 squares",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1100: the icon box is 32",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1100: strip scrolls exactly where it must (scrolls=true)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1100: Clear List visible, outside the strip",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1100: no body-level overflow",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1100: end block shares the squares' optical center",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1100: divider-to-chip 10px (measured tighter than the concept's 31px art gap)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1100: Clear List keeps its label (discoverable)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@1100: the eight labels intact in the locked order",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@820: eight equal 90x90 squares",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@820: the icon box is 32",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@820: strip scrolls exactly where it must (scrolls=true)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@820: Clear List visible, outside the strip",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@820: no body-level overflow",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@820: end block shares the squares' optical center",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@820: divider-to-chip 10px (measured tighter than the concept's 31px art gap)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@820: Clear List keeps its label (discoverable)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "A dark@820: the eight labels intact in the locked order",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "B light: no whole-element disabled opacity",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "B light: disabled art dimmed to .5",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "B light: disabled keeps the present hairline ring (light)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "B light: disabled drops the lift shadow (flat rest)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "B light: the disabled card stays present on the panel (1.05:1)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "B light: hover is the one --hover surface step",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "B light: pressed reads lower (translateY)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C light: disabled label on its card = 4.4:1 (need 3.5)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C light: enabled square label = 7.59:1 (need 4.5)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C light: CTA label on gradient mid = 5.07:1 (need 4.5)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C light: chip label (disabled) on elev = 4.4:1 (need 3.5)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C light: focus ring on panel = 5.07:1 (need 3)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C light: --q-downloading dot on panel = 4.06:1 (need 3)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C light: --q-paused dot on panel = 2.49:1 (need 2.4)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C light: --q-waiting dot on panel = 4.51:1 (need 3)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C light: q-status word (--muted) on panel = 5.22:1 (need 4.5)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C light: divider ink ~2:1 (measured 2.01:1)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "B dark: no whole-element disabled opacity",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "B dark: disabled art dimmed to .5",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "B dark: disabled keeps the present hairline ring (dark)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "B dark: disabled drops the lift shadow (flat rest)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "B dark: the disabled card stays present on the panel (1.07:1)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "B dark: hover is the one --hover surface step",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "B dark: pressed reads lower (translateY)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C dark: disabled label on its card = 3.87:1 (need 3.5)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C dark: enabled square label = 5.36:1 (need 4.5)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C dark: CTA label on gradient mid = 5.07:1 (need 4.5)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C dark: chip label (disabled) on elev = 3.87:1 (need 3.5)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C dark: focus ring on panel = 5.22:1 (need 3)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C dark: --q-downloading dot on panel = 5.65:1 (need 3)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C dark: --q-paused dot on panel = 6.32:1 (need 3)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C dark: --q-waiting dot on panel = 5.52:1 (need 3)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C dark: q-status word (--muted) on panel = 4.97:1 (need 4.5)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C dark: divider ink ~2:1 (measured 2.04:1)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C2 dark: amber (limit) ring at the raised mix (alpha 0.55)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C2 dark: slate (scheduler) ring at the raised mix (alpha 0.7)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C2 dark: red (shutdown) ring at the raised mix (alpha 0.55)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "C2 light: the approved mixes untouched (45/60/45 — found {\"amber (limit)\":0.45,\"slate (scheduler)\":0.6,\"red (shutdown)\":0.45})",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "D light@1100 initial: only can-r (no left shade before any scroll)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "D light@1100 mid: both edges shade",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "D light@1100 end: only can-l",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "D light: both edges peak the same resolved --t-edge token in mirrored gradients (rgba(46, 52, 47, 0.16) / rgba(46, 52, 47, 0.16))",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "D dark@1100 initial: only can-r (no left shade before any scroll)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "D dark@1100 mid: both edges shade",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "D dark@1100 end: only can-l",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "D dark: both edges peak the same resolved --t-edge token in mirrored gradients (rgba(0, 0, 0, 0.5) / rgba(0, 0, 0, 0.5))",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "E Tab order: Clear List sits right after Open Folder",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "E End lands on the eighth square (found btn-q-folder)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "E focus recenters the scrolled strip at 820 (the square fully inside)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "E Enter on the focused square runs its command",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "E the focus-visible ring computes on the squares",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "F light: the breathing ring parks static under reduced motion (none)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "F light: the parked dot keeps its state color (rgb(22, 140, 80) = rgb(22, 140, 80))",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "F light: the toolbar state transitions rest (0s)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "F dark: the breathing ring parks static under reduced motion (none)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "F dark: the parked dot keeps its state color (rgb(57, 185, 120) = rgb(57, 185, 120))",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "F dark: the toolbar state transitions rest (0s)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "G light: the long honest error copy renders (123 chars)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "G light: nothing is clipped (the Sessions 06-07 ellipsis residual resolved)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "G light: the copy wraps (3 lines, natural fill)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "G light: the icon pins (flex 0) and the text takes the remainder (328px — the old 172px half-pill squeeze retired)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "G dark: the long honest error copy renders (123 chars)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "G dark: nothing is clipped (the Sessions 06-07 ellipsis residual resolved)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "G dark: the copy wraps (3 lines, natural fill)",
+      "extra": ""
+    },
+    {
+      "ok": true,
+      "label": "G dark: the icon pins (flex 0) and the text takes the remainder (328px — the old 172px half-pill squeeze retired)",
+      "extra": ""
+    }
+  ],
+  "contrast": [
+    {
+      "theme": "light",
+      "name": "disabled label on its card",
+      "fg": "116,122,114",
+      "bg": "255,255,255",
+      "ratio": 4.4,
+      "need": 3.5,
+      "ok": true
+    },
+    {
+      "theme": "light",
+      "name": "enabled square label",
+      "fg": "78,86,79",
+      "bg": "255,255,255",
+      "ratio": 7.59,
+      "need": 4.5,
+      "ok": true
+    },
+    {
+      "theme": "light",
+      "name": "CTA label on gradient mid",
+      "fg": "255,255,255",
+      "bg": "64,122,89",
+      "ratio": 5.07,
+      "need": 4.5,
+      "ok": true
+    },
+    {
+      "theme": "light",
+      "name": "chip label (disabled) on elev",
+      "fg": "116,122,114",
+      "bg": "255,255,255",
+      "ratio": 4.4,
+      "need": 3.5,
+      "ok": true
+    },
+    {
+      "theme": "light",
+      "name": "focus ring on panel",
+      "fg": "31,122,70",
+      "bg": "250,249,244",
+      "ratio": 5.07,
+      "need": 3,
+      "ok": true
+    },
+    {
+      "theme": "light",
+      "name": "--q-downloading dot on panel",
+      "fg": "22,140,80",
+      "bg": "250,249,244",
+      "ratio": 4.06,
+      "need": 3,
+      "ok": true
+    },
+    {
+      "theme": "light",
+      "name": "--q-paused dot on panel",
+      "fg": "217,144,50",
+      "bg": "250,249,244",
+      "ratio": 2.49,
+      "need": 2.4,
+      "ok": true
+    },
+    {
+      "theme": "light",
+      "name": "--q-waiting dot on panel",
+      "fg": "100,116,139",
+      "bg": "250,249,244",
+      "ratio": 4.51,
+      "need": 3,
+      "ok": true
+    },
+    {
+      "theme": "light",
+      "name": "q-status word (--muted) on panel",
+      "fg": "99,107,100",
+      "bg": "250,249,244",
+      "ratio": 5.22,
+      "need": 4.5,
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "name": "disabled label on its card",
+      "fg": "139,139,139",
+      "bg": "48,48,48",
+      "ratio": 3.87,
+      "need": 3.5,
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "name": "enabled square label",
+      "fg": "165,165,165",
+      "bg": "48,48,48",
+      "ratio": 5.36,
+      "need": 4.5,
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "name": "CTA label on gradient mid",
+      "fg": "255,255,255",
+      "bg": "64,122,89",
+      "ratio": 5.07,
+      "need": 4.5,
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "name": "chip label (disabled) on elev",
+      "fg": "139,139,139",
+      "bg": "48,48,48",
+      "ratio": 3.87,
+      "need": 3.5,
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "name": "focus ring on panel",
+      "fg": "76,175,125",
+      "bg": "43,43,43",
+      "ratio": 5.22,
+      "need": 3,
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "name": "--q-downloading dot on panel",
+      "fg": "57,185,120",
+      "bg": "43,43,43",
+      "ratio": 5.65,
+      "need": 3,
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "name": "--q-paused dot on panel",
+      "fg": "224,161,75",
+      "bg": "43,43,43",
+      "ratio": 6.32,
+      "need": 3,
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "name": "--q-waiting dot on panel",
+      "fg": "148,163,184",
+      "bg": "43,43,43",
+      "ratio": 5.52,
+      "need": 3,
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "name": "q-status word (--muted) on panel",
+      "fg": "153,153,153",
+      "bg": "43,43,43",
+      "ratio": 4.97,
+      "need": 4.5,
+      "ok": true
+    }
+  ],
+  "captures": [
+    "active-light-1600x1000.png",
+    "idle-light-1600x1000.png",
+    "active-light-1100x850.png",
+    "idle-light-1100x850.png",
+    "active-light-1366x850.png",
+    "active-light-820x600.png",
+    "hdpi-2x-light-1600.png",
+    "active-dark-1600x1000.png",
+    "idle-dark-1600x1000.png",
+    "active-dark-1100x850.png",
+    "idle-dark-1100x850.png",
+    "active-dark-1366x850.png",
+    "active-dark-820x600.png",
+    "hdpi-2x-dark-1600.png"
+  ],
+  "ladder": {
+    "light": {
+      "pairs": [
+        {
+          "name": "disabled label on its card",
+          "fg": "116,122,114",
+          "bg": "255,255,255",
+          "ratio": 4.4,
+          "need": 3.5,
+          "ok": true
+        },
+        {
+          "name": "enabled square label",
+          "fg": "78,86,79",
+          "bg": "255,255,255",
+          "ratio": 7.59,
+          "need": 4.5,
+          "ok": true
+        },
+        {
+          "name": "CTA label on gradient mid",
+          "fg": "255,255,255",
+          "bg": "64,122,89",
+          "ratio": 5.07,
+          "need": 4.5,
+          "ok": true
+        },
+        {
+          "name": "chip label (disabled) on elev",
+          "fg": "116,122,114",
+          "bg": "255,255,255",
+          "ratio": 4.4,
+          "need": 3.5,
+          "ok": true
+        },
+        {
+          "name": "focus ring on panel",
+          "fg": "31,122,70",
+          "bg": "250,249,244",
+          "ratio": 5.07,
+          "need": 3,
+          "ok": true
+        },
+        {
+          "name": "--q-downloading dot on panel",
+          "fg": "22,140,80",
+          "bg": "250,249,244",
+          "ratio": 4.06,
+          "need": 3,
+          "ok": true
+        },
+        {
+          "name": "--q-paused dot on panel",
+          "fg": "217,144,50",
+          "bg": "250,249,244",
+          "ratio": 2.49,
+          "need": 2.4,
+          "ok": true
+        },
+        {
+          "name": "--q-waiting dot on panel",
+          "fg": "100,116,139",
+          "bg": "250,249,244",
+          "ratio": 4.51,
+          "need": 3,
+          "ok": true
+        },
+        {
+          "name": "q-status word (--muted) on panel",
+          "fg": "99,107,100",
+          "bg": "250,249,244",
+          "ratio": 5.22,
+          "need": 4.5,
+          "ok": true
+        }
+      ],
+      "disabled": {
+        "elementOpacity": "1",
+        "surface": "rgb(255, 255, 255)",
+        "boxShadow": "rgb(203, 202, 192) 0px 0px 0px 1px",
+        "artOpacity": "0.5",
+        "labelColor": "rgb(116, 122, 114)",
+        "hoverInert": true,
+        "surfVsPanel": 1.05
+      },
+      "rest": {
+        "background": "rgb(255, 255, 255)",
+        "boxShadow": "rgb(203, 202, 192) 0px 0px 0px 1px, rgba(46, 52, 47, 0.07) 0px 1px 2px 0px"
+      },
+      "chip": {
+        "ink": [
+          116,
+          122,
+          114,
+          1
+        ],
+        "artOpacity": "0.5",
+        "surface": "rgb(255, 255, 255)"
+      },
+      "divider": 2.01,
+      "dotNeeds": {
+        "--q-downloading": 3,
+        "--q-paused": 2.4,
+        "--q-waiting": 3
+      },
+      "hoverBg": "rgba(46, 52, 47, 0.043)",
+      "active": {
+        "bg": "rgba(46, 52, 47, 0.075)",
+        "tf": "matrix(1, 0, 0, 1, 0, 1)"
+      }
+    },
+    "dark": {
+      "pairs": [
+        {
+          "name": "disabled label on its card",
+          "fg": "139,139,139",
+          "bg": "48,48,48",
+          "ratio": 3.87,
+          "need": 3.5,
+          "ok": true
+        },
+        {
+          "name": "enabled square label",
+          "fg": "165,165,165",
+          "bg": "48,48,48",
+          "ratio": 5.36,
+          "need": 4.5,
+          "ok": true
+        },
+        {
+          "name": "CTA label on gradient mid",
+          "fg": "255,255,255",
+          "bg": "64,122,89",
+          "ratio": 5.07,
+          "need": 4.5,
+          "ok": true
+        },
+        {
+          "name": "chip label (disabled) on elev",
+          "fg": "139,139,139",
+          "bg": "48,48,48",
+          "ratio": 3.87,
+          "need": 3.5,
+          "ok": true
+        },
+        {
+          "name": "focus ring on panel",
+          "fg": "76,175,125",
+          "bg": "43,43,43",
+          "ratio": 5.22,
+          "need": 3,
+          "ok": true
+        },
+        {
+          "name": "--q-downloading dot on panel",
+          "fg": "57,185,120",
+          "bg": "43,43,43",
+          "ratio": 5.65,
+          "need": 3,
+          "ok": true
+        },
+        {
+          "name": "--q-paused dot on panel",
+          "fg": "224,161,75",
+          "bg": "43,43,43",
+          "ratio": 6.32,
+          "need": 3,
+          "ok": true
+        },
+        {
+          "name": "--q-waiting dot on panel",
+          "fg": "148,163,184",
+          "bg": "43,43,43",
+          "ratio": 5.52,
+          "need": 3,
+          "ok": true
+        },
+        {
+          "name": "q-status word (--muted) on panel",
+          "fg": "153,153,153",
+          "bg": "43,43,43",
+          "ratio": 4.97,
+          "need": 4.5,
+          "ok": true
+        }
+      ],
+      "disabled": {
+        "elementOpacity": "1",
+        "surface": "rgb(48, 48, 48)",
+        "boxShadow": "rgb(76, 76, 76) 0px 0px 0px 1px",
+        "artOpacity": "0.5",
+        "labelColor": "rgb(139, 139, 139)",
+        "hoverInert": true,
+        "surfVsPanel": 1.07
+      },
+      "rest": {
+        "background": "rgb(48, 48, 48)",
+        "boxShadow": "rgb(76, 76, 76) 0px 0px 0px 1px, rgba(0, 0, 0, 0.32) 0px 1px 2px 0px"
+      },
+      "chip": {
+        "ink": [
+          139,
+          139,
+          139,
+          1
+        ],
+        "artOpacity": "0.5",
+        "surface": "rgb(48, 48, 48)"
+      },
+      "divider": 2.04,
+      "dotNeeds": {
+        "--q-downloading": 3,
+        "--q-paused": 3,
+        "--q-waiting": 3
+      },
+      "hoverBg": "rgba(236, 236, 236, 0.043)",
+      "active": {
+        "bg": "rgba(236, 236, 236, 0.08)",
+        "tf": "matrix(1, 0, 0, 1, 0, 1)"
+      }
+    }
+  },
+  "shade": [
+    {
+      "theme": "light",
+      "initial": {
+        "sl": 0,
+        "canL": false,
+        "canR": true
+      },
+      "mid": {
+        "sl": 76,
+        "canL": true,
+        "canR": true
+      },
+      "end": {
+        "sl": 152,
+        "canL": true,
+        "canR": false
+      }
+    },
+    {
+      "theme": "dark",
+      "initial": {
+        "sl": 0,
+        "canL": false,
+        "canR": true
+      },
+      "mid": {
+        "sl": 76,
+        "canL": true,
+        "canR": true
+      },
+      "end": {
+        "sl": 152,
+        "canL": true,
+        "canR": false
+      }
+    }
+  ],
+  "motion": [
+    {
+      "theme": "light",
+      "dotPresent": true,
+      "dotAnim": "none",
+      "dotColor": "rgb(22, 140, 80)",
+      "btnTransition": "0s",
+      "toastAnim": "none-in-style"
+    },
+    {
+      "theme": "dark",
+      "dotPresent": true,
+      "dotAnim": "none",
+      "dotColor": "rgb(57, 185, 120)",
+      "btnTransition": "0s",
+      "toastAnim": "none-in-style"
+    }
+  ],
+  "toast": {
+    "light": {
+      "full": "Error: could not create the download folder C:\\Users\\you\\Downloads: The system cannot find the path specified. (os error 3)",
+      "clipped": false,
+      "whiteSpace": "normal",
+      "wrap": "break-word",
+      "lines": 3,
+      "spanW": 328,
+      "iconFlex": "0",
+      "toastH": 76.56622314453125
+    },
+    "dark": {
+      "full": "Error: could not create the download folder C:\\Users\\you\\Downloads: The system cannot find the path specified. (os error 3)",
+      "clipped": false,
+      "whiteSpace": "normal",
+      "wrap": "break-word",
+      "lines": 3,
+      "spanW": 328,
+      "iconFlex": "0",
+      "toastH": 76.5660400390625
+    }
+  },
+  "geometry": [
+    {
+      "theme": "light",
+      "w": 1600,
+      "n": 8,
+      "squaresOK": true,
+      "art": 32,
+      "strip": {
+        "scrollW": 1198,
+        "clientW": 1198,
+        "scrolls": false
+      },
+      "clearVisible": true,
+      "clearOutside": true,
+      "centers": {
+        "sep": 109,
+        "squares": 109
+      },
+      "dividerToChip": 10,
+      "breathing": 22,
+      "bodyOverflowX": false,
+      "labels": [
+        "New Download",
+        "Start Queue",
+        "Pause Queue",
+        "Resume Queue",
+        "Scheduler",
+        "Speed Limiter",
+        "After Downloads",
+        "Open Folder"
+      ],
+      "clearLabel": "Clear List"
+    },
+    {
+      "theme": "light",
+      "w": 1366,
+      "n": 8,
+      "squaresOK": true,
+      "art": 32,
+      "strip": {
+        "scrollW": 964,
+        "clientW": 964,
+        "scrolls": false
+      },
+      "clearVisible": true,
+      "clearOutside": true,
+      "centers": {
+        "sep": 109,
+        "squares": 109
+      },
+      "dividerToChip": 10,
+      "breathing": 22,
+      "bodyOverflowX": false,
+      "labels": [
+        "New Download",
+        "Start Queue",
+        "Pause Queue",
+        "Resume Queue",
+        "Scheduler",
+        "Speed Limiter",
+        "After Downloads",
+        "Open Folder"
+      ],
+      "clearLabel": "Clear List"
+    },
+    {
+      "theme": "light",
+      "w": 1100,
+      "n": 8,
+      "squaresOK": true,
+      "art": 32,
+      "strip": {
+        "scrollW": 850,
+        "clientW": 698,
+        "scrolls": true
+      },
+      "clearVisible": true,
+      "clearOutside": true,
+      "centers": {
+        "sep": 109,
+        "squares": 109
+      },
+      "dividerToChip": 10,
+      "breathing": 22,
+      "bodyOverflowX": false,
+      "labels": [
+        "New Download",
+        "Start Queue",
+        "Pause Queue",
+        "Resume Queue",
+        "Scheduler",
+        "Speed Limiter",
+        "After Downloads",
+        "Open Folder"
+      ],
+      "clearLabel": "Clear List"
+    },
+    {
+      "theme": "light",
+      "w": 820,
+      "n": 8,
+      "squaresOK": true,
+      "art": 32,
+      "strip": {
+        "scrollW": 850,
+        "clientW": 454,
+        "scrolls": true
+      },
+      "clearVisible": true,
+      "clearOutside": true,
+      "centers": {
+        "sep": 109,
+        "squares": 109
+      },
+      "dividerToChip": 10,
+      "breathing": 22,
+      "bodyOverflowX": false,
+      "labels": [
+        "New Download",
+        "Start Queue",
+        "Pause Queue",
+        "Resume Queue",
+        "Scheduler",
+        "Speed Limiter",
+        "After Downloads",
+        "Open Folder"
+      ],
+      "clearLabel": "Clear List"
+    },
+    {
+      "theme": "dark",
+      "w": 1600,
+      "n": 8,
+      "squaresOK": true,
+      "art": 32,
+      "strip": {
+        "scrollW": 1198,
+        "clientW": 1198,
+        "scrolls": false
+      },
+      "clearVisible": true,
+      "clearOutside": true,
+      "centers": {
+        "sep": 109,
+        "squares": 109
+      },
+      "dividerToChip": 10,
+      "breathing": 22,
+      "bodyOverflowX": false,
+      "labels": [
+        "New Download",
+        "Start Queue",
+        "Pause Queue",
+        "Resume Queue",
+        "Scheduler",
+        "Speed Limiter",
+        "After Downloads",
+        "Open Folder"
+      ],
+      "clearLabel": "Clear List"
+    },
+    {
+      "theme": "dark",
+      "w": 1366,
+      "n": 8,
+      "squaresOK": true,
+      "art": 32,
+      "strip": {
+        "scrollW": 964,
+        "clientW": 964,
+        "scrolls": false
+      },
+      "clearVisible": true,
+      "clearOutside": true,
+      "centers": {
+        "sep": 109,
+        "squares": 109
+      },
+      "dividerToChip": 10,
+      "breathing": 22,
+      "bodyOverflowX": false,
+      "labels": [
+        "New Download",
+        "Start Queue",
+        "Pause Queue",
+        "Resume Queue",
+        "Scheduler",
+        "Speed Limiter",
+        "After Downloads",
+        "Open Folder"
+      ],
+      "clearLabel": "Clear List"
+    },
+    {
+      "theme": "dark",
+      "w": 1100,
+      "n": 8,
+      "squaresOK": true,
+      "art": 32,
+      "strip": {
+        "scrollW": 850,
+        "clientW": 698,
+        "scrolls": true
+      },
+      "clearVisible": true,
+      "clearOutside": true,
+      "centers": {
+        "sep": 109,
+        "squares": 109
+      },
+      "dividerToChip": 10,
+      "breathing": 22,
+      "bodyOverflowX": false,
+      "labels": [
+        "New Download",
+        "Start Queue",
+        "Pause Queue",
+        "Resume Queue",
+        "Scheduler",
+        "Speed Limiter",
+        "After Downloads",
+        "Open Folder"
+      ],
+      "clearLabel": "Clear List"
+    },
+    {
+      "theme": "dark",
+      "w": 820,
+      "n": 8,
+      "squaresOK": true,
+      "art": 32,
+      "strip": {
+        "scrollW": 850,
+        "clientW": 454,
+        "scrolls": true
+      },
+      "clearVisible": true,
+      "clearOutside": true,
+      "centers": {
+        "sep": 109,
+        "squares": 109
+      },
+      "dividerToChip": 10,
+      "breathing": 22,
+      "bodyOverflowX": false,
+      "labels": [
+        "New Download",
+        "Start Queue",
+        "Pause Queue",
+        "Resume Queue",
+        "Scheduler",
+        "Speed Limiter",
+        "After Downloads",
+        "Open Folder"
+      ],
+      "clearLabel": "Clear List"
+    }
+  ],
+  "rings": {
+    "theme": "dark",
+    "amber (limit)": {
+      "mixAlpha": 0.55,
+      "effective": [
+        150,
+        110,
+        54
+      ],
+      "contrast": 2.88,
+      "ok": true
+    },
+    "slate (scheduler)": {
+      "mixAlpha": 0.7,
+      "effective": [
+        118,
+        129,
+        143
+      ],
+      "contrast": 3.32,
+      "ok": true
+    },
+    "red (shutdown)": {
+      "mixAlpha": 0.55,
+      "effective": [
+        154,
+        85,
+        82
+      ],
+      "contrast": 2.38,
+      "ok": true
+    }
+  },
+  "ringsLight": {
+    "amber (limit)": 0.45,
+    "slate (scheduler)": 0.6,
+    "red (shutdown)": 0.45
+  }
+}

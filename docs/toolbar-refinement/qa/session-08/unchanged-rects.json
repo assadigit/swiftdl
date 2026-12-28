@@ -1,0 +1,78 @@
+{
+  "light": {
+    "nav": {
+      "y": 52,
+      "bottom": 810.9375,
+      "x": 10,
+      "right": 226
+    },
+    "netHead": {
+      "y": 822.9375,
+      "bottom": 842.9375,
+      "x": 22,
+      "right": 214
+    },
+    "netSpeed": {
+      "y": 846.9375,
+      "bottom": 870.328125,
+      "x": 22,
+      "right": 214
+    },
+    "settingsBtn": {
+      "y": 959,
+      "bottom": 989,
+      "x": 10,
+      "right": 226
+    },
+    "brand": {
+      "y": 0,
+      "bottom": 52,
+      "x": 10,
+      "right": 226
+    },
+    "header": {
+      "y": 8,
+      "bottom": 170,
+      "x": 236,
+      "right": 1592
+    }
+  },
+  "dark": {
+    "nav": {
+      "y": 52,
+      "bottom": 810.9375,
+      "x": 10,
+      "right": 226
+    },
+    "netHead": {
+      "y": 822.9375,
+      "bottom": 842.9375,
+      "x": 22,
+      "right": 214
+    },
+    "netSpeed": {
+      "y": 846.9375,
+      "bottom": 870.328125,
+      "x": 22,
+      "right": 214
+    },
+    "settingsBtn": {
+      "y": 959,
+      "bottom": 989,
+      "x": 10,
+      "right": 226
+    },
+    "brand": {
+      "y": 0,
+      "bottom": 52,
+      "x": 10,
+      "right": 226
+    },
+    "header": {
+      "y": 8,
+      "bottom": 170,
+      "x": 236,
+      "right": 1592
+    }
+  }
+}

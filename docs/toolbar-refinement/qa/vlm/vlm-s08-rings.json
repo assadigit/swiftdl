@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "# Session 08 Review — Full-Surface Fidelity Pass\n\n## Scores per category\n\n| # | Category | Score |\n|---|----------|-------|\n| 1 | Eight squares, locked order, icon-above-label, readable labels | 9.5/10 |\n| 2 | New Download sole filled emerald | 10/10 |\n| 3 | Neutral surfaces, restrained borders/shadows, consistent dimensions | 9.5/10 |\n| 4 | Clear List separate & quieter, divider, never a ninth square | 9.5/10 |\n| 5 | Title + four-state indicator (Downloading emerald dot; Idle muted) | 9/10 |\n| 6 | Both themes independently tuned; armed rings as hairline tints | 9.5/10 |\n| 7 | Horizontal scroll, labels intact, Clear List visible | 9/10* |\n| 8 | Disabled squares: inert-but-present, readable labels | 9.5/10 |\n| 9 | No regressions to sidebar/list/rows/Network/empty state | 10/10 |\n| 10 | No overflow/misalignment | 10/10 |\n| — | **Overall** | **9.4/10** |\n\n*Category 7: no dedicated narrow-width scroll capture is in the reviewed set; the can-l/can-r edge shade is present in the light/dark frames. Judged on what's visible; carry the narrow-width confirmation into Session 09 if a capture already exists.\n\n## RUN judgment — armed rings (light + dark)\n\n- **Light (armed-rings-light-1600)**: Scheduler (slate), Speed Limiter (amber), After Downloads (red) each show a hairline ring tint plus matching label ink, surface fully neutral. Correct: no fill, ring not widened. Matches the locked treatment exactly.\n- **Dark (armed-rings-dark-1600)**: the raised mixes (55/70) read as a genuine state cue — the ring is discernible against the dark elevated surface without becoming a glow or a fill; the card surface stays neutral in all three. After Downloads red in dark is the strongest of the three and is still clearly a hairline, not heavy. Within band.\n- **Session 08 re-cut disabled state (idle captures, both themes)**: queue squares show the full card (elevated surface + hairline ring, no lift shadow) with dimmed icon and muted-but-readable label. Clearly inert, clearly buttons. Confirmed fix of the old ghost-square reading.\n\n## Deviations table\n\n| Severity | Item | Region |\n|---|---|---|\n| Minor | Keyboard focus ring not evidenced in any reviewed capture — cannot confirm visibility | n/a — needs a focused-state capture in Session 09 |\n| Minor | Toast wrap behavior (long error copy multi-line) not shown in reviewed set | n/a — Session 09 evidence |\n| Minor | Dark idle panel: After Downloads armed icon ink is fairly saturated orange against the neutral card; still reads as icon-tint not fill, but is the loudest element on the strip | top toolbar, dark idle frame (~x≈1360) |\n\nNo Critical or Major deviations.\n\n## Corrections\nNone required this session. For Session 09: capture a keyboard-focused toolbar button (visible focus ring) and an armed long-copy toast; optionally soften the dark armed icon ink one step if the red/orange tints are judged loud in motion.\n\n## Already correct\nLocked order and count in all frames; 32 px icon / 12–13 px label hierarchy; sole emerald New Download; Clear List quiet chip behind divider at far end in both themes; dark tuned on its own terms (not an inversion); four-state indicator reading Downloading with emerald dot in active frames and the app's own empty state untouched; sidebar, rows, Network card, watermark all regression-free; no overflow at either width.\n\n## Confidence\nHigh (0.86) for everything visible; moderate only on focus-ring/toast items, which are absent from the captures rather than contradicting the spec.\n\n## Verdict\n**PASS** — no major mismatch, no overflow, both themes approved independently. Carry the three Minor evidence/polish notes forward to Session 09 (regression/release pass).",
+        "reasoning_content": "Judge against visible evidence. Armed rings: in light (image 2), Scheduler/Speed Limiter/After Downloads show colored hairline rings and colored labels, no fill. Dark (image 3) same, slightly stronger — acceptable. Note toolbar in screenshots 2-3 shows only 7 squares visible? Locked order: New Download; Start Queue; Pause Queue; Resume Queue; Scheduler; Speed Limiter; After Downloads; Open Folder — all eight present in screenshots 2 and 3 (Open Folder visible). Good.\n\nScreenshot 1 (idle empty, both themes side-by-side): shows New Download + Start/Pause/Resume Queue (disabled greyed) + Scheduler + Speed Limiter + After Downloads + Open Folder + Clear List — 8 squares, order correct. Wait, light panel: squares shown: New Download, Start Queue (greyed), Pause Queue (greyed), Resume Queue (greyed), Scheduler, Speed Limiter, After Downloads (armed), then Clear List behind divider. Yes.\n\nIssues: no keyboard focus ring visible in captures (but no focused state captured — can't confirm; note). Toast wrapping not shown — note not evidenced. Armed rings evidence is what's asked. Score per category.\n\nMinor: dark After Downloads armed label red and ring — fine. In screenshot 1 dark panel After Downloads shows orange filled-ish icon; icon colored, ring present, surface neutral. OK.\n\nLight idle capture doesn't show armed scheduler/limiter rings (only After Downloads armed) — fine, judged from RUN images.\n\nVerdict: PASS.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798422392,
+  "id": "20261228094607f4e8c4e0234f42b9",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261228094607f4e8c4e0234f42b9",
+  "usage": {
+    "completion_tokens": 1208,
+    "completion_tokens_details": {
+      "reasoning_tokens": 319
+    },
+    "prompt_tokens": 7688,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 8896
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "regions": [
+    [
+      "brand row",
+      0,
+      0,
+      236,
+      52
+    ],
+    [
+      "nav zone",
+      0,
+      52,
+      236,
+      811
+    ],
+    [
+      "net-head band",
+      0,
+      823,
+      236,
+      843
+    ],
+    [
+      "settings button band",
+      0,
+      959,
+      236,
+      989
+    ]
+  ],
+  "pairs": [
+    {
+      "theme": "light",
+      "regions": [
+        {
+          "name": "brand row",
+          "mean_delta": 0.0,
+          "diff_pct": 0.0,
+          "ok": true
+        },
+        {
+          "name": "nav zone",
+          "mean_delta": 0.0,
+          "diff_pct": 0.0,
+          "ok": true
+        },
+        {
+          "name": "net-head band",
+          "mean_delta": 0.001,
+          "diff_pct": 0.0,
+          "ok": true
+        },
+        {
+          "name": "settings button band",
+          "mean_delta": 0.0,
+          "diff_pct": 0.0,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "regions": [
+        {
+          "name": "brand row",
+          "mean_delta": 0.0,
+          "diff_pct": 0.0,
+          "ok": true
+        },
+        {
+          "name": "nav zone",
+          "mean_delta": 0.0,
+          "diff_pct": 0.0,
+          "ok": true
+        },
+        {
+          "name": "net-head band",
+          "mean_delta": 0.0,
+          "diff_pct": 0.0,
+          "ok": true
+        },
+        {
+          "name": "settings button band",
+          "mean_delta": 0.0,
+          "diff_pct": 0.0,
+          "ok": true
+        }
+      ]
+    }
+  ]
+}
