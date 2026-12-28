@@ -32,6 +32,8 @@ const LONGEST_PAUSE: Duration = Duration::from_secs(120);
 /// On a server that limits connections, the pause between hanging up and
 /// connecting again, so the old connection no longer counts.
 const SLOT_PAUSE: Duration = Duration::from_secs(1);
+/// The same after a complete answer, which the server notices sooner.
+const SLOT_PAUSE_DONE: Duration = Duration::from_millis(150);
 /// How long the start waits for mirrors to answer. Later ones still join in.
 const MIRROR_WAIT: Duration = Duration::from_millis(1500);
 const SAVE_EVERY: Duration = Duration::from_secs(1);
@@ -86,8 +88,7 @@ struct Shared {
     pace: Pace,
     /// When any connection last got data onto the disk.
     last_data: Mutex<Instant>,
-    /// The server has refused a connection while others were working: it only
-    /// allows so many.
+    /// The server has refused a connection: it may only allow so many.
     capped: AtomicBool,
     /// Fires when every byte is on disk; wakes connections that are waiting.
     complete: CancellationToken,
@@ -126,13 +127,13 @@ impl Shared {
         t.segments.iter().filter(|s| s.remaining() > 0 && self.pace.needs_help(s)).max_by_key(|s| s.remaining()).cloned()
     }
 
-    /// Waits before connecting again after hanging up mid-stream, on a server
-    /// that would count both connections.
-    async fn free_slot(&self) {
+    /// Waits before the next request on a server that limits connections, so
+    /// that it doesn't count the last one as well.
+    async fn free_slot(&self, pause: Duration) {
         if self.capped.load(Ordering::Relaxed) {
             tokio::select! {
                 _ = self.complete.cancelled() => {}
-                _ = tokio::time::sleep(SLOT_PAUSE) => {}
+                _ = tokio::time::sleep(pause) => {}
             }
         }
     }
@@ -522,15 +523,18 @@ async fn worker(shared: Arc<Shared>, id: usize) -> Result<()> {
             shared.release(seg);
         }
         let error = match result {
-            Ok(End::Finished) => continue,
+            Ok(End::Finished) => {
+                shared.free_slot(SLOT_PAUSE_DONE).await;
+                continue;
+            }
             Ok(End::HungUp) => {
-                shared.free_slot().await;
+                shared.free_slot(SLOT_PAUSE).await;
                 continue;
             }
             // Too slow next to the others: connect again, right away.
             Ok(End::Replaced) => {
                 server += 1;
-                shared.free_slot().await;
+                shared.free_slot(SLOT_PAUSE).await;
                 continue;
             }
             Ok(End::ClosedEarly) if conn.received() > 0 => continue,
@@ -547,7 +551,7 @@ async fn worker(shared: Arc<Shared>, id: usize) -> Result<()> {
         if !others_work && (failures > MAX_RETRIES || asked.is_some_and(|a| a > LONGEST_PAUSE)) {
             return Err(error);
         }
-        if others_work && error.is::<Refused>() {
+        if error.is::<Refused>() {
             shared.capped.store(true, Ordering::Relaxed);
         }
         let mut wait = Duration::from_millis(250 * 2u64.pow(failures.min(8))).min(MAX_BACKOFF);
