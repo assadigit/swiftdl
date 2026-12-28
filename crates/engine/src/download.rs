@@ -34,6 +34,8 @@ const LONGEST_PAUSE: Duration = Duration::from_secs(120);
 const SLOT_PAUSE: Duration = Duration::from_secs(1);
 /// The same after a complete answer, which the server notices sooner.
 const SLOT_PAUSE_DONE: Duration = Duration::from_millis(150);
+/// The pause before trying another server after one failed.
+const SWITCH_PAUSE: Duration = Duration::from_millis(250);
 /// How long the start waits for mirrors to answer. Later ones still join in.
 const MIRROR_WAIT: Duration = Duration::from_millis(1500);
 const SAVE_EVERY: Duration = Duration::from_secs(1);
@@ -83,9 +85,13 @@ struct Shared {
     /// The file's address, then any mirrors that passed the check.
     urls: Mutex<Vec<String>>,
     headers: header::HeaderMap,
+    /// The hosts of the link itself and of where it led.
+    trusted: [Option<String>; 2],
     file: File,
     table: Mutex<Table>,
     pace: Pace,
+    /// How many connections this download may have.
+    connections: usize,
     /// When any connection last got data onto the disk.
     last_data: Mutex<Instant>,
     /// The server has refused a connection: it may only allow so many.
@@ -125,6 +131,10 @@ impl Shared {
             return None; // slow on purpose
         }
         t.segments.iter().filter(|s| s.remaining() > 0 && self.pace.needs_help(s)).max_by_key(|s| s.remaining()).cloned()
+    }
+
+    fn headers_for(&self, url: &str) -> header::HeaderMap {
+        headers_for(&self.headers, &self.trusted, url)
     }
 
     /// Waits before the next request on a server that limits connections, so
@@ -382,9 +392,11 @@ async fn download_segmented(
         client,
         urls: Mutex::new(vec![remote.url.clone()]),
         headers: req.headers.clone(),
+        trusted: [host(&req.url), host(&remote.url)],
         file,
         table: Mutex::new(Table { free: segments.iter().cloned().collect(), segments }),
         pace: Pace::default(),
+        connections: req.connections.max(1),
         last_data: Mutex::new(Instant::now()),
         capped: AtomicBool::new(false),
         complete: CancellationToken::new(),
@@ -465,6 +477,23 @@ async fn download_segmented(
     }
 }
 
+/// The request headers for one address. Cookies and logins belong to the site
+/// the download came from, so a mirror elsewhere doesn't get them.
+fn headers_for(headers: &header::HeaderMap, trusted: &[Option<String>], url: &str) -> header::HeaderMap {
+    let mut headers = headers.clone();
+    let host = host(url);
+    if host.is_none() || !trusted.contains(&host) {
+        for private in [header::COOKIE, header::AUTHORIZATION, header::REFERER] {
+            headers.remove(private);
+        }
+    }
+    headers
+}
+
+fn host(url: &str) -> Option<String> {
+    reqwest::Url::parse(url).ok()?.host_str().map(str::to_string)
+}
+
 /// Checks the mirrors side by side and adds the ones that really hold this
 /// file: they answer, allow byte ranges and report the same size.
 fn check_mirrors(shared: &Arc<Shared>, req: &Request, size: u64) -> JoinSet<()> {
@@ -472,7 +501,8 @@ fn check_mirrors(shared: &Arc<Shared>, req: &Request, size: u64) -> JoinSet<()> 
     for mirror in req.mirrors.clone() {
         let shared = shared.clone();
         checks.spawn(async move {
-            let answer = tokio::time::timeout(Duration::from_secs(10), probe(&shared.client, &mirror, &shared.headers)).await;
+            let headers = shared.headers_for(&mirror);
+            let answer = tokio::time::timeout(Duration::from_secs(10), probe(&shared.client, &mirror, &headers)).await;
             if let Ok(Ok(r)) = answer
                 && r.resumable
                 && r.size == Some(size)
@@ -494,8 +524,6 @@ fn check_mirrors(shared: &Arc<Shared>, req: &Request, size: u64) -> JoinSet<()> 
 async fn worker(shared: Arc<Shared>, id: usize) -> Result<()> {
     let mut failures = 0u32;
     let mut failing_since = Instant::now();
-    // Each connection has its own server; after a failure, the next one.
-    let mut server = id;
     loop {
         let Some(seg) = shared.claim() else {
             if shared.remaining_bytes() == 0 {
@@ -509,12 +537,10 @@ async fn worker(shared: Arc<Shared>, id: usize) -> Result<()> {
                 _ = tokio::time::sleep(Duration::from_millis(100)) => continue,
             }
         };
-        let url = {
-            let urls = shared.urls.lock().unwrap();
-            urls[server % urls.len()].clone()
-        };
-        let conn = shared.pace.open(id, seg.clone());
-        let result = fetch_range(&shared, &url, &conn).await;
+        let urls = shared.urls.lock().unwrap().clone();
+        let conn = shared.pace.open(id, seg.clone(), urls.len(), shared.connections);
+        let url = &urls[conn.server()];
+        let result = fetch_range(&shared, url, &conn).await;
         shared.pace.close(&conn);
         if conn.received() > 0 {
             failures = 0;
@@ -533,7 +559,6 @@ async fn worker(shared: Arc<Shared>, id: usize) -> Result<()> {
             }
             // Too slow next to the others: connect again, right away.
             Ok(End::Replaced) => {
-                server += 1;
                 shared.free_slot(SLOT_PAUSE).await;
                 continue;
             }
@@ -545,13 +570,15 @@ async fn worker(shared: Arc<Shared>, id: usize) -> Result<()> {
             failing_since = Instant::now();
         }
         failures += 1;
-        server += 1;
         let asked = error.downcast_ref::<Refused>().and_then(|r| r.retry_after);
+        shared.pace.rest(conn.server(), asked);
         let others_work = *shared.last_data.lock().unwrap() > failing_since;
         if !others_work && (failures > MAX_RETRIES || asked.is_some_and(|a| a > LONGEST_PAUSE)) {
             return Err(error);
         }
-        if error.is::<Refused>() {
+        // Another server can take over at once; the one that failed rests.
+        let alternatives = urls.len() > 1 && failures < urls.len() as u32;
+        if urls.len() == 1 && error.is::<Refused>() {
             shared.capped.store(true, Ordering::Relaxed);
         }
         let mut wait = Duration::from_millis(250 * 2u64.pow(failures.min(8))).min(MAX_BACKOFF);
@@ -560,7 +587,7 @@ async fn worker(shared: Arc<Shared>, id: usize) -> Result<()> {
         }
         tokio::select! {
             _ = shared.complete.cancelled() => return Ok(()),
-            _ = tokio::time::sleep(wait.max(asked.unwrap_or_default())) => {}
+            _ = tokio::time::sleep(if alternatives { SWITCH_PAUSE } else { wait.max(asked.unwrap_or_default()) }) => {}
         }
     }
 }
@@ -621,7 +648,7 @@ async fn fetch_range(shared: &Shared, url: &str, conn: &Conn) -> Result<End> {
         let resp = shared
             .client
             .get(url)
-            .headers(shared.headers.clone())
+            .headers(shared.headers_for(url))
             .header(header::RANGE, format!("bytes={}-{}", pos, end - 1))
             .send()
             .await?;
@@ -894,7 +921,7 @@ mod mirror_tests {
     async fn download(urls: Vec<String>, name: &str) -> Vec<u8> {
         let dest = std::env::temp_dir().join(format!("swiftdl-mirror-{name}-{}.bin", std::process::id()));
         let _ = std::fs::remove_file(&dest);
-        let req = Request { url: urls[0].clone(), dest: dest.clone(), connections: 4, headers: Default::default(), restart: true, mirrors: urls[1..].to_vec() };
+        let req = Request { url: urls[0].clone(), dest: dest.clone(), connections: 8, headers: Default::default(), restart: true, mirrors: urls[1..].to_vec() };
         let client = build_client().unwrap();
         let out = run(&client, &req, Arc::new(Progress::default()), CancellationToken::new(), Arc::new(SpeedLimiter::new(0))).await.unwrap();
         assert_eq!(out, Outcome::Completed);
@@ -905,7 +932,7 @@ mod mirror_tests {
 
     #[tokio::test]
     async fn mirrors_share_the_download_and_cover_for_a_failing_one() {
-        let data: Arc<Vec<u8>> = Arc::new((0..2_000_000u32).map(|i| (i % 251) as u8).collect());
+        let data: Arc<Vec<u8>> = Arc::new((0..6_000_000u32).map(|i| (i % 251) as u8).collect());
         let (ha, hb, hc, hd) = (Arc::new(AtomicUsize::new(0)), Arc::new(AtomicUsize::new(0)), Arc::new(AtomicUsize::new(0)), Arc::new(AtomicUsize::new(0)));
         let a = serve(data.clone(), data.len(), false, ha.clone());
         let b = serve(data.clone(), data.len(), false, hb.clone());
@@ -1205,6 +1232,19 @@ mod uneven_server_tests {
         assert!(CRAWLED.load(Ordering::SeqCst));
         assert!(got == *data, "file is wrong");
         assert!(took < Duration::from_secs(15), "{took:?}");
+    }
+
+    #[test]
+    fn mirrors_never_get_cookies() {
+        let mut headers = header::HeaderMap::new();
+        for name in [header::COOKIE, header::AUTHORIZATION, header::REFERER, header::USER_AGENT] {
+            headers.insert(name, "x".parse().unwrap());
+        }
+        let trusted = [host("https://site.example/f"), host("https://cdn.example/f")];
+        assert_eq!(headers_for(&headers, &trusted, "https://cdn.example/f").len(), 4);
+        let elsewhere = headers_for(&headers, &trusted, "https://mirror.example/f");
+        assert_eq!(elsewhere.keys().collect::<Vec<_>>(), [header::USER_AGENT]);
+        assert_eq!(headers_for(&headers, &[None, None], "not an address").len(), 1);
     }
 
     #[tokio::test]

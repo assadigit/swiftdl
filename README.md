@@ -156,7 +156,7 @@ SwiftDL checks the file before downloading: its real name, size, type and whethe
 - **Many connections per file**, up to 32.
 - **Dynamic segmentation:** when a connection finishes its part, it takes half of the biggest part left, so nothing sits idle near the end.
 - **No merging step:** the file is reserved up front and every connection writes straight into it. No temporary part files, no "assembling" wait, no second copy on disk.
-- **Mirrors:** paste other links to the same file and the parts are shared between all of them. If one server fails, the others take over.
+- **Mirrors:** paste other links to the same file and the parts are shared between all of them. The fastest get the most work, and if one fails, the others take over. For LibreOffice links, SwiftDL finds the official mirrors itself and checks the finished file.
 
 </td>
 <td width="50%" valign="top">

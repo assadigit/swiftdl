@@ -1563,7 +1563,19 @@ impl DownloadManager {
                                 req.headers = Default::default();
                                 swiftdl_engine::run(&this.client, &req, progress, cancel, this.limiter.clone()).await
                             }
-                            Ok(None) => swiftdl_engine::run(&this.client, &req, progress, cancel, this.limiter.clone()).await,
+                            Ok(None) => {
+                                if req.mirrors.is_empty()
+                                    && let Some(found) = crate::official::find(&this.client, &req.url).await
+                                {
+                                    // The list's checksum covers every mirror. One the
+                                    // person entered themselves stays.
+                                    if let Some(i) = this.inner.lock().unwrap().items.iter_mut().find(|i| i.id == id) {
+                                        i.checksum = i.checksum.take().or(found.sha256);
+                                    }
+                                    req.mirrors = found.urls;
+                                }
+                                swiftdl_engine::run(&this.client, &req, progress, cancel, this.limiter.clone()).await
+                            }
                             Err(e) => Err(e),
                         }
                     }
