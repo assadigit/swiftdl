@@ -172,6 +172,16 @@ or `tools/*` this session.
   project's changes ride `[Unreleased]` in the root changelog; a public semantic release
   requires the owner's version-policy review — the milestone tag is the release-candidate
   checkpoint, per `CHECKPOINT-AND-RELEASE-POLICY.md`.
+- **The final release (wrap-up addendum, owner-ordered):** the pre-release published on the
+  milestone tag — https://github.com/assadigit/swiftdl/releases/tag/toolbar-refinement-s09 —
+  "SwiftDL+ Toolbar Refinement — Final Acceptance (release candidate)", published 2026-12-28,
+  flagged `prerelease` with `make_latest=false` (`v0.13.17` untouched as the repository's
+  latest release). This is exactly the policy's release-candidate path made public at the
+  owner's wrap-up order — no version bump, no public semantic release; the public `vX.Y.Z`
+  product release stays the owner's pipeline's product. The wrap-up CI-record commit
+  (`a283a15`) reproduced the standing CI split on GitHub's runner: the authoritative ubuntu
+  `test` job SUCCESS, the macos job cancelled per the pre-project runner condition (run
+  52217606009).
 
 ## Handoff (final — no Session 10)
 

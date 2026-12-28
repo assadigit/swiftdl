@@ -132,7 +132,9 @@ against `APPROVED-POPULATED-LIGHT.png` + the power/file-type/design-system/dark 
   02–08), awaiting the owner's normal release process.
 - **Release-candidate checkpoint:** the annotated milestone tag **`toolbar-refinement-s09`**
   (created after collision check; pushed — §7). Its siblings `toolbar-refinement-s03` and
-  `-s06` mark the earlier milestones.
+  `-s06` mark the earlier milestones. At the owner's wrap-up order the tag was published as
+  the project's final pre-release (§7) — the policy's release-candidate path, made public
+  without a version bump.
 - **Deployment:** not applicable — this is a desktop UI task; the repo's deployment
   surfaces (GitHub Pages for `site/`, the store listings, the release pipeline) are outside
   this project's scope and untouched.
@@ -157,13 +159,25 @@ against `APPROVED-POPULATED-LIGHT.png` + the power/file-type/design-system/dark 
 - **Milestone tag:** `toolbar-refinement-s09` (annotated) —
   https://github.com/assadigit/swiftdl/releases/tag/toolbar-refinement-s09 — pushed after
   the collision check; the final of the three milestone tags.
-- **Release:** none created (by policy — §6). The tag is the release candidate.
+- **Release (final, owner-ordered at wrap-up): the pre-release published on the milestone
+  tag** — https://github.com/assadigit/swiftdl/releases/tag/toolbar-refinement-s09 —
+  "SwiftDL+ Toolbar Refinement — Final Acceptance (release candidate)", published 2026-12-28,
+  flagged `prerelease` with `make_latest=false` so the product release channel is untouched
+  (`v0.13.17` remains the repository's latest release). The notes carry the nine-session
+  delivery summary, the acceptance evidence, the power-action safety statement and the
+  owner's remaining steps. Still no version bump and no public semantic release: the app
+  stays **0.13.17**, the changes ride `[Unreleased]`, and the public `vX.Y.Z` release (with
+  its installer artifacts) remains the owner's pipeline's product, per
+  `CHECKPOINT-AND-RELEASE-POLICY.md` (§6).
 - **CI:** the Session 09 push's run: https://github.com/assadigit/swiftdl/actions/runs/52215824107 —
   the ubuntu-22.04 `test` job (the full authoritative suite: the UI build, the four node
   contract tests, `cargo test --workspace`, `cargo build -p swiftdl-app`) **COMPLETED with
-  SUCCESS — every step green on GitHub's runner** for the final commit `bbebd16`. The same
-  `test` job passed on every checked earlier push, including the pre-project baseline
-  (`855d11a`: run 52148462173) and the project's commits (`71c64db`, `444592b`, `9246c25`).
+  SUCCESS — every step green on GitHub's runner** for the then-final commit `bbebd16`, and
+  again on the wrap-up CI-record commit `a283a15` (run
+  https://github.com/assadigit/swiftdl/actions/runs/52217606009 — the same `test`-job
+  SUCCESS, the same macos cancellation). The same `test` job passed on every checked earlier
+  push, including the pre-project baseline (`855d11a`: run 52148462173) and the project's
+  commits (`71c64db`, `444592b`, `9246c25`).
   The **`macos` compile-check job is cancelled by GitHub at exactly 15:00 on every run —
   including the pre-project baseline** (the workflow sets no `timeout-minutes`; the
   account-level macOS-runner condition cancels the job), so each run's overall badge reads
@@ -214,7 +228,8 @@ against `APPROVED-POPULATED-LIGHT.png` + the power/file-type/design-system/dark 
 - [x] **Deploy** — N/A: a desktop UI task; the deployment surfaces are the owner's
   release pipeline, documented in §6.
 - [x] **Release** — release-candidate status per policy: the `toolbar-refinement-s09` tag
-  pushed, no public semantic release, the remaining steps documented (§6).
+  pushed and published as the final pre-release at the owner's wrap-up order (§7); no
+  version bump, no public semantic release — the remaining owner steps documented (§6, §8).
 - [x] **Visual** — the final VLM review for light/dark, empty/active, power states and the
   narrow toolbar attached (`VLM-REVIEW-SESSION-09.md` + the 17 raw runs + the 34
   captures).

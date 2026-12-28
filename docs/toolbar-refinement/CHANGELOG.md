@@ -37,7 +37,7 @@ sweep, and produced the handoff (`FINAL-ACCEPTANCE.md`, `SESSION-09-REPORT.md`,
 
 #### Not done (explicitly reported, per the exit gate)
 - **The manual Windows smoke pass** — this sandbox is a Linux headless environment; the Tauri shell cannot run here (the standing limitation since Session 03). The closest equivalents all ran: the built-UI capture path (34 screenshots), the cargo safety course incl. 17 focused shutdown tests (mocked OS outcome), and the Linux e2e. The real-shell smoke pass (click Open Folder once against a configured temp directory; expect the carried backend review-gate defect) remains the owner's step on a Windows machine.
-- **No version bump, no public release** — the pack rule and the repo's release policy hold: app version stays **0.13.17**, changes ride `[Unreleased]`; the milestone tag `toolbar-refinement-s09` is the release-candidate checkpoint (a public release needs the owner's version-policy review).
+- **No version bump, no public release** — the pack rule and the repo's release policy hold: app version stays **0.13.17**, changes ride `[Unreleased]`; the milestone tag `toolbar-refinement-s09` is the release-candidate checkpoint (a public release needs the owner's version-policy review). At wrap-up the owner ordered the final release published: the pre-release on the `toolbar-refinement-s09` tag (https://github.com/assadigit/swiftdl/releases/tag/toolbar-refinement-s09, 2026-12-28) — the release-candidate checkpoint made public without a version bump; the public `vX.Y.Z` product release still awaits the owner's version-policy review and build pipeline.
 
 ### Session 08 — Full visual refinement, themes and accessibility (2026-12-28)
 
