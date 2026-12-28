@@ -8,6 +8,32 @@ Changelog.
 
 ## [Unreleased] — Toolbar refinement
 
+### Session 08 — Full visual refinement, themes and accessibility (2026-12-28)
+
+#### Added
+- `tools/test_visual_a11y.cjs` — the Session 08 contract (part of `npm run check`, 26 asserts): the re-cut disabled ladder (present card + dimmed content, the no-ghost-opacity sweep, the per-theme `--t-dim-ink` grade), the 32 px icon step incl. the HTML attrs, the dark armed-ring margin with light's approved mixes pinned untouched, the toast long-copy wrap, the motion/focus guards (reduced-motion parking for the toolbar states, the breathing ring and every entrance animation; the visible high-contrast focus rings), and the standing concept-values sweep — no concept sample filler in production sources, the mock bails on the real backend, the toolbar's QA knobs stay mock-confined (the pack's "illustrative only" clause as a permanent contract).
+- QA tooling: `scripts/qa-session-08.mjs` (**137 runtime checks**: geometry at 1600/1366/1100/820 × both themes, the state ladder through real pointer/keyboard, the full WCAG contrast audit, the scroll-affordance class/gradient pins, the keyboard walk with focus-recentering, the emulated reduced-motion rest, the toast wrap proof, the 2× DPI pair), `scripts/s08-measure.mjs` (the pre-tuning measurement evidence), `scripts/s08-unchanged-rects.mjs` + `scripts/s08-unchanged-proof.py` (the not-redesigned pixel proof), `scripts/vlm-session-08.mjs` (the gate runner). Evidence: `qa/session-08/` (25 captures + the contrast-audit/unchanged-proof/measure JSONs) and `qa/vlm/vlm-s08-*` (12 gate runs).
+
+#### Changed
+- **The toolbar icons' box grew one step, 30 → 32 px** (`styles.css` + `index.html`) — inside the locked 28–34 band, toward the approved concept's own icon-to-square proportion (measured on the concept: its ~112–119 px squares carry 32–52 px artwork). The artwork's internal line detail reads more clearly at the locked 90 px square (the carried Sessions 03/05 micro-detail residual).
+- **The disabled toolbar buttons were re-cut to the standard greyed-out reading** (`styles.css`): the card stays fully present — its elevated surface and hairline ring, the little rest shadow dropped — while only the content dims (the artwork to half, the label to a new per-theme muted ink). The old whole-square dimming washed the card into the panel (measured 1.03:1 light / 1.04:1 dark — a ghost square) and left the label hard to read (2.56:1 / 2.70:1); the new labels measure 4.4:1 light / 3.9:1 dark — clearly inert, clearly still buttons, readable in both themes (the carried Sessions 03/04 residuals, resolved).
+- **The dark theme's armed state rings took one measured step up** (`styles.css`, dark only): the amber Speed Limiter and Standby rings and the red Shutdown ring go from a 45 % tint to 55 %, the slate Scheduler ring from 60 % to 70 % — still a hairline, never a fill, the surface stays neutral. Effective contrast on the dark card: amber 2.37→2.88:1, slate 2.78→3.32:1, red 2.04→2.38:1 (the carried Sessions 04–06 dark-margin residual, resolved; the light theme's approved mixes untouched).
+- **Long toast messages now wrap instead of truncating** (`styles.css`): the toast icon pins to its own size (the shared rule used to give it half the pill, squeezing long copy into a 172 px column) and the text takes the remainder, filling natural lines — the honest full error copy reads at last (the carried Sessions 06–07 residual, fixed with its root cause).
+- `tools/test_toolbar.cjs` — the 30 px icon pin and the `.55` disabled-floor pin superseded with documented notes (the Sessions 02–07 precedent) and the new ladder pinned; `app/package.json` wires the new contract into `npm run check`.
+
+#### Disproven (documented, no change)
+- The mid-scroll edge-shade asymmetry (the Session 07 Minor): both edges ride the same `--t-edge` token in exactly mirrored 28 px gradients — pinned from the computed pseudo-styles; the perceived difference is the content under the shade at each scroll offset.
+- The divider-to-chip gap "looser than the concept" (the Session 07 Minor): pixel-measured on the concept, the divider sits 31 px from the Clear List content; the implementation's 10 px card gap (21 px to the content) is tighter, not looser. Kept.
+
+#### Tests
+- `npm run check` (app): **PASS** — all prior contracts + the new visual-a11y contract (26/26).
+- `npm run build` (app): **PASS** — 699–758 ms.
+- `node scripts/qa-session-08.mjs`: **PASS — 137/137** runtime checks incl. the full contrast audit (both themes, recorded in `test-results.json`).
+- `node scripts/qa-session-03.mjs` … `-07.mjs` (regression): **PASS — 156/156, 108/108, 51/51, 98/98, 69/69** on the fixed build.
+- The not-redesigned proof: **PASS** — the sidebar brand/nav zones, the Network card's head band and the Settings button pixel-identical (mean delta 0.000–0.001) to the committed Session 07 baselines, both themes.
+- VLM gate: **overall PASS — 12 real runs in a single round, zero Critical/Major**: the mandatory full pass (idle + active × light + dark × wide + narrow: 9.5 / 9.3 / 9.5 / 9.2 / 8.7 / 9.6 / 9.3 / 9.1) plus the evidence runs (states 9.1, toast 9.5, hdpi 9.6, rings PASS); six Minor residuals carried to Session 09; `VLM-REVIEW-SESSION-08.md`.
+- `cargo test --workspace`: not run — zero Rust files changed (Sessions 02–06 precedent); the recorded Session 07 baseline (194/0/12, exit 0) stands for the unchanged Rust tree.
+
 ### Session 07 — Open Folder and Clear List placement (2026-12-28)
 
 #### Added

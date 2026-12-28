@@ -1,5 +1,66 @@
 # Toolbar Refinement — Test Evidence
 
+## Session 08 (full visual refinement, themes and accessibility)
+
+Environment: sandbox Linux, Node v24.23.0 / npm 11.21.3, Playwright 1.57 +
+Chromium, `z-ai vision` CLI (GLM vision). HEAD at run time: the Session 08
+feature checkpoint on top of `8bef4ad` (main). Full evidence tables:
+`SESSION-08-REPORT.md`; raw artifacts: `qa/session-08/`.
+
+```
+cd app/ui && npm run check      # tsc + all prior contracts + the new visual-a11y contract
+```
+
+- exit 0; type-check clean; the 4 legacy suites 170/170; **the new
+  `tools/test_visual_a11y.cjs`: 26/26** (the disabled ladder, the 32 px step,
+  the dark ring margin, the toast wrap, the motion/focus guards, the
+  concept-values sweep)
+
+```
+cd app/ui && npm run build      # tsc --noEmit && vite build
+```
+
+- exit 0; **PASS — 699–758 ms** across the session's runs
+
+```
+node scripts/s08-measure.mjs            # the pre-tuning measurement probe
+node scripts/qa-session-08.mjs          # 137 runtime checks + 14 capture sets
+node scripts/s08-unchanged-rects.mjs && python3 scripts/s08-unchanged-proof.py
+node scripts/qa-session-03.mjs          # regression: 156/156
+node scripts/qa-session-04.mjs          # regression: 108/108
+node scripts/qa-session-05.mjs          # regression: 51/51
+node scripts/qa-session-06.mjs          # regression: 98/98
+node scripts/qa-session-07.mjs          # regression: 69/69
+node scripts/vlm-session-08.mjs         # the VLM gate: 12 runs
+```
+
+- `s08-measure.mjs`: the before-numbers recorded in
+  `qa/session-08/measure-before.json` (the disabled labels 2.56:1/2.70:1 on a
+  1.03:1/1.04:1 surface; the dark rings 2.78/2.37/2.04:1; the toast 802 px in a
+  172 px span; geometry 90.0×90.0 ×8 at every width).
+- `qa-session-08.mjs`: **PASS — 137/137** (geometry at 1600/1366/1100/820 ×
+  both themes; the state ladder through real pointer/keyboard; the full WCAG
+  contrast audit recorded in `qa/session-08/test-results.json`; the
+  scroll-affordance class/gradient pins; the keyboard walk with
+  focus-recentering; the emulated reduced-motion rest; the toast wrap proof;
+  the 2× DPI pair).
+- The not-redesigned proof: **PASS** — the sidebar brand/nav zones, the
+  Network card head band and the Settings button **pixel-identical (mean
+  delta 0.000–0.001)** to the committed Session 07 baselines, both themes
+  (`qa/session-08/unchanged-proof.json`).
+- Regressions: **156/156, 108/108, 51/51, 98/98, 69/69** on the fixed build
+  (the suites' regenerated evidence restored to the committed state).
+- VLM gate: **12 real runs in one round, all PASS, zero Critical/Major** —
+  the mandatory full pass (idle + active × light + dark × wide + narrow:
+  9.5 / 9.3 / 9.5 / 9.2 / 8.7 / 9.6 / 9.3 / 9.1) + states 9.1 + toast 9.5 +
+  hdpi 9.6 + rings PASS; raw JSON `qa/vlm/vlm-s08-*.json`;
+  `VLM-REVIEW-SESSION-08.md`.
+- `cargo test --workspace`: not run — zero Rust files changed (Sessions
+  02–06 precedent); the recorded Session 07 baseline (**194/0/12, exit 0**)
+  stands for the unchanged Rust tree.
+- Captures: 25 images in `qa/session-08/`, all PIL-verified (theme polarity
+  light ≈ 231–243 / dark ≈ 24–50; the high-DPI pair at 3200×2000).
+
 ## Session 02 (icon integration)
 
 Environment: sandbox Linux, Node v24.23.0 / npm 11.21.3, Python Playwright

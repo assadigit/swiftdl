@@ -7,6 +7,30 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Disabled toolbar buttons are now easier to recognize at a glance.** A button you
+  can't use right now — Start Queue with nothing waiting, Clear List with nothing
+  completed — keeps its card fully visible (the same surface and outline as every other
+  button) while its icon and label fade to a muted grey: clearly switched off, clearly
+  still a button, and still perfectly readable in both the light and dark themes. The
+  old treatment dimmed the whole square, which washed it into the background and left
+  its label faint; the labels now measure roughly twice the contrast they did before
+  (toolbar-refinement Session 08).
+- **Toasts can finally tell you what actually went wrong.** Long messages — the honest
+  folder-couldn't-be-created error, long file names — used to be cut off with an
+  ellipsis after a few words, and the message text only got half the toast's width to
+  begin with. The toast icon now keeps its own small slot and the text gets the rest,
+  wrapping onto as many lines as the message needs: you read the whole error, not
+  "could not create t…" (toolbar-refinement Session 08).
+
+### Changed
+- **Toolbar icons render a little larger** — the icon artwork in each button grew from
+  30 to 32 pixels (inside the approved design's size band), so the fine line detail in
+  the custom icons reads more clearly next to their labels.
+- **In the dark theme, the colored rings on armed buttons read a little better.** When
+  Speed Limiter, Scheduler or After Downloads carries a state, the thin colored ring
+  around the button was easy to miss on the dark background; it now takes one measured
+  step stronger — still a thin hairline accent, never a colored fill. The light theme
+  is unchanged.
 - **The Open Folder toolbar button now works.** The eighth square opens the folder
   SwiftDL+ downloads into — the default download folder configured in Settings, shown
   right in the button's tooltip so you always know where a click lands. If that folder
