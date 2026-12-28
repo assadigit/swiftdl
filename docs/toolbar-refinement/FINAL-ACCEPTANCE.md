@@ -130,6 +130,19 @@ against `APPROVED-POPULATED-LIGHT.png` + the power/file-type/design-system/dark 
   version bump, no public semantic release — the project's user-visible changes ride
   `[Unreleased]` in the root `CHANGELOG.md` (the product-facing entries from Sessions
   02–08), awaiting the owner's normal release process.
+- **The product release (wrap-up addendum — the §6 decision executed):** the owner
+  returned the version-policy call as an order — "publish a real product release — cut a
+  v0.13.18 … with the toolbar changes promoted from `[Unreleased]`, with installer
+  artifacts from the pipeline" — and it shipped: version **0.13.18** everywhere (the
+  `a4b5aa7` bump — version strings only, the accepted UI byte-identical), the
+  `[Unreleased]` entries folded into the changelog's `[0.13.18] - 2026-12-28`, the
+  CI-built installers (Windows x64 + ARM64, Linux AppImage/deb/rpm) + the browser
+  extension pack + `SHA256SUMS.txt` (13 assets) attached, and the release published
+  **live as the repository's latest**: https://github.com/assadigit/swiftdl/releases/tag/v0.13.18
+  (`releases/latest` → v0.13.18, the public bytes hash-verified; the first-run
+  `release.yml` create-draft bug fixed along the way in `c00092b`; the macOS dmg stays
+  capacity-blocked — BACKLOG B1's standing condition). The full record: the Session 09
+  log's final bullets in `PROGRESS.md`.
 - **Release-candidate checkpoint:** the annotated milestone tag **`toolbar-refinement-s09`**
   (created after collision check; pushed — §7). Its siblings `toolbar-refinement-s03` and
   `-s06` mark the earlier milestones. At the owner's wrap-up order the tag was published as

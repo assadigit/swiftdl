@@ -182,6 +182,19 @@ or `tools/*` this session.
   (`a283a15`) reproduced the standing CI split on GitHub's runner: the authoritative ubuntu
   `test` job SUCCESS, the macos job cancelled per the pre-project runner condition (run
   52217606009).
+- **The product release (the wrap-up's second act — the owner's version-policy decision,
+  delegated back with the order "publish a real product release"):** **v0.13.18 published
+  live** — https://github.com/assadigit/swiftdl/releases/tag/v0.13.18, 13 assets (the
+  CI-built Windows x64 + ARM64 installers, the Linux AppImage/deb/rpm, the browser
+  extension pack, `SHA256SUMS.txt`), `releases/latest` → v0.13.18. The release pair on
+  `main`: `a4b5aa7` (the 0.13.18 bump + the changelog fold — version strings only, the
+  accepted UI byte-identical, verified `npm run check`/`build`/`test_extension.cjs` PASS
+  before the tag) and `c00092b` (the `release.yml` create-draft first-run fix — a 404's
+  stdout JSON was being PATCHed as the id; the same bug shaped the v0.13.17
+  dispatch-until-it-sticks ride). The checksums uploaded by hand (the checksums job
+  skipped per the standing macOS capacity cancellation — the v0.13.17 precedent). CI on
+  both commits: the ubuntu `test` job SUCCESS 17/17. The full record: `PROGRESS.md`'s
+  Session 09 log, final bullets.
 
 ## Handoff (final — no Session 10)
 
