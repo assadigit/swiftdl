@@ -57,12 +57,19 @@ jobs:
           # the same release instead of the POST failing on
           # already_exists. Take the id from the create response;
           # listing releases right after creating one can miss the draft.
+          # A 404 prints its error body to gh's STDOUT (run 52290441865:
+          # $id held the JSON, PATCHed a garbage URL), so the guard must
+          # accept a number only — anything else means "not found".
           id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq .id 2>/dev/null || true)
-          if [ -z "$id" ]; then
-            id=$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases"             -f tag_name="$TAG" -f name="SwiftDL $TAG" -F draft=true -F body=@notes.md --jq .id)
-          else
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F body=@notes.md
-          fi
+          case "$id" in
+            ''|*[!0-9]*)
+              id=$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" \
+                  -f tag_name="$TAG" -f name="SwiftDL $TAG" -F draft=true -F body=@notes.md --jq .id)
+              ;;
+            *)
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F body=@notes.md
+              ;;
+          esac
           test -n "$id"
           echo "id=$id" >> "$GITHUB_OUTPUT"
 
