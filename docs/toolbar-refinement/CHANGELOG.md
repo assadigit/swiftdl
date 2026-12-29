@@ -18,8 +18,8 @@ logic). Full record: `SESSION-11-REPORT.md`; decisions #120–#128 in
 `docs/swiftdl-plus/DECISIONS.md`.
 
 #### Changed
-- **Toolbar geometry (P0):** eight FIXED near-square cards — 118 × 128 px, radius 12, one step to 112 × 120 at ≤1200 px (both inside the brief's 112–124 × 120–136 band), a 13 px rhythm, a 44 px icon box (40 compact), 13.5 px labels on a fixed two-line band whose 80 px measure wraps the two-word names as the concept draws them.
-- **Responsive scrolling (P0):** when the row cannot hold all eight, the action strip scrolls horizontally on its own — the native scrollbar hidden, 28 px edge shades on the can-l/can-r classes (scroll/resize/boot), a vertical wheel over the strip scrolls it sideways, arrow keys walk it, focus recenters; the first square is flush at the initial position (the inner track's auto right margin), no square under its minimum, no application-wide scroll.
+- **Toolbar geometry (P0):** eight FIXED near-square cards — 118 × 128 px, radius 12, one step to 116 × 124 at ≤1200 px (both inside the brief's 112–124 × 120–136 band), a 13 px rhythm, a 44 px icon box (40 compact), 13.5 px labels on a fixed two-line band whose 80 px measure wraps the two-word names as the concept draws them.
+- **Responsive scrolling (P0):** when the row cannot hold all eight, the action strip scrolls horizontally on its own — fitted to a whole number of squares (`fitStrip`; the leftover becomes breathing room before the divider), every square a scroll-snap point (a resting strip shows whole squares only), chevron indicator pills over the edges that still hold squares (one square per click), the native scrollbar hidden, a left edge shade when scrolled, a vertical wheel scrolls it sideways, arrow keys walk it, focus recenters; the first square is flush at the initial position, no square under its minimum, no application-wide scroll.
 - **Clear List (P0):** back at the toolbar row's far right behind a 1 px divider spanning the squares' height — an icon-above-label end block sharing the squares' geometry (label on their baseline), borderless at rest, vertically centered, outside the scrolling strip; semantics unchanged.
 - **Custom icon family (P0):** toolbar icons v2 — 24 theme-baked SVGs authored to the concept by `scripts/build-toolbar-icons-v2.mjs` (64-grid, 48 px optical box, stroke weights 5.5/4, round caps/joins, per-theme inks + the state colors). Start Queue = the speaker, Pause = two plain bars, Resume = a plain ring around a play, Open Folder = a filled open folder (the four silhouettes the original pack had drifted on); the popover's "Do nothing" row wears the concept's prohibit ring (`after-nothing`). The Session 10 Material Symbols vendor pack (`toolbar-icons-v1/`, its build script) is retired; `manifest.json` → v4.0.0.
 - **Activity status (P1):** Idle = the neutral grey static dot + muted "Idle" (the "Z zz" mark and its rules removed); Downloading = the green dot with the ~2 s pulse + green label; the dot shows in every bucket; the engine-state rule (`activityOf`) unchanged.
@@ -38,7 +38,7 @@ logic). Full record: `SESSION-11-REPORT.md`; decisions #120–#128 in
 - `npm run check` (app): **PASS** — tsc + all 12 contract suites (170/170 download-dialog, 27/27 visual-a11y, the icon family at 121 assets, toolbar / open-folder / queue-activity / limiter-scheduler / after-downloads / browser-offer / filetypes), re-pinned to the corrected truth with supersession notes.
 - `npm run build` (app): **PASS**.
 - `node tools/test_extension.cjs`: **PASS**.
-- `node scripts/qa-session-11.mjs`: **PASS — 127/127**.
+- `node scripts/qa-session-11.mjs`: **PASS — 147/147**.
 - VLM gate: see `VLM-REVIEW-SESSION-11.md`.
 - Rust: untouched by construction (UI-only diff; CI runs the workspace suite on push).
 

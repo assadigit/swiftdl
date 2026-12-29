@@ -58,12 +58,12 @@ export const GLYPHS = {
     ...strokes(i.w, 7, "M32 7.5v24", "M17.5 20 32 34.5 46.5 20"),
     ...strokes(i.w, 6, "M9 40.5v5a6 6 0 0 0 6 6h34a6 6 0 0 0 6-6v-5"),
   ],
-  // The speaker: a filled bar and a filled cone (the concept's Start).
+  // The speaker: an OUTLINED driver box and a filled cone (the concept's
+  // Start — the hybrid balance; a solid bar read as a media "skip" mark).
   "start-queue": (i) => [
-    ...fills(i.p, "M14 24.5h9v15h-9z"),
-    ...fills(i.p, "M24 10.5 50 32 24 53.5z"),
-    { d: "M24 10.5 50 32 24 53.5z", stroke: i.p, w: 3, linejoin: "round" },
-    { d: "M14 24.5h9v15h-9z", stroke: i.p, w: 3, linejoin: "round" },
+    ...strokes(i.p, D, "M15.5 24h5.5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5.5a2 2 0 0 1-2-2V26a2 2 0 0 1 2-2z"),
+    ...fills(i.p, "M25 11 50 32 25 53z"),
+    { d: "M25 11 50 32 25 53z", stroke: i.p, w: 3, linejoin: "round" },
   ],
   // Two filled rounded bars (the concept's Pause — plain, no side ticks).
   "pause-queue": (i) => fills(i.p, "M18.5 11h7a3.5 3.5 0 0 1 3.5 3.5v35a3.5 3.5 0 0 1-3.5 3.5h-7a3.5 3.5 0 0 1-3.5-3.5v-35a3.5 3.5 0 0 1 3.5-3.5z", "M38.5 11h7a3.5 3.5 0 0 1 3.5 3.5v35a3.5 3.5 0 0 1-3.5 3.5h-7a3.5 3.5 0 0 1-3.5-3.5v-35a3.5 3.5 0 0 1 3.5-3.5z"),

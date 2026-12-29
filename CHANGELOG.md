@@ -8,7 +8,7 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 - **The toolbar matches the approved concept again.** The eight action
-  buttons are substantial near-square cards (about 118 × 128 px, 112 × 120
+  buttons are substantial near-square cards (about 118 × 128 px, 116 × 124
   on compact windows) with large custom icons and two-line labels, as the
   approved design draws them — no longer the short, wide, compressed
   cards of 0.13.19. When the window is too narrow to hold all eight, the

@@ -64,7 +64,7 @@ for (const [w, h] of SIZES) for (const theme of ["light", "dark"]) {
     const art = document.querySelector(".t-strip .t-art").getBoundingClientRect();
     return { sq, stripW: strip.clientWidth, stripScrollW: strip.scrollWidth, stripLeft: r(strip).left, stripRight: r(strip).right, scrollLeft: strip.scrollLeft, canL: strip.classList.contains("can-l"), canR: strip.classList.contains("can-r"), clear, sep, radius: cs.borderRadius, art: { w: art.width, h: art.height }, docOverflow: document.documentElement.scrollWidth - window.innerWidth, clearCenter: clear.top + clear.height / 2, sqCenter: sq[0].top + sq[0].h / 2, labelLines: sq.map((s) => s.labelH) };
   });
-  const compact = w <= 1200, W = compact ? 112 : 118, H = compact ? 120 : 128;
+  const compact = w <= 1200, W = compact ? 116 : 118, H = compact ? 124 : 128;
   check(`A ${theme}@${w}: eight squares in the locked order`, g.sq.length === 8 && g.sq.map((s) => s.id).join() === "btn-q-add,btn-q-start,btn-q-pause,btn-q-resume,btn-q-sched,btn-q-limit,btn-q-after,btn-q-folder");
   check(`A ${theme}@${w}: every square is ${W}×${H} (the approved band)`, g.sq.every((s) => Math.abs(s.w - W) < .5 && Math.abs(s.h - H) < .5), g.sq.map((s) => `${s.w.toFixed(1)}×${s.h.toFixed(1)}`).slice(0, 2).join(" "));
   check(`A ${theme}@${w}: no square under the band floor (112 × 120)`, g.sq.every((s) => s.w >= 112 && s.h >= 120));
@@ -97,6 +97,16 @@ for (const [w, h] of SIZES) for (const theme of ["light", "dark"]) {
     return { before, afterWheel, end: s.scrollLeft, canL: s.classList.contains("can-l"), canR: s.classList.contains("can-r"), lastRight: last.right, stripRight: sr.right, lastLeft: last.left, stripLeft: sr.left, max: s.scrollWidth - s.clientWidth };
   });
   if (overflows) {
+    await p.evaluate(() => { document.getElementById("t-strip").scrollLeft = 0; });
+    await p.waitForTimeout(200);
+    const chev = await p.evaluate(() => { const r = document.getElementById("t-next-r"); const l = document.getElementById("t-next-l"); const cs = getComputedStyle(r); const before = document.getElementById("t-strip").scrollLeft; return { rShown: cs.display !== "none", lShown: getComputedStyle(l).display !== "none", inside: r.getBoundingClientRect().right <= window.innerWidth, before }; });
+    check(`A ${theme}@${w}: the right chevron indicator shows at the initial position (the left one rests hidden), inside the viewport`, chev.rShown && !chev.lShown && chev.inside, JSON.stringify(chev));
+    await p.click("#t-next-r"); await p.waitForTimeout(700);
+    const stepped = await p.evaluate(() => { const s = document.getElementById("t-strip"); return { left: s.scrollLeft, lShown: getComputedStyle(document.getElementById("t-next-l")).display !== "none" }; });
+    const pitch0 = g.sq[1].left - g.sq[0].left;
+    check(`A ${theme}@${w}: clicking the chevron scrolls exactly one square and reveals the left indicator`, Math.abs(stepped.left - pitch0) <= 1.5 && stepped.lShown, `${stepped.left} vs pitch ${pitch0}`);
+    await p.evaluate(() => { document.getElementById("t-strip").scrollLeft = 0; });
+    await p.waitForTimeout(200);
     const pitch = g.sq[1].left - g.sq[0].left;
     check(`A ${theme}@${w}: a vertical wheel scrolls the strip sideways and rests on a square boundary (snap)`, scroll.afterWheel > scroll.before && Math.abs(scroll.afterWheel / pitch - Math.round(scroll.afterWheel / pitch)) < 0.02, `${scroll.before} → ${scroll.afterWheel} (pitch ${pitch})`);
     const rest = await p.evaluate(() => { const s = document.getElementById("t-strip"); const sr = s.getBoundingClientRect(); return [...s.querySelectorAll(".t-btn")].map((b) => b.getBoundingClientRect()).filter((x) => x.right > sr.left + .5 && x.left < sr.right - .5).map((x) => x.left >= sr.left - .5 && x.right <= sr.right + .5); });
@@ -254,7 +264,7 @@ if (!process.argv.includes("--no-capture")) {
   for (const [w, h] of SIZES) {
     const tag = `${w}x${h}`;
     for (const theme of ["light", "dark"]) {
-      jobs.push(shot(`${theme}-idle-${tag}.png`, theme, w, h, `${Q}&queue=idle`, 1500));
+      jobs.push(shot(`${theme}-idle-${tag}.png`, theme, w, h, `${Q}&queue=idle`, 3200)); // the first-run card's payload lands ~2 s after boot
       jobs.push(shot(`${theme}-popover-${tag}.png`, theme, w, h, `${Q}&rows=populated`, 1500, async (p) => { await p.click("#btn-q-after"); await p.waitForTimeout(400); }));
       jobs.push(shot(`${theme}-populated-${tag}.png`, theme, w, h, `${Q}&rows=populated`, 1500));
     }

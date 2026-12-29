@@ -6634,18 +6634,23 @@ The concept (`1574.png` / `APPROVED-POPULATED-LIGHT.png`, 1586×992)
 measures ~118–125 × 128–135 px squares with ~44 px icons and two-line
 labels. The Session 10 flex-and-squeeze squares (56–104 × 84) read
 "too short, wide and compressed" against it. The squares are now FIXED
-at **118 × 128 px, radius 12** (one step to **112 × 120** at ≤1200 px
+at **118 × 128 px, radius 12** (one step to **116 × 124** at ≤1200 px
 windows — both inside the brief's 112–124 × 120–136 band, never below),
 one 13 px rhythm, a 44 px icon box (40 on the compact step), 13.5 px
 labels on a fixed two-line band whose 80 px measure wraps the two-word
 names exactly as the concept draws them. When the row cannot hold all
-eight, the **strip scrolls horizontally** (the native scrollbar hidden;
-28 px edge shades on the can-l/can-r classes, a vertical wheel over the
-strip scrolls it sideways, arrow keys walk it, focus recenters) — never
-a squeezed button, never application-wide scrolling, the first square
-flush at the initial position (the inner track's auto right margin
-resolves to 0 when it overflows — never `justify-content: center`'s
-unreachable start edge). SUPERSEDED: DECISIONS #117 (the flex ladder).
+eight, the **strip scrolls horizontally in whole squares**: its visible
+width is fitted to a whole number of squares (`fitStrip` — the leftover
+becomes breathing room before the divider), every square is a
+`scroll-snap-align: start` point with matching `scroll-padding` (a
+resting strip shows complete squares only; a partial square appears solely
+mid-scroll), and chevron pills over the strip's edges (`can-l`/`can-r`)
+scroll one square per click — never a squeezed button, never
+application-wide scrolling, the first square flush at the initial
+position, a visible affordance wherever squares are hidden (the VLM
+gate's rounds 1–2 shaped this: a peeking square at the initial position
+and a shade landing on empty space were both rejected). SUPERSEDED:
+DECISIONS #117 (the flex ladder).
 
 ### #121 — The custom hybrid icon family, corrected to the concept (2026-12-29, Session 11)
 
@@ -6657,7 +6662,7 @@ twelve glyphs on one 64-grid, one 48 px optical box, two stroke weights
 (5.5 silhouettes / 4 details), round caps and joins, one ink pair per
 theme (light #26384E/#6C7D91, dark #E4EAF1/#9EADBE) plus the state
 colors. The silhouettes follow the concept (the pack's original set had
-drifted on four): Start Queue is the speaker (bar + cone), Pause two
+drifted on four): Start Queue is the speaker (an outlined driver box + a filled cone), Pause two
 plain bars, Resume a plain ring around a play, Open Folder a filled open
 folder; New Download (arrow into a tray), Scheduler (calendar + clock
 badge), Speed Limiter (gauge), After Downloads (power ring; redShutdown,

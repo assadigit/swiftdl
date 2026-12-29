@@ -1,5 +1,66 @@
 # Toolbar Refinement — Test Evidence
 
+## Session 11 (v2.2 visual fidelity correction)
+
+Environment: sandbox Linux, Node v24.24.0 / npm 11.21.3, Playwright
+(global install) + Chromium, `z-ai vision` CLI (GLM vision). HEAD at run
+time: the Session 11 checkpoints on top of `0e0a3ed` (main). Raw
+artifacts: `qa/session-11/` (captures, `before/`, `test-results.json`),
+`qa/vlm/vlm-s11-*.json`.
+
+```
+cd app && npm run check        # tsc + all 12 contract suites
+```
+
+- exit 0; type-check clean; 170/170 download-dialog contracts, 27/27
+  visual-a11y, the icon family at **121 assets** (24 custom SVGs + 96
+  file-type PNGs + the video thumbnail, byte-identical to their sources),
+  toolbar / open-folder / queue-activity / limiter-scheduler /
+  after-downloads / browser-offer / filetypes — re-pinned to the corrected
+  truth with supersession notes.
+
+```
+cd app && npm run build        # tsc --noEmit && vite build
+node tools/test_extension.cjs
+```
+
+- exit 0; **PASS** (0.6–0.8 s across the session's builds); extension
+  parity test **PASS**.
+
+```
+node scripts/qa-session-11.mjs # 139 objective runtime checks + 30 captures
+```
+
+- **PASS — 147/147**: geometry (eight squares exactly 118 × 128 at 1586,
+  116 × 124 at 1108/820; none under the band floor; radius 12), responsive
+  scroll (all eight fit at 1586; the strip overflows at 1108/820; whole
+  squares only at the initial position; the first square flush; the wheel
+  scrolls and rests on a square boundary; keyboard End reaches the eighth
+  square; the scrolled end fully visible; the document never scrolls
+  sideways), Clear List (pinned after the strip inside the viewport,
+  centered on the squares ≤ 1.5 px, the divider between), the indicator
+  (Idle grey static / Downloading green `q-breathe` 2 s / a queued-only
+  fixture never reads Downloading), the first-run card (absent on the
+  populated view), the Network card (gauge 24 px, speed 22 px, graph
+  48 px, pill radius, the state word, the detail never truncated, the
+  hover tooltip shown then cleared), the popover (below, centered ≤ 2 px,
+  inside the viewport, three rows with the state artwork at 28 px, the
+  selected tint, `aria-expanded` + tint on the square, Standby arming the
+  square), the populated list (thumbnail 52 × 29 loaded, archive artwork,
+  "Waiting in queue · #1", "● Downloading"), theme parity (dark artwork on
+  every surface, graphite `#2B2B2B`, the concept's emerald).
+
+```
+node scripts/vlm-session-11.mjs   # the mandatory VLM gate (15 runs)
+```
+
+- The structured review against the brief's ten acceptance categories with
+  the approved concept as the primary reference — scores, deviations and
+  their resolutions in `VLM-REVIEW-SESSION-11.md`.
+
+Rust: untouched (UI-only diff; CI runs the workspace suite on push). The
+native-shell smoke pass remains the owner's manual step.
+
 ## Session 08 (full visual refinement, themes and accessibility)
 
 Environment: sandbox Linux, Node v24.23.0 / npm 11.21.3, Playwright 1.57 +

@@ -118,7 +118,7 @@ const apiSrc = fs.readFileSync(path.join(root, "app", "ui", "src", "api.ts"), "u
   n(/function showMenu[\s\S]{0,900}?e\.art \? `<img class="m-art" src="\$\{toolbarArtPath\(e\.art, rowTheme\(\)\)\}"/.test(mainSrc), "the menu renders the family artwork theme-aware on the row");
   n(/const artSize = variant === "power" \? 28 : 15;/.test(mainSrc) && /menu\.dataset\.variant = variant;/.test(mainSrc), "the power variant sizes its row artwork at 28 px and names itself on the menu element (v2.2 correction)");
   n(/if \(variant === "power" && invoker\) invoker\.setAttribute\("aria-expanded", "true"\);/.test(mainSrc) && /inv\?\.removeAttribute\("aria-expanded"\);/.test(mainSrc), "the square carries aria-expanded while its popover is open and clears it on close (the concept's active card)");
-  n(/\.menu\[data-variant="power"\] \{ min-width: 288px; padding: 8px; \}/.test(css) && /\.menu\[data-variant="power"\] button:has\(\.mcheck\) \{ background: var\(--accent-soft\);/.test(css), "the popover carries the concept's ample geometry and a clear selected-row tint");
+  n(/\.menu\[data-variant="power"\] \{ min-width: 288px; padding: 8px; \}/.test(css) && /\.menu\[data-variant="power"\] button:has\(\.mcheck\) \{ background: color-mix\(in srgb, var\(--accent\) 14%, var\(--elev\)\);/.test(css), "the popover carries the concept's ample geometry and a clear selected-row tint");
   n(css.includes(".menu button img.m-art { width: 15px; height: 15px; flex: none; }"), "the menu artwork sits at the menu-icon size");
 
   // Selecting is an immediate setting change through the ONE save path —

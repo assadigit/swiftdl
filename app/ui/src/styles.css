@@ -352,20 +352,24 @@ kbd {
    clipped square at the initial or any resting position). */
 .t-track { display: flex; align-items: center; gap: var(--t-gap); flex: none; margin-right: auto; }
 .t-strip .t-btn { scroll-snap-align: start; scroll-snap-stop: normal; }
-/* The overflow indicators: a 28 px shade over whichever edge still holds
-   content beyond it (the can-l/can-r classes updateStripFade toggles on
-   scroll/resize/boot), painted OVER the scrolled squares through the
-   row's own stacking (pointer-events: none). The right shade rides the
-   divider's ::before so it sits exactly over the strip's end. */
+/* The left edge shade over squares still beyond the strip's start (the
+   can-l class); the right edge carries the chevron indicator below. */
 .h-queue:has(.t-strip.can-l)::before {
   content: ""; position: absolute; left: -20px; top: 6px; width: 32px; height: calc(var(--t-h) + 8px); z-index: 1;
   pointer-events: none; background: linear-gradient(90deg, var(--panel), transparent);
 }
 .t-sep { position: relative; }
-.h-queue:has(.t-strip.can-r) .t-sep::before {
-  content: ""; position: absolute; right: calc(100% + 14px); top: -4px; width: 32px; height: calc(var(--t-h) + 8px); z-index: 1;
-  pointer-events: none; background: linear-gradient(90deg, transparent, var(--panel));
-}
+/* The overflow indicators (v2.2 correction, Session 11 — the VLM gate's
+   round-2 finding: with whole-square fitting the edge shade can land on
+   empty breathing room): a small chevron pill over the strip's edge that
+   still holds squares beyond it, one square per click. Shown through the
+   same can-l/can-r classes; positioned by fitStrip/updateStripFade. */
+.t-next { position: absolute; z-index: 2; top: 50%; transform: translateY(-50%); display: none; place-items: center; width: 26px; height: 56px; border-radius: 999px; background: var(--elev); color: var(--text-2); box-shadow: 0 0 0 1px var(--border-2), 0 2px 8px var(--t-lift); transition: background .08s, color .08s; }
+.t-next svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.t-next:hover { background: var(--hover); color: var(--text); }
+.t-next:active { background: var(--active); }
+.h-queue:has(.t-strip.can-l) .t-next-l { display: grid; }
+.h-queue:has(.t-strip.can-r) .t-next-r { display: grid; }
 /* The eight square actions: icon above label, one geometry pair for all,
    subtle persistent surfaces — a hairline ring and a 1px lift at rest, one
    step brighter on hover, a step lower/darker pressed, muted-but-legible
@@ -392,7 +396,7 @@ kbd {
 /* The compact step (≤1200 px windows): one notch down inside the approved
    band — 112 × 120 squares, 40 px icons, 12.5 px labels. Below this the
    squares never shrink further; the strip scrolls. */
-@media (max-width: 1200px) { .h-queue { --t-gap: 11px; --t-art: 40px; --t-label: 13px; --t-band: 33px; --t-w: 112px; --t-h: 120px; } .h-queue:has(.t-strip.can-l)::before { top: 6px; } .t-label { max-width: 76px; } }
+@media (max-width: 1200px) { .h-queue { --t-gap: 11px; --t-art: 40px; --t-label: 13px; --t-band: 33px; --t-w: 116px; --t-h: 124px; } .h-queue:has(.t-strip.can-l)::before { top: 6px; } .t-label { max-width: 76px; } }
 .t-btn:not(:disabled):hover { background: var(--hover); box-shadow: 0 0 0 1px var(--faint), 0 1px 2px var(--t-lift); }
 .t-btn:not(:disabled):active { background: var(--active); transform: translateY(1px); box-shadow: 0 0 0 1px var(--border-2), inset 0 1px 2px var(--t-lift); }
 /* Toolbar-refinement Session 08 (the Sessions 03/04 gate-carried disabled
@@ -1515,9 +1519,9 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 .menu[data-variant="power"] .mtitle { padding: 8px 10px 8px; font: 650 16px/1.2 var(--font-display); color: var(--text); }
 .menu[data-variant="power"] button { height: 44px; padding: 0 10px 0 12px; gap: 14px; border-radius: 8px; font-size: 14px; font-weight: 500; }
 .menu[data-variant="power"] button img.m-art { width: 28px; height: 28px; }
-.menu[data-variant="power"] button .mcheck { color: var(--text-2); }
-.menu[data-variant="power"] button .mcheck svg.ic { width: 18px; height: 18px; }
-.menu[data-variant="power"] button:has(.mcheck) { background: var(--accent-soft); color: var(--text); }
+.menu[data-variant="power"] button .mcheck { color: var(--text); }
+.menu[data-variant="power"] button .mcheck svg.ic { width: 20px; height: 20px; }
+.menu[data-variant="power"] button:has(.mcheck) { background: color-mix(in srgb, var(--accent) 14%, var(--elev)); color: var(--text); }
 .menu[data-variant="power"] button:hover:not(:disabled) { background: var(--active); }
 
 .toasts { position: fixed; right: 20px; bottom: 20px; z-index: 70; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }

@@ -51,8 +51,8 @@ testing; checkpoints and a handoff.
 
 | Brief item | Before (v0.13.19) | After |
 |---|---|---|
-| P0 toolbar geometry | flex squares 56–104 × 84, one-line labels, 30 px Material glyphs | fixed **118 × 128 r12** (112 × 120 at ≤1200 px), 44 px icons, two-line labels on a fixed band, 13 px rhythm |
-| P0 responsive | squeezed to fit, no scroll | the strip **scrolls** (hidden native scrollbar, edge shades, wheel + keyboard, first square flush at start); nothing else scrolls sideways |
+| P0 toolbar geometry | flex squares 56–104 × 84, one-line labels, 30 px Material glyphs | fixed **118 × 128 r12** (116 × 124 at ≤1200 px), 44 px icons, two-line labels on a fixed band, 13 px rhythm |
+| P0 responsive | squeezed to fit, no scroll | the strip **scrolls in whole squares** (fitted width, scroll snap, chevron indicators, wheel + keyboard, first square flush at start); nothing else scrolls sideways |
 | P0 Clear List | title row, beside Search | **toolbar row's far right**, 1 px divider, icon-above-label end block on the squares' geometry, borderless at rest |
 | P0 icons | Material Symbols (generic) | **custom hybrid family v2**, 24 theme-baked SVGs authored to the concept (`scripts/build-toolbar-icons-v2.mjs`) |
 | P1 Idle | grey "Z zz" glyph | **neutral grey dot**, muted label, static |
@@ -98,10 +98,10 @@ prohibit ring), Open Folder (filled, quiet back tab), Clear List
 corrected truth, every superseded assert carrying its note (the repo's
 pattern). `npm run check`: **PASS** (tsc + 12 suites).
 
-## Objective QA — `scripts/qa-session-11.mjs` (127/127)
+## Objective QA — `scripts/qa-session-11.mjs` (147/147)
 
 Geometry and scroll at 1586×992 / 1108×694 / 820×620 × light/dark (every
-square exactly 118 × 128 or 112 × 120; none under the band floor; the
+square exactly 118 × 128 or 116 × 124; none under the band floor; the
 strip holds all eight at 1586 and scrolls at 1108/820; the document
 never scrolls sideways; the first square flush at the initial position;
 Clear List pinned after the strip inside the viewport, centered on the
@@ -128,7 +128,7 @@ deviations and their resolutions in `VLM-REVIEW-SESSION-11.md`.
 ## Regression
 
 `npm run check` PASS · `npm run build` PASS · `node tools/test_extension.cjs`
-PASS · `qa-session-11.mjs` 127/127 · the VLM gate (see the review). The
+PASS · `qa-session-11.mjs` 147/147 · the VLM gate (see the review). The
 queue commands (`runQueue` → `start_queue` / `pause_queue` /
 `resume_queue`), `openComposer`, the Scheduler/Limiter entry surfaces,
 `open_default_folder`, `askClearCompleted`, the After Downloads
@@ -142,3 +142,39 @@ this sandbox cannot run the Tauri shell.
 
 See `PROGRESS.md` (the Session 11 rows) for the exact SHAs and the push
 status.
+
+## Handoff — the next session's initiation prompt
+
+```
+SwiftDL+ — Independent Review & Final Visual Acceptance Audit
+Repository: assadigit/swiftdl (branch main)
+
+Context: the v2.2 Visual Fidelity Correction (toolbar-refinement Session 11)
+restored the approved populated concept (docs/specs/SWIFTDL-TOOLBAR-REFINEMENT-PACK/
+01-Visual-Concepts/Reference/APPROVED-POPULATED-LIGHT.png, the owner's 1574.png) as
+the visual source of truth. Read first: docs/toolbar-refinement/SESSION-11-REPORT.md,
+VLM-REVIEW-SESSION-11.md, PROGRESS.md (the Session 11 log), and decisions #120–#128
+in docs/swiftdl-plus/DECISIONS.md.
+
+Your task is an INDEPENDENT review of that implementation — not a redesign:
+1. Re-run the gates on a fresh checkout: cd app && npm ci && npm run check &&
+   npm run build; node tools/test_extension.cjs; node scripts/qa-session-11.mjs
+   (expect 147/147); cargo test --workspace where a Rust toolchain exists.
+2. Re-capture the matrix yourself at 1586×992, 1108×694 and 820×620 × light/dark ×
+   {idle, downloading, popover open, populated} and compare against the concept at
+   matching states with a VLM; record every deviation with coordinates.
+3. Audit the P0 mandates specifically: fixed near-square cards inside 112–124 ×
+   120–136 px that never shrink; whole squares only at every resting scroll
+   position with a visible overflow affordance; Clear List at the toolbar row's
+   far right behind a divider; a consistent custom icon family (no generic library).
+4. Verify the functional list from the brief §12 on the real shell where possible
+   (New Download, Start/Pause/Resume Queue, Scheduler, Speed Limiter, After Downloads
+   selection + countdown cancel, Open Folder, Clear List semantics, theme switching,
+   scroll not blocking clicks). Confirm nothing in Rust changed.
+5. Decide the open items recorded as Minor in VLM-REVIEW-SESSION-11.md and the two
+   owner calls: the version bump/release for the correction, and whether a real
+   video frame-grab pipeline (backend) is wanted to replace the placeholder tile.
+Report: deviations found (Critical/Major/Minor with evidence), what you verified
+yourself, decisions needed from the owner, and a clear PASS / NEEDS-REVISION verdict.
+Commit and push your evidence; report the exact commit SHA.
+```

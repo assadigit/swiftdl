@@ -214,16 +214,8 @@ function areaChart(canvas: HTMLCanvasElement, win: Sample[], { axes = false, now
   // young window (never a blank line mistaken for a finished graph). The
   // fill fades to transparent at the baseline, so the floor stays crisp
   // under it. Geometric, like the midpoint hint.
-  ctx.strokeStyle = cross;
-  ctx.beginPath();
-  ctx.moveTo(0, Math.round(base) + 0.5);
-  ctx.lineTo(w, Math.round(base) + 0.5);
-  for (const ago of [45, 30, 15]) {
-    const tx = Math.round(x(now - ago * 1000)) + 0.5;
-    ctx.moveTo(tx, Math.round(base) - 3.5);
-    ctx.lineTo(tx, Math.round(base) + 0.5);
-  }
-  ctx.stroke();
+  // (The baseline and its time ticks are drawn AFTER the fill — below —
+  // so they stay crisp over the gradient instead of sinking under it.)
   // When the RECENT window is all zeros (idle), the stale tail would tower
   // over the 1-byte floor of the recent-based scale — its area fill would
   // cover the whole widget and read as traffic the backend is no longer
@@ -291,6 +283,25 @@ function areaChart(canvas: HTMLCanvasElement, win: Sample[], { axes = false, now
     ctx.fillStyle = accent;
     ctx.fill();
   }
+  // v2.2 correction (Session 11): the baseline in the stronger border ink
+  // (a proper chart floor) with three subtle 5 px time ticks RISING from it
+  // at 45 / 30 / 15 s in the muted ink — drawn over the fill so the plot
+  // reads as a 60 s chart at rest, in a steady transfer and in a young
+  // window alike (never a blank line mistaken for a finished graph).
+  ctx.strokeStyle = cross;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, Math.round(base) + 0.5);
+  ctx.lineTo(w, Math.round(base) + 0.5);
+  ctx.stroke();
+  ctx.strokeStyle = muted;
+  ctx.beginPath();
+  for (const ago of [45, 30, 15]) {
+    const tx = Math.round(x(now - ago * 1000)) + 0.5;
+    ctx.moveTo(tx, Math.round(base) - 4.5);
+    ctx.lineTo(tx, Math.round(base) + 0.5);
+  }
+  ctx.stroke();
   // v2.2 correction (Session 11): the hover crosshair — the sample nearest
   // the pointer (within 24 px) gets a full-height hairline and a ringed
   // marker; the caller floats the tooltip from the returned point.
@@ -2934,7 +2945,25 @@ const fitStrip = () => {
   if (!pitch || !avail) return;
   const n = Math.max(1, Math.floor((avail + gap) / pitch));
   stripEl.style.width = `${n * pitch - gap + pad}px`;
+  placeChevrons();
 };
+// The chevron indicators sit over the strip's edges (inside the row's
+// coordinate space) and scroll one square per click.
+const nextL = $("t-next-l"), nextR = $("t-next-r");
+const placeChevrons = () => {
+  const left = stripEl.offsetLeft;
+  nextL.style.left = `${left + 8}px`;
+  nextR.style.left = `${left + stripEl.offsetWidth - 34}px`;
+};
+const stepStrip = (dir: 1 | -1) => {
+  const first = stripEl.querySelector<HTMLElement>(".t-btn");
+  const track = stripEl.querySelector<HTMLElement>(".t-track");
+  if (!first || !track) return;
+  const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || "0") || 0;
+  stripEl.scrollBy({ left: dir * (first.offsetWidth + gap), behavior: "smooth" });
+};
+nextL.addEventListener("click", () => stepStrip(-1));
+nextR.addEventListener("click", () => stepStrip(1));
 fitStrip();
 updateStripFade();
 // The Network card's hover layer: a pointer over the graph marks the

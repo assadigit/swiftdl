@@ -134,7 +134,7 @@ n(/\.t-btn \{[^}]*flex: none; width: var\(--t-w\); height: var\(--t-h\); border-
 n(/\.t-strip \{[^}]*flex: 0 1 auto;[^}]*min-width: 0; overflow-x: auto;[^}]*scrollbar-width: none;[^}]*scroll-snap-type: x mandatory;/s.test(css),
   "the strip is the scrolling action area (native scrollbar hidden — the edge shades are the indicator; JS-fitted to whole squares, snapped to square starts)");
 n(/\.t-strip \.t-btn \{ scroll-snap-align: start;/.test(css), "every square is a scroll-snap point (a resting strip shows whole squares only)");
-n(/const fitStrip = \(\) => \{/.test(mainSrc) && /stripEl\.style\.width = `\$\{n \* pitch - gap \+ pad\}px`;/.test(mainSrc) && /addEventListener\("resize", \(\) => \{ fitStrip\(\); updateStripFade\(\); \}\);/.test(mainSrc) && /\};\s*fitStrip\(\);\s*updateStripFade\(\);/.test(mainSrc),
+n(/const fitStrip = \(\) => \{/.test(mainSrc) && /stripEl\.style\.width = `\$\{n \* pitch - gap \+ pad\}px`;/.test(mainSrc) && /addEventListener\("resize", \(\) => \{ fitStrip\(\); updateStripFade\(\); \}\);/.test(mainSrc) && /\nfitStrip\(\);\s*\nupdateStripFade\(\);/.test(mainSrc),
   "fitStrip sizes the strip to a whole number of squares on boot and resize (the leftover becomes breathing room before the divider)");
 n(/\.t-track \{[^}]*gap: var\(--t-gap\);[^}]*margin-right: auto;/.test(css), "the inner track hugs the content edge over the one --t-gap rhythm (auto right margin: an overflowing row starts at the scroll origin)");
 n(css.includes("--t-gap: 13px;"), "the default rhythm is 13 px (the concept's uniform 12–14 band)");
@@ -144,11 +144,13 @@ n(css.includes("--t-art: 44px;") && /\.t-art \{ width: var\(--t-art\); height: v
 n(css.includes("--t-label: 13.5px;") && css.includes("--t-band: 34px;"), "labels are 13.5 px on the fixed 34 px two-line band (default step)");
 n(/\.t-label \{[^}]*max-width: 80px;[^}]*min-height: var\(--t-band\);[^}]*font-size: var\(--t-label\);/s.test(css),
   "the label's narrow measure wraps the two-word names to two lines (the concept) on one centered band");
-const ladder = /@media \(max-width: 1200px\) \{ \.h-queue \{ --t-gap: 11px; --t-art: 40px; --t-label: 13px; --t-band: 33px; --t-w: 112px; --t-h: 120px; \}/.exec(css);
-n(ladder, "the ≤1200px compact step stays inside the approved band (112 × 120) — below it the strip scrolls");
+const ladder = /@media \(max-width: 1200px\) \{ \.h-queue \{ --t-gap: 11px; --t-art: 40px; --t-label: 13px; --t-band: 33px; --t-w: 116px; --t-h: 124px; \}/.exec(css);
+n(ladder, "the ≤1200px compact step stays inside the approved band (116 × 124) — below it the strip scrolls");
 n(!/\.t-strip \{[^}]*flex-wrap/s.test(css), "the strip never wraps");
-n(/\.h-queue:has\(\.t-strip\.can-l\)::before/.test(css) && /\.h-queue:has\(\.t-strip\.can-r\) \.t-sep::before/.test(css),
-  "the edge shades ride the can-l/can-r classes (the overflow indicators)");
+n(/\.h-queue:has\(\.t-strip\.can-l\)::before/.test(css) && /\.h-queue:has\(\.t-strip\.can-r\) \.t-next-r \{ display: grid; \}/.test(css) && /\.h-queue:has\(\.t-strip\.can-l\) \.t-next-l \{ display: grid; \}/.test(css),
+  "the overflow indicators ride the can-l/can-r classes (the left shade + the chevron pills)");
+n(html.includes('class="t-next t-next-r" id="t-next-r" tabindex="-1"') && html.includes('class="t-next t-next-l" id="t-next-l" tabindex="-1"'), "the two chevron indicators exist outside the Tab order (the arrow walk is the keyboard path — never an overflow menu: every square stays in the strip)");
+n(/nextR\.addEventListener\("click", \(\) => stepStrip\(1\)\);/.test(mainSrc) && /stripEl\.scrollBy\(\{ left: dir \* \(first\.offsetWidth \+ gap\), behavior: "smooth" \}\);/.test(mainSrc), "a chevron scrolls the strip by exactly one square");
 n(/\.t-sep \{ width: 1px; height: var\(--t-h\); background: var\(--t-sep-ink\); flex: none; margin-left: auto; \}/.test(css), "the divider spans the squares' height on the measured ink and takes the strip's leftover space before it (the end block stays pinned right)");
 n(/\.t-clear \{[^}]*width: var\(--t-w\); height: var\(--t-h\); border-radius: var\(--t-radius\);/s.test(css) && /\.t-clear \{[^}]*background: transparent;/.test(css),
   "Clear List shares the squares' geometry (its label sits on their baseline), borderless at rest");
@@ -219,7 +221,7 @@ n(/t-strip"\)\.addEventListener\("keydown"[\s\S]{0,500}ArrowRight/.test(mainSrc)
 n(/t-strip"\)\.addEventListener\("focusin"[\s\S]{0,300}scrollIntoView\(\{ block: "nearest", inline: "center" \}\)/.test(mainSrc),
   "focus recenters the square inside the strip (every square stays reachable)");
 n(/const updateStripFade = \(\) => \{\s*const max = stripEl\.scrollWidth - stripEl\.clientWidth - 1;\s*stripEl\.classList\.toggle\("can-l", stripEl\.scrollLeft > 1\);\s*stripEl\.classList\.toggle\("can-r", stripEl\.scrollLeft < max\);\s*\};/.test(mainSrc) &&
-  /stripEl\.addEventListener\("scroll", updateStripFade, \{ passive: true \}\);/.test(mainSrc) && /addEventListener\("resize", \(\) => \{ fitStrip\(\); updateStripFade\(\); \}\);/.test(mainSrc) && /\};\s*fitStrip\(\);\s*updateStripFade\(\);/.test(mainSrc),
+  /stripEl\.addEventListener\("scroll", updateStripFade, \{ passive: true \}\);/.test(mainSrc) && /addEventListener\("resize", \(\) => \{ fitStrip\(\); updateStripFade\(\); \}\);/.test(mainSrc) && /\nfitStrip\(\);\s*\nupdateStripFade\(\);/.test(mainSrc),
   "the edge shades follow the strip's scroll position (scroll, resize, boot)");
 n(/stripEl\.addEventListener\("wheel", \(e\) => \{\s*if \(e\.deltaX !== 0 \|\| Math\.abs\(e\.deltaY\) < 1\) return;/.test(mainSrc) && /if \(stripEl\.scrollLeft !== before\) e\.preventDefault\(\);\s*\}, \{ passive: false \}\);/.test(mainSrc),
   "a vertical wheel over the strip scrolls it sideways (a mouse has no horizontal wheel)");

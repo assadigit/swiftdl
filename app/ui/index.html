@@ -204,6 +204,12 @@
                dialog's delete box is ticked, and it rests disabled while
                nothing is completed. The strip scrolls independently to its
                left; this block never scrolls. -->
+          <!-- The overflow indicators: a chevron over each edge of the strip
+               that still holds squares beyond it (the can-l/can-r classes),
+               scrolling one square per click — the keyboard path is the
+               arrow walk, so the chevrons stay out of the Tab order. -->
+          <button type="button" class="t-next t-next-l" id="t-next-l" tabindex="-1" aria-hidden="true" title="Show the previous actions"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+          <button type="button" class="t-next t-next-r" id="t-next-r" tabindex="-1" aria-hidden="true" title="Show the next actions"><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <span class="t-sep" aria-hidden="true"></span>
           <button class="t-clear" id="btn-q-clear" disabled title="Clear completed downloads from the list — the files stay on disk" aria-label="Clear list">
             <img class="t-clear-art" data-art="clear-list" src="icons/toolbar/svg/light-clear-list.svg" alt="" width="32" height="32" draggable="false" decoding="async">
