@@ -4,7 +4,7 @@
 import "./styles.css";
 import { invoke, listen, currentWindow, $ } from "./api";
 import type { Item, Settings, IntegrationStatus, BrowserStatus, Incoming, ProbeInfo, Header, Status, Commands, UpdateInfo, PhoneLink } from "./api";
-import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, styledSelect, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, activityChip, fmtNextStart, inProgressView, laterView, laterable, unifiedOrder, queuePositions, dropPosition, stepPosition, parkPosition, promotePosition, activeDropPosition, activeStepPosition, pastedLinks, classifyLink, localInputOf, parseLocalInput, shutdownProblem, shutdownHint, shutdownWarningText, countdownText, reviewLabels, compareFiles, ftArtOf, ftArtPath, toolbarArtPath, limitChip, scheduleChip, afterChip, AFTER_OPTIONS } from "./util";
+import { icon, CATS, catOf, catDir, parts, bytes, speed, dur, when, esc, host, segBar, styledSelect, defaultCategories, defaultFileTypeGroups, isAbsolute, takesOver, gateExtOf, torrentTakes, queueView, activityOf, activityChip, fmtNextStart, inProgressView, laterView, laterable, unifiedOrder, queuePositions, dropPosition, stepPosition, parkPosition, promotePosition, activeDropPosition, activeStepPosition, pastedLinks, classifyLink, localInputOf, parseLocalInput, shutdownProblem, shutdownHint, shutdownWarningText, countdownText, reviewLabels, compareFiles, ftArtOf, ftRowArtPath, toolbarArtPath, limitChip, scheduleChip, afterChip, AFTER_OPTIONS } from "./util";
 import type { Category, FileTypeGroup, QueuePending, TbArt } from "./util";
 import { pushSample, pruneSamples, windowSamples, windowPeak, WINDOW_MS } from "./history";
 import type { Sample } from "./history";
@@ -140,9 +140,9 @@ const orderIds = () => unifiedOrder(visible()).map((i) => i.id);
 // now (the bare-number index-spaced path and its 120-slot x cap are
 // retired with Session 4); the fill rides unconditionally on both charts
 // — the Sessions 1–3 fill inconsistency is fully resolved.
-function areaChart(canvas: HTMLCanvasElement, win: Sample[], { axes = false, now = 0 } = {}) {
+function areaChart(canvas: HTMLCanvasElement, win: Sample[], { axes = false, now = 0, hover = null as { x: number } | null } = {}): { s: Sample; x: number; y: number } | null {
   const dpr = devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
-  if (!w || !h) return;
+  if (!w || !h) return null;
   if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
   const ctx = canvas.getContext("2d")!;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -159,7 +159,7 @@ function areaChart(canvas: HTMLCanvasElement, win: Sample[], { axes = false, now
   const elev = css.getPropertyValue("--elev").trim();
   const cross = css.getPropertyValue("--border-2").trim();
   const text = css.getPropertyValue("--text").trim();
-  if (axes) { speedChart(ctx, w, h, win, now, { accent, grid, faint, muted, elev, cross, text }); return; }
+  if (axes) { speedChart(ctx, w, h, win, now, { accent, grid, faint, muted, elev, cross, text }); return null; }
   // ---------- the compact Network card (Network graph Session 4) ----------
   // The pack's SPEC §8 + DESIGN_STANDARDS §8: the SAME green data-line +
   // gradient-fill language as the large chart — the fill inconsistency
@@ -209,6 +209,16 @@ function areaChart(canvas: HTMLCanvasElement, win: Sample[], { axes = false, now
   ctx.lineTo(w, Math.round(base) + 0.5);
   ctx.moveTo(0, Math.round(top + ph / 2) + 0.5);
   ctx.lineTo(w, Math.round(top + ph / 2) + 0.5);
+  ctx.stroke();
+  // v2.2 correction (Session 11): the baseline's subtle time markers —
+  // three 3 px ticks below the baseline at 45 / 30 / 15 s, in the same
+  // hairline ink — so the plot reads as a 60 s chart at rest (never a
+  // blank line mistaken for a finished graph). Geometric, like the hints.
+  for (const ago of [45, 30, 15]) {
+    const tx = Math.round(x(now - ago * 1000)) + 0.5;
+    ctx.moveTo(tx, Math.round(base) + 2.5);
+    ctx.lineTo(tx, h - 1);
+  }
   ctx.stroke();
   // When the RECENT window is all zeros (idle), the stale tail would tower
   // over the 1-byte floor of the recent-based scale — its area fill would
@@ -277,6 +287,33 @@ function areaChart(canvas: HTMLCanvasElement, win: Sample[], { axes = false, now
     ctx.fillStyle = accent;
     ctx.fill();
   }
+  // v2.2 correction (Session 11): the hover crosshair — the sample nearest
+  // the pointer (within 24 px) gets a full-height hairline and a ringed
+  // marker; the caller floats the tooltip from the returned point.
+  if (hover) {
+    let best: Sample | null = null, bd = 24, bx = 0, by = 0;
+    for (const sm of win) {
+      const px = x(sm.t), d = Math.abs(px - hover.x);
+      if (d < bd) { bd = d; best = sm; bx = px; by = y(sm.v); }
+    }
+    if (best) {
+      ctx.strokeStyle = cross;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(Math.round(bx) + 0.5, top);
+      ctx.lineTo(Math.round(bx) + 0.5, base);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(bx, by, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = elev;
+      ctx.fill();
+      ctx.strokeStyle = quiet ? faint : accent;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      return { s: best, x: bx, y: by };
+    }
+  }
+  return null;
 }
 
 // The details Speed graph's axis renderer (Network graph Session 2, the
@@ -642,7 +679,25 @@ function renderNav() {
   $("net-unit").textContent = `${u}/s`;
   $("net").classList.toggle("idle", total === 0);
   const left = active.reduce((s, i) => s + Math.max(0, (i.size || 0) - i.downloaded), 0);
-  $("net-foot").textContent = active.length ? `${active.length} active${queued ? `, ${queued} queued` : ""} · ${bytes(left)} left` : queued ? `${queued} queued` : "Idle";
+  // v2.2 correction (Session 11): the footer names the state first —
+  // "Downloading…" in the status emerald while a transfer runs, otherwise
+  // the activity bucket's own word (Paused / Waiting / Idle) — and the
+  // counts follow as the detail that ellipsizes when the card runs out of
+  // room (the state word never does).
+  const act = state.settings ? activityOf(state.items, state.settings) : "idle";
+  $("net-state").textContent = act === "downloading" ? "Downloading…" : act === "paused" ? "Paused" : act === "waiting" ? "Waiting" : "Idle";
+  // The full form first; when a form would ellipsize at this card width,
+  // the ladder drops the queued count (already in the title row's status),
+  // then the active count, so the remaining bytes stay readable.
+  const detailEl = $("net-detail");
+  const forms = active.length
+    ? [`${active.length} active${queued ? `, ${queued} queued` : ""} · ${bytes(left)} left`, `${active.length} active · ${bytes(left)} left`, `${bytes(left)} left`]
+    : queued ? [`${queued} queued`] : [""];
+  for (const f of forms) {
+    detailEl.textContent = f;
+    if (detailEl.scrollWidth <= detailEl.clientWidth) break;
+  }
+  $("net").classList.toggle("downloading", active.length > 0);
   // A configured limit shows quietly (spec §9): the chip states the cap; the
   // amber tint marks it as an active constraint, not a status.
   // Toolbar-refinement Session 05: the reading itself moved into the pure
@@ -659,8 +714,27 @@ function renderNav() {
   // between events. Samples to the renderer (Session 4 moved the card onto
   // the same time-mapped window the details graph rides — the aggregate
   // scope itself never changes).
+  drawNetGraph();
+}
+
+// v2.2 correction (Session 11): the Network card's graph draw, shared by
+// the render path and the pointer layer. The hover mark (the pointer's x
+// inside the canvas, or null) survives re-renders — the card keeps the
+// crosshair on the sample under the pointer while the window advances.
+let netHover: { x: number } | null = null;
+function drawNetGraph() {
+  const canvas = $("net-graph");
   const now = Date.now();
-  areaChart($("net-graph"), windowSamples(pruneSamples(state.totalHist, now), now), { now });
+  const hit = areaChart(canvas, windowSamples(pruneSamples(state.totalHist, now), now), { now, hover: netHover });
+  const tip = $("net-tip");
+  if (!hit || !netHover) { tip.hidden = true; return; }
+  const age = Math.max(0, Math.round((now - hit.s.t) / 1000));
+  tip.textContent = `${speed(hit.s.v)} · ${age < 1 ? "just now" : `${age} s ago`}`;
+  tip.hidden = false;
+  const w = canvas.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight;
+  const left = Math.max(0, Math.min(w - tw, hit.x - tw / 2));
+  tip.style.left = `${left}px`;
+  tip.style.top = `${Math.max(-2, Math.min(canvas.clientHeight - th, hit.y - th - 10))}px`;
 }
 
 // ---------- sidebar queue meta (Session 11, the owner's ask) ----------
@@ -829,13 +903,11 @@ function renderQueue() {
   const chip = activityChip(state.items, settings(), Date.now(), qPending);
   const st = $("q-status");
   st.className = `q-status ${chip.state}`;
-  // Session 14's sleeping "Z zz" stays the Idle mark (muted grey,
-  // static — the pack's own Idle reading); every other bucket keeps
-  // the dot: emerald pulse (Downloading), amber (Paused), muted
-  // blue-grey (Waiting — the closed schedule included, its "starts
-  // at …" detail in the text; the Session 14 clock glyph retired).
-  $("q-dot").hidden = chip.state === "idle";
-  $("q-zzz").hidden = chip.state !== "idle";
+  // v2.2 correction (Session 11): the dot carries every state — neutral
+  // grey static (Idle), emerald pulse (Downloading), amber (Paused), muted
+  // blue-grey (Waiting — the closed schedule included, its "starts at …"
+  // detail in the text). The decorative "Z zz" idle glyph is retired.
+  $("q-dot").hidden = false;
   $("q-text").textContent = chip.counts ? `${chip.word} · ${chip.counts}` : chip.word;
   // The live region carries the state word alone, and only when it actually
   // changed — the counts may tick freely without narrating every step
@@ -987,7 +1059,7 @@ function meta(it: Item) {
   switch (it.status) {
     case "downloading":
       return `${filesN}<span class="m-size">${bytes(it.size)}</span><span class="m-dl">${bytes(it.downloaded)}</span><span class="m-speed">${it.speed > 0 ? speed(it.speed) : "Connecting…"}</span>`;
-    case "queued": return `${filesN}<span class="m-size">${bytes(it.size)}</span><span class="m-state">Queued · #${queuePos(it)}</span>`;
+    case "queued": return `${filesN}<span class="m-size">${bytes(it.size)}</span><span class="m-state">Waiting in queue · #${queuePos(it)}</span>`;
     case "paused": return `${filesN}<span class="m-size">${bytes(it.size)}</span><span class="m-dl">${bytes(it.downloaded)}</span><span class="m-state st-paused">Paused</span>`;
     case "error": return `${filesN}<span class="m-size">${bytes(it.size)}</span><span class="m-dl">${bytes(it.downloaded)}</span><span class="m-when">${when(it.addedAt)}</span>`;
     // The category moved onto the row tile, so the completed meta line is
@@ -1112,7 +1184,7 @@ new MutationObserver(() => {
     const it = byId(id);
     if (!it) return;
     const img = el._c[0].querySelector<HTMLImageElement>("img.r-art");
-    if (img) img.src = ftArtPath(ftArtOf(it.category, it.filename), tileTheme);
+    if (img) img.src = ftRowArtPath(ftArtOf(it.category, it.filename), tileTheme);
   });
 }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 function updateRow(el: RowEl, it: Item) {
@@ -1152,7 +1224,12 @@ function updateRow(el: RowEl, it: Item) {
   // The torrent group manager (spec §9): the stack badge marks a multi-file
   // torrent — a group of downloads riding one row.
   const files = it.torrentFileInfo?.filter((f) => f.wanted).length ?? 0;
-  set(el, 0, `<img class="r-art" src="${ftArtPath(art, rowTheme())}" alt="" width="28" height="28" draggable="false" decoding="async">` + (isGroup(it) ? `<span class="r-badge" title="${files} files — a torrent group">${icon("stack")}</span>` : ""));
+  // v2.2 correction (Session 11): a video row shows the 16:9 thumbnail
+  // tile (.r-thumb) where every other category shows its 28 px artwork —
+  // the approved concept's video tile, through the same classifier key.
+  const thumb = art === "video";
+  (el.children[1] as HTMLElement).classList.toggle("thumb", thumb);
+  set(el, 0, `<img class="r-art${thumb ? " r-thumb" : ""}" src="${ftRowArtPath(art, rowTheme())}" alt="" ${thumb ? 'width="34" height="19"' : 'width="28" height="28"'} draggable="false" decoding="async">` + (isGroup(it) ? `<span class="r-badge" title="${files} files — a torrent group">${icon("stack")}</span>` : ""));
   set(el, 1, statusIcon(it));
   set(el, 2, nameLine(it));
   set(el, 3, meta(it));
@@ -1477,7 +1554,13 @@ function storeLive(b: BrowserStatus): boolean {
 function renderOnboard() {
   const card = $("onboard");
   const i = state.integration;
-  const show = !!i && !i.lastSeen && !state.settings?.onboardingDismissed && installedBrowsers().length > 0;
+  // v2.2 correction (Session 11): the browser-integration card is a
+  // first-run prompt, never a persistent strip over the populated list —
+  // it shows only while the library holds no download at all (the empty
+  // state's own "Get the browser extension" link and Settings → Browser
+  // keep integration discoverable afterwards). Dismissal and the
+  // connected-extension rule are unchanged.
+  const show = !!i && !i.lastSeen && !state.settings?.onboardingDismissed && installedBrowsers().length > 0 && state.items.length === 0;
   card.hidden = !show;
   if (!show || !i) return;
   // Lead with the browsers that are one click (Edge's store, Firefox's AMO);
@@ -1817,6 +1900,7 @@ function closeMenu() {
   const menu = $("menu");
   if (menu.hidden) return;
   menu.hidden = true;
+  delete menu.dataset.variant;
   const inv = menuInvoker;
   menuInvoker = null;
   if (menuRow) { menuRow.classList.remove("menu-open"); menuRow = null; }
@@ -1829,14 +1913,23 @@ function menuKey(k: string) {
   const n = k === "Home" ? 0 : k === "End" ? bs.length - 1 : i < 0 ? (k === "ArrowDown" ? 0 : bs.length - 1) : (i + (k === "ArrowDown" ? 1 : -1) + bs.length) % bs.length;
   bs[n].focus();
 }
-function showMenu(x: number, y: number, entries: MenuLine[], above = false, invoker?: HTMLElement) {
+function showMenu(x: number, y: number, entries: MenuLine[], above = false, invoker?: HTMLElement, variant = "", centerX: number | null = null) {
   const menu = $("menu");
+  // v2.2 correction (Session 11): a named variant lets one menu — the After
+  // Downloads popover — carry the concept's larger popover geometry (the
+  // title, the option rows, the selected-row tint) without touching the
+  // compact menus everywhere else. closeMenu clears it.
+  menu.dataset.variant = variant;
+  const artSize = variant === "power" ? 26 : 15;
   menu.innerHTML = entries.map((e, i) => e === "-" ? `<div class="msep"></div>` : "title" in e ? `<div class="mtitle">${e.title}</div>` :
-    `<button data-i="${i}" class="${e.danger ? "danger" : ""}" ${e.enabled === false ? "disabled" : ""}>${e.art ? `<img class="m-art" src="${toolbarArtPath(e.art, rowTheme())}" alt="" width="15" height="15" draggable="false" decoding="async">` : e.icon ? icon(e.icon) : e.dot ? `<span class="ni-dot" style="background:${e.dot};margin:0 3px"></span>` : ""}<span>${e.label}</span>${e.checked ? `<span class="mcheck">${icon("check")}</span>` : e.keys ? `<span class="mh">${e.keys.map((k) => `<kbd>${k}</kbd>`).join("")}</span>` : ""}</button>`).join("");
+    `<button data-i="${i}" class="${e.danger ? "danger" : ""}" ${e.enabled === false ? "disabled" : ""}>${e.art ? `<img class="m-art" src="${toolbarArtPath(e.art, rowTheme())}" alt="" width="${artSize}" height="${artSize}" draggable="false" decoding="async">` : e.icon ? icon(e.icon) : e.dot ? `<span class="ni-dot" style="background:${e.dot};margin:0 3px"></span>` : ""}<span>${e.label}</span>${e.checked ? `<span class="mcheck">${icon("check")}</span>` : e.keys ? `<span class="mh">${e.keys.map((k) => `<kbd>${k}</kbd>`).join("")}</span>` : ""}</button>`).join("");
   menu.onclick = (ev) => { const b = target(ev).closest<HTMLElement>("button[data-i]"); if (b) { closeMenu(); (entries[Number(b.dataset.i)] as MenuEntry).run(); } };
   menu.hidden = false;
   const r = menu.getBoundingClientRect();
   if (above) y = y - r.height;
+  // A centered popover (the After Downloads variant) hangs its middle on
+  // the anchor's center, then clamps inside the window like every menu.
+  if (centerX != null) x = centerX - r.width / 2;
   menu.style.left = `${Math.max(8, Math.min(x, innerWidth - r.width - 8))}px`;
   menu.style.top = `${Math.max(8, Math.min(y, innerHeight - r.height - 8))}px`;
   menuInvoker = invoker ?? null;
@@ -2748,7 +2841,14 @@ qBtn.resume.onclick = () => runQueue("resume");
 // UI-supplied path, nothing to inject; the per-item open_folder stays
 // the rows' own reveal action, a different semantics).
 $("btn-q-sched").onclick = () => openSettings("queue");
-$("btn-q-after").onclick = (e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); showMenu(r.left, r.bottom + 6, afterEntries(), false, e.currentTarget as HTMLElement); };
+// v2.2 correction (Session 11): the popover anchors directly below the
+// After Downloads square, centered under it (the concept's placement);
+// showMenu clamps it inside the window.
+$("btn-q-after").onclick = (e) => {
+  const el = e.currentTarget as HTMLElement;
+  const r = el.getBoundingClientRect();
+  showMenu(r.left, r.bottom + 8, afterEntries(), false, el, "power", r.left + r.width / 2);
+};
 $("btn-q-limit").onclick = (e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); showMenu(r.left, r.bottom + 6, limitEntries(), false, e.currentTarget as HTMLElement); };
 $("btn-q-folder").onclick = () => { void call("open_default_folder"); };
 // The strip's keyboard contract (TECHNICAL-BEHAVIOR "Responsive
@@ -2775,13 +2875,42 @@ $("t-strip").addEventListener("focusin", (e) => {
   const b = target(e).closest<HTMLElement>(".t-btn");
   if (b) b.scrollIntoView({ block: "nearest", inline: "center" });
 });
-// Toolbar-refinement Session 10: the strip's scroll affordance
-// (can-l/can-r edge shades, updated on scroll/resize/boot) is retired with
-// the scrolling composition itself — the squares flex to fit at every
-// supported width, so there is no scrolled edge to shade. The focusin
-// recentring above stays: overflow-x: auto remains as the never-reached
-// safety net below the window minimum, and a focused square still
-// recenters inside it.
+// v2.2 correction (Session 11): the strip scrolls again — the squares keep
+// their minimum dimensions at every width, so a narrow window scrolls the
+// action area instead of squeezing a button. The scroll affordance is the
+// Sessions 03–09 pair restored: the can-l/can-r classes drive the edge
+// shades in styles.css, updated on every scroll, on resize and at boot —
+// a constrained window shows that it scrolls, and the shade clears as the
+// strip reaches either end. A vertical wheel over the strip scrolls it
+// sideways (a mouse has no horizontal wheel; a trackpad's own deltaX is
+// left to the native path), and the focusin recentring above still brings
+// a keyboard-focused square fully into view.
+const stripEl = $("t-strip");
+const updateStripFade = () => {
+  const max = stripEl.scrollWidth - stripEl.clientWidth - 1;
+  stripEl.classList.toggle("can-l", stripEl.scrollLeft > 1);
+  stripEl.classList.toggle("can-r", stripEl.scrollLeft < max);
+};
+stripEl.addEventListener("scroll", updateStripFade, { passive: true });
+stripEl.addEventListener("wheel", (e) => {
+  if (e.deltaX !== 0 || Math.abs(e.deltaY) < 1) return;
+  const max = stripEl.scrollWidth - stripEl.clientWidth;
+  if (max <= 0) return;
+  const before = stripEl.scrollLeft;
+  stripEl.scrollLeft += e.deltaY;
+  if (stripEl.scrollLeft !== before) e.preventDefault();
+}, { passive: false });
+addEventListener("resize", updateStripFade);
+updateStripFade();
+// The Network card's hover layer: a pointer over the graph marks the
+// sample under it (crosshair + tooltip, drawNetGraph); leaving clears it.
+const netGraph = $("net-graph");
+netGraph.addEventListener("pointermove", (e) => {
+  const r = netGraph.getBoundingClientRect();
+  netHover = { x: e.clientX - r.left };
+  drawNetGraph();
+});
+netGraph.addEventListener("pointerleave", () => { netHover = null; drawNetGraph(); });
 $("btn-add").onclick = $("empty-add").onclick = () => openComposer();
 $("btn-palette").onclick = () => openPalette();
 $("btn-settings").onclick = () => openSettings();
@@ -4536,7 +4665,7 @@ async function boot() {
       // redraw of a graph nobody can see is skipped (Session 10.2, measured
       // pass — the draw resumes on the visibilitychange render above).
       if (document.hidden) { hiddenDirty = true; return; }
-      areaChart($("net-graph"), windowSamples(state.totalHist, now), { now });
+      drawNetGraph();
     }
   }, 500);
   addEventListener("resize", () => render());

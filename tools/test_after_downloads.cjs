@@ -60,7 +60,10 @@ const apiSrc = fs.readFileSync(path.join(root, "app", "ui", "src", "api.ts"), "u
   const [[o1, l1, a1, v1], [o2, l2, a2, v2], [o3, l3, a3, v3]] = u.AFTER_OPTIONS.map((o) => [o.option, o.label, o.art, o.value]);
   assert.deepStrictEqual([o1, o2, o3], ["off", "shutdown", "standby"], "the locked order: off, shutdown, standby");
   assert.deepStrictEqual([l1, l2, l3], ["Do nothing", "Shut down computer", "Standby"], "the concept's exact option labels");
-  assert.deepStrictEqual([a1, a2, a3], ["after-downloads-off", "after-downloads-shutdown", "after-downloads-standby"], "the pack's three artwork variants");
+  // v2.2 correction (Session 11): the Do-nothing row wears the concept's
+  // prohibit ring (after-nothing); the SQUARE's Off artwork stays the power
+  // ring (after-downloads-off — the afterChip matrix below pins it).
+  assert.deepStrictEqual([a1, a2, a3], ["after-nothing", "after-downloads-shutdown", "after-downloads-standby"], "the three row artwork variants (v2.2: the concept's prohibit mark on Do nothing)");
   assert.deepStrictEqual([v1, v2, v3], ["nothing", "shutdown", "sleep"], "the stored values each option selects (the backend's own whenDone vocabulary)");
 
   // afterChip — the full state matrix, one row per surface reading.
@@ -102,7 +105,7 @@ const apiSrc = fs.readFileSync(path.join(root, "app", "ui", "src", "api.ts"), "u
 
   // The popover: the shared menu, the locked three options, the
   // checkmark, the pack artwork rows.
-  n(/btn-q-after"\)\.onclick[\s\S]{0,200}afterEntries\(\), false/.test(mainSrc), "the square opens the popover below it through the shared showMenu (anchored like the limit menu)");
+  n(/btn-q-after"\)\.onclick[\s\S]{0,260}afterEntries\(\), false, el, "power", r\.left \+ r\.width \/ 2\)/.test(mainSrc), "the square opens the popover below it through the shared showMenu, centered under the square in the power variant (v2.2 correction)");
   n(mainSrc.includes("const afterEntries = (): MenuLine[] => {"), "afterEntries builds the popover from the one derivation");
   const entriesBody = mainSrc.slice(mainSrc.indexOf("const afterEntries"), mainSrc.indexOf("document.addEventListener(\"keydown\"", mainSrc.indexOf("const afterEntries")));
   n(entriesBody.includes("...AFTER_OPTIONS.map"), "the popover rows ARE AFTER_OPTIONS (the locked list)");
@@ -112,7 +115,9 @@ const apiSrc = fs.readFileSync(path.join(root, "app", "ui", "src", "api.ts"), "u
   // The menu rows carry the pack's own artwork (the concept's popover
   // shows the neutral/red/orange icons), rendered theme-aware.
   n(mainSrc.includes("art?: TbArt;"), "MenuEntry carries the pack artwork key (the menu's generic art capability)");
-  n(/showMenu[\s\S]{0,400}?e\.art \? `<img class="m-art" src="\$\{toolbarArtPath\(e\.art, rowTheme\(\)\)\}"/.test(mainSrc), "the menu renders the pack artwork theme-aware on the row");
+  n(/function showMenu[\s\S]{0,900}?e\.art \? `<img class="m-art" src="\$\{toolbarArtPath\(e\.art, rowTheme\(\)\)\}"/.test(mainSrc), "the menu renders the family artwork theme-aware on the row");
+  n(/const artSize = variant === "power" \? 26 : 15;/.test(mainSrc) && /menu\.dataset\.variant = variant;/.test(mainSrc), "the power variant sizes its row artwork at 26 px and names itself on the menu element (v2.2 correction)");
+  n(/\.menu\[data-variant="power"\] \{ min-width: 288px; padding: 8px; \}/.test(css) && /\.menu\[data-variant="power"\] button:has\(\.mcheck\) \{ background: var\(--accent-soft\);/.test(css), "the popover carries the concept's ample geometry and a clear selected-row tint");
   n(css.includes(".menu button img.m-art { width: 15px; height: 15px; flex: none; }"), "the menu artwork sits at the menu-icon size");
 
   // Selecting is an immediate setting change through the ONE save path —

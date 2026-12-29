@@ -1119,7 +1119,10 @@ console.log("Session 25 owner batch holds (§24: the About panel's fork button r
   //     rides the text; superseded assert noted, the four-state contract
   //     lives in tools/test_queue_activity.cjs).
   assert.ok(html18.includes('class="q-status idle" id="q-status"'), "the status chip must exist with a state class");
-  assert.ok(html18.includes('id="q-dot"') && html18.includes('id="q-zzz"') && html18.includes('id="q-text"'), "the chip carries the dot, the sleeping mark and the text (Session 04: the clock mark retired with the four-state lock — was: 'the chip carries the dot, the clock and the text')");
+  // v2.2 correction (Session 11): the sleeping "Z zz" mark is retired — Idle
+  // is the neutral grey dot; the chip carries the dot and the text.
+  // (Session 04 had retired the clock mark for the sleeping mark.)
+  assert.ok(html18.includes('id="q-dot"') && html18.includes('id="q-text"') && !html18.includes('id="q-zzz"'), "the chip carries the dot and the text, and the sleeping mark is retired (v2.2 correction; was: 'the chip carries the dot, the sleeping mark and the text')");
   assert.ok(html18.includes('id="q-live" role="status" aria-live="polite"'), "the state word must ride a polite live region");
   assert.ok(!mts18.includes('$("q-clock")'), "the chip must not hydrate the retired clock mark (Session 04: the Waiting bucket + 'starts at …' text supersede it — was: 'the Scheduled mark must be the icon family's clock glyph')");
   assert.ok(util.includes("clock: '<circle"), "the clock glyph must live in the icon table (the sidebar's Download-later view and the row menus still use it)");
@@ -1134,21 +1137,23 @@ console.log("Session 25 owner batch holds (§24: the About panel's fork button r
   assert.ok(mts18.includes('label: "Start queue"') && mts18.includes('label: "Pause queue"') && mts18.includes('label: "Resume queue"'),
     "the command palette must expose the three queue commands (spec §9)");
   assert.ok(/listen\("settings"[\s\S]{0,400}render\(\)/.test(mts18), "a settings event (the hold changes) must re-derive the toolbar");
-  // (f) The responsive contract, post-Session 10: the two fixed rows never
-  //     wrap and the strip never scrolls at any supported width — the
-  //     squares flex (Session 10 re-cut; the geometry detail lives in
-  //     tools/test_toolbar.cjs).
+  // (f) The responsive contract, post-v2.2 correction (Session 11; the
+  //     Session 10 flex-and-squeeze re-cut superseded): the two fixed rows
+  //     never wrap; the squares keep the concept's fixed near-square
+  //     geometry and the STRIP scrolls when the row runs out of room (the
+  //     geometry detail lives in tools/test_toolbar.cjs).
   assert.ok(/\.header \{ display: flex; flex-direction: column;/.test(css18), "the header is two fixed rows (never clip, never wrap)");
-  assert.ok(/\.h-queue \{ --t-gap: 8px; --t-art: 30px; --t-label: 12px; --t-band: 29px; --t-h: 84px; --t-radius: 10px;/.test(css18), "the toolbar row carries the squares' one geometry ladder (Session 10)");
+  assert.ok(/\.h-queue \{ --t-gap: 13px; --t-art: 44px; --t-label: 13\.5px; --t-band: 34px; --t-w: 118px; --t-h: 128px; --t-radius: 12px;/.test(css18), "the toolbar row carries the squares' one geometry triple (v2.2 correction: 118 × 128, r 12)");
   assert.ok(!/@media \(min-width: 1650px\)/.test(css18) && !/@media \(max-width: 960px\)/.test(css18),
-    "the superseded single-row and icon-only trades are retired (Session 10: the squares flex, labels intact");
-  assert.ok(/\.t-strip \{[^}]*overflow-x: auto;/.test(css18), "overflow-x: auto stays as the never-reached safety net (Session 10: the squares flex to fit)");
+    "the superseded single-row and icon-only trades are retired (labels intact at every width)");
+  assert.ok(/\.t-strip \{[^}]*overflow-x: auto;/.test(css18), "the strip is the scrolling action area (v2.2 correction: the squares never shrink below their minimum)");
   assert.ok(/#q-text \{ overflow: hidden; text-overflow: ellipsis; \}/.test(css18) && /\.q-status \{[^}]*min-width: 0;/.test(css18), "the status line must ellipsize when the room runs out (never clip the title or the commands)");
   assert.ok(/\.t-btn \{[^}]*color: var\(--text-2\);/s.test(css18), "an enabled square reads the text-2 step (the VLM round's find, carried over)");
-  // (g) The status colors, post-Session 04: the four-state dot styles on
-  //     the app's own tokens — Downloading green on the ~2 s calm ring,
-  //     Paused amber, Waiting the muted slate, Idle the owner's grey
-  //     Z zz — and the ring resting under reduced motion. (Superseded
+  // (g) The status colors, post-Session 04 as corrected by v2.2: the
+  //     four-state dot styles on the app's own tokens — Downloading green
+  //     on the ~2 s calm ring, Paused amber, Waiting the muted slate,
+  //     Idle the neutral grey dot (the Z zz mark retired) — and the ring
+  //     resting under reduced motion. (Superseded
   //     Session 14 asserts noted inline; the full four-state contract
   //     lives in tools/test_queue_activity.cjs.)
   // Session 14 → Session 04: the owner's breathing dot stays, re-tuned to
@@ -1163,10 +1168,12 @@ console.log("Session 25 owner batch holds (§24: the About panel's fork button r
   assert.ok(!css18.includes("q-pulse"), "the transition dot pulse is retired (Session 04: the dot follows the pure four-state bucket; the honest transition words ride the text alone)");
   assert.ok(/opacity: \.55/.test(css18), "disabled commands must stay discoverable (not fainter than .55)");
   assert.ok(css18.includes(".sr-only {"), "the live region's visually-hidden utility must exist");
-  assert.ok(!css18.includes(".t-sep {") && !css18.includes(".t-end {"),
-    "the retired divider and end-cap are gone (Session 10: Clear List rides the title row beside Search)");
+  // v2.2 correction (Session 11): Clear List is back at the toolbar row's
+  // far right behind the divider (the Session 10 title-row move superseded).
+  assert.ok(css18.includes(".t-sep {") && !css18.includes(".t-end {"),
+    "the divider is back beside Clear List's end block (v2.2 correction; was: 'the retired divider and end-cap are gone')");
 }
-console.log("Session 2+8 queue toolbar holds (§18, geometry superseded by Session 03 and re-cut by Session 10, chip internals superseded by Session 04: New download + Start/Pause/Resume as flex squares after the title row, no scroll at any supported width, the four-state status chip beside the title, status ellipsis, enabled text-2, enablement from the authoritative queueView, emerald/amber/slate/Zzz four-state marks with counts, the polite state-word live region, the retired header bulk buttons, palette sync, no Stop queue)");
+console.log("Session 2+8 queue toolbar holds (§18, geometry superseded by Session 03, re-cut by Session 10 and corrected by the v2.2 pass, chip internals superseded by Session 04: New download + Start/Pause/Resume as fixed near-square actions after the title row, the strip scrolling when the row runs out of room, the four-state status chip beside the title, status ellipsis, enabled text-2, enablement from the authoritative queueView, emerald/amber/slate/grey-dot four-state marks with counts (the Zzz mark retired by the v2.2 correction), the polite state-word live region, the retired header bulk buttons, palette sync, no Stop queue)");
 
 // 18b. The queue view's behavior — the pure derivation the toolbar binds
 //      to, run directly (the tools/test_filetypes.cjs transpile pattern):
@@ -1304,7 +1311,9 @@ console.log("Session 2+8 queue toolbar holds (§18, geometry superseded by Sessi
   // (b) Real Queued #N positions: the chip reads one map computed from the
   //     authoritative items, never from the visible/filtered order.
   assert.ok(main.includes("qpos = queuePositions(state.items);"), "the render computes the waiting positions from the authoritative items");
-  assert.ok(/Queued · #\$\{queuePos\(it\)\}/.test(main), "a waiting row shows its real queue position");
+  // v2.2 correction (Session 11): the waiting state reads the approved
+  // concept's words ("Waiting in queue") with the real position after it.
+  assert.ok(/Waiting in queue · #\$\{queuePos\(it\)\}/.test(main), "a waiting row shows its real queue position (v2.2: 'Waiting in queue · #N'; was: 'Queued · #N')");
   assert.ok(util.includes("export function queuePositions("), "queuePositions is the pure position derivation in util.ts");
   // (c) Drag-and-drop — AMENDED by the cross-block rework (the owner's
   //     2026-12-25 ask, §29 below): the drag source, the drop target and
@@ -2360,11 +2369,16 @@ console.log("Session 2+8 queue toolbar holds (§18, geometry superseded by Sessi
   assert.ok(/for \(const \[id, h\] of state\.speedHist\) \{[\s\S]*?pruneSamples\(h, now\);[\s\S]*?if \(!h\.length && !live\.has\(id\)\) state\.speedHist\.delete\(id\);/.test(mts27), "every per-item history is pruned, and a fully-aged entry for a gone item leaves the map (bounded residue)");
   assert.ok(/pushSample\(state\.totalHist, 0, now\);\s*\n\s*pruneSamples\(state\.totalHist, now\);/.test(mts27), "the boot idle zero-push rides the model: stamped real zeros, pruned in place (the Session 6 pattern kept)");
   assert.ok(/if \(document\.hidden\) \{ hiddenDirty = true; return; \}/.test(mts27), "the hidden skip + hiddenDirty pattern is kept (Session 10.2)");
-  assert.ok(/areaChart\(\$\("net-graph"\), windowSamples\(state\.totalHist, now\), \{ now \}\)/.test(mts27), "the idle draw charts the window's real zeros — stamped Samples to the renderer, the index-spaced value array retired with Session 4");
+  // v2.2 correction (Session 11): the idle path calls drawNetGraph() — the
+  // one shared draw that charts windowSamples(pruneSamples(totalHist, now))
+  // with the draw-time now (plus the hover mark when a pointer rests on it).
+  assert.ok(/drawNetGraph\(\);/.test(mts27) && /const hit = areaChart\(canvas, windowSamples\(pruneSamples\(state\.totalHist, now\), now\), \{ now, hover: netHover \}\);/.test(mts27),
+    "the idle draw charts the window's real zeros through the shared drawNetGraph — stamped Samples to the renderer, the index-spaced value array retired with Session 4 (v2.2: the draw moved into drawNetGraph)");
   // The scopes DECISIONS #84 locked, pinned at their call sites: the
   // compact card charts the AGGREGATE, the details graph charts the
   // SELECTED item's own history.
-  assert.ok(/areaChart\(\$\("net-graph"\), windowSamples\(pruneSamples\(state\.totalHist, now\), now\), \{ now \}\)/.test(mts27), "the compact Network card charts the AGGREGATE's visible window (renderNet — the scope locked; stamped Samples + the draw-time now, the bare-number value array the Sessions 1–3 calls shipped is honestly superseded)");
+  assert.ok(/const hit = areaChart\(canvas, windowSamples\(pruneSamples\(state\.totalHist, now\), now\), \{ now, hover: netHover \}\);/.test(mts27) && mts27.slice(mts27.indexOf("function renderNav() {"), mts27.indexOf("function renderQueueMeta()")).includes("drawNetGraph();"),
+    "the compact Network card charts the AGGREGATE's visible window through drawNetGraph (renderNav's draw call — the scope locked; stamped Samples + the draw-time now, the bare-number value array the Sessions 1–3 calls shipped is honestly superseded; v2.2: the shared draw + the hover mark)");
   const ins27 = mts27.slice(mts27.indexOf("const hist = pruneSamples(state.speedHist.get(it.id)"), mts27.indexOf("// The address disclosure"));
   assert.ok(ins27.includes('const hist = pruneSamples(state.speedHist.get(it.id) || [], now);'), "the details graph charts the SELECTED item's own speed history (the scope locked)");
   assert.ok(ins27.includes('$("ins-graph-sec").hidden = !win.some((s: Sample) => s.v > 0);'), "the section stays hidden until the window holds a positive sample (the quiet empty state kept)");
@@ -2439,7 +2453,18 @@ console.log("Session 2+8 queue toolbar holds (§18, geometry superseded by Sessi
   assert.ok(card27.includes("arc(ex, ey, 4.5, 0, Math.PI * 2)") && card27.includes("arc(ex, ey, 2.25, 0, Math.PI * 2)"), "the endpoint marker is the halo-disc + dot at the card's own small scale, on the NEWEST REAL sample — and never at idle, where an accent dot would contradict the dimmed, honest quiet state");
   assert.ok(card27.includes("const quiet = !recent.some((v) => v > 0);") && card27.includes("const series = quiet ? win.slice(-recent.length) : win;"), "the honest idle flat line is kept exactly (Session 6's treatment): the recent window's real zeros draw alone in the faint ramp — no fill, no marker, never a fabricated wiggle");
   assert.ok(card27.includes("vals.slice(-Math.max(8, Math.floor((vals.length || 1) / 4)))") && card27.includes("Math.max(1, ...recent) * 1.2"), "the card keeps its own recent-window y policy (the last quarter × 1.2 headroom) — no labels to keep round, so chart.ts's rounded ladder stays the details graph's");
-  assert.ok(!card27.includes("nearestSample") && !card27.includes("tooltip") && !card27.includes("crosshair"), "no hover layer leaks into the card — the compact canvas stays a non-interactive glanceable surface (the Session-3 net-pair regression baseline preserved; the aria-hidden pin above stands)");
+  // v2.2 correction (Session 11) SUPERSEDES the no-hover rule: the approved
+  // concept's card carries a crosshair + speed/age tooltip on hover. The
+  // layer is restrained — the nearest stamped sample within 24 px, a
+  // full-height hairline, a ringed marker, and the readout in an HTML
+  // element (never canvas text — the fillText/measureText pin above stands,
+  // the aria-hidden pin above stands: the tooltip is aria-hidden too).
+  assert.ok(card27.includes("if (hover) {") && card27.includes("let best: Sample | null = null, bd = 24") && card27.includes("return { s: best, x: bx, y: by };"),
+    "the card's hover layer marks the nearest stamped sample within 24 px and returns the point for the tooltip (v2.2 correction; was: 'no hover layer leaks into the card')");
+  assert.ok(/netGraph\.addEventListener\("pointermove", \(e\) => \{\s*const r = netGraph\.getBoundingClientRect\(\);\s*netHover = \{ x: e\.clientX - r\.left \};\s*drawNetGraph\(\);\s*\}\);/.test(mts27) && /netGraph\.addEventListener\("pointerleave", \(\) => \{ netHover = null; drawNetGraph\(\); \}\);/.test(mts27),
+    "a pointer over the graph marks the sample under it; leaving clears the mark");
+  assert.ok(html.includes('<div class="net-tip" id="net-tip" hidden></div>'), "the tooltip is an HTML element inside the plot (no canvas text)");
+  assert.ok(/tip\.textContent = `\$\{speed\(hit\.s\.v\)\} · \$\{age < 1 \? "just now" : `\$\{age\} s ago`\}`;/.test(mts27), "the tooltip reads the hovered sample's real speed and age");
 
   console.log("Network graph Sessions 1–4 contract holds (§27: the model — arrival-stamped samples with an injectable clock, time-bounded retention on both histories, zeros as real samples, irregular intervals honest, the peak-in-window never stale, the locked scopes intact — the axes — chart.ts's rounded ladder over the app's 1024 unit tiers, the ≥6% headroom invariant, the ×2.5 contraction hysteresis, the zero-safe 2 KB/s floor, the 3-tick row, the 60/45/30/15/Now guides — the renderer riding them: time-mapped X over the moving window, the dynamic y, hairline --border gridlines, --muted labels on the app's own speed() formatter, the unified gradient fill, the endpoint dot, the peak ring suppressed at the endpoint, the footprint at the owner-raised 84px, the scale state reset on retarget — Session 3's hover: the pointer→nearest-REAL-sample-by-time selection over the windowSamples view, the change-only redraw guard, the crosshair + on-top highlight + compact speed·timestamp tooltip through chart.ts's flip/clamp placement policy inside the 319 px canvas, the selection riding the sample's own stamp with the honest aging-out dismissal, pointer-leave/Escape/blur dismissals, the keyboard path on the focusable canvas (the aria-hidden flip, the diff-guarded accessible name) with arrow stepping clamped at the window's ends, no duplicate listeners across retargets, prefers-reduced-motion respected by construction (zero transitions on the hover layer) — and Session 4's compact card: time-mapped X over the same moving window (the index-spaced path and its 120-slot cap retired outright), the same line + gradient language with the theme-independent stops, the straight-segment curve, the subtle baseline + faint midpoint hint with no axes and no labels and no canvas text, the endpoint marker on the newest real sample (never at idle), the honest flat idle line kept, and the aria-hidden canvas carrying no hover layer — app/ui alone, cargo 165/0/11 the no-Rust-change guard)");
 }

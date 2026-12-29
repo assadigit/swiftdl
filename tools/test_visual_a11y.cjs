@@ -46,14 +46,15 @@ nn(!/\.t-btn:disabled \{[^}]*opacity/.test(css) && !/\.t-clear:disabled \{[^}]*o
   "§1 the whole-element disabled opacity is retired (the card never dissolves into the panel)");
 nn(!/\.t-btn:disabled:hover \{[^}]*--hover/.test(css), "§1 disabled stays inert on hover (no surface step)");
 
-// ---- §2 the icon ladder's default step (Session 10) ------------------------------
-nn(/\.t-art \{ width: var\(--t-art\); height: var\(--t-art\); flex: none; \}/.test(css) && css.includes("--t-art: 30px;"),
-  "§2 the icon box rides the ladder var (30 px default — the standard pack's filled silhouettes at Session 08's optical weight)");
-nn(css.includes("--t-art: 24px;"), "§2 the ≤920px compact ladder steps the icon box to 24 px");
-nn((html.match(/class="t-art"[^>]*width="30" height="30"/g) || []).length === 8,
-  "§2 all eight squares carry the 30 px HTML attrs (no attribute/style drift)");
-nn(/\.t-label \{[^}]*min-height: var\(--t-band\);/s.test(css) && css.includes("--t-band: 29px;"),
-  "§2 the two-line label band holds (30 art + 5 gap + 29 label = 64 < 84)");
+// ---- §2 the icon ladder's default step (v2.2 correction; the Session 10 30/24
+//      px steps superseded by the concept's ~37% icon proportion) ------------
+nn(/\.t-art \{ width: var\(--t-art\); height: var\(--t-art\); flex: none; \}/.test(css) && css.includes("--t-art: 44px;"),
+  "§2 the icon box rides the ladder var (44 px default — the concept's icon proportion on the 118 px square)");
+nn(css.includes("--t-art: 40px;"), "§2 the ≤1200px compact step carries the icon box to 40 px");
+nn((html.match(/class="t-art"[^>]*width="44" height="44"/g) || []).length === 8,
+  "§2 all eight squares carry the 44 px HTML attrs (no attribute/style drift)");
+nn(/\.t-label \{[^}]*min-height: var\(--t-band\);/s.test(css) && css.includes("--t-band: 34px;"),
+  "§2 the two-line label band holds (44 art + 9 gap + 34 label = 87 < 128)");
 
 // ---- §3 the dark armed-ring margin ------------------------------------------------
 // The measured dark-only step: amber/red 45→55, slate 60→70 (hover +10 the
@@ -117,4 +118,4 @@ nn(mockSrc.includes("get(\"queue\")") && mockSrc.includes("get(\"limit\")") && m
   "§6 the knobs live where they belong (mock.ts, the boot-payload pattern)");
 
 console.log(`${pass}/${pass} Session 08 visual-refinement/a11y contract asserts pass`);
-console.log("Session 08 visual-refinement/a11y contract holds (Session 10 amendments): the re-cut disabled ladder, the icon ladder's 30px default step (24px compact), the dark ring margin, the toast wrap, the motion/focus guards, and the concept-values sweep");
+console.log("Session 08 visual-refinement/a11y contract holds (v2.2-corrected): the re-cut disabled ladder, the icon ladder's 44px default step (40px compact), the dark ring margin, the toast wrap, the motion/focus guards, and the concept-values sweep");

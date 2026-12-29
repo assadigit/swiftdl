@@ -263,12 +263,21 @@ export function ftArtPath(art: FtArt, theme: "light" | "dark", size: 512 | 256 |
   return `icons/file-types/${theme}/${size === 256 ? art : `${art}-${size}`}.png`;
 }
 
+/** v2.2 correction (Session 11): the video row's artwork is a THUMBNAIL —
+ *  a 16:9 landscape frame (the approved concept's video tile), not the
+ *  category's document-style glyph. One theme-neutral SVG serves both
+ *  themes; every other category keeps ftArtPath's PNG pair. */
+export const FT_THUMB = "icons/file-types/video-thumb.svg";
+export function ftRowArtPath(art: FtArt, theme: "light" | "dark"): string {
+  return art === "video" ? FT_THUMB : ftArtPath(art, theme);
+}
+
 // Toolbar-refinement Session 03 — the eight toolbar actions' artwork keys
 // (the pack's toolbar manifest: the After-Downloads button carries its
 // three state variants; Session 03 shows the neutral Off artwork, Session
 // 06 swaps in the shutdown/standby variants as the when-done state
 // changes). Clear List rides the same family as the quiet secondary.
-export type TbArt = "new-download" | "start-queue" | "pause-queue" | "resume-queue" | "scheduler" | "speed-limiter" | "after-downloads-off" | "after-downloads-shutdown" | "after-downloads-standby" | "open-folder" | "clear-list";
+export type TbArt = "new-download" | "start-queue" | "pause-queue" | "resume-queue" | "scheduler" | "speed-limiter" | "after-downloads-off" | "after-downloads-shutdown" | "after-downloads-standby" | "after-nothing" | "open-folder" | "clear-list";
 
 /** The bundled toolbar artwork path for a key and theme. The SVGs are the
  *  pack's separately-tuned theme variants (fixed-color artwork, so the
@@ -861,11 +870,12 @@ export function scheduleChip(startAt: number, dailyStart: string, dailyEnd: stri
  *  honestly below. */
 export type AfterOption = "off" | "shutdown" | "standby";
 
-/** The pack artwork key per option — the supplied theme-aware variants
- *  (after-downloads-{off,shutdown,standby}) are the icon-color authority:
- *  Off neutral/monochrome, Shutdown the pack's red strokes, Standby the
- *  pack's orange crescent. */
-export type AfterArt = "after-downloads-off" | "after-downloads-shutdown" | "after-downloads-standby";
+/** The artwork key per option — the theme-aware variants are the
+ *  icon-color authority: Off the neutral prohibit ring the approved concept
+ *  draws on the "Do nothing" row (after-nothing, v2.2 correction), Shutdown
+ *  the red power ring, Standby the orange crescent. The SQUARE's own Off
+ *  artwork stays the neutral power ring (after-downloads-off). */
+export type AfterArt = "after-nothing" | "after-downloads-off" | "after-downloads-shutdown" | "after-downloads-standby";
 
 /** The After Downloads reading every surface paints: `option` is the
  *  popover's checkmark target (the three locked options; `null` is the
@@ -879,7 +889,7 @@ export interface AfterChip { option: AfterOption | null; art: AfterArt; label: s
  *  artwork and the stored value each selects. The popover, the QA and
  *  the contract all read this one list. */
 export const AFTER_OPTIONS: { option: AfterOption; label: string; art: AfterArt; value: string }[] = [
-  { option: "off", label: "Do nothing", art: "after-downloads-off", value: "nothing" },
+  { option: "off", label: "Do nothing", art: "after-nothing", value: "nothing" },
   { option: "shutdown", label: "Shut down computer", art: "after-downloads-shutdown", value: "shutdown" },
   { option: "standby", label: "Standby", art: "after-downloads-standby", value: "sleep" },
 ];

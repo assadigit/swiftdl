@@ -1,24 +1,27 @@
 // Toolbar-refinement Session 03 — the eight-button toolbar contract,
-// re-cut by Session 10 (the owner's QA round on v0.13.18: the horizontal
-// scrollbar, the irregular gaps and the custom artwork were the round's
-// finds).
+// re-cut by Session 10 and CORRECTED by the v2.2 visual-fidelity pass
+// (Session 11: the approved populated concept is the source of truth —
+// the substantial near-square boxes, the custom icon family, Clear List
+// at the toolbar row's far right behind a divider, and a strip that
+// SCROLLS when the row cannot hold all eight instead of squeezing them).
 //
 // 1. index.html carries exactly eight square actions in the locked
-//    DECISIONS order, each an icon-above-label <button> with the standard
-//    pack's bundled artwork (data-art + light-* src), a title tooltip and
+//    DECISIONS order, each an icon-above-label <button> with the custom
+//    family's bundled artwork (data-art + light-* src), a title tooltip and
 //    an accessible name; Clear List is separate from the square set (never
-//    a ninth square), riding the title row beside Search (Session 10's
-//    move — the toolbar row is the squares' alone).
-// 2. styles.css holds the geometry contract: one --t-h/--t-radius pair
-//    shared by all eight squares (84 px tall, radius 9–11), squares that
-//    FLEX (flex: 1 1 0, floored 56 px, capped 104 px) over one uniform
-//    --t-gap rhythm (no group spacers), the 24–30 px icon ladder, the
-//    10–12 px label on a fixed two-line band, the ≤1010px compact ladder
-//    with the ≤860px floor step,
-//    the state ladder (hover/pressed/disabled/focus) and the emerald New
-//    Download pair. The strip never wraps, never trades labels, and
-//    never scrolls at any supported width (overflow-x: auto stays only as
-//    the never-reached safety net below the 820px window minimum).
+//    a ninth square), in its own end block at the far right of the toolbar
+//    row behind a vertical divider (never on the title row).
+// 2. styles.css holds the geometry contract: one --t-w/--t-h/--t-radius
+//    triple shared by all eight squares (118 × 128 px, radius 12 — inside
+//    the brief's 112–124 × 120–136 band), FIXED-size squares (flex: none)
+//    over one uniform --t-gap rhythm (no group spacers), the 44 px icon
+//    box, the 13.5 px label on a fixed two-line band, the ≤1200px compact
+//    step (112 × 120 — still inside the band), the state ladder
+//    (hover/pressed/disabled/focus) and the concept's emerald New Download
+//    pair. The strip never wraps, never trades labels, never shrinks a
+//    square under its minimum, and scrolls horizontally inside its own
+//    area when the row runs out of room (the edge shades mark it); nothing
+//    else in the application scrolls sideways.
 // 3. util.ts toolbarArtPath resolves every action × theme to a bundled
 //    file that exists on disk (the Session 10 icon-family manifest).
 // 4. main.ts wires the strip: the existing queue command set rides
@@ -63,6 +66,7 @@ for (const [id, label, art, extra] of ORDER) {
   const chunk = strip.slice(at, strip.indexOf("</button>", at));
   n(chunk.includes(`data-art="${art}"`), `${id} carries the pack artwork key ${art}`);
   n(chunk.includes(`icons/toolbar/svg/light-${art}.svg`), `${id}'s src is the bundled light SVG export`);
+  n(chunk.includes('width="44" height="44"'), `${id}'s artwork box is 44 px (the concept's icon proportion)`);
   n(chunk.includes('aria-label="'), `${id} carries an accessible name`);
   n(chunk.includes(`>${label}<`), `${id}'s visible label reads ${label}`);
   n(chunk.includes("t-label"), `${id} is icon-above-label (.t-label)`);
@@ -72,18 +76,20 @@ const squares = (strip.match(/class="t-btn/g) || []).length;
 assert.equal(squares, 8, `exactly eight square actions in the strip (found ${squares})`);
 // New Download is the only filled emerald square
 n((strip.match(/class="t-btn t-add"/g) || []).length === 1, "New Download is the one emerald primary");
-// Clear List: separate, quieter, on the title row beside Search (Session
-// 10's move — the toolbar row is dedicated to the eight squares alone)
+// Clear List: separate and quieter, in its own end block at the far right
+// of the TOOLBAR row behind a vertical divider (v2.2 correction — the
+// Session 10 title-row placement superseded). Never on the title row.
 const clearAt = html.indexOf('id="btn-q-clear"');
-const actionsAt = html.indexOf('class="h-actions"');
-const searchAt = html.indexOf('id="h-search"');
-n(clearAt > actionsAt && clearAt < searchAt, "Clear List sits in the title row's action cluster, before Search");
+const queueAt = html.indexOf('id="h-queue"');
+const stripAt = html.indexOf('id="t-strip"');
+n(clearAt > queueAt && clearAt > stripAt, "Clear List sits inside the toolbar row, after the strip");
 const clearChunk = html.slice(html.lastIndexOf("<button", clearAt), html.indexOf("</button>", clearAt));
-n(clearChunk.includes('class="t-clear"') && !clearChunk.includes("t-btn"), "Clear List is the quiet chip, never a ninth .t-btn");
-n(clearChunk.includes('data-art="clear-list"'), "Clear List carries the standard pack's clear-list artwork");
-n(!html.includes('class="t-end"') && !html.includes('class="t-sep"'), "the retired end-cap and divider are gone (Session 10)");
+n(clearChunk.includes('class="t-clear"') && !clearChunk.includes("t-btn"), "Clear List is the quiet end block, never a ninth .t-btn");
+n(clearChunk.includes('data-art="clear-list"') && clearChunk.includes('width="32" height="32"'), "Clear List carries the custom family's clear-list artwork at 32 px");
+n(clearChunk.includes('<span class="t-label">Clear List</span>'), "Clear List is icon-above-label like the squares (the concept's end block)");
+const between = html.slice(stripAt, clearAt);
+n(between.includes('<span class="t-sep" aria-hidden="true"></span>'), "a vertical divider separates the strip from Clear List");
 n(!html.includes('class="t-gap"'), "the retired 20px group spacers are gone — one uniform rhythm");
-n(html.indexOf('id="btn-q-clear"') < html.indexOf('id="t-strip"'), "Clear List precedes the strip in DOM order (title row first)");
 // Tooltips + accessible names on the squares
 n(strip.includes('title="New download (Ctrl N)"'), "New Download keeps its shortcut tooltip");
 n(strip.includes('title="Start the queue — waiting and Download later downloads"'), "Start Queue keeps the Session 8 tooltip");
@@ -107,50 +113,43 @@ const top = html.slice(html.indexOf('class="h-top"'), html.indexOf('id="h-queue"
 n(top.includes('id="h-name"') && top.includes('id="h-count"'), "the title row carries the page title");
 n(top.includes('class="q-status idle" id="q-status"'), "the compact activity chip sits beside the title (Session 04's four-state slot)");
 n(top.includes('id="h-search"') && top.includes('id="win-ctrls"'), "Search and the window controls stay on the title row");
-n(top.includes('id="btn-q-clear"'), "Clear List rides the title row (Session 10's move)");
+n(!top.includes('id="btn-q-clear"'), "the title row carries no Clear List (it lives at the toolbar row's end)");
 n(html.indexOf('id="h-title"') < html.indexOf('id="t-strip"'),
-  "header order: title row with Clear List, then the eight squares");
+  "header order: title row, then the toolbar row (the eight squares, the divider, Clear List)");
 
 // ---- 2: geometry + states (styles.css) --------------------------------------------
-// Session 10 re-cuts the geometry contract: the squares FLEX (equal
-// partners sharing the row — floored 56px, capped 104px, fixed 84px
-// height) over one uniform --t-gap rhythm, with the ≤1010px compact ladder
-// (and its ≤860px floor step)
-// stepping icon/label/band down together. The retired pins: the fixed
-// 88–92px --t-size square, the 20px .t-gap group spacers, the scroll
-// affordance (can-l/can-r edge shades + updateStripFade) — the scrollbar
-// those existed for is gone at every supported width.
-const h = /--t-h: (\d+)px;/.exec(css);
+// The v2.2 correction re-cuts the geometry contract: the squares are the
+// concept's substantial near-square boxes at a FIXED size (118 × 128,
+// radius 12) inside the brief's 112–124 × 120–136 band, one step down
+// (112 × 120) at ≤1200px windows — both inside the band; below that the
+// strip SCROLLS, the squares never shrink. The retired Session 10 pins:
+// the flex 1 1 0 / 56–104 / 84-tall squeeze and the ≤1010/≤860 ladders.
+const w = /--t-w: (\d+)px;/.exec(css), h = /--t-h: (\d+)px;/.exec(css);
 const radius = /--t-radius: (\d+)px;/.exec(css);
-n(h && +h[1] >= 80 && +h[1] <= 88, `the square height is 80–88 px (found ${h && h[1]})`);
-n(radius && +radius[1] >= 9 && +radius[1] <= 11, `the radius is 9–11 px (found ${radius && radius[1]})`);
-n(/\.t-btn \{[^}]*flex: 1 1 0;[^}]*min-width: 56px;[^}]*max-width: 104px;[^}]*height: var\(--t-h\);[^}]*border-radius: var\(--t-radius\);/s.test(css),
-  "all eight squares flex as equal partners (floored 56px, capped 104px) sharing the one height/radius pair");
-n(/\.t-strip \{[^}]*justify-content: center;[^}]*gap: var\(--t-gap\);/s.test(css), "the strip centers its row over the one uniform --t-gap rhythm");
-n(css.includes("--t-gap: 8px;"), "the default rhythm is 8px (the 6–12 uniform band)");
-n(!/\.t-gap \{/.test(css), "the 20px group-spacer rule is retired (the uniform rhythm's supersession)");
-// Session 10: the icon ladder — 30px default (the standard pack's filled
-// silhouettes read heavier than the retired outlined artwork, so the box
-// steps back from Session 08's 32px to keep the optical weight), 24px on
-// the compact ladder.
-n(css.includes("--t-art: 30px;") && /\.t-art \{ width: var\(--t-art\); height: var\(--t-art\); flex: none; \}/.test(css),
-  "the icon box rides the ladder's var (30 px default — inside the 28–34 band)");
-n(css.includes("--t-label: 12px;") && css.includes("--t-band: 29px;"), "labels are 12 px on the fixed 29px two-line band (default ladder)");
-n(/\.t-label \{[^}]*min-height: var\(--t-band\);[^}]*font-size: var\(--t-label\);/s.test(css) || /\.t-label \{[^}]*font-size: var\(--t-label\);[^}]*min-height: var\(--t-band\);/s.test(css),
-  "one-line and two-line labels share the same centered band");
-const ladder = /@media \(max-width: 1010px\) \{ \.h-queue \{ --t-gap: 6px; --t-art: 24px; --t-label: 11px; --t-band: 27px; \} \.t-btn \{ padding: 0 4px; \} \}/.exec(css);
-n(ladder, "the ≤1010px compact ladder steps gap/icon/label/band down together (the Linux fallback fonts' measured hold point)");
-const floor = /@media \(max-width: 860px\) \{ \.h-queue \{ --t-gap: 4px; --t-label: 10px; --t-band: 25px; \} \.t-btn \{ padding: 0 1px; \} \}/.exec(css);
-n(floor, "the ≤860px floor step keeps the widest label word inside its square on the Linux fallback fonts (the 820px window minimum)");
-n(/\.t-strip \{[^}]*overflow-x: auto;[^}]*flex: 1 1 auto;/s.test(css) || /\.t-strip \{[^}]*flex: 1 1 auto;[^}]*overflow-x: auto;/s.test(css),
-  "overflow-x: auto stays as the never-reached safety net, and the strip still flexes");
+n(w && +w[1] >= 112 && +w[1] <= 124, `the square width is 112–124 px (found ${w && w[1]})`);
+n(h && +h[1] >= 120 && +h[1] <= 136, `the square height is 120–136 px (found ${h && h[1]})`);
+n(radius && +radius[1] >= 10 && +radius[1] <= 14, `the radius is 10–14 px (found ${radius && radius[1]})`);
+n(/\.t-btn \{[^}]*flex: none; width: var\(--t-w\); height: var\(--t-h\); border-radius: var\(--t-radius\);/s.test(css),
+  "all eight squares are fixed-size (flex: none) sharing the one width/height/radius triple — never squeezed");
+n(/\.t-strip \{[^}]*flex: 1 1 auto;[^}]*min-width: 0; overflow-x: auto;[^}]*scrollbar-width: none;/s.test(css),
+  "the strip is the scrolling action area (native scrollbar hidden — the edge shades are the indicator)");
+n(/\.t-track \{[^}]*gap: var\(--t-gap\);[^}]*margin-right: auto;/.test(css), "the inner track hugs the content edge over the one --t-gap rhythm (auto right margin: an overflowing row starts at the scroll origin)");
+n(css.includes("--t-gap: 13px;"), "the default rhythm is 13 px (the concept's uniform 12–14 band)");
+n(!/\.t-gap \{/.test(css), "the 20px group-spacer rule stays retired");
+n(css.includes("--t-art: 44px;") && /\.t-art \{ width: var\(--t-art\); height: var\(--t-art\); flex: none; \}/.test(css),
+  "the icon box rides the ladder's var (44 px default — the concept's ~37% icon proportion)");
+n(css.includes("--t-label: 13.5px;") && css.includes("--t-band: 34px;"), "labels are 13.5 px on the fixed 34 px two-line band (default step)");
+n(/\.t-label \{[^}]*max-width: 80px;[^}]*min-height: var\(--t-band\);[^}]*font-size: var\(--t-label\);/s.test(css),
+  "the label's narrow measure wraps the two-word names to two lines (the concept) on one centered band");
+const ladder = /@media \(max-width: 1200px\) \{ \.h-queue \{ --t-gap: 11px; --t-art: 40px; --t-label: 13px; --t-band: 33px; --t-w: 112px; --t-h: 120px; \}/.exec(css);
+n(ladder, "the ≤1200px compact step stays inside the approved band (112 × 120) — below it the strip scrolls");
 n(!/\.t-strip \{[^}]*flex-wrap/s.test(css), "the strip never wraps");
-n(!css.includes("can-l") && !css.includes("can-r"), "the retired scroll-affordance classes are gone (no scrolled edge left to shade)");
-// Session 08 supersedes the whole-element `.55` opacity (the Sessions 03/04
-// gate-carried residual, re-measured at 2.56:1/2.70:1 label contrast with the
-// dimmed card dissolving into the panel at 1.03:1/1.04:1): the disabled
-// affordance is the standard greyed-out reading — the CARD stays present
-// (elev surface + hairline ring, lift dropped), only the CONTENT dims.
+n(/\.h-queue:has\(\.t-strip\.can-l\)::before/.test(css) && /\.h-queue:has\(\.t-strip\.can-r\) \.t-sep::before/.test(css),
+  "the edge shades ride the can-l/can-r classes (the overflow indicators)");
+n(/\.t-sep \{ width: 1px; height: var\(--t-h\); background: var\(--t-sep-ink\); flex: none; \}/.test(css), "the divider spans the squares' height on the measured ink");
+n(/\.t-clear \{[^}]*width: var\(--t-w\); height: var\(--t-h\); border-radius: var\(--t-radius\);/s.test(css) && /\.t-clear \{[^}]*background: transparent;/.test(css),
+  "Clear List shares the squares' geometry (its label sits on their baseline), borderless at rest");
+n(css.includes("--t-sep-ink: #A9A9A0;") && css.includes("--t-sep-ink: #6A6A6A;"), "the divider ink is tuned per theme (≈2:1 on the panel)");
 n(/\.t-btn:disabled \{ color: var\(--t-dim-ink\); box-shadow: 0 0 0 1px var\(--border-2\); \}/.test(css),
   "disabled squares keep the present card (Session 08's re-cut: ring, no lift — never a ghost square)");
 n(/\.t-btn:disabled \.t-art \{ opacity: \.5; \}/.test(css), "disabled squares dim their content (art .5)");
@@ -159,12 +158,10 @@ n(css.includes("--t-dim-ink: #747A72;") && css.includes("--t-dim-ink: #8B8B8B;")
 n(/\.t-btn:not\(:disabled\):hover \{ background: var\(--hover\);/.test(css), "hover is one small surface step");
 n(/\.t-btn:not\(:disabled\):active \{ background: var\(--active\); transform: translateY\(1px\);/.test(css), "pressed reads a step lower/darker");
 n(/\.t-btn:focus-visible \{ outline-offset: 2px; \}/.test(css), "keyboard focus gets a high-contrast ring outside the square");
-n(/\.t-btn\.t-add \{ background: linear-gradient\(180deg, #46825F, #3A7152\);/.test(css), "New Download fills with the app's emerald CTA family (resting pair)");
-n(/\.t-btn\.t-add:hover \{ background: linear-gradient\(180deg, #427A59, #33684D\); \}/.test(css), "New Download hovers with the CTA hover pair");
+n(/\.t-btn\.t-add \{ background: linear-gradient\(180deg, #2AB35A, #177D40\);/.test(css), "New Download fills with the concept's emerald pair (resting, measured on the approved concept)");
+n(/\.t-btn\.t-add:hover \{ background: linear-gradient\(180deg, #27A853, #15733B\); \}/.test(css), "New Download hovers one step darker");
 n((css.match(/\.t-btn\.t-add(?:\s|,|:hover|:active)/g) || []).length >= 3, "only New Download carries the emerald treatment");
-n(/\.t-clear \{[^}]*background: var\(--elev\);[^}]*color: var\(--muted\);/s.test(css), "Clear List is the quiet chip on the elev surface (smaller, muted — never square, still discoverable)");
-const endGone = !/\.t-end \{/.test(css) && !/\.t-sep \{/.test(css);
-n(endGone, "the retired end-cap and divider rules are gone from the stylesheet (Session 10)");
+n(/\.t-clear:not\(:disabled\):hover \{ background: var\(--hover\);/.test(css), "Clear List hovers with a tint (its quiet stand-in for the missing card)");
 n(!css.includes("@media (min-width: 1650px)") && !css.includes("@media (max-width: 960px)"),
   "the superseded 1650/960 header trades are retired (the strip scrolls instead)");
 n(css.includes("--t-lift: rgba(46, 52, 47, .07);") && css.includes("--t-lift: rgba(0, 0, 0, .32);"),
@@ -176,6 +173,8 @@ const utilSrc2 = utilSrc; // keep the readable name
 n(/export type TbArt = /.test(utilSrc2) && utilSrc2.includes("after-downloads-standby"), "TbArt carries the eleven pack keys incl. the After-Downloads variants");
 n(/export function toolbarArtPath\(art: TbArt, theme: "light" \| "dark"\): string \{\s*return `icons\/toolbar\/svg\/\$\{theme\}-\$\{art\}\.svg`;/.test(utilSrc2),
   "toolbarArtPath resolves theme-paired SVG paths (never an inversion)");
+n(utilSrc2.includes('"after-nothing"'), "TbArt carries the popover's Do-nothing mark (v2.2 correction)");
+n(utilSrc2.includes('{ option: "off", label: "Do nothing", art: "after-nothing", value: "nothing" }'), "the Do-nothing row wears the prohibit mark (the concept), the square keeps the power ring");
 for (const act of Object.keys(manifest.toolbar)) {
   for (const theme of ["light", "dark"]) {
     const p = path.join(root, "app", "ui", "public", "icons", "toolbar", "svg", `${theme}-${act}.svg`);
@@ -186,7 +185,7 @@ for (const act of Object.keys(manifest.toolbar)) {
 // ---- 4: wiring (main.ts) -----------------------------------------------------------
 n(mainSrc.includes("toolbarArtPath") && mainSrc.includes("refreshToolbarArt"), "main.ts imports the resolver and defines the theme refresh");
 n(/function refreshToolbarArt\(\)[^{]*\{\s*document\.querySelectorAll[^)]*\.t-art, \.t-clear-art"\)/.test(mainSrc),
-  "the refresh walks every square + the Clear List chip");
+  "the refresh walks every square + the Clear List block");
 n(/new MutationObserver\(\(\) => \{[\s\S]{0,400}refreshToolbarArt\(\);/.test(mainSrc) && /async function boot\(\) \{[\s\S]{0,400}refreshToolbarArt\(\);/.test(mainSrc),
   "the refresh rides the data-theme flip AND boot (dark cold start corrected)");
 n(mainSrc.includes('$("btn-q-sched").onclick = () => openSettings("queue");'), "Scheduler opens the existing Settings→Queue schedule controls");
@@ -195,7 +194,8 @@ n(mainSrc.includes('$("btn-q-sched").onclick = () => openSettings("queue");'), "
 // popover is Session 06's scope, so the pin now asserts that popover
 // (the shared showMenu + the locked AFTER_OPTIONS, detailed in
 // tools/test_after_downloads.cjs §2).
-n(/btn-q-after"\)\.onclick[\s\S]{0,200}afterEntries\(\), false/.test(mainSrc), "After Downloads opens its three-option popover through the shared menu (Session 06)");
+n(/btn-q-after"\)\.onclick[\s\S]{0,260}afterEntries\(\), false, el, "power", r\.left \+ r\.width \/ 2\)/.test(mainSrc),
+  "After Downloads opens its three-option popover through the shared menu, centered under the square in the power variant (Session 06 + the v2.2 correction)");
 n(/btn-q-limit"\)\.onclick[\s\S]{0,200}limitEntries\(\), false/.test(mainSrc), "Speed Limiter opens the same limitEntries menu (one source of truth)");
 // Session 03–06 supersession note: this assert pinned the no-wiring
 // interim; the Session 07 contract (tools/test_open_folder.cjs) owns the
@@ -206,24 +206,31 @@ n(mainSrc.includes('qBtn.start.onclick = () => runQueue("start")'), "Start Queue
 n(mainSrc.includes('qBtn.pause.onclick = () => runQueue("pause")'), "Pause Queue keeps the authoritative runQueue path");
 n(mainSrc.includes('qBtn.resume.onclick = () => runQueue("resume")'), "Resume Queue keeps the authoritative runQueue path");
 n(mainSrc.includes("qClear.onclick = () => askClearCompleted"), "Clear List keeps its confirm-owned semantics");
+n(!mainSrc.includes("q-zzz") && mainSrc.includes('$("q-dot").hidden = false;'), "the activity dot is always shown — the decorative Zzz idle mark is retired (v2.2 correction)");
 n(/t-strip"\)\.addEventListener\("keydown"[\s\S]{0,500}ArrowRight/.test(mainSrc), "arrow keys walk the strip (the ARIA toolbar pattern)");
-// Session 10 supersession: the scroll-affordance pins (the can-l/can-r
-// edge shades + updateStripFade on scroll/resize/boot) are retired with
-// the scrolling composition itself — the squares flex to fit at every
-// supported width, so no edge can hold hidden content. The focusin
-// recentring below stays (the safety net's reachable square).
+// v2.2 correction: the scroll affordance is BACK — the squares keep their
+// minimum dimensions, so a narrow row scrolls the strip; the can-l/can-r
+// edge shades update on scroll/resize/boot, a vertical wheel scrolls the
+// strip sideways, and the focusin recentring still brings a keyboard-
+// focused square fully into view.
 n(/t-strip"\)\.addEventListener\("focusin"[\s\S]{0,300}scrollIntoView\(\{ block: "nearest", inline: "center" \}\)/.test(mainSrc),
-  "focus recenters the square inside the strip (the safety net stays reachable)");
-n(!mainSrc.includes("updateStripFade"), "the retired fade machinery is gone from main.ts");
+  "focus recenters the square inside the strip (every square stays reachable)");
+n(/const updateStripFade = \(\) => \{\s*const max = stripEl\.scrollWidth - stripEl\.clientWidth - 1;\s*stripEl\.classList\.toggle\("can-l", stripEl\.scrollLeft > 1\);\s*stripEl\.classList\.toggle\("can-r", stripEl\.scrollLeft < max\);\s*\};/.test(mainSrc) &&
+  /stripEl\.addEventListener\("scroll", updateStripFade, \{ passive: true \}\);/.test(mainSrc) && /addEventListener\("resize", updateStripFade\);\s*updateStripFade\(\);/.test(mainSrc),
+  "the edge shades follow the strip's scroll position (scroll, resize, boot)");
+n(/stripEl\.addEventListener\("wheel", \(e\) => \{\s*if \(e\.deltaX !== 0 \|\| Math\.abs\(e\.deltaY\) < 1\) return;/.test(mainSrc) && /if \(stripEl\.scrollLeft !== before\) e\.preventDefault\(\);\s*\}, \{ passive: false \}\);/.test(mainSrc),
+  "a vertical wheel over the strip scrolls it sideways (a mouse has no horizontal wheel)");
 n(/stripBtns = \(\) => \[\.\.\.document\.querySelectorAll[\s\S]{0,400}\.filter\(\(b\) => !b\.disabled\)/.test(mainSrc),
   "the arrow walk skips disabled squares without removing them");
 
 // ---- 4b: the QA capture knob (the ?rows=filetypes precedent) ---------------------
 const mockSrc = fs.readFileSync(path.join(root, "app", "ui", "src", "mock.ts"), "utf8");
 n(/get\("winctrls"\) === "1"[\s\S]{0,220}win-ctrls/.test(mockSrc), "the ?winctrls capture knob paints the window controls for browser captures (the shell always shows them; the sandbox cannot run it)");
+n(/get\("rows"\) === "populated"/.test(mockSrc) && mockSrc.includes('item("Nature Wonders 4K.mp4", 1.2 * GB, "downloading", 3, { frac: 0.62 })') && mockSrc.includes('item("Project Sources.zip", 45.7 * MB, "queued", 6)'),
+  "the ?rows=populated fixture is the concept's populated test state (one active video, one queued archive) — preview tooling only");
 
 // ---- 5: the four-state slot is present, its selector landed (Session 04) ---------
 n(html.includes('class="q-status idle" id="q-status"'), "the compact activity chip exists with a state class");
 n(mainSrc.includes("queueView(state.items, settings(), Date.now(), qPending)"), "the commands keep deriving from the authoritative model (queueView owns enablement; Session 04's four-state chip contract lives in test_queue_activity.cjs)");
 
-console.log("Toolbar contract holds: eight equal flex squares in the locked order, one geometry ladder (h84 r10, floor 56 / cap 104, uniform 8px rhythm, compact ≤920px), standard pack artwork theme-aware, Clear List separate on the title row, header title+status+clear+search+controls, no scroll at any supported width, queue commands unchanged, existing actions wired, Open Folder wired to its Session 07 command");
+console.log("Toolbar contract holds (v2.2 correction): eight fixed near-square actions in the locked order (118×128 r12, 112×120 compact — inside the approved band), one 13px rhythm, the custom icon family at 44px theme-aware, Clear List at the toolbar row's far right behind a divider, the strip scrolls when the row runs out of room (edge shades + wheel), no Zzz, header title+status+search+controls, queue commands unchanged, existing actions wired, Open Folder wired to its Session 07 command");

@@ -1,10 +1,10 @@
 {
-  "version": "3.0.0",
+  "version": "4.0.0",
   "project": "swiftdl-toolbar-refinement",
-  "session_installed": "02",
-  "source": "assets/swiftdl-plus/toolbar-icons-v1/ (Material Symbols Rounded, fill1 — vendored from google/material-design-icons, Apache-2.0); file-types unchanged from docs/specs/SWIFTDL-TOOLBAR-REFINEMENT-PACK/02-Custom-Icons/",
-  "license": "Original artwork supplied by the project owner in the toolbar-refinement pack v2.1.0 for use in SwiftDL. Bundled byte-for-byte, unmodified (no re-encode, no crop, no tint, no flatten): the RGBA alpha channel, folded-corner silhouette, gloss and per-theme soft shadows are exactly as authored.",
-  "verification": "tools/test_toolbar_icons.cjs re-checks on every npm run check: all 184 files present, byte-identical to the pack source, PNGs RGBA at declared sizes.",
+  "session_installed": "11",
+  "source": "assets/swiftdl-plus/toolbar-icons-v2/ (the corrected custom hybrid family \u2014 original SwiftDL+ artwork authored to the approved populated concept by scripts/build-toolbar-icons-v2.mjs, 64-grid, one stroke-weight system, per-theme inks); file-types unchanged from docs/specs/SWIFTDL-TOOLBAR-REFINEMENT-PACK/02-Custom-Icons/ (plus the video-row thumbnail placeholder, v2.2 correction)",
+  "license": "File-type artwork: original artwork supplied by the project owner in the toolbar-refinement pack v2.1.0 for use in SwiftDL, bundled byte-for-byte, unmodified (no re-encode, no crop, no tint, no flatten). Toolbar artwork v2: original SwiftDL+ artwork (the project's own), replacing the Session 10 Material Symbols vendor pack (Apache-2.0) that the v2.2 visual-fidelity correction retired.",
+  "verification": "tools/test_toolbar_icons.cjs re-checks on every npm run check: all 96 file-type PNGs present, byte-identical to the pack source, RGBA at declared sizes; the 24 toolbar SVGs byte-identical to the vendored v2 source and carrying the family's 64-grid shape and baked inks; the video thumbnail present; manifest agrees with the disk.",
   "file_types": {
     "video": {
       "color": "#0878E8",
@@ -25,7 +25,8 @@
           "light": "file-types/light/video-64.png",
           "dark": "file-types/dark/video-64.png"
         }
-      }
+      },
+      "thumb": "file-types/video-thumb.svg"
     },
     "music": {
       "color": "#7139D6",
@@ -263,9 +264,9 @@
     "row_artwork": {
       "size": 64,
       "display_px": 28,
-      "selector_note": "Download rows render the 64 px PNG (pack README rule 4: compact list rows) at 28 CSS px inside the unchanged 34 px .r-tile; key = ftArtOf(category, filename) in app/ui/src/util.ts, path = ftArtPath(art, theme). Theme flips are observed on data-theme."
+      "selector_note": "Download rows render the 64 px PNG (pack README rule 4: compact list rows) at 28 CSS px inside the unchanged 34 px .r-tile; key = ftArtOf(category, filename) in app/ui/src/util.ts, path = ftRowArtPath(art, theme) \u2014 the video key resolves to the 16:9 thumbnail placeholder (file-types/video-thumb.svg, 34\u00d719) where every other key resolves to ftArtPath's PNG pair. Theme flips are observed on data-theme."
     },
-    "theme_note": "light/ and dark/ are separately tuned exports (same colored face, different shadow treatment) — never an inversion."
+    "theme_note": "light/ and dark/ are separately tuned exports (same colored face, different shadow treatment) \u2014 never an inversion."
   },
   "toolbar": {
     "new-download": {
@@ -333,7 +334,13 @@
         "light": "toolbar/svg/light-clear-list.svg",
         "dark": "toolbar/svg/dark-clear-list.svg"
       }
+    },
+    "after-nothing": {
+      "svg": {
+        "light": "toolbar/svg/light-after-nothing.svg",
+        "dark": "toolbar/svg/dark-after-nothing.svg"
+      }
     }
   },
-  "toolbar_usage": "Bundled for Sessions 03+ (toolbar geometry lands in Session 03). The SVG variants are the scalable source for the eight actions + After-Downloads state variants + Clear List; the PNGs are the matching raster exports at 256/128/64."
+  "toolbar_usage": "The v2 custom hybrid family: the eight actions + the After-Downloads square's three state variants + the popover's Do-nothing mark (after-nothing) + Clear List, as theme-baked SVGs (64-grid) rendered at 44 CSS px on the toolbar squares (40 on the compact step), 32 on Clear List, 26 on the popover rows and 15 on the compact menus; re-pointed on theme flips by refreshToolbarArt."
 }

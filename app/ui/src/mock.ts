@@ -269,6 +269,20 @@ declare global { interface Window { __video?: unknown } }
     items.push(dump);
   }
 
+  // v2.2 correction (Session 11): ?rows=populated swaps the list for the
+  // approved concept's populated test state — one active video download and
+  // one queued compressed archive — so QA captures and the VLM gate can
+  // compare the list's hierarchy against the concept at matching states
+  // (the video row's thumbnail tile, the archive artwork, the Downloading
+  // and Waiting-in-queue statuses). Preview tooling only: nothing here
+  // runs in the product, and the values are the concept's own sample.
+  if (!VIDEO && new URLSearchParams(location.search).get("rows") === "populated") {
+    items.length = 0;
+    sims.clear();
+    items.push(item("Nature Wonders 4K.mp4", 1.2 * GB, "downloading", 3, { frac: 0.62 }));
+    items.push(item("Project Sources.zip", 45.7 * MB, "queued", 6));
+  }
+
   // Toolbar-refinement Session 03: ?winctrls=1 — the QA capture knob that
   // paints the native window controls into browser captures. In the real
   // app the shell always shows them (main.ts hides them only in a plain

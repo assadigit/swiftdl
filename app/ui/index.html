@@ -38,11 +38,19 @@
           <div class="qm-row"><span>Remaining</span><b id="qm-rem">—</b></div>
           <div class="qm-prog"><div class="qm-bar" aria-hidden="true"><i id="qm-fill"></i></div><b class="qm-pct" id="qm-pct">—</b></div>
         </div>
+        <!-- v2.2 correction (Session 11, the approved concept's network
+             card): a speedometer mark beside the prominent current speed,
+             the speed limit as a clear pill, the 60 s graph with its
+             baseline and subtle time markers (a hover crosshair + tooltip
+             where a pointer is available — main.ts drawNetGraph), and a
+             footer that names the state (Downloading… / Paused / Waiting /
+             Idle) before the counts. The data source is unchanged: the
+             real sum of the downloading items' speeds, sampled on arrival. -->
         <div class="net" id="net" role="region" aria-label="Network">
           <div class="net-head"><span>Network</span><button class="limit" id="limit-btn" title="Speed limit" aria-label="Speed limit"></button></div>
-          <div class="net-speed" aria-live="off"><b id="net-speed">0</b><span id="net-unit">B/s</span></div>
-          <canvas id="net-graph" aria-hidden="true"></canvas>
-          <div class="net-foot" id="net-foot">Idle</div>
+          <div class="net-speed" aria-live="off"><svg class="net-ico" viewBox="0 0 64 64" aria-hidden="true"><path d="M12.27 51.18A21 21 0 1 1 51.73 51.18" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/><path d="M32 44l9.2-11" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/><circle cx="32" cy="44" r="5.5" fill="currentColor"/></svg><b id="net-speed">0</b><span id="net-unit">B/s</span></div>
+          <div class="net-plot"><canvas id="net-graph" aria-hidden="true"></canvas><div class="net-tip" id="net-tip" hidden></div></div>
+          <div class="net-foot" id="net-foot"><span class="nf-state" id="net-state">Idle</span><span class="nf-detail" id="net-detail"></span></div>
         </div>
         <button class="nav-item" id="btn-settings"><span class="ni-icon"><i data-icon="settings"></i></span><span class="ni-label">Settings</span></button>
       </div>
@@ -67,35 +75,17 @@
           <div class="h-title" data-tauri-drag-region><span class="h-icon" id="h-icon"></span><span id="h-name">All downloads</span><span class="h-count" id="h-count"></span></div>
           <span class="q-status idle" id="q-status">
             <span class="q-dot" id="q-dot" aria-hidden="true"></span>
-            <!-- Session 14 (the owner's ask): the idle chip sleeps — a grey
-                 "Z zz" glyph replaces the resting dot, so an idle queue
-                 reads as asleep at a glance instead of a lit circle.
-                 Toolbar-refinement Session 04 keeps it as the four-state
-                 Idle mark (DECISIONS "Idle: muted grey, static" — the
-                 owner's own glyph is exactly that); the dot carries the
-                 other three states: emerald pulse (Downloading), amber
-                 (Paused), muted blue-grey (Waiting). The Session 14
-                 clock glyph is retired with the four-state lock — a
-                 closed schedule paints Waiting and its "starts at …"
-                 detail rides the text (TECHNICAL-BEHAVIOR: no fifth dot
-                 style, never a false Downloading). -->
-            <span class="q-zzz" id="q-zzz" aria-hidden="true" hidden><b>Z</b></span>
+            <!-- v2.2 correction (Session 11): Idle is the neutral grey
+                 circular dot — the decorative "Z zz" glyph is retired. The
+                 dot carries all four states: grey static (Idle), emerald
+                 pulse (Downloading), amber (Paused), slate (Waiting). -->
             <span id="q-text">Idle</span>
           </span>
           <div class="h-actions">
-            <!-- Session 14 keeps its semantics (the c.png ask): Clear list
-                 removes every completed download in one confirm; files stay
-                 on disk unless the dialog's delete box is ticked; disabled
-                 while nothing is completed (the queue commands' can-it-act
-                 rule). Toolbar-refinement Session 10 moves it here — the
-                 owner's space round freed the toolbar row for the squares
-                 alone ("dedicate the whole top section to icon cards"), so
-                 the quiet chip rides the title row beside Search: same
-                 look, same confirm, still outside the square set. -->
-            <button class="t-clear" id="btn-q-clear" disabled title="Clear completed downloads from the list — the files stay on disk" aria-label="Clear list">
-              <img class="t-clear-art" data-art="clear-list" src="icons/toolbar/svg/light-clear-list.svg" alt="" width="16" height="16" draggable="false" decoding="async">
-              <span>Clear List</span>
-            </button>
+            <!-- Clear List left this row in the v2.2 visual-fidelity correction
+                 (Session 11): the approved populated concept places it at the far
+                 right of the TOOLBAR row, behind a vertical divider — see the
+                 .t-end block below the strip. -->
             <div class="h-search" id="h-search">
               <i data-icon="search"></i>
               <input id="h-search-input" type="search" placeholder="Search downloads" aria-label="Search downloads by name, extension or category" autocomplete="off" spellcheck="false">
@@ -145,20 +135,21 @@
              Folder arrives with its own safe command in Session 07. -->
         <div class="h-queue" id="h-queue" data-tauri-drag-region>
           <div class="t-strip" id="t-strip" role="toolbar" aria-label="Download actions" aria-orientation="horizontal">
+          <div class="t-track">
             <button class="t-btn t-add" id="btn-q-add" title="New download (Ctrl N)" aria-label="New download" aria-keyshortcuts="Control+N">
-              <img class="t-art" data-art="new-download" src="icons/toolbar/svg/light-new-download.svg" alt="" width="30" height="30" draggable="false" decoding="async">
+              <img class="t-art" data-art="new-download" src="icons/toolbar/svg/light-new-download.svg" alt="" width="44" height="44" draggable="false" decoding="async">
               <span class="t-label">New Download</span>
             </button>
             <button class="t-btn" id="btn-q-start" disabled title="Start the queue — waiting and Download later downloads" aria-label="Start queue">
-              <img class="t-art" data-art="start-queue" src="icons/toolbar/svg/light-start-queue.svg" alt="" width="30" height="30" draggable="false" decoding="async">
+              <img class="t-art" data-art="start-queue" src="icons/toolbar/svg/light-start-queue.svg" alt="" width="44" height="44" draggable="false" decoding="async">
               <span class="t-label">Start Queue</span>
             </button>
             <button class="t-btn" id="btn-q-pause" disabled title="Pause all active downloads and hold the queue" aria-label="Pause queue">
-              <img class="t-art" data-art="pause-queue" src="icons/toolbar/svg/light-pause-queue.svg" alt="" width="30" height="30" draggable="false" decoding="async">
+              <img class="t-art" data-art="pause-queue" src="icons/toolbar/svg/light-pause-queue.svg" alt="" width="44" height="44" draggable="false" decoding="async">
               <span class="t-label">Pause Queue</span>
             </button>
             <button class="t-btn" id="btn-q-resume" disabled title="Release the manual queue hold; schedule still applies" aria-label="Resume queue">
-              <img class="t-art" data-art="resume-queue" src="icons/toolbar/svg/light-resume-queue.svg" alt="" width="30" height="30" draggable="false" decoding="async">
+              <img class="t-art" data-art="resume-queue" src="icons/toolbar/svg/light-resume-queue.svg" alt="" width="44" height="44" draggable="false" decoding="async">
               <span class="t-label">Resume Queue</span>
             </button>
             <!-- Toolbar-refinement Session 05: the two entry-point squares'
@@ -169,11 +160,11 @@
                  markup below carries the neutral forms the first settings
                  payload confirms or replaces. -->
             <button class="t-btn" id="btn-q-sched" title="Scheduler — no schedule set" aria-label="Scheduler — no schedule set">
-              <img class="t-art" data-art="scheduler" src="icons/toolbar/svg/light-scheduler.svg" alt="" width="30" height="30" draggable="false" decoding="async">
+              <img class="t-art" data-art="scheduler" src="icons/toolbar/svg/light-scheduler.svg" alt="" width="44" height="44" draggable="false" decoding="async">
               <span class="t-label">Scheduler</span>
             </button>
             <button class="t-btn" id="btn-q-limit" title="Speed limiter — no limit" aria-label="Speed limiter — no limit">
-              <img class="t-art" data-art="speed-limiter" src="icons/toolbar/svg/light-speed-limiter.svg" alt="" width="30" height="30" draggable="false" decoding="async">
+              <img class="t-art" data-art="speed-limiter" src="icons/toolbar/svg/light-speed-limiter.svg" alt="" width="44" height="44" draggable="false" decoding="async">
               <span class="t-label">Speed Limiter</span>
             </button>
             <!-- Toolbar-refinement Session 06 (DECISIONS "After
@@ -186,7 +177,7 @@
                  replaces; the popover (three options + checkmark) opens
                  from main.ts via the shared menu. -->
             <button class="t-btn" id="btn-q-after" title="After downloads — do nothing" aria-label="After downloads — do nothing">
-              <img class="t-art" data-art="after-downloads-off" src="icons/toolbar/svg/light-after-downloads-off.svg" alt="" width="30" height="30" draggable="false" decoding="async">
+              <img class="t-art" data-art="after-downloads-off" src="icons/toolbar/svg/light-after-downloads-off.svg" alt="" width="44" height="44" draggable="false" decoding="async">
               <span class="t-label">After Downloads</span>
             </button>
             <!-- Toolbar-refinement Session 07 (DECISIONS "Open Folder"):
@@ -199,10 +190,25 @@
                  path-carrying form once the first settings payload
                  arrives (the limiter/scheduler state-tooltip pattern). -->
             <button class="t-btn" id="btn-q-folder" title="Open the default download folder" aria-label="Open the default download folder">
-              <img class="t-art" data-art="open-folder" src="icons/toolbar/svg/light-open-folder.svg" alt="" width="30" height="30" draggable="false" decoding="async">
+              <img class="t-art" data-art="open-folder" src="icons/toolbar/svg/light-open-folder.svg" alt="" width="44" height="44" draggable="false" decoding="async">
               <span class="t-label">Open Folder</span>
             </button>
           </div>
+          </div>
+          <!-- v2.2 correction (Session 11, the approved concept): Clear List
+               at the far right of the toolbar row — its own reserved block
+               behind a vertical divider, icon-above-label like the squares
+               but borderless at rest (the concept's quiet secondary). Session
+               14's semantics ride it unchanged: it removes every completed
+               download in one confirm, the files stay on disk unless the
+               dialog's delete box is ticked, and it rests disabled while
+               nothing is completed. The strip scrolls independently to its
+               left; this block never scrolls. -->
+          <span class="t-sep" aria-hidden="true"></span>
+          <button class="t-clear" id="btn-q-clear" disabled title="Clear completed downloads from the list — the files stay on disk" aria-label="Clear list">
+            <img class="t-clear-art" data-art="clear-list" src="icons/toolbar/svg/light-clear-list.svg" alt="" width="32" height="32" draggable="false" decoding="async">
+            <span class="t-label">Clear List</span>
+          </button>
         </div>
         <!-- The state word alone rides a polite live region; the visible
              counts update freely without narrating every tick. -->

@@ -1,20 +1,23 @@
 // Toolbar-refinement Session 02 — the icon-family contract, re-cut by
-// Session 10 (the owner's QA round on v0.13.18 retired the custom toolbar
-// artwork for a standard pack).
+// Session 10 and CORRECTED by the v2.2 visual-fidelity pass (Session 11:
+// the custom hybrid family, authored to the approved concept, replaces
+// the Session 10 Material Symbols vendor pack — a generic library the
+// brief rules out).
 //
 // 1a. The FILE-TYPE family under app/ui/public/icons/ is unchanged and
 //    byte-identical to the pack source (docs/specs/…/02-Custom-Icons/):
 //    96 file-type PNGs (12 categories × {512,256,128,64} × light/dark),
 //    every PNG RGBA at its declared size (alpha survives packaging;
-//    never flattened, never re-encoded).
-// 1b. The TOOLBAR family is the standard icon pack vendored at
-//    assets/swiftdl-plus/toolbar-icons-v1/ (Session 10): 22 theme-baked
-//    SVGs — Material Symbols Rounded, fill1 (Google,
-//    Apache-2.0) — byte-identical to the vendored source, each carrying
-//    the pack's single-path 960-grid shape and a baked fill ink. The 66
-//    toolbar PNG exports of the retired family are gone (nothing
-//    referenced them; the SVGs serve every surface at 15–30 CSS px).
-// 2. manifest.json (v3.0.0) agrees with the disk, row by row, and
+//    never flattened, never re-encoded). Plus the video-row thumbnail
+//    placeholder (file-types/video-thumb.svg, one theme-neutral file).
+// 1b. The TOOLBAR family is the corrected custom hybrid family vendored at
+//    assets/swiftdl-plus/toolbar-icons-v2/ (built by
+//    scripts/build-toolbar-icons-v2.mjs): 24 theme-baked SVGs (12 actions
+//    × light/dark) byte-identical to the vendored source, each on the
+//    family's 64-grid with round caps/joins, the baked per-theme inks, and
+//    the family's two stroke weights (5.5 / 4) plus the rounded-corner
+//    fills — never a font glyph, never a third-party library.
+// 2. manifest.json (v4.0.0) agrees with the disk, row by row, and
 //    carries the new provenance.
 // 3. ftArtOf/ftArtPath (util.ts) hold the mapping contract: the 7 row
 //    categories map to their pack counterparts; the five sub-artwork keys
@@ -32,11 +35,11 @@ const ts = require(path.join(root, "app", "node_modules", "typescript"));
 const n = (ok, label) => { assert.ok(ok, label); };
 
 const PACK = path.join(root, "docs", "specs", "SWIFTDL-TOOLBAR-REFINEMENT-PACK", "02-Custom-Icons");
-const VENDOR = path.join(root, "assets", "swiftdl-plus", "toolbar-icons-v1");
+const VENDOR = path.join(root, "assets", "swiftdl-plus", "toolbar-icons-v2");
 const ICONS = path.join(root, "app", "ui", "public", "icons");
 
 const FT_CATS = ["video", "music", "document", "image", "archive", "program", "spreadsheet", "presentation", "text", "data", "font", "other"];
-const TB_ACTIONS = ["new-download", "start-queue", "pause-queue", "resume-queue", "scheduler", "speed-limiter", "after-downloads-off", "after-downloads-shutdown", "after-downloads-standby", "open-folder", "clear-list"];
+const TB_ACTIONS = ["new-download", "start-queue", "pause-queue", "resume-queue", "scheduler", "speed-limiter", "after-downloads-off", "after-downloads-shutdown", "after-downloads-standby", "after-nothing", "open-folder", "clear-list"];
 
 const same = (a, b) => fs.readFileSync(a).equals(fs.readFileSync(b));
 const png = (p) => {
@@ -48,7 +51,7 @@ const png = (p) => {
 
 // ---- 1 + 2: assets and manifest -------------------------------------------------
 const manifest = JSON.parse(fs.readFileSync(path.join(ICONS, "manifest.json"), "utf8"));
-assert.equal(manifest.version, "3.0.0", "manifest is the v3.0.0 family (the Session 10 standard icon pack)");
+assert.equal(manifest.version, "4.0.0", "manifest is the v4.0.0 family (the corrected custom hybrid family)");
 let files = 0;
 for (const cat of FT_CATS) {
   assert.ok(manifest.file_types[cat], `manifest lists ${cat}`);
@@ -67,20 +70,20 @@ for (const cat of FT_CATS) {
   }
 }
 assert.equal(manifest.file_types.music.color, "#7139D6", "music keeps its purple identity in the manifest");
-// ---- 1b: the toolbar's standard pack (Session 10) ---------------------------------
-assert.equal(manifest.version, "3.0.0", "manifest is the v3.0.0 family (the standard icon pack)");
-n(manifest.source.includes("toolbar-icons-v1") && manifest.source.includes("Material Symbols"),
-  "the manifest carries the new provenance (Material Symbols Rounded, vendored)");
-const GLYPH = {
-  "new-download": "download", "start-queue": "play_arrow", "pause-queue": "pause",
-  "resume-queue": "play_circle", "scheduler": "calendar_clock", "speed-limiter": "speed",
-  "after-downloads-off": "power_settings_new", "after-downloads-shutdown": "power_settings_new",
-  "after-downloads-standby": "bedtime", "open-folder": "folder_open", "clear-list": "delete_sweep",
+// ---- 1b: the toolbar's corrected custom family (v2.2 correction) -----------------
+assert.equal(manifest.version, "4.0.0", "manifest is the v4.0.0 family (the corrected custom hybrid family)");
+n(manifest.source.includes("toolbar-icons-v2") && !manifest.source.includes("Material Symbols"),
+  "the manifest carries the new provenance (the custom hybrid family, v2)");
+// The per-theme inks the build bakes: the silhouette ink, the quiet detail
+// ink, the on-emerald white and the two power-state colors.
+const INK = {
+  light: { p: "#26384E", s: "#6C7D91", w: "#FFFFFF", red: "#DC4949", amber: "#D99032" },
+  dark: { p: "#E4EAF1", s: "#9EADBE", w: "#FFFFFF", red: "#E0605A", amber: "#E6A040" },
 };
-const BAKED_INK = {
-  light: { "new-download": "#FFFFFF", "after-downloads-shutdown": "#DC4949", "after-downloads-standby": "#D99032", "default": "#26384E" },
-  dark: { "new-download": "#FFFFFF", "after-downloads-shutdown": "#DC4949", "after-downloads-standby": "#D99032", "default": "#E4EAF1" },
-};
+// Every glyph's primitive set carries a stroke or a fill from its theme's
+// ink set only (no stray colors), and the stroke widths are the family's.
+const THEME_INK = { light: new Set(Object.values(INK.light)), dark: new Set(Object.values(INK.dark)) };
+const STATE_INK = { "after-downloads-shutdown": "red", "after-downloads-standby": "amber", "new-download": "w" };
 for (const act of TB_ACTIONS) {
   assert.ok(manifest.toolbar[act], `manifest lists toolbar action ${act}`);
   assert.ok(manifest.toolbar[act].svg, `manifest maps ${act}'s SVG`);
@@ -91,26 +94,33 @@ for (const act of TB_ACTIONS) {
     n(fs.existsSync(p), `toolbar svg exists: ${rel}`);
     const body = fs.readFileSync(p, "utf8");
     assert.ok(body.includes("<svg"), `${rel} is SVG`);
-    n(body.includes('viewBox="0 -960 960 960"'), `${rel} carries Material Symbols' 960-grid shape`);
-    const fill = /<path fill="(#[0-9A-F]{6})"/.exec(body);
-    n(fill && fill[1] === (BAKED_INK[theme][act] || BAKED_INK[theme].default),
-      `${rel} bakes the ${theme} ink (${fill && fill[1]})`);
-    n((body.match(/<path/g) || []).length === 1, `${rel} is the single-path fill1 glyph`);
-    n(same(p, path.join(VENDOR, "svg", path.basename(rel))), `${rel} is byte-identical to the vendored standard pack`);
+    n(body.includes('viewBox="0 0 64 64"'), `${rel} carries the family's 64-grid shape`);
+    n(!body.includes("960") && !body.includes("materia"), `${rel} is not a Material Symbols glyph`);
+    const colors = [...body.matchAll(/#[0-9A-Fa-f]{6}/g)].map((m) => m[0].toUpperCase());
+    n(colors.length > 0 && colors.every((c) => THEME_INK[theme].has(c)), `${rel} bakes only the ${theme} ink set (${[...new Set(colors)].join(",")})`);
+    if (STATE_INK[act]) n(colors.includes(INK[theme][STATE_INK[act]]), `${rel} carries its state ink`);
+    else n(colors.includes(INK[theme].p), `${rel} carries the silhouette ink`);
+    for (const m of body.matchAll(/stroke-width="([\d.]+)"/g)) n([2.5, 3, 3.5, 4, 5.5, 6, 6.5, 7].includes(Number(m[1])), `${rel} stroke width ${m[1]} is a family weight`);
+    n(!/stroke="#/.test(body) || body.includes('stroke-linecap="round"'), `${rel} rounds its caps (every stroked path)`);
+    n(same(p, path.join(VENDOR, "svg", path.basename(rel))), `${rel} is byte-identical to the vendored v2 source`);
     files++;
   }
-  n(fs.existsSync(path.join(VENDOR, "upstream", `${GLYPH[act]}.svg`)),
-    `the vendored upstream cache holds ${act}'s glyph (${GLYPH[act]})`);
 }
-n(fs.existsSync(path.join(VENDOR, "README.md")) && fs.existsSync(path.join(VENDOR, "LICENSE")),
-  "the vendored pack carries its README and the Apache-2.0 license");
+n(fs.existsSync(path.join(VENDOR, "README.md")), "the vendored family carries its README");
+n(fs.existsSync(path.join(root, "scripts", "build-toolbar-icons-v2.mjs")), "the family's deterministic build script is in the repo");
+n(!fs.existsSync(path.join(root, "assets", "swiftdl-plus", "toolbar-icons-v1")), "the retired Material Symbols vendor pack is gone");
 n(!fs.existsSync(path.join(ICONS, "toolbar", "light")) && !fs.existsSync(path.join(ICONS, "toolbar", "dark")),
   "the retired toolbar PNG trees are gone from the bundle");
-// The After-Downloads state variants and Clear List are all in the family.
-for (const state of ["after-downloads-off", "after-downloads-shutdown", "after-downloads-standby", "clear-list"]) {
+// The After-Downloads state variants, the Do-nothing mark and Clear List
+// are all in the family.
+for (const state of ["after-downloads-off", "after-downloads-shutdown", "after-downloads-standby", "after-nothing", "clear-list"]) {
   n(TB_ACTIONS.includes(state), `the ${state} asset rides the family`);
 }
-assert.equal(files, 118, `exactly 118 bundled assets (found ${files})`);
+// The video-row thumbnail placeholder (one theme-neutral SVG).
+n(fs.existsSync(path.join(ICONS, "file-types", "video-thumb.svg")) && manifest.file_types.video.thumb === "file-types/video-thumb.svg",
+  "the video-row thumbnail placeholder exists and the manifest names it");
+files++;
+assert.equal(files, 121, `exactly 121 bundled assets (found ${files})`);
 n(fs.existsSync(path.join(ICONS, "README.md")), "the provenance note is bundled");
 
 // ---- 3: the mapping contract ----------------------------------------------------
@@ -153,6 +163,12 @@ assert.equal(util.ftArtOf("Books", "novel.epub"), "other", "a custom category sh
 assert.equal(util.ftArtPath("music", "light"), "icons/file-types/light/music-64.png");
 assert.equal(util.ftArtPath("music", "dark", 256), "icons/file-types/dark/music.png");
 assert.equal(util.ftArtPath("spreadsheet", "dark", 512), "icons/file-types/dark/spreadsheet-512.png");
+// The video row's thumbnail (v2.2 correction): the video key resolves to
+// the 16:9 placeholder in both themes; every other key keeps its PNG pair.
+assert.equal(util.ftRowArtPath("video", "light"), util.FT_THUMB);
+assert.equal(util.ftRowArtPath("video", "dark"), util.FT_THUMB);
+assert.equal(util.ftRowArtPath("video", "light"), "icons/file-types/video-thumb.svg");
+assert.equal(util.ftRowArtPath("archive", "dark"), "icons/file-types/dark/archive-64.png");
 for (const art of ["video", "music", "document", "image", "archive", "program", "spreadsheet", "presentation", "text", "data", "font", "other"]) {
   for (const theme of ["light", "dark"]) {
     for (const size of [512, 256, 128, 64]) {
@@ -165,8 +181,9 @@ for (const art of ["video", "music", "document", "image", "archive", "program", 
 // ---- 4: the renderer + geometry contract ---------------------------------------
 const mainSrc = fs.readFileSync(path.join(root, "app", "ui", "src", "main.ts"), "utf8");
 n(mainSrc.includes("ftArtOf(it.category, it.filename)"), "updateRow keys the artwork off the existing classifier");
-n(mainSrc.includes('img class="r-art"'), "updateRow renders the bundled PNG (no flat substitute)");
-n(mainSrc.includes("ftArtPath(art, rowTheme())"), "the row artwork is theme-aware");
+n(mainSrc.includes('img class="r-art'), "updateRow renders the bundled artwork (no flat substitute)");
+n(mainSrc.includes("ftRowArtPath(art, rowTheme())"), "the row artwork is theme-aware (the video key resolving to the thumbnail)");
+n(mainSrc.includes('class="r-art${thumb ? " r-thumb" : ""}"') && mainSrc.includes('art === "video"'), "a video row shows the thumbnail tile; every other category keeps its artwork");
 n(mainSrc.includes('attributeFilter: ["data-theme"]'), "a theme flip re-points rendered rows");
 const css = fs.readFileSync(path.join(root, "app", "ui", "src", "styles.css"), "utf8");
 n(/\.r-tile \{[^}]*width: 34px;[^}]*height: 34px/.test(css), "the row tile keeps its 34 px geometry");
@@ -187,7 +204,7 @@ if (fs.existsSync(dist)) {
     n(same(p, path.join(ICONS, rel)), `dist copy is byte-identical: ${rel}`);
   });
   walk(dist);
-  assert.equal(distFiles, 120, `dist carries all 118 assets + manifest.json + README.md (found ${distFiles})`);
+  assert.equal(distFiles, 123, `dist carries all 121 assets + manifest.json + README.md (found ${distFiles})`);
   console.log(`Production bundle carries all ${distFiles} icon files, byte-identical`);
 }
 

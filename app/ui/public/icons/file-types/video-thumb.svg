@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 54" width="96" height="54">
+  <!-- SwiftDL+ video-row thumbnail placeholder (v2.2 correction, Session 11):
+       a 16:9 landscape frame in the file-type family's dimensional style.
+       A category illustration — the row's filename and extension chip name
+       the file; the backend ships no frame grabs. One file serves both
+       themes (the picture is theme-neutral; the frame edge is translucent). -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#79BCEF"/><stop offset="1" stop-color="#D9EDFB"/></linearGradient>
+    <clipPath id="frame"><rect width="96" height="54" rx="8"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="96" height="54" fill="url(#sky)"/>
+    <circle cx="75" cy="14" r="7" fill="#FFD66A"/>
+    <path d="M-4 54 24 24l14 16 12-12 22 26z" fill="#8CC3AC"/>
+    <path d="M-6 54 16 32l22 22zM38 54 64 26l34 28z" fill="#3E8E6A"/>
+  </g>
+  <rect x=".75" y=".75" width="94.5" height="52.5" rx="7.5" fill="none" stroke="rgba(20,30,40,.22)" stroke-width="1.5"/>
+</svg>

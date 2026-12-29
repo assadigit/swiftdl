@@ -72,6 +72,7 @@
   --track: rgba(46, 52, 47, .08);
   --shadow-card: 0 0 0 1px var(--border), 0 1px 2px rgba(46, 52, 47, .05);
   --t-lift: rgba(46, 52, 47, .07);   /* toolbar squares' 1px rest lift (Session 03) */
+  --t-sep-ink: #A9A9A0;               /* the toolbar divider (≈2:1 on the panel, both themes) */
   /* Toolbar-refinement Session 08: the disabled content grade — the greyed-
      out step of the toolbar squares'/chip's re-cut disabled ladder. The
      app's --faint value on the white card (4.3:1): clearly a notch under
@@ -134,6 +135,7 @@
   --track: rgba(236, 236, 236, .1);
   --shadow-card: 0 0 0 1px var(--border), 0 1px 2px rgba(0, 0, 0, .18);
   --t-lift: rgba(0, 0, 0, .32);   /* toolbar squares' 1px rest lift (Session 03) */
+  --t-sep-ink: #6A6A6A;
   /* Session 08: the disabled content grade, tuned independently for dark
      (#8B8B8B on #303030 = 3.9:1, a notch under the enabled 5.5:1) — not an
      inversion of the light value. */
@@ -235,26 +237,39 @@ kbd {
 .ni-live { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 
 .side-bottom { flex: none; display: flex; flex-direction: column; gap: 6px; }
-.net { padding: 12px 12px 10px; border-radius: 10px; background: var(--panel); box-shadow: var(--shadow-card); }
-.net-head { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 12px; font-weight: 550; }
-.limit { height: 20px; padding: 0 7px; border-radius: 5px; font-size: 11.5px; font-weight: 550; color: var(--muted); box-shadow: inset 0 0 0 1px var(--border); }
-.limit:hover { color: var(--text); box-shadow: inset 0 0 0 1px var(--border-2); }
-.limit.on { color: var(--amber); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--amber) 35%, transparent); }
-.net-speed { display: flex; align-items: baseline; gap: 4px; margin: 4px 0 6px; }
-.net-speed b { font: 600 20px/1.1 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.net-speed span { color: var(--muted); font-size: 12px; font-weight: 500; }
-#net-graph { display: block; width: 100%; height: 44px; }
-/* The owner's 2026-12-24 visibility pass: 34px squeezed the card's
-   gradient wedge flat; 44px gives the fill room to read while the card
-   stays glanceable (the .nav's own scroll absorbs the ten px). */
-.net-foot { margin-top: 6px; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.net { padding: 12px 12px 10px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow-card); }
+.net-head { display: flex; align-items: center; justify-content: space-between; color: var(--text-2); font-size: 13px; font-weight: 600; }
+/* The speed limit as a clear pill (the concept): the resting "No limit"
+   reads on the quiet button ground; an active limit tints amber — the
+   same active-constraint language the toolbar square wears (one store,
+   two views). */
+.limit { height: 22px; padding: 0 10px; border-radius: 999px; font-size: 11.5px; font-weight: 550; color: var(--text-2); background: var(--btn-bg); }
+.limit:hover { background: var(--btn-hover); color: var(--text); }
+.limit.on { color: var(--amber); background: color-mix(in srgb, var(--amber) 14%, transparent); }
+/* The speedometer mark beside the current speed (the concept's gauge). */
+.net-speed { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; }
+.net-ico { width: 24px; height: 24px; flex: none; color: var(--text-2); }
+.net-speed b { font: 600 22px/1.1 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.net-speed span { color: var(--muted); font-size: 12.5px; font-weight: 500; }
+.net-plot { position: relative; }
+#net-graph { display: block; width: 100%; height: 48px; cursor: crosshair; }
+/* The hover tooltip: the hovered sample's speed and age, floating over
+   the plot near the crosshair (pointer-events: none — it never traps
+   the pointer that shows it). */
+.net-tip { position: absolute; z-index: 1; pointer-events: none; padding: 3px 7px; border-radius: 6px; background: var(--elev); box-shadow: var(--shadow-card); color: var(--text); font-size: 11px; font-weight: 550; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.net-foot { margin-top: 6px; display: flex; align-items: baseline; gap: 6px; min-width: 0; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.nf-state { flex: none; color: var(--text-2); font-weight: 550; }
+.net.downloading .nf-state { color: var(--q-downloading); }
+.nf-detail { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* Idle (spec §9: the idle state must be clear without fabricated activity):
-   at zero aggregate speed the big number dims to the muted ramp and the
-   widget's graph goes quiet — the real zero series stays (a flat baseline),
-   only its visual weight drops, so idle reads at a glance while the widget
-   still shows the truth of the samples it holds. */
+   at zero aggregate speed the big number and the gauge dim to the muted
+   ramp and the graph goes quiet — the real zero series stays (a flat line
+   on the drawn baseline), only its visual weight drops, so idle reads at
+   a glance while the widget still shows the truth of the samples it
+   holds. */
 .net.idle .net-speed b { color: var(--muted); font-weight: 550; }
-.net.idle .net-speed span { color: var(--muted); }
+.net.idle .net-speed span, .net.idle .net-ico { color: var(--muted); }
+.net.idle .nf-state { color: var(--muted); }
 
 /* Session 11 — the Download-later sidebar meta (the owner's ask: "when
    download later list is selected … Queue Downloads: 24.2GB, Downloaded:
@@ -299,77 +314,80 @@ kbd {
   margin: 8px 8px 8px 0; border-radius: 12px; overflow: hidden;
   background: var(--panel); box-shadow: var(--shadow-card);
 }
-/* Toolbar-refinement Session 03 (MASTER-SPEC "Required final surface"):
-   the header is two fixed rows — the title row (page title, the compact
-   aggregate activity chip beside it, Clear List, Search, the native window
-   controls) and the toolbar row beneath it (the eight square actions,
-   Session 10's re-cut: one uniform rhythm, no scroll). The old
-   one-row-at-1650px and icon-only-at-960px trades are retired, and with
-   them Session 03's scrolling strip: every action keeps its label,
-   geometry and accessible name at every width — the 820px window minimum
-   included — compacted by the ladder below, never scrolled. */
+/* v2.2 visual-fidelity correction (Session 11, the approved populated
+   concept as the source of truth): the header is two fixed rows — the
+   title row (page title, the four-state activity indicator, Search, the
+   native window controls) and the toolbar row beneath it, which carries
+   the eight square actions in a horizontally SCROLLING strip plus Clear
+   List in its own reserved block at the far right behind a divider. The
+   Session 10 flex-and-squeeze ladder is retired: the squares keep the
+   concept's substantial near-square box at every width (the brief's
+   112–124 × 120–136 px band — 118 × 128 at full desktop scale, one step
+   to 112 × 120 at ≤1200 px, both inside the band), and a row that cannot
+   hold all eight scrolls inside the strip instead of shrinking a button
+   under its minimum. Nothing else in the application scrolls sideways. */
 .header { display: flex; flex-direction: column; min-height: 0; padding: 0 14px 0 20px; border-bottom: 1px solid var(--border); flex: none; }
 .h-top { display: flex; align-items: center; gap: 10px; min-width: 0; height: 48px; }
 .h-title { flex: 0 1 auto; display: flex; align-items: center; gap: 9px; min-width: 0; font-weight: 600; font-size: 13.5px; white-space: nowrap; }
 .h-icon { display: grid; place-items: center; color: var(--muted); }
 .h-count { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
 .h-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-/* The toolbar row (Session 10, the owner's QA round on v0.13.18 — the
-   horizontal scrollbar and the clipped label were the round's finds): the
-   row is dedicated to the eight squares alone (Clear List moved up to the
-   title row), and the squares FLEX — equal partners sharing the full row
-   at every supported width. One uniform --t-gap rhythm (the retired 20px
-   .t-gap group breaks read as a bug, not grouping); a 104px max-width cap
-   so a wide window centers a calm row instead of stretching it; a 56px
-   min-width floor plus overflow-x: auto as the never-reached safety net
-   (586px of row at the 820px window minimum vs the 504px floor). The
-   geometry ladder — --t-art/--t-label/--t-band — steps down together at
-   ≤1010px (measured: the Linux fallback fonts run ~15% wider than Segoe
-   UI, so the 12px default needs a ~1015px window to hold its widest
-   label word; Segoe clears it earlier and simply enjoys the headroom),
-   so the compact window gets the same eight squares one size smaller,
-   labels intact. */
-.h-queue { --t-gap: 8px; --t-art: 30px; --t-label: 12px; --t-band: 29px; --t-h: 84px; --t-radius: 10px; display: flex; align-items: center; min-width: 0; padding: 8px 0 9px; }
-.t-strip { display: flex; align-items: center; justify-content: center; gap: var(--t-gap); flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; overscroll-behavior-x: contain; }
-/* The ladder (Session 10) — the two @media rules ride AFTER .t-btn/.t-label
-   so their padding/geometry overrides win the cascade: the compact step
-   (≤1010px, the measured hold point of the widest label word on the Linux
-   fallback fonts — Segoe UI clears it with room to spare) drops the row to
-   a 6px rhythm, 24px icons, 11px labels on a 27px band, 4px square
-   padding; the floor step (≤860px, the 820px window minimum on the widest
-   fallback fonts) takes one more notch — 10px labels on a 4px rhythm, 1px
-   square padding — so even "Downloads" stays inside its square at every
-   supported width. */
-/* The eight square actions: icon above label, one geometry ladder for all,
+/* The toolbar row. --t-w/--t-h are the one geometry pair every square and
+   the Clear List block read; --t-gap is the one rhythm (the concept's
+   uniform 12–14 px). The strip is the scrolling action area (the native
+   scrollbar hidden — the edge shades below are the overflow indicator, a
+   wheel over the strip scrolls it, and the keyboard walks it); the
+   divider + end block sit outside it and never move. */
+.h-queue { --t-gap: 13px; --t-art: 44px; --t-label: 13.5px; --t-band: 34px; --t-w: 118px; --t-h: 128px; --t-radius: 12px; display: flex; align-items: center; gap: 14px; min-width: 0; padding: 6px 0 8px; position: relative; }
+.t-strip { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; padding: 4px 2px; margin: -4px -2px; }
+.t-strip::-webkit-scrollbar { display: none; }
+/* The inner track hugs the content edge (the concept's left-aligned row,
+   Clear List pinned right); its auto right margin only ever absorbs free
+   space, so an overflowing row starts at the scroll origin — never a
+   square clipped at the initial position, never an unreachable start edge
+   (which justify-content: center on the strip would cause). */
+.t-track { display: flex; align-items: center; gap: var(--t-gap); flex: none; margin-right: auto; }
+/* The overflow indicators: a 28 px shade over whichever edge still holds
+   content beyond it (the can-l/can-r classes updateStripFade toggles on
+   scroll/resize/boot), painted OVER the scrolled squares through the
+   row's own stacking (pointer-events: none). The right shade rides the
+   divider's ::before so it sits exactly over the strip's end. */
+.h-queue:has(.t-strip.can-l)::before {
+  content: ""; position: absolute; left: -20px; top: 6px; width: 32px; height: calc(var(--t-h) + 8px); z-index: 1;
+  pointer-events: none; background: linear-gradient(90deg, var(--panel), transparent);
+}
+.t-sep { position: relative; }
+.h-queue:has(.t-strip.can-r) .t-sep::before {
+  content: ""; position: absolute; right: calc(100% + 14px); top: -4px; width: 32px; height: calc(var(--t-h) + 8px); z-index: 1;
+  pointer-events: none; background: linear-gradient(90deg, transparent, var(--panel));
+}
+/* The eight square actions: icon above label, one geometry pair for all,
    subtle persistent surfaces — a hairline ring and a 1px lift at rest, one
    step brighter on hover, a step lower/darker pressed, muted-but-legible
-   disabled (MASTER-SPEC state ladder). Session 10: the squares flex
-   (flex: 1 1 0 — equal partners sharing the row, capped at 104px, floored
-   at 56px) where they were fixed 90px; the fixed height keeps the header
-   stable across the ladder. The icons are the standard pack's artwork
-   (Material Symbols Rounded fill1, Session 10) as theme-aware <img>,
-   re-pointed on theme flips like the rows' file-type art. */
+   disabled (MASTER-SPEC state ladder). The squares are FIXED-size (flex:
+   none): the strip scrolls rather than compressing them. */
 .t-btn {
-  flex: 1 1 0; min-width: 56px; max-width: 104px; height: var(--t-h); border-radius: var(--t-radius);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 0 6px;
+  flex: none; width: var(--t-w); height: var(--t-h); border-radius: var(--t-radius);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; padding: 10px 8px 12px;
   background: var(--elev); color: var(--text-2);
   box-shadow: 0 0 0 1px var(--border-2), 0 1px 2px var(--t-lift);
   transition: background .08s, box-shadow .08s, transform .05s;
 }
-/* The icon box (Session 10): 30px on the default ladder — the standard
-   pack's filled silhouettes read heavier than the retired outlined
-   artwork, so the box steps back from Session 08's 32px to keep the same
-   optical weight inside the flex square (30px of a ~99px square at the
-   default window ≈ the concept's icon-to-square proportion); 24px on the
-   compact ladder. Content stack: 30 art + 5 gap + 29 label band = 64px
-   inside the 84px square. */
+/* The icon box: 44 px of the 118 px square (≈37 % — the concept's
+   icon-to-square proportion), 40 px on the compact step. Content stack:
+   44 art + 9 gap + 33 label band = 86 px inside the 128 px square. */
 .t-art { width: var(--t-art); height: var(--t-art); flex: none; }
-/* Labels ride a fixed two-line band so one-line and two-line names share
-   the same baseline center (MASTER-SPEC: consistent line-height and
-   baseline; long labels wrap to two lines, no width expansion). */
-.t-label { max-width: 100%; min-height: var(--t-band); display: grid; place-items: center; text-align: center; font-size: var(--t-label); font-weight: 600; line-height: 1.2; overflow-wrap: break-word; }
-@media (max-width: 1010px) { .h-queue { --t-gap: 6px; --t-art: 24px; --t-label: 11px; --t-band: 27px; } .t-btn { padding: 0 4px; } }
-@media (max-width: 860px) { .h-queue { --t-gap: 4px; --t-label: 10px; --t-band: 25px; } .t-btn { padding: 0 1px; } }
+/* Labels ride a fixed two-line band (33 px = two 13 px lines) so one-line
+   and two-line names share the same centered block (MASTER-SPEC:
+   consistent line-height and baseline). The label's own max-width is the
+   concept's narrow measure — the two-word names wrap to two lines
+   (New / Download, Start / Queue …) exactly as the approved concept
+   draws them; Scheduler and Clear List stay one line. */
+.t-label { max-width: 80px; min-height: var(--t-band); display: grid; place-items: center; text-align: center; font-size: var(--t-label); font-weight: 600; line-height: 1.27; overflow-wrap: break-word; }
+/* The compact step (≤1200 px windows): one notch down inside the approved
+   band — 112 × 120 squares, 40 px icons, 12.5 px labels. Below this the
+   squares never shrink further; the strip scrolls. */
+@media (max-width: 1200px) { .h-queue { --t-gap: 11px; --t-art: 40px; --t-label: 13px; --t-band: 33px; --t-w: 112px; --t-h: 120px; } .h-queue:has(.t-strip.can-l)::before { top: 6px; } .t-label { max-width: 76px; } }
 .t-btn:not(:disabled):hover { background: var(--hover); box-shadow: 0 0 0 1px var(--faint), 0 1px 2px var(--t-lift); }
 .t-btn:not(:disabled):active { background: var(--active); transform: translateY(1px); box-shadow: 0 0 0 1px var(--border-2), inset 0 1px 2px var(--t-lift); }
 /* Toolbar-refinement Session 08 (the Sessions 03/04 gate-carried disabled
@@ -393,9 +411,13 @@ kbd {
 /* New Download — the one filled emerald primary (DECISIONS): the app's
    own CTA gradient family (.btn.primary's resting and hover pairs,
    DECISIONS #77) with the pack's white-on-emerald artwork. */
-.t-btn.t-add { background: linear-gradient(180deg, #46825F, #3A7152); color: var(--primary-text); box-shadow: 0 0 0 1px rgba(28, 56, 40, .28), 0 1px 3px var(--t-lift); }
-.t-btn.t-add:hover { background: linear-gradient(180deg, #427A59, #33684D); }
-.t-btn.t-add:active { background: linear-gradient(180deg, #33684D, #2C5A43); transform: translateY(1px); box-shadow: 0 0 0 1px rgba(28, 56, 40, .32), inset 0 1px 3px rgba(0, 0, 0, .18); }
+/* v2.2 correction (Session 11): the square wears the approved concept's
+   own vivid emerald pair (measured on 1574.png: #2AB35A → #177D40 at
+   rest), the hover and pressed pairs one step darker. The dialog CTA
+   family (.btn.primary) keeps the owner's milder pair — DECISIONS #77. */
+.t-btn.t-add { background: linear-gradient(180deg, #2AB35A, #177D40); color: var(--primary-text); box-shadow: 0 0 0 1px rgba(20, 70, 40, .32), 0 1px 3px var(--t-lift); }
+.t-btn.t-add:hover { background: linear-gradient(180deg, #27A853, #15733B); }
+.t-btn.t-add:active { background: linear-gradient(180deg, #1F8F47, #126633); transform: translateY(1px); box-shadow: 0 0 0 1px rgba(20, 70, 40, .36), inset 0 1px 3px rgba(0, 0, 0, .18); }
 /* Toolbar-refinement Session 05 — the entry-point squares' compact
    selected-state (DECISIONS "Speed Limiter": "Display the active limit in
    tooltip or compact selected-state treatment without making the square
@@ -460,24 +482,32 @@ kbd {
 :root[data-theme="dark"] .t-btn.t-after-shutdown:not(:disabled):hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--red) 65%, transparent), 0 1px 2px var(--t-lift); }
 :root[data-theme="dark"] .t-btn.t-after-standby { box-shadow: 0 0 0 1px color-mix(in srgb, var(--amber) 55%, transparent), 0 1px 2px var(--t-lift); }
 :root[data-theme="dark"] .t-btn.t-after-standby:not(:disabled):hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--amber) 65%, transparent), 0 1px 2px var(--t-lift); }
-/* Clear List — separate and quieter (DECISIONS): the small quiet chip on
-   the title row beside Search (Session 10's move — the toolbar row is the
-   squares' alone now; the divider retired with the end-cap). The chip
-   rides the same elev surface as the squares (the dark-theme VLM round's
-   find: on the flat panel it vanished at a glance — quiet must stay
-   discoverable); its quietness comes from size, the muted ramp and the
-   thin ring. Session 14's semantics ride it unchanged: disabled while
-   nothing is completed, the confirm dialog owns the destructive ask. */
-.t-clear { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px; border-radius: 9px; background: var(--elev); color: var(--muted); box-shadow: inset 0 0 0 1px var(--border-2); font-size: 12px; font-weight: 500; white-space: nowrap; transition: background .08s, color .08s; }
-.t-clear-art { width: 16px; height: 16px; flex: none; }
-.t-clear:not(:disabled):hover { background: var(--hover); color: var(--text-2); box-shadow: inset 0 0 0 1px var(--faint); }
-.t-clear:not(:disabled):active { background: var(--active); color: var(--text-2); }
-/* Session 08: the chip rides the same re-cut disabled ladder — present
-   elev chip, content dimmed (the art to .5, the label to --t-dim-ink),
-   never a ghost chip. */
+/* Clear List — separate and quieter (DECISIONS): the concept's end block
+   at the far right of the toolbar row — a borderless icon-above-label
+   button in its own reserved area behind a vertical divider, vertically
+   centered on the squares (v2.2 correction, Session 11). It shares the
+   squares' geometry pair for its height and the label band, so its label
+   sits on the squares' baseline; its quietness is the missing card at
+   rest (a hover tint stands in), the muted ramp and the smaller artwork.
+   Session 14's semantics ride it unchanged: disabled while nothing is
+   completed, the confirm dialog owns the destructive ask. */
+.t-sep { width: 1px; height: var(--t-h); background: var(--t-sep-ink); flex: none; }
+.t-clear {
+  flex: none; width: var(--t-w); height: var(--t-h); border-radius: var(--t-radius); padding: 10px 8px 12px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px;
+  background: transparent; color: var(--text-2);
+  transition: background .08s, color .08s;
+}
+.t-clear-art { width: 32px; height: 32px; flex: none; }
+.t-clear:not(:disabled):hover { background: var(--hover); color: var(--text); }
+.t-clear:not(:disabled):active { background: var(--active); color: var(--text); }
+.t-clear:focus-visible { outline-offset: 2px; }
+/* The disabled ladder rides the squares' (Session 08's re-cut): the block
+   stays in place, only its content dims — the art to .5, the label to
+   --t-dim-ink. */
 .t-clear:disabled { color: var(--t-dim-ink); }
 .t-clear:disabled .t-clear-art { opacity: .5; }
-.t-clear:disabled:hover { background: var(--elev); }
+.t-clear:disabled:hover { background: transparent; }
 @media (prefers-reduced-motion: reduce) { .t-btn, .t-clear { transition: none; } .t-btn:not(:disabled):active { transform: none; } }
 /* The aggregate status (spec §3.2): one quiet line — a state mark and the
    word, then the counts. The line is the flexible piece of the group:
@@ -494,8 +524,8 @@ kbd {
    breathing dot, re-tuned to the pack's calm ~2 s ring). Paused is
    the amber static dot; Waiting is the muted blue-grey static dot
    (a closed schedule included — its "starts at …" detail rides the
-   text, never a clock glyph); Idle keeps the owner's sleeping
-   "Z zz" (muted grey, static). The command transitions
+   text, never a clock glyph); Idle is the neutral grey dot, static
+   (v2.2 correction). The command transitions
    (Pausing…/Resuming…) ride the TEXT alone: the dot keeps the pure
    state truth — bytes still acknowledging their stop are still
    moving, so the green holds until the last acknowledgement lands. */
@@ -513,15 +543,9 @@ kbd {
 }
 .q-status.paused .q-dot { background: var(--q-paused); }
 .q-status.waiting .q-dot { background: var(--q-waiting); }
-/* Session 14 (the owner's ask): the idle chip sleeps — the resting dot's
-   place is taken by a grey "Z zz" glyph (the owner's drawing: a big Z
-   with two small z's), the sleeping mark of an idle download manager.
-   Toolbar-refinement Session 04 keeps it as the four-state Idle mark
-   (muted grey, static — the pack's own Idle reading); renderQueue hides
-   the dot and shows this in the idle bucket alone. */
-.q-zzz { display: inline-flex; align-items: baseline; gap: 1px; flex: none; color: var(--muted); line-height: 1; letter-spacing: .02em; transform: translateY(-.5px); }
-.q-zzz b { font: 700 13px/1 var(--font-display); }
-.q-zzz::after { content: "zz"; font: 650 9.5px/1 var(--font-display); }
+/* v2.2 correction (Session 11): Idle is the neutral grey circular dot
+   (the .q-dot resting background above), static — the decorative "Z zz"
+   glyph is retired; renderQueue keeps the dot visible in every state. */
 /* The state word's polite live region (spec §9: announce changes without
    narrating every count tick). */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -673,6 +697,11 @@ kbd {
    inside the unchanged 34 px tile; the live status glyph keeps its corner.
    The image is decorative — the tile carries the category title. */
 .r-tile .r-type img.r-art { display: block; width: 28px; height: 28px; -webkit-user-drag: none; user-select: none; pointer-events: none; }
+/* v2.2 correction (Session 11): the video row's 16:9 thumbnail tile — the
+   landscape frame fills the tile column's width (34 × 19), a picture in
+   the document glyph's place (the approved concept's video tile). */
+.r-tile .r-type img.r-art.r-thumb { width: 34px; height: 19px; border-radius: 4px; }
+.r-tile.thumb { background: transparent; box-shadow: none; }
 .r-status { position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); box-shadow: inset 0 0 0 1px var(--border); }
 .r-status .status { width: 13px; height: 13px; }
 /* Session 10 (§4): r-lines becomes a row flex — the text stack (.r-text,
@@ -1449,6 +1478,18 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 .menu button.danger, .menu button.danger svg.ic { color: var(--red); }
 .menu .msep { height: 1px; background: var(--border); margin: 5px 6px; }
 .menu .mtitle { padding: 6px 8px 4px; font-size: 11.5px; font-weight: 550; color: var(--muted); }
+/* v2.2 correction (Session 11): the After Downloads popover's geometry —
+   the concept's ample width and padding, readable option rows with the
+   larger state artwork, a titled heading and a clear selected-row tint
+   (the app's selection ground; the checkmark rides beside it). */
+.menu[data-variant="power"] { min-width: 288px; padding: 8px; }
+.menu[data-variant="power"] .mtitle { padding: 8px 10px 8px; font: 650 16px/1.2 var(--font-display); color: var(--text); }
+.menu[data-variant="power"] button { height: 44px; padding: 0 10px 0 12px; gap: 14px; border-radius: 8px; font-size: 14px; font-weight: 500; }
+.menu[data-variant="power"] button img.m-art { width: 26px; height: 26px; }
+.menu[data-variant="power"] button .mcheck { color: var(--text-2); }
+.menu[data-variant="power"] button .mcheck svg.ic { width: 18px; height: 18px; }
+.menu[data-variant="power"] button:has(.mcheck) { background: var(--accent-soft); color: var(--text); }
+.menu[data-variant="power"] button:hover:not(:disabled) { background: var(--active); }
 
 .toasts { position: fixed; right: 20px; bottom: 20px; z-index: 70; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
 .toast {

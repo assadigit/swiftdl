@@ -146,8 +146,10 @@ const mockSrc = fs.readFileSync(path.join(root, "app", "ui", "src", "mock.ts"), 
   // tooltips keep queueView (the one authoritative enablement model).
   n(mainSrc.includes('const chip = activityChip(state.items, settings(), Date.now(), qPending);'), "renderQueue derives the chip from the pure activityChip selector");
   n(mainSrc.includes("st.className = `q-status ${chip.state}`;"), "the chip's state class is the four-state bucket");
-  n(mainSrc.includes('$("q-dot").hidden = chip.state === "idle";'), "the dot rests only in the idle bucket (the Z zz takes its place)");
-  n(mainSrc.includes('$("q-zzz").hidden = chip.state !== "idle";'), "the sleeping Z zz mark is the idle bucket's own");
+  // v2.2 correction (Session 11): the dot carries every bucket — Idle is the
+  // neutral grey static dot; the decorative "Z zz" mark is retired.
+  n(mainSrc.includes('$("q-dot").hidden = false;'), "the dot shows in every bucket (Idle is the grey dot — v2.2 correction; was: 'the dot rests only in the idle bucket')");
+  n(!mainSrc.includes("q-zzz"), "the sleeping Z zz mark is retired from the renderer (v2.2 correction)");
   n(mainSrc.includes('$("q-text").textContent = chip.counts ? `${chip.word} · ${chip.counts}` : chip.word;'), "the text is the four-state word plus the richer counts");
   n(mainSrc.includes("queueView(state.items, settings(), Date.now(), qPending)"), "queueView still derives the commands' enablement (the authoritative model)");
   // The live region: the state word alone, only on change (spec §9), now in
@@ -190,14 +192,14 @@ const mockSrc = fs.readFileSync(path.join(root, "app", "ui", "src", "mock.ts"), 
   for (const gone of [".q-clock", "q-pulse", ".q-status.running", ".q-status.scheduled", ".q-status.pausing", ".q-status.resuming"]) {
     n(!css.includes(gone), `${gone} is retired (exactly four aggregate display states, no fifth mark)`);
   }
-  n(css.includes(".q-zzz b { font: 700 13px/1 var(--font-display); }"), "Idle keeps the owner's sleeping Z zz (muted grey, static)");
+  n(!css.includes(".q-zzz"), "the sleeping Z zz rules are retired from the stylesheet — Idle is the grey dot (v2.2 correction)");
   // The chip markup: the four-state slot with no clock element.
   n(html.includes('class="q-status idle" id="q-status"'), "the chip keeps its slot and idle boot class beside the title");
-  n(html.includes('id="q-dot"') && html.includes('id="q-zzz"') && html.includes('id="q-text"'), "the chip carries the dot, the sleeping mark and the text");
+  n(html.includes('id="q-dot"') && html.includes('id="q-text"') && !html.includes('id="q-zzz"'), "the chip carries the dot and the text; the sleeping mark is gone (v2.2 correction)");
   n(!html.includes("q-clock"), "the clock element is gone from the markup");
   n(html.includes('id="q-live" role="status" aria-live="polite"'), "the state word rides a polite live region (screen-reader announcements)");
 
-  console.log("Session 04 stylesheet holds (§4: emerald ~2 s ring / amber / slate / grey-Zzz — four marks only, CSS transform+box-shadow, no blink, reduced-motion static green, the clock and transition pulses retired)");
+  console.log("Session 04 stylesheet holds (§4, v2.2-corrected: emerald ~2 s ring / amber / slate / grey dot — four marks only, CSS transform+box-shadow, no blink, reduced-motion static green, the clock and transition pulses retired)");
 }
 
 // ---- 5: the QA knobs ----------------------------------------------------------------
