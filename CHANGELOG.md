@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.13.20] - 2026-12-29
+
 ### Changed
 - **The toolbar matches the approved concept again.** The eight action
   buttons are substantial near-square cards (about 118 × 128 px, 116 × 124
