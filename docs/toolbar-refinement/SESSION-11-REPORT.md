@@ -2,8 +2,10 @@
 
 **Date:** 2026-12-29 · **Project:** SwiftDL+ Toolbar Refinement (the
 owner's v2.2 corrective brief) · **Repo:** `assadigit/swiftdl`, branch
-`main`, direct-to-main per owner convention · **Version:** 0.13.19 (no
-bump — the changes ride `[Unreleased]`; a release is the owner's call)
+`main`, direct-to-main per owner convention · **Version:** 0.13.20 (the
+owner-ordered release — the pre-release is live at
+https://github.com/assadigit/swiftdl/releases/tag/v0.13.20; the record in
+`PROGRESS.md`'s Session 11 log)
 
 ## The brief
 
