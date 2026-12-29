@@ -283,6 +283,12 @@ declare global { interface Window { __video?: unknown } }
     items.push(item("Project Sources.zip", 45.7 * MB, "queued", 6));
   }
 
+  // v2.2 correction (Session 11): ?noupdate=1 keeps the mock's automatic
+  // update check quiet (settings only, the ?limit= pattern) so long evidence
+  // captures show the list, not the updater's banner — a pre-existing app
+  // surface with its own QA coverage. Preview tooling only.
+  if (new URLSearchParams(location.search).get("noupdate") === "1") settings.autoCheckUpdates = false;
+
   // Toolbar-refinement Session 03: ?winctrls=1 — the QA capture knob that
   // paints the native window controls into browser captures. In the real
   // app the shell always shows them (main.ts hides them only in a plain

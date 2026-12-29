@@ -6,6 +6,47 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- **The toolbar matches the approved concept again.** The eight action
+  buttons are substantial near-square cards (about 118 × 128 px, 112 × 120
+  on compact windows) with large custom icons and two-line labels, as the
+  approved design draws them — no longer the short, wide, compressed
+  cards of 0.13.19. When the window is too narrow to hold all eight, the
+  toolbar scrolls sideways on its own (a soft shade marks the hidden
+  edge; the mouse wheel, touchpad and arrow keys all scroll it) instead
+  of squeezing a card below its proper size. Nothing else in the window
+  scrolls sideways (toolbar-refinement Session 11, the v2.2 visual-fidelity
+  correction).
+- **Custom toolbar icons return, corrected to the concept.** The generic
+  icon library of 0.13.19 is replaced by SwiftDL+'s own icon family — one
+  stroke weight, one optical size, filled and outlined details balanced,
+  drawn to the approved concept: the arrow into its tray, the speaker, the
+  pause bars, the ring-around-play, the calendar with its clock, the
+  speedometer, the power symbol, the open folder and the trash can, each
+  tuned for the light and the dark theme.
+- **Clear List is back at the far right of the toolbar**, behind a vertical
+  divider and separate from the scrolling cards — same confirm dialog, same
+  "disabled while nothing is completed" rule.
+- **The activity indicator is simpler:** Idle now shows a plain grey dot
+  and a muted "Idle" (the sleeping "Zzz" mark is gone); Downloading keeps
+  the green, gently pulsing dot.
+- **The "Connect your browser" prompt only appears while your download
+  list is empty** — it no longer takes a row above a populated list. The
+  empty state's link and Settings → Browser keep it reachable.
+- **The Network card reads at a glance:** a speedometer icon beside the
+  current speed, the speed limit as a clear pill, a baseline with subtle
+  time markers under the 60-second graph, and a tooltip with the speed
+  and time when you hover the graph. The card's footer names the state
+  ("Downloading…", "Idle") before the counts.
+- **Video downloads show a thumbnail-style landscape tile** instead of a
+  document icon, the file-type artwork is a little larger, an active row
+  states "Downloading" in green, and queued rows read "Waiting in queue".
+- **The After Downloads menu is roomier:** a clear heading, larger icons,
+  readable rows and a highlighted selected option — still anchored right
+  below its button, with the same shutdown countdown safety.
+- The toolbar's New Download card uses the brighter green of the approved
+  design.
+
 ## [0.13.19] - 2026-12-29
 
 ### Changed

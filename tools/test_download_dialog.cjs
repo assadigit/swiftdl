@@ -253,7 +253,7 @@ assert.ok(/return b\("resume", `Resume \$\{fn\}`, "play"\) \+ later \+ cancel \+
 assert.ok(/const cancel = b\("delete", `Cancel \$\{fn\}`, "x"\);/.test(mts), "the cancel button is declared once with its filename-bearing accessible name and the app's own x glyph");
 assert.ok(/const anyActive = items\.some\(isActive\);/.test(mts) && /label: `Pause \$\{items\.length\}`, enabled: anyActive/.test(mts), "the multi menu must gate Pause on the selection holding an active item");
 assert.ok(/const anyHalted = items\.some\(\(i\) => i\.status === "paused" \|\| i\.status === "error"\);/.test(mts) && /label: `Resume \$\{items\.length\}`, enabled: anyHalted/.test(mts), "the multi menu must gate Resume on the selection holding a halted (paused/failed) item");
-assert.ok(/function closeMenu\(\) \{[\s\S]{0,240}if \(inv && inv\.isConnected\) inv\.focus\(\);/.test(mts), "closing the menu must hand focus back to what opened it");
+assert.ok(/function closeMenu\(\) \{[\s\S]{0,320}if \(inv && inv\.isConnected\) inv\.focus\(\);/.test(mts), "closing the menu must hand focus back to what opened it");
 assert.ok(/if \(!\$\("menu"\)\.hidden\) \{[\s\S]{0,160}k === "Escape"[\s\S]{0,80}closeMenu\(\); return;/.test(mts), "an open menu must own Escape before the row shortcuts");
 assert.ok(/k === "ArrowDown" \|\| k === "ArrowUp" \|\| k === "Home" \|\| k === "End"\) \{ e\.preventDefault\(\); menuKey\(k\); return; \}/.test(mts) && /function menuKey\(k: string\)/.test(mts), "arrows/Home/End must walk the open menu's entries");
 assert.ok(/\[\.\.\.menu\.querySelectorAll<HTMLButtonElement>\("button:not\(\[disabled\]\)"\)\]\[0\]\?\.focus\(\);/.test(mts), "showMenu must focus the first enabled entry on open");
@@ -1147,7 +1147,11 @@ console.log("Session 25 owner batch holds (§24: the About panel's fork button r
   assert.ok(!/@media \(min-width: 1650px\)/.test(css18) && !/@media \(max-width: 960px\)/.test(css18),
     "the superseded single-row and icon-only trades are retired (labels intact at every width)");
   assert.ok(/\.t-strip \{[^}]*overflow-x: auto;/.test(css18), "the strip is the scrolling action area (v2.2 correction: the squares never shrink below their minimum)");
-  assert.ok(/#q-text \{ overflow: hidden; text-overflow: ellipsis; \}/.test(css18) && /\.q-status \{[^}]*min-width: 0;/.test(css18), "the status line must ellipsize when the room runs out (never clip the title or the commands)");
+  // v2.2 correction (Session 11): the status line still gives way when the room
+  // runs out — but the COUNTS ellipsize while the state word stays whole
+  // (a clipped "Dow…" at narrow widths read as a defect).
+  assert.ok(/#q-text \{ display: inline-flex; min-width: 0; overflow: hidden; \}/.test(css18) && /#q-word \{ flex: none; \}/.test(css18) && /#q-counts \{ min-width: 0; overflow: hidden; text-overflow: ellipsis; \}/.test(css18) && /\.q-status \{[^}]*min-width: 0;/.test(css18),
+    "the status line must give way when the room runs out — the counts ellipsize, the word never truncates (v2.2 correction; was: '#q-text ellipsizes')");
   assert.ok(/\.t-btn \{[^}]*color: var\(--text-2\);/s.test(css18), "an enabled square reads the text-2 step (the VLM round's find, carried over)");
   // (g) The status colors, post-Session 04 as corrected by v2.2: the
   //     four-state dot styles on the app's own tokens — Downloading green
@@ -1900,7 +1904,8 @@ console.log("Session 2+8 queue toolbar holds (§18, geometry superseded by Sessi
   const rm23 = css23.slice(css23.lastIndexOf("@media (prefers-reduced-motion: reduce)"));
   assert.ok(/\.row \.rbar\.dl:not\(\.indet\) i \{ animation: none; \}/.test(rm23), "reduced-motion parks the row's striped crawl (the end-of-sheet guard)");
   assert.ok(/\.ins-bar\.dl:not\(\.indet\) i::after \{ content: none; animation: none; \}/.test(rm23), "the guard's sheen/glow rules follow the inspector to its new scope");
-  assert.ok(/^\s*\.row \{[^}]*grid-template-columns: 34px minmax\(0, 1fr\) 160px 64px;[^}]*padding: 0 20px 0 20px;/m.test(css23), "the one row geometry: tile / name / the 160px action slot / the 64px % column, the 20px edge padding (the owner's 2026-12-26 more-spacing report supersedes the 16/18px inline-buttons pins)");
+  // v2.2 correction (Session 11): the tile column widened 34 → 52 px (the concept's tile weight; the video row's 16:9 thumbnail); every other column unchanged.
+  assert.ok(/^\s*\.row \{[^}]*grid-template-columns: 52px minmax\(0, 1fr\) 160px 64px;[^}]*padding: 0 20px 0 20px;/m.test(css23), "the one row geometry: tile / name / the 160px action slot / the 64px % column, the 20px edge padding (the owner's 2026-12-26 more-spacing report supersedes the 16/18px inline-buttons pins)");
   assert.ok(!/^\s*\.row\.with-bar \{ grid-template-columns: /m.test(css23), "the with-bar rows share the base four-column geometry — the pill-gutter column split and its ≤920px starvation override are retired with the pill");
   assert.ok(/^\s*\.row\.with-bar \{ height: auto; min-height: 62px; padding: 6px 20px 7px 20px; \}$/m.test(css23), "the with-bar rows keep the 62px min-height and step to the 20px edge padding");
   assert.ok(dcss23.includes("Session 10 addendum (ROW-CTA-GUIDE-POLISH-SPEC §3, DECISIONS #77)"), "download.css's DECISIONS #44 paragraph carries its honest addendum (the row now rides the compact scale; the window's 12px stays)");
@@ -2464,7 +2469,7 @@ console.log("Session 2+8 queue toolbar holds (§18, geometry superseded by Sessi
   assert.ok(/netGraph\.addEventListener\("pointermove", \(e\) => \{\s*const r = netGraph\.getBoundingClientRect\(\);\s*netHover = \{ x: e\.clientX - r\.left \};\s*drawNetGraph\(\);\s*\}\);/.test(mts27) && /netGraph\.addEventListener\("pointerleave", \(\) => \{ netHover = null; drawNetGraph\(\); \}\);/.test(mts27),
     "a pointer over the graph marks the sample under it; leaving clears the mark");
   assert.ok(html.includes('<div class="net-tip" id="net-tip" hidden></div>'), "the tooltip is an HTML element inside the plot (no canvas text)");
-  assert.ok(/tip\.textContent = `\$\{speed\(hit\.s\.v\)\} · \$\{age < 1 \? "just now" : `\$\{age\} s ago`\}`;/.test(mts27), "the tooltip reads the hovered sample's real speed and age");
+  assert.ok(/tip\.textContent = `\$\{hit\.s\.v > 0 \? speed\(hit\.s\.v\) : "0 B\/s"\} · \$\{age < 1 \? "just now" : `\$\{age\} s ago`\}`;/.test(mts27), "the tooltip reads the hovered sample's real speed (a real zero reads 0 B per second, never the connecting dash) and age");
 
   console.log("Network graph Sessions 1–4 contract holds (§27: the model — arrival-stamped samples with an injectable clock, time-bounded retention on both histories, zeros as real samples, irregular intervals honest, the peak-in-window never stale, the locked scopes intact — the axes — chart.ts's rounded ladder over the app's 1024 unit tiers, the ≥6% headroom invariant, the ×2.5 contraction hysteresis, the zero-safe 2 KB/s floor, the 3-tick row, the 60/45/30/15/Now guides — the renderer riding them: time-mapped X over the moving window, the dynamic y, hairline --border gridlines, --muted labels on the app's own speed() formatter, the unified gradient fill, the endpoint dot, the peak ring suppressed at the endpoint, the footprint at the owner-raised 84px, the scale state reset on retarget — Session 3's hover: the pointer→nearest-REAL-sample-by-time selection over the windowSamples view, the change-only redraw guard, the crosshair + on-top highlight + compact speed·timestamp tooltip through chart.ts's flip/clamp placement policy inside the 319 px canvas, the selection riding the sample's own stamp with the honest aging-out dismissal, pointer-leave/Escape/blur dismissals, the keyboard path on the focusable canvas (the aria-hidden flip, the diff-guarded accessible name) with arrow stepping clamped at the window's ends, no duplicate listeners across retargets, prefers-reduced-motion respected by construction (zero transitions on the hover layer) — and Session 4's compact card: time-mapped X over the same moving window (the index-spaced path and its 120-slot cap retired outright), the same line + gradient language with the theme-independent stops, the straight-segment curve, the subtle baseline + faint midpoint hint with no axes and no labels and no canvas text, the endpoint marker on the newest real sample (never at idle), the honest flat idle line kept, and the aria-hidden canvas carrying no hover layer — app/ui alone, cargo 165/0/11 the no-Rust-change guard)");
 }
@@ -2489,7 +2494,7 @@ console.log("Session 2+8 queue toolbar holds (§18, geometry superseded by Sessi
   const rule28 = (sel) => { const m = new RegExp("\\n" + sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + " \\{[^}]*\\}").exec(css28); assert.ok(m, `could not locate the ${sel} rule for the §28 slot contract`); return m[0]; };
 
   // (a) The slot's geometry — the fixed 160px lane and its 34px buttons.
-  assert.ok(/grid-template-columns: 34px minmax\(0, 1fr\) 160px 64px;/.test(css28), "the row grid reserves the 160px lane (4×34 + 3×8 — the cancel ask's fourth button) immediately left of the pinned 64px % column");
+  assert.ok(/grid-template-columns: 52px minmax\(0, 1fr\) 160px 64px;/.test(css28), "the row grid reserves the 160px lane (4×34 + 3×8 — the cancel ask's fourth button) immediately left of the pinned 64px % column");
   const act = rule28(".r-act");
   assert.ok(/grid-area: 1 \/ 3;/.test(act) && /display: flex; justify-content: flex-end;/.test(act) && /gap: 8px;/.test(act), "the slot is the row's third grid column: right-aligned flex with the 8px button gaps (More pinned at the right edge)");
   assert.ok(/opacity: 0; transition: opacity \.1s;/.test(act) && !/position: absolute/.test(act), "the slot is in-layout (never absolutely positioned like the retired pill), hidden by a ≤100ms opacity fade with no slide");

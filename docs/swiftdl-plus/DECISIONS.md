@@ -6625,3 +6625,125 @@ Search, then the squares), `refreshToolbarArt` still re-pointing its
 artwork on theme flips. The divider (`.t-sep`) and end-cap (`.t-end`)
 retire with the move. SUPERSEDED: the Session 03 "after a thin
 divider, outside the scrolling strip" placement pins.
+
+### #120 — The approved populated concept is the visual source of truth; the toolbar returns to fixed near-square boxes that scroll (2026-12-29, v2.2 Visual Fidelity Correction — Session 11)
+
+The owner's v2.2 brief: "This is a corrective implementation, NOT a
+redesign. The approved populated concept is the visual source of truth."
+The concept (`1574.png` / `APPROVED-POPULATED-LIGHT.png`, 1586×992)
+measures ~118–125 × 128–135 px squares with ~44 px icons and two-line
+labels. The Session 10 flex-and-squeeze squares (56–104 × 84) read
+"too short, wide and compressed" against it. The squares are now FIXED
+at **118 × 128 px, radius 12** (one step to **112 × 120** at ≤1200 px
+windows — both inside the brief's 112–124 × 120–136 band, never below),
+one 13 px rhythm, a 44 px icon box (40 on the compact step), 13.5 px
+labels on a fixed two-line band whose 80 px measure wraps the two-word
+names exactly as the concept draws them. When the row cannot hold all
+eight, the **strip scrolls horizontally** (the native scrollbar hidden;
+28 px edge shades on the can-l/can-r classes, a vertical wheel over the
+strip scrolls it sideways, arrow keys walk it, focus recenters) — never
+a squeezed button, never application-wide scrolling, the first square
+flush at the initial position (the inner track's auto right margin
+resolves to 0 when it overflows — never `justify-content: center`'s
+unreachable start edge). SUPERSEDED: DECISIONS #117 (the flex ladder).
+
+### #121 — The custom hybrid icon family, corrected to the concept (2026-12-29, Session 11)
+
+"Do not simply replace one generic icon library with another." The
+Session 10 Material Symbols vendor pack is retired. The family is the
+project's own **toolbar icons v2** (`assets/swiftdl-plus/toolbar-icons-v2/`,
+built by `scripts/build-toolbar-icons-v2.mjs` — deterministic, offline):
+twelve glyphs on one 64-grid, one 48 px optical box, two stroke weights
+(5.5 silhouettes / 4 details), round caps and joins, one ink pair per
+theme (light #26384E/#6C7D91, dark #E4EAF1/#9EADBE) plus the state
+colors. The silhouettes follow the concept (the pack's original set had
+drifted on four): Start Queue is the speaker (bar + cone), Pause two
+plain bars, Resume a plain ring around a play, Open Folder a filled open
+folder; New Download (arrow into a tray), Scheduler (calendar + clock
+badge), Speed Limiter (gauge), After Downloads (power ring; redShutdown,
+orange crescent Standby) and Clear List (trash) keep their direction.
+The popover's "Do nothing" row wears the concept's prohibit ring
+(`after-nothing`); the square's own Off artwork stays the power ring.
+Rendered at 44 px on the squares (40 compact), 32 on Clear List, 26 on
+the popover rows, 15 on the compact menus. SUPERSEDED: DECISIONS #118.
+
+### #122 — Clear List returns to the toolbar row's far right behind a divider (2026-12-29, Session 11)
+
+The concept places Clear List at the far right of the toolbar row after
+a vertical divider, icon above label like the squares. It is an
+icon-above-label end block sharing the squares' geometry (so its label
+sits on their baseline), **borderless at rest** (the concept's quiet
+secondary; a hover tint stands in for the missing card), after a 1 px
+divider spanning the squares' height on the measured `--t-sep-ink`
+(≈2:1 both themes). It sits outside the scrolling strip and never moves;
+the Tab order is the eight squares, then Clear List. Session 14's
+semantics are unchanged (completed-only, the confirm owning the
+delete-files ask, disabled while nothing is completed). SUPERSEDED:
+DECISIONS #119 (the title-row placement).
+
+### #123 — Idle is the neutral grey dot; the sleeping "Z zz" retires (2026-12-29, Session 11)
+
+The brief's agreed state presentation: Idle = a neutral grey circular
+indicator, a muted label, no animation; Downloading = the green dot
+with the slow pulse and the green label. The dot shows in every bucket
+(grey static / emerald pulse / amber / slate); the decorative Zzz glyph
+and its rules are removed. The indicator keeps reading the ENGINE state
+(`activityOf` — Downloading only while a transfer actually transfers),
+never queue existence. SUPERSEDED: the Session 14 Zzz mark.
+
+### #124 — The browser-integration card is a first-run prompt, never a strip over the populated list (2026-12-29, Session 11)
+
+`renderOnboard` gates the card on an empty library (`state.items.length
+=== 0`) in addition to its existing rules (no connected extension, not
+dismissed, an installed browser). The populated view carries no
+promotional row; discoverability rides the empty state's "Get the
+browser extension" link and Settings → Browser (unchanged). The card
+stays compact and dismissible where it does appear.
+
+### #125 — The Network card reads like the concept (2026-12-29, Session 11)
+
+A speedometer mark (the family's gauge geometry, inline `currentColor`)
+beside a 22 px current speed; the speed limit as a clear pill (amber
+tint when active — the same store the toolbar square reads); the 48 px
+graph keeps its time-mapped 60 s window and green gradient and gains a
+baseline with three subtle time ticks (45/30/15 s, the `--border-2`
+ink); a restrained hover layer (the nearest stamped sample within 24 px:
+a full-height hairline, a ringed marker, an HTML tooltip reading the
+sample's speed and age — a real zero reads "0 B/s"); and a footer that
+names the state first ("Downloading…" in the status emerald / Paused /
+Waiting / Idle) with the established counts as the detail that gives
+way (queued count, then active count) when the card runs out of room.
+The data source is unchanged.
+
+### #126 — The list's tile weight and the video thumbnail (2026-12-29, Session 11)
+
+The concept's rows carry a ~62 × 46 tile. The row's tile column widens
+34 → **52 px**, the square category tile 34 → **40 px** with **34 px**
+artwork (every category keeps the pack's byte-identical PNGs), and a
+**video** row shows a **16:9 thumbnail placeholder** (`icons/file-types/
+video-thumb.svg`, 52 × 29, one theme-neutral file) in place of the
+document-style glyph — the backend ships no frame grabs, so the tile is
+an honest category illustration, never the file's real frame. The dense
+row heights (46 px compact / 62 px bar rows) are unchanged (the owner's
+list density). The active row closes its metadata with the explicit
+green "● Downloading"; a queued row reads "Waiting in queue · #N" (was
+"Queued · #N"). The `?rows=populated` preview fixture mirrors the
+concept's populated test state (one active video, one queued archive) —
+preview tooling only, nothing invented in production.
+
+### #127 — The toolbar's New Download square wears the concept's emerald pair (2026-12-29, Session 11)
+
+Measured on the approved concept: #2AB35A → #177D40 at rest. The hover
+and pressed pairs step darker (#27A853 → #15733B, #1F8F47 → #126633).
+The dialog CTA family (`.btn.primary`) keeps the owner's milder pair —
+DECISIONS #77 stands for that family; only the toolbar square changes.
+
+### #128 — The After Downloads popover's geometry (2026-12-29, Session 11)
+
+The shared menu gains a named `power` variant (min-width 288, 8 px
+padding, a 16 px heading, 44 px rows, 26 px state artwork, the selected
+row on the app's selection ground with its checkmark), anchored directly
+below the square and centered under it (layout boxes, never the
+mid-animation rect), clamped inside the window. The compact menus
+everywhere else are unchanged; the countdown safety course and the
+set_settings-only selection path are untouched.

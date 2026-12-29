@@ -205,19 +205,23 @@ function areaChart(canvas: HTMLCanvasElement, win: Sample[], { axes = false, now
   ctx.strokeStyle = grid;
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(0, Math.round(base) + 0.5);
-  ctx.lineTo(w, Math.round(base) + 0.5);
   ctx.moveTo(0, Math.round(top + ph / 2) + 0.5);
   ctx.lineTo(w, Math.round(top + ph / 2) + 0.5);
   ctx.stroke();
-  // v2.2 correction (Session 11): the baseline's subtle time markers —
-  // three 3 px ticks below the baseline at 45 / 30 / 15 s, in the same
-  // hairline ink — so the plot reads as a 60 s chart at rest (never a
-  // blank line mistaken for a finished graph). Geometric, like the hints.
+  // v2.2 correction (Session 11): the baseline in the stronger border ink
+  // (a proper chart floor) with three subtle 4 px time ticks RISING from it
+  // at 45 / 30 / 15 s — so the plot reads as a 60 s chart at rest and in a
+  // young window (never a blank line mistaken for a finished graph). The
+  // fill fades to transparent at the baseline, so the floor stays crisp
+  // under it. Geometric, like the midpoint hint.
+  ctx.strokeStyle = cross;
+  ctx.beginPath();
+  ctx.moveTo(0, Math.round(base) + 0.5);
+  ctx.lineTo(w, Math.round(base) + 0.5);
   for (const ago of [45, 30, 15]) {
     const tx = Math.round(x(now - ago * 1000)) + 0.5;
-    ctx.moveTo(tx, Math.round(base) + 2.5);
-    ctx.lineTo(tx, h - 1);
+    ctx.moveTo(tx, Math.round(base) - 3.5);
+    ctx.lineTo(tx, Math.round(base) + 0.5);
   }
   ctx.stroke();
   // When the RECENT window is all zeros (idle), the stale tail would tower
@@ -691,7 +695,7 @@ function renderNav() {
   // then the active count, so the remaining bytes stay readable.
   const detailEl = $("net-detail");
   const forms = active.length
-    ? [`${active.length} active${queued ? `, ${queued} queued` : ""} · ${bytes(left)} left`, `${active.length} active · ${bytes(left)} left`, `${bytes(left)} left`]
+    ? [`${active.length} active${queued ? `, ${queued} queued` : ""} · ${bytes(left)} left`, `${active.length} active · ${bytes(left)} left`, `${bytes(left)} left`, `${bytes(left)}`]
     : queued ? [`${queued} queued`] : [""];
   for (const f of forms) {
     detailEl.textContent = f;
@@ -729,7 +733,7 @@ function drawNetGraph() {
   const tip = $("net-tip");
   if (!hit || !netHover) { tip.hidden = true; return; }
   const age = Math.max(0, Math.round((now - hit.s.t) / 1000));
-  tip.textContent = `${speed(hit.s.v)} · ${age < 1 ? "just now" : `${age} s ago`}`;
+  tip.textContent = `${hit.s.v > 0 ? speed(hit.s.v) : "0 B/s"} · ${age < 1 ? "just now" : `${age} s ago`}`;
   tip.hidden = false;
   const w = canvas.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight;
   const left = Math.max(0, Math.min(w - tw, hit.x - tw / 2));
@@ -908,7 +912,10 @@ function renderQueue() {
   // blue-grey (Waiting — the closed schedule included, its "starts at …"
   // detail in the text). The decorative "Z zz" idle glyph is retired.
   $("q-dot").hidden = false;
-  $("q-text").textContent = chip.counts ? `${chip.word} · ${chip.counts}` : chip.word;
+  // v2.2 correction (Session 11): the word and the counts are separate
+  // spans — the word never truncates, the counts ellipsize first.
+  $("q-word").textContent = chip.word;
+  $("q-counts").textContent = chip.counts ? ` · ${chip.counts}` : "";
   // The live region carries the state word alone, and only when it actually
   // changed — the counts may tick freely without narrating every step
   // (spec §9: no excessive live-region chatter). Session 04: the announced
@@ -1058,7 +1065,9 @@ function meta(it: Item) {
   const filesN = fAll > 1 ? `<span class="m-files">${fWanted === fAll ? `${fAll} files` : `${fWanted} of ${fAll} files`}</span>` : "";
   switch (it.status) {
     case "downloading":
-      return `${filesN}<span class="m-size">${bytes(it.size)}</span><span class="m-dl">${bytes(it.downloaded)}</span><span class="m-speed">${it.speed > 0 ? speed(it.speed) : "Connecting…"}</span>`;
+      // v2.2 correction (Session 11): the explicit state word closes the line
+      // (the concept's "● Downloading"), after the live speed.
+      return `${filesN}<span class="m-size">${bytes(it.size)}</span><span class="m-dl">${bytes(it.downloaded)}</span><span class="m-speed">${it.speed > 0 ? speed(it.speed) : "Connecting…"}</span><span class="m-state st-dl">Downloading</span>`;
     case "queued": return `${filesN}<span class="m-size">${bytes(it.size)}</span><span class="m-state">Waiting in queue · #${queuePos(it)}</span>`;
     case "paused": return `${filesN}<span class="m-size">${bytes(it.size)}</span><span class="m-dl">${bytes(it.downloaded)}</span><span class="m-state st-paused">Paused</span>`;
     case "error": return `${filesN}<span class="m-size">${bytes(it.size)}</span><span class="m-dl">${bytes(it.downloaded)}</span><span class="m-when">${when(it.addedAt)}</span>`;
@@ -1229,7 +1238,7 @@ function updateRow(el: RowEl, it: Item) {
   // the approved concept's video tile, through the same classifier key.
   const thumb = art === "video";
   (el.children[1] as HTMLElement).classList.toggle("thumb", thumb);
-  set(el, 0, `<img class="r-art${thumb ? " r-thumb" : ""}" src="${ftRowArtPath(art, rowTheme())}" alt="" ${thumb ? 'width="34" height="19"' : 'width="28" height="28"'} draggable="false" decoding="async">` + (isGroup(it) ? `<span class="r-badge" title="${files} files — a torrent group">${icon("stack")}</span>` : ""));
+  set(el, 0, `<img class="r-art${thumb ? " r-thumb" : ""}" src="${ftRowArtPath(art, rowTheme())}" alt="" ${thumb ? 'width="52" height="29"' : 'width="34" height="34"'} draggable="false" decoding="async">` + (isGroup(it) ? `<span class="r-badge" title="${files} files — a torrent group">${icon("stack")}</span>` : ""));
   set(el, 1, statusIcon(it));
   set(el, 2, nameLine(it));
   set(el, 3, meta(it));
@@ -1903,6 +1912,7 @@ function closeMenu() {
   delete menu.dataset.variant;
   const inv = menuInvoker;
   menuInvoker = null;
+  inv?.removeAttribute("aria-expanded");
   if (menuRow) { menuRow.classList.remove("menu-open"); menuRow = null; }
   if (inv && inv.isConnected) inv.focus();
 }
@@ -1920,18 +1930,21 @@ function showMenu(x: number, y: number, entries: MenuLine[], above = false, invo
   // title, the option rows, the selected-row tint) without touching the
   // compact menus everywhere else. closeMenu clears it.
   menu.dataset.variant = variant;
-  const artSize = variant === "power" ? 26 : 15;
+  const artSize = variant === "power" ? 28 : 15;
+  if (variant === "power" && invoker) invoker.setAttribute("aria-expanded", "true");
   menu.innerHTML = entries.map((e, i) => e === "-" ? `<div class="msep"></div>` : "title" in e ? `<div class="mtitle">${e.title}</div>` :
     `<button data-i="${i}" class="${e.danger ? "danger" : ""}" ${e.enabled === false ? "disabled" : ""}>${e.art ? `<img class="m-art" src="${toolbarArtPath(e.art, rowTheme())}" alt="" width="${artSize}" height="${artSize}" draggable="false" decoding="async">` : e.icon ? icon(e.icon) : e.dot ? `<span class="ni-dot" style="background:${e.dot};margin:0 3px"></span>` : ""}<span>${e.label}</span>${e.checked ? `<span class="mcheck">${icon("check")}</span>` : e.keys ? `<span class="mh">${e.keys.map((k) => `<kbd>${k}</kbd>`).join("")}</span>` : ""}</button>`).join("");
   menu.onclick = (ev) => { const b = target(ev).closest<HTMLElement>("button[data-i]"); if (b) { closeMenu(); (entries[Number(b.dataset.i)] as MenuEntry).run(); } };
   menu.hidden = false;
-  const r = menu.getBoundingClientRect();
-  if (above) y = y - r.height;
+  // Layout boxes (offsetWidth/Height), not the transformed rect: the pop-in
+  // animation scales the rect for its first 100 ms and would mis-center.
+  const mw = menu.offsetWidth, mh = menu.offsetHeight;
+  if (above) y = y - mh;
   // A centered popover (the After Downloads variant) hangs its middle on
   // the anchor's center, then clamps inside the window like every menu.
-  if (centerX != null) x = centerX - r.width / 2;
-  menu.style.left = `${Math.max(8, Math.min(x, innerWidth - r.width - 8))}px`;
-  menu.style.top = `${Math.max(8, Math.min(y, innerHeight - r.height - 8))}px`;
+  if (centerX != null) x = centerX - mw / 2;
+  menu.style.left = `${Math.max(8, Math.min(x, innerWidth - mw - 8))}px`;
+  menu.style.top = `${Math.max(8, Math.min(y, innerHeight - mh - 8))}px`;
   menuInvoker = invoker ?? null;
   // A menu opened from inside a row keeps that row's buttons visible for
   // as long as it stays open (the .menu-open class, cleared in closeMenu).
@@ -2900,7 +2913,29 @@ stripEl.addEventListener("wheel", (e) => {
   stripEl.scrollLeft += e.deltaY;
   if (stripEl.scrollLeft !== before) e.preventDefault();
 }, { passive: false });
-addEventListener("resize", updateStripFade);
+addEventListener("resize", () => { fitStrip(); updateStripFade(); });
+// v2.2 correction (Session 11, the VLM gate's round-1 finding): the strip's
+// visible width is fitted to a WHOLE number of squares — the leftover
+// becomes breathing room before the divider — so the initial and every
+// resting (snap) position shows complete squares only; a partially
+// clipped square appears solely mid-scroll.
+const fitStrip = () => {
+  const track = stripEl.querySelector<HTMLElement>(".t-track");
+  const first = stripEl.querySelector<HTMLElement>(".t-btn");
+  if (!track || !first) return;
+  const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || "0") || 0;
+  const pitch = first.offsetWidth + gap;
+  stripEl.style.removeProperty("width");
+  const cs = getComputedStyle(stripEl);
+  // clientWidth includes the strip's own horizontal padding; the fitted
+  // border-box width must carry it too (the track's content + the padding).
+  const pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+  const avail = stripEl.clientWidth - pad;
+  if (!pitch || !avail) return;
+  const n = Math.max(1, Math.floor((avail + gap) / pitch));
+  stripEl.style.width = `${n * pitch - gap + pad}px`;
+};
+fitStrip();
 updateStripFade();
 // The Network card's hover layer: a pointer over the graph marks the
 // sample under it (crosshair + tooltip, drawNetGraph); leaving clears it.

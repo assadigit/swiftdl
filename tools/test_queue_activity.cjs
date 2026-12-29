@@ -150,7 +150,9 @@ const mockSrc = fs.readFileSync(path.join(root, "app", "ui", "src", "mock.ts"), 
   // neutral grey static dot; the decorative "Z zz" mark is retired.
   n(mainSrc.includes('$("q-dot").hidden = false;'), "the dot shows in every bucket (Idle is the grey dot — v2.2 correction; was: 'the dot rests only in the idle bucket')");
   n(!mainSrc.includes("q-zzz"), "the sleeping Z zz mark is retired from the renderer (v2.2 correction)");
-  n(mainSrc.includes('$("q-text").textContent = chip.counts ? `${chip.word} · ${chip.counts}` : chip.word;'), "the text is the four-state word plus the richer counts");
+  // v2.2 correction (Session 11): the word and the counts are separate spans
+  // inside #q-text — the word never truncates, the counts ellipsize first.
+  n(mainSrc.includes('$("q-word").textContent = chip.word;') && mainSrc.includes('$("q-counts").textContent = chip.counts ? ` · ${chip.counts}` : "";'), "the text is the four-state word plus the richer counts (v2.2: in separate spans — was: one #q-text textContent)");
   n(mainSrc.includes("queueView(state.items, settings(), Date.now(), qPending)"), "queueView still derives the commands' enablement (the authoritative model)");
   // The live region: the state word alone, only on change (spec §9), now in
   // the four-state vocabulary with the honest transition words.

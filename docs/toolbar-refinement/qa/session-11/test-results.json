@@ -1,0 +1,702 @@
+{
+  "date": "2026-12-29T02:42:23.703Z",
+  "pass": 139,
+  "total": 139,
+  "results": [
+    {
+      "name": "A light@1586: eight squares in the locked order",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A light@1586: every square is 118×128 (the approved band)",
+      "pass": true,
+      "detail": "118.0×128.0 118.0×128.0"
+    },
+    {
+      "name": "A light@1586: no square under the band floor (112 × 120)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A light@1586: radius 12 on every square",
+      "pass": true,
+      "detail": "12px"
+    },
+    {
+      "name": "A light@1586: the icon box is 44 px",
+      "pass": true,
+      "detail": "44×44"
+    },
+    {
+      "name": "A light@1586: the two-word labels ride the two-line band, Scheduler stays one line",
+      "pass": true,
+      "detail": "34,34,34,34,34,34,34,34"
+    },
+    {
+      "name": "A light@1586: the strip holds all eight without scrolling",
+      "pass": true,
+      "detail": "scrollW 1039 vs 1039"
+    },
+    {
+      "name": "A light@1586: the document itself never scrolls sideways",
+      "pass": true,
+      "detail": "overflow 0"
+    },
+    {
+      "name": "A light@1586: at the initial position the first square is fully visible (never clipped)",
+      "pass": true,
+      "detail": "scrollLeft 0 can-r false"
+    },
+    {
+      "name": "A light@1586: no partially clipped square at the initial position (whole squares only)",
+      "pass": true,
+      "detail": "none clipped; 8 whole"
+    },
+    {
+      "name": "A light@1586: Clear List is pinned at the far right, after the strip, inside the viewport",
+      "pass": true,
+      "detail": "clear 1446–1564 strip ends 1293"
+    },
+    {
+      "name": "A light@1586: the divider sits between the strip and Clear List",
+      "pass": true,
+      "detail": "sep x 1431 h 128"
+    },
+    {
+      "name": "A light@1586: Clear List is vertically centered on the squares",
+      "pass": true,
+      "detail": "Δ 0.00 px"
+    },
+    {
+      "name": "A light@1586: the title row keeps Search and the window controls inside the viewport",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A dark@1586: eight squares in the locked order",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A dark@1586: every square is 118×128 (the approved band)",
+      "pass": true,
+      "detail": "118.0×128.0 118.0×128.0"
+    },
+    {
+      "name": "A dark@1586: no square under the band floor (112 × 120)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A dark@1586: radius 12 on every square",
+      "pass": true,
+      "detail": "12px"
+    },
+    {
+      "name": "A dark@1586: the icon box is 44 px",
+      "pass": true,
+      "detail": "44×44"
+    },
+    {
+      "name": "A dark@1586: the two-word labels ride the two-line band, Scheduler stays one line",
+      "pass": true,
+      "detail": "34,34,34,34,34,34,34,34"
+    },
+    {
+      "name": "A dark@1586: the strip holds all eight without scrolling",
+      "pass": true,
+      "detail": "scrollW 1039 vs 1039"
+    },
+    {
+      "name": "A dark@1586: the document itself never scrolls sideways",
+      "pass": true,
+      "detail": "overflow 0"
+    },
+    {
+      "name": "A dark@1586: at the initial position the first square is fully visible (never clipped)",
+      "pass": true,
+      "detail": "scrollLeft 0 can-r false"
+    },
+    {
+      "name": "A dark@1586: no partially clipped square at the initial position (whole squares only)",
+      "pass": true,
+      "detail": "none clipped; 8 whole"
+    },
+    {
+      "name": "A dark@1586: Clear List is pinned at the far right, after the strip, inside the viewport",
+      "pass": true,
+      "detail": "clear 1446–1564 strip ends 1293"
+    },
+    {
+      "name": "A dark@1586: the divider sits between the strip and Clear List",
+      "pass": true,
+      "detail": "sep x 1431 h 128"
+    },
+    {
+      "name": "A dark@1586: Clear List is vertically centered on the squares",
+      "pass": true,
+      "detail": "Δ 0.00 px"
+    },
+    {
+      "name": "A dark@1586: the title row keeps Search and the window controls inside the viewport",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A light@1108: eight squares in the locked order",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A light@1108: every square is 112×120 (the approved band)",
+      "pass": true,
+      "detail": "112.0×120.0 112.0×120.0"
+    },
+    {
+      "name": "A light@1108: no square under the band floor (112 × 120)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A light@1108: radius 12 on every square",
+      "pass": true,
+      "detail": "12px"
+    },
+    {
+      "name": "A light@1108: the icon box is 40 px",
+      "pass": true,
+      "detail": "40×40"
+    },
+    {
+      "name": "A light@1108: the two-word labels ride the two-line band, Scheduler stays one line",
+      "pass": true,
+      "detail": "33,33,33,33,33,33,33,33"
+    },
+    {
+      "name": "A light@1108: the strip overflows and scrolls (never squeezes)",
+      "pass": true,
+      "detail": "scrollW 977 vs 608"
+    },
+    {
+      "name": "A light@1108: the document itself never scrolls sideways",
+      "pass": true,
+      "detail": "overflow 0"
+    },
+    {
+      "name": "A light@1108: at the initial position the first square is fully visible (never clipped)",
+      "pass": true,
+      "detail": "scrollLeft 0 can-r true"
+    },
+    {
+      "name": "A light@1108: no partially clipped square at the initial position (whole squares only)",
+      "pass": true,
+      "detail": "none clipped; 5 whole"
+    },
+    {
+      "name": "A light@1108: Clear List is pinned at the far right, after the strip, inside the viewport",
+      "pass": true,
+      "detail": "clear 974–1086 strip ends 862"
+    },
+    {
+      "name": "A light@1108: the divider sits between the strip and Clear List",
+      "pass": true,
+      "detail": "sep x 959 h 120"
+    },
+    {
+      "name": "A light@1108: Clear List is vertically centered on the squares",
+      "pass": true,
+      "detail": "Δ 0.00 px"
+    },
+    {
+      "name": "A light@1108: the title row keeps Search and the window controls inside the viewport",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A light@1108: a vertical wheel scrolls the strip sideways and rests on a square boundary (snap)",
+      "pass": true,
+      "detail": "0 → 246 (pitch 123)"
+    },
+    {
+      "name": "A light@1108: after the wheel rest every visible square is whole",
+      "pass": true,
+      "detail": "5 visible"
+    },
+    {
+      "name": "A light@1108: scrolled to the end the last square is fully visible and the left shade reads",
+      "pass": true,
+      "detail": "last right 860.0 / strip 862.0"
+    },
+    {
+      "name": "A light@1108: keyboard End reaches the eighth square fully inside the strip",
+      "pass": true,
+      "detail": "btn-q-folder"
+    },
+    {
+      "name": "A dark@1108: eight squares in the locked order",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A dark@1108: every square is 112×120 (the approved band)",
+      "pass": true,
+      "detail": "112.0×120.0 112.0×120.0"
+    },
+    {
+      "name": "A dark@1108: no square under the band floor (112 × 120)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A dark@1108: radius 12 on every square",
+      "pass": true,
+      "detail": "12px"
+    },
+    {
+      "name": "A dark@1108: the icon box is 40 px",
+      "pass": true,
+      "detail": "40×40"
+    },
+    {
+      "name": "A dark@1108: the two-word labels ride the two-line band, Scheduler stays one line",
+      "pass": true,
+      "detail": "33,33,33,33,33,33,33,33"
+    },
+    {
+      "name": "A dark@1108: the strip overflows and scrolls (never squeezes)",
+      "pass": true,
+      "detail": "scrollW 977 vs 608"
+    },
+    {
+      "name": "A dark@1108: the document itself never scrolls sideways",
+      "pass": true,
+      "detail": "overflow 0"
+    },
+    {
+      "name": "A dark@1108: at the initial position the first square is fully visible (never clipped)",
+      "pass": true,
+      "detail": "scrollLeft 0 can-r true"
+    },
+    {
+      "name": "A dark@1108: no partially clipped square at the initial position (whole squares only)",
+      "pass": true,
+      "detail": "none clipped; 5 whole"
+    },
+    {
+      "name": "A dark@1108: Clear List is pinned at the far right, after the strip, inside the viewport",
+      "pass": true,
+      "detail": "clear 974–1086 strip ends 862"
+    },
+    {
+      "name": "A dark@1108: the divider sits between the strip and Clear List",
+      "pass": true,
+      "detail": "sep x 959 h 120"
+    },
+    {
+      "name": "A dark@1108: Clear List is vertically centered on the squares",
+      "pass": true,
+      "detail": "Δ 0.00 px"
+    },
+    {
+      "name": "A dark@1108: the title row keeps Search and the window controls inside the viewport",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A dark@1108: a vertical wheel scrolls the strip sideways and rests on a square boundary (snap)",
+      "pass": true,
+      "detail": "0 → 246 (pitch 123)"
+    },
+    {
+      "name": "A dark@1108: after the wheel rest every visible square is whole",
+      "pass": true,
+      "detail": "5 visible"
+    },
+    {
+      "name": "A dark@1108: scrolled to the end the last square is fully visible and the left shade reads",
+      "pass": true,
+      "detail": "last right 860.0 / strip 862.0"
+    },
+    {
+      "name": "A dark@1108: keyboard End reaches the eighth square fully inside the strip",
+      "pass": true,
+      "detail": "btn-q-folder"
+    },
+    {
+      "name": "A light@820: eight squares in the locked order",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A light@820: every square is 112×120 (the approved band)",
+      "pass": true,
+      "detail": "112.0×120.0 112.0×120.0"
+    },
+    {
+      "name": "A light@820: no square under the band floor (112 × 120)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A light@820: radius 12 on every square",
+      "pass": true,
+      "detail": "12px"
+    },
+    {
+      "name": "A light@820: the icon box is 40 px",
+      "pass": true,
+      "detail": "40×40"
+    },
+    {
+      "name": "A light@820: the two-word labels ride the two-line band, Scheduler stays one line",
+      "pass": true,
+      "detail": "33,33,33,33,33,33,33,33"
+    },
+    {
+      "name": "A light@820: the strip overflows and scrolls (never squeezes)",
+      "pass": true,
+      "detail": "scrollW 977 vs 362"
+    },
+    {
+      "name": "A light@820: the document itself never scrolls sideways",
+      "pass": true,
+      "detail": "overflow 0"
+    },
+    {
+      "name": "A light@820: at the initial position the first square is fully visible (never clipped)",
+      "pass": true,
+      "detail": "scrollLeft 0 can-r true"
+    },
+    {
+      "name": "A light@820: no partially clipped square at the initial position (whole squares only)",
+      "pass": true,
+      "detail": "none clipped; 3 whole"
+    },
+    {
+      "name": "A light@820: Clear List is pinned at the far right, after the strip, inside the viewport",
+      "pass": true,
+      "detail": "clear 686–798 strip ends 580"
+    },
+    {
+      "name": "A light@820: the divider sits between the strip and Clear List",
+      "pass": true,
+      "detail": "sep x 671 h 120"
+    },
+    {
+      "name": "A light@820: Clear List is vertically centered on the squares",
+      "pass": true,
+      "detail": "Δ 0.00 px"
+    },
+    {
+      "name": "A light@820: the title row keeps Search and the window controls inside the viewport",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A light@820: a vertical wheel scrolls the strip sideways and rests on a square boundary (snap)",
+      "pass": true,
+      "detail": "0 → 246 (pitch 123)"
+    },
+    {
+      "name": "A light@820: after the wheel rest every visible square is whole",
+      "pass": true,
+      "detail": "3 visible"
+    },
+    {
+      "name": "A light@820: scrolled to the end the last square is fully visible and the left shade reads",
+      "pass": true,
+      "detail": "last right 578.0 / strip 580.0"
+    },
+    {
+      "name": "A light@820: keyboard End reaches the eighth square fully inside the strip",
+      "pass": true,
+      "detail": "btn-q-folder"
+    },
+    {
+      "name": "A dark@820: eight squares in the locked order",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A dark@820: every square is 112×120 (the approved band)",
+      "pass": true,
+      "detail": "112.0×120.0 112.0×120.0"
+    },
+    {
+      "name": "A dark@820: no square under the band floor (112 × 120)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A dark@820: radius 12 on every square",
+      "pass": true,
+      "detail": "12px"
+    },
+    {
+      "name": "A dark@820: the icon box is 40 px",
+      "pass": true,
+      "detail": "40×40"
+    },
+    {
+      "name": "A dark@820: the two-word labels ride the two-line band, Scheduler stays one line",
+      "pass": true,
+      "detail": "33,33,33,33,33,33,33,33"
+    },
+    {
+      "name": "A dark@820: the strip overflows and scrolls (never squeezes)",
+      "pass": true,
+      "detail": "scrollW 977 vs 362"
+    },
+    {
+      "name": "A dark@820: the document itself never scrolls sideways",
+      "pass": true,
+      "detail": "overflow 0"
+    },
+    {
+      "name": "A dark@820: at the initial position the first square is fully visible (never clipped)",
+      "pass": true,
+      "detail": "scrollLeft 0 can-r true"
+    },
+    {
+      "name": "A dark@820: no partially clipped square at the initial position (whole squares only)",
+      "pass": true,
+      "detail": "none clipped; 3 whole"
+    },
+    {
+      "name": "A dark@820: Clear List is pinned at the far right, after the strip, inside the viewport",
+      "pass": true,
+      "detail": "clear 686–798 strip ends 580"
+    },
+    {
+      "name": "A dark@820: the divider sits between the strip and Clear List",
+      "pass": true,
+      "detail": "sep x 671 h 120"
+    },
+    {
+      "name": "A dark@820: Clear List is vertically centered on the squares",
+      "pass": true,
+      "detail": "Δ 0.00 px"
+    },
+    {
+      "name": "A dark@820: the title row keeps Search and the window controls inside the viewport",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A dark@820: a vertical wheel scrolls the strip sideways and rests on a square boundary (snap)",
+      "pass": true,
+      "detail": "0 → 246 (pitch 123)"
+    },
+    {
+      "name": "A dark@820: after the wheel rest every visible square is whole",
+      "pass": true,
+      "detail": "3 visible"
+    },
+    {
+      "name": "A dark@820: scrolled to the end the last square is fully visible and the left shade reads",
+      "pass": true,
+      "detail": "last right 578.0 / strip 580.0"
+    },
+    {
+      "name": "A dark@820: keyboard End reaches the eighth square fully inside the strip",
+      "pass": true,
+      "detail": "btn-q-folder"
+    },
+    {
+      "name": "B light: Idle is the neutral grey dot, static, no Zzz, label Idle",
+      "pass": true,
+      "detail": "q-status idle rgb(116, 122, 114) Idle"
+    },
+    {
+      "name": "B light: Downloading is the green dot with the slow pulse, label Downloading",
+      "pass": true,
+      "detail": "q-status downloading rgb(22, 140, 80) q-breathe 2s"
+    },
+    {
+      "name": "B light: queued work with no transfer never reads Downloading (engine state, not queue existence)",
+      "pass": true,
+      "detail": "q-status waiting Waiting · starts at 12:38"
+    },
+    {
+      "name": "B dark: Idle is the neutral grey dot, static, no Zzz, label Idle",
+      "pass": true,
+      "detail": "q-status idle rgb(119, 119, 119) Idle"
+    },
+    {
+      "name": "B dark: Downloading is the green dot with the slow pulse, label Downloading",
+      "pass": true,
+      "detail": "q-status downloading rgb(57, 185, 120) q-breathe 2s"
+    },
+    {
+      "name": "B dark: queued work with no transfer never reads Downloading (engine state, not queue existence)",
+      "pass": true,
+      "detail": "q-status waiting Waiting · starts at 12:38"
+    },
+    {
+      "name": "C: the populated view carries NO browser-integration strip",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C: the empty state keeps the integration prompt discoverable (first-run card + the empty-state link)",
+      "pass": true,
+      "detail": "card false"
+    },
+    {
+      "name": "D light: the card carries the gauge mark (24 px), a prominent speed (22 px), the limit pill and a 48 px graph",
+      "pass": true,
+      "detail": "{\"ico\":[24,24],\"speed\":\"22px\",\"state\":\"Downloading…\",\"detail\":\"526 MB left\",\"detailFits\":true,\"graphH\":48,\"limit\":22,\"limitRadius\":\"999px\"}"
+    },
+    {
+      "name": "D light: the footer names the state — Downloading… — and the detail fits without truncation",
+      "pass": true,
+      "detail": "Downloading… | 526 MB left"
+    },
+    {
+      "name": "D light: hovering the graph shows the crosshair tooltip (speed · age) and leaving clears it",
+      "pass": true,
+      "detail": "9.80 MB/s · just now"
+    },
+    {
+      "name": "D light: the idle card reads Idle at 0 B/s and dims",
+      "pass": true,
+      "detail": "{\"state\":\"Idle\",\"speed\":\"0\",\"cls\":\"net idle\"}"
+    },
+    {
+      "name": "D dark: the card carries the gauge mark (24 px), a prominent speed (22 px), the limit pill and a 48 px graph",
+      "pass": true,
+      "detail": "{\"ico\":[24,24],\"speed\":\"22px\",\"state\":\"Downloading…\",\"detail\":\"420 MB left\",\"detailFits\":true,\"graphH\":48,\"limit\":22,\"limitRadius\":\"999px\"}"
+    },
+    {
+      "name": "D dark: the footer names the state — Downloading… — and the detail fits without truncation",
+      "pass": true,
+      "detail": "Downloading… | 420 MB left"
+    },
+    {
+      "name": "D dark: hovering the graph shows the crosshair tooltip (speed · age) and leaving clears it",
+      "pass": true,
+      "detail": "12.5 MB/s · just now"
+    },
+    {
+      "name": "D dark: the idle card reads Idle at 0 B/s and dims",
+      "pass": true,
+      "detail": "{\"state\":\"Idle\",\"speed\":\"0\",\"cls\":\"net idle\"}"
+    },
+    {
+      "name": "E light: the popover opens below the square, centered, inside the viewport, in the power variant",
+      "pass": true,
+      "detail": "Δcenter 0.0 w 288"
+    },
+    {
+      "name": "E light: the square wears its open-popover state (aria-expanded + a soft tint)",
+      "pass": true,
+      "detail": "rgba(46, 52, 47, 0.043)"
+    },
+    {
+      "name": "E light: three readable rows with the state artwork (Do nothing / Shut down computer / Standby)",
+      "pass": true,
+      "detail": "[[\"Do nothing\",\"light-after-nothing.svg\"],[\"Shut down computer\",\"light-after-downloads-shutdown.svg\"],[\"Standby\",\"light-after-downloads-standby.svg\"]]"
+    },
+    {
+      "name": "E light: the selected row carries a clear tint and the checkmark",
+      "pass": true,
+      "detail": "rgb(229, 239, 231)"
+    },
+    {
+      "name": "E light: choosing Standby arms the square (amber ring + crescent artwork + tooltip) and closes the popover",
+      "pass": true,
+      "detail": "t-btn t-after-standby light-after-downloads-standby.svg"
+    },
+    {
+      "name": "E dark: the popover opens below the square, centered, inside the viewport, in the power variant",
+      "pass": true,
+      "detail": "Δcenter 0.0 w 288"
+    },
+    {
+      "name": "E dark: the square wears its open-popover state (aria-expanded + a soft tint)",
+      "pass": true,
+      "detail": "rgba(236, 236, 236, 0.043)"
+    },
+    {
+      "name": "E dark: three readable rows with the state artwork (Do nothing / Shut down computer / Standby)",
+      "pass": true,
+      "detail": "[[\"Do nothing\",\"dark-after-nothing.svg\"],[\"Shut down computer\",\"dark-after-downloads-shutdown.svg\"],[\"Standby\",\"dark-after-downloads-standby.svg\"]]"
+    },
+    {
+      "name": "E dark: the selected row carries a clear tint and the checkmark",
+      "pass": true,
+      "detail": "rgb(57, 61, 58)"
+    },
+    {
+      "name": "E dark: choosing Standby arms the square (amber ring + crescent artwork + tooltip) and closes the popover",
+      "pass": true,
+      "detail": "t-btn t-after-standby dark-after-downloads-standby.svg"
+    },
+    {
+      "name": "F light: the populated fixture — one active video, one queued archive",
+      "pass": true,
+      "detail": "[\"Nature Wonders 4K\",\"Project Sources\"]"
+    },
+    {
+      "name": "F light: the video row shows the loaded 16:9 thumbnail tile (52 × 29), size, % and the Downloading state",
+      "pass": true,
+      "detail": "[52,29]"
+    },
+    {
+      "name": "F light: the archive row wears the dedicated archive artwork and reads Waiting in queue",
+      "pass": true,
+      "detail": "archive-64.png Waiting in queue · #1"
+    },
+    {
+      "name": "F light: the active row carries the explicit green Downloading state word",
+      "pass": true,
+      "detail": "Downloading"
+    },
+    {
+      "name": "F light: the indicator reads Downloading for the active transfer",
+      "pass": true,
+      "detail": "Downloading · 1 active · 1 waiting"
+    },
+    {
+      "name": "F dark: the populated fixture — one active video, one queued archive",
+      "pass": true,
+      "detail": "[\"Nature Wonders 4K\",\"Project Sources\"]"
+    },
+    {
+      "name": "F dark: the video row shows the loaded 16:9 thumbnail tile (52 × 29), size, % and the Downloading state",
+      "pass": true,
+      "detail": "[52,29]"
+    },
+    {
+      "name": "F dark: the archive row wears the dedicated archive artwork and reads Waiting in queue",
+      "pass": true,
+      "detail": "archive-64.png Waiting in queue · #1"
+    },
+    {
+      "name": "F dark: the active row carries the explicit green Downloading state word",
+      "pass": true,
+      "detail": "Downloading"
+    },
+    {
+      "name": "F dark: the indicator reads Downloading for the active transfer",
+      "pass": true,
+      "detail": "Downloading · 1 active · 1 waiting"
+    },
+    {
+      "name": "G dark@1586: every artwork is the dark variant, the surfaces are graphite (not black/navy), the CTA keeps the concept's emerald",
+      "pass": true,
+      "detail": "rgb(43, 43, 43) linear-gradient(rgb(42, 179, 90), rgb(23"
+    },
+    {
+      "name": "G dark@1108: every artwork is the dark variant, the surfaces are graphite (not black/navy), the CTA keeps the concept's emerald",
+      "pass": true,
+      "detail": "rgb(43, 43, 43) linear-gradient(rgb(42, 179, 90), rgb(23"
+    },
+    {
+      "name": "G dark@820: every artwork is the dark variant, the surfaces are graphite (not black/navy), the CTA keeps the concept's emerald",
+      "pass": true,
+      "detail": "rgb(43, 43, 43) linear-gradient(rgb(42, 179, 90), rgb(23"
+    }
+  ]
+}

@@ -186,7 +186,9 @@ n(mainSrc.includes("ftRowArtPath(art, rowTheme())"), "the row artwork is theme-a
 n(mainSrc.includes('class="r-art${thumb ? " r-thumb" : ""}"') && mainSrc.includes('art === "video"'), "a video row shows the thumbnail tile; every other category keeps its artwork");
 n(mainSrc.includes('attributeFilter: ["data-theme"]'), "a theme flip re-points rendered rows");
 const css = fs.readFileSync(path.join(root, "app", "ui", "src", "styles.css"), "utf8");
-n(/\.r-tile \{[^}]*width: 34px;[^}]*height: 34px/.test(css), "the row tile keeps its 34 px geometry");
+n(/\.r-tile \{[^}]*width: 40px;[^}]*height: 40px/.test(css), "the row tile carries the v2.2 correction's 40 px geometry inside the 52 px column");
+n(/\.r-tile \.r-type img\.r-art \{[^}]*width: 34px; height: 34px;/.test(css), "the category artwork renders at 34 px (v2.2 correction; was 28)");
+n(/\.r-tile \.r-type img\.r-art\.r-thumb \{ width: 52px; height: 29px;/.test(css), "the video thumbnail renders 52 × 29 (16:9) in the widened column");
 n(css.includes("img.r-art"), "the artwork has its CSS sizing rule");
 n(!css.includes("var(--c)"), "the retired --c tint idiom stays retired (DECISIONS #39)");
 const mockSrc = fs.readFileSync(path.join(root, "app", "ui", "src", "mock.ts"), "utf8");

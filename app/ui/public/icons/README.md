@@ -51,9 +51,9 @@ document-style glyph — the approved concept's video tile.
 ## How the app uses them
 
 - **Download rows** render the **64 px** file-type PNG (pack README rule 4:
-  compact list rows) at 28 CSS px inside the unchanged 34 px `.r-tile`,
-  theme-aware; a **video** row renders the 16:9 thumbnail placeholder
-  (34 × 19) instead. The artwork key is `ftArtOf(category, filename)` and
+  compact list rows) at 34 CSS px inside the 40 px `.r-tile` (the 52 px tile
+  column — the v2.2 correction's tile weight), theme-aware; a **video** row
+  renders the 16:9 thumbnail placeholder (52 × 29) instead. The artwork key is `ftArtOf(category, filename)` and
   the path is `ftRowArtPath(art, theme)` in `app/ui/src/util.ts` — exported
   and contract-tested (`tools/test_toolbar_icons.cjs`, run by
   `npm run check`).

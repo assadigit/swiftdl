@@ -72,7 +72,7 @@
   --track: rgba(46, 52, 47, .08);
   --shadow-card: 0 0 0 1px var(--border), 0 1px 2px rgba(46, 52, 47, .05);
   --t-lift: rgba(46, 52, 47, .07);   /* toolbar squares' 1px rest lift (Session 03) */
-  --t-sep-ink: #A9A9A0;               /* the toolbar divider (≈2:1 on the panel, both themes) */
+  --t-sep-ink: #9C9C92;               /* the toolbar divider (≈2.4:1 on the panel, both themes) */
   /* Toolbar-refinement Session 08: the disabled content grade — the greyed-
      out step of the toolbar squares'/chip's re-cut disabled ladder. The
      app's --faint value on the white card (4.3:1): clearly a notch under
@@ -339,14 +339,19 @@ kbd {
    wheel over the strip scrolls it, and the keyboard walks it); the
    divider + end block sit outside it and never move. */
 .h-queue { --t-gap: 13px; --t-art: 44px; --t-label: 13.5px; --t-band: 34px; --t-w: 118px; --t-h: 128px; --t-radius: 12px; display: flex; align-items: center; gap: 14px; min-width: 0; padding: 6px 0 8px; position: relative; }
-.t-strip { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; padding: 4px 2px; margin: -4px -2px; }
+.t-strip { display: flex; align-items: center; flex: 0 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; padding: 4px 2px; margin: -4px -2px; scroll-snap-type: x mandatory; scroll-padding-inline: 2px; }
 .t-strip::-webkit-scrollbar { display: none; }
 /* The inner track hugs the content edge (the concept's left-aligned row,
    Clear List pinned right); its auto right margin only ever absorbs free
-   space, so an overflowing row starts at the scroll origin — never a
-   square clipped at the initial position, never an unreachable start edge
-   (which justify-content: center on the strip would cause). */
+   space, so an overflowing row starts at the scroll origin — never an
+   unreachable start edge (which justify-content: center on the strip
+   would cause). Every square is a snap point: a wheel or touchpad scroll
+   rests on a square's start edge, so a resting strip shows whole squares
+   only (main.ts fitStrip sizes the strip to a whole number of them; the
+   leftover becomes breathing room before the divider — never a partially
+   clipped square at the initial or any resting position). */
 .t-track { display: flex; align-items: center; gap: var(--t-gap); flex: none; margin-right: auto; }
+.t-strip .t-btn { scroll-snap-align: start; scroll-snap-stop: normal; }
 /* The overflow indicators: a 28 px shade over whichever edge still holds
    content beyond it (the can-l/can-r classes updateStripFade toggles on
    scroll/resize/boot), painted OVER the scrolled squares through the
@@ -491,7 +496,7 @@ kbd {
    rest (a hover tint stands in), the muted ramp and the smaller artwork.
    Session 14's semantics ride it unchanged: disabled while nothing is
    completed, the confirm dialog owns the destructive ask. */
-.t-sep { width: 1px; height: var(--t-h); background: var(--t-sep-ink); flex: none; }
+.t-sep { width: 1px; height: var(--t-h); background: var(--t-sep-ink); flex: none; margin-left: auto; }
 .t-clear {
   flex: none; width: var(--t-w); height: var(--t-h); border-radius: var(--t-radius); padding: 10px 8px 12px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px;
@@ -530,7 +535,12 @@ kbd {
    state truth — bytes still acknowledging their stop are still
    moving, so the green holds until the last acknowledgement lands. */
 .q-status { display: inline-flex; align-items: center; gap: 7px; padding-left: 8px; min-width: 0; flex: 0 1 auto; overflow: hidden; font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
-#q-text { overflow: hidden; text-overflow: ellipsis; }
+/* v2.2 correction (Session 11): the state WORD never truncates (a clipped
+   "Dow…" at narrow widths read as a defect); the richer counts after it
+   are the flexible part that ellipsizes when the room runs out. */
+#q-text { display: inline-flex; min-width: 0; overflow: hidden; }
+#q-word { flex: none; }
+#q-counts { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .q-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex: none; }
 .q-status.downloading .q-dot { background: var(--q-downloading); animation: q-breathe 2s ease-in-out infinite; }
 /* The calm ring: one soft emerald halo swells to ~6 px while it
@@ -592,6 +602,10 @@ kbd {
 .body { flex: 1; min-height: 0; display: flex; }
 .list { flex: 1; min-width: 0; overflow-y: auto; position: relative; container-type: inline-size; }
 @container (max-width: 560px) { .r-meta .m-when { display: none; } }
+/* v2.2 correction (Session 11): on a narrow list the downloaded-bytes slot
+   gives way (the % and the bar already state the progress) so the active
+   row's state word stays whole. */
+@container (max-width: 640px) { .r-meta .m-dl { display: none; } }
 
 /* Session 3 (queue-control pack, spec §4.1): ONE continuous list — the
    group headers are retired (no Active/Queued/Completed headings). The
@@ -619,7 +633,7 @@ kbd {
 .row {
   position: relative;
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) 160px 64px;
+  grid-template-columns: 52px minmax(0, 1fr) 160px 64px;
   align-items: center; column-gap: 12px; row-gap: 5px;
   height: 46px; padding: 0 20px 0 20px;
   border-bottom: 1px solid var(--border);
@@ -688,7 +702,11 @@ kbd {
    app's tile idiom (as .ftile and the download window's .tile), sized for
    the row. The live status glyph sits on its corner on a small backdrop so
    it stays legible over the family strokes. */
-.r-tile { position: relative; width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--group); box-shadow: inset 0 0 0 1px var(--border); grid-area: 1 / 1; }
+/* v2.2 correction (Session 11): the tile column widened 34 → 52 px (the
+   approved concept's tile weight) so a video row can carry a real 16:9
+   thumbnail; the square category tile grew to 40 px with 34 px artwork,
+   and the dense row heights are unchanged (the owner's list density). */
+.r-tile { position: relative; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--group); box-shadow: inset 0 0 0 1px var(--border); grid-area: 1 / 1; }
 /* Toolbar-refinement Session 02: the row tile's artwork is the pack's
    dimensional glossy folded-page PNG family (the separately tuned light/dark
    transparent exports — DECISIONS.md #39's retired --c tint idiom stays
@@ -696,11 +714,11 @@ kbd {
    28 CSS px (its paper face reads ~23 px against the old 20 px flat glyph)
    inside the unchanged 34 px tile; the live status glyph keeps its corner.
    The image is decorative — the tile carries the category title. */
-.r-tile .r-type img.r-art { display: block; width: 28px; height: 28px; -webkit-user-drag: none; user-select: none; pointer-events: none; }
+.r-tile .r-type img.r-art { display: block; width: 34px; height: 34px; -webkit-user-drag: none; user-select: none; pointer-events: none; }
 /* v2.2 correction (Session 11): the video row's 16:9 thumbnail tile — the
    landscape frame fills the tile column's width (34 × 19), a picture in
    the document glyph's place (the approved concept's video tile). */
-.r-tile .r-type img.r-art.r-thumb { width: 34px; height: 19px; border-radius: 4px; }
+.r-tile .r-type img.r-art.r-thumb { width: 52px; height: 29px; border-radius: 6px; }
 .r-tile.thumb { background: transparent; box-shadow: none; }
 .r-status { position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); box-shadow: inset 0 0 0 1px var(--border); }
 .r-status .status { width: 13px; height: 13px; }
@@ -784,6 +802,14 @@ kbd {
    paused word tinted amber so the state stays readable on the row itself. */
 .r-meta .m-state { color: var(--muted); font-weight: 500; min-width: 72px; text-align: right; }
 .r-meta .m-state.st-paused { color: var(--amber); }
+/* …and on that narrow list the fixed-width slots yield (after the base
+   rules, so the cascade holds): the size and speed slots drop their
+   minimum widths and the gap tightens, leaving the state word whole. */
+@container (max-width: 640px) { .row .r-meta { gap: 12px; } .row .r-meta .m-size, .row .r-meta .m-speed { min-width: 0; } }
+/* v2.2 correction (Session 11): the active row's explicit state word — the
+   concept's green dot + "Downloading" — closing the metadata line. */
+.r-meta .m-state.st-dl { color: var(--q-downloading); font-weight: 550; min-width: 0; text-align: left; flex: none; }
+.r-meta .m-state.st-dl::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--q-downloading); margin-right: 6px; vertical-align: 1px; }
 
 /* The row progress bar (spec §4.3, as the owner re-directed it Session 10
    — ROW-CTA-GUIDE-POLISH-SPEC §3): the striped treatment at the middle
@@ -1478,6 +1504,9 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 .menu button.danger, .menu button.danger svg.ic { color: var(--red); }
 .menu .msep { height: 1px; background: var(--border); margin: 5px 6px; }
 .menu .mtitle { padding: 6px 8px 4px; font-size: 11.5px; font-weight: 550; color: var(--muted); }
+/* The square wears a soft tint while its popover is open (aria-expanded,
+   set by showMenu/closeMenu) — the concept's active After Downloads card. */
+.t-btn[aria-expanded="true"] { background: var(--active); }
 /* v2.2 correction (Session 11): the After Downloads popover's geometry —
    the concept's ample width and padding, readable option rows with the
    larger state artwork, a titled heading and a clear selected-row tint
@@ -1485,7 +1514,7 @@ code { font: 11.5px ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospac
 .menu[data-variant="power"] { min-width: 288px; padding: 8px; }
 .menu[data-variant="power"] .mtitle { padding: 8px 10px 8px; font: 650 16px/1.2 var(--font-display); color: var(--text); }
 .menu[data-variant="power"] button { height: 44px; padding: 0 10px 0 12px; gap: 14px; border-radius: 8px; font-size: 14px; font-weight: 500; }
-.menu[data-variant="power"] button img.m-art { width: 26px; height: 26px; }
+.menu[data-variant="power"] button img.m-art { width: 28px; height: 28px; }
 .menu[data-variant="power"] button .mcheck { color: var(--text-2); }
 .menu[data-variant="power"] button .mcheck svg.ic { width: 18px; height: 18px; }
 .menu[data-variant="power"] button:has(.mcheck) { background: var(--accent-soft); color: var(--text); }

@@ -263,8 +263,8 @@
   "file_type_usage": {
     "row_artwork": {
       "size": 64,
-      "display_px": 28,
-      "selector_note": "Download rows render the 64 px PNG (pack README rule 4: compact list rows) at 28 CSS px inside the unchanged 34 px .r-tile; key = ftArtOf(category, filename) in app/ui/src/util.ts, path = ftRowArtPath(art, theme) \u2014 the video key resolves to the 16:9 thumbnail placeholder (file-types/video-thumb.svg, 34\u00d719) where every other key resolves to ftArtPath's PNG pair. Theme flips are observed on data-theme."
+      "display_px": 34,
+      "selector_note": "Download rows render the 64 px PNG (pack README rule 4: compact list rows) at 34 CSS px inside the 40 px .r-tile (the 52 px tile column, v2.2 correction); key = ftArtOf(category, filename) in app/ui/src/util.ts, path = ftRowArtPath(art, theme) \u2014 the video key resolves to the 16:9 thumbnail placeholder (file-types/video-thumb.svg, 52\u00d729) where every other key resolves to ftArtPath's PNG pair. Theme flips are observed on data-theme."
     },
     "theme_note": "light/ and dark/ are separately tuned exports (same colored face, different shadow treatment) \u2014 never an inversion."
   },

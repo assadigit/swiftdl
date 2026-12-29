@@ -8,6 +8,40 @@ Changelog.
 
 ## [Unreleased] — Toolbar refinement
 
+### Session 11 — v2.2 Visual Fidelity Correction (2026-12-29)
+
+The corrective pass: the approved populated concept (`1574.png` /
+`APPROVED-POPULATED-LIGHT.png`) is the visual source of truth; the v0.13.19
+build (Session 10's flex-squeeze, Material Symbols and title-row Clear List)
+is the implementation being corrected. UI-only (zero Rust, zero extension
+logic). Full record: `SESSION-11-REPORT.md`; decisions #120–#128 in
+`docs/swiftdl-plus/DECISIONS.md`.
+
+#### Changed
+- **Toolbar geometry (P0):** eight FIXED near-square cards — 118 × 128 px, radius 12, one step to 112 × 120 at ≤1200 px (both inside the brief's 112–124 × 120–136 band), a 13 px rhythm, a 44 px icon box (40 compact), 13.5 px labels on a fixed two-line band whose 80 px measure wraps the two-word names as the concept draws them.
+- **Responsive scrolling (P0):** when the row cannot hold all eight, the action strip scrolls horizontally on its own — the native scrollbar hidden, 28 px edge shades on the can-l/can-r classes (scroll/resize/boot), a vertical wheel over the strip scrolls it sideways, arrow keys walk it, focus recenters; the first square is flush at the initial position (the inner track's auto right margin), no square under its minimum, no application-wide scroll.
+- **Clear List (P0):** back at the toolbar row's far right behind a 1 px divider spanning the squares' height — an icon-above-label end block sharing the squares' geometry (label on their baseline), borderless at rest, vertically centered, outside the scrolling strip; semantics unchanged.
+- **Custom icon family (P0):** toolbar icons v2 — 24 theme-baked SVGs authored to the concept by `scripts/build-toolbar-icons-v2.mjs` (64-grid, 48 px optical box, stroke weights 5.5/4, round caps/joins, per-theme inks + the state colors). Start Queue = the speaker, Pause = two plain bars, Resume = a plain ring around a play, Open Folder = a filled open folder (the four silhouettes the original pack had drifted on); the popover's "Do nothing" row wears the concept's prohibit ring (`after-nothing`). The Session 10 Material Symbols vendor pack (`toolbar-icons-v1/`, its build script) is retired; `manifest.json` → v4.0.0.
+- **Activity status (P1):** Idle = the neutral grey static dot + muted "Idle" (the "Z zz" mark and its rules removed); Downloading = the green dot with the ~2 s pulse + green label; the dot shows in every bucket; the engine-state rule (`activityOf`) unchanged.
+- **Browser-integration card (P1):** gated on an empty library — never a strip over the populated list; the empty-state link and Settings → Browser keep it discoverable.
+- **Network card (P1):** a speedometer mark beside a 22 px speed; the limit as a pill (amber when active); baseline + three subtle time ticks (45/30/15 s); a hover crosshair + tooltip (speed · age, HTML element, nearest sample within 24 px); the footer names the state first ("Downloading…" / Paused / Waiting / Idle) with the counts as the detail that gives way when the card runs out of room. Data source unchanged.
+- **Download list (P1):** the tile column 34 → 52 px (square tile 40 px, artwork 34 px); video rows show a 16:9 thumbnail placeholder (`file-types/video-thumb.svg`, 52 × 29); the active row closes its metadata with a green "● Downloading"; queued rows read "Waiting in queue · #N". Dense row heights unchanged.
+- **After Downloads popover (P2):** the shared menu's `power` variant — min-width 288, 8 px padding, a 16 px heading, 44 px rows, 26 px state artwork, the selected row on the selection ground with its checkmark — anchored directly below the square and centered under it (layout boxes), clamped inside the window. Countdown safety and the set_settings-only path untouched.
+- **New Download** wears the concept's emerald pair (#2AB35A → #177D40; hover/pressed one step darker); the dialog CTA family keeps DECISIONS #77's milder pair.
+
+#### Added
+- QA tooling: `scripts/qa-session-11.mjs` (**127 objective runtime checks** + the 30-frame evidence set: geometry and scroll at 1586×992 / 1108×694 / 820×620 × both themes, the indicator, the first-run card, the Network card incl. the hover tooltip, the popover, the populated list, theme parity, 2× DPI, the scrolled-end and hover frames), `scripts/vlm-session-11.mjs` (the 15-run VLM gate against the brief's ten acceptance categories).
+- Preview knob `?rows=populated` (the concept's populated test state) and `?noupdate=1` (keeps the mock's updater banner out of long evidence captures) — preview tooling only.
+- Evidence: `qa/session-11/` (the captures, `before/` baseline frames, the before/after toolbar composites, the concept-vs-after sheet, `test-results.json`).
+
+#### Tests
+- `npm run check` (app): **PASS** — tsc + all 12 contract suites (170/170 download-dialog, 27/27 visual-a11y, the icon family at 121 assets, toolbar / open-folder / queue-activity / limiter-scheduler / after-downloads / browser-offer / filetypes), re-pinned to the corrected truth with supersession notes.
+- `npm run build` (app): **PASS**.
+- `node tools/test_extension.cjs`: **PASS**.
+- `node scripts/qa-session-11.mjs`: **PASS — 127/127**.
+- VLM gate: see `VLM-REVIEW-SESSION-11.md`.
+- Rust: untouched by construction (UI-only diff; CI runs the workspace suite on push).
+
 ### Session 09 — Regression, release readiness and handoff (2026-12-28)
 
 The final acceptance pass. **No product code changed this session** — the implementation is
