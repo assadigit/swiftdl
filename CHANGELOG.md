@@ -6,6 +6,36 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.13.19] - 2026-12-29
+
+### Changed
+- **The toolbar no longer scrolls sideways — it fits.** The eight action
+  cards now share the toolbar row as equal partners, flexing to the width
+  you give the window instead of overflowing into a horizontal scrollbar
+  with a clipped "After Downloads" label. Every card keeps its icon and
+  full label at every size the window allows, from the default down to the
+  820px minimum: the row simply steps down one compact size together
+  (slightly tighter rhythm, 24px icons, 11px labels), and one more notch at
+  the smallest sizes so even the widest label word stays inside its card on
+  every platform's fonts. The scrollbar, its edge shades and the two wide
+  "group breaks" that read as uneven gaps are gone — one uniform rhythm,
+  the same distance between every card (toolbar-refinement Session 10, the
+  owner's QA round on 0.13.18).
+- **The toolbar icons are now a standard icon pack.** The custom-drawn
+  artwork is retired in favor of Material Symbols (Rounded, filled) — the
+  same filled-glyph language the approved concept boards drew — vendored
+  from Google's Apache-2.0 set and baked with the app's own theme inks:
+  filled play/pause for the queue, the calendar-clock, the speed gauge,
+  the power symbol for After Downloads (still tinting red for Shut down
+  and amber for Standby), the open folder and the download-into-tray on
+  the emerald New Download card. Every glyph is a crisp single-path
+  vector at any size, in both themes (toolbar-refinement Session 10).
+- **Clear List moved out of the toolbar.** The whole top toolbar section is
+  now dedicated to the eight action cards; the quiet Clear List chip rides
+  the title row beside the search box instead — same look, same confirm
+  dialog, same "disabled while nothing is completed" rule, one less thing
+  squeezing the cards (toolbar-refinement Session 10).
+
 ## [0.13.18] - 2026-12-28
 
 ### Added

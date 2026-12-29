@@ -72,12 +72,6 @@
   --track: rgba(46, 52, 47, .08);
   --shadow-card: 0 0 0 1px var(--border), 0 1px 2px rgba(46, 52, 47, .05);
   --t-lift: rgba(46, 52, 47, .07);   /* toolbar squares' 1px rest lift (Session 03) */
-  /* Toolbar-refinement Session 07: the Clear List divider's ink, one notch
-     stronger than the old --border-2 rest so the 1px rule READS as a
-     divider on the panel backdrop (measured ≈2.0:1 vs the old ≈1.35:1 —
-     the VLM gate's round-1 finding, both themes). Quiet stays quiet: a
-     hairline at 2:1, never a bar. */
-  --t-sep-ink: rgba(116, 122, 114, .55);
   /* Toolbar-refinement Session 08: the disabled content grade — the greyed-
      out step of the toolbar squares'/chip's re-cut disabled ladder. The
      app's --faint value on the white card (4.3:1): clearly a notch under
@@ -85,10 +79,6 @@
      contrast and a clear disabled affordance", inactive-component text
      being exempt from the 4.5:1 minimum. */
   --t-dim-ink: #747A72;
-  /* The strip's scroll-edge shade (Session 07, continuing Session 03's
-     affordance): the mask alone is invisible when only background sits at
-     the edge — a soft inset shade guarantees the edge reads regardless. */
-  --t-edge: rgba(46, 52, 47, .16);
   --shadow-pop: 0 0 0 1px rgba(46, 52, 47, .08), 0 4px 10px rgba(46, 52, 47, .06), 0 18px 48px -8px rgba(46, 52, 47, .22);
   --kbd-bg: rgba(46, 52, 47, .05);
   --icon-acc: #789a7c;
@@ -144,15 +134,10 @@
   --track: rgba(236, 236, 236, .1);
   --shadow-card: 0 0 0 1px var(--border), 0 1px 2px rgba(0, 0, 0, .18);
   --t-lift: rgba(0, 0, 0, .32);   /* toolbar squares' 1px rest lift (Session 03) */
-  /* Session 07: the divider ink + the strip's scroll-edge shade, tuned
-     independently for dark (the same ≈2:1 divider reading on #2B2B2B, a
-     deeper edge shade for the darker backdrop). */
-  --t-sep-ink: rgba(255, 255, 255, .22);
   /* Session 08: the disabled content grade, tuned independently for dark
      (#8B8B8B on #303030 = 3.9:1, a notch under the enabled 5.5:1) — not an
      inversion of the light value. */
   --t-dim-ink: #8B8B8B;
-  --t-edge: rgba(0, 0, 0, .5);
   --shadow-pop: 0 0 0 1px rgba(236, 236, 236, .09), 0 8px 24px rgba(0, 0, 0, .45), 0 24px 64px -12px rgba(0, 0, 0, .6);
   --kbd-bg: rgba(236, 236, 236, .07);
   --icon-acc: #8fb99a;
@@ -316,90 +301,75 @@ kbd {
 }
 /* Toolbar-refinement Session 03 (MASTER-SPEC "Required final surface"):
    the header is two fixed rows — the title row (page title, the compact
-   aggregate activity chip beside it, Search, the native window controls)
-   and the toolbar row beneath it (the eight square actions in one
-   horizontally scrolling strip, Clear List separate and quieter at the
-   end). The old one-row-at-1650px and icon-only-at-960px trades are
-   retired: the strip scrolls horizontally with labels intact (the pack's
-   responsive rules supersede both), so the title row never wraps and
-   every action keeps its label, geometry and accessible name at every
-   width — the 820px window minimum included. */
+   aggregate activity chip beside it, Clear List, Search, the native window
+   controls) and the toolbar row beneath it (the eight square actions,
+   Session 10's re-cut: one uniform rhythm, no scroll). The old
+   one-row-at-1650px and icon-only-at-960px trades are retired, and with
+   them Session 03's scrolling strip: every action keeps its label,
+   geometry and accessible name at every width — the 820px window minimum
+   included — compacted by the ladder below, never scrolled. */
 .header { display: flex; flex-direction: column; min-height: 0; padding: 0 14px 0 20px; border-bottom: 1px solid var(--border); flex: none; }
 .h-top { display: flex; align-items: center; gap: 10px; min-width: 0; height: 48px; }
 .h-title { flex: 0 1 auto; display: flex; align-items: center; gap: 9px; min-width: 0; font-weight: 600; font-size: 13.5px; white-space: nowrap; }
 .h-icon { display: grid; place-items: center; color: var(--muted); }
 .h-count { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
-.h-actions { margin-left: auto; display: flex; align-items: center; gap: 4px; }
-/* The toolbar row: the strip owns the constrained-width story — it
-   scrolls, never wraps, never trades labels. Clear List lives outside it
-   so the quiet secondary stays visible at every width, after Open Folder
-   in DOM and focus order (TECHNICAL-BEHAVIOR "Responsive scrolling").
-   --t-size/--t-radius are the single geometry source for all eight
-   squares (DECISIONS: 88–92 CSS px square, radius 9–11; the label band
-   and icon box sit inside, MASTER-SPEC's 28–34 and 12–13 ranges). */
-.h-queue { --t-size: 90px; --t-radius: 10px; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 8px 0 10px; position: relative; }
-.t-strip { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; padding: 0 0 5px; overscroll-behavior-x: contain; }
-/* The scroll affordance (TECHNICAL-BEHAVIOR "use a sensible scroll
-   affordance when needed"): whichever edge still has content beyond it
-   carries a soft shade, so a constrained window shows it scrolls.
-   Session 07 (the gate's round-1 finding, measured twice): Session 03's
-   mask-image dissolve fails the initial narrow state because it dissolves
-   the clipped square's near-white surface into the near-white backdrop
-   (a measured delta of ~5/255 — invisible), and an inset box-shadow
-   paints BENEATH the scrolled content (measured: pure white to the last
-   pixel). The affordance is now an overlay shade pinned at the strip's
-   edge — painted OVER whatever sits there, background or clipped square,
-   driven by the same can-l/can-r classes through :has().
-   pointer-events: none keeps every pixel clickable: content stays
-   reachable under the shade, the honest mechanism Session 03's "mask,
-   not overlay" note was protecting. */
-.h-queue:has(.t-strip.can-l)::before {
-  content: ""; position: absolute; left: 0; top: 8px; width: 28px; height: var(--t-size);
-  pointer-events: none; background: linear-gradient(90deg, var(--t-edge), transparent);
-}
-.t-sep { position: relative; }
-.h-queue:has(.t-strip.can-r) .t-sep::before {
-  content: ""; position: absolute; right: calc(100% + 12px); top: calc(50% - var(--t-size) / 2);
-  width: 28px; height: var(--t-size); pointer-events: none;
-  background: linear-gradient(90deg, transparent, var(--t-edge));
-}
-.t-strip::-webkit-scrollbar { height: 6px; }
-.t-strip::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 10px; }
-.t-strip::-webkit-scrollbar-thumb:hover { background-color: var(--faint); }
-.t-strip::-webkit-scrollbar-track { background: transparent; }
-/* Grouping by spacing alone (DECISIONS): the two spacers widen the
-   New-Download and the queue-group boundaries — a 10px gap plus a 20px
-   spacer plus a 10px gap = the concept's ~40px group break, against the
-   10px intra-group rhythm (the Session 03 VLM round's find: the first
-   pass read as one undifferentiated row); no boxes, no dividers between
-   the eight. */
-.t-gap { width: 20px; flex: none; }
-/* The eight square actions: icon above label, one geometry for all, subtle
-   persistent surfaces — a hairline ring and a 1px lift at rest, one step
-   brighter on hover, a step lower/darker pressed, muted-but-legible
-   disabled (MASTER-SPEC state ladder). The icons are the bundled pack
-   artwork as theme-aware <img>, re-pointed on theme flips like the rows'
-   file-type art. */
+.h-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+/* The toolbar row (Session 10, the owner's QA round on v0.13.18 — the
+   horizontal scrollbar and the clipped label were the round's finds): the
+   row is dedicated to the eight squares alone (Clear List moved up to the
+   title row), and the squares FLEX — equal partners sharing the full row
+   at every supported width. One uniform --t-gap rhythm (the retired 20px
+   .t-gap group breaks read as a bug, not grouping); a 104px max-width cap
+   so a wide window centers a calm row instead of stretching it; a 56px
+   min-width floor plus overflow-x: auto as the never-reached safety net
+   (586px of row at the 820px window minimum vs the 504px floor). The
+   geometry ladder — --t-art/--t-label/--t-band — steps down together at
+   ≤1010px (measured: the Linux fallback fonts run ~15% wider than Segoe
+   UI, so the 12px default needs a ~1015px window to hold its widest
+   label word; Segoe clears it earlier and simply enjoys the headroom),
+   so the compact window gets the same eight squares one size smaller,
+   labels intact. */
+.h-queue { --t-gap: 8px; --t-art: 30px; --t-label: 12px; --t-band: 29px; --t-h: 84px; --t-radius: 10px; display: flex; align-items: center; min-width: 0; padding: 8px 0 9px; }
+.t-strip { display: flex; align-items: center; justify-content: center; gap: var(--t-gap); flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; overscroll-behavior-x: contain; }
+/* The ladder (Session 10) — the two @media rules ride AFTER .t-btn/.t-label
+   so their padding/geometry overrides win the cascade: the compact step
+   (≤1010px, the measured hold point of the widest label word on the Linux
+   fallback fonts — Segoe UI clears it with room to spare) drops the row to
+   a 6px rhythm, 24px icons, 11px labels on a 27px band, 4px square
+   padding; the floor step (≤860px, the 820px window minimum on the widest
+   fallback fonts) takes one more notch — 10px labels on a 4px rhythm, 1px
+   square padding — so even "Downloads" stays inside its square at every
+   supported width. */
+/* The eight square actions: icon above label, one geometry ladder for all,
+   subtle persistent surfaces — a hairline ring and a 1px lift at rest, one
+   step brighter on hover, a step lower/darker pressed, muted-but-legible
+   disabled (MASTER-SPEC state ladder). Session 10: the squares flex
+   (flex: 1 1 0 — equal partners sharing the row, capped at 104px, floored
+   at 56px) where they were fixed 90px; the fixed height keeps the header
+   stable across the ladder. The icons are the standard pack's artwork
+   (Material Symbols Rounded fill1, Session 10) as theme-aware <img>,
+   re-pointed on theme flips like the rows' file-type art. */
 .t-btn {
-  flex: none; width: var(--t-size); height: var(--t-size); border-radius: var(--t-radius);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0 6px;
+  flex: 1 1 0; min-width: 56px; max-width: 104px; height: var(--t-h); border-radius: var(--t-radius);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 0 6px;
   background: var(--elev); color: var(--text-2);
   box-shadow: 0 0 0 1px var(--border-2), 0 1px 2px var(--t-lift);
   transition: background .08s, box-shadow .08s, transform .05s;
 }
-/* Toolbar-refinement Session 08 (the carried Sessions 03/05 residual:
-   the authored silhouettes' internal detail sits at legibility's edge at
-   30 px): the icon box moves to 32 px — still inside MASTER-SPEC's locked
-   28–34 band, one step closer to the approved concept's icon-to-square
-   proportion (the concept's ~112 px squares carry ~44 px art ≈ 36% of the
-   square; 32/90 ≈ 36%). Content stack: 32 art + 6 gap + 29 label band =
-   67 px inside the 90 px square — verified in the Session 08 QA at every
-   width. */
-.t-art { width: 32px; height: 32px; flex: none; }
+/* The icon box (Session 10): 30px on the default ladder — the standard
+   pack's filled silhouettes read heavier than the retired outlined
+   artwork, so the box steps back from Session 08's 32px to keep the same
+   optical weight inside the flex square (30px of a ~99px square at the
+   default window ≈ the concept's icon-to-square proportion); 24px on the
+   compact ladder. Content stack: 30 art + 5 gap + 29 label band = 64px
+   inside the 84px square. */
+.t-art { width: var(--t-art); height: var(--t-art); flex: none; }
 /* Labels ride a fixed two-line band so one-line and two-line names share
    the same baseline center (MASTER-SPEC: consistent line-height and
    baseline; long labels wrap to two lines, no width expansion). */
-.t-label { max-width: 100%; min-height: 29px; display: grid; place-items: center; text-align: center; font-size: 12px; font-weight: 600; line-height: 1.2; }
+.t-label { max-width: 100%; min-height: var(--t-band); display: grid; place-items: center; text-align: center; font-size: var(--t-label); font-weight: 600; line-height: 1.2; overflow-wrap: break-word; }
+@media (max-width: 1010px) { .h-queue { --t-gap: 6px; --t-art: 24px; --t-label: 11px; --t-band: 27px; } .t-btn { padding: 0 4px; } }
+@media (max-width: 860px) { .h-queue { --t-gap: 4px; --t-label: 10px; --t-band: 25px; } .t-btn { padding: 0 1px; } }
 .t-btn:not(:disabled):hover { background: var(--hover); box-shadow: 0 0 0 1px var(--faint), 0 1px 2px var(--t-lift); }
 .t-btn:not(:disabled):active { background: var(--active); transform: translateY(1px); box-shadow: 0 0 0 1px var(--border-2), inset 0 1px 2px var(--t-lift); }
 /* Toolbar-refinement Session 08 (the Sessions 03/04 gate-carried disabled
@@ -490,20 +460,14 @@ kbd {
 :root[data-theme="dark"] .t-btn.t-after-shutdown:not(:disabled):hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--red) 65%, transparent), 0 1px 2px var(--t-lift); }
 :root[data-theme="dark"] .t-btn.t-after-standby { box-shadow: 0 0 0 1px color-mix(in srgb, var(--amber) 55%, transparent), 0 1px 2px var(--t-lift); }
 :root[data-theme="dark"] .t-btn.t-after-standby:not(:disabled):hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--amber) 65%, transparent), 0 1px 2px var(--t-lift); }
-/* Clear List — separate and quieter (DECISIONS): a small quiet chip after
-   a thin divider, outside the square set. The chip rides the same elev
-   surface as the squares (the dark-theme VLM round's find: on the flat
-   panel it vanished at a glance — quiet must stay discoverable); its
-   quietness comes from size, the muted ramp and the thin ring. Session
-   14's semantics ride it unchanged: disabled while nothing is completed,
-   the confirm dialog owns the destructive ask. */
-/* Session 07 (the VLM gate's measured finding): the strip carries a 5px
-   bottom gutter for its thin scrollbar, so the squares' optical center
-   sits 2.5px above the row's flex center — the end block rides the same
-   gutter so the divider and the chip share the SQUARES' center (measured
-   2.5px low before, dead-on after). */
-.t-end { display: flex; align-items: center; gap: 10px; flex: none; padding-bottom: 5px; }
-.t-sep { width: 1px; height: 56px; background: var(--t-sep-ink); flex: none; }
+/* Clear List — separate and quieter (DECISIONS): the small quiet chip on
+   the title row beside Search (Session 10's move — the toolbar row is the
+   squares' alone now; the divider retired with the end-cap). The chip
+   rides the same elev surface as the squares (the dark-theme VLM round's
+   find: on the flat panel it vanished at a glance — quiet must stay
+   discoverable); its quietness comes from size, the muted ramp and the
+   thin ring. Session 14's semantics ride it unchanged: disabled while
+   nothing is completed, the confirm dialog owns the destructive ask. */
 .t-clear { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px; border-radius: 9px; background: var(--elev); color: var(--muted); box-shadow: inset 0 0 0 1px var(--border-2); font-size: 12px; font-weight: 500; white-space: nowrap; transition: background .08s, color .08s; }
 .t-clear-art { width: 16px; height: 16px; flex: none; }
 .t-clear:not(:disabled):hover { background: var(--hover); color: var(--text-2); box-shadow: inset 0 0 0 1px var(--faint); }

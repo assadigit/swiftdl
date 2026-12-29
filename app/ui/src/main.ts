@@ -2775,18 +2775,13 @@ $("t-strip").addEventListener("focusin", (e) => {
   const b = target(e).closest<HTMLElement>(".t-btn");
   if (b) b.scrollIntoView({ block: "nearest", inline: "center" });
 });
-// The strip's scroll affordance: can-l/can-r fade whichever edge still has
-// content beyond it (styles.css), updated on every scroll, on resize and
-// once at boot — so a constrained window shows it scrolls, and the fade
-// clears as the strip reaches either end.
-const updateStripFade = () => {
-  const s = $("t-strip");
-  const max = s.scrollWidth - s.clientWidth - 1;
-  s.classList.toggle("can-l", s.scrollLeft > 1);
-  s.classList.toggle("can-r", s.scrollLeft < max);
-};
-$("t-strip").addEventListener("scroll", updateStripFade, { passive: true });
-addEventListener("resize", updateStripFade);
+// Toolbar-refinement Session 10: the strip's scroll affordance
+// (can-l/can-r edge shades, updated on scroll/resize/boot) is retired with
+// the scrolling composition itself — the squares flex to fit at every
+// supported width, so there is no scrolled edge to shade. The focusin
+// recentring above stays: overflow-x: auto remains as the never-reached
+// safety net below the window minimum, and a focused square still
+// recenters inside it.
 $("btn-add").onclick = $("empty-add").onclick = () => openComposer();
 $("btn-palette").onclick = () => openPalette();
 $("btn-settings").onclick = () => openSettings();
@@ -4490,10 +4485,9 @@ async function boot() {
   state.settings = s.settings;
   window.setTheme(s.settings.theme);
   // Toolbar-refinement Session 03: correct the toolbar squares' artwork to
-  // the resolved theme on cold start (see refreshToolbarArt above), and
-  // set the strip's scroll affordance for the opening width.
+  // the resolved theme on cold start (Session 10: the boot-time scroll
+  // affordance call retired with the scrolling composition).
   refreshToolbarArt();
-  updateStripFade();
   applyScale(s.settings.uiScale);
   state.pending = s.pending;
   state.version = s.version;

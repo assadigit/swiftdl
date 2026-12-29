@@ -6566,3 +6566,62 @@ minor above CARGO_PKG_VERSION at compile time — version-proof
 (8585f87). The macOS dmg and the checksums job's own final
 SHA256SUMS remain the run-5 tail; the sums I uploaded by hand mid-
 hunt are already over the current 12-asset set.
+
+### #117 — the toolbar stops scrolling: the squares flex (2026-12-29, Toolbar-refinement Session 10)
+
+The owner's QA round on v0.13.18 (2026-12-29) found the Session 03
+scrolling strip failing in practice: at the owner's everyday window the
+eight fixed 90px squares plus the 20px group spacers plus the Clear List
+end-cap demanded ~960px against ~850px of row — a styled horizontal
+scrollbar under the cards and a clipped "After Downloa…" label
+(owner's words: "there is a horizental scroll problem"). Session 10
+re-cuts the composition: the row is the squares' alone, and the squares
+FLEX — `flex: 1 1 0`, floored 56px, capped 104px, fixed 84px height —
+equal partners over one uniform 8px rhythm. A geometry ladder steps
+down at ≤1010px (6px rhythm, 24px icons, 11px labels — measured: the
+Linux fallback fonts run ~15% wider than Segoe UI, so the 12px default
+needs a ~1015px window for its widest label word) and again at ≤860px
+(10px labels, 4px rhythm) so the 820px window minimum holds every
+label inside its square on every platform's fonts. `overflow-x: auto`
+stays as the never-reached safety net; the scrollbar styling, the
+can-l/can-r edge shades and `updateStripFade` are retired. The
+SUPERSEDED pins: MASTER-SPEC's fixed 88–92px square and its
+"the strip scrolls" responsive rule, the Session 03 group spacers
+(DECISIONS "Toolbar composition"), the Session 07 overlay edge shade.
+
+### #118 — the toolbar artwork is a standard icon pack: Material Symbols Rounded (2026-12-29, Toolbar-refinement Session 10)
+
+The owner's QA round retired the pack's custom toolbar artwork ("the
+icons are very low quality and ugly, we can enjoy from an standard pack
+of icons"). The replacement is Material Symbols Rounded, fill1, 24px
+grid — vendored from google/material-design-icons (Apache-2.0, the
+license bundled with the vendored copy) at
+`assets/swiftdl-plus/toolbar-icons-v1/`, baked with the app's existing
+ink recipe per theme (the slate inks, white-on-emerald for New
+Download, the After-Downloads state red/amber as pure recolors of the
+one power glyph) — the same filled-glyph language the approved concept
+boards (01-Visual-Concepts) drew. The eleven actions map: download,
+play_arrow, pause, play_circle, calendar_clock, speed,
+power_settings_new ×3 states, bedtime (Standby — the concept's amber
+moon), folder_open, delete_sweep. The custom family's 66 toolbar PNG
+exports are removed (nothing referenced them; the SVGs serve every
+surface at 10–30 CSS px); the file-type PNG family is untouched and
+keeps the pack's own rules. manifest.json → v3.0.0 with the new
+provenance. SUPERSEDED: the pack's 02-Custom-Icons toolbar set and its
+"do not substitute icon-library glyphs" rule — the file-type rows keep
+that rule, the toolbar does not (the owner's own override).
+
+### #119 — Clear List rides the title row (2026-12-29, Toolbar-refinement Session 10)
+
+The owner's space round: "to save space, we can move clear button to
+another place and dedicate the whole top section to icon cards." Clear
+List moves from the toolbar row's end-cap (the Session 03
+divider-plus-chip) to the title row's action cluster, beside Search —
+the browser-downloads pattern. Everything else is unchanged by
+construction: the quiet chip's look (`.t-clear`), the Session 14
+semantics (completed-only, the confirm dialog owning the delete-files
+ask, disabled while nothing is completed), the Tab order (chip, then
+Search, then the squares), `refreshToolbarArt` still re-pointing its
+artwork on theme flips. The divider (`.t-sep`) and end-cap (`.t-end`)
+retire with the move. SUPERSEDED: the Session 03 "after a thin
+divider, outside the scrolling strip" placement pins.

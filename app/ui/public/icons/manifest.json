@@ -1,8 +1,8 @@
 {
-  "version": "2.1.0",
+  "version": "3.0.0",
   "project": "swiftdl-toolbar-refinement",
   "session_installed": "02",
-  "source": "docs/specs/SWIFTDL-TOOLBAR-REFINEMENT-PACK/02-Custom-Icons/ (from SWIFTDL-TOOLBAR-REFINEMENT-IMPLEMENTATION-PACK-v2.1.zip, preserved at the repository root)",
+  "source": "assets/swiftdl-plus/toolbar-icons-v1/ (Material Symbols Rounded, fill1 — vendored from google/material-design-icons, Apache-2.0); file-types unchanged from docs/specs/SWIFTDL-TOOLBAR-REFINEMENT-PACK/02-Custom-Icons/",
   "license": "Original artwork supplied by the project owner in the toolbar-refinement pack v2.1.0 for use in SwiftDL. Bundled byte-for-byte, unmodified (no re-encode, no crop, no tint, no flatten): the RGBA alpha channel, folded-corner silhouette, gloss and per-theme soft shadows are exactly as authored.",
   "verification": "tools/test_toolbar_icons.cjs re-checks on every npm run check: all 184 files present, byte-identical to the pack source, PNGs RGBA at declared sizes.",
   "file_types": {
@@ -265,224 +265,70 @@
       "display_px": 28,
       "selector_note": "Download rows render the 64 px PNG (pack README rule 4: compact list rows) at 28 CSS px inside the unchanged 34 px .r-tile; key = ftArtOf(category, filename) in app/ui/src/util.ts, path = ftArtPath(art, theme). Theme flips are observed on data-theme."
     },
-    "theme_note": "light/ and dark/ are separately tuned exports (same colored face, different shadow treatment) \u2014 never an inversion."
+    "theme_note": "light/ and dark/ are separately tuned exports (same colored face, different shadow treatment) — never an inversion."
   },
   "toolbar": {
     "new-download": {
-      "png": {
-        "256": {
-          "light": "toolbar/light/new-download.png",
-          "dark": "toolbar/dark/new-download.png"
-        },
-        "128": {
-          "light": "toolbar/light/new-download-128.png",
-          "dark": "toolbar/dark/new-download-128.png"
-        },
-        "64": {
-          "light": "toolbar/light/new-download-64.png",
-          "dark": "toolbar/dark/new-download-64.png"
-        }
-      },
       "svg": {
         "light": "toolbar/svg/light-new-download.svg",
         "dark": "toolbar/svg/dark-new-download.svg"
       }
     },
     "start-queue": {
-      "png": {
-        "256": {
-          "light": "toolbar/light/start-queue.png",
-          "dark": "toolbar/dark/start-queue.png"
-        },
-        "128": {
-          "light": "toolbar/light/start-queue-128.png",
-          "dark": "toolbar/dark/start-queue-128.png"
-        },
-        "64": {
-          "light": "toolbar/light/start-queue-64.png",
-          "dark": "toolbar/dark/start-queue-64.png"
-        }
-      },
       "svg": {
         "light": "toolbar/svg/light-start-queue.svg",
         "dark": "toolbar/svg/dark-start-queue.svg"
       }
     },
     "pause-queue": {
-      "png": {
-        "256": {
-          "light": "toolbar/light/pause-queue.png",
-          "dark": "toolbar/dark/pause-queue.png"
-        },
-        "128": {
-          "light": "toolbar/light/pause-queue-128.png",
-          "dark": "toolbar/dark/pause-queue-128.png"
-        },
-        "64": {
-          "light": "toolbar/light/pause-queue-64.png",
-          "dark": "toolbar/dark/pause-queue-64.png"
-        }
-      },
       "svg": {
         "light": "toolbar/svg/light-pause-queue.svg",
         "dark": "toolbar/svg/dark-pause-queue.svg"
       }
     },
     "resume-queue": {
-      "png": {
-        "256": {
-          "light": "toolbar/light/resume-queue.png",
-          "dark": "toolbar/dark/resume-queue.png"
-        },
-        "128": {
-          "light": "toolbar/light/resume-queue-128.png",
-          "dark": "toolbar/dark/resume-queue-128.png"
-        },
-        "64": {
-          "light": "toolbar/light/resume-queue-64.png",
-          "dark": "toolbar/dark/resume-queue-64.png"
-        }
-      },
       "svg": {
         "light": "toolbar/svg/light-resume-queue.svg",
         "dark": "toolbar/svg/dark-resume-queue.svg"
       }
     },
     "scheduler": {
-      "png": {
-        "256": {
-          "light": "toolbar/light/scheduler.png",
-          "dark": "toolbar/dark/scheduler.png"
-        },
-        "128": {
-          "light": "toolbar/light/scheduler-128.png",
-          "dark": "toolbar/dark/scheduler-128.png"
-        },
-        "64": {
-          "light": "toolbar/light/scheduler-64.png",
-          "dark": "toolbar/dark/scheduler-64.png"
-        }
-      },
       "svg": {
         "light": "toolbar/svg/light-scheduler.svg",
         "dark": "toolbar/svg/dark-scheduler.svg"
       }
     },
     "speed-limiter": {
-      "png": {
-        "256": {
-          "light": "toolbar/light/speed-limiter.png",
-          "dark": "toolbar/dark/speed-limiter.png"
-        },
-        "128": {
-          "light": "toolbar/light/speed-limiter-128.png",
-          "dark": "toolbar/dark/speed-limiter-128.png"
-        },
-        "64": {
-          "light": "toolbar/light/speed-limiter-64.png",
-          "dark": "toolbar/dark/speed-limiter-64.png"
-        }
-      },
       "svg": {
         "light": "toolbar/svg/light-speed-limiter.svg",
         "dark": "toolbar/svg/dark-speed-limiter.svg"
       }
     },
     "after-downloads-off": {
-      "png": {
-        "256": {
-          "light": "toolbar/light/after-downloads-off.png",
-          "dark": "toolbar/dark/after-downloads-off.png"
-        },
-        "128": {
-          "light": "toolbar/light/after-downloads-off-128.png",
-          "dark": "toolbar/dark/after-downloads-off-128.png"
-        },
-        "64": {
-          "light": "toolbar/light/after-downloads-off-64.png",
-          "dark": "toolbar/dark/after-downloads-off-64.png"
-        }
-      },
       "svg": {
         "light": "toolbar/svg/light-after-downloads-off.svg",
         "dark": "toolbar/svg/dark-after-downloads-off.svg"
       }
     },
     "after-downloads-shutdown": {
-      "png": {
-        "256": {
-          "light": "toolbar/light/after-downloads-shutdown.png",
-          "dark": "toolbar/dark/after-downloads-shutdown.png"
-        },
-        "128": {
-          "light": "toolbar/light/after-downloads-shutdown-128.png",
-          "dark": "toolbar/dark/after-downloads-shutdown-128.png"
-        },
-        "64": {
-          "light": "toolbar/light/after-downloads-shutdown-64.png",
-          "dark": "toolbar/dark/after-downloads-shutdown-64.png"
-        }
-      },
       "svg": {
         "light": "toolbar/svg/light-after-downloads-shutdown.svg",
         "dark": "toolbar/svg/dark-after-downloads-shutdown.svg"
       }
     },
     "after-downloads-standby": {
-      "png": {
-        "256": {
-          "light": "toolbar/light/after-downloads-standby.png",
-          "dark": "toolbar/dark/after-downloads-standby.png"
-        },
-        "128": {
-          "light": "toolbar/light/after-downloads-standby-128.png",
-          "dark": "toolbar/dark/after-downloads-standby-128.png"
-        },
-        "64": {
-          "light": "toolbar/light/after-downloads-standby-64.png",
-          "dark": "toolbar/dark/after-downloads-standby-64.png"
-        }
-      },
       "svg": {
         "light": "toolbar/svg/light-after-downloads-standby.svg",
         "dark": "toolbar/svg/dark-after-downloads-standby.svg"
       }
     },
     "open-folder": {
-      "png": {
-        "256": {
-          "light": "toolbar/light/open-folder.png",
-          "dark": "toolbar/dark/open-folder.png"
-        },
-        "128": {
-          "light": "toolbar/light/open-folder-128.png",
-          "dark": "toolbar/dark/open-folder-128.png"
-        },
-        "64": {
-          "light": "toolbar/light/open-folder-64.png",
-          "dark": "toolbar/dark/open-folder-64.png"
-        }
-      },
       "svg": {
         "light": "toolbar/svg/light-open-folder.svg",
         "dark": "toolbar/svg/dark-open-folder.svg"
       }
     },
     "clear-list": {
-      "png": {
-        "256": {
-          "light": "toolbar/light/clear-list.png",
-          "dark": "toolbar/dark/clear-list.png"
-        },
-        "128": {
-          "light": "toolbar/light/clear-list-128.png",
-          "dark": "toolbar/dark/clear-list-128.png"
-        },
-        "64": {
-          "light": "toolbar/light/clear-list-64.png",
-          "dark": "toolbar/dark/clear-list-64.png"
-        }
-      },
       "svg": {
         "light": "toolbar/svg/light-clear-list.svg",
         "dark": "toolbar/svg/dark-clear-list.svg"

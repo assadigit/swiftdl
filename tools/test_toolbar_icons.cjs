@@ -1,12 +1,21 @@
-// Toolbar-refinement Session 02 — the icon-family contract.
+// Toolbar-refinement Session 02 — the icon-family contract, re-cut by
+// Session 10 (the owner's QA round on v0.13.18 retired the custom toolbar
+// artwork for a standard pack).
 //
-// 1. The bundled asset family under app/ui/public/icons/ is complete and
+// 1a. The FILE-TYPE family under app/ui/public/icons/ is unchanged and
 //    byte-identical to the pack source (docs/specs/…/02-Custom-Icons/):
 //    96 file-type PNGs (12 categories × {512,256,128,64} × light/dark),
-//    66 toolbar PNGs (11 actions × {256,128,64} × light/dark), 22 toolbar
-//    SVGs — every PNG RGBA at its declared size (alpha survives packaging;
+//    every PNG RGBA at its declared size (alpha survives packaging;
 //    never flattened, never re-encoded).
-// 2. manifest.json agrees with the disk, row by row.
+// 1b. The TOOLBAR family is the standard icon pack vendored at
+//    assets/swiftdl-plus/toolbar-icons-v1/ (Session 10): 22 theme-baked
+//    SVGs — Material Symbols Rounded, fill1 (Google,
+//    Apache-2.0) — byte-identical to the vendored source, each carrying
+//    the pack's single-path 960-grid shape and a baked fill ink. The 66
+//    toolbar PNG exports of the retired family are gone (nothing
+//    referenced them; the SVGs serve every surface at 15–30 CSS px).
+// 2. manifest.json (v3.0.0) agrees with the disk, row by row, and
+//    carries the new provenance.
 // 3. ftArtOf/ftArtPath (util.ts) hold the mapping contract: the 7 row
 //    categories map to their pack counterparts; the five sub-artwork keys
 //    refine Documents/Other by extension only; anything uncertain falls
@@ -23,6 +32,7 @@ const ts = require(path.join(root, "app", "node_modules", "typescript"));
 const n = (ok, label) => { assert.ok(ok, label); };
 
 const PACK = path.join(root, "docs", "specs", "SWIFTDL-TOOLBAR-REFINEMENT-PACK", "02-Custom-Icons");
+const VENDOR = path.join(root, "assets", "swiftdl-plus", "toolbar-icons-v1");
 const ICONS = path.join(root, "app", "ui", "public", "icons");
 
 const FT_CATS = ["video", "music", "document", "image", "archive", "program", "spreadsheet", "presentation", "text", "data", "font", "other"];
@@ -38,7 +48,7 @@ const png = (p) => {
 
 // ---- 1 + 2: assets and manifest -------------------------------------------------
 const manifest = JSON.parse(fs.readFileSync(path.join(ICONS, "manifest.json"), "utf8"));
-assert.equal(manifest.version, "2.1.0", "manifest is the pack's v2.1.0 family");
+assert.equal(manifest.version, "3.0.0", "manifest is the v3.0.0 family (the Session 10 standard icon pack)");
 let files = 0;
 for (const cat of FT_CATS) {
   assert.ok(manifest.file_types[cat], `manifest lists ${cat}`);
@@ -57,34 +67,50 @@ for (const cat of FT_CATS) {
   }
 }
 assert.equal(manifest.file_types.music.color, "#7139D6", "music keeps its purple identity in the manifest");
+// ---- 1b: the toolbar's standard pack (Session 10) ---------------------------------
+assert.equal(manifest.version, "3.0.0", "manifest is the v3.0.0 family (the standard icon pack)");
+n(manifest.source.includes("toolbar-icons-v1") && manifest.source.includes("Material Symbols"),
+  "the manifest carries the new provenance (Material Symbols Rounded, vendored)");
+const GLYPH = {
+  "new-download": "download", "start-queue": "play_arrow", "pause-queue": "pause",
+  "resume-queue": "play_circle", "scheduler": "calendar_clock", "speed-limiter": "speed",
+  "after-downloads-off": "power_settings_new", "after-downloads-shutdown": "power_settings_new",
+  "after-downloads-standby": "bedtime", "open-folder": "folder_open", "clear-list": "delete_sweep",
+};
+const BAKED_INK = {
+  light: { "new-download": "#FFFFFF", "after-downloads-shutdown": "#DC4949", "after-downloads-standby": "#D99032", "default": "#26384E" },
+  dark: { "new-download": "#FFFFFF", "after-downloads-shutdown": "#DC4949", "after-downloads-standby": "#D99032", "default": "#E4EAF1" },
+};
 for (const act of TB_ACTIONS) {
   assert.ok(manifest.toolbar[act], `manifest lists toolbar action ${act}`);
-  for (const size of [256, 128, 64]) {
-    for (const theme of ["light", "dark"]) {
-      const rel = manifest.toolbar[act].png[String(size)][theme];
-      const p = path.join(ICONS, rel);
-      n(fs.existsSync(p), `toolbar asset exists: ${rel}`);
-      const { w, h, color } = png(p);
-      assert.deepEqual([w, h], [size, size], `${rel} is ${size}×${size}`);
-      assert.equal(color, 6, `${rel} is RGBA`);
-      n(same(p, path.join(PACK, "toolbar", theme, path.basename(rel))), `${rel} is byte-identical to the pack source`);
-      files++;
-    }
-  }
+  assert.ok(manifest.toolbar[act].svg, `manifest maps ${act}'s SVG`);
+  assert.ok(!manifest.toolbar[act].png, `${act} carries no PNG entries (the retired exports stay retired)`);
   for (const theme of ["light", "dark"]) {
     const rel = manifest.toolbar[act].svg[theme];
     const p = path.join(ICONS, rel);
     n(fs.existsSync(p), `toolbar svg exists: ${rel}`);
-    assert.ok(fs.readFileSync(p, "utf8").includes("<svg"), `${rel} is SVG`);
-    n(same(p, path.join(PACK, "toolbar", "svg", path.basename(rel))), `${rel} is byte-identical to the pack source`);
+    const body = fs.readFileSync(p, "utf8");
+    assert.ok(body.includes("<svg"), `${rel} is SVG`);
+    n(body.includes('viewBox="0 -960 960 960"'), `${rel} carries Material Symbols' 960-grid shape`);
+    const fill = /<path fill="(#[0-9A-F]{6})"/.exec(body);
+    n(fill && fill[1] === (BAKED_INK[theme][act] || BAKED_INK[theme].default),
+      `${rel} bakes the ${theme} ink (${fill && fill[1]})`);
+    n((body.match(/<path/g) || []).length === 1, `${rel} is the single-path fill1 glyph`);
+    n(same(p, path.join(VENDOR, "svg", path.basename(rel))), `${rel} is byte-identical to the vendored standard pack`);
     files++;
   }
+  n(fs.existsSync(path.join(VENDOR, "upstream", `${GLYPH[act]}.svg`)),
+    `the vendored upstream cache holds ${act}'s glyph (${GLYPH[act]})`);
 }
+n(fs.existsSync(path.join(VENDOR, "README.md")) && fs.existsSync(path.join(VENDOR, "LICENSE")),
+  "the vendored pack carries its README and the Apache-2.0 license");
+n(!fs.existsSync(path.join(ICONS, "toolbar", "light")) && !fs.existsSync(path.join(ICONS, "toolbar", "dark")),
+  "the retired toolbar PNG trees are gone from the bundle");
 // The After-Downloads state variants and Clear List are all in the family.
 for (const state of ["after-downloads-off", "after-downloads-shutdown", "after-downloads-standby", "clear-list"]) {
   n(TB_ACTIONS.includes(state), `the ${state} asset rides the family`);
 }
-assert.equal(files, 184, `exactly 184 bundled assets (found ${files})`);
+assert.equal(files, 118, `exactly 118 bundled assets (found ${files})`);
 n(fs.existsSync(path.join(ICONS, "README.md")), "the provenance note is bundled");
 
 // ---- 3: the mapping contract ----------------------------------------------------
@@ -161,7 +187,7 @@ if (fs.existsSync(dist)) {
     n(same(p, path.join(ICONS, rel)), `dist copy is byte-identical: ${rel}`);
   });
   walk(dist);
-  assert.equal(distFiles, 186, `dist carries all 184 assets + manifest.json + README.md (found ${distFiles})`);
+  assert.equal(distFiles, 120, `dist carries all 118 assets + manifest.json + README.md (found ${distFiles})`);
   console.log(`Production bundle carries all ${distFiles} icon files, byte-identical`);
 }
 

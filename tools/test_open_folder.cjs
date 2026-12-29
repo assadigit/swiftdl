@@ -28,12 +28,13 @@
 //    runtime QA and drives the fallback paths through the ?folder=
 //    knobs — without faking an OS open.
 // 6. Clear List regression matrix (DECISIONS "separate, quieter,
-//    semantically unchanged"): outside the strip in .t-end after a thin
-//    divider, after Open Folder in DOM/focus order, the quiet chip (never
-//    a ninth square), resting disabled, the same askClearCompleted
-//    semantics (no dialog by default, the Settings confirm toggle, the
-//    delete-files box, completed-only, files staying on disk), the same
-//    enablement rule, the same quiet CSS pair.
+//    semantically unchanged"): on the title row beside Search (Session
+//    10's move — the toolbar row is the squares' alone), before the strip
+//    in DOM order, the quiet chip (never a ninth square), resting
+//    disabled, the same askClearCompleted semantics (no dialog by
+//    default, the Settings confirm toggle, the delete-files box,
+//    completed-only, files staying on disk), the same enablement rule,
+//    the same quiet CSS pair.
 const fs = require("fs"), path = require("path"), assert = require("assert");
 const root = path.join(__dirname, "..");
 const n = (ok, label) => { assert.ok(ok, label); };
@@ -91,15 +92,14 @@ n(rs.includes("fn ensure_download_dir_names_the_folder_in_an_honest_error()"),
 n(api.includes("open_default_folder: [void, void];"),
   "api.ts types the command with NO argument (no UI-supplied path exists to inject)");
 const stripStart = html.indexOf('id="t-strip"');
-const tEndAt = html.indexOf('<div class="t-end">');
-const strip = html.slice(stripStart, tEndAt);
+const strip = html.slice(stripStart, html.indexOf("</div>", stripStart));
 n(strip.includes('id="btn-q-folder"') && !strip.includes('id="btn-q-folder" disabled'),
   "the eighth square ships enabled (Session 03's honest-disabled interim superseded by the command's arrival)");
 const folderChunk = strip.slice(strip.indexOf('id="btn-q-folder"'), strip.indexOf("</button>", strip.indexOf('id="btn-q-folder"')));
 n(folderChunk.includes('title="Open the default download folder"') && folderChunk.includes('aria-label="Open the default download folder"'),
   "the resting markup carries the neutral tooltip = accessible name (the first settings payload confirms/replaces it)");
 n(folderChunk.includes('data-art="open-folder"') && folderChunk.includes("icons/toolbar/svg/light-open-folder.svg"),
-  "the pack's open-folder artwork rides unchanged (theme-aware through refreshToolbarArt)");
+  "the standard pack's open-folder artwork rides unchanged (theme-aware through refreshToolbarArt)");
 n(strip.indexOf('id="btn-q-folder"') > strip.indexOf('id="btn-q-after"'),
   "Open Folder stays the eighth and last square");
 
@@ -132,10 +132,10 @@ n(!/window\.open\(/.test(mockSrc.slice(mockSrc.indexOf("open_default_folder: () 
 
 // ---- 6: Clear List regression matrix ----------------------------------------------
 const clearAt = html.indexOf('id="btn-q-clear"');
-n(clearAt > tEndAt, "Clear List sits in .t-end, outside the scrolling strip");
-n(tEndAt > stripStart + strip.indexOf('id="btn-q-folder"'),
-  "Clear List follows Open Folder in DOM order (natural Tab order: the last square, then the quiet chip)");
-n(html.slice(tEndAt, clearAt + 200).includes('class="t-sep"'), "the thin divider still separates Clear List from the square set");
+n(clearAt > -1 && clearAt < stripStart, "Clear List sits on the title row, before the strip (Session 10's move)");
+n(clearAt > html.indexOf('class="h-actions"') && clearAt < html.indexOf('id="h-search"'),
+  "Clear List rides the title row's action cluster beside Search (natural Tab order: the chip, then Search, then the squares)");
+n(!html.includes('class="t-sep"') && !html.includes('class="t-end"'), "the retired divider and end-cap are gone with the move");
 const clearChunk = html.slice(html.lastIndexOf("<button", clearAt), html.indexOf("</button>", clearAt));
 n(clearChunk.includes('class="t-clear"') && !clearChunk.includes("t-btn"), "still the quiet chip, never a ninth square");
 n(clearChunk.includes('disabled'), "still rests disabled (enablement derives from the completed set)");
@@ -159,8 +159,8 @@ n(mainSrc.includes('$("del-files").checked') && mainSrc.includes("dlg.showModal(
   "the Settings confirm path still owns the delete-files box and the dialog");
 // The quiet CSS pair, unchanged.
 n(/\.t-clear \{[^}]*background: var\(--elev\);[^}]*color: var\(--muted\);/s.test(css), "the quiet chip keeps its elev surface + muted text");
-n(/\.t-end \{[^}]*flex: none;/s.test(css), "Clear List stays pinned outside the strip at every width");
+n(!/\.t-end \{/.test(css) && !/\.t-sep \{/.test(css), "Clear List stays clear of the strip at every width (the end-cap retired with Session 10's move to the title row)");
 n(/@media \(prefers-reduced-motion: reduce\) \{ \.t-btn, \.t-clear \{ transition: none; \}/.test(css),
   "the quiet chip keeps the reduced-motion rest");
 
-console.log("Open Folder contract holds: the eighth square rides its own guarded open_default_folder command (configured dir, lazy create, honest errors, the validated opener path, nothing to inject), the state-carrying tooltip, the preview mirror with its QA knobs, and Clear List unchanged — separate, quieter, after Open Folder in focus order");
+console.log("Open Folder contract holds: the eighth square rides its own guarded open_default_folder command (configured dir, lazy create, honest errors, the validated opener path, nothing to inject), the state-carrying tooltip, the preview mirror with its QA knobs, and Clear List unchanged — separate, quieter, on the title row beside Search (Session 10's move)");
