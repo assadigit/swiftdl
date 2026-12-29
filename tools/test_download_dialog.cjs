@@ -968,7 +968,7 @@ console.log("Upstream mirror pack A holds (Session 21 §22: context-menu and \"a
   // mock UI shows the banner. The owner's second report §8: the mock's app
   // version became the REAL one (tauri.conf.json's, preview marker kept) —
   // the pin retired to the new truth, the update fixture re-based above it.
-  assert.ok(mock23.includes('version: "0.13.20 (preview)"'), "the mock's app version must read the real tauri.conf.json version with the preview marker (§8)");
+  assert.ok(mock23.includes('version: "0.13.21 (preview)"'), "the mock's app version must read the real tauri.conf.json version with the preview marker (§8)");
   assert.ok(mock23.includes('version: "0.14.0"'), "the mock's update version must read 0.14.0 — above the app version (Session 23's intent)");
   assert.ok(mock23.includes('"uptodate"') && mock23.includes('"updateerr"'), "the mock must drive the manual check's up-to-date and error outcomes (Session 23)");
   assert.ok(!mock23.includes("harshsinghsv"), "the mock must never point at the original repo (Session 23)");
@@ -1137,16 +1137,18 @@ console.log("Session 25 owner batch holds (§24: the About panel's fork button r
   assert.ok(mts18.includes('label: "Start queue"') && mts18.includes('label: "Pause queue"') && mts18.includes('label: "Resume queue"'),
     "the command palette must expose the three queue commands (spec §9)");
   assert.ok(/listen\("settings"[\s\S]{0,400}render\(\)/.test(mts18), "a settings event (the hold changes) must re-derive the toolbar");
-  // (f) The responsive contract, post-v2.2 correction (Session 11; the
-  //     Session 10 flex-and-squeeze re-cut superseded): the two fixed rows
-  //     never wrap; the squares keep the concept's fixed near-square
-  //     geometry and the STRIP scrolls when the row runs out of room (the
-  //     geometry detail lives in tools/test_toolbar.cjs).
+  // (f) The responsive contract, post-Session 12 (the owner's one-sitting
+  //     directive; the v2.2 fixed squares + scroll-first rule and the
+  //     Session 10 flex-and-squeeze re-cut both superseded): the two fixed
+  //     rows never wrap; the nine tiles FLEX across the row between an
+  //     80 px floor and a 124 px ceiling so every action is visible at
+  //     once at the default window, and the STRIP scrolls only below the
+  //     floor (the geometry detail lives in tools/test_toolbar.cjs).
   assert.ok(/\.header \{ display: flex; flex-direction: column;/.test(css18), "the header is two fixed rows (never clip, never wrap)");
-  assert.ok(/\.h-queue \{ --t-gap: 13px; --t-art: 44px; --t-label: 13\.5px; --t-band: 34px; --t-w: 118px; --t-h: 128px; --t-radius: 12px;/.test(css18), "the toolbar row carries the squares' one geometry triple (v2.2 correction: 118 × 128, r 12)");
+  assert.ok(/\.h-queue \{ --t-gap: 8px; --t-art: 30px; --t-label: 11\.5px; --t-band: 29px;[^}]*--t-floor: 80px; --t-max: 124px; --t-radius: 10px;/.test(css18), "the toolbar row carries the tiles' ladder and bounds (Session 12: 80–124 px flex tiles, 30 px icons, 11.5 px labels)");
   assert.ok(!/@media \(min-width: 1650px\)/.test(css18) && !/@media \(max-width: 960px\)/.test(css18),
     "the superseded single-row and icon-only trades are retired (labels intact at every width)");
-  assert.ok(/\.t-strip \{[^}]*overflow-x: auto;/.test(css18), "the strip is the scrolling action area (v2.2 correction: the squares never shrink below their minimum)");
+  assert.ok(/\.t-strip \{[^}]*overflow-x: auto;/.test(css18) && /\.t-btn \{\s*flex: 1 1 0; min-width: var\(--t-floor\); max-width: var\(--t-max\);/.test(css18), "the strip is the scrolling fallback area and the tiles flex between the floor and the ceiling (Session 12: was: 'the squares never shrink below their minimum')");
   // v2.2 correction (Session 11): the status line still gives way when the room
   // runs out — but the COUNTS ellipsize while the state word stays whole
   // (a clipped "Dow…" at narrow widths read as a defect).
@@ -1172,10 +1174,10 @@ console.log("Session 25 owner batch holds (§24: the About panel's fork button r
   assert.ok(!css18.includes("q-pulse"), "the transition dot pulse is retired (Session 04: the dot follows the pure four-state bucket; the honest transition words ride the text alone)");
   assert.ok(/opacity: \.55/.test(css18), "disabled commands must stay discoverable (not fainter than .55)");
   assert.ok(css18.includes(".sr-only {"), "the live region's visually-hidden utility must exist");
-  // v2.2 correction (Session 11): Clear List is back at the toolbar row's
-  // far right behind the divider (the Session 10 title-row move superseded).
-  assert.ok(css18.includes(".t-sep {") && !css18.includes(".t-end {"),
-    "the divider is back beside Clear List's end block (v2.2 correction; was: 'the retired divider and end-cap are gone')");
+  // Session 12: Clear List is a regular tile inside the strip — the
+  // divider and the end block are retired (DECISIONS #129).
+  assert.ok(!css18.includes(".t-sep {") && !css18.includes(".t-end {") && !css18.includes("--t-sep-ink"),
+    "no divider, no end block, no divider ink (Session 12; was: 'the divider is back beside Clear List's end block')");
 }
 console.log("Session 2+8 queue toolbar holds (§18, geometry superseded by Session 03, re-cut by Session 10 and corrected by the v2.2 pass, chip internals superseded by Session 04: New download + Start/Pause/Resume as fixed near-square actions after the title row, the strip scrolling when the row runs out of room, the four-state status chip beside the title, status ellipsis, enabled text-2, enablement from the authoritative queueView, emerald/amber/slate/grey-dot four-state marks with counts (the Zzz mark retired by the v2.2 correction), the polite state-word live region, the retired header bulk buttons, palette sync, no Stop queue)");
 

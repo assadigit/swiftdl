@@ -72,7 +72,6 @@
   --track: rgba(46, 52, 47, .08);
   --shadow-card: 0 0 0 1px var(--border), 0 1px 2px rgba(46, 52, 47, .05);
   --t-lift: rgba(46, 52, 47, .07);   /* toolbar squares' 1px rest lift (Session 03) */
-  --t-sep-ink: #9C9C92;               /* the toolbar divider (≈2.4:1 on the panel, both themes) */
   /* Toolbar-refinement Session 08: the disabled content grade — the greyed-
      out step of the toolbar squares'/chip's re-cut disabled ladder. The
      app's --faint value on the white card (4.3:1): clearly a notch under
@@ -135,7 +134,6 @@
   --track: rgba(236, 236, 236, .1);
   --shadow-card: 0 0 0 1px var(--border), 0 1px 2px rgba(0, 0, 0, .18);
   --t-lift: rgba(0, 0, 0, .32);   /* toolbar squares' 1px rest lift (Session 03) */
-  --t-sep-ink: #6A6A6A;
   /* Session 08: the disabled content grade, tuned independently for dark
      (#8B8B8B on #303030 = 3.9:1, a notch under the enabled 5.5:1) — not an
      inversion of the light value. */
@@ -332,71 +330,82 @@ kbd {
 .h-icon { display: grid; place-items: center; color: var(--muted); }
 .h-count { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
 .h-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-/* The toolbar row. --t-w/--t-h are the one geometry pair every square and
-   the Clear List block read; --t-gap is the one rhythm (the concept's
-   uniform 12–14 px). The strip is the scrolling action area (the native
-   scrollbar hidden — the edge shades below are the overflow indicator, a
-   wheel over the strip scrolls it, and the keyboard walks it); the
-   divider + end block sit outside it and never move. */
-.h-queue { --t-gap: 13px; --t-art: 44px; --t-label: 13.5px; --t-band: 34px; --t-w: 118px; --t-h: 128px; --t-radius: 12px; display: flex; align-items: center; gap: 14px; min-width: 0; padding: 6px 0 8px; position: relative; }
-.t-strip { display: flex; align-items: center; flex: 0 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; padding: 4px 2px; margin: -4px -2px; scroll-snap-type: x mandatory; scroll-padding-inline: 2px; }
+/* The toolbar row (toolbar-refinement Session 12 — the owner's "one-sitting"
+   directive: every action visible at once at the everyday window, no
+   sliding). Nine tiles — the eight actions plus Clear List as a regular
+   tile — FLEX across the row between a floor and a ceiling instead of
+   scrolling: each tile takes an equal share of the row (flex: 1 1 0), never
+   narrower than --t-floor (below which the row genuinely cannot hold nine
+   and the strip falls back to scrolling) and never wider than --t-max (so a
+   very wide window does not inflate the header). The icon/label/padding
+   ladder rides three window steps that keep the icon at ≈35 % of the tile
+   (the concept's icon-to-square proportion). --t-gap is the one rhythm. */
+.h-queue { --t-gap: 8px; --t-art: 30px; --t-label: 11.5px; --t-band: 29px; --t-pad: 8px 5px 10px; --t-stack: 6px; --t-floor: 80px; --t-max: 124px; --t-radius: 10px; display: flex; align-items: center; min-width: 0; padding: 6px 0 8px; position: relative; }
+.t-strip { display: flex; align-items: center; flex: 0 1 auto; width: 100%; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; padding: 4px 2px; margin: -4px -2px; scroll-snap-type: x mandatory; scroll-padding-inline: 2px; }
 .t-strip::-webkit-scrollbar { display: none; }
-/* The inner track hugs the content edge (the concept's left-aligned row,
-   Clear List pinned right); its auto right margin only ever absorbs free
-   space, so an overflowing row starts at the scroll origin — never an
-   unreachable start edge (which justify-content: center on the strip
-   would cause). Every square is a snap point: a wheel or touchpad scroll
-   rests on a square's start edge, so a resting strip shows whole squares
-   only (main.ts fitStrip sizes the strip to a whole number of them; the
-   leftover becomes breathing room before the divider — never a partially
-   clipped square at the initial or any resting position). */
-.t-track { display: flex; align-items: center; gap: var(--t-gap); flex: none; margin-right: auto; }
+/* The strip's basis is the full row (width: 100 %, no grow): fitStrip in
+   main.ts can shrink it to a whole number of floor tiles in the fallback
+   and the leftover becomes the chevron's gutter; otherwise it fills the
+   row. The track fills the strip (flex: 1 1 0 with a min-content floor: its
+   basis is zero — never the labels' unwrapped max-content, which would
+   hold every tile at "Speed Limiter"'s width and overflow the row — and
+   its floor is the nine tiles' own 80 px minimum, so it takes exactly the
+   strip's width and overflows only when nine floor tiles genuinely do not
+   fit) and centres its tiles when the ceiling leaves free space at very
+   wide windows. Below the floor the track is wider than the strip, every
+   tile resting at the floor: the strip scrolls and each tile is a snap
+   point, so a resting strip shows whole tiles. */
+.t-track { display: flex; align-items: center; gap: var(--t-gap); flex: 1 1 0; min-width: min-content; justify-content: center; }
 .t-strip .t-btn { scroll-snap-align: start; scroll-snap-stop: normal; }
-/* The left edge shade over squares still beyond the strip's start (the
-   can-l class); the right edge carries the chevron indicator below. */
+/* The left edge shade over tiles still beyond the strip's start (the can-l
+   class); the right edge carries the chevron indicator below. */
 .h-queue:has(.t-strip.can-l)::before {
-  content: ""; position: absolute; left: -20px; top: 6px; width: 32px; height: calc(var(--t-h) + 8px); z-index: 1;
+  content: ""; position: absolute; left: -20px; top: 6px; width: 32px; height: 100px; z-index: 1;
   pointer-events: none; background: linear-gradient(90deg, var(--panel), transparent);
 }
-.t-sep { position: relative; }
-/* The overflow indicators (v2.2 correction, Session 11 — the VLM gate's
-   round-2 finding: with whole-square fitting the edge shade can land on
-   empty breathing room): a small chevron pill over the strip's edge that
-   still holds squares beyond it, one square per click. Shown through the
-   same can-l/can-r classes; positioned by fitStrip/updateStripFade. */
+/* The overflow indicators — the fallback below the floor only (Session 11
+   introduced them for the scrolling strip; Session 12 keeps them for the
+   widths where nine tiles cannot fit): a small chevron pill over the
+   strip's edge that still holds tiles beyond it, one tile per click. Shown
+   through the same can-l/can-r classes; positioned by placeChevrons. */
 .t-next { position: absolute; z-index: 2; top: 50%; transform: translateY(-50%); display: none; place-items: center; width: 26px; height: 56px; border-radius: 999px; background: var(--elev); color: var(--text-2); box-shadow: 0 0 0 1px var(--border-2), 0 2px 8px var(--t-lift); transition: background .08s, color .08s; }
 .t-next svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .t-next:hover { background: var(--hover); color: var(--text); }
 .t-next:active { background: var(--active); }
 .h-queue:has(.t-strip.can-l) .t-next-l { display: grid; }
 .h-queue:has(.t-strip.can-r) .t-next-r { display: grid; }
-/* The eight square actions: icon above label, one geometry pair for all,
-   subtle persistent surfaces — a hairline ring and a 1px lift at rest, one
-   step brighter on hover, a step lower/darker pressed, muted-but-legible
-   disabled (MASTER-SPEC state ladder). The squares are FIXED-size (flex:
-   none): the strip scrolls rather than compressing them. */
+/* The nine tiles (the eight actions and Clear List): icon above label, one
+   geometry rule for all, subtle persistent surfaces — a hairline ring and a
+   1px lift at rest, one step brighter on hover, a step lower/darker
+   pressed, muted-but-legible disabled (MASTER-SPEC state ladder). Each tile
+   is an equal flex share of the row bounded by the floor and the ceiling;
+   the portrait ratio (13:14) keeps the approved concept's near-square /
+   portrait character at every share. */
 .t-btn {
-  flex: none; width: var(--t-w); height: var(--t-h); border-radius: var(--t-radius);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; padding: 10px 8px 12px;
+  flex: 1 1 0; min-width: var(--t-floor); max-width: var(--t-max); aspect-ratio: 13 / 14; border-radius: var(--t-radius);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--t-stack); padding: var(--t-pad);
   background: var(--elev); color: var(--text-2);
   box-shadow: 0 0 0 1px var(--border-2), 0 1px 2px var(--t-lift);
   transition: background .08s, box-shadow .08s, transform .05s;
 }
-/* The icon box: 44 px of the 118 px square (≈37 % — the concept's
-   icon-to-square proportion), 40 px on the compact step. Content stack:
-   44 art + 9 gap + 33 label band = 86 px inside the 128 px square. */
+/* The icon box: ≈35 % of the tile width at every step (30 px on the
+   everyday 86 px tile, 38 px on the mid step, 44 px on the 124 px ceiling
+   — the concept's icon-to-square proportion). */
 .t-art { width: var(--t-art); height: var(--t-art); flex: none; }
-/* Labels ride a fixed two-line band (33 px = two 13 px lines) so one-line
-   and two-line names share the same centered block (MASTER-SPEC:
-   consistent line-height and baseline). The label's own max-width is the
-   concept's narrow measure — the two-word names wrap to two lines
-   (New / Download, Start / Queue …) exactly as the approved concept
-   draws them; Scheduler and Clear List stay one line. */
-.t-label { max-width: 80px; min-height: var(--t-band); display: grid; place-items: center; text-align: center; font-size: var(--t-label); font-weight: 600; line-height: 1.27; overflow-wrap: break-word; }
-/* The compact step (≤1200 px windows): one notch down inside the approved
-   band — 112 × 120 squares, 40 px icons, 12.5 px labels. Below this the
-   squares never shrink further; the strip scrolls. */
-@media (max-width: 1200px) { .h-queue { --t-gap: 11px; --t-art: 40px; --t-label: 13px; --t-band: 33px; --t-w: 116px; --t-h: 124px; } .h-queue:has(.t-strip.can-l)::before { top: 6px; } .t-label { max-width: 76px; } }
+/* Labels ride a fixed two-line band (two lines of the step's size) so
+   one-line and two-line names share the same centered block (MASTER-SPEC:
+   consistent line-height and baseline). The label fills the tile's inner
+   width and wraps — the two-word names break to two lines (New / Download,
+   After / Downloads …) as the approved concept draws them; Scheduler and
+   Clear List stay one line. */
+.t-label { max-width: 100%; min-height: var(--t-band); display: grid; place-items: center; text-align: center; font-size: var(--t-label); font-weight: 600; line-height: 1.26; overflow-wrap: break-word; }
+/* The mid step (1201–1500 px windows): tiles ≈94–124 px wide, 36 px icons,
+   12.5 px labels. */
+@media (min-width: 1201px) { .h-queue { --t-gap: 10px; --t-art: 36px; --t-label: 12.5px; --t-band: 31px; --t-pad: 9px 7px 11px; --t-stack: 7px; --t-radius: 11px; } }
+/* The wide step (≥1501 px windows): tiles at the 124 px ceiling, 44 px
+   icons, 13.5 px labels — the v2.2 concept's proportions on its own
+   1586-wide reference frame. */
+@media (min-width: 1501px) { .h-queue { --t-gap: 12px; --t-art: 44px; --t-label: 13.5px; --t-band: 34px; --t-pad: 10px 8px 12px; --t-stack: 9px; --t-radius: 12px; } }
 .t-btn:not(:disabled):hover { background: var(--hover); box-shadow: 0 0 0 1px var(--faint), 0 1px 2px var(--t-lift); }
 .t-btn:not(:disabled):active { background: var(--active); transform: translateY(1px); box-shadow: 0 0 0 1px var(--border-2), inset 0 1px 2px var(--t-lift); }
 /* Toolbar-refinement Session 08 (the Sessions 03/04 gate-carried disabled
@@ -491,32 +500,15 @@ kbd {
 :root[data-theme="dark"] .t-btn.t-after-shutdown:not(:disabled):hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--red) 65%, transparent), 0 1px 2px var(--t-lift); }
 :root[data-theme="dark"] .t-btn.t-after-standby { box-shadow: 0 0 0 1px color-mix(in srgb, var(--amber) 55%, transparent), 0 1px 2px var(--t-lift); }
 :root[data-theme="dark"] .t-btn.t-after-standby:not(:disabled):hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--amber) 65%, transparent), 0 1px 2px var(--t-lift); }
-/* Clear List — separate and quieter (DECISIONS): the concept's end block
-   at the far right of the toolbar row — a borderless icon-above-label
-   button in its own reserved area behind a vertical divider, vertically
-   centered on the squares (v2.2 correction, Session 11). It shares the
-   squares' geometry pair for its height and the label band, so its label
-   sits on the squares' baseline; its quietness is the missing card at
-   rest (a hover tint stands in), the muted ramp and the smaller artwork.
-   Session 14's semantics ride it unchanged: disabled while nothing is
-   completed, the confirm dialog owns the destructive ask. */
-.t-sep { width: 1px; height: var(--t-h); background: var(--t-sep-ink); flex: none; margin-left: auto; }
-.t-clear {
-  flex: none; width: var(--t-w); height: var(--t-h); border-radius: var(--t-radius); padding: 10px 8px 12px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px;
-  background: transparent; color: var(--text-2);
-  transition: background .08s, color .08s;
-}
-.t-clear-art { width: 32px; height: 32px; flex: none; }
-.t-clear:not(:disabled):hover { background: var(--hover); color: var(--text); }
-.t-clear:not(:disabled):active { background: var(--active); color: var(--text); }
-.t-clear:focus-visible { outline-offset: 2px; }
-/* The disabled ladder rides the squares' (Session 08's re-cut): the block
-   stays in place, only its content dims — the art to .5, the label to
-   --t-dim-ink. */
-.t-clear:disabled { color: var(--t-dim-ink); }
-.t-clear:disabled .t-clear-art { opacity: .5; }
-.t-clear:disabled:hover { background: transparent; }
+/* Clear List — a regular tile (toolbar-refinement Session 12, the owner's
+   choice: "make clear list a button like others"). It rides the nine-tile
+   rule above unchanged — same flex share, same surface, same disabled
+   ladder — and sits last in the strip after Open Folder; the divider and
+   the end block the v2.2 concept drew at the row's far right are retired
+   (DECISIONS #129 supersedes #122). Session 14's semantics ride it
+   unchanged: disabled while nothing is completed, the confirm dialog owns
+   the destructive ask. The class remains the styling hook for its
+   artwork re-pointing and the reduced-motion rule. */
 @media (prefers-reduced-motion: reduce) { .t-btn, .t-clear { transition: none; } .t-btn:not(:disabled):active { transform: none; } }
 /* The aggregate status (spec §3.2): one quiet line — a state mark and the
    word, then the counts. The line is the flexible piece of the group:

@@ -38,23 +38,27 @@ const nn = (ok, label) => { n(ok, label); pass++; };
 nn(/\.t-btn:disabled \{ color: var\(--t-dim-ink\); box-shadow: 0 0 0 1px var\(--border-2\); \}/.test(css),
   "§1 disabled squares: present card (ring, no lift) — never a ghost square");
 nn(/\.t-btn:disabled \.t-art \{ opacity: \.5; \}/.test(css), "§1 disabled squares: the art dims (.5)");
-nn(/\.t-clear:disabled \{ color: var\(--t-dim-ink\); \}/.test(css), "§1 the disabled chip reads the same grade");
-nn(/\.t-clear:disabled \.t-clear-art \{ opacity: \.5; \}/.test(css), "§1 the disabled chip's art dims (.5)");
+// Session 12: Clear List is a regular .t-btn tile, so it reads the §1
+// ladder through the tile rule itself (the separate .t-clear:disabled pair
+// is retired with the v2.2 end block).
+nn(!/\.t-clear:disabled \{/.test(css), "§1 the separate disabled Clear List pair is retired — the tile rule carries it (Session 12)");
 nn(css.includes("--t-dim-ink: #747A72;") && css.includes("--t-dim-ink: #8B8B8B;"),
   "§1 --t-dim-ink is tuned per theme (light #747A72 = 4.3:1, dark #8B8B8B = 3.9:1 — not an inversion)");
-nn(!/\.t-btn:disabled \{[^}]*opacity/.test(css) && !/\.t-clear:disabled \{[^}]*opacity/.test(css),
+nn(!/\.t-btn:disabled \{[^}]*opacity/.test(css),
   "§1 the whole-element disabled opacity is retired (the card never dissolves into the panel)");
 nn(!/\.t-btn:disabled:hover \{[^}]*--hover/.test(css), "§1 disabled stays inert on hover (no surface step)");
 
-// ---- §2 the icon ladder's default step (v2.2 correction; the Session 10 30/24
-//      px steps superseded by the concept's ~37% icon proportion) ------------
-nn(/\.t-art \{ width: var\(--t-art\); height: var\(--t-art\); flex: none; \}/.test(css) && css.includes("--t-art: 44px;"),
-  "§2 the icon box rides the ladder var (44 px default — the concept's icon proportion on the 118 px square)");
-nn(css.includes("--t-art: 40px;"), "§2 the ≤1200px compact step carries the icon box to 40 px");
-nn((html.match(/class="t-art"[^>]*width="44" height="44"/g) || []).length === 8,
-  "§2 all eight squares carry the 44 px HTML attrs (no attribute/style drift)");
-nn(/\.t-label \{[^}]*min-height: var\(--t-band\);/s.test(css) && css.includes("--t-band: 34px;"),
-  "§2 the two-line label band holds (44 art + 9 gap + 34 label = 87 < 128)");
+// ---- §2 the icon ladder (Session 12: the tiles flex 80–124 px wide, the icon
+//      box stays ≈35 % of the tile on three window steps — 30 px on the
+//      everyday 86 px tile, 36 px mid, 44 px on the 124 px ceiling; the v2.2
+//      fixed 44/40 px steps and the Session 10 30/24 px steps superseded) ----
+nn(/\.t-art \{ width: var\(--t-art\); height: var\(--t-art\); flex: none; \}/.test(css) && css.includes("--t-art: 30px;"),
+  "§2 the icon box rides the ladder var (30 px everyday — ≈35 % of the 86 px tile, the concept's icon proportion)");
+nn(css.includes("--t-art: 36px;") && css.includes("--t-art: 44px;"), "§2 the mid and wide steps carry the icon box to 36 px and 44 px");
+nn((html.match(/class="t-art"[^>]*width="44" height="44"/g) || []).length === 9,
+  "§2 all nine tiles carry the 44 px HTML attrs (the CSS var sizes them; no attribute/style drift)");
+nn(/\.t-label \{[^}]*min-height: var\(--t-band\);/s.test(css) && css.includes("--t-band: 29px;") && css.includes("--t-band: 34px;"),
+  "§2 the two-line label band holds per step (everyday 30 art + 6 gap + 29 label = 65 < 93; wide 44 + 9 + 34 = 87 < 133.5)");
 
 // ---- §3 the dark armed-ring margin ------------------------------------------------
 // The measured dark-only step: amber/red 45→55, slate 60→70 (hover +10 the
@@ -118,4 +122,4 @@ nn(mockSrc.includes("get(\"queue\")") && mockSrc.includes("get(\"limit\")") && m
   "§6 the knobs live where they belong (mock.ts, the boot-payload pattern)");
 
 console.log(`${pass}/${pass} Session 08 visual-refinement/a11y contract asserts pass`);
-console.log("Session 08 visual-refinement/a11y contract holds (v2.2-corrected): the re-cut disabled ladder, the icon ladder's 44px default step (40px compact), the dark ring margin, the toast wrap, the motion/focus guards, and the concept-values sweep");
+console.log("Session 08 visual-refinement/a11y contract holds (Session 12): the re-cut disabled ladder (Clear List rides the tile rule), the icon ladder's 30/36/44 px window steps, the dark ring margin, the toast wrap, the motion/focus guards, and the concept-values sweep");

@@ -193,28 +193,32 @@
               <img class="t-art" data-art="open-folder" src="icons/toolbar/svg/light-open-folder.svg" alt="" width="44" height="44" draggable="false" decoding="async">
               <span class="t-label">Open Folder</span>
             </button>
+            <!-- Toolbar-refinement Session 12 (the owner's "one-sitting"
+                 directive, DECISIONS #129): Clear List is a regular tile —
+                 the ninth in the strip after Open Folder, the same flex
+                 share, surface and disabled ladder as the eight actions. The
+                 v2.2 concept's divider + end block at the row's far right are
+                 retired (they cost the row ~130 px — the difference between
+                 eight scrolling squares and nine tiles visible at once).
+                 Session 14's semantics ride it unchanged: it removes every
+                 completed download in one confirm, the files stay on disk
+                 unless the dialog's delete box is ticked, and it rests
+                 disabled while nothing is completed. -->
+            <button type="button" class="t-btn t-clear" id="btn-q-clear" disabled title="Clear completed downloads from the list — the files stay on disk" aria-label="Clear list">
+              <img class="t-art" data-art="clear-list" src="icons/toolbar/svg/light-clear-list.svg" alt="" width="44" height="44" draggable="false" decoding="async">
+              <span class="t-label">Clear List</span>
+            </button>
           </div>
           </div>
-          <!-- v2.2 correction (Session 11, the approved concept): Clear List
-               at the far right of the toolbar row — its own reserved block
-               behind a vertical divider, icon-above-label like the squares
-               but borderless at rest (the concept's quiet secondary). Session
-               14's semantics ride it unchanged: it removes every completed
-               download in one confirm, the files stay on disk unless the
-               dialog's delete box is ticked, and it rests disabled while
-               nothing is completed. The strip scrolls independently to its
-               left; this block never scrolls. -->
-          <!-- The overflow indicators: a chevron over each edge of the strip
-               that still holds squares beyond it (the can-l/can-r classes),
-               scrolling one square per click — the keyboard path is the
-               arrow walk, so the chevrons stay out of the Tab order. -->
+          <!-- The overflow indicators — the fallback for windows narrower
+               than nine floor tiles (the can-l/can-r classes): a chevron over
+               each edge of the strip that still holds tiles beyond it,
+               scrolling one tile per click; the keyboard path is the arrow
+               walk, so the chevrons stay out of the Tab order. At the default
+               1120×700 window and above, every tile fits and these never
+               show. -->
           <button type="button" class="t-next t-next-l" id="t-next-l" tabindex="-1" aria-hidden="true" title="Show the previous actions"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
           <button type="button" class="t-next t-next-r" id="t-next-r" tabindex="-1" aria-hidden="true" title="Show the next actions"><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
-          <span class="t-sep" aria-hidden="true"></span>
-          <button class="t-clear" id="btn-q-clear" disabled title="Clear completed downloads from the list — the files stay on disk" aria-label="Clear list">
-            <img class="t-clear-art" data-art="clear-list" src="icons/toolbar/svg/light-clear-list.svg" alt="" width="32" height="32" draggable="false" decoding="async">
-            <span class="t-label">Clear List</span>
-          </button>
         </div>
         <!-- The state word alone rides a polite live region; the visible
              counts update freely without narrating every tick. -->

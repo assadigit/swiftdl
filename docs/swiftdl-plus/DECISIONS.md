@@ -6752,3 +6752,41 @@ below the square and centered under it (layout boxes, never the
 mid-animation rect), clamped inside the window. The compact menus
 everywhere else are unchanged; the countdown safety course and the
 set_settings-only selection path are untouched.
+
+### #129 — Every toolbar action visible at once: nine flex tiles, Clear List as a regular tile (2026-12-29, Session 12)
+
+**Supersedes** #120 (the fixed 118 × 128 squares that scroll when the row runs
+out of room) and #122 (Clear List as a separate end block at the row's far
+right behind a divider). **Owner's decision**, after testing the v0.13.20
+pre-release at the default window (≈1117 px wide): "I'd prefer smaller tiles,
+so they can fit without needing to slide and carousel the items … or even
+make clear list a button like others … if there is still not enough space,
+we can merge Start with Resume queue … I just want to see all icons in
+one-sitting without needing to slide."
+
+- **Nine tiles in one strip** — the eight actions in the locked order, then
+  Clear List as a regular tile (same geometry rule, same surface, same
+  disabled ladder; `t-btn t-clear`). The divider and the end block are
+  retired. Clear List keeps every Session 14 semantic: disabled while
+  nothing is completed, the confirm dialog owns the destructive ask, the
+  files stay on disk unless the dialog's delete box is ticked.
+- **The tiles flex, they do not scroll first.** Each tile is an equal share
+  of the row (`flex: 1 1 0`) between an 80 px floor and a 124 px ceiling on
+  a 13:14 portrait ratio; the icon box stays ≈35 % of the tile on three
+  window steps (30 px icons / 11.5 px labels up to 1200 px windows; 36 /
+  12.5 up to 1500; 44 / 13.5 above, the v2.2 proportions). Measured: 86 × 93
+  px tiles at the default 1120 × 700 window (and at the owner's 1117 px
+  frame), 112 × 121 at 1366, 124 × 133.5 at 1586 — all nine visible, no
+  chevron, the wheel over the strip moves nothing.
+- **The fallback below the floor.** A row narrower than nine floor tiles
+  (≈1060 px windows; the 820 px minimum shows six) keeps the Session 11
+  course: the tiles rest at the floor, the strip is fitted to whole tiles,
+  the edge shade and chevrons mark the overflow. A tile is never squeezed
+  under 80 px and labels are never traded for icons.
+- **Start and Resume stay separate.** The owner offered the merge only "if
+  there is still not enough space"; nine tiles fit the default window with
+  room to spare, so the two commands keep their own enablement
+  (`canStart` / `canResume`) and their own squares. Revisit only if a
+  smaller default window is ever chosen.
+- **Wide windows.** Above 1500 px the tiles rest at the ceiling and the row
+  centers them; the header never inflates past the v2.2 height.

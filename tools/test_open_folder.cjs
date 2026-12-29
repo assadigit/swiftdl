@@ -131,20 +131,22 @@ n(!/window\.open\(/.test(mockSrc.slice(mockSrc.indexOf("open_default_folder: () 
   "nothing fakes an OS file-manager open in the preview");
 
 // ---- 6: Clear List regression matrix ----------------------------------------------
-// v2.2 correction (Session 11): Clear List sits at the TOOLBAR row's far
-// right behind the divider, after the strip (the Session 10 title-row move
-// superseded). Natural Tab order: the eight squares, then Clear List.
+// Session 12 (the owner's "one-sitting" directive, DECISIONS #129): Clear
+// List is a regular tile — the ninth inside the strip after Open Folder
+// (the v2.2 end block + divider and the Session 10 title-row placement
+// are both superseded). Natural Tab order: the eight actions, then Clear
+// List. Its Session 14 semantics are untouched by the move.
 const clearAt = html.indexOf('id="btn-q-clear"');
-n(clearAt > stripStart, "Clear List sits in the toolbar row after the strip (v2.2 correction; was: on the title row)");
+n(clearAt > stripStart, "Clear List sits in the toolbar row after the eight actions (Session 12; was: an end block after the strip, before that on the title row)");
 n(html.slice(html.indexOf('class="h-top"'), html.indexOf('id="h-queue"')).indexOf('id="btn-q-clear"') === -1, "Clear List is not on the title row");
-n(html.includes('<span class="t-sep" aria-hidden="true"></span>') && !html.includes('class="t-end"'), "the divider separates the strip from Clear List (the v2.2 end block; the old end-cap stays retired)");
+n(!html.includes('class="t-sep"') && !html.includes('class="t-end"'), "no divider and no end-cap (Session 12 retires the v2.2 divider; the Session 10 end-cap stays retired)");
 const clearChunk = html.slice(html.lastIndexOf("<button", clearAt), html.indexOf("</button>", clearAt));
-n(clearChunk.includes('class="t-clear"') && !clearChunk.includes("t-btn"), "still the quiet block, never a ninth square");
+n(clearChunk.includes('class="t-btn t-clear"'), "a regular tile now (Session 12 — was: the quiet block, never a ninth square)");
 n(clearChunk.includes('disabled'), "still rests disabled (enablement derives from the completed set)");
 n(clearChunk.includes('title="Clear completed downloads from the list — the files stay on disk"'),
   "the tooltip keeps its exact Session 14 semantics");
 n(clearChunk.includes('aria-label="Clear list"'), "the accessible name keeps its exact form");
-n((strip.match(/class="t-btn/g) || []).length === 8, "still exactly eight squares in the strip");
+n((strip.match(/class="t-btn/g) || []).length === 9, "nine tiles in the strip — the eight actions plus Clear List (Session 12)");
 // Semantics unchanged: the click snapshots the completed set at click time;
 // the default clear runs with no dialog, the Settings toggle restores the
 // confirm; the confirm owns the delete-files box; only completed rows go.
@@ -159,10 +161,10 @@ n(mainSrc.includes('toast(`Cleared ${items.length} completed download'),
   "the completion toast keeps its form");
 n(mainSrc.includes('$("del-files").checked') && mainSrc.includes("dlg.showModal();"),
   "the Settings confirm path still owns the delete-files box and the dialog");
-// The quiet CSS pair (v2.2: borderless at rest, the squares' geometry).
-n(/\.t-clear \{[^}]*background: transparent;[^}]*color: var\(--text-2\);/s.test(css), "Clear List is borderless at rest (the concept's quiet secondary)");
-n(!/\.t-end \{/.test(css) && /\.t-sep \{ width: 1px; height: var\(--t-h\);/.test(css), "the divider rule is back beside the end block; the old end-cap stays retired");
+// Clear List has no geometry of its own (Session 12): it rides the .t-btn
+// tile rule — same surface, same disabled ladder, same hover.
+n(!/\.t-clear \{\s*flex: none;/.test(css) && !/\.t-end \{/.test(css) && !/\.t-sep \{/.test(css), "no Clear List geometry rule, no end-cap, no divider rule (Session 12)");
 n(/@media \(prefers-reduced-motion: reduce\) \{ \.t-btn, \.t-clear \{ transition: none; \}/.test(css),
-  "the quiet chip keeps the reduced-motion rest");
+  "the Clear List tile keeps the reduced-motion rest");
 
-console.log("Open Folder contract holds: the eighth square rides its own guarded open_default_folder command (configured dir, lazy create, honest errors, the validated opener path, nothing to inject), the state-carrying tooltip, the preview mirror with its QA knobs, and Clear List unchanged — separate, quieter, on the title row beside Search (Session 10's move)");
+console.log("Open Folder contract holds: the eighth square rides its own guarded open_default_folder command (configured dir, lazy create, honest errors, the validated opener path, nothing to inject), the state-carrying tooltip, the preview mirror with its QA knobs, and Clear List unchanged in semantics — now a regular ninth tile inside the strip (Session 12's one-sitting move)");

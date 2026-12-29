@@ -6,6 +6,21 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.13.21] - 2026-12-29
+
+### Changed
+- **Every toolbar action is visible at once — no more sliding.** The
+  toolbar buttons are smaller cards that share the row's width evenly, so
+  at the default window (and any window from about 1060 px wide up) all
+  nine actions sit in one row without a carousel: at the default size each
+  tile is about 86 × 93 px with a 30 px icon and a two-line label; on wide
+  windows the tiles grow to at most 124 px with the large 44 px icons.
+  **Clear List is now a regular button like the others** at the end of the
+  row (the separate divider block is gone); it still rests disabled until
+  something is completed and still asks before removing anything. Only
+  windows narrower than about 1060 px fall back to scrolling the toolbar
+  on its own (toolbar-refinement Session 12).
+
 ## [0.13.20] - 2026-12-29
 
 ### Changed

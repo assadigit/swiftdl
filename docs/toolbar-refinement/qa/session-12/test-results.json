@@ -1,0 +1,962 @@
+{
+  "date": "2026-12-29T04:49:39.477Z",
+  "pass": 191,
+  "total": 191,
+  "results": [
+    {
+      "name": "A light@1586: nine tiles in the locked order (the eight actions + Clear List)",
+      "pass": true,
+      "detail": "btn-q-add,btn-q-start,btn-q-pause,btn-q-resume,btn-q-sched,btn-q-limit,btn-q-after,btn-q-folder,btn-q-clear"
+    },
+    {
+      "name": "A light@1586: every tile shares one width inside the 80–124 bounds",
+      "pass": true,
+      "detail": "124.0 × 133.5"
+    },
+    {
+      "name": "A light@1586: the portrait 13:14 ratio holds on every tile",
+      "pass": true,
+      "detail": "1.077 1.077"
+    },
+    {
+      "name": "A light@1586: radius 12px on every tile",
+      "pass": true,
+      "detail": "12px"
+    },
+    {
+      "name": "A light@1586: the icon box is 44 px, labels 13.5px",
+      "pass": true,
+      "detail": "44×44 13.5px"
+    },
+    {
+      "name": "A light@1586: the labels ride the two-line band",
+      "pass": true,
+      "detail": "34,34,34,34,34,34,34,34,34"
+    },
+    {
+      "name": "A light@1586: all nine tiles fit — the strip does NOT scroll (one-sitting)",
+      "pass": true,
+      "detail": "scrollW 1308 vs 1308; tiles 124.0 px"
+    },
+    {
+      "name": "A light@1586: every tile — Clear List included — is fully inside the strip, no chevron shows",
+      "pass": true,
+      "detail": "clear right 1514.0 / strip 1562.0"
+    },
+    {
+      "name": "A light@1586: no divider or end block exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A light@1586: the document itself never scrolls sideways",
+      "pass": true,
+      "detail": "overflow 0"
+    },
+    {
+      "name": "A light@1586: the title row keeps Search and the window controls inside the viewport",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A light@1586: the header stays compact (the tiles are smaller than v2.2's squares)",
+      "pass": true,
+      "detail": "196.5 px"
+    },
+    {
+      "name": "A light@1586: the wheel over the fitting strip never moves it (nothing to slide)",
+      "pass": true,
+      "detail": "before 0 after 0"
+    },
+    {
+      "name": "A light@1586: keyboard End reaches Open Folder (Clear List rests disabled) with every tile in view",
+      "pass": true,
+      "detail": "btn-q-folder"
+    },
+    {
+      "name": "A dark@1586: nine tiles in the locked order (the eight actions + Clear List)",
+      "pass": true,
+      "detail": "btn-q-add,btn-q-start,btn-q-pause,btn-q-resume,btn-q-sched,btn-q-limit,btn-q-after,btn-q-folder,btn-q-clear"
+    },
+    {
+      "name": "A dark@1586: every tile shares one width inside the 80–124 bounds",
+      "pass": true,
+      "detail": "124.0 × 133.5"
+    },
+    {
+      "name": "A dark@1586: the portrait 13:14 ratio holds on every tile",
+      "pass": true,
+      "detail": "1.077 1.077"
+    },
+    {
+      "name": "A dark@1586: radius 12px on every tile",
+      "pass": true,
+      "detail": "12px"
+    },
+    {
+      "name": "A dark@1586: the icon box is 44 px, labels 13.5px",
+      "pass": true,
+      "detail": "44×44 13.5px"
+    },
+    {
+      "name": "A dark@1586: the labels ride the two-line band",
+      "pass": true,
+      "detail": "34,34,34,34,34,34,34,34,34"
+    },
+    {
+      "name": "A dark@1586: all nine tiles fit — the strip does NOT scroll (one-sitting)",
+      "pass": true,
+      "detail": "scrollW 1308 vs 1308; tiles 124.0 px"
+    },
+    {
+      "name": "A dark@1586: every tile — Clear List included — is fully inside the strip, no chevron shows",
+      "pass": true,
+      "detail": "clear right 1514.0 / strip 1562.0"
+    },
+    {
+      "name": "A dark@1586: no divider or end block exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A dark@1586: the document itself never scrolls sideways",
+      "pass": true,
+      "detail": "overflow 0"
+    },
+    {
+      "name": "A dark@1586: the title row keeps Search and the window controls inside the viewport",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A dark@1586: the header stays compact (the tiles are smaller than v2.2's squares)",
+      "pass": true,
+      "detail": "196.5 px"
+    },
+    {
+      "name": "A dark@1586: the wheel over the fitting strip never moves it (nothing to slide)",
+      "pass": true,
+      "detail": "before 0 after 0"
+    },
+    {
+      "name": "A dark@1586: keyboard End reaches Open Folder (Clear List rests disabled) with every tile in view",
+      "pass": true,
+      "detail": "btn-q-folder"
+    },
+    {
+      "name": "A light@1366: nine tiles in the locked order (the eight actions + Clear List)",
+      "pass": true,
+      "detail": "btn-q-add,btn-q-start,btn-q-pause,btn-q-resume,btn-q-sched,btn-q-limit,btn-q-after,btn-q-folder,btn-q-clear"
+    },
+    {
+      "name": "A light@1366: every tile shares one width inside the 80–124 bounds",
+      "pass": true,
+      "detail": "111.6 × 120.1"
+    },
+    {
+      "name": "A light@1366: the portrait 13:14 ratio holds on every tile",
+      "pass": true,
+      "detail": "1.077 1.077"
+    },
+    {
+      "name": "A light@1366: radius 11px on every tile",
+      "pass": true,
+      "detail": "11px"
+    },
+    {
+      "name": "A light@1366: the icon box is 36 px, labels 12.5px",
+      "pass": true,
+      "detail": "36×36 12.5px"
+    },
+    {
+      "name": "A light@1366: the labels ride the two-line band",
+      "pass": true,
+      "detail": "32,31,31,32,31,32,32,31,31"
+    },
+    {
+      "name": "A light@1366: all nine tiles fit — the strip does NOT scroll (one-sitting)",
+      "pass": true,
+      "detail": "scrollW 1088 vs 1088; tiles 111.6 px"
+    },
+    {
+      "name": "A light@1366: every tile — Clear List included — is fully inside the strip, no chevron shows",
+      "pass": true,
+      "detail": "clear right 1340.0 / strip 1342.0"
+    },
+    {
+      "name": "A light@1366: no divider or end block exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A light@1366: the document itself never scrolls sideways",
+      "pass": true,
+      "detail": "overflow 0"
+    },
+    {
+      "name": "A light@1366: the title row keeps Search and the window controls inside the viewport",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A light@1366: the header stays compact (the tiles are smaller than v2.2's squares)",
+      "pass": true,
+      "detail": "183.1 px"
+    },
+    {
+      "name": "A light@1366: the wheel over the fitting strip never moves it (nothing to slide)",
+      "pass": true,
+      "detail": "before 0 after 0"
+    },
+    {
+      "name": "A light@1366: keyboard End reaches Open Folder (Clear List rests disabled) with every tile in view",
+      "pass": true,
+      "detail": "btn-q-folder"
+    },
+    {
+      "name": "A dark@1366: nine tiles in the locked order (the eight actions + Clear List)",
+      "pass": true,
+      "detail": "btn-q-add,btn-q-start,btn-q-pause,btn-q-resume,btn-q-sched,btn-q-limit,btn-q-after,btn-q-folder,btn-q-clear"
+    },
+    {
+      "name": "A dark@1366: every tile shares one width inside the 80–124 bounds",
+      "pass": true,
+      "detail": "111.6 × 120.1"
+    },
+    {
+      "name": "A dark@1366: the portrait 13:14 ratio holds on every tile",
+      "pass": true,
+      "detail": "1.077 1.077"
+    },
+    {
+      "name": "A dark@1366: radius 11px on every tile",
+      "pass": true,
+      "detail": "11px"
+    },
+    {
+      "name": "A dark@1366: the icon box is 36 px, labels 12.5px",
+      "pass": true,
+      "detail": "36×36 12.5px"
+    },
+    {
+      "name": "A dark@1366: the labels ride the two-line band",
+      "pass": true,
+      "detail": "32,31,31,32,31,32,32,31,31"
+    },
+    {
+      "name": "A dark@1366: all nine tiles fit — the strip does NOT scroll (one-sitting)",
+      "pass": true,
+      "detail": "scrollW 1088 vs 1088; tiles 111.6 px"
+    },
+    {
+      "name": "A dark@1366: every tile — Clear List included — is fully inside the strip, no chevron shows",
+      "pass": true,
+      "detail": "clear right 1340.0 / strip 1342.0"
+    },
+    {
+      "name": "A dark@1366: no divider or end block exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A dark@1366: the document itself never scrolls sideways",
+      "pass": true,
+      "detail": "overflow 0"
+    },
+    {
+      "name": "A dark@1366: the title row keeps Search and the window controls inside the viewport",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A dark@1366: the header stays compact (the tiles are smaller than v2.2's squares)",
+      "pass": true,
+      "detail": "183.1 px"
+    },
+    {
+      "name": "A dark@1366: the wheel over the fitting strip never moves it (nothing to slide)",
+      "pass": true,
+      "detail": "before 0 after 0"
+    },
+    {
+      "name": "A dark@1366: keyboard End reaches Open Folder (Clear List rests disabled) with every tile in view",
+      "pass": true,
+      "detail": "btn-q-folder"
+    },
+    {
+      "name": "A light@1117: nine tiles in the locked order (the eight actions + Clear List)",
+      "pass": true,
+      "detail": "btn-q-add,btn-q-start,btn-q-pause,btn-q-resume,btn-q-sched,btn-q-limit,btn-q-after,btn-q-folder,btn-q-clear"
+    },
+    {
+      "name": "A light@1117: every tile shares one width inside the 80–124 bounds",
+      "pass": true,
+      "detail": "85.7 × 92.3"
+    },
+    {
+      "name": "A light@1117: the portrait 13:14 ratio holds on every tile",
+      "pass": true,
+      "detail": "1.077 1.077"
+    },
+    {
+      "name": "A light@1117: radius 10px on every tile",
+      "pass": true,
+      "detail": "10px"
+    },
+    {
+      "name": "A light@1117: the icon box is 30 px, labels 11.5px",
+      "pass": true,
+      "detail": "30×30 11.5px"
+    },
+    {
+      "name": "A light@1117: the labels ride the two-line band",
+      "pass": true,
+      "detail": "29,29,29,29,29,29,29,29,29"
+    },
+    {
+      "name": "A light@1117: all nine tiles fit — the strip does NOT scroll (one-sitting)",
+      "pass": true,
+      "detail": "scrollW 839 vs 839; tiles 85.7 px"
+    },
+    {
+      "name": "A light@1117: every tile — Clear List included — is fully inside the strip, no chevron shows",
+      "pass": true,
+      "detail": "clear right 1091.0 / strip 1093.0"
+    },
+    {
+      "name": "A light@1117: no divider or end block exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A light@1117: the document itself never scrolls sideways",
+      "pass": true,
+      "detail": "overflow 0"
+    },
+    {
+      "name": "A light@1117: the title row keeps Search and the window controls inside the viewport",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A light@1117: the header stays compact (the tiles are smaller than v2.2's squares)",
+      "pass": true,
+      "detail": "155.3 px"
+    },
+    {
+      "name": "A light@1117: the wheel over the fitting strip never moves it (nothing to slide)",
+      "pass": true,
+      "detail": "before 0 after 0"
+    },
+    {
+      "name": "A light@1117: keyboard End reaches Open Folder (Clear List rests disabled) with every tile in view",
+      "pass": true,
+      "detail": "btn-q-folder"
+    },
+    {
+      "name": "A dark@1117: nine tiles in the locked order (the eight actions + Clear List)",
+      "pass": true,
+      "detail": "btn-q-add,btn-q-start,btn-q-pause,btn-q-resume,btn-q-sched,btn-q-limit,btn-q-after,btn-q-folder,btn-q-clear"
+    },
+    {
+      "name": "A dark@1117: every tile shares one width inside the 80–124 bounds",
+      "pass": true,
+      "detail": "85.7 × 92.3"
+    },
+    {
+      "name": "A dark@1117: the portrait 13:14 ratio holds on every tile",
+      "pass": true,
+      "detail": "1.077 1.077"
+    },
+    {
+      "name": "A dark@1117: radius 10px on every tile",
+      "pass": true,
+      "detail": "10px"
+    },
+    {
+      "name": "A dark@1117: the icon box is 30 px, labels 11.5px",
+      "pass": true,
+      "detail": "30×30 11.5px"
+    },
+    {
+      "name": "A dark@1117: the labels ride the two-line band",
+      "pass": true,
+      "detail": "29,29,29,29,29,29,29,29,29"
+    },
+    {
+      "name": "A dark@1117: all nine tiles fit — the strip does NOT scroll (one-sitting)",
+      "pass": true,
+      "detail": "scrollW 839 vs 839; tiles 85.7 px"
+    },
+    {
+      "name": "A dark@1117: every tile — Clear List included — is fully inside the strip, no chevron shows",
+      "pass": true,
+      "detail": "clear right 1091.0 / strip 1093.0"
+    },
+    {
+      "name": "A dark@1117: no divider or end block exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A dark@1117: the document itself never scrolls sideways",
+      "pass": true,
+      "detail": "overflow 0"
+    },
+    {
+      "name": "A dark@1117: the title row keeps Search and the window controls inside the viewport",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A dark@1117: the header stays compact (the tiles are smaller than v2.2's squares)",
+      "pass": true,
+      "detail": "155.3 px"
+    },
+    {
+      "name": "A dark@1117: the wheel over the fitting strip never moves it (nothing to slide)",
+      "pass": true,
+      "detail": "before 0 after 0"
+    },
+    {
+      "name": "A dark@1117: keyboard End reaches Open Folder (Clear List rests disabled) with every tile in view",
+      "pass": true,
+      "detail": "btn-q-folder"
+    },
+    {
+      "name": "A light@1108: nine tiles in the locked order (the eight actions + Clear List)",
+      "pass": true,
+      "detail": "btn-q-add,btn-q-start,btn-q-pause,btn-q-resume,btn-q-sched,btn-q-limit,btn-q-after,btn-q-folder,btn-q-clear"
+    },
+    {
+      "name": "A light@1108: every tile shares one width inside the 80–124 bounds",
+      "pass": true,
+      "detail": "84.7 × 91.2"
+    },
+    {
+      "name": "A light@1108: the portrait 13:14 ratio holds on every tile",
+      "pass": true,
+      "detail": "1.077 1.077"
+    },
+    {
+      "name": "A light@1108: radius 10px on every tile",
+      "pass": true,
+      "detail": "10px"
+    },
+    {
+      "name": "A light@1108: the icon box is 30 px, labels 11.5px",
+      "pass": true,
+      "detail": "30×30 11.5px"
+    },
+    {
+      "name": "A light@1108: the labels ride the two-line band",
+      "pass": true,
+      "detail": "29,29,29,29,29,29,29,29,29"
+    },
+    {
+      "name": "A light@1108: all nine tiles fit — the strip does NOT scroll (one-sitting)",
+      "pass": true,
+      "detail": "scrollW 830 vs 830; tiles 84.7 px"
+    },
+    {
+      "name": "A light@1108: every tile — Clear List included — is fully inside the strip, no chevron shows",
+      "pass": true,
+      "detail": "clear right 1082.0 / strip 1084.0"
+    },
+    {
+      "name": "A light@1108: no divider or end block exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A light@1108: the document itself never scrolls sideways",
+      "pass": true,
+      "detail": "overflow 0"
+    },
+    {
+      "name": "A light@1108: the title row keeps Search and the window controls inside the viewport",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A light@1108: the header stays compact (the tiles are smaller than v2.2's squares)",
+      "pass": true,
+      "detail": "154.2 px"
+    },
+    {
+      "name": "A light@1108: the wheel over the fitting strip never moves it (nothing to slide)",
+      "pass": true,
+      "detail": "before 0 after 0"
+    },
+    {
+      "name": "A light@1108: keyboard End reaches Open Folder (Clear List rests disabled) with every tile in view",
+      "pass": true,
+      "detail": "btn-q-folder"
+    },
+    {
+      "name": "A dark@1108: nine tiles in the locked order (the eight actions + Clear List)",
+      "pass": true,
+      "detail": "btn-q-add,btn-q-start,btn-q-pause,btn-q-resume,btn-q-sched,btn-q-limit,btn-q-after,btn-q-folder,btn-q-clear"
+    },
+    {
+      "name": "A dark@1108: every tile shares one width inside the 80–124 bounds",
+      "pass": true,
+      "detail": "84.7 × 91.2"
+    },
+    {
+      "name": "A dark@1108: the portrait 13:14 ratio holds on every tile",
+      "pass": true,
+      "detail": "1.077 1.077"
+    },
+    {
+      "name": "A dark@1108: radius 10px on every tile",
+      "pass": true,
+      "detail": "10px"
+    },
+    {
+      "name": "A dark@1108: the icon box is 30 px, labels 11.5px",
+      "pass": true,
+      "detail": "30×30 11.5px"
+    },
+    {
+      "name": "A dark@1108: the labels ride the two-line band",
+      "pass": true,
+      "detail": "29,29,29,29,29,29,29,29,29"
+    },
+    {
+      "name": "A dark@1108: all nine tiles fit — the strip does NOT scroll (one-sitting)",
+      "pass": true,
+      "detail": "scrollW 830 vs 830; tiles 84.7 px"
+    },
+    {
+      "name": "A dark@1108: every tile — Clear List included — is fully inside the strip, no chevron shows",
+      "pass": true,
+      "detail": "clear right 1082.0 / strip 1084.0"
+    },
+    {
+      "name": "A dark@1108: no divider or end block exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A dark@1108: the document itself never scrolls sideways",
+      "pass": true,
+      "detail": "overflow 0"
+    },
+    {
+      "name": "A dark@1108: the title row keeps Search and the window controls inside the viewport",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A dark@1108: the header stays compact (the tiles are smaller than v2.2's squares)",
+      "pass": true,
+      "detail": "154.2 px"
+    },
+    {
+      "name": "A dark@1108: the wheel over the fitting strip never moves it (nothing to slide)",
+      "pass": true,
+      "detail": "before 0 after 0"
+    },
+    {
+      "name": "A dark@1108: keyboard End reaches Open Folder (Clear List rests disabled) with every tile in view",
+      "pass": true,
+      "detail": "btn-q-folder"
+    },
+    {
+      "name": "A light@820: nine tiles in the locked order (the eight actions + Clear List)",
+      "pass": true,
+      "detail": "btn-q-add,btn-q-start,btn-q-pause,btn-q-resume,btn-q-sched,btn-q-limit,btn-q-after,btn-q-folder,btn-q-clear"
+    },
+    {
+      "name": "A light@820: every tile shares one width inside the 80–124 bounds",
+      "pass": true,
+      "detail": "80.1 × 86.2"
+    },
+    {
+      "name": "A light@820: the portrait 13:14 ratio holds on every tile",
+      "pass": true,
+      "detail": "1.077 1.077"
+    },
+    {
+      "name": "A light@820: radius 10px on every tile",
+      "pass": true,
+      "detail": "10px"
+    },
+    {
+      "name": "A light@820: the icon box is 30 px, labels 11.5px",
+      "pass": true,
+      "detail": "30×30 11.5px"
+    },
+    {
+      "name": "A light@820: the labels ride the two-line band",
+      "pass": true,
+      "detail": "29,29,29,29,29,29,29,29,29"
+    },
+    {
+      "name": "A light@820: the fallback: the row cannot hold nine floor tiles and the strip scrolls",
+      "pass": true,
+      "detail": "scrollW 789 vs 436; tiles 80.1 px"
+    },
+    {
+      "name": "A light@820: the tiles rest at the 80 px floor (never squeezed under it)",
+      "pass": true,
+      "detail": "80.1"
+    },
+    {
+      "name": "A light@820: no partially clipped tile at the initial position (whole tiles only)",
+      "pass": true,
+      "detail": "none clipped"
+    },
+    {
+      "name": "A light@820: no divider or end block exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A light@820: the document itself never scrolls sideways",
+      "pass": true,
+      "detail": "overflow 0"
+    },
+    {
+      "name": "A light@820: the title row keeps Search and the window controls inside the viewport",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A light@820: the header stays compact (the tiles are smaller than v2.2's squares)",
+      "pass": true,
+      "detail": "149.2 px"
+    },
+    {
+      "name": "A light@820: the right chevron sits in its own gutter — inside the viewport and clear of the last whole tile",
+      "pass": true,
+      "detail": "pill x 692.0 vs tile right 686.3"
+    },
+    {
+      "name": "A light@820: clicking the chevron scrolls exactly one tile and reveals the left indicator",
+      "pass": true,
+      "detail": "88 vs pitch 88.0625"
+    },
+    {
+      "name": "A light@820: a vertical wheel scrolls the strip sideways and rests on a tile boundary (snap)",
+      "pass": true,
+      "detail": "0 → 264 (pitch 88.0625)"
+    },
+    {
+      "name": "A light@820: scrolled to the end Clear List is fully visible and the left shade reads",
+      "pass": true,
+      "detail": "clear right 685.6 / strip 688.0"
+    },
+    {
+      "name": "A light@820: the left chevron sits in its own gutter — clear of the first whole tile at the end",
+      "pass": true,
+      "detail": "pill right 248.0 vs tile left 253.3"
+    },
+    {
+      "name": "A light@820: keyboard End reaches the last enabled tile (Open Folder — Clear List rests disabled) fully inside the strip",
+      "pass": true,
+      "detail": "btn-q-folder"
+    },
+    {
+      "name": "A dark@820: nine tiles in the locked order (the eight actions + Clear List)",
+      "pass": true,
+      "detail": "btn-q-add,btn-q-start,btn-q-pause,btn-q-resume,btn-q-sched,btn-q-limit,btn-q-after,btn-q-folder,btn-q-clear"
+    },
+    {
+      "name": "A dark@820: every tile shares one width inside the 80–124 bounds",
+      "pass": true,
+      "detail": "80.1 × 86.2"
+    },
+    {
+      "name": "A dark@820: the portrait 13:14 ratio holds on every tile",
+      "pass": true,
+      "detail": "1.077 1.077"
+    },
+    {
+      "name": "A dark@820: radius 10px on every tile",
+      "pass": true,
+      "detail": "10px"
+    },
+    {
+      "name": "A dark@820: the icon box is 30 px, labels 11.5px",
+      "pass": true,
+      "detail": "30×30 11.5px"
+    },
+    {
+      "name": "A dark@820: the labels ride the two-line band",
+      "pass": true,
+      "detail": "29,29,29,29,29,29,29,29,29"
+    },
+    {
+      "name": "A dark@820: the fallback: the row cannot hold nine floor tiles and the strip scrolls",
+      "pass": true,
+      "detail": "scrollW 789 vs 436; tiles 80.1 px"
+    },
+    {
+      "name": "A dark@820: the tiles rest at the 80 px floor (never squeezed under it)",
+      "pass": true,
+      "detail": "80.1"
+    },
+    {
+      "name": "A dark@820: no partially clipped tile at the initial position (whole tiles only)",
+      "pass": true,
+      "detail": "none clipped"
+    },
+    {
+      "name": "A dark@820: no divider or end block exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A dark@820: the document itself never scrolls sideways",
+      "pass": true,
+      "detail": "overflow 0"
+    },
+    {
+      "name": "A dark@820: the title row keeps Search and the window controls inside the viewport",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A dark@820: the header stays compact (the tiles are smaller than v2.2's squares)",
+      "pass": true,
+      "detail": "149.2 px"
+    },
+    {
+      "name": "A dark@820: the right chevron sits in its own gutter — inside the viewport and clear of the last whole tile",
+      "pass": true,
+      "detail": "pill x 692.0 vs tile right 686.3"
+    },
+    {
+      "name": "A dark@820: clicking the chevron scrolls exactly one tile and reveals the left indicator",
+      "pass": true,
+      "detail": "88 vs pitch 88.0625"
+    },
+    {
+      "name": "A dark@820: a vertical wheel scrolls the strip sideways and rests on a tile boundary (snap)",
+      "pass": true,
+      "detail": "0 → 264 (pitch 88.0625)"
+    },
+    {
+      "name": "A dark@820: scrolled to the end Clear List is fully visible and the left shade reads",
+      "pass": true,
+      "detail": "clear right 685.6 / strip 688.0"
+    },
+    {
+      "name": "A dark@820: the left chevron sits in its own gutter — clear of the first whole tile at the end",
+      "pass": true,
+      "detail": "pill right 248.0 vs tile left 253.3"
+    },
+    {
+      "name": "A dark@820: keyboard End reaches the last enabled tile (Open Folder — Clear List rests disabled) fully inside the strip",
+      "pass": true,
+      "detail": "btn-q-folder"
+    },
+    {
+      "name": "B light: Idle is the neutral grey dot, static, no Zzz, label Idle",
+      "pass": true,
+      "detail": "q-status idle rgb(116, 122, 114) Idle"
+    },
+    {
+      "name": "B light: Downloading is the green dot with the slow pulse, label Downloading",
+      "pass": true,
+      "detail": "q-status downloading rgb(22, 140, 80) q-breathe 2s"
+    },
+    {
+      "name": "B light: queued work with no transfer never reads Downloading (engine state, not queue existence)",
+      "pass": true,
+      "detail": "q-status waiting Waiting · starts at 14:44"
+    },
+    {
+      "name": "B dark: Idle is the neutral grey dot, static, no Zzz, label Idle",
+      "pass": true,
+      "detail": "q-status idle rgb(119, 119, 119) Idle"
+    },
+    {
+      "name": "B dark: Downloading is the green dot with the slow pulse, label Downloading",
+      "pass": true,
+      "detail": "q-status downloading rgb(57, 185, 120) q-breathe 2s"
+    },
+    {
+      "name": "B dark: queued work with no transfer never reads Downloading (engine state, not queue existence)",
+      "pass": true,
+      "detail": "q-status waiting Waiting · starts at 14:44"
+    },
+    {
+      "name": "C: the populated view carries NO browser-integration strip",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C: the empty state keeps the integration prompt discoverable (first-run card + the empty-state link)",
+      "pass": true,
+      "detail": "card false"
+    },
+    {
+      "name": "D light: the card carries the gauge mark (24 px), a prominent speed (22 px), the limit pill and a 48 px graph",
+      "pass": true,
+      "detail": "{\"ico\":[24,24],\"speed\":\"22px\",\"state\":\"Downloading…\",\"detail\":\"439 MB left\",\"detailFits\":true,\"graphH\":48,\"limit\":22,\"limitRadius\":\"999px\"}"
+    },
+    {
+      "name": "D light: the footer names the state — Downloading… — and the detail fits without truncation",
+      "pass": true,
+      "detail": "Downloading… | 439 MB left"
+    },
+    {
+      "name": "D light: hovering the graph shows the crosshair tooltip (speed · age) and leaving clears it",
+      "pass": true,
+      "detail": "11.7 MB/s · just now"
+    },
+    {
+      "name": "D light: the idle card reads Idle at 0 B/s and dims",
+      "pass": true,
+      "detail": "{\"state\":\"Idle\",\"speed\":\"0\",\"cls\":\"net idle\"}"
+    },
+    {
+      "name": "D dark: the card carries the gauge mark (24 px), a prominent speed (22 px), the limit pill and a 48 px graph",
+      "pass": true,
+      "detail": "{\"ico\":[24,24],\"speed\":\"22px\",\"state\":\"Downloading…\",\"detail\":\"384 MB left\",\"detailFits\":true,\"graphH\":48,\"limit\":22,\"limitRadius\":\"999px\"}"
+    },
+    {
+      "name": "D dark: the footer names the state — Downloading… — and the detail fits without truncation",
+      "pass": true,
+      "detail": "Downloading… | 384 MB left"
+    },
+    {
+      "name": "D dark: hovering the graph shows the crosshair tooltip (speed · age) and leaving clears it",
+      "pass": true,
+      "detail": "10.8 MB/s · just now"
+    },
+    {
+      "name": "D dark: the idle card reads Idle at 0 B/s and dims",
+      "pass": true,
+      "detail": "{\"state\":\"Idle\",\"speed\":\"0\",\"cls\":\"net idle\"}"
+    },
+    {
+      "name": "E light: the popover opens below the square, centered, inside the viewport, in the power variant",
+      "pass": true,
+      "detail": "Δcenter 0.0 w 288"
+    },
+    {
+      "name": "E light: the square wears its open-popover state (aria-expanded + a soft tint)",
+      "pass": true,
+      "detail": "rgba(46, 52, 47, 0.043)"
+    },
+    {
+      "name": "E light: three readable rows with the state artwork (Do nothing / Shut down computer / Standby)",
+      "pass": true,
+      "detail": "[[\"Do nothing\",\"light-after-nothing.svg\"],[\"Shut down computer\",\"light-after-downloads-shutdown.svg\"],[\"Standby\",\"light-after-downloads-standby.svg\"]]"
+    },
+    {
+      "name": "E light: the selected row carries a clear tint and the checkmark",
+      "pass": true,
+      "detail": "color(srgb 0.881961 0.928078 0.902274)"
+    },
+    {
+      "name": "E light: choosing Standby arms the square (amber ring + crescent artwork + tooltip) and closes the popover",
+      "pass": true,
+      "detail": "t-btn t-after-standby light-after-downloads-standby.svg"
+    },
+    {
+      "name": "E dark: the popover opens below the square, centered, inside the viewport, in the power variant",
+      "pass": true,
+      "detail": "Δcenter 0.0 w 288"
+    },
+    {
+      "name": "E dark: the square wears its open-popover state (aria-expanded + a soft tint)",
+      "pass": true,
+      "detail": "rgba(236, 236, 236, 0.043)"
+    },
+    {
+      "name": "E dark: three readable rows with the state artwork (Do nothing / Shut down computer / Standby)",
+      "pass": true,
+      "detail": "[[\"Do nothing\",\"dark-after-nothing.svg\"],[\"Shut down computer\",\"dark-after-downloads-shutdown.svg\"],[\"Standby\",\"dark-after-downloads-standby.svg\"]]"
+    },
+    {
+      "name": "E dark: the selected row carries a clear tint and the checkmark",
+      "pass": true,
+      "detail": "color(srgb 0.191529 0.253569 0.217333)"
+    },
+    {
+      "name": "E dark: choosing Standby arms the square (amber ring + crescent artwork + tooltip) and closes the popover",
+      "pass": true,
+      "detail": "t-btn t-after-standby dark-after-downloads-standby.svg"
+    },
+    {
+      "name": "F light: the populated fixture — one active video, one queued archive",
+      "pass": true,
+      "detail": "[\"Nature Wonders 4K\",\"Project Sources\"]"
+    },
+    {
+      "name": "F light: the video row shows the loaded 16:9 thumbnail tile (52 × 29), size, % and the Downloading state",
+      "pass": true,
+      "detail": "[52,29]"
+    },
+    {
+      "name": "F light: the archive row wears the dedicated archive artwork and reads Waiting in queue",
+      "pass": true,
+      "detail": "archive-64.png Waiting in queue · #1"
+    },
+    {
+      "name": "F light: the active row carries the explicit green Downloading state word",
+      "pass": true,
+      "detail": "Downloading"
+    },
+    {
+      "name": "F light: the indicator reads Downloading for the active transfer",
+      "pass": true,
+      "detail": "Downloading · 1 active · 1 waiting"
+    },
+    {
+      "name": "F dark: the populated fixture — one active video, one queued archive",
+      "pass": true,
+      "detail": "[\"Nature Wonders 4K\",\"Project Sources\"]"
+    },
+    {
+      "name": "F dark: the video row shows the loaded 16:9 thumbnail tile (52 × 29), size, % and the Downloading state",
+      "pass": true,
+      "detail": "[52,29]"
+    },
+    {
+      "name": "F dark: the archive row wears the dedicated archive artwork and reads Waiting in queue",
+      "pass": true,
+      "detail": "archive-64.png Waiting in queue · #1"
+    },
+    {
+      "name": "F dark: the active row carries the explicit green Downloading state word",
+      "pass": true,
+      "detail": "Downloading"
+    },
+    {
+      "name": "F dark: the indicator reads Downloading for the active transfer",
+      "pass": true,
+      "detail": "Downloading · 1 active · 1 waiting"
+    },
+    {
+      "name": "G dark@1586: every artwork is the dark variant, the surfaces are graphite (not black/navy), the CTA keeps the concept's emerald",
+      "pass": true,
+      "detail": "rgb(43, 43, 43) linear-gradient(rgb(42, 179, 90), rgb(23"
+    },
+    {
+      "name": "G dark@1366: every artwork is the dark variant, the surfaces are graphite (not black/navy), the CTA keeps the concept's emerald",
+      "pass": true,
+      "detail": "rgb(43, 43, 43) linear-gradient(rgb(42, 179, 90), rgb(23"
+    },
+    {
+      "name": "G dark@1117: every artwork is the dark variant, the surfaces are graphite (not black/navy), the CTA keeps the concept's emerald",
+      "pass": true,
+      "detail": "rgb(43, 43, 43) linear-gradient(rgb(42, 179, 90), rgb(23"
+    },
+    {
+      "name": "G dark@1108: every artwork is the dark variant, the surfaces are graphite (not black/navy), the CTA keeps the concept's emerald",
+      "pass": true,
+      "detail": "rgb(43, 43, 43) linear-gradient(rgb(42, 179, 90), rgb(23"
+    },
+    {
+      "name": "G dark@820: every artwork is the dark variant, the surfaces are graphite (not black/navy), the CTA keeps the concept's emerald",
+      "pass": true,
+      "detail": "rgb(43, 43, 43) linear-gradient(rgb(42, 179, 90), rgb(23"
+    }
+  ]
+}

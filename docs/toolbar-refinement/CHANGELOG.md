@@ -8,6 +8,30 @@ Changelog.
 
 ## [Unreleased] — Toolbar refinement
 
+### Session 12 — the "one-sitting" toolbar (2026-12-29)
+
+The owner's directive after testing the v0.13.20 pre-release: "I just want
+to see all icons in one-sitting without needing to slide." Smaller tiles
+that share the row, Clear List as a regular tile, and scrolling only as the
+narrow-window fallback. UI-only (zero Rust, zero extension logic). Decision
+#129 in `docs/swiftdl-plus/DECISIONS.md` (supersedes #120 and #122). Full
+record: `SESSION-12-REPORT.md`.
+
+#### Changed
+- **Nine tiles in one strip:** the eight actions in the locked order, then **Clear List as a regular tile** (`t-btn t-clear` — the same geometry rule, card surface and disabled ladder; its Session 14 semantics untouched). The v2.2 divider and end block are retired, freeing ≈130 px of row.
+- **The tiles flex across the row** (`flex: 1 1 0`) between an 80 px floor and a 124 px ceiling on a 13:14 portrait ratio; the strip's basis is the full row (no grow) so a fallback fit can shrink it to whole tiles. Measured: 86 × 93 px at the default 1120 × 700 window (and the owner's 1117 px frame), 112 × 121 at 1366, 124 × 133.5 at 1586 — **all nine visible, no chevron, the wheel moves nothing**.
+- **The icon/label ladder** rides three window steps that keep the icon at ≈35 % of the tile: 30 px icons / 11.5 px labels / 29 px band / radius 10 (≤1200 px windows), 36 / 12.5 / 31 / 11 (1201–1500), 44 / 13.5 / 34 / 12 (≥1501 — the v2.2 proportions).
+- **The fallback below the floor** (rows narrower than nine floor tiles, ≈1060 px windows; the 820 px minimum shows six): the tiles rest at 80 px, `fitStrip` (main.ts) shrinks the strip to a whole number of them — the leftover is the chevron's own gutter, so no tile sits under the chevron — with the Session 11 snap, edge shade, chevrons, wheel and keyboard course unchanged.
+- Start and Resume stay separate: the owner offered the merge only "if there is still not enough space"; nine tiles fit the default window with room to spare.
+
+#### Added
+- `scripts/qa-session-12.mjs` (**189 objective runtime checks** + a 44-frame evidence set at 1586×992 / 1366×768 / 1117×695 / 1108×694 / 820×620 × both themes), `scripts/vlm-session-12.mjs` (the 9-run VLM gate with the owner's v0.13.20 screenshot as the BEFORE frame).
+- Evidence: `qa/session-12/` (captures, `before/`, `before-after-owner-size-dark-1117.png`, `test-results.json`).
+
+#### Tests
+- `npm run check` (app): **PASS** — tsc + 12 contract suites; `test_toolbar.cjs`, `test_open_folder.cjs`, `test_visual_a11y.cjs`, `test_download_dialog.cjs` re-pinned to the nine-tile truth with supersession notes.
+- `npm run build` (app): **PASS**. `node tools/test_extension.cjs`: **PASS**. `qa-session-12.mjs`: **189/189**.
+
 ### Session 11 — v2.2 Visual Fidelity Correction (2026-12-29)
 
 The corrective pass: the approved populated concept (`1574.png` /

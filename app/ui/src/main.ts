@@ -1190,7 +1190,7 @@ let tileTheme = rowTheme();
 // theme.ts lands data-theme before this module runs, so a dark cold start
 // must correct the static light-* srcs immediately.
 function refreshToolbarArt() {
-  document.querySelectorAll<HTMLImageElement>(".t-art, .t-clear-art").forEach((img) => {
+  document.querySelectorAll<HTMLImageElement>(".t-art").forEach((img) => {
     const art = img.dataset.art as TbArt | undefined;
     if (art) img.src = toolbarArtPath(art, rowTheme());
   });
@@ -2899,16 +2899,16 @@ $("t-strip").addEventListener("focusin", (e) => {
   const b = target(e).closest<HTMLElement>(".t-btn");
   if (b) b.scrollIntoView({ block: "nearest", inline: "center" });
 });
-// v2.2 correction (Session 11): the strip scrolls again — the squares keep
-// their minimum dimensions at every width, so a narrow window scrolls the
-// action area instead of squeezing a button. The scroll affordance is the
-// Sessions 03–09 pair restored: the can-l/can-r classes drive the edge
-// shades in styles.css, updated on every scroll, on resize and at boot —
-// a constrained window shows that it scrolls, and the shade clears as the
-// strip reaches either end. A vertical wheel over the strip scrolls it
-// sideways (a mouse has no horizontal wheel; a trackpad's own deltaX is
-// left to the native path), and the focusin recentring above still brings
-// a keyboard-focused square fully into view.
+// Toolbar-refinement Session 12 (the owner's "one-sitting" directive,
+// DECISIONS #129): the nine tiles flex across the row (styles.css), so at
+// the default 1120×700 window and above every tile is visible at once and
+// the strip never scrolls. The scroll affordance below is the FALLBACK for
+// windows narrower than nine floor tiles (≈1060 px): the can-l/can-r
+// classes drive the edge shade and the chevron indicators, updated on
+// every scroll, on resize and at boot. A vertical wheel over the strip
+// scrolls it sideways (a mouse has no horizontal wheel; a trackpad's own
+// deltaX is left to the native path), and the focusin recentring above
+// still brings a keyboard-focused tile fully into view.
 const stripEl = $("t-strip");
 const updateStripFade = () => {
   const max = stripEl.scrollWidth - stripEl.clientWidth - 1;
@@ -2925,35 +2925,45 @@ stripEl.addEventListener("wheel", (e) => {
   if (stripEl.scrollLeft !== before) e.preventDefault();
 }, { passive: false });
 addEventListener("resize", () => { fitStrip(); updateStripFade(); });
-// v2.2 correction (Session 11, the VLM gate's round-1 finding): the strip's
-// visible width is fitted to a WHOLE number of squares — the leftover
-// becomes breathing room before the divider — so the initial and every
-// resting (snap) position shows complete squares only; a partially
-// clipped square appears solely mid-scroll.
+// The fallback fit (Session 11's whole-square rule, kept for the widths
+// where nine floor tiles cannot fit): the strip is first let to fill the
+// row (the CSS flex share sizes the tiles); only when the row overflows
+// is its visible width fitted to a WHOLE number of floor tiles — the
+// leftover becomes the chevron's own gutter, so the initial and every
+// resting (snap) position shows whole tiles and no tile sits under the
+// chevron. When everything fits the strip keeps the full row width.
+const GUTTER = 34; // a chevron pill (26) + its 4 px breathing room either side
 const fitStrip = () => {
+  stripEl.style.removeProperty("width");
+  stripEl.style.removeProperty("margin-left");
+  placeChevrons();
+  if (stripEl.scrollWidth <= stripEl.clientWidth + 1) return;
   const track = stripEl.querySelector<HTMLElement>(".t-track");
   const first = stripEl.querySelector<HTMLElement>(".t-btn");
   if (!track || !first) return;
   const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || "0") || 0;
   const pitch = first.offsetWidth + gap;
-  stripEl.style.removeProperty("width");
   const cs = getComputedStyle(stripEl);
   // clientWidth includes the strip's own horizontal padding; the fitted
-  // border-box width must carry it too (the track's content + the padding).
+  // border-box width must carry it too (the tiles + the padding).
   const pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
   const avail = stripEl.clientWidth - pad;
   if (!pitch || !avail) return;
-  const n = Math.max(1, Math.floor((avail + gap) / pitch));
+  // Both gutters are reserved before counting tiles: the left one is a
+  // margin before the strip, the right one is whatever remains after it —
+  // never less than a pill, so no chevron ever covers a tile.
+  const n = Math.max(1, Math.floor((avail - 2 * GUTTER + gap) / pitch));
+  stripEl.style.marginLeft = `${GUTTER - 2}px`; // the strip's own -2 px bleed stays
   stripEl.style.width = `${n * pitch - gap + pad}px`;
   placeChevrons();
 };
-// The chevron indicators sit over the strip's edges (inside the row's
-// coordinate space) and scroll one square per click.
+// The chevron indicators sit in the fitted strip's gutters (inside the
+// row's coordinate space) and scroll one tile per click.
 const nextL = $("t-next-l"), nextR = $("t-next-r");
 const placeChevrons = () => {
   const left = stripEl.offsetLeft;
-  nextL.style.left = `${left + 8}px`;
-  nextR.style.left = `${left + stripEl.offsetWidth - 34}px`;
+  nextL.style.left = `${left - GUTTER + 4}px`;
+  nextR.style.left = `${left + stripEl.offsetWidth + 4}px`;
 };
 const stepStrip = (dir: 1 | -1) => {
   const first = stripEl.querySelector<HTMLElement>(".t-btn");
