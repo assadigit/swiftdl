@@ -9,16 +9,15 @@ uses [Semantic Versioning](https://semver.org/).
 ## [0.13.23] - 2026-12-30
 
 ### Changed
-- **The toolbar icons are twice the size.** After testing 0.13.22 the owner
-  asked for the icons "like 100 % bigger": every icon box is doubled across
-  the three window steps (60 px on the everyday window, 72 px mid, 88 px on
-  wide windows — previously 30 / 36 / 44), so each glass icon now reads about
-  53 × 44 px at the default window. The tiles grow to hold them — about
-  86 × 113 px at the default window (previously 86 × 93) — while their
-  widths, labels, tooltips, order and the one-sitting row are unchanged: all
-  nine actions still fit at once at the default window and at the owner's
-  1117 × 695 window; narrower windows still scroll the strip with its
-  chevrons.
+- **Icons:** twice the size at every window step (60 / 72 / 88 px icon boxes,
+  previously 30 / 36 / 44) — each glass icon reads about 53 × 44 px on the
+  everyday tile (was about 27 × 22).
+- **Tiles:** grown to hold the bigger icons (about 86 × 113 px at the default
+  window, previously 86 × 93); widths, labels, tooltips, order and shortcuts
+  unchanged.
+- **One row:** all nine actions still sit in one row without scrolling at the
+  default 1120 × 700 window and at 1117 × 695; narrower windows still scroll
+  the strip with their chevrons.
 
 ## [0.13.22] - 2026-12-30
 

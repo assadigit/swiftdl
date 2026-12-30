@@ -8,6 +8,22 @@ Changelog.
 
 ## [Unreleased] — Toolbar refinement
 
+### The release notes' badge style — v0.13.23 onwards (2026-12-30)
+
+The owner, after the v0.13.23 publish: "from now on, release in this style"
+(the model is https://github.com/armanlife/arman-vpn-client/releases/tag/v1.0.24):
+a clean `SwiftDL X.Y.Z` title, a `## ✨ What's Changed` section of terse
+`**Topic:** sentence.` bullets, and a `## Download` table whose every asset
+is a colour-coded shields.io badge button. `scripts/release-notes.mjs`
+builds it from CHANGELOG.md's `[X.Y.Z]` bullets + the release's actual
+assets (a draft is found by listing) and prints `{name, body}` for the
+publisher. Badges link to the TAG-pinned asset URLs — never the model's
+`releases/latest/download` form, because SwiftDL ships pre-releases and
+`latest` stays on the promoted build (the verify-first policy). v0.13.23's
+notes were PATCHed to the style (name "SwiftDL 0.13.23", prerelease and
+make_latest untouched); all 11 badges verified to render, all 11 hrefs
+resolve to real assets.
+
 ### The icons doubled — v0.13.23 (2026-12-30)
 
 The owner, after testing v0.13.22: "the icons are too small make them like
