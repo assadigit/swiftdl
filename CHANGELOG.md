@@ -6,6 +6,12 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+
+### Added
+- **Multi-Agent Git Workflow Kit** (`.agent-workflow/`) + coordination infrastructure
+  (`coordination/`), owner-ordered, plus a new root `AGENTS.md` routing entry point.
+  Docs-only; no application code touched.
+
 ## [0.13.21] - 2026-12-29
 
 ### Changed
