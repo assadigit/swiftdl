@@ -390,8 +390,30 @@ kbd {
 }
 /* The icon box: ≈35 % of the tile width at every step (30 px on the
    everyday 86 px tile, 38 px on the mid step, 44 px on the 124 px ceiling
-   — the concept's icon-to-square proportion). */
-.t-art { width: var(--t-art); height: var(--t-art); flex: none; }
+   — the concept's icon-to-square proportion). The toolbar glass icon
+   pack (v5.0.0) ships landscape RGBA PNGs (≈1.1–1.3 : 1, each carrying
+   its own 12 px transparent padding), so the square box fits them with
+   object-fit: contain — the artwork's aspect ratio kept, every icon the
+   same width and centred (object-position 50 % 50 %, the default), never
+   stretched, cropped, filtered, tinted or seated on a background. The
+   box ladder is unchanged: the pack reads a little larger than the old
+   48/64 optical box at the same px, so the tiles' geometry holds. */
+.t-art { width: var(--t-art); height: var(--t-art); flex: none; object-fit: contain; }
+/* The theme gate (toolbar glass icon pack). The squares' static srcs are
+   the LIGHT files, and a browser fetches and paints them before main.ts
+   runs — so a dark cold start would show light icons until the module
+   re-pointed them (measured: ~70 ms). The inlined theme script lands
+   data-theme before the body parses, so this rule hides every square whose
+   src is not the RESOLVED theme's file from the very first frame — no JS
+   needed, nothing to time. Light cold starts are untouched (their static
+   srcs match and paint at once). .t-swap hides a square while its new
+   file loads and decodes (setArtSrc, main.ts): an <img> keeps its old
+   bitmap until the new one is ready, and the other theme's icon must
+   never linger on the new surface. Both keep the box (visibility, not
+   display), so the tiles and labels never move. */
+:root[data-theme="dark"] img.t-art:not([src*="/toolbar/dark/"]) { visibility: hidden; }
+:root[data-theme="light"] img.t-art:not([src*="/toolbar/light/"]) { visibility: hidden; }
+.t-art.t-swap { visibility: hidden; }
 /* Labels ride a fixed two-line band (two lines of the step's size) so
    one-line and two-line names share the same centered block (MASTER-SPEC:
    consistent line-height and baseline). The label fills the tile's inner

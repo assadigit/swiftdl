@@ -6,6 +6,34 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.13.22] - 2026-12-30
+
+### Changed
+- **The toolbar's nine buttons wear a new icon set — a premium 3D glass
+  icon pack.** New Download (the green download arrow with its plus badge),
+  Start Queue (the plain green play), Pause Queue (the orange pause bars),
+  Resume Queue (the play inside a circular arrow), Scheduler (the blue
+  calendar with its clock badge), Speed Limiter (the gauge), After Downloads
+  (the red-orange monitor with its grey clock), Open Folder (the folder with
+  the green arrow) and Clear List (the trash with the red X) are now
+  individually transparent PNGs supplied by the project owner, shown exactly
+  as supplied — no filters, no tinting, no recoloring, no stretching: each
+  icon keeps its own shape, centred in its button, with its soft shadows
+  intact. Light and dark mode each use their own tuned set (never an inverted
+  light icon in dark mode), and switching themes swaps every icon at once.
+- **After Downloads shows the same monitor icon in every state.** Its state
+  stays readable in the red or amber outline and label (shut down / standby),
+  its tooltip and the checkmark in its popover; the popover's three options
+  keep their own distinct marks.
+- **No icon ever flashes the wrong theme.** On a dark-mode start, or while
+  switching themes, a button goes blank for the few milliseconds its new
+  icon takes to load rather than showing the other theme's icon.
+- Everything else about the toolbar is unchanged: the same nine buttons in
+  the same order, sizes, labels, tooltips, shortcuts, disabled states and the
+  one-sitting layout. (Record: `assets/swiftdl-plus/toolbar-icons-v3/README.md`;
+  runtime QA: `scripts/qa-glass-icons.mjs`, evidence in
+  `docs/toolbar-refinement/qa/glass-icons/`.)
+
 ## [0.13.21] - 2026-12-29
 
 ### Changed

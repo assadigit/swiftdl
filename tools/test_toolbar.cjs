@@ -14,7 +14,8 @@
 //
 // 1. index.html carries nine tiles in the locked order: the eight square
 //    actions of the DECISIONS order, each an icon-above-label <button> with
-//    the custom family's bundled artwork (data-art + light-* src), a title
+//    the bundled artwork (data-art + the light PNG src — the premium 3D
+//    glass icon pack v5.0.0, re-cut from the custom SVG family), a title
 //    tooltip and an accessible name, then Clear List as the ninth tile
 //    inside the strip (class t-btn t-clear — the same geometry rule, its
 //    Session 14 semantics unchanged); no divider, no end block, never on
@@ -34,14 +35,16 @@
 //    the chevrons mark it); nothing else in the application scrolls
 //    sideways.
 // 3. util.ts toolbarArtPath resolves every action × theme to a bundled
-//    file that exists on disk (the Session 10 icon-family manifest).
+//    file that exists on disk (the glass pack's PNG pairs for the squares,
+//    the v2 custom family's SVGs for the popover's three marks).
 // 4. main.ts wires the strip: the existing queue command set rides
 //    Start/Pause/Resume unchanged; Scheduler/After Downloads/Speed
 //    Limiter open existing surfaces; Open Folder rides its own
 //    open_default_folder command (Session 07, detailed in
 //    tools/test_open_folder.cjs); focus recenters inside the strip;
 //    arrow keys walk the row; the artwork re-points on theme flips
-//    (refreshToolbarArt at boot + in the data-theme observer).
+//    (refreshToolbarArt at module start — before first paint — + at boot
+//    + in the data-theme observer), fitted with object-fit: contain.
 // 5. No Stop queue, no Delete Completed / Stop All / Grabber / Tell a
 //    Friend — the pack's forbidden-action list.
 const fs = require("fs"), path = require("path"), assert = require("assert");
@@ -64,9 +67,9 @@ const ORDER = [
   ["btn-q-pause", "Pause Queue", "pause-queue", null],
   ["btn-q-resume", "Resume Queue", "resume-queue", null],
   ["btn-q-sched", "Scheduler", "scheduler", null],
-  ["btn-q-limit", "Speed Limiter", "speed-limiter", null],
-  ["btn-q-after", "After Downloads", "after-downloads-off", null],
-  ["btn-q-folder", "Open Folder", "open-folder", null],
+  ["btn-q-limit", "Speed Limiter", "speed-limit", null],
+  ["btn-q-after", "After Downloads", "after-download", null],
+  ["btn-q-folder", "Open Folder", "open-downloads-folder", null],
 ];
 let last = -1;
 for (const [id, label, art, extra] of ORDER) {
@@ -76,7 +79,7 @@ for (const [id, label, art, extra] of ORDER) {
   last = at;
   const chunk = strip.slice(at, strip.indexOf("</button>", at));
   n(chunk.includes(`data-art="${art}"`), `${id} carries the pack artwork key ${art}`);
-  n(chunk.includes(`icons/toolbar/svg/light-${art}.svg`), `${id}'s src is the bundled light SVG export`);
+  n(chunk.includes(`icons/toolbar/light/${art}.png`), `${id}'s src is the bundled light PNG export`);
   n(chunk.includes('width="44" height="44"'), `${id}'s artwork box is 44 px (the concept's icon proportion)`);
   n(chunk.includes('aria-label="'), `${id} carries an accessible name`);
   n(chunk.includes(`>${label}<`), `${id}'s visible label reads ${label}`);
@@ -99,7 +102,7 @@ n(clearAt > queueAt && clearAt > stripAt, "Clear List sits inside the toolbar ro
 n(clearAt < trackEnd, "Clear List sits INSIDE the strip's track (a regular tile, not an end block outside it)");
 const clearChunk = html.slice(html.lastIndexOf("<button", clearAt), html.indexOf("</button>", clearAt));
 n(clearChunk.includes('class="t-btn t-clear"'), "Clear List is a regular .t-btn tile (the t-clear class stays its styling hook)");
-n(clearChunk.includes('data-art="clear-list"') && clearChunk.includes('width="44" height="44"'), "Clear List carries the custom family's clear-list artwork on the tiles' artwork box");
+n(clearChunk.includes('data-art="clear-list"') && clearChunk.includes('icons/toolbar/light/clear-list.png') && clearChunk.includes('width="44" height="44"'), "Clear List carries the glass pack's clear-list PNG on the tiles' artwork box");
 n(clearChunk.includes('<span class="t-label">Clear List</span>'), "Clear List is icon-above-label like the other tiles");
 n(!html.includes('class="t-sep"'), "the divider is retired (Session 12 — nothing sits between the strip and Clear List)");
 n(!html.includes('class="t-gap"'), "the retired 20px group spacers are gone — one uniform rhythm");
@@ -158,8 +161,8 @@ n(/addEventListener\("resize", \(\) => \{ fitStrip\(\); updateStripFade\(\); \}\
   "the fit runs on resize and at boot; the fade classes follow");
 n(css.includes("--t-gap: 8px;"), "the default rhythm is 8 px (nine tiles fit the default window)");
 n(!/\.t-gap \{/.test(css), "the 20px group-spacer rule stays retired");
-n(css.includes("--t-art: 30px;") && /\.t-art \{ width: var\(--t-art\); height: var\(--t-art\); flex: none; \}/.test(css),
-  "the icon box rides the ladder's var (30 px on the everyday 86 px tile — ≈35 %, the concept's icon proportion)");
+n(css.includes("--t-art: 30px;") && /\.t-art \{ width: var\(--t-art\); height: var\(--t-art\); flex: none; object-fit: contain; \}/.test(css),
+  "the icon box rides the ladder's var (30 px on the everyday 86 px tile — ≈35 %, the concept's icon proportion) and fits the glass pack's landscape PNGs with object-fit: contain (never stretched or cropped)");
 n(css.includes("--t-label: 11.5px;") && css.includes("--t-band: 29px;"), "labels are 11.5 px on the fixed 29 px two-line band (everyday step)");
 n(/\.t-label \{[^}]*max-width: 100%;[^}]*min-height: var\(--t-band\);[^}]*font-size: var\(--t-label\);/s.test(css),
   "the label fills the tile's inner width and wraps the two-word names to two lines (the concept) on one centered band");
@@ -194,24 +197,27 @@ n(/@media \(prefers-reduced-motion: reduce\) \{ \.t-btn, \.t-clear \{ transition
 
 // ---- 3: toolbarArtPath (util.ts) --------------------------------------------------
 const utilSrc2 = utilSrc; // keep the readable name
-n(/export type TbArt = /.test(utilSrc2) && utilSrc2.includes("after-downloads-standby"), "TbArt carries the eleven pack keys incl. the After-Downloads variants");
-n(/export function toolbarArtPath\(art: TbArt, theme: "light" \| "dark"\): string \{\s*return `icons\/toolbar\/svg\/\$\{theme\}-\$\{art\}\.svg`;/.test(utilSrc2),
-  "toolbarArtPath resolves theme-paired SVG paths (never an inversion)");
+n(/export type TbArt = TbPng \| TbMark;/.test(utilSrc2) && utilSrc2.includes("after-downloads-standby") && utilSrc2.includes('"after-download"'),
+  "TbArt is the nine glass-pack PNG keys + the popover's three SVG marks (incl. the single after-download square key)");
+n(/export function toolbarArtPath\(art: TbArt, theme: "light" \| "dark"\): string \{\s*return TB_PNG\.has\(art\) \? `icons\/toolbar\/\$\{theme\}\/\$\{art\}\.png` : `icons\/toolbar\/svg\/\$\{theme\}-\$\{art\}\.svg`;/.test(utilSrc2),
+  "toolbarArtPath resolves the squares to the resolved theme's PNG and the popover marks to the theme-paired SVG (never an inversion)");
 n(utilSrc2.includes('"after-nothing"'), "TbArt carries the popover's Do-nothing mark (v2.2 correction)");
-n(utilSrc2.includes('{ option: "off", label: "Do nothing", art: "after-nothing", value: "nothing" }'), "the Do-nothing row wears the prohibit mark (the concept), the square keeps the power ring");
+n(utilSrc2.includes('{ option: "off", label: "Do nothing", art: "after-nothing", value: "nothing" }'), "the Do-nothing row keeps the prohibit mark (the concept); the square wears the glass pack's one after-download file");
 for (const act of Object.keys(manifest.toolbar)) {
   for (const theme of ["light", "dark"]) {
-    const p = path.join(root, "app", "ui", "public", "icons", "toolbar", "svg", `${theme}-${act}.svg`);
-    n(fs.existsSync(p), `the resolved artwork exists on disk: ${theme}-${act}.svg`);
+    const rel = manifest.toolbar[act].png ? manifest.toolbar[act].png[theme] : manifest.toolbar[act].svg[theme];
+    const p = path.join(root, "app", "ui", "public", "icons", rel);
+    n(fs.existsSync(p), `the resolved artwork exists on disk: ${rel}`);
+    assert.equal(path.basename(p), path.basename(manifest.toolbar[act].png ? manifest.toolbar[act].png[theme] : manifest.toolbar[act].svg[theme]));
   }
 }
 
 // ---- 4: wiring (main.ts) -----------------------------------------------------------
 n(mainSrc.includes("toolbarArtPath") && mainSrc.includes("refreshToolbarArt"), "main.ts imports the resolver and defines the theme refresh");
-n(/function refreshToolbarArt\(\)[^{]*\{\s*document\.querySelectorAll[^)]*\.t-art"\)/.test(mainSrc),
+n(/function refreshToolbarArt\(\) \{\s*const theme = rowTheme\(\);\s*document\.querySelectorAll[^)]*\.t-art"\)/.test(mainSrc),
   "the refresh walks every tile's .t-art (Clear List's artwork rides the same class — Session 12)");
-n(/new MutationObserver\(\(\) => \{[\s\S]{0,400}refreshToolbarArt\(\);/.test(mainSrc) && /async function boot\(\) \{[\s\S]{0,400}refreshToolbarArt\(\);/.test(mainSrc),
-  "the refresh rides the data-theme flip AND boot (dark cold start corrected)");
+n(/new MutationObserver\(\(\) => \{[\s\S]{0,400}refreshToolbarArt\(\);/.test(mainSrc) && /async function boot\(\) \{[\s\S]{0,400}refreshToolbarArt\(\);/.test(mainSrc) && /^refreshToolbarArt\(\);$/m.test(mainSrc),
+  "the refresh rides the data-theme flip, boot AND module start (a dark cold start never paints a light icon)");
 n(mainSrc.includes('$("btn-q-sched").onclick = () => openSettings("queue");'), "Scheduler opens the existing Settings→Queue schedule controls");
 // Session 06 supersession note: this assert pinned the Session 03 interim
 // wiring (After Downloads -> Settings→Queue until its popover arrived); the
@@ -257,4 +263,4 @@ n(/get\("rows"\) === "populated"/.test(mockSrc) && mockSrc.includes('item("Natur
 n(html.includes('class="q-status idle" id="q-status"'), "the compact activity chip exists with a state class");
 n(mainSrc.includes("queueView(state.items, settings(), Date.now(), qPending)"), "the commands keep deriving from the authoritative model (queueView owns enablement; Session 04's four-state chip contract lives in test_queue_activity.cjs)");
 
-console.log("Toolbar contract holds (Session 12 — the owner's one-sitting directive): nine flex tiles in the locked order (the eight actions + Clear List as a regular tile; 80–124 px wide on a 13:14 portrait ratio, 86×93 at the default window — all visible at once, no sliding), one 8px rhythm, the custom icon family at 30/36/44px theme-aware by window step, the strip scrolls only below the floor (edge shade + chevrons + wheel), no divider, no Zzz, header title+status+search+controls, queue commands unchanged, existing actions wired, Open Folder wired to its Session 07 command");
+console.log("Toolbar contract holds (Session 12 — the owner's one-sitting directive): nine flex tiles in the locked order (the eight actions + Clear List as a regular tile; 80–124 px wide on a 13:14 portrait ratio, 86×93 at the default window — all visible at once, no sliding), one 8px rhythm, the glass icon pack's PNGs at 30/36/44px (object-fit: contain) theme-aware by window step, the strip scrolls only below the floor (edge shade + chevrons + wheel), no divider, no Zzz, header title+status+search+controls, queue commands unchanged, existing actions wired, Open Folder wired to its Session 07 command");

@@ -289,6 +289,14 @@ declare global { interface Window { __video?: unknown } }
   // surface with its own QA coverage. Preview tooling only.
   if (new URLSearchParams(location.search).get("noupdate") === "1") settings.autoCheckUpdates = false;
 
+  // Toolbar glass icon pack (v5.0.0): ?theme=dark|light seeds the STORED
+  // theme the way the real backend answers get_state, so the runtime QA
+  // can drive a dark cold start exactly as the app runs one (boot's
+  // setTheme takes the settings value, which otherwise overrode whatever
+  // localStorage held). Settings-only, the ?limit=/?sched= pattern.
+  const themeKnob = new URLSearchParams(location.search).get("theme");
+  if (themeKnob === "dark" || themeKnob === "light") settings.theme = themeKnob;
+
   // Toolbar-refinement Session 03: ?winctrls=1 — the QA capture knob that
   // paints the native window controls into browser captures. In the real
   // app the shell always shows them (main.ts hides them only in a plain
@@ -590,7 +598,7 @@ declare global { interface Window { __video?: unknown } }
 
   type Impl = { [K in keyof Commands]: (args: Commands[K][0]) => Commands[K][1] | Promise<Commands[K][1]> };
   const commands: Impl = {
-    get_state: () => ({ items: clone(), settings: { ...settings }, pending: [], version: "0.13.21 (preview)" }),
+    get_state: () => ({ items: clone(), settings: { ...settings }, pending: [], version: "0.13.22 (preview)" }),
     probe_url: async ({ url }) => {
       if (!VIDEO) await new Promise((r) => setTimeout(r, 700));
       let name = decodeURIComponent(new URL(url).pathname.split("/").filter(Boolean).pop() || "download.bin");

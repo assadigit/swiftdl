@@ -1,5 +1,49 @@
 # Toolbar Refinement — Test Evidence
 
+## The glass toolbar icon pack (v0.13.22)
+
+Environment: sandbox Linux, Node v24.24.0 / npm 11.21.3, Playwright 1.57
+(global install) + Chromium 1200 at 2×, Pillow 11.3 / numpy 2.1. HEAD at run
+time: the glass icon pack change atop `f8630dd` (main). Raw artifacts:
+`qa/glass-icons/` (`results.json`, `summary.txt`, `geometry.json`, strips,
+crops, the After-Downloads tiles, the popover).
+
+```
+cd app && npm run check        # tsc + all 12 contract suites
+node scripts/qa-glass-icons.mjs --base <baseline geometry.json>
+python3 scripts/qa-glass-icons-map.py
+```
+
+- `npm run check`: exit 0; type-check clean; the icon family at **121
+  assets** (96 file-type PNGs + the glass pack's **18 PNGs**, SHA-256-pinned
+  in `manifest.json` v5.0.0 and byte-identical to the vendored pack and to
+  the production bundle + the popover's 6 marks + the video thumbnail; the
+  bundle's `dist/icons` = 123 files byte-identical); `test_toolbar`,
+  `test_after_downloads`, `test_open_folder`, `test_visual_a11y` re-pinned
+  to the glass pack; every other suite unchanged and green.
+- `qa-glass-icons.mjs`: **312/312**, exit 0 — per theme × step
+  (1120×700 / 1366×768 / 1586×992): **A.** the per-frame paint log from
+  document start never shows the other theme's icon loaded + visible (the
+  dark cold start's first frame: the static light srcs *hidden* under
+  `data-theme="dark"`; without the stylesheet gate the same log measured nine
+  light PNGs loaded and visible for ≈70 ms); **B.** each square → the
+  resolved theme's file at its native size, the `--t-art` square box,
+  `object-fit: contain` / `object-position: 50% 50%`, no filter / background /
+  added shadow, opacity 1 unless disabled (the existing affordance); every PNG
+  200, no 4xx; 0 console errors, 0 ≥400 responses; **C.** runtime flips both
+  ways ×3: all nine re-point and no frame after the flip paints the previous
+  theme; **D.** After Downloads off/shutdown/standby × themes: the one
+  `after-download` artwork, title = aria-label, the red/amber ring class; the
+  popover's three rows with the theme's SVG marks, 28 px, one checkmark;
+  **E.** tile + label geometry **identical to the baseline build** at every
+  theme × step (`--base`); all nine tiles fit, no chevrons.
+- `qa-glass-icons-map.py`: **54/54**, exit 0 — for every square the bundled
+  PNG with the smallest mean absolute difference against the crop is the
+  action's own (best 1–16 vs runner-up 11–30 on 0–255; `start-queue` and
+  `resume-queue` are never each other's runner-up).
+- `npm run build`: PASS. Rust untouched (UI-only diff).
+
+
 ## Session 11 (v2.2 visual fidelity correction)
 
 Environment: sandbox Linux, Node v24.24.0 / npm 11.21.3, Playwright

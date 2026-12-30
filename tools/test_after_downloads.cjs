@@ -61,20 +61,25 @@ const apiSrc = fs.readFileSync(path.join(root, "app", "ui", "src", "api.ts"), "u
   assert.deepStrictEqual([o1, o2, o3], ["off", "shutdown", "standby"], "the locked order: off, shutdown, standby");
   assert.deepStrictEqual([l1, l2, l3], ["Do nothing", "Shut down computer", "Standby"], "the concept's exact option labels");
   // v2.2 correction (Session 11): the Do-nothing row wears the concept's
-  // prohibit ring (after-nothing); the SQUARE's Off artwork stays the power
-  // ring (after-downloads-off — the afterChip matrix below pins it).
-  assert.deepStrictEqual([a1, a2, a3], ["after-nothing", "after-downloads-shutdown", "after-downloads-standby"], "the three row artwork variants (v2.2: the concept's prohibit mark on Do nothing)");
+  // prohibit ring (after-nothing). The popover's three marks stay the v2
+  // custom family's SVGs (the glass icon pack v5.0.0 ships no per-option
+  // marks); the SQUARE wears the pack's ONE after-download artwork in every
+  // state — the afterChip matrix below pins it.
+  assert.deepStrictEqual([a1, a2, a3], ["after-nothing", "after-downloads-shutdown", "after-downloads-standby"], "the three popover row marks (v2.2: the concept's prohibit mark on Do nothing) stay the v2 family's");
   assert.deepStrictEqual([v1, v2, v3], ["nothing", "shutdown", "sleep"], "the stored values each option selects (the backend's own whenDone vocabulary)");
 
   // afterChip — the full state matrix, one row per surface reading.
   const M = [
-    ["nothing", "off", "after-downloads-off", "Do nothing", "After downloads — do nothing", null],
-    ["shutdown", "shutdown", "after-downloads-shutdown", "Shut down computer", "After downloads — shut down computer", "t-after-shutdown"],
-    ["sleep", "standby", "after-downloads-standby", "Standby", "After downloads — standby", "t-after-standby"],
-    ["close", null, "after-downloads-off", "Quit SwiftDL+", "After downloads — quit SwiftDL+ (chosen in Settings)", null],
-    ["", "off", "after-downloads-off", "Do nothing", "After downloads — do nothing", null],
-    [null, "off", "after-downloads-off", "Do nothing", "After downloads — do nothing", null],
-    [undefined, "off", "after-downloads-off", "Do nothing", "After downloads — do nothing", null],
+    // The square's artwork is the glass pack's single after-download file in
+    // every state (v5.0.0 — no state variants ship with the pack); the
+    // ring, the label, the title and the checkmark carry the state.
+    ["nothing", "off", "after-download", "Do nothing", "After downloads — do nothing", null],
+    ["shutdown", "shutdown", "after-download", "Shut down computer", "After downloads — shut down computer", "t-after-shutdown"],
+    ["sleep", "standby", "after-download", "Standby", "After downloads — standby", "t-after-standby"],
+    ["close", null, "after-download", "Quit SwiftDL+", "After downloads — quit SwiftDL+ (chosen in Settings)", null],
+    ["", "off", "after-download", "Do nothing", "After downloads — do nothing", null],
+    [null, "off", "after-download", "Do nothing", "After downloads — do nothing", null],
+    [undefined, "off", "after-download", "Do nothing", "After downloads — do nothing", null],
   ];
   for (const [v, option, art, label, title, ring] of M) {
     const c = u.afterChip(v);
@@ -98,7 +103,11 @@ const apiSrc = fs.readFileSync(path.join(root, "app", "ui", "src", "api.ts"), "u
   // The square: renderQueue derives artwork, ring, tooltip and aria from
   // the shared selector.
   n(mainSrc.includes("const aft = afterChip(settings().whenDone);"), "renderQueue derives the power square from the shared afterChip");
-  n(mainSrc.includes('afterArt.dataset.art = aft.art;') && mainSrc.includes("afterArt.src = toolbarArtPath(aft.art, rowTheme());"), "the artwork swaps to the pack's state variant (theme-aware)");
+  // Toolbar glass icon pack (v5.0.0): one After-Download artwork for every
+  // state — the render keeps only its theme pair honest (no state swap).
+  n(mainSrc.includes('if (afterArt.dataset.art !== aft.art) afterArt.dataset.art = aft.art;') &&
+    mainSrc.includes("setArtSrc(afterArt, toolbarArtPath(aft.art, rowTheme()));"),
+    "the square wears the pack's one after-download artwork, its theme pair kept honest through the shared setArtSrc (no state swap)");
   n(mainSrc.includes('afterBtn.classList.toggle("t-after-shutdown", aft.ring === "t-after-shutdown");'), "the shutdown ring rides the selector's ring flag");
   n(mainSrc.includes('afterBtn.classList.toggle("t-after-standby", aft.ring === "t-after-standby");'), "the standby ring rides the selector's ring flag");
   n(mainSrc.includes("afterBtn.title = aft.title;") && mainSrc.includes('afterBtn.setAttribute("aria-label", aft.title);'), "the tooltip and accessible name carry the selected state");

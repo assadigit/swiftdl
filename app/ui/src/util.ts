@@ -272,20 +272,35 @@ export function ftRowArtPath(art: FtArt, theme: "light" | "dark"): string {
   return art === "video" ? FT_THUMB : ftArtPath(art, theme);
 }
 
-// Toolbar-refinement Session 03 — the eight toolbar actions' artwork keys
-// (the pack's toolbar manifest: the After-Downloads button carries its
-// three state variants; Session 03 shows the neutral Off artwork, Session
-// 06 swaps in the shutdown/standby variants as the when-done state
-// changes). Clear List rides the same family as the quiet secondary.
-export type TbArt = "new-download" | "start-queue" | "pause-queue" | "resume-queue" | "scheduler" | "speed-limiter" | "after-downloads-off" | "after-downloads-shutdown" | "after-downloads-standby" | "after-nothing" | "open-folder" | "clear-list";
+// Toolbar glass icon pack (v5.0.0) — the nine toolbar squares' artwork
+// keys, the pack's own names. The premium 3D glass family ships as 18
+// individually transparent RGBA PNGs (nine actions × light/dark — each
+// theme its own tuned export, never an inversion), bundled byte-for-byte
+// under icons/toolbar/{light,dark}/<key>.png and shown exactly as
+// supplied (no filter, no tint, no crop; object-fit: contain keeps their
+// aspect ratio inside the square art box). The After-Downloads square
+// wears the pack's one After-Download artwork (the red-orange monitor
+// with the neutral grey clock) in EVERY state: its state reads in the
+// ring tint, the label colour, the tooltip and the popover's checkmark
+// (afterChip), never in a recoloured icon. Clear List is the ninth tile.
+export type TbPng = "new-download" | "start-queue" | "pause-queue" | "resume-queue" | "scheduler" | "speed-limit" | "after-download" | "open-downloads-folder" | "clear-list";
+/** The After-Downloads popover's three option marks — the custom hybrid
+ *  family's theme-baked SVGs (prohibit ring / red power ring / orange
+ *  crescent) that tell the three options apart by meaning. The glass pack
+ *  ships one After-Download artwork and no per-option marks, so these stay
+ *  the popover's own; they never appear on a toolbar square. */
+export type TbMark = "after-nothing" | "after-downloads-shutdown" | "after-downloads-standby";
+export type TbArt = TbPng | TbMark;
+const TB_PNG: ReadonlySet<string> = new Set<TbPng>(["new-download", "start-queue", "pause-queue", "resume-queue", "scheduler", "speed-limit", "after-download", "open-downloads-folder", "clear-list"]);
 
-/** The bundled toolbar artwork path for a key and theme. The SVGs are the
- *  pack's separately-tuned theme variants (fixed-color artwork, so the
- *  resolved theme's file is served — the same never-invert rule the
- *  file-type PNGs follow); the matching PNG exports stay bundled for
- *  callers that want rasters. Paths are app-rooted (public/). */
+/** The bundled toolbar artwork path for a key and theme. The nine squares'
+ *  glass PNGs are the pack's separately-tuned theme exports (fixed-color
+ *  artwork, so the resolved theme's file is served — the same
+ *  never-invert rule the file-type PNGs follow); the popover's three marks
+ *  stay the theme-paired SVGs of the custom hybrid family. Paths are
+ *  app-rooted (public/). */
 export function toolbarArtPath(art: TbArt, theme: "light" | "dark"): string {
-  return `icons/toolbar/svg/${theme}-${art}.svg`;
+  return TB_PNG.has(art) ? `icons/toolbar/${theme}/${art}.png` : `icons/toolbar/svg/${theme}-${art}.svg`;
 }
 
 /** `dir` plus a subfolder, with the separator the folder already uses. A
@@ -870,20 +885,24 @@ export function scheduleChip(startAt: number, dailyStart: string, dailyEnd: stri
  *  honestly below. */
 export type AfterOption = "off" | "shutdown" | "standby";
 
-/** The artwork key per option — the theme-aware variants are the
- *  icon-color authority: Off the neutral prohibit ring the approved concept
- *  draws on the "Do nothing" row (after-nothing, v2.2 correction), Shutdown
- *  the red power ring, Standby the orange crescent. The SQUARE's own Off
- *  artwork stays the neutral power ring (after-downloads-off). */
-export type AfterArt = "after-nothing" | "after-downloads-off" | "after-downloads-shutdown" | "after-downloads-standby";
+/** The popover's option marks — the custom hybrid family's theme-aware SVGs
+ *  stay the icon-color authority there: Off the neutral prohibit ring the
+ *  approved concept draws on the "Do nothing" row (after-nothing, v2.2
+ *  correction), Shutdown the red power ring, Standby the orange crescent.
+ *  The SQUARE wears the glass pack's one After-Download artwork in every
+ *  state (toolbar glass icon pack v5.0.0 ships no state variants): its
+ *  state reads in the ring tint, the label colour, the tooltip and the
+ *  popover's checkmark, never in a recoloured icon. */
+export type AfterArt = TbMark;
 
 /** The After Downloads reading every surface paints: `option` is the
  *  popover's checkmark target (the three locked options; `null` is the
  *  honest "none of the three is selected" — the stored value is the
- *  Settings-only "close"), `art` the pack artwork key, `label` the
+ *  Settings-only "close"), `art` the square's artwork key (the pack's
+ *  single After-Download artwork, the same in every state), `label` the
  *  popover/seg word, `title` the tooltip and accessible-name form, and
  *  `ring` the compact selected-state class the square takes. */
-export interface AfterChip { option: AfterOption | null; art: AfterArt; label: string; title: string; ring: "t-after-shutdown" | "t-after-standby" | null }
+export interface AfterChip { option: AfterOption | null; art: "after-download"; label: string; title: string; ring: "t-after-shutdown" | "t-after-standby" | null }
 
 /** The three locked popover options in their locked order, with the
  *  artwork and the stored value each selects. The popover, the QA and
@@ -896,18 +915,21 @@ export const AFTER_OPTIONS: { option: AfterOption; label: string; art: AfterArt;
 
 export function afterChip(whenDone: string | null | undefined): AfterChip {
   const v = whenDone || "nothing";
-  if (v === "shutdown") return { option: "shutdown", art: "after-downloads-shutdown", label: "Shut down computer", title: "After downloads — shut down computer", ring: "t-after-shutdown" };
-  if (v === "sleep") return { option: "standby", art: "after-downloads-standby", label: "Standby", title: "After downloads — standby", ring: "t-after-standby" };
+  // The square's artwork is the pack's one After-Download file in every
+  // branch (the glass pack has no state variants); the ring tint, the label
+  // colour, the tooltip and the popover checkmark carry the state.
+  if (v === "shutdown") return { option: "shutdown", art: "after-download", label: "Shut down computer", title: "After downloads — shut down computer", ring: "t-after-shutdown" };
+  if (v === "sleep") return { option: "standby", art: "after-download", label: "Standby", title: "After downloads — standby", ring: "t-after-standby" };
   if (v === "close") {
     // "close" (Quit SwiftDL+) is a real armed action, but it is neither of
-    // the popover's two power options — painting it red or orange would
-    // misreport it, so the square keeps the neutral artwork, the popover
+    // the popover's two power options — tinting its ring red or amber would
+    // misreport it, so the square stays the neutral ring, the popover
     // shows no checkmark (none of the three is selected), and the tooltip
     // carries the truth. The smallest honest reconciliation of the
     // Settings-only fourth value (Session 01 audit, reconciliation note 3).
-    return { option: null, art: "after-downloads-off", label: "Quit SwiftDL+", title: "After downloads — quit SwiftDL+ (chosen in Settings)", ring: null };
+    return { option: null, art: "after-download", label: "Quit SwiftDL+", title: "After downloads — quit SwiftDL+ (chosen in Settings)", ring: null };
   }
-  return { option: "off", art: "after-downloads-off", label: "Do nothing", title: "After downloads — do nothing", ring: null };
+  return { option: "off", art: "after-download", label: "Do nothing", title: "After downloads — do nothing", ring: null };
 }
 
 // ---------- Session 8 (DOWNLOAD-LATER-BASKET-SPEC §4): the sidebar's buckets ----------

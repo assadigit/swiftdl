@@ -8,6 +8,52 @@ Changelog.
 
 ## [Unreleased] — Toolbar refinement
 
+### The glass toolbar icon pack — v0.13.22 (2026-12-30)
+
+The project owner's premium 3D glass icon pack
+(`download_manager_icon_pack_alpha.zip`, preserved at the repository
+root): the nine squares' artwork replaced by the supplied 18 RGBA PNGs
+(nine actions × light/dark), everything else about the toolbar unchanged.
+UI-only (zero Rust, zero extension logic). Record:
+`assets/swiftdl-plus/toolbar-icons-v3/README.md`.
+
+#### Changed
+- `icons/toolbar/{light,dark}/<key>.png` — byte-for-byte from the ZIP
+  (SHA-256 pinned in `manifest.json` v5.0.0); the squares' 18 SVGs retired
+  from the bundle; the After-Downloads popover's three marks (`after-nothing`,
+  `after-downloads-shutdown`, `after-downloads-standby`) stay the v2
+  family's SVGs — they tell the three options apart, and the pack ships no
+  per-option marks.
+- The key per square is the pack's own file name (`speed-limit`,
+  `after-download`, `open-downloads-folder` take over from the v2 keys;
+  `toolbarArtPath` resolves the nine PNG keys to the resolved theme's file and
+  the three marks to the theme-paired SVG).
+- `.t-art` keeps the square `--t-art` box (30 / 36 / 44) and gains
+  `object-fit: contain` — the landscape exports keep their aspect ratio,
+  share one width and sit centred; never stretched or cropped; the tiles'
+  geometry is unchanged (measured against the baseline build).
+- After Downloads wears the one `after-download` artwork in every state
+  (`afterChip().art` is constant); the ring tint, label, tooltip and the
+  popover checkmark carry the state.
+- **The theme gate** (`styles.css`): under `data-theme="dark"` any
+  `img.t-art` whose `src` is not a `/toolbar/dark/` file is hidden (and vice
+  versa). The inlined theme script sets `data-theme` in `<head>`, so a dark
+  cold start never paints the static light srcs — measured before the gate:
+  nine light PNGs loaded and visible for ≈70 ms. `setArtSrc` (`main.ts`) hides
+  a square (`.t-swap`) while its new file loads and decodes, so a runtime
+  flip never lingers the old bitmap; `refreshToolbarArt` now also runs at
+  module start and re-points only a stale square.
+- `mock.ts`: `?theme=dark|light` QA knob (settings-only, the `?limit`
+  pattern) so a dark cold start can be driven the way the app runs one.
+
+#### Added
+- `scripts/qa-glass-icons.mjs` — **312 objective runtime checks** (the
+  per-frame paint log from document start, per-square rendering facts,
+  runtime flips, the After-Downloads states + popover, a geometry diff
+  against a baseline build) + crops; `scripts/qa-glass-icons-map.py` — the
+  pixel-level best-match check (**54/54 squares**).
+- Evidence: `qa/glass-icons/` (`results.json`, `summary.txt`, strips, crops).
+
 ### Session 12 — the "one-sitting" toolbar (2026-12-29)
 
 The owner's directive after testing the v0.13.20 pre-release: "I just want

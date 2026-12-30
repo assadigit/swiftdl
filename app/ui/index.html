@@ -98,7 +98,31 @@
             </span>
           </div>
         </div>
-        <!-- Toolbar-refinement Session 03 (DECISIONS "Toolbar composition"
+        <!-- Toolbar glass icon pack (v5.0.0): the nine squares wear the
+             premium 3D glass family — the owner's 18 individually
+             transparent RGBA PNGs (nine actions × light/dark, the ZIP at
+             the repository root), bundled byte-for-byte as
+             icons/toolbar/{light,dark}/<key>.png and shown exactly as
+             supplied: object-fit: contain in the 30/36/44 px square art
+             box (the artwork's own aspect ratio, its baked-in 12 px
+             transparent padding around every silhouette and badge), no
+             filter, no tint, no background, no re-encode. Each theme's own
+             export is served — never an inverted or filtered light icon
+             in dark mode. The static src below is the light file; the
+             inlined theme script lands data-theme before the first paint
+             and main.ts re-points every square on module start, at boot
+             and on every data-theme flip (refreshToolbarArt), so a dark
+             cold start never paints a light icon. Toolbar order, labels,
+             tooltips, shortcuts, commands, disabled/hover/pressed states
+             and the tile geometry are the ones below, unchanged — this is
+             an artwork swap, not a toolbar change. The after-square wears
+             the pack's ONE After-Download artwork in every state; the
+             ring tint + label + tooltip + popover checkmark carry the
+             state (afterChip). The key per square is the pack's own file
+             name: new-download, start-queue, pause-queue, resume-queue,
+             scheduler, speed-limit, after-download, open-downloads-folder,
+             clear-list.
+             History — Toolbar-refinement Session 03 (DECISIONS "Toolbar composition"
              + MASTER-SPEC geometry clauses): the eight square
              icon-above-label actions in the locked order — New Download;
              Start / Pause / Resume queue; then the utilities: Scheduler,
@@ -126,9 +150,11 @@
              one settings.whenDone value the existing "When all downloads
              finish" segment and the backend's one-shot safety course
              already own: Off stays the neutral square (no dot, no
-             accent), Shutdown paints the state red artwork + the
-             destructive-red ring tint, Standby the state amber artwork +
-             the amber ring — surface neutral in all three states,
+             accent), Shutdown paints the destructive-red ring tint +
+             the red label, Standby the amber ring + the amber label —
+             surface neutral in all three states, the square's artwork
+             the pack's one After-Download file in all three (v5.0.0;
+             the earlier per-state artwork variants are retired),
              checkmark + tooltip + accessible name reflecting the
              selection, and execution stays the backend's
              completion-of-batch course (never a UI-side shortcut). Open
@@ -137,19 +163,19 @@
           <div class="t-strip" id="t-strip" role="toolbar" aria-label="Download actions" aria-orientation="horizontal">
           <div class="t-track">
             <button class="t-btn t-add" id="btn-q-add" title="New download (Ctrl N)" aria-label="New download" aria-keyshortcuts="Control+N">
-              <img class="t-art" data-art="new-download" src="icons/toolbar/svg/light-new-download.svg" alt="" width="44" height="44" draggable="false" decoding="async">
+              <img class="t-art" data-art="new-download" src="icons/toolbar/light/new-download.png" alt="" width="44" height="44" draggable="false" decoding="async">
               <span class="t-label">New Download</span>
             </button>
             <button class="t-btn" id="btn-q-start" disabled title="Start the queue — waiting and Download later downloads" aria-label="Start queue">
-              <img class="t-art" data-art="start-queue" src="icons/toolbar/svg/light-start-queue.svg" alt="" width="44" height="44" draggable="false" decoding="async">
+              <img class="t-art" data-art="start-queue" src="icons/toolbar/light/start-queue.png" alt="" width="44" height="44" draggable="false" decoding="async">
               <span class="t-label">Start Queue</span>
             </button>
             <button class="t-btn" id="btn-q-pause" disabled title="Pause all active downloads and hold the queue" aria-label="Pause queue">
-              <img class="t-art" data-art="pause-queue" src="icons/toolbar/svg/light-pause-queue.svg" alt="" width="44" height="44" draggable="false" decoding="async">
+              <img class="t-art" data-art="pause-queue" src="icons/toolbar/light/pause-queue.png" alt="" width="44" height="44" draggable="false" decoding="async">
               <span class="t-label">Pause Queue</span>
             </button>
             <button class="t-btn" id="btn-q-resume" disabled title="Release the manual queue hold; schedule still applies" aria-label="Resume queue">
-              <img class="t-art" data-art="resume-queue" src="icons/toolbar/svg/light-resume-queue.svg" alt="" width="44" height="44" draggable="false" decoding="async">
+              <img class="t-art" data-art="resume-queue" src="icons/toolbar/light/resume-queue.png" alt="" width="44" height="44" draggable="false" decoding="async">
               <span class="t-label">Resume Queue</span>
             </button>
             <!-- Toolbar-refinement Session 05: the two entry-point squares'
@@ -160,11 +186,11 @@
                  markup below carries the neutral forms the first settings
                  payload confirms or replaces. -->
             <button class="t-btn" id="btn-q-sched" title="Scheduler — no schedule set" aria-label="Scheduler — no schedule set">
-              <img class="t-art" data-art="scheduler" src="icons/toolbar/svg/light-scheduler.svg" alt="" width="44" height="44" draggable="false" decoding="async">
+              <img class="t-art" data-art="scheduler" src="icons/toolbar/light/scheduler.png" alt="" width="44" height="44" draggable="false" decoding="async">
               <span class="t-label">Scheduler</span>
             </button>
             <button class="t-btn" id="btn-q-limit" title="Speed limiter — no limit" aria-label="Speed limiter — no limit">
-              <img class="t-art" data-art="speed-limiter" src="icons/toolbar/svg/light-speed-limiter.svg" alt="" width="44" height="44" draggable="false" decoding="async">
+              <img class="t-art" data-art="speed-limit" src="icons/toolbar/light/speed-limit.png" alt="" width="44" height="44" draggable="false" decoding="async">
               <span class="t-label">Speed Limiter</span>
             </button>
             <!-- Toolbar-refinement Session 06 (DECISIONS "After
@@ -177,7 +203,7 @@
                  replaces; the popover (three options + checkmark) opens
                  from main.ts via the shared menu. -->
             <button class="t-btn" id="btn-q-after" title="After downloads — do nothing" aria-label="After downloads — do nothing">
-              <img class="t-art" data-art="after-downloads-off" src="icons/toolbar/svg/light-after-downloads-off.svg" alt="" width="44" height="44" draggable="false" decoding="async">
+              <img class="t-art" data-art="after-download" src="icons/toolbar/light/after-download.png" alt="" width="44" height="44" draggable="false" decoding="async">
               <span class="t-label">After Downloads</span>
             </button>
             <!-- Toolbar-refinement Session 07 (DECISIONS "Open Folder"):
@@ -190,7 +216,7 @@
                  path-carrying form once the first settings payload
                  arrives (the limiter/scheduler state-tooltip pattern). -->
             <button class="t-btn" id="btn-q-folder" title="Open the default download folder" aria-label="Open the default download folder">
-              <img class="t-art" data-art="open-folder" src="icons/toolbar/svg/light-open-folder.svg" alt="" width="44" height="44" draggable="false" decoding="async">
+              <img class="t-art" data-art="open-downloads-folder" src="icons/toolbar/light/open-downloads-folder.png" alt="" width="44" height="44" draggable="false" decoding="async">
               <span class="t-label">Open Folder</span>
             </button>
             <!-- Toolbar-refinement Session 12 (the owner's "one-sitting"
@@ -205,7 +231,7 @@
                  unless the dialog's delete box is ticked, and it rests
                  disabled while nothing is completed. -->
             <button type="button" class="t-btn t-clear" id="btn-q-clear" disabled title="Clear completed downloads from the list — the files stay on disk" aria-label="Clear list">
-              <img class="t-art" data-art="clear-list" src="icons/toolbar/svg/light-clear-list.svg" alt="" width="44" height="44" draggable="false" decoding="async">
+              <img class="t-art" data-art="clear-list" src="icons/toolbar/light/clear-list.png" alt="" width="44" height="44" draggable="false" decoding="async">
               <span class="t-label">Clear List</span>
             </button>
           </div>

@@ -880,15 +880,14 @@ function renderQueue() {
   const afterBtn = $("btn-q-after");
   const afterArt = afterBtn.querySelector<HTMLImageElement>(".t-art");
   if (afterArt) {
-    if (afterArt.dataset.art !== aft.art) {
-      afterArt.dataset.art = aft.art;
-      afterArt.src = toolbarArtPath(aft.art, rowTheme());
-    } else if (!afterArt.src.includes(`/${rowTheme()}-${aft.art}.svg`)) {
-      // Theme flipped since the last paint (the MutationObserver path
-      // re-points every .t-art; this render keeps the pair honest even if
-      // it runs first).
-      afterArt.src = toolbarArtPath(aft.art, rowTheme());
-    }
+    // Toolbar glass icon pack (v5.0.0): the square wears the pack's ONE
+    // After-Download artwork in every state (no state variants ship with
+    // the pack) — the ring tint, the label, the tooltip and the popover's
+    // checkmark below carry the state. Only the theme pair needs keeping
+    // honest here (the MutationObserver path re-points every .t-art; this
+    // render keeps the pair honest even if it runs first).
+    if (afterArt.dataset.art !== aft.art) afterArt.dataset.art = aft.art;
+    setArtSrc(afterArt, toolbarArtPath(aft.art, rowTheme()));
   }
   afterBtn.classList.toggle("t-after-shutdown", aft.ring === "t-after-shutdown");
   afterBtn.classList.toggle("t-after-standby", aft.ring === "t-after-standby");
@@ -1182,19 +1181,45 @@ function actions(it: Item) {
 // row without waiting for the next download tick.
 const rowTheme = (): "light" | "dark" => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 let tileTheme = rowTheme();
-// Toolbar-refinement Session 03: the eight squares' artwork re-points on
-// the same flip — one refresh walks every data-art image (the strip's
-// eight squares and Clear List's quiet chip), the same never-invert rule
-// the rows follow (the pack ships separately-tuned light/dark exports;
-// neither is a recolor of the other). Boot calls it once as well:
-// theme.ts lands data-theme before this module runs, so a dark cold start
-// must correct the static light-* srcs immediately.
+// Toolbar-refinement Session 03: the squares' artwork re-points on the
+// same flip — one refresh walks every data-art image (the strip's nine
+// squares), the same never-invert rule the rows follow (the pack ships
+// separately-tuned light/dark exports; neither is a recolor of the other).
+// Only a square whose file is not already the resolved theme's is
+// re-pointed: an identical src would reload and re-decode the same image
+// (a needless swap at boot and on every re-render).
 function refreshToolbarArt() {
+  const theme = rowTheme();
   document.querySelectorAll<HTMLImageElement>(".t-art").forEach((img) => {
     const art = img.dataset.art as TbArt | undefined;
-    if (art) img.src = toolbarArtPath(art, rowTheme());
+    if (art) setArtSrc(img, toolbarArtPath(art, theme));
   });
 }
+// Toolbar glass icon pack (v5.0.0): points a square at a theme's file.
+// While the new file loads and decodes the square is hidden (.t-swap): an
+// <img> keeps showing its OLD bitmap until the new one is ready, and the
+// other theme's icon must never linger on the new surface — the square
+// goes blank for the few milliseconds the swap takes, then shows the right
+// file. Un-hides only when this very request is the square's current,
+// complete image (a rapid double flip resolves the older request first;
+// it must not reveal the square mid-way). decode() is every Tauri engine's
+// (WebKit, WebView2, WebKitGTK); the load event is the fallback.
+function setArtSrc(img: HTMLImageElement, path: string) {
+  if (img.src.endsWith(`/${path}`)) return;
+  img.classList.add("t-swap");
+  img.src = path;
+  const show = () => { if (img.complete && img.src.endsWith(`/${path}`)) img.classList.remove("t-swap"); };
+  const decoded = img.decode?.();
+  if (decoded && typeof decoded.then === "function") decoded.then(show, show);
+  else img.addEventListener("load", show, { once: true });
+}
+// The squares' static srcs are the LIGHT files, so the first correction
+// runs here, at module start, not only after boot's settings round-trip
+// (the stylesheet's theme gate hides any stale square meanwhile, so no
+// wrong-theme icon paints even before this line). Boot and the data-theme
+// observer call it again (idempotent — only a genuinely stale square is
+// re-pointed).
+refreshToolbarArt();
 new MutationObserver(() => {
   const next = rowTheme();
   if (next === tileTheme) return;

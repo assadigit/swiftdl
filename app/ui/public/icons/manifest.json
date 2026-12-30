@@ -1,10 +1,9 @@
 {
-  "version": "4.0.0",
-  "project": "swiftdl-toolbar-refinement",
-  "session_installed": "11",
-  "source": "assets/swiftdl-plus/toolbar-icons-v2/ (the corrected custom hybrid family \u2014 original SwiftDL+ artwork authored to the approved populated concept by scripts/build-toolbar-icons-v2.mjs, 64-grid, one stroke-weight system, per-theme inks); file-types unchanged from docs/specs/SWIFTDL-TOOLBAR-REFINEMENT-PACK/02-Custom-Icons/ (plus the video-row thumbnail placeholder, v2.2 correction)",
-  "license": "File-type artwork: original artwork supplied by the project owner in the toolbar-refinement pack v2.1.0 for use in SwiftDL, bundled byte-for-byte, unmodified (no re-encode, no crop, no tint, no flatten). Toolbar artwork v2: original SwiftDL+ artwork (the project's own), replacing the Session 10 Material Symbols vendor pack (Apache-2.0) that the v2.2 visual-fidelity correction retired.",
-  "verification": "tools/test_toolbar_icons.cjs re-checks on every npm run check: all 96 file-type PNGs present, byte-identical to the pack source, RGBA at declared sizes; the 24 toolbar SVGs byte-identical to the vendored v2 source and carrying the family's 64-grid shape and baked inks; the video thumbnail present; manifest agrees with the disk.",
+  "version": "5.0.0",
+  "project": "swiftdl-toolbar-glass-icons",
+  "source": "Toolbar: the premium 3D glass icon pack (download_manager_icon_pack_alpha.zip, the project owner's supplied artwork) \u2014 18 individually transparent RGBA PNGs (nine actions \u00d7 light/dark), vendored byte-for-byte at assets/swiftdl-plus/toolbar-icons-v3/ and bundled byte-for-byte at icons/toolbar/{light,dark}/; the After-Downloads popover's three option marks stay the custom hybrid family's theme-baked SVGs (assets/swiftdl-plus/toolbar-icons-v2/). File types unchanged from docs/specs/SWIFTDL-TOOLBAR-REFINEMENT-PACK/02-Custom-Icons/ (plus the video-row thumbnail placeholder, v2.2 correction).",
+  "license": "Toolbar glass icons: original artwork supplied by the project owner (download_manager_icon_pack_alpha.zip) for use in SwiftDL, bundled byte-for-byte, unmodified (no re-encode, no crop, no stretch, no filter, no tint, no flattening; never regenerated or recoloured). File-type artwork: original artwork supplied by the project owner in the toolbar-refinement pack v2.1.0 for use in SwiftDL, bundled byte-for-byte, unmodified. Popover option marks: original SwiftDL+ artwork (the project's own, toolbar icons v2).",
+  "verification": "tools/test_toolbar_icons.cjs re-checks on every npm run check: all 96 file-type PNGs present, byte-identical to the pack source, RGBA at declared sizes; the 18 toolbar PNGs byte-identical to the vendored glass pack (SHA-256 pinned in manifest.toolbar_glass_pack), RGBA, each theme's own file, never flattened; the 6 popover mark SVGs byte-identical to the vendored v2 source; the video thumbnail present; the master preview sheet absent from the bundle; manifest agrees with the disk.",
   "file_types": {
     "video": {
       "color": "#0878E8",
@@ -268,47 +267,103 @@
     },
     "theme_note": "light/ and dark/ are separately tuned exports (same colored face, different shadow treatment) \u2014 never an inversion."
   },
+  "toolbar_usage": "The nine toolbar squares wear the glass pack's PNGs, theme-aware via toolbarArtPath(art, theme) + refreshToolbarArt (app/ui/src/util.ts, main.ts): the resolved theme's own file is served (light/ and dark/ are separately tuned exports \u2014 never an inversion or a filter), re-pointed at module start, at boot and on every data-theme flip. Each square is a fixed square art box (--t-art: 30 CSS px on the \u22641200 px step, 36 on the mid step, 44 on the wide step) fitted with object-fit: contain, so the artwork keeps its own aspect ratio, shares one width across the tiles and is centred; the PNGs' own 12 px transparent padding keeps silhouettes and badges clear. The After-Downloads square wears the single after-download file in every state (its ring tint, label, tooltip and the popover checkmark carry the state). The popover's three option rows keep the custom hybrid family's theme-baked SVG marks (28 px, the power variant of the shared menu). Actions: new-download \u2192 New Download (btn-q-add), start-queue \u2192 Start Queue, pause-queue \u2192 Pause Queue, resume-queue \u2192 Resume Queue, scheduler \u2192 Scheduler, speed-limit \u2192 Speed Limiter, after-download \u2192 After Downloads, open-downloads-folder \u2192 Open Folder, clear-list \u2192 Clear List.",
+  "installed_by": "Toolbar glass icon pack v5.0.0 (download_manager_icon_pack_alpha.zip at the repository root)",
   "toolbar": {
     "new-download": {
-      "svg": {
-        "light": "toolbar/svg/light-new-download.svg",
-        "dark": "toolbar/svg/dark-new-download.svg"
+      "png": {
+        "light": "toolbar/light/new-download.png",
+        "dark": "toolbar/dark/new-download.png"
+      },
+      "native": {
+        "light": "209x185",
+        "dark": "208x181"
       }
     },
     "start-queue": {
-      "svg": {
-        "light": "toolbar/svg/light-start-queue.svg",
-        "dark": "toolbar/svg/dark-start-queue.svg"
+      "png": {
+        "light": "toolbar/light/start-queue.png",
+        "dark": "toolbar/dark/start-queue.png"
+      },
+      "native": {
+        "light": "211x179",
+        "dark": "210x179"
       }
     },
     "pause-queue": {
-      "svg": {
-        "light": "toolbar/svg/light-pause-queue.svg",
-        "dark": "toolbar/svg/dark-pause-queue.svg"
+      "png": {
+        "light": "toolbar/light/pause-queue.png",
+        "dark": "toolbar/dark/pause-queue.png"
+      },
+      "native": {
+        "light": "208x185",
+        "dark": "207x180"
       }
     },
     "resume-queue": {
-      "svg": {
-        "light": "toolbar/svg/light-resume-queue.svg",
-        "dark": "toolbar/svg/dark-resume-queue.svg"
+      "png": {
+        "light": "toolbar/light/resume-queue.png",
+        "dark": "toolbar/dark/resume-queue.png"
+      },
+      "native": {
+        "light": "208x185",
+        "dark": "206x176"
       }
     },
     "scheduler": {
-      "svg": {
-        "light": "toolbar/svg/light-scheduler.svg",
-        "dark": "toolbar/svg/dark-scheduler.svg"
+      "png": {
+        "light": "toolbar/light/scheduler.png",
+        "dark": "toolbar/dark/scheduler.png"
+      },
+      "native": {
+        "light": "219x181",
+        "dark": "222x181"
       }
     },
-    "speed-limiter": {
-      "svg": {
-        "light": "toolbar/svg/light-speed-limiter.svg",
-        "dark": "toolbar/svg/dark-speed-limiter.svg"
+    "speed-limit": {
+      "png": {
+        "light": "toolbar/light/speed-limit.png",
+        "dark": "toolbar/dark/speed-limit.png"
+      },
+      "native": {
+        "light": "208x189",
+        "dark": "207x179"
       }
     },
-    "after-downloads-off": {
+    "after-download": {
+      "png": {
+        "light": "toolbar/light/after-download.png",
+        "dark": "toolbar/dark/after-download.png"
+      },
+      "native": {
+        "light": "222x173",
+        "dark": "221x179"
+      }
+    },
+    "open-downloads-folder": {
+      "png": {
+        "light": "toolbar/light/open-downloads-folder.png",
+        "dark": "toolbar/dark/open-downloads-folder.png"
+      },
+      "native": {
+        "light": "210x173",
+        "dark": "209x170"
+      }
+    },
+    "clear-list": {
+      "png": {
+        "light": "toolbar/light/clear-list.png",
+        "dark": "toolbar/dark/clear-list.png"
+      },
+      "native": {
+        "light": "213x180",
+        "dark": "211x185"
+      }
+    },
+    "after-nothing": {
       "svg": {
-        "light": "toolbar/svg/light-after-downloads-off.svg",
-        "dark": "toolbar/svg/dark-after-downloads-off.svg"
+        "light": "toolbar/svg/light-after-nothing.svg",
+        "dark": "toolbar/svg/dark-after-nothing.svg"
       }
     },
     "after-downloads-shutdown": {
@@ -322,25 +377,265 @@
         "light": "toolbar/svg/light-after-downloads-standby.svg",
         "dark": "toolbar/svg/dark-after-downloads-standby.svg"
       }
-    },
-    "open-folder": {
-      "svg": {
-        "light": "toolbar/svg/light-open-folder.svg",
-        "dark": "toolbar/svg/dark-open-folder.svg"
-      }
-    },
-    "clear-list": {
-      "svg": {
-        "light": "toolbar/svg/light-clear-list.svg",
-        "dark": "toolbar/svg/dark-clear-list.svg"
-      }
-    },
-    "after-nothing": {
-      "svg": {
-        "light": "toolbar/svg/light-after-nothing.svg",
-        "dark": "toolbar/svg/dark-after-nothing.svg"
-      }
     }
   },
-  "toolbar_usage": "The v2 custom hybrid family: the eight actions + the After-Downloads square's three state variants + the popover's Do-nothing mark (after-nothing) + Clear List, as theme-baked SVGs (64-grid) rendered at 44 CSS px on the toolbar squares (40 on the compact step), 32 on Clear List, 26 on the popover rows and 15 on the compact menus; re-pointed on theme flips by refreshToolbarArt."
+  "toolbar_glass_pack": {
+    "archive": "download_manager_icon_pack_alpha.zip",
+    "archive_sha256": "407c11bbe1de321daf9b66efb5bf05345d3946513d227b308bbaf4653e3ae676",
+    "master_preview": "assets/swiftdl-plus/toolbar-icons-v3/previews/all-icons-light-and-dark.png (a preview sheet only \u2014 never bundled, never a toolbar asset)",
+    "files": {
+      "toolbar/light/new-download.png": {
+        "size": "209x185",
+        "aspect_ratio": 1.13,
+        "visible": {
+          "w": 185,
+          "h": 161,
+          "pad_left": 12,
+          "pad_top": 12,
+          "pad_right": 12,
+          "pad_bottom": 12
+        },
+        "alpha_max": 254,
+        "sha256": "d940447a9a542b6e179828ab69c6503f1689d5419e87986c10af462beaac9d79"
+      },
+      "toolbar/dark/new-download.png": {
+        "size": "208x181",
+        "aspect_ratio": 1.149,
+        "visible": {
+          "w": 184,
+          "h": 157,
+          "pad_left": 12,
+          "pad_top": 12,
+          "pad_right": 12,
+          "pad_bottom": 12
+        },
+        "alpha_max": 253,
+        "sha256": "e4543c5aae4c876881073c8c4cbbfde744ba9b5b04192638093c1ae5a8422cf4"
+      },
+      "toolbar/light/start-queue.png": {
+        "size": "211x179",
+        "aspect_ratio": 1.179,
+        "visible": {
+          "w": 187,
+          "h": 155,
+          "pad_left": 12,
+          "pad_top": 12,
+          "pad_right": 12,
+          "pad_bottom": 12
+        },
+        "alpha_max": 254,
+        "sha256": "84acf1825dfde13f6b748c950cb1b1be4a7157187f4a9109f876ce9964f311de"
+      },
+      "toolbar/dark/start-queue.png": {
+        "size": "210x179",
+        "aspect_ratio": 1.173,
+        "visible": {
+          "w": 186,
+          "h": 155,
+          "pad_left": 12,
+          "pad_top": 12,
+          "pad_right": 12,
+          "pad_bottom": 12
+        },
+        "alpha_max": 253,
+        "sha256": "5467a338c512bd0114137cb39d5babd7078f15a4ac9bab43c17582d5c837494c"
+      },
+      "toolbar/light/pause-queue.png": {
+        "size": "208x185",
+        "aspect_ratio": 1.124,
+        "visible": {
+          "w": 184,
+          "h": 161,
+          "pad_left": 12,
+          "pad_top": 12,
+          "pad_right": 12,
+          "pad_bottom": 12
+        },
+        "alpha_max": 254,
+        "sha256": "08a22d6482376e6c5a2de3f29d66bf8f61d10417d2e8fe5975822e48b2a43f51"
+      },
+      "toolbar/dark/pause-queue.png": {
+        "size": "207x180",
+        "aspect_ratio": 1.15,
+        "visible": {
+          "w": 183,
+          "h": 156,
+          "pad_left": 12,
+          "pad_top": 12,
+          "pad_right": 12,
+          "pad_bottom": 12
+        },
+        "alpha_max": 253,
+        "sha256": "e5e59b6b58e9ebf4347f22e1a04dd29532861229764bb02dac9129b1eeb0a633"
+      },
+      "toolbar/light/resume-queue.png": {
+        "size": "208x185",
+        "aspect_ratio": 1.124,
+        "visible": {
+          "w": 184,
+          "h": 161,
+          "pad_left": 12,
+          "pad_top": 12,
+          "pad_right": 12,
+          "pad_bottom": 12
+        },
+        "alpha_max": 254,
+        "sha256": "8f42b9a015708dd45106fa9aa71758a668940daadd98c5aa98b11f471b9af90f"
+      },
+      "toolbar/dark/resume-queue.png": {
+        "size": "206x176",
+        "aspect_ratio": 1.17,
+        "visible": {
+          "w": 182,
+          "h": 152,
+          "pad_left": 12,
+          "pad_top": 12,
+          "pad_right": 12,
+          "pad_bottom": 12
+        },
+        "alpha_max": 253,
+        "sha256": "e85887a69a1c2b4d135bf1bebfd83efcf6b4af3f1b1048c1256b0233f11499aa"
+      },
+      "toolbar/light/scheduler.png": {
+        "size": "219x181",
+        "aspect_ratio": 1.21,
+        "visible": {
+          "w": 195,
+          "h": 157,
+          "pad_left": 12,
+          "pad_top": 12,
+          "pad_right": 12,
+          "pad_bottom": 12
+        },
+        "alpha_max": 254,
+        "sha256": "3e5c0e4efa7b98c277903f5f390ef1001b258835c88c05a8a0d6234639219c92"
+      },
+      "toolbar/dark/scheduler.png": {
+        "size": "222x181",
+        "aspect_ratio": 1.227,
+        "visible": {
+          "w": 198,
+          "h": 157,
+          "pad_left": 12,
+          "pad_top": 12,
+          "pad_right": 12,
+          "pad_bottom": 12
+        },
+        "alpha_max": 254,
+        "sha256": "1d4aa6e9c4ceeeffdc219ad0c8c5415b141cd3cb948fbdddc39faeaee05fc745"
+      },
+      "toolbar/light/speed-limit.png": {
+        "size": "208x189",
+        "aspect_ratio": 1.101,
+        "visible": {
+          "w": 184,
+          "h": 165,
+          "pad_left": 12,
+          "pad_top": 12,
+          "pad_right": 12,
+          "pad_bottom": 12
+        },
+        "alpha_max": 254,
+        "sha256": "6f93aee17e03521931dd8adbb28adc6265076c2a92a34b6d4f545698cc1ce5a3"
+      },
+      "toolbar/dark/speed-limit.png": {
+        "size": "207x179",
+        "aspect_ratio": 1.156,
+        "visible": {
+          "w": 183,
+          "h": 155,
+          "pad_left": 12,
+          "pad_top": 12,
+          "pad_right": 12,
+          "pad_bottom": 12
+        },
+        "alpha_max": 254,
+        "sha256": "adf462d1ca2830059b4576b3e1ba0edeac13b0443532ff98b01dfcee610b23bf"
+      },
+      "toolbar/light/after-download.png": {
+        "size": "222x173",
+        "aspect_ratio": 1.283,
+        "visible": {
+          "w": 198,
+          "h": 149,
+          "pad_left": 12,
+          "pad_top": 12,
+          "pad_right": 12,
+          "pad_bottom": 12
+        },
+        "alpha_max": 254,
+        "sha256": "0b2c178a1301023ec0a171184280f4adf7bd0678aa8b2f643ff21fffce5a4110"
+      },
+      "toolbar/dark/after-download.png": {
+        "size": "221x179",
+        "aspect_ratio": 1.235,
+        "visible": {
+          "w": 197,
+          "h": 155,
+          "pad_left": 12,
+          "pad_top": 12,
+          "pad_right": 12,
+          "pad_bottom": 12
+        },
+        "alpha_max": 254,
+        "sha256": "371686d451cebad0498ea28abe1cf85f35c15b6ee13e2370775712c367452036"
+      },
+      "toolbar/light/open-downloads-folder.png": {
+        "size": "210x173",
+        "aspect_ratio": 1.214,
+        "visible": {
+          "w": 186,
+          "h": 149,
+          "pad_left": 12,
+          "pad_top": 12,
+          "pad_right": 12,
+          "pad_bottom": 12
+        },
+        "alpha_max": 253,
+        "sha256": "65b7c5041e1de6a36923a782ec3ccd55da8dd76d8a55773268b2569f0086d728"
+      },
+      "toolbar/dark/open-downloads-folder.png": {
+        "size": "209x170",
+        "aspect_ratio": 1.229,
+        "visible": {
+          "w": 185,
+          "h": 146,
+          "pad_left": 12,
+          "pad_top": 12,
+          "pad_right": 12,
+          "pad_bottom": 12
+        },
+        "alpha_max": 253,
+        "sha256": "1041dfbe6dd026967e86ab4bbbbd91dfeb3227d9d84e7a911a68a41c2f5c461d"
+      },
+      "toolbar/light/clear-list.png": {
+        "size": "213x180",
+        "aspect_ratio": 1.183,
+        "visible": {
+          "w": 189,
+          "h": 156,
+          "pad_left": 12,
+          "pad_top": 12,
+          "pad_right": 12,
+          "pad_bottom": 12
+        },
+        "alpha_max": 254,
+        "sha256": "44800bf2a97c405796ad1945ba50097092eaf20923e4a3a0e7810770fdff5fbe"
+      },
+      "toolbar/dark/clear-list.png": {
+        "size": "211x185",
+        "aspect_ratio": 1.141,
+        "visible": {
+          "w": 187,
+          "h": 161,
+          "pad_left": 12,
+          "pad_top": 12,
+          "pad_right": 12,
+          "pad_bottom": 12
+        },
+        "alpha_max": 254,
+        "sha256": "468b2edc7acc50207489f3b4773f7dfb370f75c52c658adfb2789eeaee2ecb43"
+      }
+    }
+  }
 }

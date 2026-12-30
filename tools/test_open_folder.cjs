@@ -98,8 +98,8 @@ n(strip.includes('id="btn-q-folder"') && !strip.includes('id="btn-q-folder" disa
 const folderChunk = strip.slice(strip.indexOf('id="btn-q-folder"'), strip.indexOf("</button>", strip.indexOf('id="btn-q-folder"')));
 n(folderChunk.includes('title="Open the default download folder"') && folderChunk.includes('aria-label="Open the default download folder"'),
   "the resting markup carries the neutral tooltip = accessible name (the first settings payload confirms/replaces it)");
-n(folderChunk.includes('data-art="open-folder"') && folderChunk.includes("icons/toolbar/svg/light-open-folder.svg"),
-  "the standard pack's open-folder artwork rides unchanged (theme-aware through refreshToolbarArt)");
+n(folderChunk.includes('data-art="open-downloads-folder"') && folderChunk.includes("icons/toolbar/light/open-downloads-folder.png"),
+  "the glass icon pack's open-downloads-folder PNG rides the eighth square (theme-aware through refreshToolbarArt)");
 n(strip.indexOf('id="btn-q-folder"') > strip.indexOf('id="btn-q-after"'),
   "Open Folder stays the eighth and last square");
 
