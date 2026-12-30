@@ -43,6 +43,24 @@ python3 scripts/qa-glass-icons-map.py
   `resume-queue` are never each other's runner-up).
 - `npm run build`: PASS. Rust untouched (UI-only diff).
 
+- **CI for `61b5d4f`** (GitHub run 52693643259): `test` — `npm ci && npm run build`,
+  the four UI suites CI runs, `cargo test --workspace`, `cargo build -p swiftdl-app`
+  — **SUCCESS** on every step; `macos` cancelled by the standing runner-capacity
+  condition (as in every previous run). Rust otherwise untouched (UI-only diff).
+- **The built artifact carries the pack** (the release's Linux `.deb`, unpacked
+  read-only with `ar` + `tar`; `scripts/inspect-release-assets.py` on
+  `usr/bin/swiftdl-app`): the embedded asset map holds **18/18** glass PNG keys
+  (`icons/toolbar/{light,dark}/<key>.png`), the **6** popover marks, **none** of
+  the 18 retired square SVGs, 48/48 file-type keys, version `0.13.22` (×3) and no
+  `0.13.21`; the shipped extension manifests read 0.13.22.
+- **The pre-release `v0.13.22`** — `Release` run 52693672463: create-release,
+  app (windows-latest / windows-11-arm / ubuntu-22.04), extension SUCCESS;
+  app (macos-latest) cancelled by the standing condition at the 15-minute mark →
+  `checksums` skipped → `SHA256SUMS.txt` hand-built (every asset re-downloaded
+  and hashed against GitHub's reported digest; `LC_ALL=C` order; re-downloaded
+  byte-identical). Published 2026-12-30T06:39:22Z, 13 assets, `draft=false`,
+  `prerelease=true`, `make_latest="false"`; `releases/latest` → v0.13.19.
+
 
 ## Session 11 (v2.2 visual fidelity correction)
 
