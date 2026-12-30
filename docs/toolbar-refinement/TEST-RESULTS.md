@@ -32,6 +32,18 @@ python3 scripts/qa-glass-icons-map.py
 - Visible icon size at the default window (light, from the native sizes):
   ≈**53.1 × 40–48 px** per icon — exactly 2.00× v0.13.22's ≈26.6 × 20–24.
 - `npm run build`: PASS. Rust untouched (UI-only diff).
+- **CI for `5c72644`** (run 52698388664): `test` — UI build, the four UI
+  suites CI runs, `cargo test --workspace`, `cargo build -p swiftdl-app` —
+  **SUCCESS**; `macos` cancelled by the standing condition.
+- **The pre-release `v0.13.23`** — `Release` run 52698391284: **every job
+  SUCCESS**, including app (macos-latest) (a runner was free) and
+  `checksums`, so `SHA256SUMS.txt` is the workflow's own (14 lines, every
+  other asset). Published 2026-12-30T07:11:25Z, 15 assets (the Linux /
+  Windows / macOS installers + the updater's `.app.tar.gz` + the extension
+  lane), `draft=false`, `prerelease=true`, `make_latest="false"`;
+  `releases/latest` → v0.13.19. The `.deb` re-downloaded to its reported
+  digest; `scripts/inspect-release-assets.py` on its binary: 18/18 glass
+  keys, 6 marks, no retired SVGs, version 0.13.23.
 
 
 ## The glass toolbar icon pack (v0.13.22)
