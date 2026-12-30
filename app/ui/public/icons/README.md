@@ -87,8 +87,9 @@ document-style glyph — the approved concept's video tile.
   already draw that line; anything uncertain falls back to the category
   icon (pack `FILE-TYPE-ICON-MAPPING.md` rules).
 - **Toolbar squares** render the resolved theme's glass PNG in a fixed
-  square art box — `--t-art`: 30 CSS px on the ≤1200 px window step, 36 px
-  on the mid step, 44 px on the wide step — fitted with
+  square art box — `--t-art`: 60 CSS px on the ≤1200 px window step, 72 px
+  on the mid step, 88 px on the wide step (twice v0.13.22, the owner's
+  "100 % bigger") — fitted with
   `object-fit: contain`: the artwork keeps its own aspect ratio, the nine
   icons share one width across the tiles and each sits centred, while the
   PNGs' own 12 px padding keeps every silhouette and badge clear. The

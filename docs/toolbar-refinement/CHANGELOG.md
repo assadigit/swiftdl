@@ -8,6 +8,34 @@ Changelog.
 
 ## [Unreleased] — Toolbar refinement
 
+### The icons doubled — v0.13.23 (2026-12-30)
+
+The owner, after testing v0.13.22: "the icons are too small make them like
+100% bigger." UI-only (zero Rust, zero extension logic).
+
+#### Changed
+- `--t-art` 30 / 36 / 44 → **60 / 72 / 88 px** by window step — each glass
+  icon reads ≈53 × 40–48 px at the default window (was ≈27 × 20–24). The
+  ladder comment, `index.html`'s intrinsic-size attrs (88) and comment, the
+  bundled `README.md` + `manifest.json` `toolbar_usage` follow.
+- The tiles' fixed `13 / 14` aspect ratio is **retired**: a tile is now as
+  tall as its content (icon box + stack + the fixed two-line band + padding)
+  — ≈86 × 113 at the default window (was 86 × 93), ≈86 × 113 at the owner's
+  1117 × 695 window, 124 × 153 at the ceiling — because the ratio capped the
+  tile 20 px below the doubled icon. Width floor / ceiling (80 / 124 px), the
+  one-sitting fit (nine tiles at the default window, no scrolling) and the
+  narrow-window scrolling fallback are unchanged. The left edge shade
+  (`::before`) spans the tiles' real height (`top: 6px; bottom: 8px`) instead
+  of a fixed 100 px.
+- Contracts re-pinned: `test_toolbar.cjs` (the ladder, the attrs, the
+  content-sized tile, the summary), `test_toolbar_icons.cjs` (the ladder +
+  no aspect ratio), `test_visual_a11y.cjs` (§2), `test_download_dialog.cjs`
+  (the `.h-queue` regex); version pins. `npm run check` PASS.
+- QA: `scripts/qa-glass-icons.mjs` **306/306** at the doubled size (no
+  geometry baseline — the geometry changed by design: 86 × 113 measured);
+  `scripts/qa-glass-icons-map.py` **54/54** with the 60 / 72 / 88 boxes;
+  evidence regenerated in `qa/glass-icons/`.
+
 ### The glass toolbar icon pack — v0.13.22 (2026-12-30)
 
 The project owner's premium 3D glass icon pack

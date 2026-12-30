@@ -1,1 +1,1 @@
-qa-glass-icons: 312/312 checks pass
+qa-glass-icons: 306/306 checks pass

@@ -1,5 +1,39 @@
 # Toolbar Refinement — Test Evidence
 
+## The icons doubled (v0.13.23)
+
+Same environment as the v0.13.22 section below. HEAD at run time: the
+icons-doubled change atop `cb7e059` (main). Artifacts: `qa/glass-icons/`
+(regenerated at the doubled size).
+
+```
+cd app && npm run check
+node scripts/qa-glass-icons.mjs            # no --base: the geometry changed by design
+python3 scripts/qa-glass-icons-map.py
+```
+
+- `npm run check`: exit 0; type-check clean; 170/170 + every contract
+  (`test_toolbar`, `test_toolbar_icons`, `test_visual_a11y`,
+  `test_download_dialog` re-pinned to the 60 / 72 / 88 ladder, the 88 px
+  attrs and the content-sized tile).
+- `qa-glass-icons.mjs`: **306/306**, exit 0 — every check of the v0.13.22
+  section holds at the doubled size (no frame paints the other theme's icon;
+  each square → its theme's file, `object-fit: contain`, no
+  filter/background/shadow; flips; the After-Downloads states + popover; 0
+  console errors; 0 ≥400 responses), plus: **all nine tiles fit with no
+  scrolling at 1120×700 / 1366×768 / 1586×992 × both themes**; measured
+  tiles **86.0 × 113** (default, row 127 px; was 86 × 93 / 107 px), **85.7 ×
+  113** at the owner's **1117 × 695** window (scroll 839 = client 839 — no
+  chevrons), 124 × 153 at the ceiling, and at the 820 × 620 fallback the
+  tiles rest at the 80 px floor (80.1 × 113), the strip scrolls
+  (789 / 436) and the right chevron shows; no tile's content overflows.
+- `qa-glass-icons-map.py`: **54/54**, exit 0 at 120 / 144 / 176 device-px
+  boxes — every square's best match is its own artwork.
+- Visible icon size at the default window (light, from the native sizes):
+  ≈**53.1 × 40–48 px** per icon — exactly 2.00× v0.13.22's ≈26.6 × 20–24.
+- `npm run build`: PASS. Rust untouched (UI-only diff).
+
+
 ## The glass toolbar icon pack (v0.13.22)
 
 Environment: sandbox Linux, Node v24.24.0 / npm 11.21.3, Playwright 1.57

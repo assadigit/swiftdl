@@ -52,11 +52,11 @@ nn(!/\.t-btn:disabled:hover \{[^}]*--hover/.test(css), "§1 disabled stays inert
 //      box stays ≈35 % of the tile on three window steps — 30 px on the
 //      everyday 86 px tile, 36 px mid, 44 px on the 124 px ceiling; the v2.2
 //      fixed 44/40 px steps and the Session 10 30/24 px steps superseded) ----
-nn(/\.t-art \{ width: var\(--t-art\); height: var\(--t-art\); flex: none; object-fit: contain; \}/.test(css) && css.includes("--t-art: 30px;"),
+nn(/\.t-art \{ width: var\(--t-art\); height: var\(--t-art\); flex: none; object-fit: contain; \}/.test(css) && css.includes("--t-art: 60px;"),
   "§2 the icon box rides the ladder var (30 px everyday — ≈35 % of the 86 px tile, the concept's icon proportion) and fits the glass pack's landscape PNGs with object-fit: contain");
-nn(css.includes("--t-art: 36px;") && css.includes("--t-art: 44px;"), "§2 the mid and wide steps carry the icon box to 36 px and 44 px");
-nn((html.match(/class="t-art"[^>]*width="44" height="44"/g) || []).length === 9,
-  "§2 all nine tiles carry the 44 px HTML attrs (the CSS var sizes them; no attribute/style drift)");
+nn(css.includes("--t-art: 72px;") && css.includes("--t-art: 88px;"), "§2 the mid and wide steps carry the icon box to 72 px and 88 px (twice v0.13.22 at the owner's direction)");
+nn((html.match(/class="t-art"[^>]*width="88" height="88"/g) || []).length === 9,
+  "§2 all nine tiles carry the 88 px HTML attrs (the CSS var sizes them; no attribute/style drift)");
 nn(/\.t-label \{[^}]*min-height: var\(--t-band\);/s.test(css) && css.includes("--t-band: 29px;") && css.includes("--t-band: 34px;"),
   "§2 the two-line label band holds per step (everyday 30 art + 6 gap + 29 label = 65 < 93; wide 44 + 9 + 34 = 87 < 133.5)");
 

@@ -968,7 +968,7 @@ console.log("Upstream mirror pack A holds (Session 21 §22: context-menu and \"a
   // mock UI shows the banner. The owner's second report §8: the mock's app
   // version became the REAL one (tauri.conf.json's, preview marker kept) —
   // the pin retired to the new truth, the update fixture re-based above it.
-  assert.ok(mock23.includes('version: "0.13.22 (preview)"'), "the mock's app version must read the real tauri.conf.json version with the preview marker (§8)");
+  assert.ok(mock23.includes('version: "0.13.23 (preview)"'), "the mock's app version must read the real tauri.conf.json version with the preview marker (§8)");
   assert.ok(mock23.includes('version: "0.14.0"'), "the mock's update version must read 0.14.0 — above the app version (Session 23's intent)");
   assert.ok(mock23.includes('"uptodate"') && mock23.includes('"updateerr"'), "the mock must drive the manual check's up-to-date and error outcomes (Session 23)");
   assert.ok(!mock23.includes("harshsinghsv"), "the mock must never point at the original repo (Session 23)");
@@ -1145,7 +1145,7 @@ console.log("Session 25 owner batch holds (§24: the About panel's fork button r
   //     once at the default window, and the STRIP scrolls only below the
   //     floor (the geometry detail lives in tools/test_toolbar.cjs).
   assert.ok(/\.header \{ display: flex; flex-direction: column;/.test(css18), "the header is two fixed rows (never clip, never wrap)");
-  assert.ok(/\.h-queue \{ --t-gap: 8px; --t-art: 30px; --t-label: 11\.5px; --t-band: 29px;[^}]*--t-floor: 80px; --t-max: 124px; --t-radius: 10px;/.test(css18), "the toolbar row carries the tiles' ladder and bounds (Session 12: 80–124 px flex tiles, 30 px icons, 11.5 px labels)");
+  assert.ok(/\.h-queue \{ --t-gap: 8px; --t-art: 60px; --t-label: 11\.5px; --t-band: 29px;[^}]*--t-floor: 80px; --t-max: 124px; --t-radius: 10px;/.test(css18), "the toolbar row carries the tiles' ladder and bounds (Session 12: 80–124 px flex tiles, 30 px icons, 11.5 px labels)");
   assert.ok(!/@media \(min-width: 1650px\)/.test(css18) && !/@media \(max-width: 960px\)/.test(css18),
     "the superseded single-row and icon-only trades are retired (labels intact at every width)");
   assert.ok(/\.t-strip \{[^}]*overflow-x: auto;/.test(css18) && /\.t-btn \{\s*flex: 1 1 0; min-width: var\(--t-floor\); max-width: var\(--t-max\);/.test(css18), "the strip is the scrolling fallback area and the tiles flex between the floor and the ceiling (Session 12: was: 'the squares never shrink below their minimum')");

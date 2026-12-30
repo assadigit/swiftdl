@@ -80,7 +80,7 @@ for (const [id, label, art, extra] of ORDER) {
   const chunk = strip.slice(at, strip.indexOf("</button>", at));
   n(chunk.includes(`data-art="${art}"`), `${id} carries the pack artwork key ${art}`);
   n(chunk.includes(`icons/toolbar/light/${art}.png`), `${id}'s src is the bundled light PNG export`);
-  n(chunk.includes('width="44" height="44"'), `${id}'s artwork box is 44 px (the concept's icon proportion)`);
+  n(chunk.includes('width="88" height="88"'), `${id}'s artwork box attrs read 88 px (the wide step's doubled box; the CSS var sizes it)`);
   n(chunk.includes('aria-label="'), `${id} carries an accessible name`);
   n(chunk.includes(`>${label}<`), `${id}'s visible label reads ${label}`);
   n(chunk.includes("t-label"), `${id} is icon-above-label (.t-label)`);
@@ -102,7 +102,7 @@ n(clearAt > queueAt && clearAt > stripAt, "Clear List sits inside the toolbar ro
 n(clearAt < trackEnd, "Clear List sits INSIDE the strip's track (a regular tile, not an end block outside it)");
 const clearChunk = html.slice(html.lastIndexOf("<button", clearAt), html.indexOf("</button>", clearAt));
 n(clearChunk.includes('class="t-btn t-clear"'), "Clear List is a regular .t-btn tile (the t-clear class stays its styling hook)");
-n(clearChunk.includes('data-art="clear-list"') && clearChunk.includes('icons/toolbar/light/clear-list.png') && clearChunk.includes('width="44" height="44"'), "Clear List carries the glass pack's clear-list PNG on the tiles' artwork box");
+n(clearChunk.includes('data-art="clear-list"') && clearChunk.includes('icons/toolbar/light/clear-list.png') && clearChunk.includes('width="88" height="88"'), "Clear List carries the glass pack's clear-list PNG on the tiles' artwork box");
 n(clearChunk.includes('<span class="t-label">Clear List</span>'), "Clear List is icon-above-label like the other tiles");
 n(!html.includes('class="t-sep"'), "the divider is retired (Session 12 — nothing sits between the strip and Clear List)");
 n(!html.includes('class="t-gap"'), "the retired 20px group spacers are gone — one uniform rhythm");
@@ -137,18 +137,21 @@ n(html.indexOf('id="h-title"') < html.indexOf('id="t-strip"'),
 // Session 12 re-cuts the geometry contract (superseding the v2.2 fixed
 // 118 × 128 / 116 × 124 squares and, before them, the Session 10 flex
 // 56–104 × 84 squeeze): every tile is an equal flex share of the row
-// between an 80 px floor and a 124 px ceiling on a portrait 13:14 ratio,
-// so nine tiles fit the default 1120×700 window (86 × 93 each) without
-// scrolling and rest at the ceiling on wide windows. The icon/label
-// ladder rides three window steps (30/36/44 px icons; 11.5/12.5/13.5 px
-// labels). The strip scrolls only below the floor.
+// between an 80 px floor and a 124 px ceiling, as tall as their content
+// (v0.13.23: the icon box doubled to 60/72/88 px — the owner's "100 %
+// bigger" after testing v0.13.22 — so the former fixed 13:14 ratio, which
+// capped the tile below the doubled icon, is retired), so nine tiles fit
+// the default 1120×700 window (≈86 × 113 each) without scrolling and rest
+// at the ceiling on wide windows. The icon/label ladder rides three window
+// steps (60/72/88 px icons; 11.5/12.5/13.5 px labels). The strip scrolls
+// only below the floor.
 const floor = /--t-floor: (\d+)px;/.exec(css), max = /--t-max: (\d+)px;/.exec(css);
 const radius = /--t-radius: (\d+)px;/.exec(css);
 n(floor && +floor[1] === 80, `the tile floor is 80 px (found ${floor && floor[1]}) — nine floor tiles need 784 px of row`);
 n(max && +max[1] === 124, `the tile ceiling is 124 px (found ${max && max[1]}) — the v2.2 band's top, never larger`);
 n(radius && +radius[1] >= 10 && +radius[1] <= 14, `the radius is 10–14 px (found ${radius && radius[1]})`);
-n(/\.t-btn \{\s*flex: 1 1 0; min-width: var\(--t-floor\); max-width: var\(--t-max\); aspect-ratio: 13 \/ 14; border-radius: var\(--t-radius\);/.test(css),
-  "every tile is an equal flex share bounded by the floor and the ceiling on the portrait ratio — nine fill the row, none is squeezed under the floor");
+n(/\.t-btn \{\s*flex: 1 1 0; min-width: var\(--t-floor\); max-width: var\(--t-max\); border-radius: var\(--t-radius\);/.test(css) && !/\.t-btn \{[^}]*aspect-ratio/.test(css),
+  "every tile is an equal flex share bounded by the floor and the ceiling, its height its content (the fixed 13:14 ratio is retired — it capped the tile below the doubled icon) — nine fill the row, none is squeezed under the floor");
 n(!/\.t-btn \{[^}]*flex: none;/.test(css) && !css.includes("--t-w:"), "the fixed-size geometry pair is retired (the tiles flex)");
 n(/\.t-strip \{[^}]*flex: 0 1 auto; width: 100%;[^}]*min-width: 0; overflow-x: auto;[^}]*scrollbar-width: none;[^}]*scroll-snap-type: x mandatory;/s.test(css),
   "the strip's basis is the full row without grow (the fallback fit can shrink it to whole tiles) and it is the scrolling fallback area (native scrollbar hidden — the edge shade and chevrons are the indicator; snapped to tile starts)");
@@ -161,15 +164,15 @@ n(/addEventListener\("resize", \(\) => \{ fitStrip\(\); updateStripFade\(\); \}\
   "the fit runs on resize and at boot; the fade classes follow");
 n(css.includes("--t-gap: 8px;"), "the default rhythm is 8 px (nine tiles fit the default window)");
 n(!/\.t-gap \{/.test(css), "the 20px group-spacer rule stays retired");
-n(css.includes("--t-art: 30px;") && /\.t-art \{ width: var\(--t-art\); height: var\(--t-art\); flex: none; object-fit: contain; \}/.test(css),
-  "the icon box rides the ladder's var (30 px on the everyday 86 px tile — ≈35 %, the concept's icon proportion) and fits the glass pack's landscape PNGs with object-fit: contain (never stretched or cropped)");
+n(css.includes("--t-art: 60px;") && /\.t-art \{ width: var\(--t-art\); height: var\(--t-art\); flex: none; object-fit: contain; \}/.test(css),
+  "the icon box rides the ladder's var (60 px on the everyday 86 px tile — twice the concept's 30 px, v0.13.23) and fits the glass pack's landscape PNGs with object-fit: contain (never stretched or cropped)");
 n(css.includes("--t-label: 11.5px;") && css.includes("--t-band: 29px;"), "labels are 11.5 px on the fixed 29 px two-line band (everyday step)");
 n(/\.t-label \{[^}]*max-width: 100%;[^}]*min-height: var\(--t-band\);[^}]*font-size: var\(--t-label\);/s.test(css),
   "the label fills the tile's inner width and wraps the two-word names to two lines (the concept) on one centered band");
-const mid = /@media \(min-width: 1201px\) \{ \.h-queue \{ --t-gap: 10px; --t-art: 36px; --t-label: 12\.5px; --t-band: 31px;/.exec(css);
-n(mid, "the mid step (≥1201 px) carries 36 px icons and 12.5 px labels (tiles ≈94–124 px)");
-const wide = /@media \(min-width: 1501px\) \{ \.h-queue \{ --t-gap: 12px; --t-art: 44px; --t-label: 13\.5px; --t-band: 34px;/.exec(css);
-n(wide, "the wide step (≥1501 px) carries the concept's 44 px icons and 13.5 px labels on the 124 px ceiling tiles");
+const mid = /@media \(min-width: 1201px\) \{ \.h-queue \{ --t-gap: 10px; --t-art: 72px; --t-label: 12\.5px; --t-band: 31px;/.exec(css);
+n(mid, "the mid step (≥1201 px) carries 72 px icons and 12.5 px labels (tiles ≈94–124 px)");
+const wide = /@media \(min-width: 1501px\) \{ \.h-queue \{ --t-gap: 12px; --t-art: 88px; --t-label: 13\.5px; --t-band: 34px;/.exec(css);
+n(wide, "the wide step (≥1501 px) carries 88 px icons and 13.5 px labels on the 124 px ceiling tiles");
 n(!/\.t-strip \{[^}]*flex-wrap/s.test(css), "the strip never wraps");
 n(/\.h-queue:has\(\.t-strip\.can-l\)::before/.test(css) && /\.h-queue:has\(\.t-strip\.can-r\) \.t-next-r \{ display: grid; \}/.test(css) && /\.h-queue:has\(\.t-strip\.can-l\) \.t-next-l \{ display: grid; \}/.test(css),
   "the overflow indicators ride the can-l/can-r classes (the left shade + the chevron pills)");
@@ -263,4 +266,4 @@ n(/get\("rows"\) === "populated"/.test(mockSrc) && mockSrc.includes('item("Natur
 n(html.includes('class="q-status idle" id="q-status"'), "the compact activity chip exists with a state class");
 n(mainSrc.includes("queueView(state.items, settings(), Date.now(), qPending)"), "the commands keep deriving from the authoritative model (queueView owns enablement; Session 04's four-state chip contract lives in test_queue_activity.cjs)");
 
-console.log("Toolbar contract holds (Session 12 — the owner's one-sitting directive): nine flex tiles in the locked order (the eight actions + Clear List as a regular tile; 80–124 px wide on a 13:14 portrait ratio, 86×93 at the default window — all visible at once, no sliding), one 8px rhythm, the glass icon pack's PNGs at 30/36/44px (object-fit: contain) theme-aware by window step, the strip scrolls only below the floor (edge shade + chevrons + wheel), no divider, no Zzz, header title+status+search+controls, queue commands unchanged, existing actions wired, Open Folder wired to its Session 07 command");
+console.log("Toolbar contract holds (Session 12 — the owner's one-sitting directive): nine flex tiles in the locked order (the eight actions + Clear List as a regular tile; 80–124 px wide, as tall as their content, ≈86×113 at the default window — all visible at once, no sliding), one 8px rhythm, the glass icon pack's PNGs at 60/72/88px (object-fit: contain, twice v0.13.22 at the owner's direction) theme-aware by window step, the strip scrolls only below the floor (edge shade + chevrons + wheel), no divider, no Zzz, header title+status+search+controls, queue commands unchanged, existing actions wired, Open Folder wired to its Session 07 command");

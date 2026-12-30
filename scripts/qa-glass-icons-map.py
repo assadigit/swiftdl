@@ -22,7 +22,7 @@ from PIL import Image
 
 ACTIONS = ["new-download", "start-queue", "pause-queue", "resume-queue", "scheduler",
            "speed-limit", "after-download", "open-downloads-folder", "clear-list"]
-STEPS = {"default": 30, "mid": 36, "wide": 44}  # --t-art CSS px per window step
+STEPS = {"default": 60, "mid": 72, "wide": 88}  # --t-art CSS px per window step (v0.13.23: twice v0.13.22)
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 BUNDLE = os.path.join(ROOT, "app", "ui", "public", "icons", "toolbar")
 

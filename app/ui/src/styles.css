@@ -338,9 +338,12 @@ kbd {
    narrower than --t-floor (below which the row genuinely cannot hold nine
    and the strip falls back to scrolling) and never wider than --t-max (so a
    very wide window does not inflate the header). The icon/label/padding
-   ladder rides three window steps that keep the icon at ≈35 % of the tile
-   (the concept's icon-to-square proportion). --t-gap is the one rhythm. */
-.h-queue { --t-gap: 8px; --t-art: 30px; --t-label: 11.5px; --t-band: 29px; --t-pad: 8px 5px 10px; --t-stack: 6px; --t-floor: 80px; --t-max: 124px; --t-radius: 10px; display: flex; align-items: center; min-width: 0; padding: 6px 0 8px; position: relative; }
+   ladder rides three window steps. Icon box (v0.13.23, the owner's "100 %
+   bigger" after testing v0.13.22): 60 / 72 / 88 px — twice the 30 / 36 / 44
+   of the concept's ≈35 % proportion — so a tile is as tall as its content
+   (icon + label band + padding) rather than a fixed 13:14 ratio. --t-gap
+   is the one rhythm. */
+.h-queue { --t-gap: 8px; --t-art: 60px; --t-label: 11.5px; --t-band: 29px; --t-pad: 8px 5px 10px; --t-stack: 6px; --t-floor: 80px; --t-max: 124px; --t-radius: 10px; display: flex; align-items: center; min-width: 0; padding: 6px 0 8px; position: relative; }
 .t-strip { display: flex; align-items: center; flex: 0 1 auto; width: 100%; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; padding: 4px 2px; margin: -4px -2px; scroll-snap-type: x mandatory; scroll-padding-inline: 2px; }
 .t-strip::-webkit-scrollbar { display: none; }
 /* The strip's basis is the full row (width: 100 %, no grow): fitStrip in
@@ -360,7 +363,7 @@ kbd {
 /* The left edge shade over tiles still beyond the strip's start (the can-l
    class); the right edge carries the chevron indicator below. */
 .h-queue:has(.t-strip.can-l)::before {
-  content: ""; position: absolute; left: -20px; top: 6px; width: 32px; height: 100px; z-index: 1;
+  content: ""; position: absolute; left: -20px; top: 6px; bottom: 8px; width: 32px; z-index: 1;
   pointer-events: none; background: linear-gradient(90deg, var(--panel), transparent);
 }
 /* The overflow indicators — the fallback below the floor only (Session 11
@@ -379,25 +382,24 @@ kbd {
    1px lift at rest, one step brighter on hover, a step lower/darker
    pressed, muted-but-legible disabled (MASTER-SPEC state ladder). Each tile
    is an equal flex share of the row bounded by the floor and the ceiling;
-   the portrait ratio (13:14) keeps the approved concept's near-square /
-   portrait character at every share. */
+   its height is its content (the icon box, the stack, the fixed two-line
+   label band and the padding) so the doubled icon always fits at every
+   share — the earlier fixed 13:14 ratio capped the tile below it. */
 .t-btn {
-  flex: 1 1 0; min-width: var(--t-floor); max-width: var(--t-max); aspect-ratio: 13 / 14; border-radius: var(--t-radius);
+  flex: 1 1 0; min-width: var(--t-floor); max-width: var(--t-max); border-radius: var(--t-radius);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--t-stack); padding: var(--t-pad);
   background: var(--elev); color: var(--text-2);
   box-shadow: 0 0 0 1px var(--border-2), 0 1px 2px var(--t-lift);
   transition: background .08s, box-shadow .08s, transform .05s;
 }
-/* The icon box: ≈35 % of the tile width at every step (30 px on the
-   everyday 86 px tile, 38 px on the mid step, 44 px on the 124 px ceiling
-   — the concept's icon-to-square proportion). The toolbar glass icon
-   pack (v5.0.0) ships landscape RGBA PNGs (≈1.1–1.3 : 1, each carrying
+/* The icon box: 60 / 72 / 88 px by window step — twice the concept's
+   ≈35 % ladder (v0.13.23, the owner's "100 % bigger" after testing
+   v0.13.22; the glass pack reads ≈53 px wide on the everyday 86 px tile).
+   The toolbar glass icon pack (v5.0.0) ships landscape RGBA PNGs (≈1.1–1.3 : 1, each carrying
    its own 12 px transparent padding), so the square box fits them with
    object-fit: contain — the artwork's aspect ratio kept, every icon the
    same width and centred (object-position 50 % 50 %, the default), never
-   stretched, cropped, filtered, tinted or seated on a background. The
-   box ladder is unchanged: the pack reads a little larger than the old
-   48/64 optical box at the same px, so the tiles' geometry holds. */
+   stretched, cropped, filtered, tinted or seated on a background. */
 .t-art { width: var(--t-art); height: var(--t-art); flex: none; object-fit: contain; }
 /* The theme gate (toolbar glass icon pack). The squares' static srcs are
    the LIGHT files, and a browser fetches and paints them before main.ts
@@ -423,11 +425,11 @@ kbd {
 .t-label { max-width: 100%; min-height: var(--t-band); display: grid; place-items: center; text-align: center; font-size: var(--t-label); font-weight: 600; line-height: 1.26; overflow-wrap: break-word; }
 /* The mid step (1201–1500 px windows): tiles ≈94–124 px wide, 36 px icons,
    12.5 px labels. */
-@media (min-width: 1201px) { .h-queue { --t-gap: 10px; --t-art: 36px; --t-label: 12.5px; --t-band: 31px; --t-pad: 9px 7px 11px; --t-stack: 7px; --t-radius: 11px; } }
+@media (min-width: 1201px) { .h-queue { --t-gap: 10px; --t-art: 72px; --t-label: 12.5px; --t-band: 31px; --t-pad: 9px 7px 11px; --t-stack: 7px; --t-radius: 11px; } }
 /* The wide step (≥1501 px windows): tiles at the 124 px ceiling, 44 px
    icons, 13.5 px labels — the v2.2 concept's proportions on its own
    1586-wide reference frame. */
-@media (min-width: 1501px) { .h-queue { --t-gap: 12px; --t-art: 44px; --t-label: 13.5px; --t-band: 34px; --t-pad: 10px 8px 12px; --t-stack: 9px; --t-radius: 12px; } }
+@media (min-width: 1501px) { .h-queue { --t-gap: 12px; --t-art: 88px; --t-label: 13.5px; --t-band: 34px; --t-pad: 10px 8px 12px; --t-stack: 9px; --t-radius: 12px; } }
 .t-btn:not(:disabled):hover { background: var(--hover); box-shadow: 0 0 0 1px var(--faint), 0 1px 2px var(--t-lift); }
 .t-btn:not(:disabled):active { background: var(--active); transform: translateY(1px); box-shadow: 0 0 0 1px var(--border-2), inset 0 1px 2px var(--t-lift); }
 /* Toolbar-refinement Session 08 (the Sessions 03/04 gate-carried disabled

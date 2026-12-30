@@ -288,7 +288,8 @@ n(mainSrc.includes("if (afterArt.dataset.art !== aft.art) afterArt.dataset.art =
 const tbCss = fs.readFileSync(path.join(root, "app", "ui", "src", "styles.css"), "utf8");
 n(/\.t-art \{ width: var\(--t-art\); height: var\(--t-art\); flex: none; object-fit: contain; \}/.test(tbCss), "the art box is the square --t-art box fitted with object-fit: contain");
 n(!/\.t-art[^{]*\{[^}]*object-fit: (cover|fill)/.test(tbCss), "never object-fit: cover or fill (no crop, no stretch)");
-for (const step of ["--t-art: 30px;", "--t-art: 36px;", "--t-art: 44px;"]) n(tbCss.includes(step), `the icon box ladder keeps ${step}`);
+for (const step of ["--t-art: 60px;", "--t-art: 72px;", "--t-art: 88px;"]) n(tbCss.includes(step), `the icon box ladder carries ${step} (v0.13.23: twice v0.13.22)`);
+n(!/\.t-btn \{[^}]*aspect-ratio/.test(tbCss), "a tile is as tall as its content (the fixed ratio that capped the tile below the doubled icon is retired)");
 // The theme gate: before any JS runs, a square whose src is not the resolved
 // theme's file never paints (the inlined theme script sets data-theme in
 // <head>); a swapping square is hidden; both by visibility (the box stays).
