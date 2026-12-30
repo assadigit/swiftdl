@@ -291,6 +291,70 @@ async fn ensure_tools(client: &Client, note: &Note, need_ffmpeg: bool) -> Result
     Ok(Tools { ytdlp, ffmpeg: ffmpeg_dir() })
 }
 
+const DENO_EXE: &str = if cfg!(windows) { "deno.exe" } else { "deno" };
+
+fn deno_path() -> PathBuf {
+    tools_dir().join("deno").join(DENO_EXE)
+}
+
+fn deno_asset() -> &'static str {
+    match (cfg!(windows), cfg!(target_os = "macos"), cfg!(target_arch = "aarch64")) {
+        (true, _, false) => "deno-x86_64-pc-windows-msvc.zip",
+        (true, _, true) => "deno-aarch64-pc-windows-msvc.zip",
+        (_, true, false) => "deno-x86_64-apple-darwin.zip",
+        (_, true, true) => "deno-aarch64-apple-darwin.zip",
+        (_, _, false) => "deno-x86_64-unknown-linux-gnu.zip",
+        (_, _, true) => "deno-aarch64-unknown-linux-gnu.zip",
+    }
+}
+
+/// Downloads Deno, the JavaScript runtime yt-dlp prefers, unless the PC
+/// already has a runtime. It's about 40 MB, so only videos that can't do
+/// without it ask for it (see `needs_runtime`).
+async fn ensure_runtime(client: &Client, note: &Note) -> Result<()> {
+    let _guard = TOOLS.lock().await;
+    if js_runtime().is_some() {
+        return Ok(());
+    }
+    crate::log::line("this video needs your sign-in, and yt-dlp needs a JavaScript runtime for that: downloading Deno");
+    let got = async {
+        std::fs::create_dir_all(tools_dir())?;
+        let (zip, fresh, dir) = (tools_dir().join("deno.zip"), tools_dir().join("deno.new"), tools_dir().join("deno"));
+        let url = format!("https://github.com/denoland/deno/releases/latest/download/{}", deno_asset());
+        fetch(client, &url, &zip, note, "Getting Deno").await?;
+        set_note(note, "Unpacking Deno");
+        let _ = std::fs::remove_dir_all(&fresh);
+        let unpacked = unpack_zip(&zip, &fresh);
+        let _ = std::fs::remove_file(&zip);
+        unpacked?;
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::rename(&fresh, &dir)?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(deno_path(), std::fs::Permissions::from_mode(0o755))?;
+        }
+        strip_quarantine();
+        if !deno_path().is_file() {
+            bail!("Deno wasn't in the archive");
+        }
+        anyhow::Ok(())
+    }
+    .await;
+    *note.lock().unwrap() = None;
+    got.context("couldn't download Deno")
+}
+
+/// Whether a failed try without a runtime is worth fetching one for: YouTube
+/// wants a sign-in, and the browser passed one on. (Without a runtime the
+/// cookies aren't used at all; see `headers_for`.)
+fn needs_runtime(url: &str, headers: &[(String, String)], error: &str) -> bool {
+    let signed_in = headers.iter().any(|(k, v)| k.eq_ignore_ascii_case("cookie") && !v.trim().is_empty());
+    let e = error.to_lowercase();
+    let wants_sign_in = ["sign in", "signed in", "age-restricted", "inappropriate", "private video", "members", "javascript runtime"].iter().any(|w| e.contains(w));
+    signed_in && wants_sign_in && youtube_id(url).is_some() && js_runtime().is_none()
+}
+
 /// Downloads `url` to `dest` with SwiftDL's own engine: many connections at
 /// once, and resumable if the app is closed halfway. A single connection to
 /// GitHub can crawl along at a few KB/s; ffmpeg alone is over 100 MB.
@@ -494,22 +558,29 @@ fn headers_for(url: &str, headers: &[(String, String)], with_js: bool) -> Vec<(S
 fn ytdlp_command(ytdlp: &Path) -> Command {
     let mut cmd = command(ytdlp);
     if let Some(rt) = js_runtime() {
-        cmd.args(["--js-runtimes", rt]);
+        cmd.arg("--js-runtimes").arg(rt);
     }
     cmd
 }
 
-/// The first JavaScript runtime yt-dlp supports that's on PATH.
-fn js_runtime() -> Option<&'static str> {
+/// The JavaScript runtime for yt-dlp's --js-runtimes: our own Deno if it was
+/// needed before, or else the first supported one on PATH.
+fn js_runtime() -> Option<String> {
+    let own = deno_path();
+    if own.is_file() {
+        return Some(format!("deno:{}", own.display()));
+    }
     static FOUND: std::sync::OnceLock<Option<&'static str>> = std::sync::OnceLock::new();
-    *FOUND.get_or_init(|| {
-        let path = std::env::var_os("PATH")?;
-        let exts: &[&str] = if cfg!(windows) { &[".exe", ".cmd"] } else { &[""] };
-        ["deno", "node", "bun", "quickjs"].into_iter().find(|name| {
-            let bin = if *name == "quickjs" { "qjs" } else { name };
-            std::env::split_paths(&path).any(|d| exts.iter().any(|e| d.join(format!("{bin}{e}")).is_file()))
+    FOUND
+        .get_or_init(|| {
+            let path = std::env::var_os("PATH")?;
+            let exts: &[&str] = if cfg!(windows) { &[".exe", ".cmd"] } else { &[""] };
+            ["deno", "node", "bun", "quickjs"].into_iter().find(|name| {
+                let bin = if *name == "quickjs" { "qjs" } else { name };
+                std::env::split_paths(&path).any(|d| exts.iter().any(|e| d.join(format!("{bin}{e}")).is_file()))
+            })
         })
-    })
+        .map(String::from)
 }
 
 // ---------- probing ----------
@@ -553,12 +624,18 @@ pub async fn probe(client: &Client, url: &str, headers: Vec<(String, String)>) -
     let tools = ensure_tools(client, &PROBE_NOTE, false).await?;
     *PROBE_NOTE.lock().unwrap() = None;
     let quick = read_info(tools.ytdlp.clone(), url.to_string(), headers.clone(), false).await;
+    if let Err(e) = &quick && needs_runtime(url, &headers, &format!("{e:#}")) {
+        // Offline or no room for it: the site's own answer says more than that.
+        if let Err(e) = ensure_runtime(client, &PROBE_NOTE).await {
+            crate::log::line(&format!("{e:#}"));
+        }
+    }
     let enough = |i: &MediaInfo| i.qualities.iter().any(|q| q.label.split(|c: char| !c.is_ascii_digit()).next().unwrap_or("").parse::<u32>().is_ok_and(|h| h > 480));
     match quick {
         Ok(info) if enough(&info) || js_runtime().is_none() => Ok(info),
         quick => {
             if let Err(e) = &quick {
-                crate::log::line(&format!("quick lookup failed, trying with {}: {e:#}", js_runtime().unwrap_or("")));
+                crate::log::line(&format!("quick lookup failed, trying with {}: {e:#}", js_runtime().unwrap_or_default()));
             }
             match read_info(tools.ytdlp, url.to_string(), headers, true).await {
                 Ok(info) => Ok(info),
@@ -680,12 +757,18 @@ pub async fn prepare(client: &Client, url: &str, headers: Vec<(String, String)>)
             match ytdlp_json(tools.ytdlp.clone(), watch.clone(), headers.clone(), true).await {
                 Ok(j) => j,
                 Err(e) => {
-                    crate::log::line(&format!("lookup of {id} with {} failed, trying without: {e:#}", js_runtime().unwrap_or("")));
+                    crate::log::line(&format!("lookup of {id} with {} failed, trying without: {e:#}", js_runtime().unwrap_or_default()));
                     quick().await?
                 }
             }
         } else {
-            quick().await?
+            match quick().await {
+                Err(e) if needs_runtime(url, &headers, &format!("{e:#}")) => {
+                    ensure_runtime(client, &PROBE_NOTE).await?;
+                    ytdlp_json(tools.ytdlp.clone(), watch.clone(), headers.clone(), true).await?
+                }
+                done => done?,
+            }
         };
         std::fs::create_dir_all(path.parent().unwrap())?;
         let tmp = path.with_extension("tmp");
@@ -901,8 +984,12 @@ pub async fn run(client: &Client, job: Job, progress: Arc<Progress>, note: Note,
     // First without a JavaScript runtime: yt-dlp gets going several seconds
     // sooner, and it nearly always works. If it fails, try once more with one.
     let (mut exit, mut stderr) = attempt(&tools, &job, &progress, &note, &cancel, &limiter, lookup.as_ref(), stream, merges, false).await?;
+    if exit == Some(false) && !cancel.is_cancelled() && needs_runtime(&job.url, &job.headers, &last_error(&stderr).unwrap_or_default())
+        && let Err(e) = ensure_runtime(client, &note).await {
+        crate::log::line(&format!("{e:#}"));
+    }
     if exit == Some(false) && js_runtime().is_some() && !cancel.is_cancelled() {
-        crate::log::line(&format!("yt-dlp failed without {}, retrying with it: {}", js_runtime().unwrap_or(""), last_error(&stderr).unwrap_or_default()));
+        crate::log::line(&format!("yt-dlp failed without {}, retrying with it: {}", js_runtime().unwrap_or_default(), last_error(&stderr).unwrap_or_default()));
         set_note(&note, "Starting");
         progress.downloaded.store(0, Ordering::Relaxed);
         (exit, stderr) = attempt(&tools, &job, &progress, &note, &cancel, &limiter, None, stream, merges, true).await?;
@@ -1426,6 +1513,22 @@ mod tests {
     }
 
     #[test]
+    fn fetches_a_runtime_only_for_a_passed_on_sign_in() {
+        let yt = "https://www.youtube.com/watch?v=ye5xQvoD2ac";
+        let signed_in = vec![("Cookie".to_string(), "SID=1".to_string())];
+        // What the app sees for yt-dlp's two ways of saying it.
+        let age = super::last_error("ERROR: [youtube] ye5xQvoD2ac: Sign in to confirm your age. This video may be inappropriate for some users. Use --cookies-from-browser or --cookies for the authentication.").unwrap();
+        let only = super::last_error("ERROR: [youtube] ye5xQvoD2ac: Sorry, this content is age-restricted. This video is age-restricted and only available on YouTube").unwrap();
+        // A PC with a runtime never needs one.
+        let missing = super::js_runtime().is_none();
+        assert_eq!(super::needs_runtime(yt, &signed_in, &age), missing);
+        assert_eq!(super::needs_runtime(yt, &signed_in, &only), missing);
+        assert!(!super::needs_runtime(yt, &[], &age));
+        assert!(!super::needs_runtime(yt, &signed_in, "[youtube] x: Video unavailable"));
+        assert!(!super::needs_runtime("https://vimeo.com/1", &signed_in, &age));
+    }
+
+    #[test]
     fn sign_in_errors_are_put_plainly() {
         let vimeo = "ERROR: [vimeo] 1: The web client only works when logged-in. Use --cookies, --cookies-from-browser, --username and --password";
         assert!(super::last_error(vimeo).unwrap().starts_with("This site needs you to be signed in"));
@@ -1592,6 +1695,22 @@ mod live {
                 Err(e) => println!("with_js={with_js}: FAILED: {e:#}"),
             }
         }
+    }
+
+    /// The quality list, as the New download window asks for it, with
+    /// SWIFTDL_COOKIE as the browser's sign-in.
+    #[test]
+    #[ignore]
+    fn live_qualities() {
+        let url = std::env::var("SWIFTDL_PROBE_URL").unwrap();
+        let headers = std::env::var("SWIFTDL_COOKIE").map(|c| vec![("Cookie".to_string(), c)]).unwrap_or_default();
+        let client = swiftdl_engine::build_client().unwrap();
+        println!("runtime before: {:?}", super::js_runtime());
+        match tauri::async_runtime::block_on(super::probe(&client, &url, headers)) {
+            Ok(i) => println!("RESULT {}: {:?}", i.title, i.qualities.iter().map(|q| &q.label).collect::<Vec<_>>()),
+            Err(e) => println!("RESULT FAILED: {e:#}"),
+        }
+        println!("runtime after: {:?}", super::js_runtime());
     }
 
     /// Downloads the smallest quality of SWIFTDL_DL_URL to SWIFTDL_DL_OUT through
