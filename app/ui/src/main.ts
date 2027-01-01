@@ -1620,13 +1620,13 @@ function renderOnboard() {
   const show = !!i && !i.lastSeen && !state.settings?.onboardingDismissed && installedBrowsers().length > 0 && state.items.length === 0;
   card.hidden = !show;
   if (!show || !i) return;
-  // Lead with the browsers that are one click (Edge's store, Firefox's AMO);
-  // the rest go through the guide inside the dialog.
-  const one = installedBrowsers().filter((b) => storeLive(b));
-  const actions = (one.length ? one : installedBrowsers().slice(0, 1)).slice(0, 3).map((b) => `<button class="link-btn" data-store="${b.id}">Add to ${b.name}</button>`).join("");
+  // One button, to the one place every browser is served from: Settings →
+  // Browser (its Add rows route one-click browsers to their stores and the
+  // guided ones to the guide). Naming a browser here instead — "Add to
+  // Firefox" — pushed the wrong flow on machines whose browser it wasn't.
   const html = `<span class="ob-icon">${icon("globe")}</span>
     <span class="ob-text"><b>Connect your browser</b>Catch downloads automatically and get a download button on videos</span>
-    <span class="ob-actions">${actions}<button class="sq-btn" data-dismiss title="Dismiss">${icon("x")}</button></span>`;
+    <span class="ob-actions"><button class="link-btn" data-open-browser-settings>Browser settings</button><button class="sq-btn" data-dismiss title="Dismiss">${icon("x")}</button></span>`;
   // innerHTML never reads back identical, so compare with what we wrote last;
   // rebuilding it on every poll replaced the button mid-click.
   if (card.dataset.html !== html) { card.innerHTML = html; card.dataset.html = html; }
@@ -1656,27 +1656,37 @@ async function openExtensionGuide(browserId?: string) {
   $("ext-path").title = path;
   const focus = picked || guided[0];
   const b = focus ? installedBrowsers().find((x) => x.id === focus.id) : undefined;
-  $("ext-step1").innerHTML = `Type <code>${EXT_PAGE[focus?.id || ""] || "chrome://extensions"}</code> in the address bar${b ? `, or open it in ${b.name}:` : ""}`;
+  // Step 1's address carries its own copy button (the folder path's
+  // idiom): typing chrome://extensions by hand is the fiddliest step.
+  const page = EXT_PAGE[focus?.id || ""] || "chrome://extensions";
+  $("ext-step1").innerHTML = `Type <span class="guide-url"><code>${page}</code><button type="button" class="sq-btn" data-copy-page="${esc(page)}" title="Copy address">${icon("copy")}</button></span> in the address bar${b ? `, or open it in ${b.name}:` : ""}`;
   const choices = b ? [b] : guided.filter((x) => x.id !== "firefox");
   $("ext-browsers").innerHTML = choices.map((x) => `<button type="button" class="btn sm" data-open-ext="${x.id}"><img class="blogo sm" src="browsers/${x.id}.svg" alt="">Open in ${x.name}</button>`).join("");
-  // The one-click rows above the guide, sorted by ease (Edge before Firefox
-  // — every Windows machine has it — then anything else store-live).
+  // A picked browser gets its own flow: the guide for it alone, none of the
+  // one-click rows riding along (the owner's report — Chrome's dialog carried
+  // Firefox's box). The rows lead only the generic entry points (the empty
+  // state, the command palette), sorted by ease (Edge before Firefox — every
+  // Windows machine has it — then anything else store-live).
+  const solo = !!browserId;
   const rank = (x: BrowserStatus) => (x.id === "edge" ? 0 : 1);
-  $("ext-rows").innerHTML = oneClick.length
+  $("ext-rows").innerHTML = !solo && oneClick.length
     ? [...oneClick].sort((a, x) => rank(a) - rank(x)).map((x) => `<div class="ext-row">
       <img class="blogo" src="browsers/${x.id}.svg" alt="" width="28" height="28">
       <div class="sr-text"><b>${x.name}</b><span>${x.id === "edge" ? "One click — Edge installs SwiftDL+ from its own store and asks you to enable it on its next start" : "One click — opens your browser's extension page"}</span></div>
       <button type="button" class="btn sm" data-row-store="${x.id}">Add to ${x.name}</button></div>`).join("")
     : "";
   // Mode copy: guide alone, or rows + guide; the Edge restart hint rides
-  // only when Edge is (or will be) offered.
-  $("ext-steps").hidden = oneClick.length > 0 && !browserId && guided.length === 0;
-  $("ext-title").textContent = oneClick.length ? "Connect your browser" : "Add the browser extension";
-  $("ext-sub").textContent = oneClick.length
+  // only when Edge is (or will be) offered — never in a picked browser's
+  // own flow, where its row isn't shown.
+  $("ext-steps").hidden = !solo && oneClick.length > 0 && guided.length === 0;
+  $("ext-title").textContent = !solo && oneClick.length ? "Connect your browser" : "Add the browser extension";
+  $("ext-sub").textContent = !solo && oneClick.length
     ? "The easiest browsers first — Chrome's manual steps are below if you need them."
     : "The extension came with SwiftDL+. Add it in four steps; this window notices as soon as it connects.";
   $("ext-chrome-note").hidden = oneClick.length === 0;
-  $("ext-restart-note").hidden = !(oneClick.some((x) => x.id === "edge") || storeKnob === "edge");
+  // The one-click sentence only makes sense beside the rows it describes.
+  $("ext-oneclick-line").hidden = solo;
+  $("ext-restart-note").hidden = solo || !(oneClick.some((x) => x.id === "edge") || storeKnob === "edge");
   $("ext-folder-note").hidden = $("ext-saveas-note").hidden = oneClick.length > 0 && guided.length === 0 && !browserId;
   $("ext-wait").textContent = "Waiting for the extension to connect…";
   if (!$("dlg-ext").open) $("dlg-ext").showModal();
@@ -1688,6 +1698,12 @@ async function openExtensionGuide(browserId?: string) {
     loadIntegration();
   }, 1500);
 }
+// The address's copy button is rebuilt with step 1 on every open, so it's
+// served by delegation on the line that carries it.
+$("ext-step1").addEventListener("click", (e) => {
+  const b = target(e).closest<HTMLElement>("[data-copy-page]");
+  if (b) copy(b.dataset.copyPage!, "Address copied, paste it into the address bar");
+});
 async function openExtPage(id: string) {
   copy($("ext-path").textContent || "", "Folder path copied, paste it into the picker");
   try { await invoke("open_extensions_page", { browser: id }); }
@@ -1703,12 +1719,11 @@ $("ext-x").onclick = () => $("dlg-ext").close();
 $("ext-copy").innerHTML = icon("copy");
 $("ext-copy").onclick = () => copy($("ext-path").textContent || "", "Folder path copied");
 $("ext-open").onclick = () => call("open_extension_folder");
-// Firefox's row lives in ext-rows now (browser-connect spec §3.4); the old
-// note link is gone with the dialog rework.
+// The banner's single button opens Settings → Browser — the panel that
+// serves every browser this machine has (one-click rows and the guide).
 $("onboard").addEventListener("click", async (e) => {
   if (target(e).closest<HTMLElement>("[data-guide]")) return openExtensionGuide();
-  const s = target(e).closest<HTMLElement>("[data-store]");
-  if (s) return openStore(s.dataset.store!);
+  if (target(e).closest<HTMLElement>("[data-open-browser-settings]")) return openSettings("browser");
   if (target(e).closest<HTMLElement>("[data-dismiss]")) {
     await saveSettings({ ...settings(), onboardingDismissed: true });
     renderOnboard();
@@ -3910,19 +3925,20 @@ function renderThemeChoice() {
   $("set-theme").querySelectorAll<HTMLElement>("[data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === setThemeChoice));
 }
 function renderFontChoice() {
-  $("set-font").querySelectorAll<HTMLButtonElement>("[data-v]").forEach((b) => {
-    const selected = b.dataset.v === setFontFamily;
-    b.classList.toggle("on", selected);
-    b.setAttribute("aria-pressed", String(selected));
-  });
+  const sel = $("set-font") as HTMLSelectElement;
+  if (sel.value !== setFontFamily) sel.value = setFontFamily; // the styled .dd's label follows the value setter
 }
-$("set-font").addEventListener("click", (e) => {
-  const b = target(e).closest<HTMLButtonElement>("[data-v]");
-  if (!b || !Object.hasOwn(FONT_STACKS, b.dataset.v || "")) return;
-  setFontFamily = b.dataset.v!;
-  renderFontChoice();
-  applyFontFamily(setFontFamily);
+// The dropdown's change is the whole preview flow: a known key applies at
+// once; Save keeps it, Cancel/close restores the saved one (restoreTheme).
+$("set-font").addEventListener("change", () => {
+  const v = ($("set-font") as HTMLSelectElement).value;
+  if (!Object.hasOwn(FONT_STACKS, v)) return;
+  setFontFamily = v;
+  applyFontFamily(v);
 });
+// The app's own dropdown (util.ts styledSelect) — the menu lists every name
+// in its own typeface (.font-menu, styles.css).
+styledSelect($("set-font") as HTMLSelectElement);
 // Picking a theme previews it at once; Cancel puts the saved one back.
 $("set-theme").addEventListener("click", (e) => {
   const b = target(e).closest<HTMLElement>("[data-v]");

@@ -6,6 +6,31 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- **The font family is a dropdown beside Theme, not its own grid.** Settings →
+  Appearance now reads as three rows — Theme, Font family, Interface size —
+  and the picker is the app's own dropdown (the same one every other select
+  uses) instead of the eleven-button comparison grid. Inter stays the default
+  and sits first in the list; each entry in the open menu still shows its
+  name in its own typeface, the choice still restyles the interface the
+  moment you make it, and Save / Cancel / Escape behave exactly as before.
+- **The first-run banner's action is "Browser settings", not "Add to
+  Firefox".** The bar that appears over the empty list now carries one
+  button, which opens Settings on the Browser page — the one place every
+  browser this machine has is served from (one-click browsers go to their
+  stores, the guided ones to the guide). Naming a single browser on the bar
+  pushed the wrong flow on machines whose browser it wasn't.
+
+### Fixed
+- **Picking a browser no longer shows another browser's box.** Clicking
+  "Add to Chrome" (or Brave, or Vivaldi) in Settings → Browser opens that
+  browser's own guide alone — the one-click rows, Firefox's among them, no
+  longer ride along inside it, and the dialog's title and subtitle match the
+  flow you asked for.
+- **A copy button sits next to the extensions address** in the guide's first
+  step ("Type `chrome://extensions` in the address bar") — the folder path's
+  own idiom, so the fiddliest step is a paste instead of a typing exercise.
+
 ## [0.13.25] - 2027-01-01
 
 ### Added

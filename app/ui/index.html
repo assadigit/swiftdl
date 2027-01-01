@@ -424,54 +424,29 @@
       <div class="set-main">
         <section data-panel="appearance" hidden>
           <h2>Appearance</h2>
-          <p class="lead">Make SwiftDL+ feel like yours. Theme and interface size preview as soon as you choose them.</p>
+          <p class="lead">Make SwiftDL+ feel like yours. Theme, typeface and interface size preview as soon as you choose them.</p>
           <div class="set-group">
             <div class="set-row"><div class="sr-text wrap"><b>Theme</b><span>System follows your computer's light or dark setting</span></div>
               <div class="seg theme-seg" id="set-theme"><button type="button" data-v="system">System</button><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></div></div>
+            <!-- The font family dropdown (the app's own select, util.ts
+                 styledSelect): Inter is the default and sits first; the menu
+                 shows each name in its own typeface. -->
+            <div class="set-row"><div class="sr-text"><b>Font family</b><span>Inter is the default; ten more typefaces are bundled</span></div>
+              <select id="set-font" aria-label="Font family" data-menu-class="font-menu">
+                <option value="inter" selected>Inter</option>
+                <option value="system">System default</option>
+                <option value="manrope">Manrope</option>
+                <option value="plus-jakarta-sans">Plus Jakarta Sans</option>
+                <option value="dm-sans">DM Sans</option>
+                <option value="nunito-sans">Nunito Sans</option>
+                <option value="outfit">Outfit</option>
+                <option value="urbanist">Urbanist</option>
+                <option value="rubik">Rubik</option>
+                <option value="geist">Geist</option>
+                <option value="ibm-plex-sans">IBM Plex Sans</option>
+              </select></div>
             <div class="set-row col"><div class="sr-text"><b>Interface size</b><span>Makes everything in the main window larger or smaller</span></div>
               <div class="seg" id="set-scale"><button type="button" data-v="90">90%</button><button type="button" data-v="100">100%</button><button type="button" data-v="110">110%</button><button type="button" data-v="125">125%</button><button type="button" data-v="150">150%</button></div></div>
-          </div>
-          <h2>Typography</h2>
-          <p class="lead">Choose a typeface for the whole app. Each option previews in its own style and updates the interface immediately. Save to keep it, or Cancel to restore the previous choice.</p>
-          <div class="set-group">
-            <div class="set-row col">
-              <div class="sr-text"><b>Font family</b><span>System default plus ten locally bundled typefaces</span></div>
-              <div class="font-grid" id="set-font" role="group" aria-label="Font family">
-                <button type="button" class="font-choice" data-v="system" aria-pressed="false" style='font-family:"Segoe UI Variable Text", "Segoe UI", sans-serif'>
-                  <span class="fc-name">System default</span><span class="fc-sample">SwiftDL+ · Aa Bb Cc · 0123</span>
-                </button>
-                <button type="button" class="font-choice" data-v="manrope" aria-pressed="false" style='font-family:"Manrope", "Segoe UI", sans-serif'>
-                  <span class="fc-name">Manrope</span><span class="fc-sample">SwiftDL+ · Aa Bb Cc · 0123</span>
-                </button>
-                <button type="button" class="font-choice" data-v="plus-jakarta-sans" aria-pressed="false" style='font-family:"Plus Jakarta Sans", "Segoe UI", sans-serif'>
-                  <span class="fc-name">Plus Jakarta Sans</span><span class="fc-sample">SwiftDL+ · Aa Bb Cc · 0123</span>
-                </button>
-                <button type="button" class="font-choice" data-v="dm-sans" aria-pressed="false" style='font-family:"DM Sans", "Segoe UI", sans-serif'>
-                  <span class="fc-name">DM Sans</span><span class="fc-sample">SwiftDL+ · Aa Bb Cc · 0123</span>
-                </button>
-                <button type="button" class="font-choice" data-v="nunito-sans" aria-pressed="false" style='font-family:"Nunito Sans", "Segoe UI", sans-serif'>
-                  <span class="fc-name">Nunito Sans</span><span class="fc-sample">SwiftDL+ · Aa Bb Cc · 0123</span>
-                </button>
-                <button type="button" class="font-choice on" data-v="inter" aria-pressed="true" style='font-family:"Inter", "Segoe UI", sans-serif'>
-                  <span class="fc-name">Inter</span><span class="fc-sample">SwiftDL+ · Aa Bb Cc · 0123</span>
-                </button>
-                <button type="button" class="font-choice" data-v="outfit" aria-pressed="false" style='font-family:"Outfit", "Segoe UI", sans-serif'>
-                  <span class="fc-name">Outfit</span><span class="fc-sample">SwiftDL+ · Aa Bb Cc · 0123</span>
-                </button>
-                <button type="button" class="font-choice" data-v="urbanist" aria-pressed="false" style='font-family:"Urbanist", "Segoe UI", sans-serif'>
-                  <span class="fc-name">Urbanist</span><span class="fc-sample">SwiftDL+ · Aa Bb Cc · 0123</span>
-                </button>
-                <button type="button" class="font-choice" data-v="rubik" aria-pressed="false" style='font-family:"Rubik", "Segoe UI", sans-serif'>
-                  <span class="fc-name">Rubik</span><span class="fc-sample">SwiftDL+ · Aa Bb Cc · 0123</span>
-                </button>
-                <button type="button" class="font-choice" data-v="geist" aria-pressed="false" style='font-family:"Geist", "Segoe UI", sans-serif'>
-                  <span class="fc-name">Geist</span><span class="fc-sample">SwiftDL+ · Aa Bb Cc · 0123</span>
-                </button>
-                <button type="button" class="font-choice" data-v="ibm-plex-sans" aria-pressed="false" style='font-family:"IBM Plex Sans", "Segoe UI", sans-serif'>
-                  <span class="fc-name">IBM Plex Sans</span><span class="fc-sample">SwiftDL+ · Aa Bb Cc · 0123</span>
-                </button>
-              </div>
-            </div>
           </div>
         </section>
         <section data-panel="general">
@@ -644,13 +619,13 @@
            the rows a given machine can actually use, sorted by effort. -->
       <div class="ext-rows" id="ext-rows"></div>
       <ol class="guide-steps" id="ext-steps">
-        <li><span class="step">1</span><div><b>Open the extensions page</b><span id="ext-step1">Type <code>chrome://extensions</code> in the address bar</span><span class="guide-browsers" id="ext-browsers"></span></div></li>
+        <li><span class="step">1</span><div><b>Open the extensions page</b><span id="ext-step1">Type <span class="guide-url"><code>chrome://extensions</code><button type="button" class="sq-btn" data-copy-page="chrome://extensions" title="Copy address"></button></span> in the address bar</span><span class="guide-browsers" id="ext-browsers"></span></div></li>
         <li><span class="step">2</span><div><b>Turn on Developer mode</b><span>The switch is in the top-right corner of that page</span></div></li>
         <li><span class="step">3</span><div><b>Click Load unpacked</b><span>A folder picker opens</span></div></li>
         <li><span class="step">4</span><div><b>Choose SwiftDL+'s extension folder</b><span>The path is already copied, so paste it into the picker</span><span class="guide-path"><code id="ext-path">…</code><button type="button" class="sq-btn" id="ext-copy" title="Copy path"></button></span></div></li>
       </ol>
       <p class="guide-wait" id="ext-wait">Waiting for the extension to connect…</p>
-      <p class="guide-note" id="ext-chrome-note"><b>Why the steps?</b> Chrome only allows extensions from Google's own store; until SwiftDL+ is listed there, Chrome itself asks you to load it by hand. Every other browser above is one click.</p>
+      <p class="guide-note" id="ext-chrome-note"><b>Why the steps?</b> Chrome only allows extensions from Google's own store; until SwiftDL+ is listed there, Chrome itself asks you to load it by hand. <span id="ext-oneclick-line">Every other browser above is one click.</span></p>
       <p class="guide-note" id="ext-restart-note" hidden><b>Edge will ask you to enable SwiftDL+</b> the next time it starts — that's Edge's own confirmation, not something SwiftDL+ can skip. Click Enable there and this window notices at once.</p>
       <p class="guide-note" id="ext-folder-note">Use this folder rather than a downloaded copy: it stays in place while SwiftDL+ is installed and is refreshed when SwiftDL+ updates.</p>
       <p class="guide-note" id="ext-saveas-note"><b>Seeing two download windows?</b> Turn off “Ask where to save each file before downloading” in your browser's download settings. The browser asks before SwiftDL+ can take over.</p>

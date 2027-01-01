@@ -1,13 +1,16 @@
-// Appearance → Font family contract (0.13.24).
+// Appearance → Font family contract (0.13.24; the dropdown since 0.13.26).
 //
 // 1. One list of keys in the places that must agree: the Rust allow-list
 //    (settings.rs tidy_font_family), the stacks (font.ts) and the picker's
-//    buttons (index.html) — plus, for each bundled family, its @font-face
-//    rule (a local file, never a remote URL), the file itself and its OFL
-//    notice. "system" is the one unbundled choice.
+//    <option>s (index.html — a dropdown beside Theme since 0.13.26) — plus,
+//    for each bundled family, its @font-face rule (a local file, never a
+//    remote URL), the file itself, its OFL notice and the .font-menu rule
+//    that renders its entry in its own typeface. "system" is the one
+//    unbundled choice.
 // 2. Inter is the default everywhere it must be: the Rust Default and tidy
-//    fallback, the picker's pressed button, the stacks' fallback, the mock.
-// 3. The wiring: a click previews at once, Save sends fontFamily, Cancel /
+//    fallback, the dropdown's selected option, the stacks' fallback, the
+//    mock.
+// 3. The wiring: a choice previews at once, Save sends fontFamily, Cancel /
 //    close restore the saved choice, boot and the settings event apply it;
 //    the download windows follow on the same hooks as the theme; and the
 //    head-inlined script applies the remembered choice before first paint.
@@ -35,10 +38,12 @@ const rustKeys = [...rustList.matchAll(/"([a-z0-9-]+)"/g)].map((m) => m[1]);
 const stacksSrc = fontTs.slice(fontTs.indexOf("export const FONT_STACKS"), fontTs.indexOf("const isFontKey"));
 const sysText = fontTs.match(/const SYSTEM_FONT_TEXT = '("([^"]+)")/)?.[2];
 const tsKeys = [...stacksSrc.matchAll(/^\s*"?([a-z0-9-]+)"?: \{ text: (?:'("([^"]+)")|(SYSTEM_FONT_TEXT))/gm)].map((m) => ({ key: m[1], family: m[3] ?? sysText }));
-const buttons = [...html.matchAll(/<button type="button" class="font-choice( on)?" data-v="([^"]+)" aria-pressed="(true|false)" style='font-family:"([^"]+)"/g)];
-const htmlKeys = buttons.map((m) => m[2]);
+const fontSel = html.match(/<select id="set-font"[^>]*data-menu-class="font-menu"[^>]*>([\s\S]*?)<\/select>/);
+ok(!!fontSel, "the picker is a dropdown (a <select> feeding the app's own menu)");
+const options = [...(fontSel ? fontSel[1] : "").matchAll(/<option value="([a-z0-9-]+)"( selected)?>([^<]+)<\/option>/g)];
+const htmlKeys = options.map((m) => m[1]);
 eq(sorted(rustKeys), sorted(tsKeys.map((k) => k.key)), "Rust's allow-list and the stacks name the same keys");
-eq(sorted(htmlKeys), sorted(tsKeys.map((k) => k.key)), "the picker's buttons and the stacks name the same keys");
+eq(sorted(htmlKeys), sorted(tsKeys.map((k) => k.key)), "the dropdown's options and the stacks name the same keys");
 eq(rustKeys.length, 11, "eleven keys: the ten families + the system default");
 ok(tsKeys.some((k) => k.key === "system"), '"system" is a stack key (the optional system default)');
 
@@ -63,27 +68,37 @@ ok(!/@font-face[^}]*url\(\s*["']?https?:/.test(css), "no font is fetched from a 
 ok(/font_family: "inter"\.into\(\),/.test(settingsRs.slice(settingsRs.indexOf("impl Default for Settings"), settingsRs.indexOf("impl Settings"))), "Rust Default is inter");
 ok(tidyBody.includes('self.font_family = "inter".into();'), "Rust tidy falls back to inter");
 eq(fontTs.match(/export const DEFAULT_FONT = "([^"]+)"/)?.[1], "inter", "font.ts DEFAULT_FONT is inter");
-eq(buttons.filter((m) => m[1]).map((m) => [m[2], m[3]]), [["inter", "true"]], "exactly one picker button starts on — Inter — and it is the pressed one");
+eq(options.filter((m) => m[2]).map((m) => m[1]), ["inter"], "exactly one option starts selected — Inter, the default");
 ok(/fontFamily: "inter"/.test(read("app/ui/src/mock.ts")), "the preview's settings default to inter");
 ok(/fontFamily: string;/.test(read("app/ui/src/api.ts")), "the UI's Settings type carries fontFamily");
-for (const m of buttons) eq(m[4], tsKeys.find((k) => k.key === m[2]).family, `${m[2]}: its specimen names its own family`);
+// Each entry's label is its family's name ("System default" for the one
+// unbundled key), and the menu renders each name in its own typeface —
+// the grid's specimen idea, kept through the dropdown move.
+for (const m of options) eq(m[3], m[1] === "system" ? "System default" : tsKeys.find((k) => k.key === m[1]).family, `${m[1]}: the option is labelled with its family`);
+const menuFaces = {};
+for (const m of css.matchAll(/\.font-menu button\[data-v="([a-z0-9-]+)"\] \{ font-family: "([^"]+)"/g)) menuFaces[m[1]] = m[2];
+for (const { key, family } of tsKeys) eq(menuFaces[key], family, `${key}: the menu renders its name in its own family`);
 const appearance = html.slice(html.indexOf('<section data-panel="appearance"'), html.indexOf('<section data-panel="general">'));
 ok(appearance.includes('id="set-theme"') && appearance.includes('id="set-scale"'), "Theme and Interface size live in Appearance");
+ok(appearance.includes('id="set-font"'), "…and the font dropdown lives beside them, in the same group");
+ok(appearance.indexOf('id="set-font"') > appearance.indexOf('id="set-theme"'), "the dropdown rides right after Theme");
+ok(!appearance.includes("Typography"), "the old Typography grid is gone — the dropdown replaced it");
 ok(html.slice(html.indexOf('<section data-panel="general">')).includes('id="set-theme"') === false, "…and no longer in General");
 ok(/<button type="button" data-tab="appearance"><i data-icon="sliders"><\/i>Appearance<\/button>/.test(html), "the nav carries the Appearance tab");
 
 // 3. Wiring.
 ok(/import \{ FONT_STACKS, applyFontFamily \} from "\.\/font";/.test(main), "main.ts takes the stacks + apply from the shared module");
 ok(!/const FONT_STACKS/.test(main) && !/function applyFontFamily/.test(main), "main.ts defines neither locally (one source of truth)");
-ok(/setFontFamily = b\.dataset\.v!;\s*renderFontChoice\(\);\s*applyFontFamily\(setFontFamily\);/.test(main), "a click previews the font at once");
-ok(/Object\.hasOwn\(FONT_STACKS, b\.dataset\.v \|\| ""\)/.test(main), "the click accepts only known keys");
+ok(/\$\("set-font"\)\.addEventListener\("change", \(\) => \{\s*const v = \(\$\("set-font"\) as HTMLSelectElement\)\.value;\s*if \(!Object\.hasOwn\(FONT_STACKS, v\)\) return;\s*setFontFamily = v;\s*applyFontFamily\(v\);/.test(main), "a choice previews the font at once");
+ok(/Object\.hasOwn\(FONT_STACKS, v\)/.test(main), "the choice accepts only known keys");
+ok(/styledSelect\(\$\("set-font"\) as HTMLSelectElement\);/.test(main), "the dropdown is the app's own styledSelect, like every other select");
 ok(/const restoreTheme = \(\) => \{ window\.setTheme\(settings\(\)\.theme\); applyScale\(settings\(\)\.uiScale\); applyFontFamily\(settings\(\)\.fontFamily\); \};/.test(main), "Cancel / close restore the SAVED font");
 ok(/\$\("dlg-settings"\)\.addEventListener\("cancel", restoreTheme\)/.test(main), "Escape restores it");
 ok(/setFontFamily = s\.fontFamily \|\| "inter";\s*renderFontChoice\(\);\s*applyFontFamily\(setFontFamily\);/.test(main), "opening Settings seeds and applies the saved font");
 ok(/theme: setThemeChoice,\s*fontFamily: setFontFamily,/.test(main), "Save sends fontFamily with the rest of the settings");
 ok(/window\.setTheme\(s\.settings\.theme\);\s*applyFontFamily\(s\.settings\.fontFamily\);/.test(main), "boot applies the saved font");
 ok(/state\.settings = e\.payload; applyFontFamily\(e\.payload\.fontFamily\);/.test(main), "a settings event applies the font");
-ok(/function renderFontChoice\(\)[\s\S]*?setAttribute\("aria-pressed", String\(selected\)\)/.test(main), "the picker keeps aria-pressed in step");
+ok(/function renderFontChoice\(\) \{\s*const sel = \$\("set-font"\) as HTMLSelectElement;\s*if \(sel\.value !== setFontFamily\) sel\.value = setFontFamily;/.test(main), "seeding sets the select's value (the styled .dd label follows it)");
 ok(/invoke\("get_state"\)\.then\(\(s\) => \{ window\.setTheme\(s\.settings\.theme\); applyFontFamily\(s\.settings\.fontFamily\); \}\)/.test(download), "the download windows get the font on boot, beside the theme");
 ok(/listen\("settings", \(e\) => \{ window\.setTheme\(e\.payload\.theme\); applyFontFamily\(e\.payload\.fontFamily\); \}\);/.test(download), "and follow a save while open, beside the theme");
 ok(/import \{ applyFontFamily \} from "\.\/font";/.test(download), "download.ts imports the shared apply");
@@ -128,4 +143,4 @@ w = load("throws");
 eq(w.props["--font"], inter, "storage that throws never blocks the default");
 w.api.applyFontFamily("geist");
 eq(w.props["--font"], '"Geist", "Segoe UI", sans-serif', "storage that throws never blocks an explicit choice");
-console.log(`Font family contract holds (${checks} checks): ${rustKeys.length} keys in step across Rust, font.ts and the picker; ${Object.keys(faces).length} local families + notices; Inter the default; preview / save / cancel / boot / download windows / head inline wired; font.ts behaviour verified`);
+console.log(`Font family contract holds (${checks} checks): ${rustKeys.length} keys in step across Rust, font.ts and the dropdown; ${Object.keys(faces).length} local families + notices, each entry rendered in its own typeface; Inter the default; preview / save / cancel / boot / download windows / head inline wired; font.ts behaviour verified`);
