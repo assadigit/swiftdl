@@ -3,7 +3,7 @@
 **Status:** Implementation-ready proposal  
 **Date:** 2027-01-01  
 **Scope:** Main download list, New Download composers, and the per-download progress window  
-**Related baseline:** \`docs/ui-refresh/swiftdl-ui-refresh-pack/SWIFTDL-UI-REFRESH-SPEC.md\`
+**Related baseline:** `docs/ui-refresh/swiftdl-ui-refresh-pack/SWIFTDL-UI-REFRESH-SPEC.md`
 
 ## 1. Objective
 
@@ -248,13 +248,13 @@ Inspect the latest code before changing it; these paths are starting points, not
 
 | Area | Likely files |
 |---|---|
-| Main list row structure, metadata, percentage, and settings behavior | \`app/ui/src/main.ts\` |
-| Main list spacing, active/completed styling, toolbar/list separation | \`app/ui/src/styles.css\` |
-| New Download and per-download progress markup/state | \`app/ui/src/download.ts\` |
-| Per-download progress and dialog styles | \`app/ui/src/download.css\` and shared styles in \`app/ui/src/styles.css\` |
-| General settings controls | \`app/ui/index.html\` |
-| Shared TypeScript Settings interface | \`app/ui/src/api.ts\` |
-| Persisted settings defaults and serialization | Relevant settings model/defaults in \`app/src-tauri\` |
+| Main list row structure, metadata, percentage, and settings behavior | `app/ui/src/main.ts` |
+| Main list spacing, active/completed styling, toolbar/list separation | `app/ui/src/styles.css` |
+| New Download and per-download progress markup/state | `app/ui/src/download.ts` |
+| Per-download progress and dialog styles | `app/ui/src/download.css` and shared styles in `app/ui/src/styles.css` |
+| General settings controls | `app/ui/index.html` |
+| Shared TypeScript Settings interface | `app/ui/src/api.ts` |
+| Persisted settings defaults and serialization | Relevant settings model/defaults in `app/src-tauri` |
 
 Do not assume the TypeScript interface alone is sufficient for persistence. Trace the existing settings read, default, save, and restore path end to end.
 
