@@ -123,8 +123,18 @@ async function confirmView(token: number) {
     $("c-size").innerHTML = `<b>${info.size != null ? bytes(info.size) : "Unknown size"}</b><span class="muted">${info.resumable ? `Resumable · up to ${settings.connections} connections` : "Can't resume · 1 connection"}</span>`;
     $("c-start").disabled = false;
   } catch (e) {
-    $("c-name").value = inc.filename || "download";
-    $("c-size").innerHTML = `<span class="err">Couldn't reach the file: ${esc(String(e))}</span>`;
+    let fallback = (inc.filename || "").split(/[\\/]/).pop() || "";
+    if (!fallback) {
+      try { fallback = decodeURIComponent(new URL(inc.url).pathname.split("/").filter(Boolean).pop() || ""); } catch {}
+    }
+    fallback = fallback || "download";
+    $("c-name").value = fallback;
+    const category = catOf(fallback, settings.categories);
+    $("c-cat").value = category;
+    $("c-tile").innerHTML = glyph(category, fallback);
+    setDir(dirFor(category));
+    $("c-size").innerHTML = `<span>Unknown size</span><span class="err">Couldn't check the file: ${esc(String(e))}</span>`;
+    $("c-start").disabled = false;
   }
   styledSelect($("c-cat") as HTMLSelectElement);
   $("c-cat").onchange = () => { $("c-tile").innerHTML = glyph($("c-cat").value, $("c-name").value); if (!dirTouched) setDir(dirFor($("c-cat").value)); };
@@ -157,6 +167,12 @@ async function confirmView(token: number) {
 // These go through yt-dlp: the page is probed for its qualities, and the
 // chosen one becomes the download's format.
 const safeName = (s: string) => s.replace(/[<>:"/\\|?*\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().replace(/[. ]+$/, "").slice(0, 150) || "video";
+// The whole file name. Only the title is shortened, never the extension: ffmpeg
+// picks the output format from it, so a name cut mid-extension can't be joined (#44).
+const safeFileName = (s: string, ext: string) => {
+  const [, stem, own] = s.trim().match(/^(.*)\.([a-z0-9]{2,4})$/i) || [null, s, ext];
+  return `${safeName(stem!)}.${own}`;
+};
 async function mediaView(token: number, inc: Incoming, settings: Settings, headers: Header[]) {
   let dir = settings.downloadDir, dirTouched = false, info: MediaInfo | null = null;
   const dirFor = (cat: string) => catDir(settings, cat);
@@ -225,9 +241,9 @@ async function mediaView(token: number, inc: Incoming, settings: Settings, heade
   $("c-browse").onclick = async () => { const d = await invoke("pick_folder", { start: dir }); if (d) { setDir(d); dirTouched = true; } };
   $("c-cancel").onclick = () => { invoke("forget_confirm", { token }); $("w-close").click(); };
   const add = async (start: boolean) => {
-    const filename = safeName($("c-name").value);
-    if (!filename || !info) return;
+    if (!info) return;
     const q = quality();
+    const filename = safeFileName($("c-name").value, q.ext);
     const id = await addDownload({ url: inc.url, filename, dir, headers, start, window: win?.label, format: q.format, size: q.size ?? null });
     if (id == null) return;
     invoke("forget_confirm", { token });

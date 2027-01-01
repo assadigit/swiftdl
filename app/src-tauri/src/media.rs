@@ -15,7 +15,7 @@ use std::process::{Child, Command, Stdio};
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, SystemTime};
-use swiftdl_engine::{CancellationToken, Client, Outcome, Progress};
+use swiftdl_engine::{CancellationToken, Client, Outcome, Progress, SpeedLimiter};
 
 /// Sites sent to yt-dlp instead of the regular engine.
 const SITES: &[&str] = &[
@@ -291,6 +291,70 @@ async fn ensure_tools(client: &Client, note: &Note, need_ffmpeg: bool) -> Result
     Ok(Tools { ytdlp, ffmpeg: ffmpeg_dir() })
 }
 
+const DENO_EXE: &str = if cfg!(windows) { "deno.exe" } else { "deno" };
+
+fn deno_path() -> PathBuf {
+    tools_dir().join("deno").join(DENO_EXE)
+}
+
+fn deno_asset() -> &'static str {
+    match (cfg!(windows), cfg!(target_os = "macos"), cfg!(target_arch = "aarch64")) {
+        (true, _, false) => "deno-x86_64-pc-windows-msvc.zip",
+        (true, _, true) => "deno-aarch64-pc-windows-msvc.zip",
+        (_, true, false) => "deno-x86_64-apple-darwin.zip",
+        (_, true, true) => "deno-aarch64-apple-darwin.zip",
+        (_, _, false) => "deno-x86_64-unknown-linux-gnu.zip",
+        (_, _, true) => "deno-aarch64-unknown-linux-gnu.zip",
+    }
+}
+
+/// Downloads Deno, the JavaScript runtime yt-dlp prefers, unless the PC
+/// already has a runtime. It's about 40 MB, so only videos that can't do
+/// without it ask for it (see `needs_runtime`).
+async fn ensure_runtime(client: &Client, note: &Note) -> Result<()> {
+    let _guard = TOOLS.lock().await;
+    if js_runtime().is_some() {
+        return Ok(());
+    }
+    crate::log::line("this video needs your sign-in, and yt-dlp needs a JavaScript runtime for that: downloading Deno");
+    let got = async {
+        std::fs::create_dir_all(tools_dir())?;
+        let (zip, fresh, dir) = (tools_dir().join("deno.zip"), tools_dir().join("deno.new"), tools_dir().join("deno"));
+        let url = format!("https://github.com/denoland/deno/releases/latest/download/{}", deno_asset());
+        fetch(client, &url, &zip, note, "Getting Deno").await?;
+        set_note(note, "Unpacking Deno");
+        let _ = std::fs::remove_dir_all(&fresh);
+        let unpacked = unpack_zip(&zip, &fresh);
+        let _ = std::fs::remove_file(&zip);
+        unpacked?;
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::rename(&fresh, &dir)?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(deno_path(), std::fs::Permissions::from_mode(0o755))?;
+        }
+        strip_quarantine();
+        if !deno_path().is_file() {
+            bail!("Deno wasn't in the archive");
+        }
+        anyhow::Ok(())
+    }
+    .await;
+    *note.lock().unwrap() = None;
+    got.context("couldn't download Deno")
+}
+
+/// Whether a failed try without a runtime is worth fetching one for: YouTube
+/// wants a sign-in, and the browser passed one on. (Without a runtime the
+/// cookies aren't used at all; see `headers_for`.)
+fn needs_runtime(url: &str, headers: &[(String, String)], error: &str) -> bool {
+    let signed_in = headers.iter().any(|(k, v)| k.eq_ignore_ascii_case("cookie") && !v.trim().is_empty());
+    let e = error.to_lowercase();
+    let wants_sign_in = ["sign in", "signed in", "age-restricted", "inappropriate", "private video", "members", "javascript runtime"].iter().any(|w| e.contains(w));
+    signed_in && wants_sign_in && youtube_id(url).is_some() && js_runtime().is_none()
+}
+
 /// Downloads `url` to `dest` with SwiftDL's own engine: many connections at
 /// once, and resumable if the app is closed halfway. A single connection to
 /// GitHub can crawl along at a few KB/s; ffmpeg alone is over 100 MB.
@@ -299,6 +363,7 @@ async fn fetch(client: &Client, url: &str, dest: &Path, note: &Note, label: &str
     let req = swiftdl_engine::Request {
         url: url.to_string(),
         dest: dest.to_path_buf(),
+        max_request: None,
         connections: 8,
         headers: Default::default(),
         restart: false,
@@ -371,6 +436,51 @@ fn update_in_background(ytdlp: &Path) {
     std::thread::spawn(move || {
         let _ = command(&ytdlp).arg("-U").stdout(Stdio::null()).stderr(Stdio::null()).status();
     });
+}
+
+fn is_403_error(stderr: &str) -> bool {
+    let lower = stderr.to_ascii_lowercase();
+    lower.contains("http error 403") || lower.contains("403: forbidden")
+}
+
+/// Updates yt-dlp (at most once every 10 minutes so a batch of blocked links
+/// doesn't hammer GitHub) and clears its cache before retrying a 403 failure.
+async fn refresh_ytdlp_and_cache(client: &Client, ytdlp: &Path, note: &Note) {
+    let _guard = TOOLS.lock().await;
+    let should_update = std::fs::metadata(stamp_path())
+        .and_then(|m| m.modified())
+        .ok()
+        .and_then(|t| SystemTime::now().duration_since(t).ok())
+        .is_none_or(|age| age >= Duration::from_secs(10 * 60));
+
+    if should_update {
+        set_note(note, "Updating yt-dlp");
+        stamp_update();
+        if cfg!(target_os = "macos") {
+            if let Err(e) = install_macos_ytdlp(client, note).await {
+                crate::log::line(&format!("couldn't update yt-dlp after 403: {e:#}"));
+            }
+        } else {
+            let ytdlp = ytdlp.to_path_buf();
+            let res = tokio::task::spawn_blocking(move || {
+                command(&ytdlp).arg("-U").stdout(Stdio::null()).stderr(Stdio::null()).status()
+            })
+            .await;
+            if let Ok(Err(e)) = res {
+                crate::log::line(&format!("couldn't run yt-dlp -U after 403: {e:#}"));
+            }
+        }
+    }
+
+    set_note(note, "Clearing yt-dlp cache");
+    let ytdlp = ytdlp.to_path_buf();
+    let res = tokio::task::spawn_blocking(move || {
+        command(&ytdlp).arg("--rm-cache-dir").stdout(Stdio::null()).stderr(Stdio::null()).status()
+    })
+    .await;
+    if let Ok(Err(e)) = res {
+        crate::log::line(&format!("couldn't clear yt-dlp cache after 403: {e:#}"));
+    }
 }
 
 /// ffmpeg itself, if we have it.
@@ -448,22 +558,29 @@ fn headers_for(url: &str, headers: &[(String, String)], with_js: bool) -> Vec<(S
 fn ytdlp_command(ytdlp: &Path) -> Command {
     let mut cmd = command(ytdlp);
     if let Some(rt) = js_runtime() {
-        cmd.args(["--js-runtimes", rt]);
+        cmd.arg("--js-runtimes").arg(rt);
     }
     cmd
 }
 
-/// The first JavaScript runtime yt-dlp supports that's on PATH.
-fn js_runtime() -> Option<&'static str> {
+/// The JavaScript runtime for yt-dlp's --js-runtimes: our own Deno if it was
+/// needed before, or else the first supported one on PATH.
+fn js_runtime() -> Option<String> {
+    let own = deno_path();
+    if own.is_file() {
+        return Some(format!("deno:{}", own.display()));
+    }
     static FOUND: std::sync::OnceLock<Option<&'static str>> = std::sync::OnceLock::new();
-    *FOUND.get_or_init(|| {
-        let path = std::env::var_os("PATH")?;
-        let exts: &[&str] = if cfg!(windows) { &[".exe", ".cmd"] } else { &[""] };
-        ["deno", "node", "bun", "quickjs"].into_iter().find(|name| {
-            let bin = if *name == "quickjs" { "qjs" } else { name };
-            std::env::split_paths(&path).any(|d| exts.iter().any(|e| d.join(format!("{bin}{e}")).is_file()))
+    FOUND
+        .get_or_init(|| {
+            let path = std::env::var_os("PATH")?;
+            let exts: &[&str] = if cfg!(windows) { &[".exe", ".cmd"] } else { &[""] };
+            ["deno", "node", "bun", "quickjs"].into_iter().find(|name| {
+                let bin = if *name == "quickjs" { "qjs" } else { name };
+                std::env::split_paths(&path).any(|d| exts.iter().any(|e| d.join(format!("{bin}{e}")).is_file()))
+            })
         })
-    })
+        .map(String::from)
 }
 
 // ---------- probing ----------
@@ -507,12 +624,18 @@ pub async fn probe(client: &Client, url: &str, headers: Vec<(String, String)>) -
     let tools = ensure_tools(client, &PROBE_NOTE, false).await?;
     *PROBE_NOTE.lock().unwrap() = None;
     let quick = read_info(tools.ytdlp.clone(), url.to_string(), headers.clone(), false).await;
+    if let Err(e) = &quick && needs_runtime(url, &headers, &format!("{e:#}")) {
+        // Offline or no room for it: the site's own answer says more than that.
+        if let Err(e) = ensure_runtime(client, &PROBE_NOTE).await {
+            crate::log::line(&format!("{e:#}"));
+        }
+    }
     let enough = |i: &MediaInfo| i.qualities.iter().any(|q| q.label.split(|c: char| !c.is_ascii_digit()).next().unwrap_or("").parse::<u32>().is_ok_and(|h| h > 480));
     match quick {
         Ok(info) if enough(&info) || js_runtime().is_none() => Ok(info),
         quick => {
             if let Err(e) = &quick {
-                crate::log::line(&format!("quick lookup failed, trying with {}: {e:#}", js_runtime().unwrap_or("")));
+                crate::log::line(&format!("quick lookup failed, trying with {}: {e:#}", js_runtime().unwrap_or_default()));
             }
             match read_info(tools.ytdlp, url.to_string(), headers, true).await {
                 Ok(info) => Ok(info),
@@ -528,12 +651,25 @@ async fn ytdlp_json(ytdlp: PathBuf, url: String, headers: Vec<(String, String)>,
     ytdlp_run(ytdlp, url, headers, with_js, &["--no-playlist"]).await
 }
 
+/// What yt-dlp would download for `job`, as JSON; from a `saved` lookup if there is one.
+async fn ytdlp_pick(ytdlp: PathBuf, job: &Job, saved: Option<PathBuf>) -> Result<Vec<u8>> {
+    let mut mode = vec!["--no-playlist".to_string(), "-f".into(), job.format.clone()];
+    if job.format.contains('+') {
+        mode.extend(["--merge-output-format".into(), "mp4".into()]);
+    }
+    if let Some(saved) = saved {
+        mode.extend(["--load-info-json".into(), saved.to_string_lossy().into_owned()]);
+    }
+    ytdlp_run(ytdlp, job.url.clone(), job.headers.clone(), false, &mode.iter().map(String::as_str).collect::<Vec<_>>()).await
+}
+
 /// `yt-dlp -J` with `mode` options (one video, or a flat list of a playlist's videos).
-async fn ytdlp_run(ytdlp: PathBuf, url: String, headers: Vec<(String, String)>, with_js: bool, mode: &'static [&'static str]) -> Result<Vec<u8>> {
+async fn ytdlp_run(ytdlp: PathBuf, url: String, headers: Vec<(String, String)>, with_js: bool, mode: &[&str]) -> Result<Vec<u8>> {
+    let mode: Vec<String> = mode.iter().map(|m| m.to_string()).collect();
     let url_for_log = url.clone();
     let out = tauri::async_runtime::spawn_blocking(move || -> Result<std::process::Output> {
         let mut cmd = if with_js { ytdlp_command(&ytdlp) } else { command(&ytdlp) };
-        cmd.arg("-J").args(mode).args(["--no-warnings", "--socket-timeout", "20"]);
+        cmd.arg("-J").args(&mode).args(["--no-warnings", "--socket-timeout", "20"]);
         add_headers(&mut cmd, &headers_for(&url, &headers, with_js));
         // Plain anonymous pipes, as the common Windows launchers make. Rust's own
         // `Stdio::piped()` is a named pipe, and on some PCs yt-dlp's Python can't
@@ -621,12 +757,18 @@ pub async fn prepare(client: &Client, url: &str, headers: Vec<(String, String)>)
             match ytdlp_json(tools.ytdlp.clone(), watch.clone(), headers.clone(), true).await {
                 Ok(j) => j,
                 Err(e) => {
-                    crate::log::line(&format!("lookup of {id} with {} failed, trying without: {e:#}", js_runtime().unwrap_or("")));
+                    crate::log::line(&format!("lookup of {id} with {} failed, trying without: {e:#}", js_runtime().unwrap_or_default()));
                     quick().await?
                 }
             }
         } else {
-            quick().await?
+            match quick().await {
+                Err(e) if needs_runtime(url, &headers, &format!("{e:#}")) => {
+                    ensure_runtime(client, &PROBE_NOTE).await?;
+                    ytdlp_json(tools.ytdlp.clone(), watch.clone(), headers.clone(), true).await?
+                }
+                done => done?,
+            }
         };
         std::fs::create_dir_all(path.parent().unwrap())?;
         let tmp = path.with_extension("tmp");
@@ -807,7 +949,7 @@ impl Extras {
 /// Runs yt-dlp for one download, reporting into `progress` and `note`.
 /// Cancelling stops yt-dlp; its partial files stay, so running the same job
 /// again continues where it left off.
-pub async fn run(client: &Client, job: Job, progress: Arc<Progress>, note: Note, cancel: CancellationToken) -> Result<Outcome> {
+pub async fn run(client: &Client, job: Job, progress: Arc<Progress>, note: Note, cancel: CancellationToken, limiter: Arc<SpeedLimiter>) -> Result<Outcome> {
     // Streams arrive in pieces that ffmpeg turns into one MP4.
     let stream = is_stream_url(&job.url);
     let merges = job.format.contains('+') || stream;
@@ -823,10 +965,12 @@ pub async fn run(client: &Client, job: Job, progress: Arc<Progress>, note: Note,
     }
     set_note(&note, "Starting");
 
-    // YouTube, looked up ahead of time: fetch the files ourselves, many
-    // connections each, the way IDM does. yt-dlp is the fallback.
+    // Most sites, YouTube too, hand out videos as plain files. yt-dlp fetches
+    // those over one connection, so fetch them ourselves over many, the way
+    // IDM does. yt-dlp is the fallback, and does videos that come in pieces.
+    let mut lookup = None;
     if !stream {
-        match direct(client, &job, &progress, &note, &cancel).await {
+        match direct(client, &tools, &job, &progress, &note, &cancel, &limiter, &mut lookup).await {
             Ok(Some(done)) => return Ok(finish(&tools, &job, done, &progress, &note, &cancel).await),
             Ok(None) => {}
             Err(e) => {
@@ -839,12 +983,27 @@ pub async fn run(client: &Client, job: Job, progress: Arc<Progress>, note: Note,
 
     // First without a JavaScript runtime: yt-dlp gets going several seconds
     // sooner, and it nearly always works. If it fails, try once more with one.
-    let (mut exit, mut stderr) = attempt(&tools, &job, &progress, &note, &cancel, stream, merges, false).await?;
+    let (mut exit, mut stderr) = attempt(&tools, &job, &progress, &note, &cancel, &limiter, lookup.as_ref(), stream, merges, false).await?;
+    if exit == Some(false) && !cancel.is_cancelled() && needs_runtime(&job.url, &job.headers, &last_error(&stderr).unwrap_or_default())
+        && let Err(e) = ensure_runtime(client, &note).await {
+        crate::log::line(&format!("{e:#}"));
+    }
     if exit == Some(false) && js_runtime().is_some() && !cancel.is_cancelled() {
-        crate::log::line(&format!("yt-dlp failed without {}, retrying with it: {}", js_runtime().unwrap_or(""), last_error(&stderr).unwrap_or_default()));
+        crate::log::line(&format!("yt-dlp failed without {}, retrying with it: {}", js_runtime().unwrap_or_default(), last_error(&stderr).unwrap_or_default()));
         set_note(&note, "Starting");
         progress.downloaded.store(0, Ordering::Relaxed);
-        (exit, stderr) = attempt(&tools, &job, &progress, &note, &cancel, stream, merges, true).await?;
+        (exit, stderr) = attempt(&tools, &job, &progress, &note, &cancel, &limiter, None, stream, merges, true).await?;
+    }
+    // YouTube frequently returns HTTP 403 mid-download when yt-dlp or its cache
+    // is stale. Automatically update yt-dlp, clear its cache, and retry once.
+    if exit == Some(false) && !stream && !cancel.is_cancelled() && is_403_error(&stderr) {
+        crate::log::line("yt-dlp hit HTTP 403; updating yt-dlp, clearing cache, and retrying once");
+        refresh_ytdlp_and_cache(client, &tools.ytdlp, &note).await;
+        if !cancel.is_cancelled() {
+            set_note(&note, "Retrying");
+            progress.downloaded.store(0, Ordering::Relaxed);
+            (exit, stderr) = attempt(&tools, &job, &progress, &note, &cancel, &limiter, None, stream, merges, js_runtime().is_some()).await?;
+        }
     }
     progress.connections.store(0, Ordering::Relaxed);
     *note.lock().unwrap() = None;
@@ -958,25 +1117,98 @@ fn choose<'a>(info: &'a Value, format: &str) -> Option<(Option<&'a Value>, Optio
     Some((Some(video), Some(best_audio?)))
 }
 
-/// YouTube holds each connection to roughly 0.5 MB/s; 16 at once doubled the
-/// speed of 8 in testing, and 32 was no faster than 16.
-const YOUTUBE_CONNECTIONS: usize = 16;
+/// Asked for long parts, YouTube holds each connection to roughly 0.5 MB/s; 16
+/// at once doubled the speed of 8 in testing, and 32 was no faster than 16.
+/// Asked for parts of the size it likes (`max_request`), 8 do 2 to 3 times better
+/// than that, and 16 no more.
+const YOUTUBE_LONG_PARTS: usize = 16;
 
-/// Downloads a YouTube video straight from its saved lookup with SwiftDL's
-/// engine. `None` when there is no lookup or nothing in it fits, so yt-dlp
-/// should do it instead.
-async fn direct(client: &Client, job: &Job, progress: &Arc<Progress>, note: &Note, cancel: &CancellationToken) -> Result<Option<Outcome>> {
-    if youtube_id(&job.url).is_none() {
-        return Ok(None);
+/// Connections for a video file, as for ordinary files.
+const SITE_CONNECTIONS: usize = 8;
+/// A sound track is small; this is plenty next to the video's.
+const SOUND_CONNECTIONS: usize = 2;
+
+/// A lookup saved for yt-dlp to reuse, deleted when the download is over (it
+/// can hold the site's cookies).
+struct SavedLookup(PathBuf);
+
+impl Drop for SavedLookup {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
     }
-    // Not looked up yet (a pasted link, say): do it now, then download directly.
-    if wait_for_lookup(&job.url).await.is_none() {
-        set_note(note, "Getting video details");
-        prepare(client, &job.url, job.headers.clone()).await;
+}
+
+/// The plain files yt-dlp's answer says to download: `(video, sound)`, or one
+/// file with both. `None` when any of it comes in pieces.
+fn plain_files(info: &Value) -> Option<(Option<&Value>, Option<&Value>)> {
+    let chosen = info["requested_downloads"].as_array().filter(|d| d.len() == 1)?.first()?;
+    let plain = |f: &Value| matches!(f["protocol"].as_str(), Some("https" | "http")) && f["url"].is_string() && f["fragments"].is_null();
+    let has = |f: &Value, k: &str| f[k].as_str().is_some_and(|c| c != "none");
+    match chosen["requested_formats"].as_array() {
+        None => plain(chosen).then_some((Some(chosen), None)),
+        Some(two) => match two.as_slice() {
+            [v, a] if plain(v) && plain(a) && has(v, "vcodec") && has(a, "acodec") && !has(a, "vcodec") => Some((Some(v), Some(a))),
+            _ => None,
+        },
     }
-    let Some(saved) = wait_for_lookup(&job.url).await else { return Ok(None) };
-    let info: Value = serde_json::from_slice(&std::fs::read(&saved)?)?;
-    let Some((video, audio)) = choose(&info, &job.format) else { return Ok(None) };
+}
+
+/// The Cookie header for a file, from yt-dlp's list of them, which is written
+/// like Set-Cookie: `name=value; Domain=site; Path=/; other=value; ...`.
+fn cookie_header(cookies: &str) -> Option<String> {
+    let about = ["domain", "path", "secure", "expires", "max-age", "httponly", "version", "samesite", "comment"];
+    let kept: Vec<&str> = cookies
+        .split("; ")
+        .filter(|c| c.contains('=') && !about.contains(&c.split('=').next().unwrap_or("").to_ascii_lowercase().as_str()))
+        .collect();
+    (!kept.is_empty()).then(|| kept.join("; "))
+}
+
+/// Downloads a video whose files are plain ones with SwiftDL's engine. `None`
+/// when it isn't like that, so yt-dlp should do it instead; `lookup` then
+/// holds what the site said, so it needn't be asked twice.
+#[allow(clippy::too_many_arguments)]
+async fn direct(client: &Client, tools: &Tools, job: &Job, progress: &Arc<Progress>, note: &Note, cancel: &CancellationToken, limiter: &Arc<SpeedLimiter>, lookup: &mut Option<SavedLookup>) -> Result<Option<Outcome>> {
+    let youtube = youtube_id(&job.url).is_some();
+    let mut saved = None;
+    if youtube {
+        // Not looked up yet (a pasted link, say): do it now, then download directly.
+        if wait_for_lookup(&job.url).await.is_none() {
+            set_note(note, "Getting video details");
+            prepare(client, &job.url, job.headers.clone()).await;
+        }
+        saved = wait_for_lookup(&job.url).await;
+        if saved.is_none() {
+            return Ok(None);
+        }
+    }
+    let mut info = Value::Null;
+    if let Some(saved) = &saved {
+        info = serde_json::from_slice(&std::fs::read(saved)?)?;
+    }
+    let (video, audio) = match choose(&info, &job.format) {
+        Some(found) if youtube => found,
+        // Any other site, or a choice like "Best quality": yt-dlp picks.
+        _ => {
+            set_note(note, "Getting video details");
+            let asked = ytdlp_pick(tools.ytdlp.clone(), job, saved);
+            let json = tokio::select! {
+                r = asked => r?,
+                _ = cancel.cancelled() => return Ok(Some(Outcome::Paused)),
+            };
+            info = serde_json::from_slice(&json).context("yt-dlp gave an unexpected answer")?;
+            if !youtube {
+                static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+                let dir = crate::browser::data_dir().join("cache");
+                std::fs::create_dir_all(&dir)?;
+                let path = dir.join(format!("site-{}-{}.json", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+                std::fs::write(&path, &json)?;
+                *lookup = Some(SavedLookup(path));
+            }
+            let Some(found) = plain_files(&info) else { return Ok(None) };
+            found
+        }
+    };
     let parts: Vec<(&Value, PathBuf)> = [(video, "video"), (audio, "audio")]
         .into_iter()
         .filter_map(|(f, tag)| Some((f?, job.dest.with_extension(format!("{tag}.{}", f?["ext"].as_str().unwrap_or("bin"))))))
@@ -997,11 +1229,15 @@ async fn direct(client: &Client, job: &Job, progress: &Arc<Progress>, note: &Not
                 let conns: usize = each.iter().map(|p| p.connections.load(Ordering::Relaxed)).sum();
                 progress.downloaded.store(got, Ordering::Relaxed);
                 progress.connections.store(conns, Ordering::Relaxed);
+                // Sites often only guess a file's size; the server knows it.
+                let sizes: Vec<u64> = each.iter().map(|p| p.total.load(Ordering::Relaxed)).collect();
+                if sizes.iter().all(|s| *s > 0) {
+                    progress.total.store(sizes.iter().sum(), Ordering::Relaxed);
+                }
                 tokio::time::sleep(Duration::from_millis(250)).await;
             }
         })
     };
-    let limiter = Arc::new(swiftdl_engine::SpeedLimiter::new(0));
     let started = std::time::Instant::now();
     let runs = parts.iter().zip(&each).map(|((f, path), p)| {
         let mut headers = swiftdl_engine::header::HeaderMap::new();
@@ -1010,7 +1246,22 @@ async fn direct(client: &Client, job: &Job, progress: &Arc<Progress>, note: &Not
                 headers.insert(k, v);
             }
         }
-        let req = swiftdl_engine::Request { url: f["url"].as_str().unwrap_or_default().to_string(), dest: path.clone(), connections: YOUTUBE_CONNECTIONS, headers, restart: false, mirrors: vec![] };
+        if let Some(c) = f["cookies"].as_str().and_then(cookie_header).and_then(|c| c.parse().ok()) {
+            headers.insert(swiftdl_engine::header::COOKIE, c);
+        }
+        let url = f["url"].as_str().unwrap_or_default().to_string();
+        // YouTube sends about 10 MB of an answer fast and slows down the rest;
+        // yt-dlp knows the size to ask for.
+        let max_request = f["downloader_options"]["http_chunk_size"].as_u64();
+        let connections = match (youtube, p) {
+            (true, _) if max_request.is_none() => YOUTUBE_LONG_PARTS,
+            (_, p) if Arc::ptr_eq(p, &each[0]) => SITE_CONNECTIONS,
+            _ => SOUND_CONNECTIONS,
+        };
+        // The address is new at every lookup; carry on with what's already
+        // here (the engine still checks that it is the same file).
+        swiftdl_engine::rebase_saved(path, &url);
+        let req = swiftdl_engine::Request { url, dest: path.clone(), max_request, connections, headers, restart: false, mirrors: vec![] };
         let (p, cancel, limiter) = (p.clone(), cancel.clone(), limiter.clone());
         async move { swiftdl_engine::run(client, &req, p, cancel, limiter).await }
     });
@@ -1053,12 +1304,31 @@ async fn direct(client: &Client, job: &Job, progress: &Arc<Progress>, note: &Not
     Ok(Some(Outcome::Completed))
 }
 
+/// Pieces yt-dlp fetches at once. 8 was a little faster than 4 in testing; 16
+/// was no better.
+const YTDLP_PIECES: u64 = 8;
+
+/// How many pieces yt-dlp should fetch at once under a speed limit, and the
+/// limit for each: yt-dlp applies the one it's given to every piece on its own.
+fn pieces_for(rate: u64) -> (u64, Option<u64>) {
+    if rate == 0 {
+        return (YTDLP_PIECES, None);
+    }
+    let pieces = (rate >> 20).clamp(1, YTDLP_PIECES);
+    (pieces, Some(rate / pieces))
+}
+
 /// One yt-dlp run. Returns how it ended (None when cancelled) and its errors.
 #[allow(clippy::too_many_arguments)]
-async fn attempt(tools: &Tools, job: &Job, progress: &Arc<Progress>, note: &Note, cancel: &CancellationToken, stream: bool, merges: bool, with_js: bool) -> Result<(Option<bool>, String)> {
+async fn attempt(tools: &Tools, job: &Job, progress: &Arc<Progress>, note: &Note, cancel: &CancellationToken, limiter: &SpeedLimiter, lookup: Option<&SavedLookup>, stream: bool, merges: bool, with_js: bool) -> Result<(Option<bool>, String)> {
     let mut cmd = if with_js { ytdlp_command(&tools.ytdlp) } else { command(&tools.ytdlp) };
-    cmd.args(["-f", &job.format, "--no-playlist", "--newline", "--no-colors", "--no-mtime", "-N", "4"])
+    let (pieces, each) = pieces_for(limiter.rate());
+    cmd.args(["-f", &job.format, "--no-playlist", "--newline", "--no-colors", "--no-mtime"])
+        .args(["-N", &pieces.to_string()])
         .args(["--progress-template", "download:SDL|%(progress.status)s|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s"]);
+    if let Some(each) = each {
+        cmd.args(["--limit-rate", &each.to_string()]);
+    }
     if merges {
         cmd.args(["--merge-output-format", "mp4"]);
     }
@@ -1075,7 +1345,12 @@ async fn attempt(tools: &Tools, job: &Job, progress: &Arc<Progress>, note: &Note
     cmd.arg("-o").arg(job.dest.to_string_lossy().replace('%', "%%"));
     // A saved lookup skips yt-dlp's slowest step. (The retry with a JS
     // runtime looks the video up afresh, in case the saved one was the trouble.)
-    match if with_js { None } else { wait_for_lookup(&job.url).await } {
+    let saved = match lookup {
+        _ if with_js => None,
+        Some(l) => Some(l.0.clone()),
+        None => wait_for_lookup(&job.url).await,
+    };
+    match saved {
         Some(saved) => { cmd.arg("--load-info-json").arg(saved); }
         None => { cmd.arg(&job.url); }
     }
@@ -1193,12 +1468,64 @@ mod tests {
     use super::*;
 
     #[test]
+    fn finds_the_plain_files_in_an_answer() {
+        let file = |proto: &str, v: &str, a: &str| serde_json::json!({"protocol": proto, "url": "https://x/f", "vcodec": v, "acodec": a});
+        let answer = |d: Value| serde_json::json!({"requested_downloads": [d]});
+        // One file with picture and sound.
+        let one = answer(file("https", "avc1", "mp4a"));
+        assert!(matches!(plain_files(&one), Some((Some(_), None))));
+        // Two files to join.
+        let two = answer(serde_json::json!({"requested_formats": [file("https", "avc1", "none"), file("https", "none", "mp4a")]}));
+        assert!(matches!(plain_files(&two), Some((Some(_), Some(_)))));
+        // Anything in pieces is yt-dlp's to do.
+        assert!(plain_files(&answer(file("m3u8_native", "avc1", "mp4a"))).is_none());
+        let half = answer(serde_json::json!({"requested_formats": [file("https", "avc1", "none"), file("m3u8_native", "none", "mp4a")]}));
+        assert!(plain_files(&half).is_none());
+        let mut dash = file("https", "avc1", "mp4a");
+        dash["fragments"] = serde_json::json!([{"path": "a"}]);
+        assert!(plain_files(&answer(dash)).is_none());
+        assert!(plain_files(&Value::Null).is_none());
+    }
+
+    #[test]
+    fn a_speed_limit_is_shared_between_the_pieces() {
+        assert_eq!(pieces_for(0), (8, None));
+        assert_eq!(pieces_for(100 << 10), (1, Some(100 << 10)));
+        assert_eq!(pieces_for(3 << 20), (3, Some(1 << 20)));
+        assert_eq!(pieces_for(80 << 20), (8, Some(10 << 20)));
+    }
+
+    #[test]
+    fn reads_yt_dlps_cookies() {
+        let c = "a=1; Domain=.site.org; Path=/; Secure; Expires=1893456000; b=\"x=y\"; Domain=.site.org; Path=/";
+        assert_eq!(cookie_header(c).as_deref(), Some("a=1; b=\"x=y\""));
+        assert_eq!(cookie_header("Domain=.site.org; Path=/"), None);
+        assert_eq!(cookie_header(""), None);
+    }
+
+    #[test]
     fn youtube_cookies_only_with_a_runtime() {
         let h = vec![("Cookie".to_string(), "SID=1".to_string()), ("Referer".to_string(), "x".to_string())];
         let yt = "https://www.youtube.com/watch?v=M5OCLifZK1w";
         assert_eq!(super::headers_for(yt, &h, false).len(), 1);
         assert_eq!(super::headers_for(yt, &h, true).len(), 2);
         assert_eq!(super::headers_for("https://vimeo.com/1", &h, false).len(), 2);
+    }
+
+    #[test]
+    fn fetches_a_runtime_only_for_a_passed_on_sign_in() {
+        let yt = "https://www.youtube.com/watch?v=ye5xQvoD2ac";
+        let signed_in = vec![("Cookie".to_string(), "SID=1".to_string())];
+        // What the app sees for yt-dlp's two ways of saying it.
+        let age = super::last_error("ERROR: [youtube] ye5xQvoD2ac: Sign in to confirm your age. This video may be inappropriate for some users. Use --cookies-from-browser or --cookies for the authentication.").unwrap();
+        let only = super::last_error("ERROR: [youtube] ye5xQvoD2ac: Sorry, this content is age-restricted. This video is age-restricted and only available on YouTube").unwrap();
+        // A PC with a runtime never needs one.
+        let missing = super::js_runtime().is_none();
+        assert_eq!(super::needs_runtime(yt, &signed_in, &age), missing);
+        assert_eq!(super::needs_runtime(yt, &signed_in, &only), missing);
+        assert!(!super::needs_runtime(yt, &[], &age));
+        assert!(!super::needs_runtime(yt, &signed_in, "[youtube] x: Video unavailable"));
+        assert!(!super::needs_runtime("https://vimeo.com/1", &signed_in, &age));
     }
 
     #[test]
@@ -1329,6 +1656,15 @@ mod tests {
         assert_eq!(progress.total.load(Ordering::Relaxed), 15298808 + 10202210);
         assert_eq!(note.lock().unwrap().as_deref(), Some("Merging video and audio"));
     }
+
+    #[test]
+    fn spots_403_errors() {
+        assert!(is_403_error("ERROR: unable to download video data: HTTP Error 403: Forbidden"));
+        assert!(is_403_error("http error 403"));
+        assert!(is_403_error("403: Forbidden from youtube.com"));
+        assert!(!is_403_error("ERROR: HTTP Error 404: Not Found"));
+        assert!(!is_403_error("Video unavailable"));
+    }
 }
 
 #[cfg(test)]
@@ -1361,6 +1697,22 @@ mod live {
         }
     }
 
+    /// The quality list, as the New download window asks for it, with
+    /// SWIFTDL_COOKIE as the browser's sign-in.
+    #[test]
+    #[ignore]
+    fn live_qualities() {
+        let url = std::env::var("SWIFTDL_PROBE_URL").unwrap();
+        let headers = std::env::var("SWIFTDL_COOKIE").map(|c| vec![("Cookie".to_string(), c)]).unwrap_or_default();
+        let client = swiftdl_engine::build_client().unwrap();
+        println!("runtime before: {:?}", super::js_runtime());
+        match tauri::async_runtime::block_on(super::probe(&client, &url, headers)) {
+            Ok(i) => println!("RESULT {}: {:?}", i.title, i.qualities.iter().map(|q| &q.label).collect::<Vec<_>>()),
+            Err(e) => println!("RESULT FAILED: {e:#}"),
+        }
+        println!("runtime after: {:?}", super::js_runtime());
+    }
+
     /// Downloads the smallest quality of SWIFTDL_DL_URL to SWIFTDL_DL_OUT through
     /// the same code path as the app. Run it with PYTHONIOENCODING=gbk to act
     /// like a Chinese-language Windows.
@@ -1370,10 +1722,11 @@ mod live {
         let url = std::env::var("SWIFTDL_DL_URL").unwrap();
         let dest = std::path::PathBuf::from(std::env::var("SWIFTDL_DL_OUT").unwrap());
         let client = swiftdl_engine::build_client().unwrap();
-        let job = super::Job { url, format: "wv*+wa/w".into(), dest: dest.clone(), headers: vec![], extras: Default::default() };
-        let r = tauri::async_runtime::block_on(super::run(&client, job, Default::default(), Default::default(), Default::default()));
+        let job = super::Job { url, format: std::env::var("SWIFTDL_DL_FORMAT").unwrap_or("wv*+wa/w".into()), dest: dest.clone(), headers: vec![], extras: Default::default() };
+        let t = std::time::Instant::now();
+        let r = tauri::async_runtime::block_on(super::run(&client, job, Default::default(), Default::default(), Default::default(), std::sync::Arc::new(swiftdl_engine::SpeedLimiter::new(std::env::var("SWIFTDL_DL_LIMIT").map_or(0, |l| l.parse().unwrap())))));
         match r {
-            Ok(o) => println!("RESULT {o:?}, {} bytes", std::fs::metadata(&dest).map(|m| m.len()).unwrap_or(0)),
+            Ok(o) => println!("RESULT {o:?} in {:.1}s, {} bytes", t.elapsed().as_secs_f64(), std::fs::metadata(&dest).map(|m| m.len()).unwrap_or(0)),
             Err(e) => println!("RESULT FAILED: {e:#}"),
         }
     }
@@ -1392,7 +1745,7 @@ mod live {
             let t = std::time::Instant::now();
             let extras = super::Extras { subtitles: std::env::var("SWIFTDL_YT_SUBS").unwrap_or_default(), sponsorblock: std::env::var("SWIFTDL_YT_SB").unwrap_or_default(), embed_info: true };
             let job = super::Job { url, format, dest: dest.clone(), headers: vec![], extras };
-            let r = super::run(&client, job, Default::default(), Default::default(), Default::default()).await.unwrap();
+            let r = super::run(&client, job, Default::default(), Default::default(), Default::default(), std::sync::Arc::new(swiftdl_engine::SpeedLimiter::new(0))).await.unwrap();
             println!("{r:?}: download + join {:.1}s, {} bytes", t.elapsed().as_secs_f64(), std::fs::metadata(&dest).map(|m| m.len()).unwrap_or(0));
         });
     }

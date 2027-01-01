@@ -20,8 +20,10 @@ mod phone;
 mod mcp;
 mod grabber;
 mod metalink;
+mod official;
 mod stream;
 mod update;
+mod webseed;
 mod windows;
 
 use manager::DownloadManager;
