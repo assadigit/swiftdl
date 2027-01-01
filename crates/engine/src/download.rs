@@ -671,7 +671,7 @@ async fn fetch_part(shared: &Shared, url: &str, conn: &Conn, pos: u64, end: u64)
     let resp = shared
         .client
         .get(url)
-        .headers(shared.headers.clone())
+        .headers(shared.headers_for(url))
         .header(header::RANGE, format!("bytes={}-{}", pos, end - 1))
         .send()
         .await?;
@@ -937,7 +937,7 @@ mod mirror_tests {
     async fn download(urls: Vec<String>, name: &str) -> Vec<u8> {
         let dest = std::env::temp_dir().join(format!("swiftdl-mirror-{name}-{}.bin", std::process::id()));
         let _ = std::fs::remove_file(&dest);
-        let req = Request { url: urls[0].clone(), dest: dest.clone(), max_request: None, connections: 4, headers: Default::default(), restart: true, mirrors: urls[1..].to_vec() };
+        let req = Request { url: urls[0].clone(), dest: dest.clone(), max_request: None, connections: 8, headers: Default::default(), restart: true, mirrors: urls[1..].to_vec() };
         let client = build_client().unwrap();
         let out = run(&client, &req, Arc::new(Progress::default()), CancellationToken::new(), Arc::new(SpeedLimiter::new(0))).await.unwrap();
         assert_eq!(out, Outcome::Completed);
