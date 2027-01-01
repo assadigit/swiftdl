@@ -10,6 +10,27 @@ import { pushSample, pruneSamples, windowSamples, windowPeak, WINDOW_MS } from "
 import type { Sample } from "./history";
 import { niceTop, yTicks, X_TICKS_MS, nearestSample, stepSample, tooltipX, tooltipY } from "./chart";
 
+const SYSTEM_FONT_TEXT = '"Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif';
+const SYSTEM_FONT_DISPLAY = '"Segoe UI Variable Display", "Segoe UI", -apple-system, "SF Pro Display", "Inter", system-ui, sans-serif';
+const FONT_STACKS: Record<string, { text: string; display: string }> = {
+  system: { text: SYSTEM_FONT_TEXT, display: SYSTEM_FONT_DISPLAY },
+  manrope: { text: '"Manrope", "Segoe UI", sans-serif', display: '"Manrope", "Segoe UI", sans-serif' },
+  "plus-jakarta-sans": { text: '"Plus Jakarta Sans", "Segoe UI", sans-serif', display: '"Plus Jakarta Sans", "Segoe UI", sans-serif' },
+  "dm-sans": { text: '"DM Sans", "Segoe UI", sans-serif', display: '"DM Sans", "Segoe UI", sans-serif' },
+  "nunito-sans": { text: '"Nunito Sans", "Segoe UI", sans-serif', display: '"Nunito Sans", "Segoe UI", sans-serif' },
+  inter: { text: '"Inter", "Segoe UI", sans-serif', display: '"Inter", "Segoe UI", sans-serif' },
+  outfit: { text: '"Outfit", "Segoe UI", sans-serif', display: '"Outfit", "Segoe UI", sans-serif' },
+  urbanist: { text: '"Urbanist", "Segoe UI", sans-serif', display: '"Urbanist", "Segoe UI", sans-serif' },
+  rubik: { text: '"Rubik", "Segoe UI", sans-serif', display: '"Rubik", "Segoe UI", sans-serif' },
+  geist: { text: '"Geist", "Segoe UI", sans-serif', display: '"Geist", "Segoe UI", sans-serif' },
+  "ibm-plex-sans": { text: '"IBM Plex Sans", "Segoe UI", sans-serif', display: '"IBM Plex Sans", "Segoe UI", sans-serif' },
+};
+function applyFontFamily(value?: string) {
+  const chosen = FONT_STACKS[value || "system"] || FONT_STACKS.system;
+  document.documentElement.style.setProperty("--font", chosen.text);
+  document.documentElement.style.setProperty("--font-display", chosen.display);
+}
+
 const appWindow = currentWindow();
 const target = (e: Event) => e.target as HTMLElement;
 
@@ -3828,7 +3849,7 @@ function renderScale() { $("set-scale").querySelectorAll<HTMLElement>("[data-v]"
 $("set-scale").addEventListener("click", (e) => { const b = target(e).closest<HTMLElement>("[data-v]"); if (b) { setScale = Number(b.dataset.v); renderScale(); applyScale(setScale); } });
 function renderDebridProvider() { $("set-debrid-provider").querySelectorAll<HTMLElement>("[data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === setDebridProvider)); }
 $("set-debrid-provider").addEventListener("click", (e) => { const b = target(e).closest<HTMLElement>("[data-v]"); if (b) { setDebridProvider = b.dataset.v!; renderDebridProvider(); } });
-let setDir = "", setLimitKib = 0, setThemeChoice = "system", setSeed = "stop", setWhenDone = "nothing", setStartAt = 0;
+let setDir = "", setLimitKib = 0, setThemeChoice = "system", setFontFamily = "system", setSeed = "stop", setWhenDone = "nothing", setStartAt = 0;
 function renderWhenDone() {
   $("set-whendone").querySelectorAll<HTMLElement>("[data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === setWhenDone));
 }
@@ -3888,6 +3909,20 @@ $("set-seed").addEventListener("click", (e) => { const b = target(e).closest<HTM
 function renderThemeChoice() {
   $("set-theme").querySelectorAll<HTMLElement>("[data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === setThemeChoice));
 }
+function renderFontChoice() {
+  $("set-font").querySelectorAll<HTMLButtonElement>("[data-v]").forEach((b) => {
+    const selected = b.dataset.v === setFontFamily;
+    b.classList.toggle("on", selected);
+    b.setAttribute("aria-pressed", String(selected));
+  });
+}
+$("set-font").addEventListener("click", (e) => {
+  const b = target(e).closest<HTMLButtonElement>("[data-v]");
+  if (!b || !Object.hasOwn(FONT_STACKS, b.dataset.v || "")) return;
+  setFontFamily = b.dataset.v!;
+  renderFontChoice();
+  applyFontFamily(setFontFamily);
+});
 // Picking a theme previews it at once; Cancel puts the saved one back.
 $("set-theme").addEventListener("click", (e) => {
   const b = target(e).closest<HTMLElement>("[data-v]");
@@ -3896,13 +3931,16 @@ $("set-theme").addEventListener("click", (e) => {
   renderThemeChoice();
   window.setTheme(setThemeChoice);
 });
-const restoreTheme = () => { window.setTheme(settings().theme); applyScale(settings().uiScale); };
+const restoreTheme = () => { window.setTheme(settings().theme); applyScale(settings().uiScale); applyFontFamily(settings().fontFamily); };
 $("dlg-settings").addEventListener("cancel", restoreTheme); // Escape
 $("dlg-settings").addEventListener("close", () => { restoreTheme(); applyScale(state.settings?.uiScale); });
 function openSettings(tab = "general") {
   const s = settings();
   setThemeChoice = s.theme || "system";
   renderThemeChoice();
+  setFontFamily = s.fontFamily || "system";
+  renderFontChoice();
+  applyFontFamily(setFontFamily);
   setSeed = s.seedUntil || "stop";
   renderSeed();
   setWhenDone = s.whenDone || "nothing";
@@ -4317,6 +4355,7 @@ $("form-settings").addEventListener("submit", async (e) => {
     closeToTray: $("set-tray").checked,
     onboardingDismissed: settings().onboardingDismissed,
     theme: setThemeChoice,
+    fontFamily: setFontFamily,
     seedUntil: setSeed,
     whenDone: setWhenDone,
     startAt: setStartAt,
@@ -4712,6 +4751,7 @@ async function boot() {
   const s = await invoke("get_state");
   state.settings = s.settings;
   window.setTheme(s.settings.theme);
+  applyFontFamily(s.settings.fontFamily);
   // Toolbar-refinement Session 03: correct the toolbar squares' artwork to
   // the resolved theme on cold start (Session 10: the boot-time scroll
   // affordance call retired with the scrolling composition).
@@ -4740,7 +4780,7 @@ async function boot() {
   // A one-time setting finished (when-done fired, or the queue's start time came).
   // Session 2: a settings event can also carry the queue hold (Pause/Resume
   // queue persist it), so the toolbar re-derives from the new authority.
-  await listen("settings", (e) => { state.settings = e.payload; scheduleUpdateChecks(); if ($("dlg-settings").open) openSettings(); render(); });
+  await listen("settings", (e) => { state.settings = e.payload; applyFontFamily(e.payload.fontFamily); scheduleUpdateChecks(); if ($("dlg-settings").open) openSettings(); render(); });
   await listen("incoming", () => invoke("get_state").then((s) => { state.pending.push(...s.pending); nextPending(); }));
   // "Manage in SwiftDL" from the extension popup: a second launch passed
   // --filetypes to this window. Cold starts read the same wish at boot below.
