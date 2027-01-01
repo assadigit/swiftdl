@@ -424,7 +424,7 @@ kbd {
    of the concept's ≈35 % proportion — so a tile is as tall as its content
    (icon + label band + padding) rather than a fixed 13:14 ratio. --t-gap
    is the one rhythm. */
-.h-queue { --t-gap: 8px; --t-art: 60px; --t-label: 11.5px; --t-band: 29px; --t-pad: 8px 5px 10px; --t-stack: 6px; --t-floor: 80px; --t-max: 124px; --t-radius: 10px; display: flex; align-items: center; min-width: 0; padding: 6px 0 8px; position: relative; }
+.h-queue { --t-gap: 8px; --t-art: 60px; --t-label: 11.5px; --t-band: 29px; --t-pad: 8px 5px 10px; --t-stack: 6px; --t-floor: 80px; --t-max: 124px; --t-radius: 10px; display: flex; align-items: center; min-width: 0; padding: 6px 0 16px; position: relative; }
 .t-strip { display: flex; align-items: center; flex: 0 1 auto; width: 100%; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; padding: 4px 2px; margin: -4px -2px; scroll-snap-type: x mandatory; scroll-padding-inline: 2px; }
 .t-strip::-webkit-scrollbar { display: none; }
 /* The strip's basis is the full row (width: 100 %, no grow): fitStrip in
@@ -444,7 +444,7 @@ kbd {
 /* The left edge shade over tiles still beyond the strip's start (the can-l
    class); the right edge carries the chevron indicator below. */
 .h-queue:has(.t-strip.can-l)::before {
-  content: ""; position: absolute; left: -20px; top: 6px; bottom: 8px; width: 32px; z-index: 1;
+  content: ""; position: absolute; left: -20px; top: 6px; bottom: 16px; width: 32px; z-index: 1;
   pointer-events: none; background: linear-gradient(90deg, var(--panel), transparent);
 }
 /* The overflow indicators — the fallback below the floor only (Session 11
@@ -703,10 +703,12 @@ kbd {
 .body { flex: 1; min-height: 0; display: flex; }
 .list { flex: 1; min-width: 0; overflow-y: auto; position: relative; container-type: inline-size; }
 @container (max-width: 560px) { .r-meta .m-when { display: none; } }
-/* v2.2 correction (Session 11): on a narrow list the downloaded-bytes slot
-   gives way (the % and the bar already state the progress) so the active
-   row's state word stays whole. */
-@container (max-width: 640px) { .r-meta .m-dl { display: none; } }
+/* v2.2 correction (Session 11), superseded by the UX-POLISH-SPEC §3.3
+   ladder: on a narrow list the downloaded-bytes group gives way FIRST
+   (the % and the bar already state the progress), the plain-language
+   labels after it — one ladder, stated in full in the r-meta block. */
+@container (max-width: 860px) { .r-meta .m-dl { display: none; } }
+@container (max-width: 760px) { .r-meta .m-lab { display: none; } }
 
 /* Session 3 (queue-control pack, spec §4.1): ONE continuous list — the
    group headers are retired (no Active/Queued/Completed headings). The
@@ -714,6 +716,12 @@ kbd {
    progress bar, the Queued #N chip and the quieter completed rows. */
 
 /* rows */
+/* UX-POLISH-SPEC §4: the first list row carries a small additional inset
+   (8px) after the header divider, so the list never reads pressed against
+   the toolbar. A margin rather than padding — it collapses to nothing
+   while the list is empty, so the empty states keep their standing
+   geometry. */
+#rows > .row:first-child { margin-top: 8px; }
 /* Wide two-line row (spec §4.3, DECISIONS.md #5): line 1 = filename with the
    state-colored percentage anchored at its right, line 2 = metrics, and the
    full-width progress bar below, spanning the row edge to edge. The
@@ -735,21 +743,22 @@ kbd {
   position: relative;
   display: grid;
   grid-template-columns: 52px minmax(0, 1fr) 160px 64px;
-  align-items: center; column-gap: 12px; row-gap: 5px;
+  align-items: center; column-gap: 12px; row-gap: 6px;
   height: 46px; padding: 0 20px 0 20px;
   border-bottom: 1px solid var(--border);
   transition: background .06s;
 }
-/* Bar rows carry two text lines + the bar: 17px name line + 15px metrics +
-   8px striped bar + 2 gaps + 8px breathing ≈ 62px — a calm step up from
-   the 46px compact rows, kept minimal so the list stays dense (spec §4.2
-   "without visual crowding"; the four extra px are the Session 10 owner
-   -directed 8px bar, up from the retired 4px hairline). The one geometry
-   change: the right padding steps 18px → 16px (the owner's spec pins it);
-   the slot's before-gap reads 16px (12px column-gap + 4px margin on
-   r-lines) and its after-gap 16px (12px column-gap + 4px margin on rpct),
-   so the % column keeps its pinned 64px. */
-.row.with-bar { height: auto; min-height: 62px; padding: 6px 20px 7px 20px; }
+/* UX-POLISH-SPEC §3.1: the ACTIVE rows earn their breathing room — the
+   bar rows step up from the 62px baseline into the spec's 68–72px band
+   (min-height 70, rendered 71), achieved by internal padding and line
+   spacing together (the r-text gap 4→5px, the row's bar gap 5→6px),
+   never by enlarging the text. Completed rows keep the 46px compact
+   baseline, so the hierarchy gap (71 vs 46) reads at a glance: an active
+   transfer is a task in progress; a completed one is quiet history.
+   Line stack: 19px name line + 5px + 18px metrics + 6px bar gap + 8px
+   bar = 56px + 7px top + 8px bottom = 71px. The 34px action buttons
+   still fit both heights, so no row ever grows on hover. */
+.row.with-bar { height: auto; min-height: 70px; padding: 7px 20px 8px 20px; }
 .row:hover { background: var(--hover); }
 /* Session 3 (queue-control pack, spec §4.3): the waiting rows' drag
    affordance. The grip sits in the row's left padding lane — absolutely
@@ -831,7 +840,9 @@ kbd {
    before-slot gap with the 12px column-gap) and the overflow clip (the
    never-overlap floor at any window width). */
 .r-lines { display: flex; align-items: center; gap: 12px; min-width: 0; grid-area: 1 / 2; margin-right: 4px; overflow: hidden; }
-.r-text { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; flex: 1 1 auto; }
+/* UX-POLISH-SPEC §3.1: the two-line stack breathes — 5px between the name
+   line and the metrics (was 4px), part of the taller active-row target. */
+.r-text { display: flex; flex-direction: column; justify-content: center; gap: 5px; min-width: 0; flex: 1 1 auto; }
 .r-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
 /* min-width 0 (was 64px): the inline-buttons geometry pins the right zone
    (160px slot + 64px %), so the name is the flexing column — it shrinks
@@ -883,7 +894,34 @@ kbd {
 .rpct.paused { color: var(--amber); }
 .rpct.queued { color: var(--muted); }
 .rpct.error { color: var(--red); }
+/* UX-POLISH-SPEC §3.3 — the metadata line reads as three clearly separated
+   groups on one consistent spacing system (the 18px flex gap): the WEIGHT
+   (total size) leads, semibold as the line's lead value; the received
+   bytes follow with their own explicit "downloaded" label; the live
+   transfer closes the line with its speed and state held together as one
+   group. Tabular numerals throughout so the values never jump as they
+   tick. The labels are short plain-language words in the muted metrics
+   voice — a first-time reader never has to guess what an unlabeled
+   number means. */
 .r-meta { display: flex; align-items: center; gap: 18px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* The group's number: the WEIGHT is the line's one lead value — semibold,
+   one step up the text ramp. The received bytes keep the quiet metrics
+   voice (§3.3 "the other values remain supporting information" — never
+   all bold): their <b> wrapper exists for the label pairing and the
+   completed-row step-down, not for salience. */
+.r-meta .m-size b { font-weight: 600; color: var(--text-2); }
+.r-meta .m-dl b { font-weight: 450; }
+/* The plain-language label beside its number — one size down, muted. */
+.r-meta .m-lab { margin-left: 5px; font-size: 11px; }
+/* Completed rows keep the quiet-history treatment (§3.3): the weight steps
+   back to the muted metrics voice — never a whole-row opacity wash, never
+   an illegible grey; the values stay honest and readable. */
+.row.done .r-meta .m-size b { font-weight: 450; color: var(--muted); }
+/* The live-transfer group (§3.3): the speed and its Downloading state are
+   ONE group — an 8px internal gap inside the 18px group rhythm — so the
+   unit ("MB/s") and the state word read together as what is happening
+   right now. */
+.r-meta .m-live { display: inline-flex; align-items: center; gap: 8px; flex: none; }
 .r-meta .m-speed { color: var(--text-2); font-weight: 550; min-width: 72px; text-align: right; }
 /* Session 14 (the owner's "imagex / 20kb" ask): the WEIGHT leads the
    metrics line — the total size, left-aligned in the same 112px column
@@ -891,9 +929,10 @@ kbd {
    filename (the owner's two-line lockup) instead of floating at a
    mid-line column. */
 .r-meta .m-size { min-width: 112px; text-align: left; }
-/* The downloaded bytes' own column (the old "26.8 MB" half of the retired
-   downloaded/total pair), keeping the line's column rhythm. Below 920px
-   this is the slot that folds away — the weight under the name stays. */
+/* The downloaded bytes' own group (the old "26.8 MB" half of the retired
+   downloaded/total pair), keeping the line's column rhythm. On a narrow
+   list this is the group that folds away first (§3.3) — the weight under
+   the name stays. */
 .r-meta .m-dl { min-width: 72px; text-align: right; }
 .r-meta .m-when { min-width: 64px; text-align: right; color: var(--muted); }
 /* The metrics line's state word (3.2): rows that owe no live transfer —
@@ -903,9 +942,17 @@ kbd {
    paused word tinted amber so the state stays readable on the row itself. */
 .r-meta .m-state { color: var(--muted); font-weight: 500; min-width: 72px; text-align: right; }
 .r-meta .m-state.st-paused { color: var(--amber); }
-/* …and on that narrow list the fixed-width slots yield (after the base
+/* The narrow-list ladder (§3.3): the downloaded-byte GROUP folds first
+   ("collapse the downloaded-byte group first" — the % and the bar already
+   state the progress) while the total size and the speed/state group keep
+   their labels; then the plain-language labels fold (the numbers keep
+   their columns), and finally the fixed-width slots yield (after the base
    rules, so the cascade holds): the size and speed slots drop their
-   minimum widths and the gap tightens, leaving the state word whole. */
+   minimum widths and the gap tightens, leaving the state word whole.
+   The default 1120px window's list (~870px) shows the full three-group
+   line with its labels. */
+@container (max-width: 860px) { .row .r-meta .m-dl { display: none; } }
+@container (max-width: 760px) { .row .r-meta .m-lab { display: none; } }
 @container (max-width: 640px) { .row .r-meta { gap: 12px; } .row .r-meta .m-size, .row .r-meta .m-speed { min-width: 0; } }
 /* v2.2 correction (Session 11): the active row's explicit state word — the
    concept's green dot + "Downloading" — closing the metadata line. */

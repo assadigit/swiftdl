@@ -85,7 +85,7 @@ async function confirmView(token: number) {
       <div class="f-row"><span class="f-k">Size</span><span class="f-v" id="c-size"><span class="spinner"></span><span class="muted">Checking…</span></span></div>
       <div class="f-row"><span class="f-k">Category</span><span class="f-v"><select id="c-cat">${Object.keys(CATS).map((c) => `<option>${c}</option>`).join("")}</select></span></div>
       <div class="f-row"><span class="f-k">Save to</span><span class="f-v"><span class="path" id="c-dir" title=""></span><button class="btn sm" id="c-browse">Change</button></span></div>
-      <div class="adv">
+      <div class="adv"${settings.showAdvancedDownloadOptions ? "" : " hidden"}>
         <button type="button" class="adv-toggle" id="c-adv" aria-expanded="false" aria-controls="c-adv-body">
           ${icon("chevDown")}<span>Advanced options</span><span class="adv-hint">Mirrors and checksum</span>
         </button>
@@ -375,13 +375,27 @@ function render() {
   const paused = state === "paused";
   const torrent = Array.isArray(it.torrentFiles);
   const media = !!it.format || torrent;
-  const showDetails = details && !media && (state === "run" || state === "paused");
-  const key = `${state}:${showDetails}`;
+  // UX-POLISH-SPEC §6.3: ONE Details disclosure for the technical metadata —
+  // Location, resume support, the Address, and the connection/part table —
+  // across standard, video and torrent downloads alike, collapsed by
+  // default so the primary progress view stays focused. The underlying
+  // values are never removed: the kv keeps rendering every tick while the
+  // wrapper is hidden, so reopening shows the live truth.
+  const showDetails = details;
+  const connTable = !media && (state === "run" || state === "paused");
+  // The queued flag rides the key too: it shares the paused card, and the
+  // Resume control differs between a genuine pause (amber) and a waiting
+  // queue member (the standing green primary).
+  const key = `${state}:${showDetails}:${connTable}:${it.status === "queued"}`;
   if (layout !== key) {
     layout = key;
     const buttons = {
       run: `<button class="btn" data-a="cancel">Cancel</button><button class="btn" data-a="pause">${icon("pause")}Pause</button>`,
-      paused: `<button class="btn" data-a="cancel">Cancel</button><button class="btn primary" data-a="resume">Resume</button>`,
+      // §6.1: a genuine pause answers in the paused state's own amber
+      // language with a play glyph — never the green primary action while
+      // the bar and status say Paused. A queued card keeps its standing
+      // green Resume (the bar and status there say Waiting in queue).
+      paused: `<button class="btn" data-a="cancel">Cancel</button>${it.status === "queued" ? `<button class="btn primary" data-a="resume">Resume</button>` : `<button class="btn resume" data-a="resume">${icon("play")}Resume</button>`}`,
       done: `<button class="btn" data-a="folder">Show in folder</button><button class="btn" data-a="close">Close</button><button class="btn primary" data-a="open">Open</button>`,
       error: `<button class="btn" data-a="close">Close</button><button class="btn primary" data-a="resume">Retry</button>`,
     }[state];
@@ -390,10 +404,12 @@ function render() {
       <div class="p-top"><span id="p-left"></span><span class="p-pct" id="p-pct"></span></div>
       <div class="segbar" id="p-bar"></div>
       <div class="p-meta" id="p-right"></div>
-      <div class="kv" id="p-kv"></div>
-      ${showDetails ? `<div class="conn"><div class="cscroll"><table class="ctable"><thead><tr><th>Part</th><th>Size</th><th>Received</th><th>Status</th></tr></thead><tbody id="p-rows"></tbody></table></div></div>` : ""}
+      <div class="pdet" id="p-details"${showDetails ? "" : " hidden"}>
+        <div class="kv" id="p-kv"></div>
+        ${showDetails && connTable ? `<div class="conn"><div class="cscroll"><table class="ctable"><thead><tr><th>Part</th><th>Size</th><th>Received</th><th>Status</th></tr></thead><tbody id="p-rows"></tbody></table></div></div>` : ""}
+      </div>
       <div class="d-foot">
-        ${!media && (state === "run" || state === "paused") ? `<button class="ghost-btn" data-a="details">${icon(showDetails ? "chevUp" : "chevDown")}${showDetails ? "Hide details" : "Show details"}</button>` : ""}
+        <button class="ghost-btn" data-a="details" aria-expanded="${showDetails}" aria-controls="p-details">${icon(showDetails ? "chevUp" : "chevDown")}${showDetails ? "Hide details" : "Show details"}</button>
         <span class="grow"></span>${buttons}
       </div>`;
   }
@@ -403,19 +419,31 @@ function render() {
   const finishing = state === "run" && !!it.size && it.downloaded >= it.size;
   const status = {
     run: [it.note || (finishing ? "Finishing…" : media ? (it.downloaded ? "Downloading" : "Starting…") : it.connections ? "Downloading" : "Connecting…"), "var(--accent)"],
-    paused: [it.status === "queued" ? "Waiting in queue" : "Paused", "var(--amber)"],
+    // §6.1: the paused state speaks amber everywhere — the bar, the status
+    // word, the Resume control. A QUEUED member of the paused card is a
+    // waiting state, not a pause: its bar already reads the neutral grey
+    // (the `queued` class), so its status word reads the same neutral voice
+    // while its control stays the green Start-the-queue action.
+    paused: [it.status === "queued" ? "Waiting in queue" : "Paused", it.status === "queued" ? "var(--muted)" : "var(--amber)"],
     done: ["Completed", "var(--green)"],
     error: [it.error || "Failed", "var(--red)"],
   }[state];
   setTitle(state === "done" ? "Download complete" : state === "error" ? "Download failed" : `${Math.floor(pct)}% · ${it.filename}`);
-  $("p-sub").innerHTML = `<span class="st ${state === "error" ? "err" : ""}" title="${esc(status[0])}">${esc(status[0])}</span><span class="from">from ${esc(host(it.url))}</span>`;
+  // §6.1: the status word carries its state's semantic colour (downloading
+  // green, paused amber, done green, failed red), so the status text, the
+  // bar and the primary control all speak the same state.
+  $("p-sub").innerHTML = `<span class="st ${state === "error" ? "err" : ""}" style="color:${status[1]}" title="${esc(status[0])}">${esc(status[0])}</span><span class="from">from ${esc(host(it.url))}</span>`;
   $("p-pct").textContent = it.size || state === "done" ? `${Math.floor(pct)}%` : "";
   // Still preparing (fetching the video tools): no numbers to show yet.
   const preparing = state === "run" && !!it.note && !it.downloaded;
   $("p-left").textContent = preparing ? "" : state === "done" ? bytes(it.size) : it.size ? `${bytes(it.downloaded)} of ${bytes(it.size)}` : bytes(it.downloaded);
   const conns = it.connections ? `${it.connections} connection${it.connections === 1 ? "" : "s"}` : "";
-  $("p-right").textContent = state === "run" && !finishing && !preparing ? [speed(it.speed), `${dur(eta)} left`, conns].filter(Boolean).join("   ·   ")
-    : state === "done" ? `Finished ${whenFull(it.completedAt)}` : "";
+  // §6.4: the live metadata reads as distinct inline groups with a
+  // deliberate gap — speed first, remaining time second, connection count
+  // third — never one string padded with repeated spaces.
+  const metaGroups = state === "run" && !finishing && !preparing ? [speed(it.speed), `${dur(eta)} left`, conns].filter(Boolean)
+    : state === "done" ? [`Finished ${whenFull(it.completedAt)}`] : [];
+  $("p-right").innerHTML = metaGroups.map((g) => `<span>${esc(g)}</span>`).join("");
   const bar = $("p-bar");
   // `queued` rides along `paused` (the window's state machine has no queued
   // card): download.css gives it the neutral waiting treatment the spec's
@@ -435,7 +463,7 @@ function render() {
     row("Address", it.url);
   if ($("p-kv").innerHTML !== kv) $("p-kv").innerHTML = kv;
 
-  if (showDetails) {
+  if (showDetails && connTable) {
     const segs = (it.segments || []).filter(([s, , e]) => e > s);
     $("p-rows").innerHTML = segs.map(([s, p, e], n) => {
       const done = p >= e;

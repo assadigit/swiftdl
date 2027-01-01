@@ -80,6 +80,10 @@ export interface Settings {
   /** The master switch behind the file-type gate; an older backend omits it. */
   takeOverDownloads?: boolean;
   askBeforeDownload: boolean;
+  /** UX-POLISH-SPEC §5: show the Advanced options disclosure (Mirrors and
+   *  SHA-256) in both New download entry points. The owner's chosen
+   *  default is off; an older backend omits it, which reads as off. */
+  showAdvancedDownloadOptions?: boolean;
   /** The torrent group manager lane (spec §14): whether Clear list
    *  asks before removing completed downloads. False (the owner's
    *  chosen default — an older backend omits it) clears with no

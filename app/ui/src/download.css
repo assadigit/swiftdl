@@ -46,8 +46,21 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 
 /* progress: amount and percent above the bar, speed and time below */
 .p-top { display: flex; align-items: baseline; justify-content: space-between; margin: 20px 0 8px; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
-.p-pct { font-size: 15px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
-.p-meta { margin-top: 8px; min-height: 16px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: pre; }
+/* UX-POLISH-SPEC §6.2: the percentage steps up from the 15px treatment to
+   17.5px — easier to notice, still clearly subordinate to the filename's
+   15.5px display weight above it, never a hero headline. Semibold, tabular,
+   right-aligned by the flex pair, unchanged. */
+.p-pct { font-size: 17.5px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+/* §6.4: the live metadata line reads as distinct inline groups with a
+   deliberate gap (speed · remaining time · connection count) — a real flex
+   gap, never a string padded with repeated spaces. Wraps safely at narrow
+   widths; tabular numerals keep the values from jumping as they tick. */
+.p-meta { display: flex; flex-wrap: wrap; column-gap: 16px; row-gap: 2px; margin-top: 9px; min-height: 16px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* §6.3: the one Details disclosure — the kv rows and the connection table
+   live together behind it, behind the same hairline the footer uses. */
+.pdet { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.pdet .kv { margin-top: 0; }
+.pdet .conn { margin-top: 10px; }
 /* The classic striped progress bar (SWIFTDL-PLUS-STRIPED-PROGRESS-BAR-PACK /
    SWIFTDL-PLUS-STRIPED-PROGRESS-SPEC.md §4-5 — the owner-approved
    direction, 2026-12-16, deliberately superseding the 11.1-11.5
@@ -340,6 +353,23 @@ body.dlw { overflow: hidden; --win-edge: rgba(0, 0, 0, .1); }
 .d-foot { display: flex; align-items: center; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
 .d-foot .btn { height: 42px; padding: 0 20px; border-radius: 11px; }
 .d-foot .btn.primary { padding: 0 24px; font-weight: 600; }
+/* UX-POLISH-SPEC §6.1: the Pause/Resume glyphs grow from the 15px button
+   treatment to 18px — clearly readable beside the label, still centered
+   with a comfortable 8px gap inside the unchanged 42px hit target. */
+.d-foot .btn { gap: 8px; }
+.d-foot .btn svg.ic { width: 18px; height: 18px; }
+/* §6.1: a paused transfer's primary control answers in the paused state's
+   own amber language — the same token the paused bar's deep shade and the
+   status word read — with the play glyph, never the green primary action
+   while the bar and status say Paused. The queued card keeps its standing
+   green Resume. Light: --amber #8F6209 with a white label (5.4:1), hover
+   one step deeper. Dark: --amber #E9A13A with a dark ink label (7.1:1),
+   hover one step lighter — each theme's own established token, never a
+   new orange. */
+.d-foot .btn.resume { background: var(--amber); color: var(--on-accent); padding: 0 24px; font-weight: 600; }
+.d-foot .btn.resume:hover:not(:disabled) { background: #7a5408; }
+:root[data-theme="dark"] .d-foot .btn.resume { color: #241a05; }
+:root[data-theme="dark"] .d-foot .btn.resume:hover:not(:disabled) { background: #f0af50; }
 /* The Start button as its own loading container while the torrent is
    probed (spec §3.2): an indeterminate green sweep — the same
    indet-travel band the bars use — travels the button's own green

@@ -488,6 +488,11 @@
           </div>
           <div class="set-group">
             <label class="set-row"><div class="sr-text"><b>Confirm browser downloads</b><span>Show New download before a download from the browser starts</span></div><span class="switch"><input type="checkbox" id="set-ask"><i></i></span></label>
+            <!-- UX-POLISH-SPEC §5.1: the Advanced options disclosure (Mirrors
+                 and SHA-256) becomes an opt-in preference — off for new
+                 installs and existing profiles alike, one setting for both
+                 New download entry points. -->
+            <label class="set-row"><div class="sr-text"><b>Show advanced download options</b><span>Show optional Mirrors and SHA-256 fields when adding a download</span></div><span class="switch"><input type="checkbox" id="set-adv-opts"><i></i></span></label>
             <label class="set-row"><div class="sr-text"><b>Confirm clearing completed</b><span>Ask before Clear list removes completed downloads</span></div><span class="switch"><input type="checkbox" id="set-clear-confirm"><i></i></span></label>
             <div class="set-row col"><div class="sr-text"><b>Video links</b><span>What to do when you download a video. Skip the window to start right away.</span></div>
               <div class="seg" id="set-videodef"><button type="button" data-v="ask">Ask each time</button><button type="button" data-v="high">Up to 1080p</button><button type="button" data-v="best">Best available</button><button type="button" data-v="audio">Audio only</button></div></div>
