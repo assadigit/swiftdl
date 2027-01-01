@@ -6,6 +6,34 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.13.24] - 2027-01-01
+
+### Added
+- **A new Appearance section in Settings.** Theme, Interface size and the
+  new Font family live together there; the first two moved from General with
+  their behaviour unchanged, and the section previews each choice as soon as
+  you make it.
+- **Ten locally bundled typefaces: Inter, Manrope, Plus Jakarta Sans, DM Sans,
+  Nunito Sans, Outfit, Urbanist, Rubik, Geist and IBM Plex Sans.** Each ships
+  inside the app as a variable font, so every weight renders with no internet
+  connection and no font service at runtime; the SIL Open Font License notice
+  for each family is in the repository (`app/ui/fonts/licenses`). System
+  default remains an optional choice.
+- **Inter is the default typeface** — on a fresh install, for an existing
+  settings file that has no saved choice, and whenever a saved value is
+  unknown or invalid (the backend accepts only the bundled keys).
+- **Live preview, saved on Save.** Choosing a typeface restyles the interface
+  at once (each option in the picker shows its name in its own style); Save
+  keeps the choice, Cancel or Escape restores the previous one, and the app
+  comes back in the saved typeface on the next start. An appearance save
+  leaves every other setting as it was.
+
+### Changed
+- **Every window follows the typeface.** The New download, progress, media
+  and torrent windows take the saved choice beside the main window, and the
+  last choice is remembered so that no window flashes the system font before
+  the app confirms it — the same pre-paint treatment the theme already had.
+
 ## [0.13.23] - 2026-12-30
 
 ### Changed
