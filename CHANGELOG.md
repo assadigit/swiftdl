@@ -6,6 +6,50 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.13.25] - 2027-01-01
+
+### Added
+- **A "Show advanced download options" setting in Settings → General.** Off
+  by default, so the New download window stays focused on the essentials: the
+  address, the file's size and resumability, the category and the destination.
+  Turn it on and the Advanced options disclosure — exactly Mirrors and SHA-256,
+  nothing else — returns to both places you add a download (the window a
+  browser download opens and the main window's New download), still collapsed
+  until you expand it. The choice is saved with your other settings, and an
+  existing settings file that predates it simply starts with it off.
+
+### Changed
+- **Active transfers get room to breathe; completed ones read as quiet
+  history.** A downloading row now stands about 70 px tall (was 62) with more
+  space between its lines, while a completed row keeps its compact 46 px — so
+  the list shows at a glance what is happening and what has already happened.
+  Completed rows stay fully readable and actionable; nothing is greyed out or
+  faded.
+- **Every number in the list explains itself.** The line under a filename now
+  reads as three clearly separated groups — the total file size ("41.3 MB
+  total", the strongest value), the amount received so far ("8.92 MB
+  downloaded"), and the live speed beside its state ("1.59 MB/s ·
+  Downloading"). The numbers stay tabular so they don't jitter as they update,
+  and on a narrow window the downloaded amount folds away first.
+- **More space between the toolbar and the list.** The header carries about
+  16 px of breathing room below its tiles before the divider, and the first
+  row sits 8 px below it, so the list no longer feels pressed against the
+  toolbar.
+- **The download window's paused state speaks with one voice.** The
+  Pause/Resume icons are bigger (18 px) and the percentage reads easier
+  (17.5 px), and pausing turns the control into a clearly recognisable amber
+  Resume with a play icon — the bar, the status text and the button all say
+  the same thing, where before the button stayed green while the bar had
+  already turned amber. The live speed, remaining time and connection count
+  sit as cleanly spaced groups instead of one cramped string.
+- **A cleaner default progress window.** Location, resume support, the address
+  and the per-connection breakdown now live behind one collapsed "Show
+  details" disclosure — for video and torrent downloads too, with their
+  quality and file selection — leaving the default view focused on the
+  filename, the amounts, the percentage, the speed and the actions. Nothing
+  was removed: expanding the disclosure shows the same live values, and long
+  addresses and paths stay fully available.
+
 ## [0.13.24] - 2027-01-01
 
 ### Added

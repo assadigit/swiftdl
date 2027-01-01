@@ -235,7 +235,7 @@ ok("main.ts: the .dl class computed from the MOTION rule — tfMovingRow on both
 
 console.log("the owner's second report — the sidebar version + the list height (§8/§9)");
 ok("index.html: #brand-ver beside SwiftDL+, inside the drag-region brand div (§8)", /<span>SwiftDL\+<\/span><span class="brand-ver" id="brand-ver"><\/span><\/div>/.test(src.html) && /class="brand" data-tauri-drag-region/.test(src.html));
-ok("main.ts + css + mock: the span filled from state.version, faded --faint 11px; the mock carries the real version string (§8)", /\$\("brand-ver"\)\.textContent = s\.version;/.test(src.main) && /\.brand-ver \{ color: var\(--faint\); font-size: 11px; font-weight: 500; margin-left: 2px; \}/.test(src.css) && /version: "0\.13\.24 \(preview\)"/.test(src.mock));
+ok("main.ts + css + mock: the span filled from state.version, faded --faint 11px; the mock carries the real version string (§8)", /\$\("brand-ver"\)\.textContent = s\.version;/.test(src.main) && /\.brand-ver \{ color: var\(--faint\); font-size: 11px; font-weight: 500; margin-left: 2px; \}/.test(src.css) && /version: "0\.13\.25 \(preview\)"/.test(src.mock));
 ok("css: the list height −20% — min(37vh, 304px), the overflow takes the rows (§9/§0.2)", /\.tf-list \{ overflow-y: auto; max-height: min\(37vh, 304px\);/.test(src.css));
 
 console.log("the owner's third report — the honest window (§1), the close proof (§2), the reset chip's home (§3), the bigger Done (§5)");
