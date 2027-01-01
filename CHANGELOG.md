@@ -6,6 +6,12 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Ported from upstream (harshsinghsv/swiftdl)
+
+- Slow connections are replaced and refused ones survived; official mirrors are found and the fast ones preferred.
+- Faster videos, streams and rare torrents (web seeds); the speed limit now covers videos, streams and torrents.
+- Fixes: large downloads stalling on Windows, disk space check, servers without range support, YouTube 403 and sign-in, large browser hand-offs, pasted FTP/magnet links, extensions lost on long video names.
+
 ## [0.13.23] - 2026-12-30
 
 ### Changed
