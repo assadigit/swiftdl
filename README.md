@@ -156,7 +156,7 @@ SwiftDL checks the file before downloading: its real name, size, type and whethe
 - **Many connections per file**, up to 32.
 - **Dynamic segmentation:** when a connection finishes its part, it takes half of the biggest part left, so nothing sits idle near the end.
 - **No merging step:** the file is reserved up front and every connection writes straight into it. No temporary part files, no "assembling" wait, no second copy on disk.
-- **Mirrors:** paste other links to the same file and the parts are shared between all of them. The fastest get the most work, and if one fails, the others take over. For LibreOffice links, SwiftDL finds the official mirrors itself and checks the finished file.
+- **Mirrors:** paste other links to the same file and the parts are shared between all of them. If one server fails, the others take over.
 
 </td>
 <td width="50%" valign="top">
@@ -233,7 +233,7 @@ SwiftDL checks the file before downloading: its real name, size, type and whethe
 1. **Check.** SwiftDL asks the server for the first byte. The answer reveals the file's size and whether it can be downloaded in parts.
 2. **Reserve.** The full-size file is created on disk, so every connection can write to its own place.
 3. **Split.** The file is divided into parts, one per connection, each fetched with an HTTP range request.
-4. **Rebalance.** When a connection finishes early, it takes over half of the largest remaining part. One that crawls next to the others is replaced, and if the server refuses some connections, SwiftDL goes on with the ones it allows.
+4. **Rebalance.** When a connection finishes early, it takes over half of the largest remaining part.
 5. **Save progress.** The list of missing ranges is saved every second, which is what makes resume work after a crash.
 
 ### Benchmark
@@ -273,7 +273,7 @@ Once the extension is on the Chrome Web Store, SwiftDL will offer it automatical
 <details>
 <summary><b>Is it really faster?</b></summary>
 
-When the server limits each connection, which many do, yes, by roughly the number of connections (see the [benchmark](#benchmark)). It also helps on long or unreliable routes, where a single connection can get stuck at a crawl: SwiftDL replaces the slow ones. When a single connection already fills your internet line, more connections can't add speed you don't have, but resume and the queue still help.
+When the server limits each connection, which many do, yes, by roughly the number of connections (see the [benchmark](#benchmark)). When a single connection already fills your internet line, more connections can't add speed you don't have, but resume and the queue still help.
 </details>
 
 <details>
@@ -309,7 +309,7 @@ Yes. Turn on **Remote control** in Settings. SwiftDL then answers aria2's API, s
 <details>
 <summary><b>Does SwiftDL collect any data?</b></summary>
 
-No. It has no accounts, analytics or telemetry. It only connects to the servers you download from, and to GitHub to check for updates and to fetch yt-dlp, ffmpeg and Deno when you first need them.
+No. It has no accounts, analytics or telemetry. It only connects to the servers you download from, and to GitHub to check for updates and to fetch yt-dlp and ffmpeg when you first need them.
 </details>
 
 <details>
