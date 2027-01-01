@@ -268,7 +268,7 @@ impl Default for Settings {
             show_progress_window: true,
             close_to_tray: true,
             theme: "system".into(),
-            font_family: "system".into(),
+            font_family: "inter".into(),
             seed_until: "stop".into(),
             when_done: "nothing".into(),
             start_at: 0,
@@ -356,7 +356,7 @@ impl Settings {
             "system" | "manrope" | "plus-jakarta-sans" | "dm-sans" | "nunito-sans"
                 | "inter" | "outfit" | "urbanist" | "rubik" | "geist" | "ibm-plex-sans"
         ) {
-            self.font_family = "system".into();
+            self.font_family = "inter".into();
         }
     }
 
@@ -424,10 +424,10 @@ mod tests {
     #[test]
     fn font_family_defaults_and_only_accepts_bundled_choices() {
         let mut s = Settings::default();
-        assert_eq!(s.font_family, "system");
+        assert_eq!(s.font_family, "inter");
         s.font_family = "not-a-bundled-font".into();
         s.tidy_font_family();
-        assert_eq!(s.font_family, "system");
+        assert_eq!(s.font_family, "inter");
         s.font_family = "manrope".into();
         s.tidy_font_family();
         assert_eq!(s.font_family, "manrope");

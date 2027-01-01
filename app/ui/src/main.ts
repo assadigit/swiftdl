@@ -26,7 +26,7 @@ const FONT_STACKS: Record<string, { text: string; display: string }> = {
   "ibm-plex-sans": { text: '"IBM Plex Sans", "Segoe UI", sans-serif', display: '"IBM Plex Sans", "Segoe UI", sans-serif' },
 };
 function applyFontFamily(value?: string) {
-  const chosen = FONT_STACKS[value || "system"] || FONT_STACKS.system;
+  const chosen = FONT_STACKS[value || "inter"] || FONT_STACKS.inter;
   document.documentElement.style.setProperty("--font", chosen.text);
   document.documentElement.style.setProperty("--font-display", chosen.display);
 }
@@ -3849,7 +3849,7 @@ function renderScale() { $("set-scale").querySelectorAll<HTMLElement>("[data-v]"
 $("set-scale").addEventListener("click", (e) => { const b = target(e).closest<HTMLElement>("[data-v]"); if (b) { setScale = Number(b.dataset.v); renderScale(); applyScale(setScale); } });
 function renderDebridProvider() { $("set-debrid-provider").querySelectorAll<HTMLElement>("[data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === setDebridProvider)); }
 $("set-debrid-provider").addEventListener("click", (e) => { const b = target(e).closest<HTMLElement>("[data-v]"); if (b) { setDebridProvider = b.dataset.v!; renderDebridProvider(); } });
-let setDir = "", setLimitKib = 0, setThemeChoice = "system", setFontFamily = "system", setSeed = "stop", setWhenDone = "nothing", setStartAt = 0;
+let setDir = "", setLimitKib = 0, setThemeChoice = "system", setFontFamily = "inter", setSeed = "stop", setWhenDone = "nothing", setStartAt = 0;
 function renderWhenDone() {
   $("set-whendone").querySelectorAll<HTMLElement>("[data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === setWhenDone));
 }
@@ -3938,7 +3938,7 @@ function openSettings(tab = "general") {
   const s = settings();
   setThemeChoice = s.theme || "system";
   renderThemeChoice();
-  setFontFamily = s.fontFamily || "system";
+  setFontFamily = s.fontFamily || "inter";
   renderFontChoice();
   applyFontFamily(setFontFamily);
   setSeed = s.seedUntil || "stop";
