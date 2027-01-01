@@ -60,14 +60,31 @@ jobs:
           # A 404 prints its error body to gh's STDOUT (run 52290441865:
           # $id held the JSON, PATCHed a garbage URL), so the guard must
           # accept a number only — anything else means "not found".
+          # The by-tag lookup alone is NOT enough on a re-dispatch: that
+          # endpoint hides drafts, so while the release is still a draft
+          # it 404s and the POST forks a SECOND draft for the same tag
+          # (observed on v0.13.25's macOS retry — the app jobs then
+          # uploaded into the fork while the extension job, which resolves
+          # by tag through gh, clobbered into the original). So before
+          # POSTing, also look for the tag's draft by listing.
           id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq .id 2>/dev/null || true)
+          case "$id" in
+            ''|*[!0-9]*)
+              id=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+                  --jq ".[] | select(.tag_name == \"$TAG\" and .draft == true) | .id" 2>/dev/null | head -n1 || true)
+              ;;
+          esac
           case "$id" in
             ''|*[!0-9]*)
               id=$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" \
                   -f tag_name="$TAG" -f name="SwiftDL $TAG" -F draft=true -F body=@notes.md --jq .id)
               ;;
             *)
-              gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F body=@notes.md
+              # Every PATCH re-sends tag_name: a draft update without it
+              # silently detaches the release from its tag (the
+              # untagged-… flip observed on v0.13.24), and a published
+              # rebuild keeps its tag-pinned download URLs honest.
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F body=@notes.md -f tag_name="$TAG"
               ;;
           esac
           test -n "$id"
