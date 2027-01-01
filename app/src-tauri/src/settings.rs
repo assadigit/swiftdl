@@ -150,6 +150,15 @@ pub struct Settings {
     pub take_over_downloads: bool,
     /// Show the Add dialog for downloads caught from the browser.
     pub ask_before_download: bool,
+    /// UX-POLISH-SPEC §5: show the Advanced options disclosure (Mirrors and
+    /// SHA-256) in the New download composers. Off hides the optional
+    /// fields from both standard entry points — the browser-caught window
+    /// and the main-window composer — without touching their validation or
+    /// the add_download request. The owner's chosen default is the simple
+    /// flow (off); an older settings file omits the field and loads false,
+    /// like every field before it.
+    #[serde(default)]
+    pub show_advanced_download_options: bool,
     /// The torrent group manager lane (spec §14): whether Clear list
     /// asks before removing completed downloads. False is the owner's
     /// chosen default — the no-confirm clear; older files load it false.
@@ -260,6 +269,7 @@ impl Default for Settings {
             file_types_rev: 0,
             take_over_downloads: true,
             ask_before_download: true,
+            show_advanced_download_options: false,
             confirm_clear_completed: false,
             notify_on_complete: true,
             notify_sounds: true,
@@ -621,6 +631,28 @@ mod tests {
         let s: Settings = serde_json::from_str(r#"{"notifyOnComplete":false}"#).unwrap();
         assert!(!s.notify_on_complete);
         assert!(s.notify_sounds, "an older file with notifications off still loads the sounds default (true)");
+    }
+
+    #[test]
+    fn the_advanced_options_preference_defaults_off_and_round_trips() {
+        // UX-POLISH-SPEC §5.3: show_advanced_download_options defaults to the
+        // simple flow. An older settings file omits the field and loads
+        // false (the container-level serde default), never an error, and an
+        // explicit value round-trips through the camelCase wire shape.
+        assert!(!Settings::default().show_advanced_download_options, "the fresh-install default is off");
+        let s: Settings = serde_json::from_str(r#"{"sortIntoCategories":true}"#).unwrap();
+        assert!(!s.show_advanced_download_options, "an older settings file loads the off default");
+        let s = Settings { show_advanced_download_options: true, ..Default::default() };
+        let json = serde_json::to_string(&s).unwrap();
+        assert!(json.contains(r#""showAdvancedDownloadOptions":true"#), "{json}");
+        let back: Settings = serde_json::from_str(&json).unwrap();
+        assert!(back.show_advanced_download_options);
+        // And an explicit off survives too (Settings → General saved it).
+        let back: Settings = serde_json::from_str(&json.replace("showAdvancedDownloadOptions\":true", "showAdvancedDownloadOptions\":false")).unwrap();
+        assert!(!back.show_advanced_download_options);
+        // The neighbouring download-behaviour fields stay untouched by the
+        // save that carried the preference.
+        assert!(back.ask_before_download);
     }
 
     fn with_groups(groups: Vec<FileTypeGroup>) -> Settings {

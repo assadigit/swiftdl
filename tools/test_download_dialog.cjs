@@ -1909,7 +1909,14 @@ console.log("Session 2+8 queue toolbar holds (§18, geometry superseded by Sessi
   // v2.2 correction (Session 11): the tile column widened 34 → 52 px (the concept's tile weight; the video row's 16:9 thumbnail); every other column unchanged.
   assert.ok(/^\s*\.row \{[^}]*grid-template-columns: 52px minmax\(0, 1fr\) 160px 64px;[^}]*padding: 0 20px 0 20px;/m.test(css23), "the one row geometry: tile / name / the 160px action slot / the 64px % column, the 20px edge padding (the owner's 2026-12-26 more-spacing report supersedes the 16/18px inline-buttons pins)");
   assert.ok(!/^\s*\.row\.with-bar \{ grid-template-columns: /m.test(css23), "the with-bar rows share the base four-column geometry — the pill-gutter column split and its ≤920px starvation override are retired with the pill");
-  assert.ok(/^\s*\.row\.with-bar \{ height: auto; min-height: 62px; padding: 6px 20px 7px 20px; \}$/m.test(css23), "the with-bar rows keep the 62px min-height and step to the 20px edge padding");
+  // UX-POLISH-SPEC §3.1 supersedes Session 10's 62px baseline honestly (the
+  // §18-family pattern, never silent): the active bar rows earn breathing
+  // room — 70px (the spec's 68–72px band) through internal padding and line
+  // spacing (r-text gap 4→5px, the bar's row-gap 5→6px), never enlarged
+  // text; the compact completed baseline keeps its 46px so the hierarchy
+  // gap reads at a glance.
+  assert.ok(/^\s*\.row\.with-bar \{ height: auto; min-height: 70px; padding: 7px 20px 8px 20px; \}$/m.test(css23), "the with-bar rows carry the UX-POLISH-SPEC §3.1 active-row breathing room: 70px min-height, 7px/8px vertical padding (rendered 71px, inside the 68–72px band)");
+  assert.ok(/^\s*\.r-text \{ display: flex; flex-direction: column; justify-content: center; gap: 5px;/m.test(css23), "the two-line stack breathes with the taller row (the 5px name/metrics gap, §3.1)");
   assert.ok(dcss23.includes("Session 10 addendum (ROW-CTA-GUIDE-POLISH-SPEC §3, DECISIONS #77)"), "download.css's DECISIONS #44 paragraph carries its honest addendum (the row now rides the compact scale; the window's 12px stays)");
 
   console.log("Session 10 row/CTA/guide polish contract holds (§23: the guide's corner X with every exit intact, the row bar's striped 8px pill at the window's living calibration with the inspector's frozen 3.1 excluded, the big % as its own right-hand block that never renders for completed/indeterminate rows — sized at 24px/13px by Session 11's owner-directed ~37% step — and the milder-green CTA pair via §10/§20's flipped pins — app/ui alone, cargo 165/0/11 the no-Rust-change guard)");

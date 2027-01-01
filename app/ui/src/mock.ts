@@ -18,10 +18,16 @@ declare global { interface Window { __video?: unknown } }
   let nextId = 1;
   let settings: Settings = {
     downloadDir: "C:\\Users\\you\\Downloads", connections: 8, maxConcurrent: 1, queues: {}, speedLimitKib: 0,
-    sortIntoCategories: true, categories: defaultCategories(), fileTypeGroups: defaultFileTypeGroups(), fileTypesRev: 0, takeOverDownloads: true, askBeforeDownload: true, notifyOnComplete: true, notifySounds: true, confirmClearCompleted: false,
+    sortIntoCategories: true, categories: defaultCategories(), fileTypeGroups: defaultFileTypeGroups(), fileTypesRev: 0, takeOverDownloads: true, askBeforeDownload: true, notifyOnComplete: true, notifySounds: true, confirmClearCompleted: false, showAdvancedDownloadOptions: false,
     offerExtension: true, onboardingDismissed: false, showProgressWindow: true, closeToTray: true, theme: "system", fontFamily: "inter", seedUntil: "stop", whenDone: "nothing", startAt: 0, dailyStart: "", dailyEnd: "", manualHold: false, shutdownEnabled: false, shutdownAt: 0, proxy: "", bindAddress: "", watchClipboard: false, runAtStartup: true, extractArchives: false, debridProvider: "realdebrid", debridToken: "", uiScale: 100, videoDefault: "ask", videoSubtitles: "", videoSponsorblock: "off", videoEmbedInfo: true, apiEnabled: false, apiPort: 6800, apiSecret: "", apiLan: false, autoCheckUpdates: true, updateIntervalHours: 12, skippedUpdateVersion: "",
   };
   if (VIDEO) Object.assign(settings, { downloadDir: "C:\\Users\\Harsh\\Downloads", onboardingDismissed: true });
+  // UX-POLISH-SPEC §10 QA knob: ?adv=1 boots with the advanced-options
+  // preference ON, so both New download entry points can be captured in
+  // their on state (a browser page cannot share the Settings dialog's
+  // saved state across contexts; the real persistence path is the Rust
+  // settings round-trip test plus the Settings → General wiring).
+  if (location.search.includes("adv=1")) settings.showAdvancedDownloadOptions = true;
   // Toolbar-refinement Session 06: the when-done mirror's gate + QA
   // instrumentation. reviewOpen mirrors the designed g.when_done_review
   // (one gate at a time; every resolution closes it); window.__afterFires
@@ -229,6 +235,11 @@ declare global { interface Window { __video?: unknown } }
   // owner's flash). The step loop is frozen for the trace's lifetime: the
   // scripted events are the only movement, so the series is deterministic.
   const flashTrace = !VIDEO && new URLSearchParams(location.search).get("flash") === "trace";
+  // UX-POLISH-SPEC §10: the ?media=prep knob's single frozen card — the
+  // preparing state has no movement to simulate (the real note arrives
+  // while the video tools fetch, before any transfer), so like flashTrace
+  // the stepper stands down for the page's lifetime.
+  const mediaPrep = !VIDEO && new URLSearchParams(location.search).get("media") === "prep";
   if (flashTrace) {
     items.length = 0;
     sims.clear();
@@ -240,6 +251,28 @@ declare global { interface Window { __video?: unknown } }
     setTimeout(() => { Object.assign(it, { status: "downloading", connections: 3 }); step1(); }, 700);
     setTimeout(() => { Object.assign(it, { size: 512 * MB, downloaded: MB, remaining: [[MB, 512 * MB]], segments: [[0, MB, 512 * MB]] }); step1(); }, 1500);
     setTimeout(() => { Object.assign(it, { downloaded: 26 * MB, remaining: [[26 * MB, 512 * MB]], segments: [[0, 26 * MB, 512 * MB]] }); step1(); }, 2300);
+  }
+
+  // UX-POLISH-SPEC §10 QA knob: ?media=item adds a yt-dlp video download in
+  // progress — the per-download window's media card (the Quality row behind
+  // the Details disclosure, no connection table) — and ?media=prep the
+  // preparing state (the video tools still fetching: no bytes, no numbers,
+  // the note carries the state). Mock-only preview instrumentation, like
+  // the torrent/rows knobs above (named ?media — the ?video search string
+  // is the launch film's own frame-by-frame mode flag).
+  if (!VIDEO) {
+    const v = new URLSearchParams(location.search).get("media");
+    if (v === "item" || v === "prep") {
+      // prep owns the page alone (the frozen card pattern, above)
+      if (v === "prep") { items.length = 0; sims.clear(); }
+      const it = item("Big Buck Bunny (2008) - Blender Open Movie.mp4", 412 * MB, "downloading", 2, { frac: v === "item" ? 0.42 : 0 });
+      it.url = "https://www.youtube.com/watch?v=aqz-KE-bpKQ";
+      it.format = "bv*[height=1080]+ba/v[height<=1080]+ba";
+      it.category = "Video";
+      it.connections = 0;
+      if (v === "prep") { it.note = "Downloading the video tools…"; it.downloaded = 0; it.size = null; sims.delete(it.id); }
+      items.unshift(it);
+    }
   }
 
   // Toolbar-refinement Session 02: ?rows=filetypes swaps the list for the
@@ -537,7 +570,7 @@ declare global { interface Window { __video?: unknown } }
   }
 
   function step() {
-    if (flashTrace) return; // the scripted creation sequence owns the page
+    if (flashTrace || mediaPrep) return; // a scripted/frozen page owns the step loop
     const limit = settings.speedLimitKib * 1024;
     const active = items.filter((i) => i.status === "downloading");
     let completedNow = false;

@@ -1074,20 +1074,31 @@ function meta(it: Item) {
   const fAll = it.torrentFileInfo?.length ?? 0;
   const fWanted = it.torrentFileInfo?.filter((f) => f.wanted).length ?? 0;
   const filesN = fAll > 1 ? `<span class="m-files">${fWanted === fAll ? `${fAll} files` : `${fWanted} of ${fAll} files`}</span>` : "";
+  // UX-POLISH-SPEC §3.3 — every value explains itself. The WEIGHT leads the
+  // line with an explicit "total" label (the planning value, the line's one
+  // bold number); the received bytes follow with their "downloaded" label;
+  // the live speed and its state close the line as one group. An unknown
+  // size never invents a number (the honest word, like the New download
+  // window's own row). Completed rows keep the same grammar in their
+  // quieter treatment (.row.done in styles.css) — size and time only,
+  // never a fabricated live speed.
+  const size = `<span class="m-size"><b>${it.size != null ? bytes(it.size) : "Unknown size"}</b>${it.size != null ? `<span class="m-lab">total</span>` : ""}</span>`;
+  const dl = `<span class="m-dl"><b>${bytes(it.downloaded)}</b><span class="m-lab">downloaded</span></span>`;
   switch (it.status) {
     case "downloading":
       // v2.2 correction (Session 11): the explicit state word closes the line
-      // (the concept's "● Downloading"), after the live speed.
-      return `${filesN}<span class="m-size">${bytes(it.size)}</span><span class="m-dl">${bytes(it.downloaded)}</span><span class="m-speed">${it.speed > 0 ? speed(it.speed) : "Connecting…"}</span><span class="m-state st-dl">Downloading</span>`;
-    case "queued": return `${filesN}<span class="m-size">${bytes(it.size)}</span><span class="m-state">Waiting in queue · #${queuePos(it)}</span>`;
-    case "paused": return `${filesN}<span class="m-size">${bytes(it.size)}</span><span class="m-dl">${bytes(it.downloaded)}</span><span class="m-state st-paused">Paused</span>`;
-    case "error": return `${filesN}<span class="m-size">${bytes(it.size)}</span><span class="m-dl">${bytes(it.downloaded)}</span><span class="m-when">${when(it.addedAt)}</span>`;
+      // (the concept's "● Downloading"), after the live speed — the two ride
+      // one .m-live group so the unit and the state read together.
+      return `${filesN}${size}${dl}<span class="m-live"><span class="m-speed">${it.speed > 0 ? speed(it.speed) : "Connecting…"}</span><span class="m-state st-dl">Downloading</span></span>`;
+    case "queued": return `${filesN}${size}<span class="m-state">Waiting in queue · #${queuePos(it)}</span>`;
+    case "paused": return `${filesN}${size}${dl}<span class="m-state st-paused">Paused</span>`;
+    case "error": return `${filesN}${size}${dl}<span class="m-when">${when(it.addedAt)}</span>`;
     // The category moved onto the row tile, so the completed meta line is
     // just size + timestamp (spec §4.2); no bar, no % — the corner check is
     // the success indication (spec §4.3 static success). Session 14: the
     // size now sits first, under the name — the owner's "imagex / 20kb"
     // lockup.
-    default: return `${filesN}<span class="m-size">${bytes(it.size)}</span><span class="m-when">${when(it.completedAt)}</span>`;
+    default: return `${filesN}${size}<span class="m-when">${when(it.completedAt)}</span>`;
   }
 }
 // The wide progress component (spec §4.3, as the owner re-directed it
@@ -3305,8 +3316,8 @@ $("dlg-palette").addEventListener("click", (e) => { if (e.target === $("dlg-pale
 // honest guard that only the probed file's size ever reaches the model
 // (submitAdd compares it against the submitted URL; an edited link
 // never carries the previous file's weight).
-const add: { headers: Header[]; seq: number; timer: number; dirTouched: boolean; dir: string; info: ProbeInfo | null; probedUrl: string; suggest: string; cat: string } =
-  { headers: [], seq: 0, timer: 0, dirTouched: false, dir: "", info: null, probedUrl: "", suggest: "", cat: "Other" };
+const add: { headers: Header[]; seq: number; timer: number; dirTouched: boolean; dir: string; info: ProbeInfo | null; probedUrl: string; suggest: string; cat: string; adv: boolean } =
+  { headers: [], seq: 0, timer: 0, dirTouched: false, dir: "", info: null, probedUrl: "", suggest: "", cat: "Other", adv: false };
 interface ComposerInput { url: string; headers?: Header[]; filename?: string | null }
 function openComposer(incoming?: ComposerInput) {
   const dlg = $("dlg-add");
@@ -3327,6 +3338,12 @@ function openComposer(incoming?: ComposerInput) {
   $("add-file").hidden = true;
   // Collapsed on every open (spec §6); typed values stay (they live in the
   // inputs, only hidden). Reset only the derived state.
+  // UX-POLISH-SPEC §5: the Advanced options row exists at all only when the
+  // persisted preference says so — read once here, at open time, so saving
+  // the setting affects newly opened composers and never mutates one that
+  // is already open (renderComposerMode reuses this snapshot, never the
+  // live settings).
+  add.adv = !!state.settings?.showAdvancedDownloadOptions;
   $("add-adv").setAttribute("aria-expanded", "false");
   $("add-adv-body").hidden = true;
   renderChips();
@@ -3384,7 +3401,10 @@ function renderComposerMode() {
   const batch = rows.length > 1;
   $("add-file").hidden = batch || !add.info;
   $("add-chips").hidden = batch;
-  ($("add-adv").closest(".adv") as HTMLElement).hidden = batch;
+  // UX-POLISH-SPEC §5: hidden entirely — no reserved gap, no divider — when
+  // the preference is off (the row's own border-top is display:none with
+  // it), and in a batch like before (Mirrors/SHA-256 are per-file fields).
+  ($("add-adv").closest(".adv") as HTMLElement).hidden = batch || !add.adv;
   $("add-batch").hidden = !batch;
   if (batch) {
     clearTimeout(add.timer);
@@ -3946,6 +3966,9 @@ function openSettings(tab = "general") {
   renderTypes();
   $("set-takeover").checked = s.takeOverDownloads ?? true;
   $("set-ask").checked = s.askBeforeDownload;
+  // UX-POLISH-SPEC §5: staged like every General toggle — seeded from the
+  // saved preference on open, saved on Save, dropped on Cancel/Escape.
+  $("set-adv-opts").checked = !!s.showAdvancedDownloadOptions;
   $("set-clear-confirm").checked = !!s.confirmClearCompleted;
   $("set-notify").checked = s.notifyOnComplete;
   $("set-notify-sounds").checked = s.notifySounds;
@@ -4311,6 +4334,7 @@ $("form-settings").addEventListener("submit", async (e) => {
     queues,
     speedLimitKib: setLimitKib,
     askBeforeDownload: $("set-ask").checked,
+    showAdvancedDownloadOptions: $("set-adv-opts").checked,
     confirmClearCompleted: $("set-clear-confirm").checked,
     notifyOnComplete: $("set-notify").checked,
     notifySounds: $("set-notify-sounds").checked,
