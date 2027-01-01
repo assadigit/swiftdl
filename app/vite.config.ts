@@ -2,16 +2,21 @@ import { defineConfig, transformWithEsbuild, type Plugin } from "vite";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-// The theme script has to run before the page first draws, so it can't be
-// a module (modules run after parsing). It's written in TypeScript and
-// inlined, compiled, as the first script in each page's <head>.
-function inlineTheme(): Plugin {
-  const file = resolve(__dirname, "ui/src/theme.ts");
+// The theme and typeface scripts have to run before the page first draws, so
+// they can't be modules (modules run after parsing). They're written in
+// TypeScript and inlined, compiled, as the first scripts in each page's
+// <head>, each applying the last choice remembered on this machine.
+const HEAD_SCRIPTS = ["ui/src/theme.ts", "ui/src/font.ts"];
+function inlineHeadScripts(): Plugin {
+  const files = HEAD_SCRIPTS.map((rel) => resolve(__dirname, rel));
   return {
-    name: "inline-theme",
+    name: "inline-head-scripts",
     async transformIndexHtml() {
-      const { code } = await transformWithEsbuild(readFileSync(file, "utf8"), file, { format: "iife", minify: true, target: "es2022" });
-      return [{ tag: "script", children: code, injectTo: "head-prepend" }];
+      const scripts = await Promise.all(files.map(async (file) => {
+        const { code } = await transformWithEsbuild(readFileSync(file, "utf8"), file, { format: "iife", minify: true, target: "es2022" });
+        return { tag: "script" as const, children: code, injectTo: "head-prepend" as const };
+      }));
+      return scripts;
     },
   };
 }
@@ -21,7 +26,7 @@ export default defineConfig({
   root: "ui",
   base: "./",
   clearScreen: false,
-  plugins: [inlineTheme()],
+  plugins: [inlineHeadScripts()],
   server: { port: 5179, strictPort: true, host: "127.0.0.1" },
   build: {
     outDir: "../dist",

@@ -353,8 +353,17 @@ impl Settings {
     pub fn tidy_font_family(&mut self) {
         if !matches!(
             self.font_family.as_str(),
-            "system" | "manrope" | "plus-jakarta-sans" | "dm-sans" | "nunito-sans"
-                | "inter" | "outfit" | "urbanist" | "rubik" | "geist" | "ibm-plex-sans"
+            "system"
+                | "manrope"
+                | "plus-jakarta-sans"
+                | "dm-sans"
+                | "nunito-sans"
+                | "inter"
+                | "outfit"
+                | "urbanist"
+                | "rubik"
+                | "geist"
+                | "ibm-plex-sans"
         ) {
             self.font_family = "inter".into();
         }

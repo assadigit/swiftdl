@@ -7,6 +7,7 @@ import "./styles.css";
 import "./download.css";
 import { invoke, listen, currentWindow, LogicalSize, $ } from "./api";
 import type { Item, Incoming, Header, MediaInfo, TorrentInfo, AddRequest, ProbeInfo, Settings, Quality } from "./api";
+import { applyFontFamily } from "./font";
 import { icon, CATS, catOf, catDir, bytes, speed, dur, when, esc, host, catInfo, segBar, styledSelect } from "./util";
 
 const win = currentWindow();
@@ -473,9 +474,10 @@ view.addEventListener("click", async (e) => {
   }
 });
 
-// Theme: the saved choice, and any change made in Settings while open.
-invoke("get_state").then((s) => window.setTheme(s.settings.theme)).catch(() => {});
-listen("settings", (e) => window.setTheme(e.payload.theme));
+// Theme and typeface: the saved choice, and any change made in Settings while
+// open (the main window previews live; an open download window follows on save).
+invoke("get_state").then((s) => { window.setTheme(s.settings.theme); applyFontFamily(s.settings.fontFamily); }).catch(() => {});
+listen("settings", (e) => { window.setTheme(e.payload.theme); applyFontFamily(e.payload.fontFamily); });
 
 if (params.has("confirm")) confirmView(Number(params.get("confirm")));
 else if (params.has("id")) progressView(Number(params.get("id")));

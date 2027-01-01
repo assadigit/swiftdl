@@ -9,27 +9,7 @@ import type { Category, FileTypeGroup, QueuePending, TbArt } from "./util";
 import { pushSample, pruneSamples, windowSamples, windowPeak, WINDOW_MS } from "./history";
 import type { Sample } from "./history";
 import { niceTop, yTicks, X_TICKS_MS, nearestSample, stepSample, tooltipX, tooltipY } from "./chart";
-
-const SYSTEM_FONT_TEXT = '"Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif';
-const SYSTEM_FONT_DISPLAY = '"Segoe UI Variable Display", "Segoe UI", -apple-system, "SF Pro Display", "Inter", system-ui, sans-serif';
-const FONT_STACKS: Record<string, { text: string; display: string }> = {
-  system: { text: SYSTEM_FONT_TEXT, display: SYSTEM_FONT_DISPLAY },
-  manrope: { text: '"Manrope", "Segoe UI", sans-serif', display: '"Manrope", "Segoe UI", sans-serif' },
-  "plus-jakarta-sans": { text: '"Plus Jakarta Sans", "Segoe UI", sans-serif', display: '"Plus Jakarta Sans", "Segoe UI", sans-serif' },
-  "dm-sans": { text: '"DM Sans", "Segoe UI", sans-serif', display: '"DM Sans", "Segoe UI", sans-serif' },
-  "nunito-sans": { text: '"Nunito Sans", "Segoe UI", sans-serif', display: '"Nunito Sans", "Segoe UI", sans-serif' },
-  inter: { text: '"Inter", "Segoe UI", sans-serif', display: '"Inter", "Segoe UI", sans-serif' },
-  outfit: { text: '"Outfit", "Segoe UI", sans-serif', display: '"Outfit", "Segoe UI", sans-serif' },
-  urbanist: { text: '"Urbanist", "Segoe UI", sans-serif', display: '"Urbanist", "Segoe UI", sans-serif' },
-  rubik: { text: '"Rubik", "Segoe UI", sans-serif', display: '"Rubik", "Segoe UI", sans-serif' },
-  geist: { text: '"Geist", "Segoe UI", sans-serif', display: '"Geist", "Segoe UI", sans-serif' },
-  "ibm-plex-sans": { text: '"IBM Plex Sans", "Segoe UI", sans-serif', display: '"IBM Plex Sans", "Segoe UI", sans-serif' },
-};
-function applyFontFamily(value?: string) {
-  const chosen = FONT_STACKS[value || "inter"] || FONT_STACKS.inter;
-  document.documentElement.style.setProperty("--font", chosen.text);
-  document.documentElement.style.setProperty("--font-display", chosen.display);
-}
+import { FONT_STACKS, applyFontFamily } from "./font";
 
 const appWindow = currentWindow();
 const target = (e: Event) => e.target as HTMLElement;
