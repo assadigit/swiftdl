@@ -83,3 +83,50 @@ dialog's saved state across contexts); `?media=item` / `?media=prep` add a
 live video download / the preparing state. The real persistence path is the
 Rust round-trip test plus the Settings wiring; both knobs live in
 `mock.ts` only.
+
+## The release record — v0.13.25
+
+**Published as the official Latest release:**
+https://github.com/assadigit/swiftdl/releases/tag/v0.13.25 ("SwiftDL
+0.13.25", `draft=false`, `prerelease=false`, `make_latest=true` —
+`releases/latest` → v0.13.25, verified after promotion).
+
+- **Commits:** the squash of PR #5 (`51bcd9a`), the CI wiring (`ad73f1a`),
+  the release bump `b102a05` (version 0.13.25 in the eight places the
+  0.13.24 bump touched; the CHANGELOG entry in the house style), tag
+  `v0.13.25` on it.
+- **CI:** the `test` job SUCCESS on both the PR commit and the release
+  commit — the full `cargo test --workspace` plus the UI build and the
+  contract suites on GitHub's ubuntu-22.04 runner, the new 65-assert UX
+  polish contract included. The `macos` compile check cancelled by the
+  standing condition, as on every previous run.
+- **Release run:** create-release, app windows-latest, app windows-11-arm,
+  app ubuntu-22.04 and extension SUCCESS. `app macos-latest` cancelled by
+  the standing condition at the 15-minute queue mark — twice (the tag's own
+  run and one idempotent retry dispatched for a runner; both cancelled, the
+  documented macOS capacity block, so `checksums` was skipped both times).
+- **SHA256SUMS.txt hand-built** per the documented contingency (the
+  v0.13.20/21/22 lanes): all 13 assets re-downloaded through the
+  authenticated API path and hashed against GitHub's reported digests,
+  written in the `LC_ALL=C sha256sum -- *` order, attached, re-downloaded
+  byte-identical.
+- **The re-dispatch draft fork, consolidated:** the retry's create-release
+  job could not see the existing draft (the by-tag endpoint hides drafts)
+  and POSTed a second one for the same tag, so the retry's app builds
+  landed in a duplicate while its extension job — which resolves by tag
+  through `gh` — clobbered into the original. The duplicate (nothing
+  unique: only the retry's installer builds) was deleted; the original,
+  whose 13 assets the hand-built sums verify, is the published release.
+  The workflow's create-release now also looks for a draft by listing
+  before POSTing (the fix this race earned, with `tag_name` re-sent on
+  every PATCH — the draft-update tag gotcha).
+- **13 assets:** Windows Setup x64/ARM64 + MSI x64/ARM64, Linux
+  AppImage/deb/rpm, the Chromium extension zip + Firefox xpi, the Linux
+  silent lane (`swiftdl.crx`, `swiftdl-updates.xml`,
+  `swiftdl-linux-extensions.zip`) and `SHA256SUMS.txt`. No macOS DMG this
+  build (the capacity block above; v0.13.24's macOS assets remain the
+  current macOS download).
+- **Public bytes verified:** the by-tag endpoint resolves to the published
+  release with the badge-style notes (`scripts/release-notes.mjs`), and
+  unauthenticated downloads of every installer class plus the sums return
+  HTTP 200 — checked before and again after the promotion.
