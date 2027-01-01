@@ -9,6 +9,7 @@ import type { Category, FileTypeGroup, QueuePending, TbArt } from "./util";
 import { pushSample, pruneSamples, windowSamples, windowPeak, WINDOW_MS } from "./history";
 import type { Sample } from "./history";
 import { niceTop, yTicks, X_TICKS_MS, nearestSample, stepSample, tooltipX, tooltipY } from "./chart";
+import { FONT_STACKS, applyFontFamily } from "./font";
 
 const appWindow = currentWindow();
 const target = (e: Event) => e.target as HTMLElement;
@@ -3828,7 +3829,7 @@ function renderScale() { $("set-scale").querySelectorAll<HTMLElement>("[data-v]"
 $("set-scale").addEventListener("click", (e) => { const b = target(e).closest<HTMLElement>("[data-v]"); if (b) { setScale = Number(b.dataset.v); renderScale(); applyScale(setScale); } });
 function renderDebridProvider() { $("set-debrid-provider").querySelectorAll<HTMLElement>("[data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === setDebridProvider)); }
 $("set-debrid-provider").addEventListener("click", (e) => { const b = target(e).closest<HTMLElement>("[data-v]"); if (b) { setDebridProvider = b.dataset.v!; renderDebridProvider(); } });
-let setDir = "", setLimitKib = 0, setThemeChoice = "system", setSeed = "stop", setWhenDone = "nothing", setStartAt = 0;
+let setDir = "", setLimitKib = 0, setThemeChoice = "system", setFontFamily = "inter", setSeed = "stop", setWhenDone = "nothing", setStartAt = 0;
 function renderWhenDone() {
   $("set-whendone").querySelectorAll<HTMLElement>("[data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === setWhenDone));
 }
@@ -3888,6 +3889,20 @@ $("set-seed").addEventListener("click", (e) => { const b = target(e).closest<HTM
 function renderThemeChoice() {
   $("set-theme").querySelectorAll<HTMLElement>("[data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === setThemeChoice));
 }
+function renderFontChoice() {
+  $("set-font").querySelectorAll<HTMLButtonElement>("[data-v]").forEach((b) => {
+    const selected = b.dataset.v === setFontFamily;
+    b.classList.toggle("on", selected);
+    b.setAttribute("aria-pressed", String(selected));
+  });
+}
+$("set-font").addEventListener("click", (e) => {
+  const b = target(e).closest<HTMLButtonElement>("[data-v]");
+  if (!b || !Object.hasOwn(FONT_STACKS, b.dataset.v || "")) return;
+  setFontFamily = b.dataset.v!;
+  renderFontChoice();
+  applyFontFamily(setFontFamily);
+});
 // Picking a theme previews it at once; Cancel puts the saved one back.
 $("set-theme").addEventListener("click", (e) => {
   const b = target(e).closest<HTMLElement>("[data-v]");
@@ -3896,13 +3911,16 @@ $("set-theme").addEventListener("click", (e) => {
   renderThemeChoice();
   window.setTheme(setThemeChoice);
 });
-const restoreTheme = () => { window.setTheme(settings().theme); applyScale(settings().uiScale); };
+const restoreTheme = () => { window.setTheme(settings().theme); applyScale(settings().uiScale); applyFontFamily(settings().fontFamily); };
 $("dlg-settings").addEventListener("cancel", restoreTheme); // Escape
 $("dlg-settings").addEventListener("close", () => { restoreTheme(); applyScale(state.settings?.uiScale); });
 function openSettings(tab = "general") {
   const s = settings();
   setThemeChoice = s.theme || "system";
   renderThemeChoice();
+  setFontFamily = s.fontFamily || "inter";
+  renderFontChoice();
+  applyFontFamily(setFontFamily);
   setSeed = s.seedUntil || "stop";
   renderSeed();
   setWhenDone = s.whenDone || "nothing";
@@ -4317,6 +4335,7 @@ $("form-settings").addEventListener("submit", async (e) => {
     closeToTray: $("set-tray").checked,
     onboardingDismissed: settings().onboardingDismissed,
     theme: setThemeChoice,
+    fontFamily: setFontFamily,
     seedUntil: setSeed,
     whenDone: setWhenDone,
     startAt: setStartAt,
@@ -4712,6 +4731,7 @@ async function boot() {
   const s = await invoke("get_state");
   state.settings = s.settings;
   window.setTheme(s.settings.theme);
+  applyFontFamily(s.settings.fontFamily);
   // Toolbar-refinement Session 03: correct the toolbar squares' artwork to
   // the resolved theme on cold start (Session 10: the boot-time scroll
   // affordance call retired with the scrolling composition).
@@ -4740,7 +4760,7 @@ async function boot() {
   // A one-time setting finished (when-done fired, or the queue's start time came).
   // Session 2: a settings event can also carry the queue hold (Pause/Resume
   // queue persist it), so the toolbar re-derives from the new authority.
-  await listen("settings", (e) => { state.settings = e.payload; scheduleUpdateChecks(); if ($("dlg-settings").open) openSettings(); render(); });
+  await listen("settings", (e) => { state.settings = e.payload; applyFontFamily(e.payload.fontFamily); scheduleUpdateChecks(); if ($("dlg-settings").open) openSettings(); render(); });
   await listen("incoming", () => invoke("get_state").then((s) => { state.pending.push(...s.pending); nextPending(); }));
   // "Manage in SwiftDL" from the extension popup: a second launch passed
   // --filetypes to this window. Cold starts read the same wish at boot below.

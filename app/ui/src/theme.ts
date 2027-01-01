@@ -1,6 +1,7 @@
 // Light or dark: "system" follows the operating system, "light" and "dark"
-// override it (Settings > General > Theme). Inlined into each page's <head>
-// at build time (see vite.config.ts), so it runs before the page draws,
+// override it (Settings > Appearance > Theme). Inlined into each page's <head>
+// at build time (see vite.config.ts, alongside the typeface in font.ts), so it
+// runs before the page draws,
 // using the last choice remembered on this machine: a window never flashes
 // the wrong theme. The app then confirms it from its settings.
 

@@ -94,6 +94,8 @@ export interface Settings {
   showProgressWindow: boolean;
   closeToTray: boolean;
   theme: "system" | "light" | "dark" | string;
+  /** Locally bundled UI typeface; "system" follows the platform font. */
+  fontFamily: string;
   seedUntil: "stop" | "1" | "2" | "forever" | string;
   /** Once all downloads finish: "nothing", "close", "sleep" or "shutdown". */
   whenDone: string;

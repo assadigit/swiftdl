@@ -451,6 +451,7 @@ impl DownloadManager {
         settings.tidy_file_types();
         settings.tidy_update_interval();
         settings.tidy_shutdown();
+        settings.tidy_font_family();
         if settings.download_dir.as_os_str().is_empty() {
             settings.download_dir = default_download_dir;
         }
@@ -838,6 +839,7 @@ impl DownloadManager {
         settings.tidy_file_types();
         settings.tidy_update_interval();
         settings.tidy_shutdown();
+        settings.tidy_font_family();
         // A save that changed the resolved groups or the master switch bumps
         // the revision the extension compares against (spec §8.2/§9).
         // Unchanged groups keep it, so an unrelated save never pushes a

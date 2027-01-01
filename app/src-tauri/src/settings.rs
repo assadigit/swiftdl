@@ -172,6 +172,8 @@ pub struct Settings {
     pub close_to_tray: bool,
     /// "system", "light" or "dark".
     pub theme: String,
+    /// Bundled UI typeface key; "system" follows the platform default.
+    pub font_family: String,
     /// After a torrent finishes: "stop", a share ratio such as "1" or "2",
     /// or "forever".
     pub seed_until: String,
@@ -266,6 +268,7 @@ impl Default for Settings {
             show_progress_window: true,
             close_to_tray: true,
             theme: "system".into(),
+            font_family: "inter".into(),
             seed_until: "stop".into(),
             when_done: "nothing".into(),
             start_at: 0,
@@ -345,6 +348,27 @@ impl Settings {
         }
     }
 
+    /// Accept only the system font or one of the ten typefaces bundled with the UI.
+    /// This keeps hand-edited settings and API writes from selecting arbitrary CSS families.
+    pub fn tidy_font_family(&mut self) {
+        if !matches!(
+            self.font_family.as_str(),
+            "system"
+                | "manrope"
+                | "plus-jakarta-sans"
+                | "dm-sans"
+                | "nunito-sans"
+                | "inter"
+                | "outfit"
+                | "urbanist"
+                | "rubik"
+                | "geist"
+                | "ibm-plex-sans"
+        ) {
+            self.font_family = "inter".into();
+        }
+    }
+
     /// Cleans up the categories as saved: every built-in one is there once,
     /// in the usual order, extensions are lowercase without dots, and an
     /// extension belongs to one category only (the first that lists it).
@@ -404,6 +428,18 @@ mod tests {
         let mut s = Settings { download_dir: PathBuf::from("/home/me/Downloads"), categories: cats, ..Default::default() };
         s.tidy_categories();
         s
+    }
+
+    #[test]
+    fn font_family_defaults_and_only_accepts_bundled_choices() {
+        let mut s = Settings::default();
+        assert_eq!(s.font_family, "inter");
+        s.font_family = "not-a-bundled-font".into();
+        s.tidy_font_family();
+        assert_eq!(s.font_family, "inter");
+        s.font_family = "manrope".into();
+        s.tidy_font_family();
+        assert_eq!(s.font_family, "manrope");
     }
 
     #[test]
